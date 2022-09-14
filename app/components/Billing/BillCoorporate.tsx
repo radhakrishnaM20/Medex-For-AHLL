@@ -1,6 +1,5 @@
 //@ts-nocheck
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
@@ -13,6 +12,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
+import AgreementSlider from "./AgreementSlider";
 
 const BillInfo = ({
   apiData,
@@ -31,7 +31,7 @@ const BillInfo = ({
   const [corporateAgreements, setCorporateAgreements] = useState();
 
   const [blobUrl, setBlobUrl] = useState([]);
-
+  const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState();
 
@@ -40,11 +40,9 @@ const BillInfo = ({
     setCorporateAgreements();
     if (employerId === undefined || employerId === null || employerId === "") {
     } else {
-      const getItems = await employerSettings.getEmployerByEmployerId(
-        employerId
-      );
+      const getItems = await employerSettings.getAgreementBySponsorId();
       console.log(getItems?.data, `getItems`);
-      setCorporateAgreements(getItems?.data?.agreement);
+      setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
@@ -68,37 +66,39 @@ const BillInfo = ({
     "logged in user id in billInfo"
   );
 
-  const agreementSelectionhandler = (agreement: any) => {
+  const agreementSelectionhandler = async (agreement: any) => {
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
-
+    setAgreementData("");
     tableItemData = [];
+    setBlobUrl([]);
     setTableItemData([...tableItemData]);
+    setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    let filterPackages = corporateAgreements?.filter(
-      (agreements: any) => agreements?.agreementId === agreement?.agreementId
-    );
+    // let filterPackages = corporateAgreements?.filter(
+    //   (agreements: any) => agreements?.agreementId === agreement?.agreementId
+    // );
     setBillInstructions(
       agreement?.billingInstructions
-      // ? agreement?.billingInstructions
-      // : agreement?.instructionsForBilling
+        ? agreement?.billingInstructions
+        : agreement?.instructionsForBilling
     );
-    console.log(
-      filterPackages?.flatMap((p) => p.skus),
-      `filterPackages`
+    const getPackages = await employerSettings.getPackagesByAgreementId(
+      agreement?.agreementId
     );
+    console.log(getPackages?.data?.agreement, `filterPackages`);
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent: "",
+      //sponsorshipPercent: "",
     };
-    setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
-    setAgreementPackages(filterPackages?.flatMap((p) => p.skus));
+    // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
+    setAgreementPackages(getPackages?.data?.agreement);
   };
-  console.log(apiData, `documentsRequired`);
+  console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
     console.log(context, `packageSelectionhandler`);
@@ -132,7 +132,7 @@ const BillInfo = ({
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-      documentFor: info?.name,
+      documentFor: info?.title,
     });
     setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
@@ -140,10 +140,8 @@ const BillInfo = ({
     setLoading(false);
   };
 
-  console.log(apiData.supportedDocuments, `apiData.supportedDocuments`);
-
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(tableItemData, skuInclusion, "skuInclusion");
+    console.log(skuInclusion, "skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -152,59 +150,80 @@ const BillInfo = ({
       confirm("Item already Exists ...!");
       return;
     }
-
+    let targetFacilityInfo = {
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    };
+    let agreementInfo = {
+      aggrementId: apiData?.agreementInfo.agreementId,
+      aggrementName: apiData?.agreementInfo.agreementName,
+    };
     let objlineItemsSchema = {};
+    objlineItemsSchema.orderId = router?.query?.orderId;
     objlineItemsSchema.itemId = skuInclusion?.packageId;
-    objlineItemsSchema.itemName = skuInclusion?.packageName;
-    objlineItemsSchema.itemCode = skuInclusion?.skuCode;
-    objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
-    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
-    objlineItemsSchema.itemType = skuInclusion?.skuType
-      ? skuInclusion?.skuType
+    objlineItemsSchema.itemName = skuInclusion?.package?.skuName;
+    objlineItemsSchema.itemCode = skuInclusion?.package?.skuCode;
+    objlineItemsSchema.itemDescription = skuInclusion?.package?.skuDescription;
+    objlineItemsSchema.itemType = skuInclusion?.package?.skuType
+      ? skuInclusion?.package?.skuType
       : "package";
+    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
     let inclusions: any = [];
-    for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
+    for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      objInclusionsSchema.itemId = skuInclusion?.inclusions?.[j]?.itemId;
-      objInclusionsSchema.itemName = skuInclusion?.inclusions?.[j]?.itemName;
-      objInclusionsSchema.itemCode = skuInclusion?.inclusions?.[j]?.itemCode;
+      objInclusionsSchema.itemId =
+        skuInclusion?.package?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName =
+        skuInclusion?.package?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode =
+        skuInclusion?.package?.inclusions?.[j]?.skuCode;
       objInclusionsSchema.itemDescription =
-        skuInclusion?.inclusions?.[j]?.itemDescription;
-      objInclusionsSchema.itemType = skuInclusion?.inclusions?.[j]?.itemType;
+        skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType =
+        skuInclusion?.package?.inclusions?.[j]?.skuType;
       objInclusionsSchema.status = "";
       objInclusionsSchema.statusLog = [];
-      objInclusionsSchema.unitPrice = skuInclusion?.inclusions?.[j]?.itemPrice;
-      objInclusionsSchema.quantity = skuInclusion?.inclusions?.[j]?.quantity
-        ? skuInclusion?.inclusions?.[j]?.quantity
+      objInclusionsSchema.unitPrice =
+        skuInclusion?.package?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
+        ?.quantity
+        ? skuInclusion?.package?.inclusions?.[j]?.quantity
         : 1;
-      objInclusionsSchema.price = skuInclusion?.inclusions?.[j]?.price * 1;
+      objInclusionsSchema.price =
+        skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
       objInclusionsSchema.group = {
-        groupId: skuInclusion?.inclusions?.[j]?.group?.groupId,
-        groupName: skuInclusion?.inclusions?.[j]?.group?.groupName,
+        groupId: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName:
+          skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
       };
       objInclusionsSchema.subGroup = {
-        subGroupId: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupId,
-        subGroupName: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupName,
+        subGroupId:
+          skuInclusion?.package?.inclusions?.[j]?.skuGubGroup?.skuSubGroupId,
+        subGroupName:
+          skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
-      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxInfo;
+      objInclusionsSchema.taxInfo =
+        skuInclusion?.package?.inclusions?.[j].taxGroup?.taxGroupId;
       inclusions.push(objInclusionsSchema);
     }
     objlineItemsSchema.inclusions = inclusions;
     objlineItemsSchema.status = "";
     objlineItemsSchema.statusLog = [];
-    objlineItemsSchema.unitPrice = skuInclusion?.packageAmount;
+    objlineItemsSchema.unitPrice = skuInclusion?.package?.skuPrice;
     objlineItemsSchema.quantity = skuInclusion?.quantity
       ? skuInclusion?.quantity
       : 1;
-    objlineItemsSchema.price = skuInclusion?.packageAmount * 1;
+    objlineItemsSchema.price = skuInclusion?.package?.skuPrice * 1;
     objlineItemsSchema.group = {
-      groupId: skuInclusion?.skuGroup?.skuGroupId,
-      groupName: skuInclusion?.skuGroup?.skuGroupName,
+      groupId: skuInclusion?.package?.suGroup?.skuGroupId,
+      groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
     };
     objlineItemsSchema.subGroup = {
-      subGroupId: skuInclusion?.skuSubGroup?.skuSubGroupId,
-      subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
+      subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+      subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
     };
+    objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+    objlineItemsSchema.agreementInfo = agreementInfo;
     tableItemData.push(objlineItemsSchema);
 
     setTableItemData([...tableItemData]);
@@ -215,21 +234,12 @@ const BillInfo = ({
     setShow(true);
   };
   const deleteDocs = async (uploadedFile: any) => {
-   // e.preventDefault();
-   // console.log(uploadedFile,blobUrl,`docsInfo`)
-    if (blobUrl) {
-      let newBlobUrl = blobUrl?.filter(
-        (value: any) => value.url !== uploadedFile.url
-      );
-      console.log(newBlobUrl,`newBlobUrl`)
-      setBlobUrl(newBlobUrl)
-      }
-      
-    //   setTableItemData(newTableItemData);
-    // } else {
-    //   setAlertMessageStatus(true);
-    //   setAlertMessage("you cannot delete all items...!");
-    // }
+    let newBlobUrl = blobUrl?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`);
+    setBlobUrl(newBlobUrl);
+    apiData.supportedDocuments = newBlobUrl;
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
 
@@ -239,7 +249,7 @@ const BillInfo = ({
         <div className="px-4 grid grid-cols-4">
           <div className="col-span-1 text-lg">Agreement</div>
 
-          <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
             <label
               htmlFor="country"
               className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
@@ -247,7 +257,7 @@ const BillInfo = ({
               Agreement Name:
             </label>
             {apiData.status === MedexOrderStatus.NEW ||
-              apiData.status === MedexOrderStatus.OPEN ? (
+            apiData.status === MedexOrderStatus.OPEN ? (
               <div className="sm:col-span-3 items-center text-sm text-gray-900">
                 <MedexCombobox
                   array={corporateAgreements}
@@ -264,16 +274,19 @@ const BillInfo = ({
                 {apiData?.agreementInfo.agreementName}
               </label>
             )}
+            {selectedAgreement ? (
+              <div>
+                <button
+                  onClick={(e) => showSlider(e)}
+                  className="underline text-blue-800 mr-1 cursor-pointer"
+                >
+                  Agreement Details
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          {console.log(
-            apiData?.supportedDocuments,
-            billInstructions,
-            "bill instruction passsing"
-          )}
-
-          {billInstructions?.length > 0
-            ?
+          {billInstructions?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -286,69 +299,71 @@ const BillInfo = ({
                   as="h3"
                   className="text-lg font-medium leading-6 text-gray-900"
                 >
-                  Documents required for Billing
+                  Instructions for Billing
                 </div>
                 <div className="px-4 sm:px-6 lg:px-8">
-                  <div className="sm:flex sm:items-center">
-
-
-                  </div>
+                  <div className="sm:flex sm:items-center"></div>
                   <div className="mt-8 flex flex-col">
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                           <table className="min-w-full divide-y divide-gray-300">
-
                             <tbody className="divide-y divide-gray-200 bg-white">
                               {billInstructions.map((docsInfo: any) => (
                                 <tr key={docsInfo?.name}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                    {docsInfo?.name}
+                                    {docsInfo?.title}
+                                    {docsInfo?.isDocumentRequired === true ? (
+                                      <span>*</span>
+                                    ) : null}
                                   </td>
-                                  <td className="w-4 px-3 py-4 text-sm text-gray-500">{apiData?.supportedDocuments?.length
-                                    ? apiData?.supportedDocuments?.map(
-                                      (uploadedFile: any) => {
-                                        if (
-                                          uploadedFile?.documentFor ===
-                                          docsInfo?.name
-                                        ) {
-                                          return (
-                                            <div className="flex">
-                                              <PaperClipIcon
-                                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                aria-hidden="true"
-                                              />
-                                              <a href={uploadedFile?.url}>
-                                                {uploadedFile?.documentName}
-                                              </a>
-                                              <button
-                                      onClick={(e)=>deleteDocs(uploadedFile)}
-                                      style={{
-                                        pointerEvents: "initial",
-                                      }}
-                                    >
-                                      <a href="#">
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          className="h-6 w-6 fill-error"
-                                          viewBox="0 0 20 20"
-                                        >
-                                          <path
-                                            fillRule="evenodd"
-                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                            clipRule="evenodd"
-                                          />
-                                        </svg>
-                                      </a>
-                                    </button>
-                                            </div>
-                                          );
-                                        }
-                                      }
-                                    )
-                                    : null}</td>
-                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                   </td>
+                                  <td className="w-4 px-3 py-4 text-sm text-gray-500">
+                                    {apiData?.supportedDocuments?.length
+                                      ? apiData?.supportedDocuments?.map(
+                                          (uploadedFile: any) => {
+                                            if (
+                                              uploadedFile?.documentFor ===
+                                              docsInfo?.title
+                                            ) {
+                                              return (
+                                                <div className="flex">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a href={uploadedFile?.url}>
+                                                    {uploadedFile?.documentName}
+                                                  </a>
+                                                  <button
+                                                    onClick={(e) =>
+                                                      deleteDocs(uploadedFile)
+                                                    }
+                                                    style={{
+                                                      pointerEvents: "initial",
+                                                    }}
+                                                  >
+                                                    <a href="#">
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        className="h-6 w-6 fill-error"
+                                                        viewBox="0 0 20 20"
+                                                      >
+                                                        <path
+                                                          fillRule="evenodd"
+                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                          clipRule="evenodd"
+                                                        />
+                                                      </svg>
+                                                    </a>
+                                                  </button>
+                                                </div>
+                                              );
+                                            }
+                                          }
+                                        )
+                                      : null}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
                                       <svg
@@ -364,20 +379,22 @@ const BillInfo = ({
                                       </span>
                                       <input
                                         disabled={
-                                          apiData?.status == MedexOrderStatus.OPEN ||
-                                            apiData?.status == MedexOrderStatus.NEW
+                                          apiData?.status ==
+                                            MedexOrderStatus.OPEN ||
+                                          apiData?.status ==
+                                            MedexOrderStatus.NEW
                                             ? false
                                             : true
                                         }
                                         type="file"
                                         className="hidden"
                                         defaultFile={blobUrl}
-                                        onChange={(e) => fileHandler(e, docsInfo)}
+                                        onChange={(e) =>
+                                          fileHandler(e, docsInfo)
+                                        }
                                       />
                                     </label>
                                   </td>
-                                 
-
                                 </tr>
                               ))}
                             </tbody>
@@ -387,76 +404,6 @@ const BillInfo = ({
                     </div>
                   </div>
                 </div>
-                {/* <ul>
-                  {billInstructions?.map((docsInfo: any) => {
-                    return (
-                      <li>
-                        <div>
-                          <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-
-                            <div className="mt-2">
-                              <p className="text-sm text-gray-500 capitalize">
-                                {docsInfo?.name}{" "}
-                                {apiData?.supportedDocuments?.length
-                                  ? apiData?.supportedDocuments?.map(
-                                    (uploadedFile: any) => {
-                                      if (
-                                        uploadedFile?.documentFor ===
-                                        docsInfo?.name
-                                      ) {
-                                        return (
-                                          <div className="flex">
-                                            <PaperClipIcon
-                                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                              aria-hidden="true"
-                                            />
-                                            <a href={uploadedFile?.url}>
-                                              {uploadedFile?.documentName}
-                                            </a>
-                                          </div>
-                                        );
-                                      }
-                                    }
-                                  )
-                                  : null}
-                              </p>
-                              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                                <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
-                                  <svg
-                                    className="w-6 h-6"
-                                    fill="currentColor"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                  </svg>
-                                  <span className="px-4 text-sm">
-                                    Add Supporting Documents
-                                  </span>
-                                  <input
-                                    disabled={
-                                      apiData?.status == MedexOrderStatus.OPEN ||
-                                        apiData?.status == MedexOrderStatus.NEW
-                                        ? false
-                                        : true
-                                    }
-                                    type="file"
-                                    className="hidden"
-                                    defaultFile={blobUrl}
-                                    onChange={(e) => fileHandler(e, docsInfo)}
-                                  />
-                                </label>
-                              </dd>
-                            </div>
-
-                          </div>
-
-
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul> */}
               </div>
 
               {loading ? (
@@ -465,13 +412,41 @@ const BillInfo = ({
                 </div>
               ) : null}
             </div>
-            : null}
+          ) : null}
+          {apiData?.status === MedexOrderStatus.NEW ||
+          apiData?.status === MedexOrderStatus.OPEN ? null : (
+            <div className="py-4 col-start-2">
+              <table className="min-w-full divide-y divide-gray-300">
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {apiData?.supportedDocuments?.map((uploadedFile: any) => (
+                    <tr key={uploadedFile?.documentName}>
+                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                        {uploadedFile?.documentFor}
+                      </td>
+                      <td className="w-4 px-3 py-4 text-sm text-gray-500">
+                        <div className="flex">
+                          <PaperClipIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a href={uploadedFile?.url} target="_blank">
+                            {uploadedFile?.documentName}
+                          </a>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {/* {apiData.supportedDocuments?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
                 Selected Documents
               </dt>
-              <MedexDocuments
+              <MedexDocuments 
                 array={apiData?.supportedDocuments}
                 nameKey={"documentName"}
                 urlKey={"url"}
@@ -506,7 +481,12 @@ const BillInfo = ({
           </div>
         ) : null}
 
-        <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
+        {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
+        <AgreementSlider
+          show={show}
+          setShow={setShow}
+          agreementData={agreementData}
+        />
       </div>
     </>
   );

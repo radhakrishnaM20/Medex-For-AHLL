@@ -34,7 +34,6 @@ import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 
-
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -801,8 +800,8 @@ const RetailBill = () => {
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountApliedIn = item?.discountInfo?.discountType;
-        res.discount = item?.discountInfo?.discountValue;
+        res.discountInfo.discountApliedIn = item?.discountInfo?.discountType;
+        res.discountInfo.discount = item?.discountInfo?.discountValue;
         if (item?.discountInfo?.discountType === DiscountType.percentage) {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity -
@@ -931,7 +930,7 @@ const RetailBill = () => {
           ? items?.sku?.skuGroup?.skuGroupName
           : "Consultation",
       };
-      console.log( discountInfo, "items adding on add items");
+      console.log(discountInfo, "items adding on add items");
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -946,63 +945,69 @@ const RetailBill = () => {
 
       const discountApplicableInfo = {
         isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
-        discountType: items?.sku?.discountInfo?.discountType,
-        maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
-        
+        // discountType: items?.sku?.discountInfo?.discountType,
+        // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
 
       const targetFacilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
-      
+
       lineItemsSchema.rateCardInfo.rateCardId = items?.rateCardId
         ? items?.rateCardId
         : items?.planId;
       lineItemsSchema.rateCardInfo.rateCardName = items?.rateCardName
-      ? items?.rateCardName
-      : items?.planName;
+        ? items?.rateCardName
+        : items?.planName;
       lineItemsSchema.itemId = items?.skuId ? items?.skuId : items?.sku?.skuId;
       lineItemsSchema.itemName = items?.skuName
-      ? items?.skuName
-      : items?.sku?.skuName
-      ? items?.sku?.skuName
-      : items?.doctorInfo?.doctorName;
-      lineItemsSchema.itemCode = items?.skuCode ? items?.skuCode : items?.sku?.skuCode;
+        ? items?.skuName
+        : items?.sku?.skuName
+        ? items?.sku?.skuName
+        : items?.doctorInfo?.doctorName;
+      lineItemsSchema.itemCode = items?.skuCode
+        ? items?.skuCode
+        : items?.sku?.skuCode;
       lineItemsSchema.itemDescription = items?.skuDescription
-      ? items?.skuDescription
-      : items?.sku?.skuDescription;
-      lineItemsSchema.itemType = items?.skuType ? items?.skuType : items?.sku?.skuType;
+        ? items?.skuDescription
+        : items?.sku?.skuDescription;
+      lineItemsSchema.itemType = items?.skuType
+        ? items?.skuType
+        : items?.sku?.skuType;
       lineItemsSchema.status = LineItemStatus.CREATED;
       lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
-      lineItemsSchema.unitPrice = items?.sku?.skuPrice ||
-      (items?.newVisitTariff &&
-        apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-        items?.visitCharge &&
-        apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-        ? items?.sku?.skuPrice
+      lineItemsSchema.unitPrice =
+        items?.sku?.skuPrice ||
+        (items?.newVisitTariff &&
+          apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+          items?.visitCharge &&
+          apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
           ? items?.sku?.skuPrice
-          : items?.visitCharge
-        : items?.skuPrice;
-        lineItemsSchema.quantity = items?.skuQuantity ? items?.sku?.itemQuantity : 1;
-        lineItemsSchema.price = items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-        ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-        : items?.sku?.skuPrice
-        ? items?.sku?.skuPrice *
-          (items?.sku?.quantity ? items?.sku?.quantity : 1)
-        : items?.visitCharge * 1;
-        lineItemsSchema.group = group;
-        lineItemsSchema.subGroup = subGroup;
-        lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
+            ? items?.sku?.skuPrice
+            : items?.visitCharge
+          : items?.skuPrice;
+      lineItemsSchema.quantity = items?.skuQuantity
+        ? items?.sku?.itemQuantity
+        : 1;
+      lineItemsSchema.price =
+        items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          : items?.sku?.skuPrice
+          ? items?.sku?.skuPrice *
+            (items?.sku?.quantity ? items?.sku?.quantity : 1)
+          : items?.visitCharge * 1;
+      lineItemsSchema.group = group;
+      lineItemsSchema.subGroup = subGroup;
+      lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
         ? items?.sku?.taxGroup?.taxGroupId
         : items?.taxGroup?.taxGroupId;
-        // lineItemsSchema.discountInfo.discountValue = 
-        //update discount schema
-        lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
-        lineItemsSchema.remarks = "";
+      // lineItemsSchema.discountInfo.discountValue =
+      //update discount schema
+      lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+      lineItemsSchema.remarks = "";
 
-
-        console.log("line item updated schema", lineItemsSchema)
+      console.log("line item updated schema", lineItemsSchema);
       let lineItem = {
         rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
         rateCardName: items?.rateCardName
@@ -1029,7 +1034,6 @@ const RetailBill = () => {
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
             items?.visitCharge &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-
             ? items?.sku?.skuPrice
               ? items?.sku?.skuPrice
               : items?.visitCharge
@@ -1054,9 +1058,9 @@ const RetailBill = () => {
       };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItem.discountApliedIn =
+        lineItem.discountInfo.discountApliedIn =
           apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItem.discount =
+        lineItem.discountInfo.discount =
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
