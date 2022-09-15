@@ -1,18 +1,36 @@
-import React from "react";
+import React, { useState } from "react";
 import jsPDF from "jspdf";
 import { CashReceipt } from "../InvoiceTemplates/CashReceiptPdf";
 import router, { useRouter } from "next/router";
 import ahllbillingService from "../../services/ahllbilling.service";
+import CashTransactionPop from "../Utility/CashTransactionPop";
 
 function TransactionHistory({ apiSchemaData }: any) {
+
+  var paymentId; 
+
+  const [cashTransactionPopup, setCashTransactionPopup] = useState(false)
+
   console.log(apiSchemaData, "transaction info in transaction history");
 
   const { orderId } = useRouter().query;
+
+  const transactionPopup = () =>{
+    setCashTransactionPopup(true)
+    // router.push({
+    //   pathname: "/print/cashPdf",
+    //   query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
+    // });
+  }
+  
+
 
   const invoiceGenerator = (contest: any) => {
     // console.log(tableItemData, `itemData`)
 
     const bs64 = btoa(CashReceipt(apiSchemaData, contest));
+    
+    paymentId = contest?.paymentId;
 
     const content = atob(bs64);
 
@@ -41,6 +59,8 @@ function TransactionHistory({ apiSchemaData }: any) {
     });
   };
   const exchangeToken = localStorage.getItem("exchangeToken");
+
+  console.log(paymentId, "thisIsThePaymentId")
 
   return (
     <div>
@@ -104,12 +124,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <button
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            onClick={()=>{
-                              router.push({
-                                pathname: "/print/cashPdf",
-                                query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
-                              });
-                            }}
+                            onClick={()=>{transactionPopup()}}
                           >
                             download
                           </button>
@@ -122,6 +137,12 @@ function TransactionHistory({ apiSchemaData }: any) {
           ) : (
             <p className="text-center font-bold py-2">No Transaction History</p>
           )}
+        </div>
+        <div>
+          <CashTransactionPop
+          open={cashTransactionPopup}
+          setOpen={setCashTransactionPopup}
+          />
         </div>
         {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <h1>Total number of transactions :2</h1>

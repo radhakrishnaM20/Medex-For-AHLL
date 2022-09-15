@@ -25,7 +25,7 @@ class AppiUserId {
       //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
       url: `${this.appidConfig.url}/${this.appidConfig.path.getMedexUser}/${medexUid}`,
       // params : data
-    });
+    }).then(res => res.data?.user);
   }
 
   getAppUserInfo(id: any) {

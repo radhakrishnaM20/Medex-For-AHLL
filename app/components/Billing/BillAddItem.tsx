@@ -4,7 +4,7 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
-import { debounceTime, Subject } from "rxjs";
+import { debounceTime, filter, retry, Subject } from "rxjs";
 
 import Fuse from "fuse.js";
 
@@ -41,10 +41,10 @@ export class SearchItemFrom {
  */
 const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   const [filterData, setFilterData] = useState([]);
-  const [serviceGroup, setServiceGroup] = useState(null);
+  const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState(null);
+  const [serviceSubGroup, setServiceSubGroup] = useState("");
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -63,10 +63,8 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       const res = await skuservice.getSkuSeriveSubGroupdata(
         e.target.options[e.target.options.selectedIndex].text
       );
-      console.log(
-        res?.data?.serviceSubGroup?.[0]?.subGroupName,
-        `getSkuSeriveSubGroupdata`
-      );
+
+      console.log(res, `getSkuSeriveSubGroupdata`);
       setServiceSubGroups1(res?.data?.serviceSubGroup?.[0]?.subGroupName);
     }
   };
@@ -122,14 +120,14 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     );
     setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
-    console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
+    //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
   getRateCardIds?.map((rateCardIds: any) => {
     collectRateCardId.push(rateCardIds.rateCardId);
   });
-  console.log(collectRateCardId, " get rate card id");
+  //console.log(collectRateCardId, " get rate card id");
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
     if (searchItemFrom === SearchItemFrom.RATE_CARD) {
@@ -141,24 +139,31 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
 
       console.log(contentData, "rate card id in filter");
 
-      const searchResult: any = await content.getRateCardServiceGroupFilter(
-        filter
+      const getRateCardSkuGroup = await skuservice.rateCardSkuGroup(
+        collectRateCardId
+      );
+      console.log(
+        getRateCardSkuGroup?.data?.skuGroups,
+        "collectRateCardId fpr grpi["
       );
 
-      console.log(
-        searchResult?.data?.rateCard,
-        "response from servicegroupfilter"
+      const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
+        (res: any) => {
+          console.log(res, "rs data for mapping");
+          const data = res.skuGroups?.map(
+            (groups: any) => groups?.skuGroupName
+          );
+          return data;
+        }
       );
-      const groupNames = searchResult?.data?.rateCard.map((res: any) => {
-        return res.groupName;
-      });
-      let passingGroupNames = groupNames.reduce(
+
+      let passingRateCardGroupNames = rateCardGroupNames.reduce(
         (r: any, e: any) => (r.push(...e), r),
         []
       );
-      console.log(passingGroupNames, "group names spread");
+      console.log(passingRateCardGroupNames, "group names spread");
       let removigDuplicateDataFromGroupName: any = Array.from(
-        new Set(passingGroupNames)
+        new Set(passingRateCardGroupNames)
       );
       setServiceGroups1(removigDuplicateDataFromGroupName);
       console.log(
@@ -177,26 +182,21 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   };
 
   console.log(serviceGroups1, `servicegroups1`);
-  //api call for service sub Group dropdown
+  //=======================api call for service sub Group dropdown=======================
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
-    let contentData: any = {
-      rateCardId: collectRateCardId,
-      "itemInfo.group.groupName": serviceGroup,
-    };
-    const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
-    const searchResult: any = await content.getServiceSubGroupByFilter(filter);
-    console.log(searchResult, `serviceSubGroup`);
-    searchResult?.data?.rateCard.map((res: any) => {
-      setServiceSubGroups1(res?.subGroupName);
+    const callingSubGroup = await skuservice.rateCardSkuSubGroup(
+      collectRateCardId,
+      serviceGroup
+    );
+    callingSubGroup?.data?.skuSubGroups.map((res: any) => {
+      setServiceSubGroups1(res?.skuSubGroups);
     });
   };
   //service sub group
   const serviceSubGroupHandler = async (e: any) => {
-    // setServiceSubGroup("")
-    let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
+    let cardTypeText = e.target.options[e.target.options.selectedIndex].value;
     setServiceSubGroup(cardTypeText);
     serviceFilter(serviceGroup, "", cardTypeText);
-    // serviceSubFilter(e);
   };
   //filter based on servicegroup and sub group selection
   const serviceFilter = async (
@@ -204,193 +204,172 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     serviceInput: any,
     serviceSubGroup: any
   ) => {
-    let contentData: any = {};
-    contentData["rateCardId"] = rateCardId;
-    if (serviceInput) {
-      contentData["itemInfo.itemName"] = {
-        $regex: `.*${serviceInput}.*`,
-        $options: "i",
-      };
-    }
-    if (
-      serviceGroup === "Select Group" ||
-      serviceGroup === undefined ||
-      serviceGroup === null
-    ) {
-    } else {
-      contentData["itemInfo.group.groupName"] = serviceGroup;
-    }
-    if (
-      serviceSubGroup === "Select Sub-Group" ||
-      serviceSubGroup === undefined ||
-      serviceSubGroup === null
-    ) {
-    } else {
-      contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
-    }
-    const searchResult: any = await content.getRateCardByFilter(contentData);
-    setFilterData(searchResult?.data?.rateCard);
-    // searchResult?.data?.rateCard.map((item:any)=>{
-    // })
+    const rateCardSku: any = await skuservice.rateCardSkuByText(
+      collectRateCardId,
+      serviceGroup,
+      serviceSubGroup,
+      serviceInput
+    );
+    console.log(rateCardSku, "calling after sub group");
+    setFilterData(rateCardSku?.data?.skuSubGroups);
   };
   //api call for serviceGroup dropdown
   // filter based on input search
   const searchItems = async (e: any) => {
     console.log(rateCardId, `ratecard`);
-    let filter: any;
+
     if (e.length > 0) {
-      if (serviceGroup === null && serviceSubGroup === null) {
-        filter = {
-          $and: [
-            // { groupName: null },
-            //{ subGroupName: null },
-            {
-              rateCardId: {
-                $in: collectRateCardId,
-              },
-              $or: [
-                {
-                  "itemInfo.itemName": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-                {
-                  "itemInfo.itemCode": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-              ],
-            },
-          ],
-        };
-      }
-      if (serviceGroup !== null && serviceSubGroup === null) {
-        filter = {
-          $and: [
-            { "itemInfo.group.groupName": serviceGroup },
-            // { subGroupName: null },
-            {
-              rateCardId: {
-                $in: collectRateCardId,
-              },
-              $or: [
-                {
-                  "itemInfo.itemName": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-                {
-                  "itemInfo.itemCode": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-              ],
-            },
-          ],
-        };
-      } else if (serviceSubGroup !== null && serviceGroup === null) {
-        filter = {
-          $and: [
-            // { groupName: null },
-            { "itemInfo.subGroup.subGroupName": serviceSubGroup },
-            {
-              rateCardId: {
-                $in: collectRateCardId,
-              },
-              $or: [
-                {
-                  "itemInfo.itemName": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-                {
-                  "itemInfo.itemCode": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-              ],
-            },
-          ],
-        };
-      } else if (serviceGroup !== null && serviceSubGroup !== null) {
-        filter = {
-          $and: [
-            { "itemInfo.group.groupName": serviceGroup },
-            { "itemInfo.subGroup.subGroupName": serviceSubGroup },
-            {
-              rateCardId: {
-                $in: collectRateCardId,
-              },
-              $or: [
-                {
-                  "itemInfo.itemName": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-                {
-                  "itemInfo.itemCode": {
-                    $regex: `.*${e}.*`,
-                    $options: "i",
-                  },
-                },
-              ],
-            },
-          ],
-        };
-      }
+      // if (serviceGroup === null && serviceSubGroup === null) {
+      //   filter = {
+      //     $and: [
+      //       // { groupName: null },
+      //       //{ subGroupName: null },
+      //       {
+      //         rateCardId: {
+      //           $in: collectRateCardId,
+      //         },
+      //         $or: [
+      //           {
+      //             "itemInfo.itemName": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //           {
+      //             "itemInfo.itemCode": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     ],
+      //   };
+      // }
+      // if (serviceGroup !== null && serviceSubGroup === null) {
+      //   filter = {
+      //     $and: [
+      //       { "itemInfo.group.groupName": serviceGroup },
+      //       // { subGroupName: null },
+      //       {
+      //         rateCardId: {
+      //           $in: collectRateCardId,
+      //         },
+      //         $or: [
+      //           {
+      //             "itemInfo.itemName": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //           {
+      //             "itemInfo.itemCode": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     ],
+      //   };
+      // } else if (serviceSubGroup !== null && serviceGroup === null) {
+      //   filter = {
+      //     $and: [
+      //       // { groupName: null },
+      //       { "itemInfo.subGroup.subGroupName": serviceSubGroup },
+      //       {
+      //         rateCardId: {
+      //           $in: collectRateCardId,
+      //         },
+      //         $or: [
+      //           {
+      //             "itemInfo.itemName": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //           {
+      //             "itemInfo.itemCode": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     ],
+      //   };
+      // } else if (serviceGroup !== null && serviceSubGroup !== null) {
+      //   filter = {
+      //     $and: [
+      //       { "itemInfo.group.groupName": serviceGroup },
+      //       { "itemInfo.subGroup.subGroupName": serviceSubGroup },
+      //       {
+      //         rateCardId: {
+      //           $in: collectRateCardId,
+      //         },
+      //         $or: [
+      //           {
+      //             "itemInfo.itemName": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //           {
+      //             "itemInfo.itemCode": {
+      //               $regex: `.*${e}.*`,
+      //               $options: "i",
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     ],
+      //   };
+      // }
       //alert(`${e.target.value}-${JSON.stringify(filter)}`);
-      const searchResult: any = await content.getRateCardByFilter(filter);
-      console.log(searchResult, `searchresult`);
-      const itemInfo = searchResult?.data?.rateCard.map(
-        (items: any) => items.itemInfo
+
+      // =============================== calling sku from rate card new api=====================
+      const searchSkuFromRateCard = await skuservice.rateCardSkuByText(
+        collectRateCardId,
+        serviceGroup,
+        serviceSubGroup,
+        e
       );
-      // setItemsOfAllRateCards(itemInfo);
-      console.log(searchResult?.data?.rateCard, "items details for disc");
-      setFilterData(searchResult?.data?.rateCard);
+      console.log(searchSkuFromRateCard, "searchSkuFromRateCard");
+
+      setFilterData(searchSkuFromRateCard?.data?.skuSubGroups);
     } else {
       setFilterData([]);
     }
   };
 
   const settingAllRateCard = async () => {
-    const filter = {
-      $and: [
-        {
-          rateCardId: {
-            $in: collectRateCardId,
-          },
-        },
-      ],
-    };
-    const searchResult: any = await content.getRateCardByFilter(filter);
-    console.log(searchResult?.data?.rateCard, `searchresult`);
-    const itemInfo = searchResult?.data?.rateCard.map(
-      (items: any) => items.itemInfo
+    const getRateCardSku = await skuservice.rateCardSkuByText(
+      collectRateCardId,
+      serviceGroup,
+      serviceSubGroup,
+      ""
     );
-    setItemsOfAllRateCards(itemInfo);
-    setFilterData(searchResult?.data?.rateCard);
-    // setSkuListItems(searchResult?.data?.rateCard);
-    for (let r = 0; r < searchResult?.data?.rateCard.length; r++) {
+
+    const skuInfo = getRateCardSku?.data?.skuSubGroups?.map(
+      (sku: any) => sku?.sku
+    );
+    setItemsOfAllRateCards(skuInfo);
+    setFilterData(getRateCardSku?.data?.skuSubGroups);
+    for (let r = 0; r < getRateCardSku?.data?.skuSubGroups?.length; r++) {
       let objRateCardSchema: any = {};
       let objexist = false;
       objRateCardSchema.rateCardId =
-        searchResult?.data?.rateCard?.[r]?.rateCardId;
+        getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardId;
       objRateCardSchema.rateCardName =
-        searchResult?.data?.rateCard?.[r]?.rateCardName;
-      objRateCardSchema.itemInfo = searchResult?.data?.rateCard?.[r]?.itemInfo;
+        getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardName;
+      objRateCardSchema.itemInfo = getRateCardSku?.data?.skuSubGroups?.[r]?.sku;
+
       viewAllItems.forEach((items: any) => {
         if (
-          items?.itemInfo?.itemId ===
-          searchResult?.data?.rateCard?.[r]?.itemInfo?.itemId
+          items?.sku?.skuId ===
+          getRateCardSku?.data?.skuSubGroups?.[r]?.sku?.skuId
         ) {
-          items.rateCardName = `${items.rateCardName} , ${searchResult?.data?.rateCard?.[r]?.rateCardName}`;
+          items.rateCardName = `${items.rateCardName} , ${getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardName}`;
           objexist = true;
         }
       });
@@ -421,13 +400,15 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     searchTextSubject.next(e.target.value);
   };
 
+  console.log(filterData, "filter data value");
+
   return (
     <div className="border-t bg-white">
-      <div className="p-4">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">
+      <div className="py-6 px-4 grid grid-cols-4 content-center">
+        <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
           Search and Add an Item
         </h3>
-        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 shadow-md">
+        <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <Combobox
             as="div"
             value={selectedItem}
@@ -438,7 +419,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             }}
           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-            <div className="relative mt-1 sm:col-span-1 max-w-sm ml-4 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+            <div className="relative sm:col-span-1 max-w-sm ml-4 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               <Combobox.Input
                 placeholder="Search Item......"
                 className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
@@ -449,7 +430,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"></Combobox.Button>
               <ul>
                 {filterData && (
-                  <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                  <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                     {filterData.map((item: any, idx) => (
                       <Combobox.Option
                         key={idx}
@@ -487,10 +468,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                     )}
                                   >
                                     <div>
-                                      {item?.itemInfo?.itemName}
+                                      {item?.sku?.skuName}
                                       <p>
-                                        {item?.itemInfo?.itemCode + " "} |
-                                        {" " + item?.itemInfo?.itemPrice}
+                                        {item?.sku?.skuCode + " "} |
+                                        {" " + item?.sku?.skuPrice}
                                       </p>{" "}
                                       <p>{item?.rateCardName}</p>
                                     </div>
@@ -556,9 +537,14 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               <option value="" hidden>
                 Select Sub-Group
               </option>
+              {console.log(serviceSubGroups1, "option call")}
               {serviceSubGroups1
                 ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
+                    return (
+                      <option key={idx} value={res?.skuSubGroupId}>
+                        {res?.skuSubGroupName}
+                      </option>
+                    );
                   })
                 : ""}
             </select>
@@ -566,10 +552,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             " "
           )}
 
-          <div className="px-4 ">
+          <div className="px-4">
             <button
               onClick={(e) => showSlider(e)}
-              className="underline text-blue-800 mt-2 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-2 cursor-pointer"
             >
               View Items
             </button>

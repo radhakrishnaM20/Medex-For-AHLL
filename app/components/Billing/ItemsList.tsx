@@ -43,7 +43,7 @@ const ItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(tableItemData, "hidecancel");
+  console.log(ApiData, "hidecancel");
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -60,16 +60,16 @@ const ItemsList = ({
 
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup });
+              console.log({ taxAmount, taxGroup },`getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
               localSponshipAmount = data?.sponsorshipPercent
                 ? (Number(data?.sponsorshipPercent) * totalPackageNetAmount) /
-                  100
+                100
                 : data?.employerToPay
-                ? data?.employerToPay
-                : 0;
+                  ? data?.employerToPay
+                  : 0;
 
               data.sponsorshipAmount = Math.round(localSponshipAmount);
               //setCorporateTaxAmount(localSponshipAmount)
@@ -90,8 +90,8 @@ const ItemsList = ({
               (data?.priceAfterDiscount
                 ? data?.priceAfterDiscount
                 : data?.price
-                ? data?.price
-                : 0);
+                  ? data?.price
+                  : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
             data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
@@ -137,7 +137,7 @@ const ItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM || ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -177,11 +177,11 @@ const ItemsList = ({
           } else {
             tempTableItemData[idx].priceAfterDiscount =
               tempTableItemData[idx].unitPrice *
-                tempTableItemData[idx].quantity -
+              tempTableItemData[idx].quantity -
               (tempTableItemData[idx].unitPrice *
                 tempTableItemData[idx].quantity *
                 e.target.value) /
-                100;
+              100;
             setTableItemData(tempTableItemData);
           }
         }
@@ -230,7 +230,7 @@ const ItemsList = ({
           (tableItemData[idx].unitPrice *
             tableItemData[idx].quantity *
             tableItemData[idx].discount) /
-            100;
+          100;
 
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
@@ -259,7 +259,7 @@ const ItemsList = ({
           (tableData[idx].unitPrice *
             tableData[idx].quantity *
             tableData[idx].discount) /
-            100;
+          100;
 
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
@@ -325,85 +325,68 @@ const ItemsList = ({
 
   const showSlider = (contest: any) => {
     setShow(true);
-    setSliderInclusions(contest?.inclusions);
+    setSliderInclusions(contest);
   };
   return (
     <>
-      <div className="flex flex-col border ">
-        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {ApiData?.rateCardInfo?.rateCardName}
-          </h3>
-        </div> */}
-        <div>
-          <h1></h1>
-        </div>
+      <div className="flex flex-col border">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-200">
+                <thead className="bg-background">
                   <tr>
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Rate Card
-                      </th>
-                    ) : null}
 
                     {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Package Name
                       </th>
                     ) : null}
                     {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         ITEM Details
                       </th>
                     )}
 
-                    {/* {ApiData?.orderType ===
-                    MedexOrderType.RETAIL ? (
+                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Inclusion Details
+                        Rate Card
                       </th>
-                    ) : null} */}
+                    ) : null}
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       UNIT PRICE
                     </th>
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       QUANTITY
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         DISCOUNT
                       </th>
@@ -411,14 +394,14 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       Gross VALUE
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Discounted Gross Value
                       </th>
@@ -426,15 +409,15 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       TAX AMOUNT
                     </th>
                     {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Sponsored Amount (Percent)
                       </th>
@@ -442,15 +425,16 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       NET VALUE
                     </th>
-                    {ApiData?.status === MedexOrderStatus.OPEN ||
-                    ApiData?.status === MedexOrderStatus.NEW ? (
+                    {ApiData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.OPEN ||
+                      ApiData?.status === MedexOrderStatus.NEW ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         To Pay
                       </th>
@@ -459,7 +443,7 @@ const ItemsList = ({
                       <th
                         colSpan={2}
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Actions
                       </th>
@@ -481,7 +465,7 @@ const ItemsList = ({
                           ? true
                           : false,
                         ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
+                        MedexOrderType?.CORPORATE_AGREEMENT,
                         "bgcolor"
                       );
                       return (
@@ -490,41 +474,36 @@ const ItemsList = ({
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType !==
+                              ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
                               : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
+                                ApiData?.orderType ===
+                                  MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.isCancelled === true
                                   )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
+                                  ? true
+                                  : false
+                              )
+                                ? "bg-gray-100"
+                                : ""
                           }
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
-                            </td>
-                          ) : null}
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
-                          ApiData?.orderType ? (
+                            ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider(contest)}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
                                   </a>
@@ -535,7 +514,7 @@ const ItemsList = ({
                             </td>
                           ) : null}
                           {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest?.item?.itemName
@@ -550,6 +529,13 @@ const ItemsList = ({
                             </td>
                           )}
 
+
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardName}
+                            </td>
+                          ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
@@ -559,7 +545,7 @@ const ItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : !isEditable
                                 }
@@ -581,12 +567,12 @@ const ItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 -
                               </button>
@@ -598,14 +584,14 @@ const ItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 +
                               </button>
@@ -620,12 +606,12 @@ const ItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountApliedIn ===
-                                      DiscountType.percentage
+                                        DiscountType.percentage
                                         ? "%"
                                         : contest?.discountApliedIn ===
                                           DiscountType.rupee
-                                        ? "₹"
-                                        : "--"}
+                                          ? "₹"
+                                          : "--"}
                                     </p>
                                   </div>
                                 </div>
@@ -642,7 +628,7 @@ const ItemsList = ({
                           </td>
                           {console.log(
                             ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
+                            MedexOrderType.CORPORATE_AGREEMENT,
                             isDiscountEnabled,
                             "getting validation"
                           )}
@@ -651,43 +637,43 @@ const ItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
-                                      ? contest?.priceAfterDiscount
-                                      : contest?.price
-                                      ? contest?.price
+                                  contest?.priceAfterDiscount
+                                    ? Math.round(contest?.priceAfterDiscount)
+                                    : contest?.price
+                                      ? Math.round(contest?.price)
                                       : 0
-                                  )
+                                )
                                 : "Not Aplicable"}
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
                             {contest.taxAfterDiscount
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
-                              ? Math.round(contest.taxAmount)
-                              : "--"}
+                                ? Math.round(contest.taxAmount)
+                                : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
-                              stroke-width="2"
+                              strokeWidth="2"
                               onClick={() => {
                                 openTaxModal();
                                 setSelectedTaxGroup(contest?.taxGroup);
                               }}
                             >
                               <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                               />
                             </svg>
                           </td>
                           {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? (
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -700,30 +686,28 @@ const ItemsList = ({
                             {contest?.totalAfterDiscount
                               ? Math.round(contest.totalAfterDiscount)
                               : contest?.netValue
-                              ? Math.round(contest?.netValue)
-                              : "---"}
+                                ? Math.round(contest?.netValue)
+                                : "---"}
                           </td>
+                          {ApiData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.OPEN ||
+                              ApiData?.status === MedexOrderStatus.NEW
+                              ?
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType ===
-                              MedexOrderType?.CORPORATE_AGREEMENT
-                              ? Math.round(contest?.netValue) -
-                                Math.round(contest?.sponsorshipAmount)
-                              : null}
-                          </td>
+                            { Math.round(contest?.netValue? contest?.netValue:contest.totalAfterDiscount) -
+                              Math.round(contest?.sponsorshipAmount?contest?.sponsorshipAmount:0)}
+                              
+                          </td>: null}
                           {isEditable && (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                              ApiData?.status ==
+                                ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
                                   MedexOrderStatus.OPEN ||
-                                  ApiData?.status === MedexOrderStatus.NEW) &&
-                                ApiData?.orderType !==
-                                  MedexOrderType?.CORPORATE_AGREEMENT ? (
+                                  ApiData?.status === MedexOrderStatus.NEW) ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -740,9 +724,8 @@ const ItemsList = ({
                                   <a href="#">
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6"
+                                      className="h-6 w-6 fill-error"
                                       viewBox="0 0 20 20"
-                                      fill="#E83A14"
                                     >
                                       <path
                                         fillRule="evenodd"
@@ -759,8 +742,8 @@ const ItemsList = ({
                           )}
 
                           {ApiData?.status === MedexOrderStatus.PENDING ||
-                          ApiData?.status === MedexOrderStatus.CLOSED ||
-                          ApiData?.status ===
+                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>

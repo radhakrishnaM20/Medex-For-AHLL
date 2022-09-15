@@ -14,6 +14,7 @@ const BillTotal = ({
   isDiscountEnabled,
   ApiData,
   setTotalAmount,
+  setCheckoutHide
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -176,7 +177,7 @@ const BillTotal = ({
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscount);
     apiSchemaData.customerToPay =
-    localTotalDueAmount;
+      localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
     setApiSchemaData(apiSchemaData);
 
@@ -198,6 +199,13 @@ const BillTotal = ({
     totalRefundableAmount,
   ]);
 
+  if (totalDueAmount > 0) {
+    setCheckoutHide(true);
+  }
+  else {
+    setCheckoutHide(false);
+  }
+
   return (
     <>
       <div className="border-t border-b ">
@@ -217,8 +225,8 @@ const BillTotal = ({
                     INR
                   </span>
                   {totalBillAmount
-                    ? totalBillAmount
-                    : apiSchemaData?.totalAmount}
+                    ? Math.round(totalBillAmount)
+                    : Math.round(apiSchemaData?.totalAmount)}
                 </div>
               </dd>
             </div>

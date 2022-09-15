@@ -72,17 +72,17 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    console.log(fromDateFilter, toDateFilter, "getting date in date ");
     let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
     let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
     let toUnix = passingToDate + 86399;
 
-    console.log(fromUnix, toUnix, "from and to passing in unixs");
+  
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
       toUnix
     );
+    console.log(orderStatus,`orderStatusorderStatus`)
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
@@ -239,112 +239,114 @@ function OpenBill() {
 
   return (
     <>
-      <div className="flex flex-col min-w-full mt-4">
-        <div className="flex items-center justify-center">
-          <div className="mb-3">
-            <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
-              Filter By Date
-            </h5>
+      <div className="flex flex-col min-w-full">
+        <div className="p-4 bg-surface">
+          <div className="flex">
+            <div className="mb-3">
+              <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
+                Filter By Date
+              </h5>
+            </div>
+
+            <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
+              <input
+                  type="text"
+                  onClick={() => setDisplayDatePicker(true)}
+                  value={fromDateFilter + "  " + toDateFilter}
+                  readOnly
+                  className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                  placeholder="Select a date"
+              />
+              {loading ? (
+                  <div className="mb-8 ml-4">
+                    <Loader />
+                  </div>
+              ) : null}
+              {displayDatePicker ? (
+                  <svg
+                      onClick={() => setDisplayDatePicker(false)}
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                  >
+                    <path d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+              ) : null}
+            </div>
           </div>
 
-          <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
-            <input
-              type="text"
-              onClick={() => setDisplayDatePicker(true)}
-              value={fromDateFilter + "  " + toDateFilter}
-              readOnly
-              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-              placeholder="Select a date"
-            />
-            {loading ? (
-              <div className="mb-8 ml-4">
-                <Loader />
+          {displayDatePicker ? (
+              <div className="flex justify-center ">
+                <DateRangePicker
+                    onChange={(item) => getFromDate(item)}
+                    showSelectionPreview={true}
+                    moveRangeOnFirstSelection={false}
+                    months={2}
+                    ranges={state}
+                    direction="horizontal"
+                />
               </div>
-            ) : null}
-            {displayDatePicker ? (
-              <svg
-                onClick={() => setDisplayDatePicker(false)}
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+          ) : null}
+
+          <div className="flex justify-between">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
+              Filter By Status
+              <select
+                  onChange={(e) => filterOrderByStatus(e)}
+                  className="max-w-sm ml-2 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  value={orderStatus}
               >
-                <path d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : null}
-          </div>
-        </div>
-        
-        {displayDatePicker ? (
-          <div className="flex justify-center ">
-            <DateRangePicker
-              onChange={(item) => getFromDate(item)}
-              showSelectionPreview={true}
-              moveRangeOnFirstSelection={false}
-              months={2}
-              ranges={state}
-              direction="horizontal"
-            />
-          </div>
-        ) : null}
+                {" "}
+                <option value="none">Select All</option>
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="cancellation_in_progress">
+                  Cancel In Progress
+                </option>
+                <option value="cancelled">Cancelled</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
 
-        <div className="flex p-4 justify-between">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
-            Filter By Status
-            <select
-              onChange={(e) => filterOrderByStatus(e)}
-              className="max-w-sm ml-2 h-10 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              value={orderStatus}
-            >
-              {" "}
-              <option value="none">Select All</option>
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="cancellation_in_progress">
-                Cancel In Progress
-              </option>
-              <option value="cancelled">Cancelled</option>
-              <option value="closed">Closed</option>
-            </select>
-          </div>
-
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
-            Filter By
-            <input
-              placeholder="Name/PhoneNo/Email"
-              value={patientName}
-              className="
-        max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e)}
-              type="text"
-            />
-          </div>
-          <div>
-            <button
-              onClick={clearFilter}
-              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
-            >
-              Clear
-            </button>
-          </div>
-          {orderDataByFilter?.length >= 10 ? (
-            <div className="flex ">
-              <Pagination
-                postPerPage={postPerPage}
-                totalPosts={orderDataByFilter.length}
-                paginate={paginate}
-                currentPage={currentPage}
-                setCurrentPage={setCurrentPage}
-                disablePrevious={disablePrevious}
-                setDisablePrevious={setDisablePrevious}
-                disableNext={disableNext}
-                setDisableNext={setDisableNext}
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
+              Filter By
+              <input
+                  placeholder="Name/PhoneNo/Email"
+                  value={patientName}
+                  className="
+        max-w-sm ml-2 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  onChange={(e) => filterOrderByName(e)}
+                  type="text"
               />
             </div>
-          ) : (
-            ""
-          )}
+            <div>
+              <button
+                  onClick={clearFilter}
+                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
+              >
+                Clear
+              </button>
+            </div>
+            {orderDataByFilter?.length >= 10 ? (
+                <div className="flex ">
+                  <Pagination
+                      postPerPage={postPerPage}
+                      totalPosts={orderDataByFilter.length}
+                      paginate={paginate}
+                      currentPage={currentPage}
+                      setCurrentPage={setCurrentPage}
+                      disablePrevious={disablePrevious}
+                      setDisablePrevious={setDisablePrevious}
+                      disableNext={disableNext}
+                      setDisableNext={setDisableNext}
+                  />
+                </div>
+            ) : (
+                ""
+            )}
+          </div>
         </div>
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -439,26 +441,27 @@ function OpenBill() {
                             {contest?.totalAfterDiscount
                               ? contest?.totalAfterDiscount
                               : contest?.totalAmount}
+                            
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.orderType}
+                            {contest?.orderType === "corporate_agreement" ? <h1>Corporate Agreement</h1> : contest?.orderType}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                             <p
                               className={
                                 contest?.status === MedexOrderStatus.OPEN
-                                  ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                  ? "flex-shrink-0 px-3 py-1 text-primary-900 text-md text-base bg-primary-100 rounded-full"
                                   : contest?.status === MedexOrderStatus.PENDING
-                                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                                  ? "flex-shrink-0 px-3 py-1 text-white text-md text-base bg-warn rounded-full"
                                   : contest?.status === MedexOrderStatus.CLOSED
-                                  ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                                  ? "flex-shrink-0 px-3 py-1 text-white text-md text-base bg-error rounded-full"
                                   : contest?.status ===
                                     MedexOrderStatus.CANCELLED
                                   ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                                   : contest?.status ===
                                     MedexOrderStatus.CANCELLATION_IN_PROGRESS
                                   ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                  : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                  : "flex-shrink-0 px-3 py-1 text-primary-800 text-md text-base bg-green-100 rounded-full"
                               }
                             >
                               {contest?.status ? contest?.status : `New Visit`}
@@ -477,7 +480,7 @@ function OpenBill() {
                             >
                               <a
                                 href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-primary-600 hover:text-primary-900"
                               >
                                 ReOpen
                               </a>
@@ -491,7 +494,7 @@ function OpenBill() {
                           >
                             <a
                               href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
+                              className="text-primary-600 hover:text-primary-900"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -517,7 +520,7 @@ function OpenBill() {
                           >
                             <a
                               href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
+                              className="text-primary-600 hover:text-primary-900"
                             >
                               View
                             </a>
@@ -534,7 +537,7 @@ function OpenBill() {
                             >
                               <a
                                 href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-primary-600 hover:text-primary-900"
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -606,7 +609,7 @@ function OpenBill() {
                             >
                               <a
                                 href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-primary-600 hover:text-primary-900"
                               >
                                 ReOpen
                               </a>
@@ -623,7 +626,7 @@ function OpenBill() {
                             >
                               <a
                                 href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-primary-600 hover:text-primary-900"
                               >
                                 Edit
                               </a>
@@ -642,7 +645,7 @@ function OpenBill() {
                             >
                               <a
                                 href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-primary-600 hover:text-primary-900"
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"

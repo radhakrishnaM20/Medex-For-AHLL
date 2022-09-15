@@ -7,10 +7,7 @@ import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
 
-
-
-
-const Wallet = ({ getPatientData }: any) => {
+const Wallet = ({ medexUser }: any) => {
 
     //===============State Declaration Starts ==================//
 
@@ -34,13 +31,13 @@ const Wallet = ({ getPatientData }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
-    console.log(getPatientData?.data?.user?.appUserInfo?.mobileNumber, "WalletData")
+    console.log(medexUser?.appUserInfo?.mobileNumber, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
-        const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
+        const patientNumber = Number(medexUser?.appUserInfo?.mobileNumber);
         if (patientNumber) {
             const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
-            setPatientNumber(getPatientData?.data?.user?.appUserInfo?.mobileNumber)
+            setPatientNumber(medexUser?.appUserInfo?.mobileNumber)
             setWalletData(wallet);
         }
     }
@@ -56,22 +53,22 @@ const Wallet = ({ getPatientData }: any) => {
         if (walletFilter?.data?.singleWalletData === null || walletFilter?.data?.singleWalletData === undefined) {
             try {
                 const patientAddress = {
-                    "address": getPatientData?.data?.user?.appUserInfo?.address ? getPatientData?.data?.user?.appUserInfo?.address : null,
+                    "address": medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address : null,
                 }
 
                 const createWalletObj = {
-                    "clientId": getPatientData?.appUserId,
+                    "clientId": medexUser?.appUserId,
                     "customerInfo": {
-                        "medexUid": getPatientData?.data?.user?.medexUID,
-                        "appUserId": getPatientData?.data?.user?.appUserId,
-                        "appUserDisplayId": getPatientData?.data?.user?.appUserDisplayId,
-                        "fullName": getPatientData?.data?.user?.appUserInfo?.fullName,
-                        "age": getPatientData?.data?.user?.appUserInfo?.age,
-                        "gender": getPatientData?.data?.user?.appUserInfo?.gender,
-                        "email": getPatientData?.data?.user?.appUserInfo?.email,
-                        "phone": Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber),
+                        "medexUid": medexUser?.medexUID,
+                        "appUserId": medexUser?.appUserId,
+                        "appUserDisplayId": medexUser?.appUserDisplayId,
+                        "fullName": medexUser?.appUserInfo?.fullName,
+                        "age": medexUser?.appUserInfo?.age,
+                        "gender": medexUser?.appUserInfo?.gender,
+                        "email": medexUser?.appUserInfo?.email,
+                        "phone": Number(medexUser?.appUserInfo?.mobileNumber),
                         "address": patientAddress,
-                        "prismUHID": getPatientData?.prismUHID,
+                        "prismUHID": medexUser?.prismUHID,
                     },
                     "transactionType": "credit",
                     "transactionAmount": 0
@@ -95,8 +92,8 @@ const Wallet = ({ getPatientData }: any) => {
     const WalletDetails = [{
         itemId: walletData?.data?.singleWalletData?.walletId,
         itemCode: walletData?.data?.singleWalletData?.walletId,
-        mobile: getPatientData?.appUserInfo?.mobileNumber,
-        email: getPatientData?.appUserInfo?.email,
+        mobile: medexUser?.appUserInfo?.mobileNumber,
+        email: medexUser?.appUserInfo?.email,
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
         price: walletTransferAmount,
@@ -106,7 +103,7 @@ const Wallet = ({ getPatientData }: any) => {
 
 
     const paymentOrderCreate = {
-        clientId: getPatientData?.data?.user?.appUserId,
+        clientId: medexUser?.appUserId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         orderRefId: walletData?.data?.singleWalletData?.walletId,
         lineItems: WalletDetails,
@@ -114,11 +111,11 @@ const Wallet = ({ getPatientData }: any) => {
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         webhookUrl: ahllWalletService.successCallBackWebHook(),
         customerInfo: {
-            customerId: getPatientData?.data?.user?.appUserId,
-            firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
-            lastName: getPatientData?.data?.user?.appUserInfo?.lastName,
-            email: getPatientData?.data?.user?.appUserInfo?.email,
-            phoneNumber: getPatientData?.appUserInfo?.mobileNumber
+            customerId: medexUser?.appUserId,
+            firstName: medexUser?.appUserInfo?.firstName,
+            lastName: medexUser?.appUserInfo?.lastName,
+            email: medexUser?.appUserInfo?.email,
+            phoneNumber: medexUser?.appUserInfo?.mobileNumber
         },
         checkoutAmount: walletTransferAmount * 100,
         checkoutStatus: "initiated",
@@ -127,7 +124,7 @@ const Wallet = ({ getPatientData }: any) => {
         totalGstAmount: 0
     };
 
-    console.log(getPatientData, "patientData")
+    console.log(medexUser, "patientData")
 
 
     const createPaymentOrder = async () => {
@@ -140,8 +137,8 @@ const Wallet = ({ getPatientData }: any) => {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,
                         String(patientNumber),
-                        getPatientData?.appUserInfo?.email,
-                        getPatientData?.appUserId
+                        medexUser?.appUserInfo?.email,
+                        medexUser?.appUserId
                     );
                     router.push(razorpayLink);
                 }
@@ -158,8 +155,8 @@ const Wallet = ({ getPatientData }: any) => {
     }
     //===============Wallet Add Money Handler Fucntion Ends ==================//
     useEffect(() => {
-        walletHandler(getPatientData);
-    }, [getPatientData, open]);
+        walletHandler(medexUser);
+    }, [medexUser, open]);
 
     return (
         <>
@@ -180,8 +177,8 @@ const Wallet = ({ getPatientData }: any) => {
                                     <div >
                                         <button onClick={() => setFalg(true)} className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center  dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                             </svg>
                                         </button>
                                     </div>
@@ -198,7 +195,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.data?.user?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: medexUser?.appUserInfo?.mobileNumber } })}>View History</button>
                                     </div>
                                 </div>
                             </section> : ""

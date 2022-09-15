@@ -40,6 +40,7 @@ export const ordersSchema = {
     agreementName: ",",
     sponsorshipPercent: "",
   },
+  changelog:[],
   lineItems: [],
 
   totalAmount: 0,

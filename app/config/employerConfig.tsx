@@ -15,12 +15,14 @@ class CONFIG {
 
   employerService() {
     const configObj = {
-      // url:"http://localhost:3002",
-      url: "https://orders.play.medeintegra.dev",
+      //url:"http://localhost:3002",
+       url:"https://iam.play.medeintegra.dev",
       //url: "https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllEmployer: {
+          sponsorAgreements:"sponsor/agreements",
+          PackagesByAgreementId:"sponsor/agreements",
           createEmployer: "employer-agreements/create",
           getEmployers: "employer-agreements/list",
           getEmployerByAgrementid: "employer-agreements/agreement",
