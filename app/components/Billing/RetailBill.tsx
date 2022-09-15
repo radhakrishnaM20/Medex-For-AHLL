@@ -447,8 +447,9 @@ const RetailBill = () => {
           setOpen(true);
           router.push("./openBill");
         }
-        if (estimateRoutingStatus) {
         setEstimateOrderId(res?.data?.orderId)
+      //  router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${res?.data?.orderId}`);
+        if (estimateRoutingStatus) {
         console.log(res?.data?.orderId,"3order")
         setShowPopupEstimate(true)
           // router.push({
@@ -539,8 +540,8 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`,
-        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`,
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`,
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`,
 
         paymentOrderCreate.checkoutAmount =
           partialAmount > 0
@@ -666,7 +667,9 @@ const RetailBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`);
         }
+        
       } else {
       
         updateOpenOrder();
@@ -711,7 +714,7 @@ const RetailBill = () => {
     }
     updateOrderDetails();
   };
-  const EstimateHandler = () => {
+  const EstimateHandler = async() => {
     estimateRoutingStatus = true;
     
     /*
@@ -740,7 +743,9 @@ const RetailBill = () => {
       }
     }
     */
-    updateHandler();
+    await updateHandler();
+   // alert(estimateOrderId+''+apiSchemaData.orderId);
+    
   };
 
   const partialPayHandler = async () => {
