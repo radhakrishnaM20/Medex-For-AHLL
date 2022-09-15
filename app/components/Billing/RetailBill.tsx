@@ -974,7 +974,7 @@ const RetailBill = () => {
         : items?.sku?.skuDescription;
       lineItemsSchema.itemType = items?.skuType
         ? items?.skuType
-        : items?.sku?.skuType;
+        : "item";
       lineItemsSchema.status = LineItemStatus.CREATED;
       lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
       lineItemsSchema.unitPrice =
@@ -1008,57 +1008,57 @@ const RetailBill = () => {
       lineItemsSchema.remarks = "";
 
       console.log("line item updated schema", lineItemsSchema);
-      let lineItem = {
-        rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
-        rateCardName: items?.rateCardName
-          ? items?.rateCardName
-          : items?.planName,
-        itemId: items?.skuId ? items?.skuId : items?.sku?.skuId,
-        itemName: items?.skuName
-          ? items?.skuName
-          : items?.sku?.skuName
-          ? items?.sku?.skuName
-          : items?.doctorInfo?.doctorName,
-        itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
-        itemDescription: items?.skuDescription
-          ? items?.skuDescription
-          : items?.sku?.skuDescription,
-        itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        unitPrice:
-          // items?.skuPrice === 0 || items?.skuPrice
-          //   ? items?.skuPrice
-          //   : items?.sku?.itemPrice,
-          items?.sku?.skuPrice ||
-          (items?.newVisitTariff &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-            items?.visitCharge &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-            ? items?.sku?.skuPrice
-              ? items?.sku?.skuPrice
-              : items?.visitCharge
-            : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
-        price:
-          items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.sku?.skuPrice
-            ? items?.sku?.skuPrice *
-              (items?.sku?.quantity ? items?.sku?.quantity : 1)
-            : items?.visitCharge * 1,
-        taxInfo: items?.sku?.taxGroup?.taxGroupId
-          ? items?.sku?.taxGroup?.taxGroupId
-          : items?.taxGroup?.taxGroupId,
-        group: group,
-        subGroup: subGroup,
-        discountInfo: discountApplicableInfo,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelled: false,
-      };
+      // let lineItem = {
+      //   rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
+      //   rateCardName: items?.rateCardName
+      //     ? items?.rateCardName
+      //     : items?.planName,
+      //   itemId: items?.skuId ? items?.skuId : items?.sku?.skuId,
+      //   itemName: items?.skuName
+      //     ? items?.skuName
+      //     : items?.sku?.skuName
+      //     ? items?.sku?.skuName
+      //     : items?.doctorInfo?.doctorName,
+      //   itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+      //   itemDescription: items?.skuDescription
+      //     ? items?.skuDescription
+      //     : items?.sku?.skuDescription,
+      //   itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+      //   inclusions: items?.inclusions ? items?.inclusions : [],
+      //   unitPrice:
+      //     // items?.skuPrice === 0 || items?.skuPrice
+      //     //   ? items?.skuPrice
+      //     //   : items?.sku?.itemPrice,
+      //     items?.sku?.skuPrice ||
+      //     (items?.newVisitTariff &&
+      //       apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+      //       items?.visitCharge &&
+      //       apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+      //       ? items?.sku?.skuPrice
+      //         ? items?.sku?.skuPrice
+      //         : items?.visitCharge
+      //       : items?.skuPrice,
+      //   quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+      //   price:
+      //     items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //       ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //       : items?.sku?.skuPrice
+      //       ? items?.sku?.skuPrice *
+      //         (items?.sku?.quantity ? items?.sku?.quantity : 1)
+      //       : items?.visitCharge * 1,
+      //   taxInfo: items?.sku?.taxGroup?.taxGroupId
+      //     ? items?.sku?.taxGroup?.taxGroupId
+      //     : items?.taxGroup?.taxGroupId,
+      //   group: group,
+      //   subGroup: subGroup,
+      //   discountInfo: discountApplicableInfo,
+      //   targetFacilityInfo: targetFacilityInfo,
+      //   remarks: "",
+      //   isCancelled: false,
+      // };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItem.discountInfo.discountApliedIn =
+        lineItemsSchema.discountInfo.discountApliedIn =
           apiSchemaData?.discountInfo?.discountInfo?.discountType;
         lineItem.discountInfo.discount =
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
@@ -1066,15 +1066,15 @@ const RetailBill = () => {
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
           DiscountType.percentage
         ) {
-          lineItem.priceAfterDiscount =
-            lineItem.unitPrice * lineItem.quantity -
-            (lineItem.unitPrice *
-              lineItem.quantity *
+          lineItemsSchema.priceAfterDiscount =
+            lineItemsSchema.unitPrice * lineItem.quantity -
+            (lineItemsSchema.unitPrice *
+              lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
               100;
         } else {
-          lineItem.priceAfterDiscount =
-            lineItem.unitPrice * lineItem.quantity -
+          lineItemsSchema.priceAfterDiscount =
+            lineItemsSchema.unitPrice * lineItem.quantity -
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         }
       }
@@ -1109,8 +1109,8 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiSchemaData);
 
-      console.log(lineItem, "line items data in custom");
-      tableItemData.push(lineItem);
+      // console.log(lineItem, "line items data in custom");
+      tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);
     console.log(tableItemData, "tableItemData while adding");

@@ -61,6 +61,7 @@ export const lineItemsSchema ={
       facilityId: "",
       facilityName: "",
     },
+    
     taxAmount: 0,
     taxAfterDiscount: 0,
     netValue: 0,

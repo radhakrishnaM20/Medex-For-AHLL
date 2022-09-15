@@ -43,7 +43,7 @@ const ItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(ApiData, "hidecancel");
+  console.log(ApiData, "apidata itemlsit");
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -109,9 +109,9 @@ const ItemsList = ({
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
-      (group: any) => group.taxGroupId === contest.taxInfo
+      (group: any) => group.taxGroupId === contest.taxGroupInfo.taxGroupId
     );
-
+    
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
