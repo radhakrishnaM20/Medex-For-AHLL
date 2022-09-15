@@ -1,4 +1,5 @@
 //@ts-nocheck
+import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
 import fulfillmentService from "../../services/fulfillment.service"
 import CustomerInfo from "./customerInfo"
@@ -8,14 +9,18 @@ import TableList from "./tableItems"
 
 const OrdersDashBoard = () => {
     const [fulfillmentData, setFulfillmentData] = useState([])
-    const orderData = async () => {
-        const data = await fulfillmentService.getFulfillmentByOrderId('1f19beef-f4c3-4f62-96b3-def7cdd5c04a')
+    const router = useRouter();
+
+  let orderId = router.query.orderId;
+  
+    const orderData = async (orderId) => {
+        const data = await fulfillmentService.getFulfillmentByOrderId(orderId)
         setFulfillmentData(data?.data?.fullfillmentData)
     }
 
     useEffect(() => {
-        orderData()
-    }, [])
+        orderData(orderId)
+    }, [orderId])
     return (
         <div className=" ">
             <div className="min-w-0 flex-1 text-center">

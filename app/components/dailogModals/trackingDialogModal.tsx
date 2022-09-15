@@ -5,7 +5,7 @@ import { Status } from '../../constants/orders.constants';
 
 
 const TrackingDialogModal = (pageProps:any) => {
-
+    //console.log(pageProps   ,`pageProps`)
     const setShowTrackingModal =  pageProps.setShowTrackingModal;
     const statusesArray = pageProps.statusesArray;
     const showTrackingModal = pageProps.showTrackingModal;

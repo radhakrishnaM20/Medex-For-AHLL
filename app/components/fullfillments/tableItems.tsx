@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TrackingDialogModal from "../dailogModals/trackingDialogModal";
 import { Status } from '../../constants/orders.constants';
+import FullfillmentSlider from "./fullFillmentsSlider";
 
 
 
@@ -10,7 +11,11 @@ const TableList = ({
     const [showTrackingModal, setShowTrackingModal] = useState(false);
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
     const [statusesArray, setStatusesArray] = useState<any>();
+    const [show, setShow] = useState(false);
 
+    const showSlider = (e:any) => {
+        setShow(true);
+      };
     const openItemTrackDailog = (item: any) => {
         let statusesObj: any = {
             created: [],
@@ -128,8 +133,8 @@ const TableList = ({
                                             </td>
                                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 <div className="flex">
-                                                    <button onClick={() => {
-                                                        setShowTrackingModal(true)
+                                                    <button onClick={(e) => {
+                                                          showSlider(e);
                                                         setSelectedTrackingItem(items);
                                                         openItemTrackDailog(items);
                                                     }}
@@ -149,15 +154,19 @@ const TableList = ({
                     </div>
                 </div>
             </div>
-            {showTrackingModal && (
+            {/* {showTrackingModal && (
                 <TrackingDialogModal
                     statusesArray={statusesArray}
                     setShowTrackingModal={setShowTrackingModal}
                     showTrackingModal={showTrackingModal}
                     selectedTrackingItem={selectedTrackingItem}
                 />
-            )}
-        </>
+            )} */}
+          
+         
+         <FullfillmentSlider show={show} setShow={setShow} selectedTrackingItem={selectedTrackingItem}statusesArray={statusesArray}/>
+          
+         </>
     );
 };
 export default TableList;
