@@ -49,6 +49,10 @@ class CONFIG {
           updateTransactionInfoBycheckoutId:
             "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
+
+          createLineItemsForCancellation : '/LineItems-Cancellation/create',
+          updateCancelledLineItems : '/LineItems-Cancellation/updateLineItem',
+          getCancelledLineItem: '/LineItems-Cancellation/updateLineItem', 
         },
       },
     };
@@ -59,7 +63,6 @@ class CONFIG {
         break;
       case "play":
         // configObj.url = "http://localhost:3002";
-
         configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":

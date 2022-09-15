@@ -62,7 +62,7 @@ const BillCancelProgress = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
-
+ 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
@@ -116,7 +116,7 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.referrerName;
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
-
+ 
         apiSchemaFormat.employerInfo.employerId =
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =

@@ -25,7 +25,7 @@ import {
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, LineItemStatus } from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import Message from "./Message";
@@ -42,6 +42,8 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import creditNoteService from "../../services/creditNote.service";
+import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+
 
 const initialValues = {
   clientType: "",
@@ -188,7 +190,9 @@ const CorporateBill = () => {
           apiSchemaFormat.supportedDocuments,
           "apiSchemaFormat order in order id func"
         );
+
       }
+      
       console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;
@@ -315,6 +319,10 @@ const CorporateBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        // apiSchemaData?.lineItems?.map((item: any) => {
+        //   item.orderId = res?.data?.orderId;
+        // });
+        console.log("checking for orderId",apiSchemaData)
         //console.log(apiSchemaData.orderId, "1order");
         setEstimateOrderId(res?.data?.orderId)
         console.log(res?.data?.orderId,"2order")
@@ -582,7 +590,7 @@ const CorporateBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
     }
-    if (apiSchemaData.status === "open") {
+    if (apiSchemaData.status === MedexOrderStatus.OPEN || apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {
         CreateOrdersData();
         if (!estimateRoutingStatus) {
@@ -598,7 +606,7 @@ const CorporateBill = () => {
         }
       }
     }
-    if (apiSchemaData?.status == "cancelled") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -610,7 +618,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "closed") {
+    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -619,7 +627,7 @@ const CorporateBill = () => {
 
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
-    if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED && cancelReason == "") {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
 
@@ -785,7 +793,7 @@ const CorporateBill = () => {
           <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
           
-
+ 
           <BillCoorporate
             apiData={apiSchemaData}
             setTableItemData={setTableItemData}

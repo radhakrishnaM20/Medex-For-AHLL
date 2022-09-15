@@ -345,6 +345,7 @@ class CONFIG {
           skuByText: "ratecards/skus/search",
           skuGroup: "ratecards/skuGroups",
           skuSubGroup: "ratecards/skuSubGroups",
+          getAllRateCard: "preferences/preferenceType/RATE_CARDS",
         },
       },
     };

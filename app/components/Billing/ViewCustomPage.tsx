@@ -27,7 +27,11 @@ import {
 
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  LineItemStatus,
+} from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import Message from "./Message";
@@ -44,7 +48,7 @@ import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import BillSponsorInfo from "./BillSponsorInfo";
-
+import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 
 const initialValues = {
   clientType: "",
@@ -87,15 +91,15 @@ const ViewCustomPage = () => {
   const [alertMessage, setAlertMessage] = useState("");
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
-  const [showEstimatePopup, setShowEstimatePopup] = useState(false)
+  const [showEstimatePopup, setShowEstimatePopup] = useState(false);
   const [creditNotePopup, setCreditNotePopup] = useState(false);
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const [totalAmount, setTotalAmoiunt] = useState(0);
-  const [estimateOrderId, setEstimateOrderId] =useState("")
+  const [estimateOrderId, setEstimateOrderId] = useState("");
   let estimateRoutingStatus = false;
 
   var creditNoteID;
-    
+
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const approveCustomOrder = () => {
@@ -341,7 +345,6 @@ const ViewCustomPage = () => {
   console.log(apiSchemaData, "api schema data first");
   console.log(getDiscountStatus, "is discount enabled");
 
-
   // const getCreditNoteByPatientId = async () => {
   //   console.log(loggedInUser, "loggedinUser in po");
   //   console.log("first");
@@ -351,25 +354,21 @@ const ViewCustomPage = () => {
   //   );
   //   console.log(creditnote,"credite note first");
 
-
   //   creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
   //     if (router?.query?.orderId === creditNoteData?.orderId) {
   //       console.log(creditNoteData, "creditNoteData");
   //       setCreditNoteId(creditNoteData?.creditNoteId);
   //     }
   //     creditNoteID = creditNoteData?.creditNoteId;
-      
+
   //     console.log("1cn",creditNoteID);
   //     console.log("cn",creditNoteData);
   //   });
   //   //setCreditNotePopup(true);
   //  console.log("2cn",creditNoteID);
-  
+
   // };
   // console.log("3cn",creditNoteID);
-
-
-
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -385,23 +384,23 @@ const ViewCustomPage = () => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-        setEstimateOrderId(res?.data?.orderId)
+        setEstimateOrderId(res?.data?.orderId);
         //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
-          setShowEstimatePopup(true)
+          setShowEstimatePopup(true);
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-           alert("Updated successfully");
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-           alert("Updated successfully");
+          alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -498,7 +497,6 @@ const ViewCustomPage = () => {
   const updateOpenOrder = () => {
     // alert("calling update function")
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-      
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
@@ -515,10 +513,10 @@ const ViewCustomPage = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          setEstimateOrderId(res?.data?.orderId)
-       // setShowPopupEstimate(true)
-          setShowEstimatePopup(true)
-          console.log("jncjd")
+          setEstimateOrderId(res?.data?.orderId);
+          // setShowPopupEstimate(true)
+          setShowEstimatePopup(true);
+          console.log("jncjd");
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
@@ -658,7 +656,7 @@ const ViewCustomPage = () => {
       apiSchemaData.status = "open";
     }
 
-    if (apiSchemaData.status === "open") {
+    if (apiSchemaData.status === MedexOrderStatus.OPEN ||apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {
         CreateOrdersData();
         if (!estimateRoutingStatus) {
@@ -681,7 +679,7 @@ const ViewCustomPage = () => {
 
       // router.push("./openBill");
     }
-    if (apiSchemaData?.status == "cancelled") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -695,7 +693,7 @@ const ViewCustomPage = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "closed") {
+    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -791,8 +789,7 @@ const ViewCustomPage = () => {
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
-  console.log(apiSchemaData, "SchemaData hakshkda")
-
+  console.log(apiSchemaData, "SchemaData hakshkda");
 
   const getCreditNoteByPatientId = async () => {
     console.log(loggedInUser, "loggedinUser in po");
@@ -801,8 +798,7 @@ const ViewCustomPage = () => {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       apiSchemaData?.customerInfo?.appUserId
     );
-    console.log(creditnote,"credite note first");
-
+    console.log(creditnote, "credite note first");
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
@@ -810,22 +806,19 @@ const ViewCustomPage = () => {
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
-      
-      console.log("1cn",creditNoteID);
-      console.log("cn",creditNoteData);
+
+      console.log("1cn", creditNoteID);
+      console.log("cn", creditNoteData);
     });
     //setCreditNotePopup(true);
-   console.log("2cn",creditNoteID);
-  
+    console.log("2cn", creditNoteID);
   };
-  console.log("3cn",creditNoteID);
-
+  console.log("3cn", creditNoteID);
 
   const canceRefund = () => {
-
     //let orderId = apiSchemaData?.orderId;
-    setCreditNotePopup(true)
-    console.log("printcreditnote")
+    setCreditNotePopup(true);
+    console.log("printcreditnote");
     // Router.push({
     //   pathname: "creditNote",
     //   query: { orderId },
@@ -841,15 +834,14 @@ const ViewCustomPage = () => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemId;
           if (
-            res?.itemId === items?.itemInfo?.itemId &&
-            res?.rateCardId === items?.rateCardId &&
+            res?.itemId === items?.sku?.skuId &&
+            res?.rateCardInfo?.rateCardId === items?.rateCardId &&
             apiSchemaData?.orderType === MedexOrderType.RETAIL
           ) {
             itemStatus = true;
@@ -857,7 +849,7 @@ const ViewCustomPage = () => {
             setAlertMessage("Are you sure want to Add Another Item");
             tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           } else if (
-            res?.itemId === items?.itemInfo?.itemId &&
+            res?.itemId ===  items?.sku?.skuId &&
             apiSchemaData?.orderType !== MedexOrderType.RETAIL
           ) {
             itemStatus = true;
@@ -895,6 +887,12 @@ const ViewCustomPage = () => {
           : items?.itemInfo?.subGroup?.subGroupName,
       };
 
+      const discountApplicableInfo = {
+        isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
+        // discountType: items?.sku?.discountInfo?.discountType,
+        // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
+      };
+
       const discountInfo = {
         isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
         discountType: items?.discountInfo?.discountType,
@@ -904,41 +902,162 @@ const ViewCustomPage = () => {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
-      let lineItem = {
-        rateCardId: items?.rateCardId,
-        rateCardName: items?.rateCardName,
-        itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-        itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
-        itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-        itemDescription: items?.skuDescription
-          ? items?.skuDescription
-          : items?.itemInfo?.itemDescription,
-        itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        unitPrice:
-          // items?.skuPrice === 0 || items?.skuPrice
-          //   ? items?.skuPrice
-          //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice &&
-          apiSchemaData?.orderType !== MedexOrderType.CUSTOM
-            ? items?.itemInfo?.itemPrice
-            : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-        price:
-          items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
-          ? items?.itemInfo?.taxGroup?.taxGroupId
-          : items?.taxGroup?.taxGroupId,
-        group: group,
-        subGroup: subGroup,
-        discountInfo: discountInfo,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelled: false,
-      };
+
+      // lineItemsSchema.rateCardInfo.rateCardId = items?.rateCardId
+      //   ? items?.rateCardId
+      //   : items?.planId;
+      // lineItemsSchema.rateCardInfo.rateCardName = items?.rateCardName
+      //   ? items?.rateCardName
+      //   : items?.planName;
+      // lineItemsSchema.itemId = items?.skuId ? items?.skuId : items?.sku?.skuId;
+      // lineItemsSchema.itemName = items?.skuName
+      //   ? items?.skuName
+      //   : items?.sku?.skuName
+      //   ? items?.sku?.skuName
+      //   : items?.doctorInfo?.doctorName;
+      // lineItemsSchema.itemCode = items?.skuCode
+      //   ? items?.skuCode
+      //   : items?.sku?.skuCode;
+      // lineItemsSchema.itemDescription = items?.skuDescription
+      //   ? items?.skuDescription
+      //   : items?.sku?.skuDescription;
+      // lineItemsSchema.itemType = items?.skuType ? items?.skuType : "item";
+      // lineItemsSchema.status = LineItemStatus.CREATED;
+      // lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
+      // lineItemsSchema.unitPrice =
+      //   items?.sku?.skuPrice ||
+      //   (items?.newVisitTariff &&
+      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+      //     items?.visitCharge &&
+      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+      //     ? items?.sku?.skuPrice
+      //       ? items?.sku?.skuPrice
+      //       : items?.visitCharge
+      //     : items?.skuPrice;
+      // lineItemsSchema.quantity = items?.skuQuantity
+      //   ? items?.sku?.itemQuantity
+      //   : 1;
+      // lineItemsSchema.price =
+      //   items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //     ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //     : items?.sku?.skuPrice
+      //     ? items?.sku?.skuPrice *
+      //       (items?.sku?.quantity ? items?.sku?.quantity : 1)
+      //     : items?.visitCharge * 1;
+      // lineItemsSchema.group = group;
+      // lineItemsSchema.subGroup = subGroup;
+      // lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
+      //   ? items?.sku?.taxGroup?.taxGroupId
+      //   : items?.taxGroup?.taxGroupId;
+      // lineItemsSchema.taxGroupInfo.taxGroupName = items?.sku?.taxGroup
+      //   ?.taxGroupName
+      //   ? items?.sku?.taxGroup?.taxGroupName
+      //   : items?.taxGroup?.taxGroupName;
+      // lineItemsSchema.discountInfo = discountApplicableInfo;
+
+      // lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+      // lineItemsSchema.remarks = "";
+      let lineItemsSchema={
+        rateCardInfo:{
+          rateCardId : items?.rateCardId
+        ? items?.rateCardId
+        : items?.planId,
+        rateCardName : items?.rateCardName
+        ? items?.rateCardName
+        : items?.planName
+        },
+      
+      itemId :items?.skuId ? items?.skuId : items?.sku?.skuId,
+      itemName : items?.skuName
+        ? items?.skuName
+        : items?.sku?.skuName
+        ? items?.sku?.skuName
+        : items?.doctorInfo?.doctorName,
+      itemCode : items?.skuCode
+        ? items?.skuCode
+        : items?.sku?.skuCode,
+      itemDescription : items?.skuDescription
+        ? items?.skuDescription
+        : items?.sku?.skuDescription,
+      itemType : items?.skuType
+        ? items?.skuType
+        : items?.sku?.skuType,
+      status : LineItemStatus.CREATED,
+      inclusions : items?.inclusions ? items?.inclusions : [],
+      unitPrice :
+        items?.sku?.skuPrice ||
+        (items?.newVisitTariff &&
+          apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+          items?.visitCharge &&
+          apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+          ? items?.sku?.skuPrice
+            ? items?.sku?.skuPrice
+            : items?.visitCharge
+          : items?.skuPrice,
+      quantity : items?.skuQuantity
+        ? items?.sku?.itemQuantity
+        : 1,
+      price :
+        items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          : items?.sku?.skuPrice
+          ? items?.sku?.skuPrice *
+            (items?.sku?.quantity ? items?.sku?.quantity : 1)
+          : items?.visitCharge * 1,
+      group : group,
+      subGroup : subGroup,
+      taxGroupInfo:{
+        taxGroupId : items?.sku?.taxGroup?.taxGroupId
+        ? items?.sku?.taxGroup?.taxGroupId
+        : items?.taxGroup?.taxGroupId,
+        taxGroupName : items?.sku?.taxGroup
+        ?.taxGroupName
+        ? items?.sku?.taxGroup?.taxGroupName
+        : items?.taxGroup?.taxGroupName
+      },
+      
+      discountInfo : discountApplicableInfo,
+      targetFacilityInfo : targetFacilityInfo,
+      remarks : "",
+      }
+
+      console.log("line item updated schema", lineItemsSchema);
+
+      // let lineItem = {
+      //   rateCardId: items?.rateCardId,
+      //   rateCardName: items?.rateCardName,
+      //   itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
+      //   itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
+      //   itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
+      //   itemDescription: items?.skuDescription
+      //     ? items?.skuDescription
+      //     : items?.itemInfo?.itemDescription,
+      //   itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
+      //   inclusions: items?.inclusions ? items?.inclusions : [],
+      //   unitPrice:
+      //     // items?.skuPrice === 0 || items?.skuPrice
+      //     //   ? items?.skuPrice
+      //     //   : items?.itemInfo?.itemPrice,
+      //     items?.itemInfo?.itemPrice &&
+      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM
+      //       ? items?.itemInfo?.itemPrice
+      //       : items?.skuPrice,
+      //   quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
+      //   price:
+      //     items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //       ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+      //       : items?.itemInfo?.itemPrice *
+      //         (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+      //   taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
+      //     ? items?.itemInfo?.taxGroup?.taxGroupId
+      //     : items?.taxGroup?.taxGroupId,
+      //   group: group,
+      //   subGroup: subGroup,
+      //   discountInfo: discountInfo,
+      //   targetFacilityInfo: targetFacilityInfo,
+      //   remarks: "",
+      //   isCancelled: false,
+      // };
 
       //   itemId: items?.skuId,
       //   itemName: items?.skuName,
@@ -970,8 +1089,8 @@ const ViewCustomPage = () => {
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiSchemaData);
 
-      console.log(lineItem, "line items data in custom");
-      tableItemData.push(lineItem);
+      // console.log(lineItem, "line items data in custom");
+      tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);
     console.log(tableItemData, "tableItemData while adding");
@@ -998,16 +1117,16 @@ const ViewCustomPage = () => {
       </div>
       <div>
         <CreditNotePopup
-        creditNoteID={creditNoteId}
-        open={creditNotePopup}
-        setOpen={setCreditNotePopup}
+          creditNoteID={creditNoteId}
+          open={creditNotePopup}
+          setOpen={setCreditNotePopup}
         />
       </div>
       <div>
         <DownloadPopupEstimate
-        orderID={estimateOrderId}
-        open={showEstimatePopup}
-        setOpen={setShowEstimatePopup}
+          orderID={estimateOrderId}
+          open={showEstimatePopup}
+          setOpen={setShowEstimatePopup}
         />
       </div>
       <div className="flex border-b">
@@ -1031,10 +1150,10 @@ const ViewCustomPage = () => {
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
       {apiSchemaData?.employerInfo?.employerId === null ||
-          apiSchemaData?.employerInfo?.employerId === undefined ||
-          apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
+      apiSchemaData?.employerInfo?.employerId === undefined ||
+      apiSchemaData?.employerInfo?.employerId === "" ? null : (
+        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+      )}
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>

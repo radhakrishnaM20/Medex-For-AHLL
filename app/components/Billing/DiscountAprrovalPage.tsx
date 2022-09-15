@@ -350,7 +350,7 @@ const RetailBill = () => {
     Number(paidAmount) / 100 -
     cancelledAmount;
 
-  console.log(dueAmount, "due amount to pass ");
+  // console.log(dueAmount, "due amount to pass ");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -711,7 +711,7 @@ const RetailBill = () => {
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountApliedIn = item?.discountInfo?.discountType;
+        res.discountType = item?.discountInfo?.discountType;
         res.discount = item?.discountInfo?.discountValue;
         if (item?.discountInfo?.discountType === DiscountType.percentage) {
           res.priceAfterDiscount =
@@ -738,7 +738,7 @@ const RetailBill = () => {
       approvalRequiered: item?.approvalRequiered,
       documentsRequired: item?.documentsRequired,
     };
-    console.log(item, "discount info in apply discount");
+    // console.log(item, "discount info in apply discount");
     if (item?.approvalRequiered === true) {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
@@ -956,7 +956,7 @@ const RetailBill = () => {
     return tableItemData;
   };
 
-  console.log(discountInfo, " discount info");
+  // console.log(discountInfo, " discount info");
 
   return (
     <>
