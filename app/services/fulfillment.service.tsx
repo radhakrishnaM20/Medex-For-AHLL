@@ -58,6 +58,12 @@ class FulfillmentService {
       url: `${this.ordersConfig.url}/${this.config.listFulfillments}?orderId=${orderId}`,
     });
   }
+  getFulfillmentByOrderId(orderId:string){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.config.fulfillmentByOrderId}/${orderId}`,
+    });
+  }
 }
 
 const fulfillmentService = new FulfillmentService();

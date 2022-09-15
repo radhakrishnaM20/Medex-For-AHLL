@@ -9,7 +9,7 @@ import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
-import router, { useRouter } from "next/router";
+import router, { Router, useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import moment from "moment";
 import DailogBox from "./DailogBox";
@@ -70,8 +70,7 @@ const BillActionCenter = ({
   checkoutHide,
   documentsRequired,
   orderID
-}: any) =>
- {
+}: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
@@ -95,7 +94,7 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
 
   console.log("ordersschemaaa", ApiData);
-  
+
   //const orderID=ApiData?.orderId
   console.log(orderID, "PleaseGetThisOrderId")
   console.log(orderID, "myorder")
@@ -203,16 +202,16 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
-      EstimateHandler()
-      //updateHandler()
-      
+    EstimateHandler()
+    //updateHandler()
+
 
 
     //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
     //router.push({
-      //pathname: "/print/estimatePdf",
-      //query: { orderId: orderId },
+    //pathname: "/print/estimatePdf",
+    //query: { orderId: orderId },
     //});
   };
 
@@ -263,7 +262,7 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
-   
+
 
     const creditNoteShema = {
       invoiceId: "",
@@ -446,7 +445,9 @@ const BillActionCenter = ({
   }
   console.log(ApiData, "check status for custom")
 
-
+  const fullFillmentModel = () => {
+    console.log("Popup window");
+  }
 
   const popupModel = () => {
     console.log("Popup window");
@@ -580,16 +581,10 @@ const BillActionCenter = ({
 
           {tableItemData.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                discountAdmin ||
-                ApiData?.status ===
-                MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
-
+              
+{ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN  ? 
                 <div>
-                  {ApiData?.discountInfo?.discountStatus ===
-                    DiscountStatus.pending ? null : (
+              
                     <button
                       onClick={updateHandler}
                       style={{
@@ -600,9 +595,9 @@ const BillActionCenter = ({
                     >
                       Save as Draft
                     </button>
-                  )}
+                
                 </div>
-              )}
+              :null}
 
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
                 ApiData?.status === MedexOrderStatus.NEW ? (
@@ -647,6 +642,7 @@ const BillActionCenter = ({
                     ApiData?.status === MedexOrderStatus.CANCELLED ||
                     ApiData?.status ===
                     MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                    (ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ||
                     (ApiData?.status === MedexOrderStatus.NEW &&
                       ApiData?.orderType === MedexOrderType.CUSTOM) ||
                     ApiData?.status ===
@@ -843,36 +839,12 @@ const BillActionCenter = ({
                 </button>
               ) : null}
 
-              {
+              {/* {
                 ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ?
-                (
-                  <div className="flex-auto flex gap-x-1 items-center justify-end">
-                    {showPrintInvoice && ApiData?.payments?.length > 0 ? (<button
-                      onClick={()=>popupModel()}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Download Invoice
-                    </button>
-                    ) : null
-                    }
-                    <button
-                      type="submit"
-                      className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Full Fillment
-                    </button>
-                  </div>
-
-                ) : null
-              }
-
-              {
-                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ?
                   (
                     <div className="flex-auto flex gap-x-1 items-center justify-end">
-                      {showPrintInvoice ? (<button
-                        onClick={()=>popupModel()}
+                      {showPrintInvoice && ApiData?.payments?.length > 0 ? (<button
+                        onClick={() => popupModel()}
                         type="submit"
                         className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
@@ -880,15 +852,57 @@ const BillActionCenter = ({
                       </button>
                       ) : null
                       }
-                      <button
-                        type="submit"
+                      <a
+                        // onClick={() => {
+
+                        //   fullFillmentModel()
+                        // }}
+
                         className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Full Fillment
-                      </button>
+                      </a>
                     </div>
 
                   ) : null
+              } */}
+
+              {
+                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ?
+                  (
+                    <div className="flex-auto flex gap-x-1 items-center justify-end">
+                      {showPrintInvoice ? (<button
+                        onClick={() => popupModel()}
+                        type="submit"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Download Invoice
+                      </button>
+                      ) : null
+                      }
+
+                    </div>
+
+                  ) : null
+              }
+              {ApiData?.status === MedexOrderStatus.CLOSED ?
+                <div className="flex-auto flex gap-x-1 items-center justify-end">
+                  <button
+                    onClick={() => {
+                      router.push({
+                        pathname: "../fulfillments/orderDashboard",
+                        query: { orderId: orderId }
+                      })
+                    }}
+                    type="submit"
+                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Full Fillment
+                  </button>
+                </div>
+                :
+                null
+
               }
 
               {hidecancel &&
@@ -945,8 +959,8 @@ const BillActionCenter = ({
       </div>
       <div>
         <DownloadPopup
-        open={showPopup}
-        setOpen={setShowPopup}
+          open={showPopup}
+          setOpen={setShowPopup}
         />
         {/* <DownloadPopupEstimate
         orderID= {ApiData}

@@ -538,12 +538,13 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`),
-          (paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? Math.round(partialAmount * 100)
-              : Math.round(apiSchemaData?.totalAfterDiscount) * 100);
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`,
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`,
+
+        paymentOrderCreate.checkoutAmount =
+          partialAmount > 0
+            ? Math.round(partialAmount * 100)
+            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
 
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
@@ -664,7 +665,9 @@ const RetailBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`);
         }
+        
       } else {
         updateOpenOrder();
         if (!estimateRoutingStatus) {
@@ -708,7 +711,7 @@ const RetailBill = () => {
     }
     updateOrderDetails();
   };
-  const EstimateHandler = () => {
+  const EstimateHandler = async() => {
     estimateRoutingStatus = true;
     alert('hi');
 
@@ -738,7 +741,9 @@ const RetailBill = () => {
       }
     }
     */
-    updateHandler();
+    await updateHandler();
+   // alert(estimateOrderId+''+apiSchemaData.orderId);
+    
   };
 
   const partialPayHandler = async () => {
