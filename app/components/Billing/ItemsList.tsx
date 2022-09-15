@@ -49,7 +49,7 @@ const ItemsList = ({
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData.length > 0) {
-        console.log("called length", tableItemData);
+       
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
@@ -64,8 +64,9 @@ const ItemsList = ({
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
-              localSponshipAmount = data?.sponsorshipPercent
-                ? (Number(data?.sponsorshipPercent) * totalPackageNetAmount) /
+              console.log("called length", tableItemData,totalPackageNetAmount);
+              localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+                ? (Number(data?.sponsorshipInfo?.sponsorship) * totalPackageNetAmount) /
                   100
                 : data?.employerToPay
                 ? data?.employerToPay
@@ -109,7 +110,7 @@ const ItemsList = ({
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
-      (group: any) => group.taxGroupId === contest.taxGroupInfo.taxGroupId
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
     
     let totalTaxPer = 0;
@@ -144,6 +145,7 @@ const ItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
+    console.log(itemId, tableItemData)
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -164,7 +166,7 @@ const ItemsList = ({
         tempTableItemData[idx].discount = Number(e.target.value)
           ? Number(e.target.value)
           : 0;
-        if (tableItemData[idx]?.discountApliedIn === "%") {
+        if (tableItemData[idx]?.discountType === "%") {
           if (
             Number(e.target.value) >
             Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
@@ -186,7 +188,7 @@ const ItemsList = ({
             setTableItemData(tempTableItemData);
           }
         }
-        if (tableItemData[idx]?.discountApliedIn === "₹") {
+        if (tableItemData[idx]?.discountType === "₹") {
           if (
             Number(e.target.value) >
             Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
@@ -212,7 +214,7 @@ const ItemsList = ({
     tableItemData?.map((item: any) => {
       if (item?.itemId === contest?.itemId) {
         tempTableItemData[idx].discount = 0;
-        tempTableItemData[idx].discountApliedIn = e.target.value;
+        tempTableItemData[idx].discountType = e.target.value;
         setTableItemData(tempTableItemData);
       }
     });
@@ -225,7 +227,7 @@ const ItemsList = ({
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if (tableItemData[idx].discountApliedIn === "%") {
+      if (tableItemData[idx].discountType === "%") {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           (tableItemData[idx].unitPrice *
@@ -235,7 +237,7 @@ const ItemsList = ({
 
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else if (tableItemData[idx].discountApliedIn === "₹") {
+      } else if (tableItemData[idx].discountType === "₹") {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           tableItemData[idx].discount;
@@ -254,7 +256,7 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountApliedIn === "%") {
+      if (tableData[idx].discountType === "%") {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -268,7 +270,7 @@ const ItemsList = ({
         // tableData[idx].price =
         //   tableData[idx].unitPrice * tableData[idx].quantity -
         //   tableData[idx].unitPrice * tableData[idx].quantity;
-      } else if (tableData[idx].discountApliedIn === "₹") {
+      } else if (tableData[idx].discountType === "₹") {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           tableData[idx].discount;
@@ -533,7 +535,7 @@ const ItemsList = ({
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
+                              {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
 
@@ -607,11 +609,11 @@ const ItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo
-                                        ?.discountApliedIn ===
+                                        ?.discountType ===
                                       DiscountType.percentage
                                         ? "%"
                                         : contest?.discountInfo
-                                            ?.discountApliedIn ===
+                                            ?.discountType ===
                                           DiscountType.rupee
                                         ? "₹"
                                         : "--"}
@@ -680,9 +682,9 @@ const ItemsList = ({
                             <td
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                            >
+                            > 
                               {Math.round(contest?.sponsorshipAmount)}
-                              <span>({contest?.sponsorshipPercent}%)</span>
+                              <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

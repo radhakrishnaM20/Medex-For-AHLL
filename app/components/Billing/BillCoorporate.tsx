@@ -7,12 +7,13 @@ import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
 import AgreementSlider from "./AgreementSlider";
+import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 
 const BillInfo = ({
   apiData,
@@ -154,23 +155,16 @@ const BillInfo = ({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
+
     let agreementInfo = {
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-    let objlineItemsSchema = {};
-    objlineItemsSchema.orderId = router?.query?.orderId;
-    objlineItemsSchema.itemId = skuInclusion?.packageId;
-    objlineItemsSchema.itemName = skuInclusion?.package?.skuName;
-    objlineItemsSchema.itemCode = skuInclusion?.package?.skuCode;
-    objlineItemsSchema.itemDescription = skuInclusion?.package?.skuDescription;
-    objlineItemsSchema.itemType = skuInclusion?.package?.skuType
-      ? skuInclusion?.package?.skuType
-      : "package";
-    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
+
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
+      
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
@@ -181,7 +175,7 @@ const BillInfo = ({
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
-      objInclusionsSchema.status = "";
+      objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.statusLog = [];
       objInclusionsSchema.unitPrice =
         skuInclusion?.package?.inclusions?.[j]?.skuPrice;
@@ -198,33 +192,143 @@ const BillInfo = ({
       };
       objInclusionsSchema.subGroup = {
         subGroupId:
-          skuInclusion?.package?.inclusions?.[j]?.skuGubGroup?.skuSubGroupId,
+          skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
         subGroupName:
           skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
-      objInclusionsSchema.taxInfo =
-        skuInclusion?.package?.inclusions?.[j].taxGroup?.taxGroupId;
+
+      objInclusionsSchema.taxGroupInfo =
+        skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup: "";
       inclusions.push(objInclusionsSchema);
     }
-    objlineItemsSchema.inclusions = inclusions;
-    objlineItemsSchema.status = "";
-    objlineItemsSchema.statusLog = [];
-    objlineItemsSchema.unitPrice = skuInclusion?.package?.skuPrice;
-    objlineItemsSchema.quantity = skuInclusion?.quantity
+
+
+    let lineItemsSchema = { 
+      agreementInfo : agreementInfo,
+      itemId : skuInclusion?.packageId,
+      itemName : skuInclusion?.package?.skuName,
+      itemCode : skuInclusion?.package?.skuCode,
+      itemDescription : skuInclusion?.package?.skuDescription,
+      itemType : skuInclusion?.package?.skuType,
+      sponsorshipInfo : {
+        sponsorship : skuInclusion?.sponsorshipPercent,
+      },
+      inclusions : inclusions,
+      status : LineItemStatus.CREATED,
+      statusLog : [],
+      unitPrice : skuInclusion?.package?.skuPrice,    
+      quantity : skuInclusion?.quantity
       ? skuInclusion?.quantity
-      : 1;
-    objlineItemsSchema.price = skuInclusion?.package?.skuPrice * 1;
-    objlineItemsSchema.group = {
-      groupId: skuInclusion?.package?.suGroup?.skuGroupId,
-      groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
-    };
-    objlineItemsSchema.subGroup = {
-      subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
-      subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
-    };
-    objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
-    objlineItemsSchema.agreementInfo = agreementInfo;
-    tableItemData.push(objlineItemsSchema);
+      : 1,  
+      price : skuInclusion?.package?.skuPrice * 1,
+      group : {
+        groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+        groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+      },
+      subGroup : {
+        subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+        subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+      },
+      targetFacilityInfo : targetFacilityInfo,
+    }
+
+    // lineItemsSchema.agreementInfo = agreementInfo;
+    // lineItemsSchema.itemId = skuInclusion?.packageId;
+    // lineItemsSchema.itemName = skuInclusion?.package?.skuName;
+    // lineItemsSchema.itemCode = skuInclusion?.package?.skuCode;
+    // lineItemsSchema.itemDescription = skuInclusion?.package?.skuDescription;
+    // lineItemsSchema.itemType = skuInclusion?.package?.skuType
+    //   ? skuInclusion?.package?.skuType
+    //   : "package";
+    // lineItemsSchema.sponsorshipInfo.sponsorship =
+    //   skuInclusion?.sponsorshipPercent;
+    // lineItemsSchema.inclusions = inclusions;
+    // lineItemsSchema.status = LineItemStatus.CREATED;
+    // lineItemsSchema.statusLog = [];
+    // lineItemsSchema.unitPrice = skuInclusion?.package?.skuPrice;
+    // lineItemsSchema.quantity = skuInclusion?.quantity
+    //   ? skuInclusion?.quantity
+    //   : 1;
+    // lineItemsSchema.price = skuInclusion?.package?.skuPrice * 1;
+    // lineItemsSchema.group = {
+    //   groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+    //   groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+    // };
+    // lineItemsSchema.subGroup = {
+    //   subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+    //   subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+    // };
+    // lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+   
+
+    // let objlineItemsSchema = {};
+    // objlineItemsSchema.orderId = router?.query?.orderId;
+    // objlineItemsSchema.itemId = skuInclusion?.packageId;
+    // objlineItemsSchema.itemName = skuInclusion?.package?.skuName;
+    // objlineItemsSchema.itemCode = skuInclusion?.package?.skuCode;
+    // objlineItemsSchema.itemDescription = skuInclusion?.package?.skuDescription;
+    // objlineItemsSchema.itemType = skuInclusion?.package?.skuType
+    //   ? skuInclusion?.package?.skuType
+    //   : "package";
+    // objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
+    // let inclusions: any = [];
+    // for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
+    //   let objInclusionsSchema = {};
+    //   objInclusionsSchema.itemId =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuId;
+    //   objInclusionsSchema.itemName =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuName;
+    //   objInclusionsSchema.itemCode =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuCode;
+    //   objInclusionsSchema.itemDescription =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+    //   objInclusionsSchema.itemType =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuType;
+    //   objInclusionsSchema.status = "";
+    //   objInclusionsSchema.statusLog = [];
+    //   objInclusionsSchema.unitPrice =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuPrice;
+    //   objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
+    //     ?.quantity
+    //     ? skuInclusion?.package?.inclusions?.[j]?.quantity
+    //     : 1;
+    //   objInclusionsSchema.price =
+    //     skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
+    //   objInclusionsSchema.group = {
+    //     groupId: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+    //     groupName:
+    //       skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
+    //   };
+    //   objInclusionsSchema.subGroup = {
+    //     subGroupId:
+    //       skuInclusion?.package?.inclusions?.[j]?.skuGubGroup?.skuSubGroupId,
+    //     subGroupName:
+    //       skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+    //   };
+    //   objInclusionsSchema.taxInfo =
+    //     skuInclusion?.package?.inclusions?.[j].taxGroupInfo?.taxGroupId;
+    //   inclusions.push(objInclusionsSchema);
+    // }
+
+    // objlineItemsSchema.inclusions = inclusions;
+    // objlineItemsSchema.status = "";
+    // objlineItemsSchema.statusLog = [];
+    // objlineItemsSchema.unitPrice = skuInclusion?.package?.skuPrice;
+    // objlineItemsSchema.quantity = skuInclusion?.quantity
+    //   ? skuInclusion?.quantity
+    //   : 1;
+    // objlineItemsSchema.price = skuInclusion?.package?.skuPrice * 1;
+    // objlineItemsSchema.group = {
+    //   groupId: skuInclusion?.package?.suGroup?.skuGroupId,
+    //   groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+    // };
+    // objlineItemsSchema.subGroup = {
+    //   subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+    //   subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+    // };
+    // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+    // objlineItemsSchema.agreementInfo = agreementInfo;
+    tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
   };

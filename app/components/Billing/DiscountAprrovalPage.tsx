@@ -711,7 +711,7 @@ const RetailBill = () => {
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountApliedIn = item?.discountInfo?.discountType;
+        res.discountType = item?.discountInfo?.discountType;
         res.discount = item?.discountInfo?.discountValue;
         if (item?.discountInfo?.discountType === DiscountType.percentage) {
           res.priceAfterDiscount =

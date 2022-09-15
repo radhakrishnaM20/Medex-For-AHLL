@@ -800,7 +800,7 @@ const RetailBill = () => {
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountInfo.discountApliedIn = item?.discountInfo?.discountType;
+        res.discountInfo.discountType = item?.discountInfo?.discountType;
         res.discountInfo.discount = item?.discountInfo?.discountValue;
         if (item?.discountInfo?.discountType === DiscountType.percentage) {
           res.priceAfterDiscount =
@@ -879,7 +879,7 @@ const RetailBill = () => {
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
-    console.log("items1223", items);
+    console.log("items1223", items, tableItemData);
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
@@ -891,8 +891,8 @@ const RetailBill = () => {
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemId;
           if (
-            res?.itemId === items?.itemInfo?.itemId &&
-            res?.rateCardId === items?.rateCardId &&
+            res?.itemId === items?.sku?.skuId &&
+            res?.rateCardInfo?.rateCardId === items?.rateCardId &&
             apiSchemaData?.orderType === MedexOrderType.RETAIL
           ) {
             itemStatus = true;
@@ -900,7 +900,7 @@ const RetailBill = () => {
             setAlertMessage("Are you sure want to Add Another Item");
             tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           } else if (
-            res?.itemId === items?.itemInfo?.itemId &&
+            res?.itemId === items?.sku?.skuId  &&
             apiSchemaData?.orderType !== MedexOrderType.RETAIL
           ) {
             itemStatus = true;
@@ -954,30 +954,34 @@ const RetailBill = () => {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
 
-      lineItemsSchema.rateCardInfo.rateCardId = items?.rateCardId
+      let lineItemsSchema={
+        rateCardInfo:{
+          rateCardId : items?.rateCardId
         ? items?.rateCardId
-        : items?.planId;
-      lineItemsSchema.rateCardInfo.rateCardName = items?.rateCardName
+        : items?.planId,
+        rateCardName : items?.rateCardName
         ? items?.rateCardName
-        : items?.planName;
-      lineItemsSchema.itemId = items?.skuId ? items?.skuId : items?.sku?.skuId;
-      lineItemsSchema.itemName = items?.skuName
+        : items?.planName
+        },
+      
+      itemId :items?.skuId ? items?.skuId : items?.sku?.skuId,
+      itemName : items?.skuName
         ? items?.skuName
         : items?.sku?.skuName
         ? items?.sku?.skuName
-        : items?.doctorInfo?.doctorName;
-      lineItemsSchema.itemCode = items?.skuCode
+        : items?.doctorInfo?.doctorName,
+      itemCode : items?.skuCode
         ? items?.skuCode
-        : items?.sku?.skuCode;
-      lineItemsSchema.itemDescription = items?.skuDescription
+        : items?.sku?.skuCode,
+      itemDescription : items?.skuDescription
         ? items?.skuDescription
-        : items?.sku?.skuDescription;
-      lineItemsSchema.itemType = items?.skuType
+        : items?.sku?.skuDescription,
+      itemType : items?.skuType
         ? items?.skuType
-        : "item";
-      lineItemsSchema.status = LineItemStatus.CREATED;
-      lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
-      lineItemsSchema.unitPrice =
+        : items?.sku?.skuType,
+      status : LineItemStatus.CREATED,
+      inclusions : items?.inclusions ? items?.inclusions : [],
+      unitPrice :
         items?.sku?.skuPrice ||
         (items?.newVisitTariff &&
           apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
@@ -986,26 +990,34 @@ const RetailBill = () => {
           ? items?.sku?.skuPrice
             ? items?.sku?.skuPrice
             : items?.visitCharge
-          : items?.skuPrice;
-      lineItemsSchema.quantity = items?.skuQuantity
+          : items?.skuPrice,
+      quantity : items?.skuQuantity
         ? items?.sku?.itemQuantity
-        : 1;
-      lineItemsSchema.price =
+        : 1,
+      price :
         items?.skuPrice * (items?.quantity ? items?.quantity : 1)
           ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
           : items?.sku?.skuPrice
           ? items?.sku?.skuPrice *
             (items?.sku?.quantity ? items?.sku?.quantity : 1)
-          : items?.visitCharge * 1;
-      lineItemsSchema.group = group;
-      lineItemsSchema.subGroup = subGroup;
-      lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
+          : items?.visitCharge * 1,
+      group : group,
+      subGroup : subGroup,
+      taxGroupInfo:{
+        taxGroupId : items?.sku?.taxGroup?.taxGroupId
         ? items?.sku?.taxGroup?.taxGroupId
-        : items?.taxGroup?.taxGroupId;
-      // lineItemsSchema.discountInfo.discountValue =
-      //update discount schema
-      lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
-      lineItemsSchema.remarks = "";
+        : items?.taxGroup?.taxGroupId,
+        taxGroupName : items?.sku?.taxGroup
+        ?.taxGroupName
+        ? items?.sku?.taxGroup?.taxGroupName
+        : items?.taxGroup?.taxGroupName
+      },
+      
+      discountInfo : discountApplicableInfo,
+      targetFacilityInfo : targetFacilityInfo,
+      remarks : "",
+      }
+      
 
       console.log("line item updated schema", lineItemsSchema);
       // let lineItem = {
@@ -1058,23 +1070,23 @@ const RetailBill = () => {
       // };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItemsSchema.discountInfo.discountApliedIn =
+        lineItemsSchema.discountInfo.discountType =
           apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItem.discountInfo.discount =
+        lineItemsSchema.discountInfo.discount =
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
           DiscountType.percentage
         ) {
           lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItem.quantity -
+            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             (lineItemsSchema.unitPrice *
               lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
               100;
         } else {
           lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItem.quantity -
+            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         }
       }

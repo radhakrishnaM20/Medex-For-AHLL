@@ -19,6 +19,10 @@ const cancellationInfo = {
     processedAt: 0,
   }
 
+const inclusionsSchema = {
+  
+}
+
 export const lineItemsSchema ={
 
     orderId: "",
@@ -52,10 +56,14 @@ export const lineItemsSchema ={
       taxGroupId: "",
       taxGroupName: "",
     },
+    sponsorshipInfo: {
+      sponsorship: 0,
+      sponsorshipType: "",
+    },
     discountInfo: {
         discount: 0,
         discountType: "",
-        discountApplied: "",
+        isDiscountApplicable: "",
       },
     targetFacilityInfo: {
       facilityId: "",
