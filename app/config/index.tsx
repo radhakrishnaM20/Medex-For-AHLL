@@ -88,6 +88,7 @@ class CONFIG {
           fulfillmentTrack: "fulfillments/get",
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
+          fulfillmentByOrderId:"fulfillments/order"
         },
         referrals: {
           listReferrals: "referrals/list",
