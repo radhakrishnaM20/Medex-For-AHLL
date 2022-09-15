@@ -418,7 +418,7 @@ export default function MedexUid({ color }: any, e: any) {
     }, [router]);
 
     const Placeorder = async (e: any) => {
-
+        console.log(e.value, "tagetValue")
         let flowName = e.value;
         // let flowName = e.target.value;
         console.log(flowName, "values of flow");
@@ -468,8 +468,9 @@ export default function MedexUid({ color }: any, e: any) {
                 registrationFeeRequired: registrationInfo?.registrationFeeRequired
             }
         };
-
+        console.log(billingObject, "billingObject")
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+
         //alert("billingObject : " + JSON.stringify(billingObject));
         //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
         // Router.push(

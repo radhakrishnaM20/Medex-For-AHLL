@@ -60,6 +60,7 @@ const RetailBill = () => {
   const [discountInfo, setDiscountInfo] = useState([]);
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
+  const [regLineItemsData, setRegLineItemsData] = useState([]);
 
   // const paymentOrderCreate = {
   //   clientId: apiSchemaData?.clientId,
@@ -231,7 +232,43 @@ const RetailBill = () => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
+        console.log(medexOrder, "retailSchemaData")
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
+
+
+
+        if (medexOrder?.data?.ahllVisit?.registrationInfo && medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeRequired === true) {
+
+          let regLineItems = {
+
+            rateCardInfo: {
+              rateCardId: "",
+              rateCardName: "",
+            },
+            discountInfo: {
+              discount: 0,
+              discountType: "",
+              isDiscountApplicable: ""
+            },
+            taxAmount: 0,
+            netValue: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
+            itemId: "",
+            itemName: "Reg Fee",
+            itemCode: "",
+            itemDescription: "",
+            itemType: "Reg Fee",
+            status: "",
+            inclusions: "",
+            unitPrice: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
+            price: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
+            quantity: 1,
+          }
+          tableItemData.push(regLineItems);
+
+        }
+        setTableItemData([...tableItemData]);
+        console.log(tableItemData, `tableItemDatatableItemData`)
+
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
@@ -790,10 +827,18 @@ const RetailBill = () => {
   const canceRefund = () => {
     window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
   };
+
+
+
+  console.log(regLineItemsData, "RegLineItemSData")
+
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+
+
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
@@ -1039,7 +1084,9 @@ const RetailBill = () => {
       setApiSchemaData(apiSchemaData);
 
       console.log(lineItem, "line items data in custom");
+
       tableItemData.push(lineItem);
+
     }
     setTableItemData([...tableItemData]);
     console.log(tableItemData, "tableItemData while adding");
