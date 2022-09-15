@@ -590,7 +590,7 @@ const CorporateBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
     }
-    if (apiSchemaData.status === "open") {
+    if (apiSchemaData.status === MedexOrderStatus.OPEN || apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {
         CreateOrdersData();
         if (!estimateRoutingStatus) {
@@ -605,7 +605,7 @@ const CorporateBill = () => {
         }
       }
     }
-    if (apiSchemaData?.status == "cancelled") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -617,7 +617,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "closed") {
+    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -626,7 +626,7 @@ const CorporateBill = () => {
 
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
-    if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED && cancelReason == "") {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
 

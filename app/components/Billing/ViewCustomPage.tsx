@@ -393,8 +393,8 @@ const ViewCustomPage = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -655,7 +655,7 @@ const ViewCustomPage = () => {
       apiSchemaData.status = "open";
     }
 
-    if (apiSchemaData.status === "open") {
+    if (apiSchemaData.status === MedexOrderStatus.OPEN ||apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {
         CreateOrdersData();
         if (!estimateRoutingStatus) {
@@ -676,7 +676,7 @@ const ViewCustomPage = () => {
 
       // router.push("./openBill");
     }
-    if (apiSchemaData?.status == "cancelled") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -690,7 +690,7 @@ const ViewCustomPage = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "closed") {
+    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
