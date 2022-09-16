@@ -10,6 +10,7 @@ import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
 import { orderByOrderId } from "../../pages/billing";
 import IsCorporate from "./isCorporate";
 import { getDatasetAtEvent } from "react-chartjs-2";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 interface Props {
   disablePost?: boolean;
@@ -319,7 +320,7 @@ const BillingDetails = ({
                 </div>
               </div> */}
 
-              {status === "cancelled" ? (
+              {status === MedexOrderStatus.CANCELLED ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                   <label
                     htmlFor="country"
