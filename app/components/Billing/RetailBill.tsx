@@ -228,10 +228,10 @@ const RetailBill = () => {
             taxAmount: 0,
             netValue: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
             itemId: "",
-            itemName: "Reg Fee",
+            itemName: "RegFee",
             itemCode: "",
             itemDescription: "",
-            itemType: "Reg Fee",
+            itemType: "RegFee",
             status: "",
             inclusions: "",
             unitPrice: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
@@ -239,10 +239,10 @@ const RetailBill = () => {
             quantity: 1,
           }
           tableItemData.push(regLineItems);
-
+          setTableItemData([...tableItemData]);
         }
-        setTableItemData([...tableItemData]);
-        console.log(tableItemData, `tableItemDatatableItemData`)
+
+
 
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaData.changelog = [];
@@ -315,7 +315,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
 
-        setTableItemData([]);
+
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -341,7 +341,7 @@ const RetailBill = () => {
     }
   };
   console.log(apiSchemaData, "api schema data first");
-
+  console.log(tableItemData, `tableItemDatatableItemData`)
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
 

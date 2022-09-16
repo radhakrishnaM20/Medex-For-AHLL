@@ -127,7 +127,7 @@ export default function MedexUid() {
         SetDob(medexUser?.appUserInfo?.dobInEpoch);
         SetGender(medexUser?.appUserInfo?.gender);
         SetMnumber(medexUser?.appUserInfo?.mobileNumber);
-        console.log(Mnumber, `medexUser?.appUserInfo?.mobileNumber`)
+        console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`)
         SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
         SetKinname(
             medexUser?.appUserInfo?.personalInfo?.relativeName
@@ -167,7 +167,10 @@ export default function MedexUid() {
         SetMonths("Years" || patage[1]);
         // setUserData
         // (userInfo.data.user);
+
         SetPrisamuhid(medexUser?.prismUHID);
+        setRegistrationInfo({ registrationFeeRequired: true, registrationFee: 5 })
+
     };
 
 
