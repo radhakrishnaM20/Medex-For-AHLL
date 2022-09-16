@@ -783,7 +783,7 @@ const RetailBill = () => {
       (item.priceAfterDiscount = item?.price),
         (item.totalAfterDiscount = item?.netValue),
         (item.taxAfterDiscount = item?.taxAmount),
-        (item.discount = 0);
+        (item.discountInfo.discount = 0);
     });
     setApiSchemaData(apiSchemaData);
     updateHandler();

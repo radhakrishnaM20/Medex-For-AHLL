@@ -48,8 +48,7 @@ const ItemsList = ({
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData.length > 0) {
-       
+      if (tableItemData?.length > 0) {
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
@@ -64,9 +63,14 @@ const ItemsList = ({
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
-              console.log("called length", tableItemData,totalPackageNetAmount);
+              console.log(
+                "called length",
+                tableItemData,
+                totalPackageNetAmount
+              );
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-                ? (Number(data?.sponsorshipInfo?.sponsorship) * totalPackageNetAmount) /
+                ? (Number(data?.sponsorshipInfo?.sponsorship) *
+                    totalPackageNetAmount) /
                   100
                 : data?.employerToPay
                 ? data?.employerToPay
@@ -112,7 +116,7 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    
+
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
@@ -145,7 +149,7 @@ const ItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData)
+    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -330,6 +334,7 @@ const ItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
+
   return (
     <>
       <div className="flex flex-col border">
@@ -608,8 +613,7 @@ const ItemsList = ({
 
                                   <div>
                                     <p>
-                                      {contest?.discountInfo
-                                        ?.discountType ===
+                                      {contest?.discountInfo?.discountType ===
                                       DiscountType.percentage
                                         ? "%"
                                         : contest?.discountInfo
@@ -682,9 +686,11 @@ const ItemsList = ({
                             <td
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                            > 
+                            >
                               {Math.round(contest?.sponsorshipAmount)}
-                              <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
+                              <span>
+                                ({contest?.sponsorshipInfo?.sponsorship}%)
+                              </span>
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
