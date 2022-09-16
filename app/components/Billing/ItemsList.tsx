@@ -10,6 +10,7 @@ import Slider from "./slider";
 import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
 import { useAppSelector } from "../../redux/hooks";
+import CustomAttributes from "./customAtrributesSlider";
 
 let corpTaxAmountSum = 0;
 
@@ -26,6 +27,7 @@ const ItemsList = ({
   isDiscountEnabled,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [customShow, setCustomShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -34,7 +36,7 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
-
+const [customAttributes,setCustomAttributes] = useState("")
   const openTaxModal = () => {
     setopen(true);
   };
@@ -323,13 +325,13 @@ const ItemsList = ({
 
     tableItemData?.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
-        if (items?.maxCustomPrice >= e.target.value) {
-          // setAlertMessage("enter amount less than Maximum ");
+        if (items?.maxCustomPrice >= Number(e.target.value)) {
+          setAlertMessage("enter amount less than Maximum ");
           // setopen(true);
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
           items.price = items.quantity * items.unitPrice;
           items.netValue = items.quantity * items.unitPrice;
-         // console.log(items, "item of changed price");
+         console.log(e.target.value, "targeted unit price value");
           
         } else {
           alert("11")
@@ -346,6 +348,10 @@ const ItemsList = ({
   const showSlider = (contest: any) => {
     setShow(true);
     setSliderInclusions(contest);
+  };
+  const showCustomSlider = (contest: any) => {
+    setCustomShow(true);
+    setCustomAttributes(contest);
   };
   return (
     <>
@@ -535,8 +541,7 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
 
-                          {MedexOrderType.CORPORATE_AGREEMENT &&
-                          MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                          {MedexOrderType.CORPORATE_AGREEMENT? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
@@ -552,8 +557,26 @@ const ItemsList = ({
                               </div>
                             </td>
                           ) : null}
+                          {
+                          MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest.inclusions ? (
+                                  <a
+                                    onClick={(e) => showCustomSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
+                              </div>
+                            </td>
+                          ) : null}
                           {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          MedexOrderType.CORPORATE_AGREEMENT || ApiData?.orderType ===
+                          MedexOrderType.CUSTOM? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest?.item?.itemName
@@ -850,6 +873,8 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
+      {customShow ?
+      <CustomAttributes show={customShow} setShow={setCustomShow} customAttributes={customAttributes}/> : null}
     </>
   );
 };

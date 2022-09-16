@@ -809,6 +809,7 @@ const ViewCustomPage = () => {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
       let lineItem = {
+        customAttributes: items?.customAttributes,
         rateCardId: items?.rateCardId,
         rateCardName: items?.rateCardName,
         itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,

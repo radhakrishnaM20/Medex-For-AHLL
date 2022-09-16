@@ -344,7 +344,7 @@ class CONFIG {
             path: {
                 exchangeToken: "ahll/token/exchange",
                 sku: {
-                    skulist: "skus/list",
+                    skulist: "skus",
                     skucreate: "skus/create",
                     skuview: "skus/sku",
                     skuByText: "skus/search",

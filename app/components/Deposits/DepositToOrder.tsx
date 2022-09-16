@@ -28,11 +28,13 @@ export default function Deposits() {
   const [open, setOpen] = useState(false);
   const [incLineitems, setIncLineitems] = useState([]);
   const [defaultCheck, setDefaultCheck] = useState();
-
+  const [ordersListFromChild, setOrdersListFromChild] = useState([]);
+  const [selectedOrderItems, setSelectedOrderItems] = useState([]);
+  const [listItems, setListItems] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  //console.log(ordersListFromChild,"ordersListFromChild")
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
@@ -96,6 +98,8 @@ export default function Deposits() {
           res?.data?.depositData?.closedInfo?.description;
         depositSchemaFormat.amount = res?.data?.depositData?.amount;
 
+        depositSchemaFormat.convertedInfo = res?.data?.depositData?.convertedInfo;
+
         depositSchemaFormat.employerToPay = 0;
         depositSchemaFormat.customerToPay = 0;
         depositSchemaFormat.amountPaid = 0;
@@ -106,13 +110,13 @@ export default function Deposits() {
         depositSchemaFormat.availableDeposit =
           res?.data?.depositData?.availableDeposit;
 
-        setDefaultCheck(res?.data?.depositData)
+        setDefaultCheck(res?.data?.depositData);
 
-        res?.data?.depositData?.skus.map((contest: any) => {    
+        res?.data?.depositData?.skus.map((contest: any) => {
           let lineItems = {
             checked: contest?.checked,
             itemId: contest?.itemId,
-            quantity: 1,
+            quantity: contest?.quantity,
             rateCardId: contest?.rateCardId,
             rateCardName: contest?.rateCardName,
 
@@ -134,24 +138,23 @@ export default function Deposits() {
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
-            discountInfo: contest?.discountInfo
+            discountInfo: contest?.discountInfo,
           };
 
           depositSku.push(lineItems);
+         // listItems.push(lineItems);
         }),
+
           // (depositSchemaFormat.lineItems = incLineitems),
           (depositSchemaFormat["lineItems"] = depositSku);
-
+          setListItems(res?.data?.depositData?.skus)
         setTableItemData(depositSku);
+       
         setApiSchemaData(depositSchemaFormat);
-        
       });
 
-
-
-
-   
-
+    console.log(depositSku, "for checking quantity");
+    
 
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
@@ -164,11 +167,14 @@ export default function Deposits() {
       }
     });
   };
-
-
+  console.log(apiSchemaData, "apiquantity check");
   const createOrder = () => {
-if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
-    
+    if (incLineitems.length > 0) {
+      apiSchemaData.lineItems = incLineitems;
+    } else {
+      apiSchemaData.lineItems = selectedOrderItems;
+    }
+
     let convertToOrder = {
       depositId: depositId,
 
@@ -176,21 +182,23 @@ if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
         convertedAt: moment(new Date()).unix(),
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder: incLineitems.length >0 ? incLineitems :apiSchemaData.lineItems,
+        convertedOrder:
+          incLineitems.length > 0 ? incLineitems : apiSchemaData?.lineItems,
       },
-      tableItemData: tableItemData,
+      tableItemData:listItems,
       createOrder: apiSchemaData,
     };
+    console.log(convertToOrder, "data while converting to order");
 
-    depositservice.depositToOrder(convertToOrder).then((res) => {
-    console.log(res, `ressssssssss`);
-    if (res?.data?.data?.status == "Unsuccessfull") {
-      setTitleDatavalue(res?.data?.data?.message);
-      setOpen(true);
-    } else {
-      router.push("../billing/openBill");
-    }
-    });
+    // depositservice.depositToOrder(convertToOrder).then((res) => {
+    // console.log(res, `ressssssssss`);
+    // if (res?.data?.data?.status == "Unsuccessfull") {
+    //   setTitleDatavalue(res?.data?.data?.message);
+    //   setOpen(true);
+    // } else {
+    //   router.push("../billing/openBill");
+    // }
+    // });
   };
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -198,11 +206,11 @@ if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
       itemId: items?.itemId,
       itemName: items?.itemName,
       netValue: items?.unitPrice,
-      quantity: items?.quantity
+      quantity: items?.quantity,
     };
     objPackageList.push(packageschema);
-  })
- 
+  });
+
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -213,43 +221,52 @@ if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
     webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
-      firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
-      lastName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 1 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[1] : apiSchemaData?.customerInfo?.fullName,
+      firstName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+          : apiSchemaData?.customerInfo?.fullName,
+      lastName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+          : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
-      phoneNumber: apiSchemaData?.customerInfo?.phone
+      phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     //checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(partialAmount) * 100,
     checkoutStatus: "initiated",
-    isAllowPartialPayment:false,
+    isAllowPartialPayment: false,
     totalDisocuntAmount: 0,
-    totalGstAmount: 0
+    totalGstAmount: 0,
   };
 
   const proceedToCheckOut = async () => {
     if (!apiSchemaData?.checkoutId) {
       AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-
         if (res?.data?.status === "Success") {
-          console.log(res, "OrderCreate res")
+          console.log(res, "OrderCreate res");
           apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-          AHLLBilling.updateCheckoutIdByOrderId(depositId, apiSchemaData.checkoutId).then((res) => {
-            if (res?.data?.status === "Success") {
-              //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                apiSchemaData?.checkoutId,
-                apiSchemaData?.customerInfo?.phone,
-                apiSchemaData?.customerInfo?.email,
-                apiSchemaData?.customerInfo?.appUserId
-              );
-              router.push(razorpayLink);
-            }
-          }).catch((err) => {
-            console.log(err)
-          })
+          AHLLBilling.updateCheckoutIdByOrderId(
+            depositId,
+            apiSchemaData.checkoutId
+          )
+            .then((res) => {
+              if (res?.data?.status === "Success") {
+                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                  apiSchemaData?.checkoutId,
+                  apiSchemaData?.customerInfo?.phone,
+                  apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId
+                );
+                router.push(razorpayLink);
+              }
+            })
+            .catch((err) => {
+              console.log(err);
+            });
         }
       });
-
     }
   };
   const getInclusionsAmount = (amt, exists) => {
@@ -263,6 +280,11 @@ if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
     console.log("lineitems of inc", data);
   };
   console.log(apiSchemaData?.customerToPay, `customerToPay`);
+
+  // const ordersList=(data)=>{
+  //     setOrdersListFromChild(data);
+  //     console.log('orders from child',data)
+  // }
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -301,6 +323,11 @@ if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
         defaultCheck={defaultCheck}
         incLineitems={incLineitems}
         setIncLineitems={setIncLineitems}
+        selectedOrderItems={selectedOrderItems}
+        setSelectedOrderItems={setSelectedOrderItems}
+        // ordersList={ordersList}
+        setOrdersListFromChild={setOrdersListFromChild}
+        ordersListFromChild={ordersListFromChild}
       />
 
       <DepositBillTotal
