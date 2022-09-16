@@ -22,7 +22,7 @@ function OpenBill() {
   const router = useRouter();
   let billStatus: any;
   if (router?.route == "/bill/openBill") {
-    billStatus = "open";
+    billStatus = MedexOrderStatus.OPEN;
   // } else if (router?.route == "/billing/cancelledBill") {
   //   billStatus = "cancelled";
   // } else if (router?.route == "/billing/closeBill") {
@@ -428,9 +428,9 @@ console.log(orderDataByFilter,"api data")
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
-                                contest.status === "open"
+                                contest.status === MedexOrderStatus.OPEN
                                   ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
-                                  : contest.status === "closed"
+                                  : contest.status === MedexOrderStatus.CLOSED
                                   ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full"
                                   : "flex-shrink-0 px-2 py-0.5 text-red-800 text-lg font-medium bg-red-200 rounded-full"
                               }
@@ -559,7 +559,7 @@ console.log(orderDataByFilter,"api data")
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
-                                contest.Staus === "open"
+                                contest.Staus === MedexOrderStatus.OPEN
                                   ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
                                   : ""
                               }
