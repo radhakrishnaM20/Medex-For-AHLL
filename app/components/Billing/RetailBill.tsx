@@ -713,7 +713,7 @@ const RetailBill = () => {
   };
   const EstimateHandler = async() => {
     estimateRoutingStatus = true;
-    alert('hi');
+    //alert('hi');
 
     /*
     if (apiSchemaData.status == "cancelled" && cancelReason == "") {
