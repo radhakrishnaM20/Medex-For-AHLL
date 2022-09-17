@@ -669,9 +669,9 @@ const RetailBill = () => {
 
           setOpen(true);
           console.log(apiSchemaData, "api data in estimate routing");
-          // router.push(
-          //   `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`
-          // );
+          router.push(
+            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`
+          );
         }
       } else {
         updateOpenOrder();
