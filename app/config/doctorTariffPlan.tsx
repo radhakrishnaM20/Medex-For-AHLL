@@ -16,7 +16,7 @@ class CONFIG {
   doctorTariffPlanService() {
     const configObj = {
       url: "https://orders.play.medeintegra.dev",
-      //   url: "http://localhost:3002",
+      // url: "http://localhost:3002",
 
       path: {
         exchangeToken: "ahll/token/exchange",

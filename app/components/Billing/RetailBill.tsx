@@ -980,7 +980,7 @@ const RetailBill = () => {
           ? items?.skuName
           : items?.sku?.skuName
           ? items?.sku?.skuName
-          : items?.doctorInfo?.doctorName,
+          : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
@@ -1033,7 +1033,7 @@ const RetailBill = () => {
       //     ? items?.skuName
       //     : items?.sku?.skuName
       //     ? items?.sku?.skuName
-      //     : items?.doctorInfo?.doctorName,
+      //     : items?.doctorName,
       //   itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
       //   itemDescription: items?.skuDescription
       //     ? items?.skuDescription
@@ -1203,8 +1203,10 @@ const RetailBill = () => {
           />
 
           <div>
-            {apiSchemaData.status === MedexOrderStatus.OPEN ||
-            apiSchemaData.status === MedexOrderStatus.NEW ? (
+            {(apiSchemaData.status === MedexOrderStatus.OPEN ||
+              apiSchemaData.status === MedexOrderStatus.NEW) &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}

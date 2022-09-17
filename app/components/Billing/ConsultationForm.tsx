@@ -7,8 +7,6 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import Fuse from "fuse.js";
 import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
-import { el } from "date-fns/locale";
-import Search from "antd/lib/transfer/search";
 
 const ConsultationForm = ({
   open,
@@ -30,11 +28,8 @@ const ConsultationForm = ({
   const [getVisitType, setGetVisitType] = useState("");
   const [selectedDoctorDetails, setSelectedDoctorDetails] = useState("");
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
-  
-
     useState([]);
-    const [query, setQuery] = useState('')
-    
+  const [query, setQuery] = useState("");
 
   const getDate = (unix: any) => {
     return (
@@ -45,7 +40,7 @@ const ConsultationForm = ({
       new Date(unix).getDate()
     );
   };
-  
+
   const getPlanDetails = async () => {
     const getData: any =
       await doctorTariffPlanServices.getAllDoctorTariffPlan();
@@ -53,22 +48,17 @@ const ConsultationForm = ({
       await doctorTariffPlanServices.getActiveDoctorTariffPlan();
     setSelectPlan(getData?.data?.getPlans);
     setTempPlan(getData?.data?.getPlans);
-    console.log(
-      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0],
-      "doctor plans"
-    );
 
     let activePlanDoctors =
-      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorInfo?.map(
+      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffs?.map(
         (doc: any) => {
           (doc.planId =
-            getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffPlanId),
+            getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorRateCardId),
             (doc.planName =
-              getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffPlanName);
+              getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorRateCardName);
           return doc;
         }
       );
-    console.log(activePlanDoctors, "activePlanDoctors");
     setActiveDoctorTariffPlan(activePlanDoctors);
     setStoreActiveDoctorTariffPlan(activePlanDoctors);
   };
@@ -86,20 +76,21 @@ const ConsultationForm = ({
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
     const usingFuse = new Fuse(tempDoctorList, {
-      keys: ["doctorInfo.doctorName"],
+      keys: ["doctorName"],
       includeScore: false,
     });
-    console.log(tempDoctorList, "using fuse in doc");
     let result: any = usingFuse
       .search(e.target.value)
       .map((Search) => Search?.item);
-    console.log(result, "result for doctor fuse");
     if (result?.length) {
       setActiveDoctorTariffPlan(result);
     } else {
       setActiveDoctorTariffPlan(storeActiveDoctorTariffPlan);
     }
   };
+
+  {
+    /* 
 
   const filterPlan = (e: any) => {
     console.log(e.target.value, "value of onchange");
@@ -128,9 +119,11 @@ const ConsultationForm = ({
     console.log(doctorsList, "docotr list");
     setDoctorsList(doctorsListData);
   };
+*/
+  }
 
   const addAsItem = () => {
-    if (selectedDoctorDetails?.doctorInfo) {
+    if (selectedDoctorDetails?.doctorId) {
       let tempItem: any = { ...selectedDoctorDetails };
       tempItem.typeOfVisit = getVisitType;
       if (getVisitType === "reviewvisit") {
@@ -143,12 +136,10 @@ const ConsultationForm = ({
     setOpen(false);
   };
   const addDoctorDetails = (item: any) => {
-   // setPlaceholderData(`${item?.doctorInfo?.doctorName} - ${item?.specialityInfo?.specialityName}`)
     setSpecialityName(item?.specialityInfo?.specialityName);
     setSelectedDoctorDetails(item);
   };
-  console.log(selectedDoctorDetails?.doctorInfo?.doctorName, "consultation data in form");
-  console.log(getVisitType, selectedDoctorDetails, "consultation details");
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -283,23 +274,28 @@ const ConsultationForm = ({
                 <div className="flex mt-3 ">
                   <div>
                     <label htmlFor="">Select Speciality with Doctor name</label>
-                    <Combobox className=" w-96"
-                      as="div" 
-                      value={selectedDoctorDetails? `${selectedDoctorDetails?.doctorInfo?.doctorName} -${selectedDoctorDetails?.specialityInfo?.specialityName}`:""}
+                    <Combobox
+                      className=" w-96"
+                      as="div"
+                      value={
+                        selectedDoctorDetails
+                          ? `${selectedDoctorDetails?.doctorName} -${selectedDoctorDetails?.specialityInfo?.specialityName}`
+                          : ""
+                      }
                       onChange={(item: any) => {
                         addDoctorDetails(item);
                       }}
                     >
-                      <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"> 
+                      <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                         <Combobox.Input
-                          placeholder= "Select items..."
-                          className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 " //sm:text-sm
+                          placeholder="Select items..."
+                          className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                           onChange={(e) => {
-                            setQuery(e.target.value)
+                            setQuery(e.target.value);
                             //setChangePlaceholder(placeholderData)
                             filterDoctor(e);
                           }}
-                          defaultValue={selectedDoctorDetails?.doctorInfo?.doctorName}
+                          defaultValue={selectedDoctorDetails?.doctorName}
                         />
                         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                           <svg
@@ -345,7 +341,11 @@ const ConsultationForm = ({
                                             )}
                                           >
                                             <div className="text-sm">
-                                              {item?.doctorInfo?.doctorName} - {item?.specialityInfo?.specialityName}
+                                              {item?.doctorName} -{" "}
+                                              {
+                                                item?.specialityInfo
+                                                  ?.specialityName
+                                              }
                                               {/* <p className="text-xs">
                                                 {item?.skuCode}
                                               </p> */}
@@ -377,7 +377,6 @@ const ConsultationForm = ({
                         </ul>
                       </div>
                     </Combobox>
-                   
                   </div>
                   {/* <div className="ml-4">
                     <label htmlFor="">Doctor Speciality</label>
