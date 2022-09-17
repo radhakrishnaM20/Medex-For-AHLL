@@ -331,9 +331,9 @@ const RetailBill = () => {
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
         }
 
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -439,8 +439,8 @@ const RetailBill = () => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setApiSchemaData(apiSchemaData);
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -466,9 +466,9 @@ const RetailBill = () => {
     AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
+          if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
             // alert("Updated successfully");
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
@@ -654,7 +654,7 @@ const RetailBill = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
+      apiSchemaData.status = MedexOrderStatus.OPEN;
     }
 
     if (

@@ -336,9 +336,9 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -444,9 +444,9 @@ const CorporateBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           location.reload()
@@ -478,9 +478,9 @@ const CorporateBill = () => {
     AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
+          if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             router.push("./cancelledBill");
@@ -588,7 +588,7 @@ const CorporateBill = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
+      apiSchemaData.status = MedexOrderStatus.OPEN;
     }
     if (apiSchemaData.status === MedexOrderStatus.OPEN || apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {

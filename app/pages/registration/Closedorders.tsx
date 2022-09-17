@@ -3,6 +3,7 @@ import OPOrdersInfo from "../../services/OPordersinfo.service";
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 const ClosedOrders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     let closedorders = 0
@@ -80,7 +81,7 @@ const ClosedOrders: NextPage = () => {
                                     <tbody>
                                         {Orderslist?.map((ClosedOrdersData: any, idx: any) => (
                                             <tr key={idx}>
-                                                {ClosedOrdersData?.status === "closed" ?
+                                                {ClosedOrdersData?.status === MedexOrderStatus.CLOSED ?
                                                     (closedorders++,
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
