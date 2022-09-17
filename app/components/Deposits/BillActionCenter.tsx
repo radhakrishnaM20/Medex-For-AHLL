@@ -159,9 +159,9 @@ const BillActionCenter = ({
            
             {ApiData?.depositStatus
               ? ApiData?.depositStatus === ""
-                ? "open"
+                ? MedexOrderStatus.OPEN
                 : ApiData?.depositStatus
-              : `New Visit`}
+              : MedexOrderStatus.NEW}
           </div>
           </div>
 
