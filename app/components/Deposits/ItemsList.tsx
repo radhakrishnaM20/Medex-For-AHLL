@@ -356,7 +356,7 @@ const ItemsList = ({
                             </button>
                             ) }
 
-                            {tableItemData[idx].quantity}  j
+                            {tableItemData[idx].quantity}  
 
                             {depositId || contest?.itemType == "package" ? null : (
                             <button

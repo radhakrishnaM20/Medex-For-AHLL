@@ -37,7 +37,7 @@ export default function BillTotal({
     // setTotalAmount(totalBillAmount)  
     return (
       Number(accumulator) +
-      Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.price)
+      Number(item?.price ? item?.price : item?.netValue)
     );
   },
   0);

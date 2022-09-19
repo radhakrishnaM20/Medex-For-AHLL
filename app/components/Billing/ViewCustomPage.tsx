@@ -828,7 +828,7 @@ const ViewCustomPage = () => {
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
+        quantity: items?.skuQuantity ? items?.skuQuantity : items?.itemInfo?.itemQuantity ,
         price:
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)

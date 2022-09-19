@@ -3,6 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IGetsku {
   skuConfig = configService.GetSku();
+  rateCardSkuConfig = configService.GetSkuByRateCard();
 
   constructor() {}
 
@@ -42,6 +43,19 @@ class IGetsku {
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?searchText=${text}`,
     });
   }
+
+  rateCardSkuByText(
+    rateCardIds: any,
+    skuGroup: any,
+    skuSubGroup: any,
+    text: any
+  ) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByText}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}&skuSubGroupId=${skuSubGroup}&searchText=${text}`,
+    });
+  }
+
   createSKU(skudata: any) {
     // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
     //alert(utl1)
@@ -61,6 +75,12 @@ class IGetsku {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
+    });
+  }
+  getRateCardFromPreference() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getAllRateCard}`,
     });
   }
   skuDataByGroupAndSubGroup(data: any) {

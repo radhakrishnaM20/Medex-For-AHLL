@@ -325,7 +325,7 @@ const ItemsList = ({
       // console.log(itemChecked, "itemChecked");
       selectedOrderItems.push(items);
       setSelectedOrderItems(selectedOrderItems);
-      console.log(selectedOrderItems, " ");
+      console.log(selectedOrderItems, "checked item");
       // if(itemChecked){
     } else {
       items.checked = false;
@@ -1278,7 +1278,7 @@ const ItemsList = ({
                                       //   //   ? "checked"
                                       //   //   : ""
                                       // }
-                                      onChange={(e) => {
+                                      onClick={(e) => {
                                         orderItemsChange(idx, orderItems, e);
                                         // ordersList(selectedOrderItems)
                                       }}

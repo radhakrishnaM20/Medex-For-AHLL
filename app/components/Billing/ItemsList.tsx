@@ -644,7 +644,9 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 -
                               </button>
                             )}
+
                             {tableItemData?.[idx]?.quantity}
+                            
                             {isEditable && (
                               <button
                                 type="button"
