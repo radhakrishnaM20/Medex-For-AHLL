@@ -190,15 +190,15 @@ export default function Deposits() {
     };
     console.log(convertToOrder, "data while converting to order");
 
-    // depositservice.depositToOrder(convertToOrder).then((res) => {
-    // console.log(res, `ressssssssss`);
-    // if (res?.data?.data?.status == "Unsuccessfull") {
-    //   setTitleDatavalue(res?.data?.data?.message);
-    //   setOpen(true);
-    // } else {
-    //   router.push("../billing/openBill");
-    // }
-    // });
+    depositservice.depositToOrder(convertToOrder).then((res) => {
+    console.log(res, `ressssssssss`);
+    if (res?.data?.data?.status == "Unsuccessfull") {
+      setTitleDatavalue(res?.data?.data?.message);
+      setOpen(true);
+    } else {
+      router.push("../billing/openBill");
+    }
+    });
   };
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {

@@ -379,14 +379,14 @@ const [customAttributes,setCustomAttributes] = useState("")
                       </th>
                     ) : null}
 
-                    {ApiData?.orderType === MedexOrderType.CUSTOM ? (
+                    {/* {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Item Name
                       </th>
-                    ) : null}
+                    ) : null} */}
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -541,7 +541,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                             {idx + 1}
                           </td>
 
-                          {MedexOrderType.CORPORATE_AGREEMENT? (
+                          {/* {MedexOrderType.CORPORATE_AGREEMENT? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
@@ -556,7 +556,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 )}
                               </div>
                             </td>
-                          ) : null}
+                          ) : null} */}
                           {
                           MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

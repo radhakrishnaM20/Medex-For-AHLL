@@ -8,6 +8,7 @@ import TaxModal from "../Billing/TaxModal";
 import taxGroupService from "../../services/tax.service";
 import { useAppSelector } from "../../redux/hooks";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import { CgOpenCollective } from "react-icons/cg";
 
 let corpTaxAmountSum = 0;
 
@@ -27,7 +28,7 @@ const ItemsList = ({
   incLineitems,
   setIncLineitems,
   selectedOrderItems,
-  setSelectedOrderItems
+  setSelectedOrderItems,
 }: any) => {
   const [orderItems, setOrderItems] = useState([]);
   const [show, setShow] = useState(false);
@@ -286,31 +287,52 @@ const ItemsList = ({
     // });
   };
   console.log(tableItemData, "tableitemdata after checking");
-  
-console.log(ApiData, "converted info");
-  const orderItemsChange = (id, items,event) => {
-    if(event.target.checked===true){
-      items.uniqueId = id + 1;
+
+  console.log(ApiData, "converted info");
+
+  const [test1, setTest] = useState([]);
+
+  ApiData?.convertedInfo?.map((convertedItem) => {
+    convertedItem?.convertedOrder?.map((item) => {
+      // item?.uniqueId;
+      if (item?.checked) {
+        test1.push(item);
+        console.log(item, "Itemmmmm");
+      }
+      // setTest(test1);
+    });
+  });
+
+  // console.log(test1, "comparing order items with converted info");
+
+  const orderItemsChange = (id, items, event) => {
+    // console.log(items, "Itemssss");
+//     items?.map((res: any) => {
+//       res.uniqueId = Math.floor(5);
+// console.log(res,"resssss")
+//       // if (event.target.checked === true) {
+//       //   res[id].checked = true;
+//       //   console.log(res, "responselllll");
+//       // }
+//     });
+
+    if (event.target.checked === true) {
+    console.log(items, "hjkasdhkahdkhjas");
       items.quantity = 1;
-      items.checked=true
+      items.checked = true;
+      items.uniqueId = id+1;
       // const itemChecked = selectedOrderItems.findIndex((item)=>item?.uniqueId === idx)
       // console.log(itemChecked, "itemChecked");
       selectedOrderItems.push(items);
       setSelectedOrderItems(selectedOrderItems);
-      console.log(selectedOrderItems, items, "selectedOrderItems");
+      console.log(selectedOrderItems, " ");
       // if(itemChecked){
-       
-     
+    } else {
+      items.checked = false;
+      selectedOrderItems.splice(items, 1);
     }
-    else{
-      irtems.checked = false;
-      selectedOrderItems.splice(items,1);
-      
-      
-      
-    }
-    console.log(selectedOrderItems, items, "selectedOrderItems")
-    
+    console.log(selectedOrderItems, items, "selectedOrderItems");
+
     //   console.log(itemChecked," find items")
     //   selectedOrderItems.push(contest);
     //  return  console.log(selectedOrderItems, "selectedOrderItems");
@@ -361,7 +383,6 @@ console.log(ApiData, "converted info");
   let orderLineItems = [];
 
   useEffect(() => {
-    
     //
 
     (async () => {
@@ -369,7 +390,7 @@ console.log(ApiData, "converted info");
 
       //
       //  }
-     // ordersList(selectedOrderItems)
+      // ordersList(selectedOrderItems)
 
       if (tableItemData.length > 0) {
         tableItemData.map((items: any) => {
@@ -423,9 +444,8 @@ console.log(ApiData, "converted info");
         setMappedItems(tableItemData);
       }
     })();
-
   }, [tableItemData]);
-  
+
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group.taxGroupId === contest.taxInfo
@@ -1063,7 +1083,15 @@ console.log(ApiData, "converted info");
                                               <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                                 <input
                                                   // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
-
+                                                  className={
+                                                    incLineitems?.filter(
+                                                      (items: any) =>
+                                                        items?.itemId ===
+                                                        inc.skuId
+                                                    )?.[0]?.isChecked
+                                                      ? "text-blue-500"
+                                                      : "text-green-500"
+                                                  }
                                                   type="checkbox"
                                                   // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
                                                   // checked={inc?.checked}
@@ -1250,12 +1278,10 @@ console.log(ApiData, "converted info");
                                       //   //   ? "checked"
                                       //   //   : ""
                                       // }
-                                      onChange={(e) =>{
-                                        orderItemsChange(idx, contest,e)
-                                       // ordersList(selectedOrderItems)
-                                      }
-                                        
-                                      }
+                                      onChange={(e) => {
+                                        orderItemsChange(idx, orderItems, e);
+                                        // ordersList(selectedOrderItems)
+                                      }}
                                       // id="selectItem"
                                       // name="selectItem"
                                     />

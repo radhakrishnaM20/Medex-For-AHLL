@@ -218,9 +218,15 @@ const ItemsList = ({
                   {tableItemData ? (
                     tableItemData.map((contest: any, idx: any) => {
                       console.log(
-                        contest?.packageName,
+                        contest,
                         ApiData?.orderType,
                         "packageName"
+                        
+                      );
+                      console.log(
+                        
+                        ApiData,
+                        "apiiiiii"
                         
                       );
                       console.log(contest, "for slider")
@@ -350,7 +356,7 @@ const ItemsList = ({
                             </button>
                             ) }
 
-                            {tableItemData[idx].quantity}
+                            {tableItemData[idx].quantity}  j
 
                             {depositId || contest?.itemType == "package" ? null : (
                             <button
