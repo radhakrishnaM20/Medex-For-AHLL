@@ -3,7 +3,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
 import {MedexOrderStatus} from "../../models/MedexOrder";
@@ -19,7 +19,7 @@ const RecentOrders = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
+  console.log(loggedInUser?.user_metadata?.facilityId, "loggedInUser");
   const callAPI = async () => {
     let dt: any = [];
     // const res = await axios.get(
@@ -51,7 +51,11 @@ console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
 
   useEffect(() => {
     callAPI();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ? loggedInUser?.user_metadata?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  ]);
 
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));

@@ -422,7 +422,7 @@ const CorporateBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(dueAmount) * 100,
+    checkoutAmount: partialAmount ? Math.round(apiSchemaData.customerToPay * 100) : Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -547,6 +547,7 @@ const CorporateBill = () => {
       
     } else {
       if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate,apiSchemaData.customerToPay,`paymentOrderCreate123`)
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
           if (res?.data?.status === "Success") {
