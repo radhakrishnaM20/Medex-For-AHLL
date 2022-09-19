@@ -581,23 +581,23 @@ const BillActionCenter = ({
 
           {tableItemData.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              
-{ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN  ? 
+
+              {ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN ?
                 <div>
-              
-                    <button
-                      onClick={updateHandler}
-                      style={{
-                        pointerEvents: "initial",
-                      }}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Save as Draft
-                    </button>
-                
+
+                  <button
+                    onClick={updateHandler}
+                    style={{
+                      pointerEvents: "initial",
+                    }}
+                    type="submit"
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
+                    Save as Draft
+                  </button>
+
                 </div>
-              :null}
+                : null}
 
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
                 ApiData?.status === MedexOrderStatus.NEW ? (
@@ -868,7 +868,7 @@ const BillActionCenter = ({
               } */}
 
               {
-                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ?
+                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ?
                   (
                     <div className="flex-auto flex gap-x-1 items-center justify-end">
                       {showPrintInvoice ? (<button
