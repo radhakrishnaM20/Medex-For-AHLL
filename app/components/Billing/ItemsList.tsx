@@ -756,7 +756,6 @@ const ItemsList = ({
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
                                       className="h-6 w-6 fill-error"
-                                      // className={`${tableItemData?.[0]?.price !== 5 ? "h-6 w-6 fill-error" : "pointer-events-none"} `}
                                       viewBox="0 0 20 20"
                                     >
                                       <path
