@@ -192,10 +192,9 @@ export default function MedexUid() {
         let flowName = e.value;
         console.log(flowName, "values of flow");
         let employerInfo: any = null;
-        // if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-        //     employerInfo = medexUser?.employerInfo;
-        // }
-        // console.log(medexUser, "MedUserrrr")
+        if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+            employerInfo = medexUser?.employerInfo;
+        }
         // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
         medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" ? employerInfo = medexUser?.employerInfo : null;
         let billingObject = {
