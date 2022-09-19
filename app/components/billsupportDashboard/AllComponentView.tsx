@@ -246,7 +246,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         //**************** Date Handler Function From reUsble Function Component Ends  ******************/
         setApiData(medexOrder?.data?.ahllVisit);
         setPatientId(medexOrder?.data?.ahllVisit.patientId);
-        setGetStatus("open");
+        setGetStatus(MedexOrderStatus.OPEN);
         setPlanType(medexOrder?.ahllVisit?.planType?.planName);
         setVisitId(queryId);
         setSelectedEmployerSettings(medexOrder?.data?.ahllVisit)
@@ -361,7 +361,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }
   const apiSchema = {
     clientId: loggedInUser?.appId,
-    status: getStatus ? getStatus : "open",
+    status: getStatus ? getStatus : MedexOrderStatus.OPEN,
     orderId: queryId ? null : router.query?.orderId,
     customerInfo: {
       medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
@@ -513,7 +513,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = () => {
-    if (getStatus === "open") {
+    if (getStatus === MedexOrderStatus.OPEN) {
       if (visitId) {
         CreateOrdersData();
         // alert("Created successfully");
@@ -533,7 +533,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
 
     }
-    if (getStatus == "cancelled") {
+    if (getStatus == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -547,7 +547,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (getStatus == "closed") {
+    if (getStatus == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -564,9 +564,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         apiSchema.orderId = res?.data?.orderId;
         console.log(apiSchema.orderId, "apiSchema.orderId");
         localStorage.setItem("orderId", apiSchema.orderId);
-        if (getStatus == "closed") {
-        } else if (getStatus == "cancelled") {
-        } else if (getStatus == "cancelled") {
+        if (getStatus == MedexOrderStatus.CLOSED) {
+        } else if (getStatus == MedexOrderStatus.CANCELLED) {
+        } else if (getStatus == MedexOrderStatus.CANCELLED) {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -588,9 +588,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     AHLLBilling.createOrdersData(apiSchema).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchema.orderId = res?.data?.orderId;
-        if (getStatus == "closed") {
-        } else if (getStatus == "cancelled") {
-        } else if (getStatus == "cancelled") {
+        if (getStatus == MedexOrderStatus.CLOSED) {
+        } else if (getStatus == MedexOrderStatus.CANCELLED) {
+        } else if (getStatus == MedexOrderStatus.CANCELLED) {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -611,9 +611,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const UpdateOrdersData = () => {
     AHLLBilling.updateOrdersData(apiSchema, apiSchema.orderId).then((res) => {
       if (res?.data?.status == "Success") {
-        if (getStatus == "closed") {
-        } else if (getStatus == "cancelled") {
-        } else if (getStatus == "cancelled") {
+        if (getStatus == MedexOrderStatus.CLOSED) {
+        }  else if (getStatus == MedexOrderStatus.CANCELLED) {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -660,7 +659,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Creating Payment OrderFunction  Ends ******************/
   // console.log(getStatus, "status in open bill");
   const updateHandler = async () => {
-    if (getStatus == "cancelled" && cancelReason == "") {
+    if (getStatus == MedexOrderStatus.CANCELLED && cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
     }

@@ -109,9 +109,9 @@ console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
                           //     });
                           // }}
                           className={
-                            res?.status === "open"
+                            res?.status === MedexOrderStatus.OPEN
                               ? "cursor-pointer flex-shrink-0 px-4 py-2 text-green-800 text-sm font-medium bg-green-100 rounded-full"
-                              : res?.status === "closed"
+                              : res?.status === MedexOrderStatus.CLOSED
                               ? "cursor-pointer flex-shrink-0 px-4 py-2 text-blue-800 text-sm font-medium bg-blue-100 rounded-full"
                               : "cursor-pointer inline-flex items-center shadow-sm px-2.5 py-0.5 border border-gray-300 text-sm leading-5 font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50"
                           }
