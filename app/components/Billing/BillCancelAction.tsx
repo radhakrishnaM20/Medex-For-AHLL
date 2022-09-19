@@ -150,8 +150,7 @@ const BillCancelAction = ({
         ApiData.rejectInfo.rejectedReason = rejectRemarks
         ApiData.rejectInfo.rejectedAt = moment(new Date()).unix()
         ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId
-
-
+        
       }
     }
 

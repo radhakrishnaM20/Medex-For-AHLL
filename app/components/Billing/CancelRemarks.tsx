@@ -26,7 +26,7 @@ const CancelRemarksDialogBox = ({
 }: any) => {
   const router = useRouter();
   console.log(reason, "reasonnnn");
-
+ 
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
@@ -98,7 +98,7 @@ const CancelRemarksDialogBox = ({
                     }
                     onClick={cancelPackage}
                   >
-                    Submit
+                    Submit 
                   </button>
                 </div>
               </Dialog.Panel>
