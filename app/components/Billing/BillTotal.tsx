@@ -2,7 +2,7 @@ import react, { Fragment, useEffect, useState } from "react";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 const BillTotal = ({
   tableItemData,
@@ -145,7 +145,7 @@ const BillTotal = ({
         localTotalAfterDiscount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.isCancelled === true
+            return item?.status===LineItemStatus.CANCELLED || item?.status===LineItemStatus.cancel_requested
               ? Number(accumulator) + Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0) <
@@ -163,7 +163,7 @@ const BillTotal = ({
               : 0) -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.isCancelled === true
+              return item?.status===LineItemStatus.CANCELLED || item?.status===LineItemStatus.cancel_requested
                 ? Number(accumulator) + Number(item?.totalAfterDiscount)
                 : Number(accumulator) + Number(0);
             }, 0)
