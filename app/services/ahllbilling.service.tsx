@@ -212,7 +212,8 @@ class AHLLBilling {
   updateCancelledLineItems(data: any){
     return axios({
       method: HTTP_METHODS.PATCH,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`, 
+      data,
     })
   }
 

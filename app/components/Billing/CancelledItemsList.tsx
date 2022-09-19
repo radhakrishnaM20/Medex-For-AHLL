@@ -333,8 +333,9 @@ const CancelledItemsList = ({
       console.log(cancelledItems, "table item data out func");
     }
     setCancelledItems([...cancelledItems]);
-    console.log(cancelledItems, "cancelledItems");
-    console.log(tableItemData, "table item data out func");
+    console.log(cancelledItems, "cancelledItems234");
+    setTableItemData(cancelledItems)
+    
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {

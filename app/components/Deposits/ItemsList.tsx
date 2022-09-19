@@ -87,7 +87,7 @@ const ItemsList = ({
       ApiData.skus = tableItemData;
 
       setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect calling");
+      console.log(tableItemData, "use effect table item data");
     }
   }, [tableItemData]);
 

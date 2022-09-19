@@ -72,7 +72,7 @@ const BillCancelProgress = () => {
   const [mappedItems, setMappedItems] = useState<any>();
   const [checkoutHide,setCheckoutHide] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
-
+    const [orderTableItems,setOrderTableItems] = useState([])
 
 
 
@@ -139,7 +139,7 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
-        apiSchemaFormat.lineItems = getCancelledItems?.data?.lineItem;
+        apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -171,7 +171,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
-
+          setOrderTableItems(medexOrder?.lineItems)
         setTableItemData(getCancelledItems?.data?.lineItem);
         setCancelledItems(getCancelledItems?.data?.lineItem);
         setApiSchemaData(apiSchemaFormat);
@@ -216,9 +216,14 @@ const BillCancelProgress = () => {
         <BillCancelAction
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
+          setTableItemData = {setTableItemData}
           setApiSchemaData={setApiSchemaData}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          orderTableItems={
+            orderTableItems
+          }
+          setOrderTableItems={setOrderTableItems}
         />
       </div>
       <div >
@@ -314,6 +319,7 @@ const BillCancelProgress = () => {
           hidecancel={false}
           isDiscountEnabled={getDiscountStatus}
           setCheckoutHide={setCheckoutHide}
+          
         />
       </div>
     </>

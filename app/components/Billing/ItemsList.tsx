@@ -297,21 +297,30 @@ const ItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
+    console.log(context, cancelledItems, `cancelledItemscancelledItems`);
     if (e.target.checked) {
-      if (
-        cancelledItems?.some((items: any) => {
-          items.itemId === context?.itemId;
-        }).length === 0
-      ) {
-        cancelledItems.push(context);
-      } else if (cancelledItems.length === 0) {
-        cancelledItems.push(context);
-      }
-      const objcount = cancelledItems?.some((items: any) => {
-        items.itemId === context?.itemId;
-      });
+      // if (
+      //   cancelledItems?.some((items: any) => {
+      //     items.itemId === context?.itemId;
+      //   }).length === 0
+      // ) {
+      //   alert("12")
+      //   cancelledItems.push(context);
+      // } else if (cancelledItems.length === 0) {
 
-      cancelledItems.map((cancelItem: any) => {
+      //   cancelledItems.push(context);
+      //   setCancelledItems(cancelledItems)
+      // }
+      // const objcount = cancelledItems?.some((items: any) => {
+      //   items.itemId === context?.itemId;
+      // });
+      console.log(cancelledItems, "table item data out 123");
+      context.status = LineItemStatus.cancel_requested;
+      context.cancelRequestRaised = true;
+      context.orderId = ApiData?.orderId;
+      cancelledItems.push(context);
+      setCancelledItems(cancelledItems);
+      mappedItems.map((cancelItem: any) => {
         console.log(cancelItem, "cancelItem");
         if (cancelItem.itemId === context.itemId) {
           cancelItem.status = LineItemStatus.cancel_requested;
@@ -319,22 +328,26 @@ const ItemsList = ({
           cancelItem.orderId = ApiData?.orderId;
         }
       });
+      // setCancelledItems([...cancelledItems]);
     } else {
-      cancelledItems?.map((cancelleditem: any) => {
+      let newTableItemData = cancelledItems?.filter(
+        (value: any) => value.itemId !== context?.itemId
+      );
+      setCancelledItems(newTableItemData);
+      //  console.log(newTableItemData,`newTableItemData`)
+      mappedItems?.map((cancelleditem: any) => {
         console.log(cancelleditem.itemId, context.itemId, "cancelItem");
         if (cancelleditem?.itemId === context?.itemId) {
           // alert('hello');
           cancelleditem.cancelRequestRaised = false;
           cancelleditem.status = LineItemStatus.CREATED;
-          console.log(cancelledItems, "cancelItem");
+          // console.log(cancelledItems, "cancelItem");
         }
       });
-      
-      console.log(cancelledItems, "table item data out func");
+      // setCancelledItems([...cancelledItems]);
     }
-    setCancelledItems([...cancelledItems]);
-    console.log(cancelledItems, "cancelledItems");
-    console.log(tableItemData, "table item data out func");
+
+    console.log(mappedItems, cancelledItems, "table item data out func");
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
@@ -354,7 +367,7 @@ const ItemsList = ({
     //   })
     // }
   };
-
+  console.log(cancelledItems,mappedItems, "cancelledItems123");
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     if (e.target.value < 0) {
@@ -821,7 +834,7 @@ const ItemsList = ({
                                   <input
                                     type="checkbox"
                                     checked={
-                                     cancelledItems.some(
+                                      cancelledItems.some(
                                         (cancelled: any) =>
                                           cancelled?.itemId === contest?.itemId
                                       )?.cancelRequestRaised
