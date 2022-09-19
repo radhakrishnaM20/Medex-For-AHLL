@@ -8,7 +8,6 @@ function GetAllDoctorTariffPlan() {
   const [doctorTariff, setDoctorTariff] = useState([]);
   const getDoctorTariffData = async () => {
     const tariffData = await doctorTariffPlanServices.getAllDoctorTariffPlan();
-    console.log(tariffData?.data?.getPlans, "api dataa in list");
     setDoctorTariff(tariffData?.data?.getPlans);
   };
   useEffect(() => {
@@ -69,7 +68,7 @@ function GetAllDoctorTariffPlan() {
 
   const deleteDoctorTariff = async (contest) => {
     await doctorTariffPlanServices
-      .deleteDoctorTariffPlanById(contest, contest?.doctorTariffPlanId)
+      .deleteDoctorTariffPlanById(contest, contest?.doctorRateCardId)
       .then((res) => {
         if (res.data.status === "Success" && res.data.message === "OK") {
           getDoctorTariffData();
@@ -110,7 +109,7 @@ function GetAllDoctorTariffPlan() {
               <div className="flex" key={idx}>
                 <div className="block p-3 rounded-lg  hover:shadow-lg bg-white w-full">
                   <h5 className="text-gray-900 text-lg leading-tight font-medium mb-2 capitalize text-center">
-                    {contest?.doctorTariffPlanName}
+                    {contest?.doctorRateCardName}
                   </h5>
                   <div className="relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
                     <div className="mb-2 font-bold text-center "></div>
@@ -120,7 +119,7 @@ function GetAllDoctorTariffPlan() {
                         Containing Doctors
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-md  rounded-full font-bold">
-                        {contest?.doctorInfo?.length}
+                        {contest?.doctorTariffs?.length}
                       </span>
                     </div>
 
@@ -172,7 +171,7 @@ function GetAllDoctorTariffPlan() {
                           Router.push({
                             pathname: "createDoctorTariffPlan",
                             query: {
-                              doctorTariffPlanId: contest?.doctorTariffPlanId,
+                              doctorRateCardId: contest?.doctorRateCardId,
                               editStatus: true,
                             },
                           });
@@ -200,7 +199,7 @@ function GetAllDoctorTariffPlan() {
                           Router.push({
                             pathname: "createDoctorTariffPlan",
                             query: {
-                              doctorTariffPlanId: contest?.doctorTariffPlanId,
+                              doctorRateCardId: contest?.doctorRateCardId,
                               view: true,
                             },
                           });
