@@ -10,12 +10,13 @@ export default function BillTotal({
   setApiSchemaData,
   ApiData,
   mappedItems,
+  selectedOrderItems,
 }: any) {
   const [showModel, setShowModel] = useState(false);
   const [inc, setInc] = useState(inclAmt);
-  console.log(apiSchemaData, "apiSchemaData in bill total");
-   console.log(inclAmt,'amttt')
-  let totalBillAmount = 0;
+  console.log(tableItemData, "apiSchemaData in bill total");
+  console.log(inclAmt, "amttt");
+  
   let totalPaidAmount = 0;
   //  let totalDueAmount = 0;
   let totalRefundableAmount = 0;
@@ -24,24 +25,41 @@ export default function BillTotal({
     setShowModel(true);
   };
 
-  
   // const checkPackageAmt=()=>{
   //   if(inclAmt>)
   // }
-  console.log(tableItemData, "selectedAgreement");
-
-  totalBillAmount = tableItemData?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    // setTotalAmount(totalBillAmount)  
-    return (
-      Number(accumulator) +
-      Number(item?.price ? item?.price : item?.netValue)
-    );
-  },
-  0);
-  console.log("totalBillAmount2", totalBillAmount);
+  //console.log(selectedOrderItems, "selectedAgreement1");
+  
+  useEffect(() => {
+    let totalBillAmount = 0;
+   if(selectedOrderItems.length > 0){
+    totalBillAmount =
+     selectedOrderItems?.reduce(function (accumulator: any, item: any) {
+          // setTotalAmount(totalBillAmount)
+          alert("123")
+          return (
+            Number(accumulator) +
+            Number(item?.price ? item?.price : item?.netValue)
+          );
+        }, 0)
+   }else{
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      // setTotalAmount(totalBillAmount)
+      return (
+        Number(accumulator) +
+        Number(item?.price ? item?.netValue : item?.netValue)
+      );
+    }, 0);
+   }
+   console.log(totalBillAmount,`totalBillAmount123`)
+   apiSchemaData.totalAmount = Math.round(
+     totalBillAmount
+  );
+  setApiSchemaData(apiSchemaData);
+         
+  }, [selectedOrderItems, tableItemData]);
+  
+  
   let inclusionAmount;
   const getTotalAmount = () => {
     if (tableItemData?.[0]?.inclusions?.length) {
@@ -66,16 +84,20 @@ export default function BillTotal({
     : 0;
 
   let totalDueAmount = 0;
-  apiSchemaData.amountPaid = inclAmt>0?Math.round(inclAmt):totalBillAmount;
-  apiSchemaData.totalPaidAmount = inclAmt>0?Math.round(inclAmt):totalBillAmount;
-  apiSchemaData.serviceAmount = Math.round(inclAmt>0?inclAmt:totalBillAmount);
-  apiSchemaData.totalAmount = Math.round(inclAmt>0?inclAmt:totalBillAmount);
-  let checkAmt = inclAmt>0?inclAmt:totalBillAmount
+  // apiSchemaData.amountPaid =
+  //   inclAmt > 0 ? Math.round(inclAmt) : totalBillAmount;
+  // apiSchemaData.totalPaidAmount =
+  //   inclAmt > 0 ? Math.round(inclAmt) : totalBillAmount;
+  // apiSchemaData.serviceAmount = Math.round(
+  //   inclAmt > 0 ? inclAmt : totalBillAmount
+  // );
+  
+  let checkAmt = inclAmt > 0 ? inclAmt : 0;
   if (apiSchemaData?.amount > checkAmt) {
     // alert("jj")
     totalDueAmount = 0;
   } else {
-    totalDueAmount = Math.round(checkAmt) - apiSchemaData?.amount;
+   // totalDueAmount = Math.round(checkAmt) - apiSchemaData?.amount;
   }
   console.log(apiSchemaData, `totalBillAmounttotalBillAmount`);
   apiSchemaData.customerToPay = Math.round(checkAmt);
@@ -99,12 +121,11 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {inclAmt>0?Math.round(inclAmt):
-               
-                (totalBillAmount
-                  ? Math.round(totalBillAmount)
-                  : apiSchemaData?.serviceAmount)
-                }
+                {inclAmt > 0
+                  ? Math.round(inclAmt)
+                  : apiSchemaData.totalAmount
+                  ? Math.round(apiSchemaData.totalAmount)
+                  : apiSchemaData?.serviceAmount}
               </div>
             </dd>
           </div>

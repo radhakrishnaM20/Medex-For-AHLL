@@ -100,7 +100,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     //subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
-   // gettingRateCardList();
+    gettingRateCardList();
   }, []);
   useEffect(() => {
     //groupService(rateCardId);
@@ -216,7 +216,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       serviceInput
     );
     console.log(rateCardSku, "calling after sub group");
-    setFilterData(rateCardSku?.data?.skuSubGroups);
+    setFilterData(rateCardSku?.data?.skus);
   };
   //api call for serviceGroup dropdown
   // filter based on input search

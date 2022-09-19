@@ -15,7 +15,7 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import ItemsList from "../Billing/ItemsList";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -339,6 +339,7 @@ export default function Deposits() {
         hidecancel={hidecancel}
         ApiData={apiSchemaData}
         mappedItems={mappedItems}
+        selectedOrderItems={selectedOrderItems}
       />
 
       <div className="float-right md:flex md:items-center md:justify-between">

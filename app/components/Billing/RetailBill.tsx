@@ -1037,7 +1037,7 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
-        status: LineItemStatus.CREATED,
+        status: LineItemStatus?.CREATED,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||

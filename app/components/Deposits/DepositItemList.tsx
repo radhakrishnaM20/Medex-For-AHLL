@@ -51,8 +51,7 @@ const ItemsList = ({
   console.log(tableItemData, mappedItems, "select Item tableItemData");
 
   const checkObj = (id: any) => {
-    // console.log(id, "checkbox");
-    //console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId, "hiiii")
+   
 
     defaultCheck?.convertedInfo.map((item, idx) => {
       item?.convertedOrder.map((nestedItem, idx) => {
@@ -157,134 +156,10 @@ const ItemsList = ({
       }
     });
 
-    // if (e.target.checked) {
-    //   console.log("chekcheck", inc);
-    //   tempTotalAmount =
-    //     tempTotalAmount +
-    //     inc?.skuPrice +
-    //     (inc?.skuPrice * taxPercentValue) / 100;
-    //   let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
-    //   tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
-    //     if (item?.skuId === inc?.skuId) {
-    //       //item.checked = true;
-    //       mappedItems[0].inclusions[idx].checked = true;
-    //       console.log(mappedItems, "select Item");
-    //       return item;
-    //     }
-    //   });
+   
 
-    //   let lineItems = {
-    //     itemId: inc?.skuId,
-    //     isChecked: true,
-    //     quantity: 1,
-    //     itemName: inc?.skuName,
-    //     itemCode: inc?.skuCode,
-    //     itemType: inc?.skuType,
-    //     itemDescription: inc?.skuDescription,
-    //     inclusions: inc?.inclusions,
-    //     unitPrice: inc?.skuPrice,
-    //     price: Number(inc?.skuPrice),
-    //     group: { groupName: inc?.skuGroup?.skuGroupName },
-    //     subGroup: { subGroupName: inc?.skuSubGroup?.skuSubGroupName },
-    //     // targetFacilityInfo: targetFacilityInfo,
-    //     remarks: "",
-    //     isCancelled: false,
-    //     status: "", // will be added in fulfillments
-    //     statusLog: [],
-    //     taxInfo: inc?.taxGroup?.taxGroupId,
-    //     discountInfo: inc?.discountInfo,
-    //   };
-    //   incDuplicates.push(lineItems);
-    //   setIncLineitems(incDuplicates);
-    // } else if (!e.target.checked) {
-    //   let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
-    //   tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
-    //     if (item?.skuId === inc?.skuId) {
-    //       // item.checked = false;
-    //       mappedItems[0].inclusions[idx].checked = false;
-    //       return item;
-    //     }
-    //   });
-
-    //   tempTotalAmount =
-    //     tempTotalAmount -
-    //     inc?.skuPrice -
-    //     (inc?.skuPrice * taxPercentValue) / 100;
-    //   // incDuplicates.splice(inc?.clientId, 1);
-    //   incDuplicates[idx].isChecked = false;
-    //   setIncLineitems(incDuplicates);
-    // }
-    // setMappedItems([...mappedItems]);
-    // setTotalAmt(tempTotalAmount);
-    // getInclusionsAmount(tempTotalAmount, true);
-    // getLineItems(incDuplicates);
-    // console.log(tempTotalAmount, "duplicate inc");
-
-    console.log(
-      incLineitems?.filter((items: any) => items?.itemId === inc.skuId)?.[0]
-        ?.isChecked,
-      mappedItems,
-      "checkbox onchange"
-    );
-    // mappedItems.map((items: any, idx: any) => {
-    //   // if (event.target.checked) {
-    //   //   console.log("Checkbox is checked");
-    //   // } else {
-    //   //   console.log("Checkbox is NOT checked");
-    //   // }
-
-    //   // setIsChecked((current) => !current);
-
-    //   // if (e.target.checked)   {
-    //   //   items?.inclusions?.map((check:any)=>{
-    //   //     console.log(check,inc, `itminc`)
-    //   //     if (check.skuId == inc.skuId) {
-    //   //      // depoistSku[idx].isCancelled = true;
-    //   //      console.log(depositSku,`depositSkudepositSku`)
-    //   //       depositSku.push(inc)
-    //   //       if(tableItemData.length) {
-    //   //         let tempTableItemData=[...tableItemData]
-    //   //        const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
-    //   //           if(item.skuId===inc.skuId ){
-    //   //             item.selected=true;
-    //   //             return item;
-
-    //   //           }else if(!item.selected){
-    //   //             item.selected=false
-    //   //             return item
-    //   //           }else{
-    //   //             return item
-    //   //           }
-    //   //         })
-    //   //         console.log(updateInclusion,"update inclusions")
-
-    //   //         //setTableItemData(depositSku)
-    //   //         console.log(depositSku, `oncheck`)
-
-    //   //       }
-
-    //   //      //setTableItemData([...tableItemData]);
-    //   //     }
-    //   //   });
-    //   // } else {
-    //   //   items?.inclusions?.map((check:any)=>{
-    //   //     console.log(check,inc, `itminc`)
-    //   //     if (check.skuId == inc.skuId) {
-    //   //      // depoistSku[idx].isCancelled = false;
-
-    //   //      //var index = depositSku.indexOf(s);
-    //   //     // if (index > -1) {
-    //   //       depositSku.splice(inc?.itemId,1)
-    //   //     }
-    //   //     //setTableItemData([...tableItemData]);
-    //   //     // }
-
-    //   //   });
-    //   // }
-    //   // calculateAmount(items?.inclusions)
-    //   //setTableItemData(depositSku)
-    //   console.log(depositSku, `oncheck`);
-    // });
+    
+   
   };
   console.log(tableItemData, "tableitemdata after checking");
 
@@ -306,42 +181,18 @@ const ItemsList = ({
   // console.log(test1, "comparing order items with converted info");
 
   const orderItemsChange = (id, items, event) => {
-    // console.log(items, "Itemssss");
-//     items?.map((res: any) => {
-//       res.uniqueId = Math.floor(5);
-// console.log(res,"resssss")
-//       // if (event.target.checked === true) {
-//       //   res[id].checked = true;
-//       //   console.log(res, "responselllll");
-//       // }
-//     });
-
     if (event.target.checked === true) {
-    console.log(items, "hjkasdhkahdkhjas");
       items.quantity = 1;
       items.checked = true;
-      items.uniqueId = id+1;
-      // const itemChecked = selectedOrderItems.findIndex((item)=>item?.uniqueId === idx)
-      // console.log(itemChecked, "itemChecked");
       selectedOrderItems.push(items);
       setSelectedOrderItems(selectedOrderItems);
-      console.log(selectedOrderItems, "checked item");
-      // if(itemChecked){
+      
     } else {
       items.checked = false;
       selectedOrderItems.splice(items, 1);
     }
-    console.log(selectedOrderItems, items, "selectedOrderItems");
 
-    //   console.log(itemChecked," find items")
-    //   selectedOrderItems.push(contest);
-    //  return  console.log(selectedOrderItems, "selectedOrderItems");
-    //   //console.log(idx,contest ,"orderItemsChange");
-    // }
-    //   console.log(itemChecked," find items")
-    //   selectedOrderItems.splice(itemChecked,1)
-    //  // selectedOrderItems=splicedItems
-    //   console.log(selectedOrderItems, "selectedOrderItems");
+    console.log(selectedOrderItems, "selectedOrderItems12");
   };
 
   // if(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId === tableItemData?.[0]?.inclusions?.[0]?.skuId){
@@ -355,20 +206,6 @@ const ItemsList = ({
     let x;
     alert("calling");
     console.log(data, e, "calling funciton");
-
-    // data.map((item)=>{
-    //   if( item?.selected==true){
-    //     setTotalAmt(totalAmt+item?.skuPrice)
-    //     //  x =totalAmt+item?.skuPrice
-    //     // setTotalAmt(x)
-    //      console.log('amt',totalAmt+item?.skuPrice)
-
-    //   }
-    //   else if(item?.selected==false){
-    //     let tempTotalAmount=totalAmt-item?.skuPrice
-    //  console.log(totalAmt,item?.skuPrice,"calculations")
-    //   }
-    // })
   };
 
   const openTaxModal = () => {
@@ -399,19 +236,19 @@ const ItemsList = ({
           }
           setOrderItems(orderLineItems);
         });
-        console.log(orderItems, "orderItems1");
+       // console.log(orderItems, "orderItems1");
 
-        console.log("called length", tableItemData.length);
+       // console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
-        console.log("taxGroups: ", taxGroups);
+      //  console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup });
+             // console.log({ taxAmount, taxGroup });
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
@@ -922,11 +759,11 @@ const ItemsList = ({
                               </td>
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {contest?.totalAfterDiscount
+                                {/* {contest?.totalAfterDiscount
                                   ? Math.round(contest.totalAfterDiscount)
                                   : contest?.netValue
                                   ? Math.round(contest?.netValue)
-                                  : "---"}
+                                  : "---"} */}
                               </td>
 
                               {ApiData?.status === MedexOrderStatus.PENDING ||
@@ -1261,25 +1098,9 @@ const ItemsList = ({
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     <input
                                       type="checkbox"
-                                      //checked={contest?.checked}
-                                      // checked={
-                                      //   incLineitems?.filter(
-                                      //     (items: any) =>
-                                      //       items?.itemId ===
-                                      //       inc.skuId
-                                      //   )?.[0]?.isChecked
-                                      //     ? incLineitems?.filter(
-                                      //         (items: any) =>
-                                      //           items?.itemId ===
-                                      //           inc.skuId
-                                      //       )?.[0]?.isChecked
-                                      //     : inc?.checked
-                                      //   // inc?.checked === true
-                                      //   //   ? "checked"
-                                      //   //   : ""
-                                      // }
                                       onClick={(e) => {
-                                        orderItemsChange(idx, orderItems, e);
+                                        orderItemsChange(idx, contest, e);
+                                        
                                         // ordersList(selectedOrderItems)
                                       }}
                                       // id="selectItem"
