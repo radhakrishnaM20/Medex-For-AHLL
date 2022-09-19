@@ -18,7 +18,7 @@ const RecentOrders = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
+  console.log(loggedInUser?.user_metadata?.facilityId, "loggedInUser");
   const callAPI = async () => {
     let dt: any = [];
     // const res = await axios.get(
@@ -50,7 +50,11 @@ console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
 
   useEffect(() => {
     callAPI();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ? loggedInUser?.user_metadata?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  ]);
 
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));
