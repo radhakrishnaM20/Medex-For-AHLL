@@ -4,7 +4,7 @@ import Modal from "./Modal";
 import Link from "next/link";
 import { useState } from "react";
 import BillingDetails from "./billingDetails";
-import ItemsList from "./ItemsList";
+import CancelledItemsList from "./CancelledItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
@@ -15,7 +15,7 @@ import iamService from "../../services/iam.service";
 import Router from "next/router";
 
 import Reffered from "./Reffered";
-import TransactionHistory from "./TransactionHistory";
+import TransactionHistory from "./TransactionHistory"; 
 import {
   EstimationInvoicePdf,
   EstimationInvoice,
@@ -70,7 +70,11 @@ const BillCancelProgress = () => {
   const [open, setOpen] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [mappedItems, setMappedItems] = useState<any>();
-  const [checkoutHide,setCheckoutHide] = useState(false)
+  const [checkoutHide,setCheckoutHide] = useState(false);
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
+
+
+
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -82,6 +86,9 @@ const BillCancelProgress = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
+        const getCancelledItems = await AHLLBilling.getCancelledLineItem(objOrderId);
+        
+        console.log("get cancelled line items", getCancelledItems);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
@@ -132,7 +139,7 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
-        apiSchemaFormat.lineItems = medexOrder?.lineItems;
+        apiSchemaFormat.lineItems = getCancelledItems?.data?.lineItem;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -165,7 +172,8 @@ const BillCancelProgress = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
-        setTableItemData(medexOrder?.lineItems);
+        setTableItemData(getCancelledItems?.data?.lineItem);
+        setCancelledItems(getCancelledItems?.data?.lineItem);
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -209,6 +217,8 @@ const BillCancelProgress = () => {
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
           setApiSchemaData={setApiSchemaData}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
         />
       </div>
       <div >
@@ -280,7 +290,7 @@ const BillCancelProgress = () => {
       </div>
 
       <div>
-        <ItemsList
+        <CancelledItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
@@ -288,6 +298,10 @@ const BillCancelProgress = () => {
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
           isDiscountEnabled={getDiscountStatus}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
+          hidecancel={false}
+          cancelApproval={false}
         />
       </div>
       <div>

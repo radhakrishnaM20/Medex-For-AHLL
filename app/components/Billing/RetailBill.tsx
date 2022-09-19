@@ -70,6 +70,8 @@ const RetailBill = () => {
   const [consultationData, setConsultationData] = useState({});
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
+
   let estimateRoutingStatus = false;
 
   let creditNoteID;
@@ -333,8 +335,8 @@ const RetailBill = () => {
         }
 
         if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -360,13 +362,14 @@ const RetailBill = () => {
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
-  ) {
-    return item?.isCancelled === true
+  ) 
+  {
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
   0);
-
+  console.log(cancelledAmount, "cancelled amount check")
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.totalAfterDiscount);
@@ -441,7 +444,7 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         setApiSchemaData(apiSchemaData);
         if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -468,8 +471,8 @@ const RetailBill = () => {
       (res) => {
         if (res?.data?.status == "Success") {
           if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
             // alert("Updated successfully");
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
@@ -986,6 +989,7 @@ const RetailBill = () => {
         ? items?.skuType
         : items?.sku?.skuType,
       status : LineItemStatus.CREATED,
+      cancelRequestRaised : false,
       inclusions : items?.inclusions ? items?.inclusions : [],
       unitPrice :
         items?.sku?.skuPrice ||
@@ -1188,6 +1192,8 @@ const RetailBill = () => {
             rejectDiscount={rejectDiscount}
             checkoutHide={checkoutHide}
             orderID={apiSchemaData.orderId}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1226,6 +1232,9 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             setMappedItems={setMappedItems}
             isDiscountEnabled={getDiscountStatus}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            cancelApproval={true}
           />
 
           {getDiscountStatus ? (

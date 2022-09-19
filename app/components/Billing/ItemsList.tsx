@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import {
   DiscountType,
+  LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
@@ -24,6 +25,9 @@ const ItemsList = ({
   setMappedItems,
   disable,
   isDiscountEnabled,
+  cancelledItems,
+  setCancelledItems,
+  cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
@@ -35,10 +39,13 @@ const ItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
+  // cancelledItems=[];
+  // alert(cancelledItems.length);
   const openTaxModal = () => {
     setopen(true);
   };
 
+  console.log(cancelledItems, "cancelledItems");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -49,7 +56,6 @@ const ItemsList = ({
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData.length > 0) {
-       
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
@@ -64,9 +70,14 @@ const ItemsList = ({
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
-              console.log("called length", tableItemData,totalPackageNetAmount);
+              console.log(
+                "called length",
+                tableItemData,
+                totalPackageNetAmount
+              );
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-                ? (Number(data?.sponsorshipInfo?.sponsorship) * totalPackageNetAmount) /
+                ? (Number(data?.sponsorshipInfo?.sponsorship) *
+                    totalPackageNetAmount) /
                   100
                 : data?.employerToPay
                 ? data?.employerToPay
@@ -106,13 +117,13 @@ const ItemsList = ({
     })();
   }, [tableItemData]);
 
-  console.log(mappedItems, "mapped items");
+  console.log(mappedItems, tableItemData, "mapped items");
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    
+
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
@@ -145,7 +156,7 @@ const ItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData)
+    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -285,26 +296,64 @@ const ItemsList = ({
     }
     setTableItemData(tableData);
   };
-
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
-      tableItemData?.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          tableItemData[idx].isCancelled = true;
-          setTableItemData([...tableItemData]);
+      if (
+        cancelledItems?.some((items: any) => {
+          items.itemId === context?.itemId;
+        }).length === 0
+      ) {
+        cancelledItems.push(context);
+      } else if (cancelledItems.length === 0) {
+        cancelledItems.push(context);
+      }
+      const objcount = cancelledItems?.some((items: any) => {
+        items.itemId === context?.itemId;
+      });
+
+      cancelledItems.map((cancelItem: any) => {
+        console.log(cancelItem, "cancelItem");
+        if (cancelItem.itemId === context.itemId) {
+          cancelItem.status = LineItemStatus.cancel_requested;
+          cancelItem.cancelRequestRaised = true;
+          cancelItem.orderId = ApiData?.orderId;
         }
       });
     } else {
-      tableItemData?.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          tableItemData[idx].isCancelled = false;
-          setTableItemData([...tableItemData]);
+      cancelledItems?.map((cancelleditem: any) => {
+        console.log(cancelleditem.itemId, context.itemId, "cancelItem");
+        if (cancelleditem?.itemId === context?.itemId) {
+          // alert('hello');
+          cancelleditem.cancelRequestRaised = false;
+          cancelleditem.status = LineItemStatus.CREATED;
+          console.log(cancelledItems, "cancelItem");
         }
       });
+      
+      console.log(cancelledItems, "table item data out func");
     }
-  };
+    setCancelledItems([...cancelledItems]);
+    console.log(cancelledItems, "cancelledItems");
+    console.log(tableItemData, "table item data out func");
 
-  console.log(tableItemData, "table item data out func");
+    // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+    //   tableItemData?.map((item: any) => {
+    //     item.cancelRequestRaised = true;
+    //     item.status === LineItemStatus.cancel_requested
+    //     setTableItemData([...tableItemData])
+    //   })
+
+    // }
+
+    // else if(e.target.unChecked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+    //   alert("check")
+    //   tableItemData?.map((item: any) => {
+    //     item.cancelRequestRaised = true;
+    //     item.status === LineItemStatus.CREATED
+    //     setTableItemData([...tableItemData])
+    //   })
+    // }
+  };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
@@ -464,7 +513,7 @@ const ItemsList = ({
                         ApiData?.lineItems?.filter(
                           (items: any) =>
                             items.itemId === contest?.itemId &&
-                            items.isCancelled === true
+                            items.status === LineItemStatus.cancel_requested
                         )
                           ? true
                           : false,
@@ -487,7 +536,8 @@ const ItemsList = ({
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
-                                      items.isCancelled === true
+                                      items.status ===
+                                        LineItemStatus.cancel_requested
                                   )
                                     ? true
                                     : false
@@ -608,8 +658,7 @@ const ItemsList = ({
 
                                   <div>
                                     <p>
-                                      {contest?.discountInfo
-                                        ?.discountType ===
+                                      {contest?.discountInfo?.discountType ===
                                       DiscountType.percentage
                                         ? "%"
                                         : contest?.discountInfo
@@ -682,9 +731,11 @@ const ItemsList = ({
                             <td
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                            > 
+                            >
                               {Math.round(contest?.sponsorshipAmount)}
-                              <span>({contest?.sponsorshipInfo?.sponsorship}%)</span>
+                              <span>
+                                ({contest?.sponsorshipInfo?.sponsorship}%)
+                              </span>
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -758,27 +809,52 @@ const ItemsList = ({
                           ApiData?.status === MedexOrderStatus.CLOSED ||
                           ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                            ApiData?.lineItems?.filter(
+                            ApiData?.lineItems?.some(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
-                                items.isCancelled === true
-                            ) && hidecancel === false ? (
+                                items.status === LineItemStatus.cancel_requested
+                            ) &&
+                            hidecancel === false &&
+                            contest?.cancelRequestRaised === true ? (
                               <td>
-                                <input
-                                  type="checkbox"
-                                  disabled={contest?.isCancelled}
-                                  checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
-                                />
+                                {cancelApproval === false ? (
+                                  <input
+                                    type="checkbox"
+                                    checked={
+                                     cancelledItems.some(
+                                        (cancelled: any) =>
+                                          cancelled?.itemId === contest?.itemId
+                                      )?.cancelRequestRaised
+                                    }
+                                    onClick={(e) =>
+                                      checkBoxHandler(e, contest, idx)
+                                    }
+                                  />
+                                ) : (
+                                  <input
+                                    type="checkbox"
+                                    disabled={contest?.cancelRequestRaised}
+                                    checked={
+                                      contest?.status !== LineItemStatus.CREATED
+                                        ? true
+                                        : false
+                                    }
+                                    onClick={(e) =>
+                                      checkBoxHandler(e, contest, idx)
+                                    }
+                                  />
+                                )}
                               </td>
                             ) : (
                               <td>
                                 <input
                                   type="checkbox"
-                                  // disabled={contest?.isCancelled}
-                                  checked={contest?.isCancelled}
+                                  checked={
+                                    cancelledItems.some(
+                                      (cancelled: any) =>
+                                        cancelled?.itemId === contest?.itemId
+                                    )?.cancelRequestRaised
+                                  }
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }

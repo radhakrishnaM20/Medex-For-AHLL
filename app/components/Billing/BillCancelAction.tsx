@@ -39,6 +39,8 @@ const BillCancelAction = ({
   ApiData,
   tableItemData,
   setApiSchemaData,
+  cancelleditems,
+  setCancelledItems,
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -227,9 +229,6 @@ const BillCancelAction = ({
     //   description: "",
     // };
     if (selectedApproval.title === ApprovalType.APPROVED) {
-
-
-
       console.log("datatata", orderSchema);
 
       console.log("api data bill cancel progress", ApiData);
@@ -255,6 +254,8 @@ const BillCancelAction = ({
           }
         }
       );
+
+      
     } else {
 
       for (let i = 0; i < ApiData?.lineItems.length; i++) {

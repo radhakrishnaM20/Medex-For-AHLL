@@ -983,6 +983,7 @@ const ViewCustomPage = () => {
         ? items?.skuType
         : items?.sku?.skuType,
       status : LineItemStatus.CREATED,
+      cancelRequestRaised : false,
       inclusions : items?.inclusions ? items?.inclusions : [],
       unitPrice :
         items?.sku?.skuPrice ||

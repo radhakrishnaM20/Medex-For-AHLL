@@ -337,8 +337,8 @@ const CorporateBill = () => {
           // });
         }
         if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -596,7 +596,6 @@ const CorporateBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
-          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`);
         }
       } else {
         updateOpenOrder();
@@ -618,7 +617,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+    if (apiSchemaData?.status == MedexOrderStatus.cl) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);

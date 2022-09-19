@@ -209,7 +209,7 @@ class AHLLBilling {
     })
   }
 
-  updateCancelledLineItems(){
+  updateCancelledLineItems(data: any){
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`,
@@ -219,7 +219,7 @@ class AHLLBilling {
   getCancelledLineItem(orderId: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}?orderId=${orderId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}/${orderId}`,
       
     })
   }
