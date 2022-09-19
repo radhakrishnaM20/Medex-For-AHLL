@@ -5,7 +5,7 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLBILLINGPREFERENCE {
   ahllbillingPreferenceConfig = preferences.preferences();
-  constructor() {}
+  constructor() { }
   getExchangeToken(auth0IdToken: string) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -23,6 +23,13 @@ class AHLLBILLINGPREFERENCE {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preference}`,
+    });
+  }
+
+  getRegestrationHandler() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preferenceRegestrationFee}`,
     });
   }
 }

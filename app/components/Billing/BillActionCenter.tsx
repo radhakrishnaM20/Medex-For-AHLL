@@ -876,21 +876,25 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ? (
-                <div className="flex-auto flex gap-x-1 items-center justify-end">
-                  {showPrintInvoice ? (
-                    <button
-                      onClick={() => popupModel()}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Download Invoice
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ? (
+              {
+                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ?
+                  (
+                    <div className="flex-auto flex gap-x-1 items-center justify-end">
+                      {showPrintInvoice ? (<button
+                        onClick={() => popupModel()}
+                        type="submit"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Download Invoice
+                      </button>
+                      ) : null
+                      }
+
+                    </div>
+
+                  ) : null
+              }
+              {ApiData?.status === MedexOrderStatus.CLOSED ?
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
@@ -905,7 +909,7 @@ const BillActionCenter = ({
                     Full Fillment
                   </button>
                 </div>
-              ) : null}
+               : null}
 
               {hidecancel &&
               (ApiData?.status === MedexOrderStatus.CLOSED ||
