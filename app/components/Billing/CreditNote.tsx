@@ -457,9 +457,10 @@ function CreditNote() {
     setApiData(order?.data);
     getCreditNote();
   };
-  // console.log(apiData, "Dataaaaaa")
+  console.log(apiData, "Dataaaaaa")
   const getCreditNote = async () => {
     const creditNote = await creditNoteService.getCreditnoteByPatientId(apiData?.order?.facilityInfo?.facilityId, apiData?.order?.customerInfo?.appUserId);
+
     creditNote?.data?.CreditNote?.map((order: any) => {
       if (order?.orderId === apiData?.order?.orderId) {
         // setCreditNoteId(order?.creditNoteId);

@@ -88,11 +88,11 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
 
     if (serviceGroup || serviceSubGroup) {
       const list = await skuservice.skuDataByGroupAndSubGroup(data);
-      console.log(list?.data, "data from text and dropdowns");
+      console.log(list?.data, "data from text and dropdowns ");
       setFilterData(list?.data?.skus);
     } else {
       const list = await skuservice.skuDataByTextOrCode(e);
-      console.log(list?.data, "data from text");
+      console.log(list?.data?.skus, "data from text in console");
       setFilterData(list?.data?.skus);
     }
   };
@@ -341,7 +341,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       );
       console.log(searchSkuFromRateCard, "searchSkuFromRateCard");
 
-      setFilterData(searchSkuFromRateCard?.data?.skuSubGroups);
+      setFilterData(searchSkuFromRateCard?.data?.skus);
     } else {
       setFilterData([]);
     }
@@ -355,26 +355,21 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       ""
     );
 
-    const skuInfo = getRateCardSku?.data?.skuSubGroups?.map(
-      (sku: any) => sku?.sku
-    );
+    const skuInfo = getRateCardSku?.data?.skus?.map((sku: any) => sku?.sku);
     setItemsOfAllRateCards(skuInfo);
-    setFilterData(getRateCardSku?.data?.skuSubGroups);
-    for (let r = 0; r < getRateCardSku?.data?.skuSubGroups?.length; r++) {
+    setFilterData(getRateCardSku?.data?.skus);
+    for (let r = 0; r < getRateCardSku?.data?.skus?.length; r++) {
       let objRateCardSchema: any = {};
       let objexist = false;
       objRateCardSchema.rateCardId =
-        getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardId;
+        getRateCardSku?.data?.skus?.[r]?.rateCardId;
       objRateCardSchema.rateCardName =
-        getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardName;
-      objRateCardSchema.itemInfo = getRateCardSku?.data?.skuSubGroups?.[r]?.sku;
+        getRateCardSku?.data?.skus?.[r]?.rateCardName;
+      objRateCardSchema.itemInfo = getRateCardSku?.data?.skus?.[r]?.sku;
 
       viewAllItems.forEach((items: any) => {
-        if (
-          items?.sku?.skuId ===
-          getRateCardSku?.data?.skuSubGroups?.[r]?.sku?.skuId
-        ) {
-          items.rateCardName = `${items.rateCardName} , ${getRateCardSku?.data?.skuSubGroups?.[r]?.rateCardName}`;
+        if (items?.sku?.skuId === getRateCardSku?.data?.skus?.[r]?.sku?.skuId) {
+          items.rateCardName = `${items.rateCardName} , ${getRateCardSku?.data?.skus?.[r]?.rateCardName}`;
           objexist = true;
         }
       });
@@ -436,7 +431,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               <ul>
                 {filterData && (
                   <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                    {filterData.map((item: any, idx) => (
+                    {filterData?.map((item: any, idx) => (
                       <Combobox.Option
                         key={idx}
                         value={item}
