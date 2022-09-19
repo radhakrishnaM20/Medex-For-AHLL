@@ -5,6 +5,8 @@ import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import MedexDocuments from "../../utilities/documents";
+
 
 const Message = ({
   apiSchemaData,
@@ -25,6 +27,7 @@ const Message = ({
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [showDocuments, setShowDocuments] = useState(false);
   const [refundTo, setRefundTo] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
@@ -56,7 +59,7 @@ const Message = ({
     apiSchemaData.cancelInfo.cancelReason = reason;
   }
 
-  if (apiSchemaData?.status == "pending" || apiSchemaData?.status == "closed") {
+  if (apiSchemaData?.status == MedexOrderStatus.PENDING || apiSchemaData?.status == MedexOrderStatus.CLOSED) {
     // apiSchemaData["refundInfo"] = refundInfo;
   }
 
@@ -85,7 +88,31 @@ const Message = ({
     });
   };
 
+  // const fileHandler = async (event: any) => {
+  //   const file = event.target.files;
+  //   let reader = new FileReader();
+  //   reader.readAsDataURL(file[0]);
+  //   reader.onload = (e) => {
+  //     const imageData = { file: e.target?.result };
+  //     setEmployeeDocuments(imageData);
+  //   };
+  //   const formData = new FormData();
+  //   formData.append("file", file[0]);
+  //   const photoid = nanoid();
+  //   const data = {
+  //     photoid: photoid,
+  //     thumbnailWidth: 65,
+  //     thumbnailHeight: 65,
+  //     file: formData,
+  //   };
+  //   const uploadResult = await blobService.uploadBlob(data);
+  //   const result = JSON.parse(JSON.stringify(uploadResult));
+  //   // console.log(result.data.data.blobUrl, `blobyrll`);
+  //   setBlobUrl(result.data.data.blobUrl);
+  // };
+
   const fileHandler = async (event: any) => {
+    setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
@@ -104,10 +131,16 @@ const Message = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    // console.log(result.data.data.blobUrl, `blobyrll`);
-    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data, `blobyrll`);
+    blobUrl.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName
+    })
+    setBlobUrl(blobUrl);
+    result.data.data.blobUrl = blobUrl
+    setLoading(false);
+    console.log( result.data.data.blobUrl, "testetstest")
   };
-
   // console.log("blobbb", blobUrl);
 
   apiSchemaData.refundInfo.refundTo = "";
@@ -228,6 +261,19 @@ const Message = ({
                   />
                 </label>
               </dd>
+              {apiSchemaData.refundInfo.refundTypes.supportDocument? (
+            <div className="py-4 col-start-2 col-span-3">
+              <dt className="text-sm font-medium text-gray-500">
+                Selected Documents
+              </dt>
+              <MedexDocuments
+                array={apiSchemaData.refundInfo.refundTypes.supportDocument}
+                nameKey={'documentName'}
+                urlKey={'url'}
+              />
+            </div>)
+            : ""
+          }
             </div>
           </div>
         </div>

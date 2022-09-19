@@ -46,7 +46,7 @@ const FulfillmentDetails = () => {
     const openDailog = () => {
         setOpen(true)
     }
-    const openItemTrackDailog = (item: any) => {    
+    const openItemTrackDailog = (item: any) => {
         let statusesObj: any = {
             created: [],
             confirmed: [],
@@ -144,7 +144,7 @@ const FulfillmentDetails = () => {
                 <div className="lg:ml-96 text-2xl flex font-bold">Item Fulfillment</div>
                 <div className="flex">
                     <button onClick={() => {
-                         setShowTrackingModal(true)
+                        setShowTrackingModal(true)
                         setSelectedTrackingItem(fulfillment);
                         openItemTrackDailog(fulfillment);
                     }}
@@ -198,9 +198,9 @@ const FulfillmentDetails = () => {
                         <div className="flex justify-between pt-4 mr-4">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Item Details</h3>
                             {(fulfillment.itemInfo.itemType === 'package') ?
-                            <button onClick={openItemDetails} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
-                                {viewPackage ? "Hide" : "View"} Package
-                            </button> : null}
+                                <button onClick={openItemDetails} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
+                                    {viewPackage ? "Hide" : "View"} Package
+                                </button> : null}
                         </div>
                         <div className="mt-2 space-y-2">
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
@@ -236,57 +236,57 @@ const FulfillmentDetails = () => {
                                         </div>
                                     </> : null}
                             </div>
-                            <div ref={itemInfoEndRef}/>
+                            <div ref={itemInfoEndRef} />
                             {viewPackage &&
-                            <div className="">
-                                <div className="flex justify-start">
-                                    <h3 className="text-lg leading-4 font-medium text-gray-900 pt-4 pb-4">Package Items</h3>
-                                    <p className="pt-3.5 ml-1.5 font-medium">({fulfillment.itemInfo.inclusions.length})</p>
-                                </div>
-                                <div className="w-100 bg-white py-1 space-y-6">
-                                    {/* <h3 className="text-lg leading-4 font-medium text-gray-900 pt-2">Package Items</h3> */}
-                                    <div className="-mx-4 overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:-mx-6 md:mx-0 md:rounded-lg">
-                                        <table className="min-w-full divide-y divide-gray-300">
-                                            <thead className="bg-gray-50">
-                                                <tr>
-                                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item Name</th>
-                                                    <th scope="col" className="hidden px-3 py-3.5 text-left text-sm font-semibold text-gray-900 sm:table-cell">Item Code</th>
-                                                    <th scope="col" className="hidden px-3 py-3.5 text-left text-sm font-semibold text-gray-900 lg:table-cell">Item Description</th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Track</th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Update</th>
-                                                </tr>
-                                            </thead>
-                                            {fulfillment.itemInfo?.inclusions?.map((item: any, index: number) => (
-                                                <tbody className="divide-y divide-gray-200 bg-white" key={index}>
-                                                    <tr>
-                                                        <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 sm:table-cell">{item?.itemName}</td>
-                                                        <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 sm:table-cell">{item?.itemCode}</td>
-                                                        <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 lg:table-cell">{item?.itemDescription}</td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                            <button onClick={() => {
-                                                                setShowTrackingModal(true)
-                                                                setSelectedTrackingItem(item);
-                                                                openItemTrackDailog(item);
-
-                                                            }} className="text-indigo-600 text-md font-medium hover:text-indigo-800">
-                                                                Track
-                                                            </button>
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                            <button onClick={() => {
-                                                                setSelectedItem(item)
-                                                                openupdateDailog();
-                                                            }} className="text-indigo-600 text-md font-medium hover:text-indigo-800">
-                                                                Update
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            ))}
-                                        </table>
+                                <div className="">
+                                    <div className="flex justify-start">
+                                        <h3 className="text-lg leading-4 font-medium text-gray-900 pt-4 pb-4">Package Items</h3>
+                                        <p className="pt-3.5 ml-1.5 font-medium">({fulfillment.itemInfo.inclusions.length})</p>
                                     </div>
-                                </div> 
-                            </div>
+                                    <div className="w-100 bg-white py-1 space-y-6">
+                                        {/* <h3 className="text-lg leading-4 font-medium text-gray-900 pt-2">Package Items</h3> */}
+                                        <div className="-mx-4 overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:-mx-6 md:mx-0 md:rounded-lg">
+                                            <table className="min-w-full divide-y divide-gray-300">
+                                                <thead className="bg-gray-50">
+                                                    <tr>
+                                                        <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item Name</th>
+                                                        <th scope="col" className="hidden px-3 py-3.5 text-left text-sm font-semibold text-gray-900 sm:table-cell">Item Code</th>
+                                                        <th scope="col" className="hidden px-3 py-3.5 text-left text-sm font-semibold text-gray-900 lg:table-cell">Item Description</th>
+                                                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Track</th>
+                                                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Update</th>
+                                                    </tr>
+                                                </thead>
+                                                {fulfillment.itemInfo?.inclusions?.map((item: any, index: number) => (
+                                                    <tbody className="divide-y divide-gray-200 bg-white" key={index}>
+                                                        <tr>
+                                                            <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 sm:table-cell">{item?.itemName}</td>
+                                                            <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 sm:table-cell">{item?.itemCode}</td>
+                                                            <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 lg:table-cell">{item?.itemDescription}</td>
+                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                                <button onClick={() => {
+                                                                    setShowTrackingModal(true)
+                                                                    setSelectedTrackingItem(item);
+                                                                    openItemTrackDailog(item);
+
+                                                                }} className="text-indigo-600 text-md font-medium hover:text-indigo-800">
+                                                                    Track
+                                                                </button>
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                                <button onClick={() => {
+                                                                    setSelectedItem(item)
+                                                                    openupdateDailog();
+                                                                }} className="text-indigo-600 text-md font-medium hover:text-indigo-800">
+                                                                    Update
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                ))}
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
                             }
                         </div>
                     </div> : null}
@@ -643,13 +643,13 @@ const FulfillmentDetails = () => {
                     </Dialog>
                 </Transition.Root>
                 {showTrackingModal && (
-                        <TrackingDialogModal
-                            statusesArray={statusesArray}
-                            setShowTrackingModal={setShowTrackingModal}
-                            showTrackingModal={showTrackingModal}
-                            selectedTrackingItem={selectedTrackingItem}
-                        />
-                    )}
+                    <TrackingDialogModal
+                        statusesArray={statusesArray}
+                        setShowTrackingModal={setShowTrackingModal}
+                        showTrackingModal={showTrackingModal}
+                        selectedTrackingItem={selectedTrackingItem}
+                    />
+                )}
             </div>
         </div>
     )

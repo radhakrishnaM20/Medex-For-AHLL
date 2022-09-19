@@ -225,8 +225,8 @@ const BillTotal = ({
                     INR
                   </span>
                   {totalBillAmount
-                    ? totalBillAmount
-                    : apiSchemaData?.totalAmount}
+                    ? Math.round(totalBillAmount)
+                    : Math.round(apiSchemaData?.totalAmount)}
                 </div>
               </dd>
             </div>

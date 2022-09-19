@@ -20,6 +20,13 @@ export class MedexOrderStatus {
   // static CUSTOM_APPROVED = 'custom_approved';
 }
 
+export enum LineItemStatus {
+  CREATED = 'created',
+  cancel_requested = 'cancel_requested',
+  CANCELLED = 'cancelled',
+  FULFILLED = 'fulfilled'
+}
+
 export class DepositStatus {
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";

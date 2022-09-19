@@ -1,4 +1,4 @@
-import {PaperClipIcon,} from "@heroicons/react/outline";
+import { PaperClipIcon, } from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -12,7 +12,9 @@ import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 import { dobInEpochToAge } from "../../utilities/commons";
-import {MedexUser} from "../../models/medexUser";
+import { MedexUser } from "../../models/medexUser";
+import iamService from "../../services/iam.service";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 
 class TabNames {
     static CUSTOMER_DETAILS = "Customer Details";
@@ -79,6 +81,29 @@ export default function MedexUid() {
     const [medexUser, setMedexUser] = useState<MedexUser | null>(null);
     const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
+    // corporate
+
+    const [Corpempname, SetCorpempname] = useState<any>("");
+    const [Corpempid, SetCorpempid] = useState<any>("");
+    const [Corpemptype, SetCorpemptype] = useState<any>("");
+    const [CorpempFile, setcorpempFile] = useState<any>("");
+    const [isFilePicked1, setIsSelected1] = useState<any>("false");
+    const [corporateInfo, SetCorporateInfo] = useState([]);
+    const [Corpempupload, setCorpempupload] = useState<any>([]);
+    const [patientData, setPatientData] = useState([]);
+    const [registrationInfo, setRegistrationInfo] = useState<any>();
+    //******Get Corporate Data API**********//
+
+    const getCorporateInfo = async () => {
+        const corpInfo = await iamService.getCorporates();
+        const result = JSON.parse(JSON.stringify(corpInfo));
+        SetCorporateInfo(result.data.employers);
+        console.log("result :: ", result);
+    };
+    const handleChangeFiles1 = (event: any) => {
+        setcorpempFile(event.target.files[0]);
+        setIsSelected1(true);
+    };
     const router = useRouter();
     console.log(router, "router");
 
@@ -86,7 +111,10 @@ export default function MedexUid() {
         const { medexUid } = router.query;
         const medexUser = await userinfo.getMedexUser(medexUid);
         setMedexUser(medexUser);
-        console.log("Medex User ", medexUser);
+
+        const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
+        console.log(registrationInfoHandler, "testPreffff")
+
         if (medexUser?.employerInfo?.employerId) {
             SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
         } else {
@@ -103,7 +131,7 @@ export default function MedexUid() {
         SetDob(medexUser?.appUserInfo?.dobInEpoch);
         SetGender(medexUser?.appUserInfo?.gender);
         SetMnumber(medexUser?.appUserInfo?.mobileNumber);
-        console.log(Mnumber, `medexUser?.appUserInfo?.mobileNumber`)
+        console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`)
         SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
         SetKinname(
             medexUser?.appUserInfo?.personalInfo?.relativeName
@@ -143,9 +171,17 @@ export default function MedexUid() {
         SetMonths("Years" || patage[1]);
         // setUserData
         // (userInfo.data.user);
-        SetPrisamuhid(medexUser?.prismUHID);
-    };
 
+        SetPrisamuhid(medexUser?.prismUHID);
+        setRegistrationInfo({
+            isRegistrationFeeRequired: registrationInfoHandler?.data?.preference
+                ?.preferenceInfo?.isRegistrationFeeRequired, registrationFee: registrationInfoHandler?.data?.preference
+                    ?.preferenceInfo?.registrationFee, preferenceType: registrationInfoHandler?.data?.preference?.preferenceType
+        })
+
+        console.log(registrationInfoHandler, "RegFeeHandler")
+
+    };
 
     useEffect(() => {
         displayuserDetails();
@@ -159,6 +195,8 @@ export default function MedexUid() {
         if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
             employerInfo = medexUser?.employerInfo;
         }
+        // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
+        medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" ? employerInfo = medexUser?.employerInfo : null;
         let billingObject = {
             patientId: AppUserId,
             patientDetails: [
@@ -169,7 +207,7 @@ export default function MedexUid() {
                     age: Age + "," + Months,
                     gender: Gender,
                     address:
-                    Address,
+                        Address,
                     medexUid: MedexUid,
                     appUserId: AppUserId,
                     appUserDisplayId: AppUserDisplayId,
@@ -180,9 +218,15 @@ export default function MedexUid() {
             orderType: flowName,
             employerInfo: employerInfo,
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            preferenceInfo: {
+                registrationFee: registrationInfo?.registrationFee,
+                isRegistrationFeeRequired: registrationInfo?.isRegistrationFeeRequired,
+                preferenceType: registrationInfo?.preferenceType
+            }
         };
-
+        console.log(billingObject, "billingObject")
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+        console.log(visitdetails, "VisitDetailssss")
         if (flowName === MedexOrderType.DEPOSIT) {
             Router.push({
                 pathname: "/Deposits/createDeposit",
@@ -233,7 +277,7 @@ export default function MedexUid() {
                             <dl className="sm:divide-y sm:divide-gray-200">
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                                     <dt className="text-sm font-medium text-gray-500">Full name</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{FName+ ' '+LName}</dd>
+                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{FName + ' ' + LName}</dd>
                                 </div>
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                                     <dt className="text-sm font-medium text-gray-500">UHID</dt>
@@ -328,7 +372,7 @@ export default function MedexUid() {
                     ) : null}
                 </div>
             case TabNames.ORDERS:
-                return <Openorders medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""}/>
+                return <Openorders medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
             case TabNames.DEPOSITS:
                 return <DepositPanel Mnumber={Mnumber} />
             case TabNames.Wallet:

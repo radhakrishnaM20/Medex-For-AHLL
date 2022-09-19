@@ -23,7 +23,7 @@ function OpenBill() {
   const router = useRouter();
   let billStatus: any;
   if (router?.route == "/billing/openBill") {
-    billStatus = "open";
+    billStatus = MedexOrderStatus.OPEN;
   }
 
   const [loading, setLoading] = useState(false);
@@ -72,17 +72,17 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    console.log(fromDateFilter, toDateFilter, "getting date in date ");
     let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
     let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
     let toUnix = passingToDate + 86399;
 
-    console.log(fromUnix, toUnix, "from and to passing in unixs");
+  
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
       toUnix
     );
+    console.log(orderStatus,`orderStatusorderStatus`)
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
@@ -585,7 +585,7 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
-                                contest.Staus === "open"
+                                contest.Staus === MedexOrderStatus.OPEN
                                   ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
                                   : ""
                               }
@@ -597,7 +597,7 @@ function OpenBill() {
                             {contest?.discountAmount}
                           </td> */}
 
-                          {billStatus == "closed" ? (
+                          {billStatus == MedexOrderStatus.CLOSED ? (
                             <td
                               onClick={() => {
                                 Router.push({
@@ -633,7 +633,7 @@ function OpenBill() {
                             </td>
                           )}
 
-                          {billStatus == "closed" ? (
+                          {billStatus == MedexOrderStatus.CLOSED ? (
                             <td
                               className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                               onClick={() => {

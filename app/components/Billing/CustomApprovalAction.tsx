@@ -142,9 +142,9 @@ const CustomApprovalAction = ({
           >
             {ApiData?.status
               ? ApiData?.status === ""
-                ? "open"
+                ? MedexOrderStatus.OPEN
                 : ApiData?.status
-              : `New Visit`}
+              : MedexOrderStatus.NEW}
           </div>
 
           {tableItemData.length > 0 ? (

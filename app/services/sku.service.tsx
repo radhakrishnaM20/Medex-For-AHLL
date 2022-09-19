@@ -28,8 +28,8 @@ class IGetsku {
   }
 
   viewSkudata(skuId: string) {
-   //let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`;
-   // alert(utl1)
+    //let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`;
+    // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`,
@@ -56,6 +56,21 @@ class IGetsku {
     });
   }
 
+  rateCardSkuGroup(rateCardIds: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuGroup}?ratecardIds=${rateCardIds}`,
+    });
+  }
+
+  rateCardSkuSubGroup(rateCardIds: any, skuGroup: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuSubGroup}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}`,
+    });
+  }
+
+
   createSKU(skudata: any) {
     // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
     //alert(utl1)
@@ -71,7 +86,7 @@ class IGetsku {
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceGroupFilter}`,
     });
   }
-  getSkuSeriveSubGroupdata(serviceGroup:any) {
+  getSkuSeriveSubGroupdata(serviceGroup: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
@@ -89,7 +104,7 @@ class IGetsku {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByGroupAndSubGroup}`,
-      data
+      data,
     });
   }
 }

@@ -15,6 +15,7 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import ItemsList from "../Billing/ItemsList";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import ahllbillingPrefernceService from "../../services/preferenceService";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -48,8 +49,8 @@ export default function Deposits() {
         setApiData(res?.data?.depositData);
         console.log(res?.data?.depositData, `medexDeposit`);
         (depositSchemaFormat.orderId = null),
-          (depositSchemaFormat.orderType = "retail"),
-          (depositSchemaFormat.status = "closed"),
+          (depositSchemaFormat.orderType = MedexOrderType.RETAIL),
+          (depositSchemaFormat.status = MedexOrderStatus.CLOSED),
           (depositSchemaFormat.clientId = loggedInUser?.appId),
           (depositSchemaFormat.customerInfo.medexUid =
             res?.data?.depositData?.customerInfo?.medexUid),

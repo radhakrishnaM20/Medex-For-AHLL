@@ -5,13 +5,14 @@ import moment from "moment";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from 'file-saver';
 
-const CashPdf = () => {
+const CashPdf = ({download, setDownload}:any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const { orderId, paymentId, authToken }: any = useRouter().query;
 
   const [payment, setPayment] = useState<any>();
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
     ahllbillingService
@@ -25,7 +26,7 @@ const CashPdf = () => {
           (paymentlist: any) => paymentlist?.paymentId === paymentId
         );
         setPayment({ ...response?.data?.order, paymentlist });
-        sendWindowUrl()
+        //sendWindowUrl()
       })
       .catch((err) => {
         console.log(err);
@@ -33,7 +34,9 @@ const CashPdf = () => {
   }, []);
 
   const sendWindowUrl = () => {
-    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    let windowUrl = 
+    `https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}`
+    //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
         console.log(response);
@@ -46,6 +49,7 @@ const CashPdf = () => {
   }
   return (
     <>
+    {download == true? sendWindowUrl() : null}
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">
           <div className="col">
@@ -154,7 +158,7 @@ const CashPdf = () => {
               {payment?.paymentlist?.paymentMode}
             </td>
             <td className="whitespace-nowrap px-8 py-4 text-sm text-gray-500">
-              {payment?.paymentlist?.paymentAmount}
+              {payment?.paymentlist?.paymentAmount /100}
             </td>
           </tr>
         </table>

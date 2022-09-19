@@ -371,8 +371,8 @@ const CustomApproval = () => {
             query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -462,9 +462,9 @@ const CustomApproval = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -493,9 +493,9 @@ const CustomApproval = () => {
     AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
+          if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
             // alert("Updated successfully");
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
@@ -557,10 +557,10 @@ const CustomApproval = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
+      apiSchemaData.status = MedexOrderStatus.OPEN;
     }
 
-    if (apiSchemaData.status === "open") {
+    if (apiSchemaData.status === MedexOrderStatus.OPEN) {
       if (router?.query?.visitId) {
         CreateOrdersData();
         if (!estimateRoutingStatus) {
@@ -581,7 +581,7 @@ const CustomApproval = () => {
 
       // router.push("./openBill");
     }
-    if (apiSchemaData?.status == "cancelled") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -595,7 +595,7 @@ const CustomApproval = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "closed") {
+    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
       // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
@@ -608,7 +608,7 @@ const CustomApproval = () => {
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
-    if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
+    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED && cancelReason == "") {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
       return;

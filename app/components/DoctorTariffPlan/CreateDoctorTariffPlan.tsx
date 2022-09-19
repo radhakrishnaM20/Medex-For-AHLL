@@ -9,6 +9,7 @@ import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import doctorTariffServices from "../../services/doctorTariff.service";
 import AlertMesseages from "../Billing/AlertMesseages";
+import Fuse from "fuse.js";
 
 function CreateDoctorTariffPlan() {
   const router = useRouter();
@@ -23,7 +24,7 @@ function CreateDoctorTariffPlan() {
     let tempDate = `${currentDate.getFullYear()}-${currentMonth}-${currentDate1}`;
     return tempDate;
   };
-  console.log(loggedInUser?.appId, "logged in user");
+
   const {
     handleSubmit,
     control,
@@ -39,8 +40,10 @@ function CreateDoctorTariffPlan() {
   const [isActive, setIsActive] = useState(true);
   const [open, setOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [getAllDoctors, setGetAllDoctors] = useState([]);
+  const [storeDoctorTariff, setStoreDoctorTariff] = useState([]);
 
-  let doctorTariffPlanId = router.query?.doctorTariffPlanId;
+  let doctorRateCardId = router.query?.doctorRateCardId;
 
   const current = new Date();
   let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -50,13 +53,12 @@ function CreateDoctorTariffPlan() {
   const getDoctorTariffPlan = async () => {
     setLoading(false);
 
-    if (doctorTariffPlanId) {
+    if (doctorRateCardId) {
       const getDoctorTariffById =
         await doctorTariffPlanServices.getDoctorTariffPlanById(
-          doctorTariffPlanId
+          doctorRateCardId
         );
-      console.log(getDoctorTariffById, "get sku data from getRatecard");
-      setAllDoctorTariff(getDoctorTariffById?.data?.getData?.doctorInfo);
+      setAllDoctorTariff(getDoctorTariffById?.data?.getData?.doctorTariffs);
       setIsActive(getDoctorTariffById?.data?.getData?.isActive);
 
       setEffectiveDateFrom(
@@ -67,7 +69,7 @@ function CreateDoctorTariffPlan() {
       reset({
         planName:
           editStatus === "true" || isViewMode === "true"
-            ? getDoctorTariffById?.data?.getData?.doctorTariffPlanName
+            ? getDoctorTariffById?.data?.getData?.doctorRateCardName
             : null,
 
         fromDate:
@@ -90,7 +92,26 @@ function CreateDoctorTariffPlan() {
     setLoading(false);
   };
 
-  console.log(allDoctorTariff, "doctor tariff by id");
+  const getDoctors = async () => {
+    const doctorList = await doctorTariffServices.getAllDoctorTariff();
+    const getDocsFromApi = doctorList?.data?.getAllDoctorTariff;
+    const passDocsToTariff = getDocsFromApi?.map((doc: any) => {
+      let doctorSchema = {
+        doctorId: doc?.doctorInfo?.doctorId,
+        doctorName: doc?.doctorInfo?.doctorName,
+        specialityInfo: doc?.specialityInfo,
+        newVisitTariff: doc?.newVisitTariff,
+        reviewVisitTariff: doc?.reviewVisitTariff,
+        corporateNewVisitTariff: doc?.corporateNewVisitTariff,
+        corporateReviewVisitTariff: doc?.corporateReviewVisitTariff,
+        numberOfReviewDays: doc?.numberOfReviewDays,
+        numberOfReviewsAllowed: doc?.numberOfReviewsAllowed,
+      };
+      return doctorSchema;
+    });
+    setGetAllDoctors(passDocsToTariff);
+    setStoreDoctorTariff(passDocsToTariff);
+  };
 
   useEffect(() => {
     getDoctorTariffPlan();
@@ -100,10 +121,12 @@ function CreateDoctorTariffPlan() {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
+  useEffect(() => {
+    getDoctors();
+  }, []);
 
   //==============================settingEffectiveDateFrom============================
   const settingEffectiveDateFrom = (e) => {
-    console.log(e.target.value, "settingEffectiveDateFrom");
     setEffectiveDateFrom(e.target.value);
     reset({
       fromDate: currentDate,
@@ -132,22 +155,22 @@ function CreateDoctorTariffPlan() {
     }
 
     const passingSceham = {
-      doctorTariffPlanName: e.planName,
+      doctorRateCardName: e.planName,
       clientId: loggedInUser?.appId,
-      facilityInfo: {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      },
+      // facilityInfo: {
+      //   facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      //   facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      // },
       effectiveDateFrom: new Date(e.fromDate).getTime(),
       effectiveDateTo: new Date(e.toDate).getTime(),
       isActive: isActive,
-      doctorInfo: allDoctorTariff,
+      doctorTariffs: allDoctorTariff,
     };
 
     try {
       if (editStatus === "true") {
         doctorTariffPlanServices
-          .updateDoctorTariffPlanById(passingSceham, doctorTariffPlanId)
+          .updateDoctorTariffPlanById(passingSceham, doctorRateCardId)
 
           .then((res) => {
             if (res.data.status === "Success" && res.data.message === "OK") {
@@ -164,7 +187,6 @@ function CreateDoctorTariffPlan() {
               setTimeout(() => {
                 Router.push("../DoctorTariffPlan/getAllDoctorTariffPlan");
               });
-              console.log("success");
             }
           });
       }
@@ -181,8 +203,15 @@ function CreateDoctorTariffPlan() {
           await doctorTariffServices.getDoctorTariffBySearchText(
             e.target.value
           );
-        console.log(doctorTariffData, "searchText on search");
         setSearchDoctorTariff(doctorTariffData?.data?.doctorTariffList);
+        const usingFuse = new Fuse(storeDoctorTariff, {
+          keys: ["doctorName"],
+          includeScore: false,
+        });
+        let result = usingFuse
+          .search(e.target.value)
+          .map((search) => search.item);
+        setSearchDoctorTariff(result.length ? result : storeDoctorTariff);
       } else {
         setSearchDoctorTariff([]);
       }
@@ -195,10 +224,9 @@ function CreateDoctorTariffPlan() {
   const addDoctorTariffBySearch = (doctorTariff) => {
     let delconfirm;
     let tempAllSku = [...allDoctorTariff];
-    console.log(doctorTariff, tempAllSku, "on add item function");
     tempAllSku
       ? tempAllSku.map((tableData) => {
-          if (tableData?.doctorTariffId === doctorTariff?.doctorTariffId) {
+          if (tableData?.doctorId === doctorTariff?.doctorId) {
             delconfirm = "same sku id";
             setOpen(true);
             setAlertMessage("You cant add same items");
@@ -215,7 +243,7 @@ function CreateDoctorTariffPlan() {
     e.preventDefault();
 
     let tempAllDoctorTariff = allDoctorTariff.filter(
-      (list) => list?.doctorTariffId !== skus?.doctorTariffId
+      (list) => list?.doctorId !== skus?.doctorId
     );
 
     setAllDoctorTariff(tempAllDoctorTariff);
@@ -251,7 +279,7 @@ function CreateDoctorTariffPlan() {
                   <div className="grid grid-cols-12 gap-4 mb-5">
                     <div className="col-span-6">
                       <label className="block font-medium text-gray-500 font-bold">
-                        Doctor Tariff Plan Name
+                        Doctor Rate Card Name
                       </label>
 
                       <Controller
@@ -403,6 +431,7 @@ function CreateDoctorTariffPlan() {
                         <tbody className="divide-y divide-gray-200 bg-white">
                           {searchDoctorTariff
                             ? searchDoctorTariff.map((doctorTariff: any) => {
+                                console.log(doctorTariff, " data passsing");
                                 return (
                                   <li
                                     key={doctorTariff?.doctorTariffId}
@@ -414,8 +443,7 @@ function CreateDoctorTariffPlan() {
                                     <tr className="">
                                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                         <p>
-                                          {doctorTariff?.doctorInfo?.doctorName}{" "}
-                                          --
+                                          {doctorTariff?.doctorName} --
                                           {
                                             doctorTariff?.specialityInfo
                                               ?.specialityName
@@ -488,7 +516,7 @@ function CreateDoctorTariffPlan() {
                             return (
                               <tr key={context.id}>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {context?.doctorInfo?.doctorName}
+                                  {context?.doctorName}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {context?.specialityInfo?.specialityName}

@@ -45,13 +45,12 @@ const [customAttributes,setCustomAttributes] = useState("")
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(ApiData, "hidecancel");
+  console.log(ApiData, "apidata itemlsit");
 
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData.length > 0) {
-        console.log("called length", tableItemData);
+      if (tableItemData?.length > 0) {
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
@@ -62,13 +61,19 @@ const [customAttributes,setCustomAttributes] = useState("")
 
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup });
+              console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
-              localSponshipAmount = data?.sponsorshipPercent
-                ? (Number(data?.sponsorshipPercent) * totalPackageNetAmount) /
-                  100
+              console.log(
+                "called length",
+                tableItemData,
+                totalPackageNetAmount
+              );
+              localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+                ? (Number(data?.sponsorshipInfo?.sponsorship) *
+                  totalPackageNetAmount) /
+                100
                 : data?.employerToPay
                 ? data?.employerToPay
                 : 0;
@@ -111,7 +116,7 @@ const [customAttributes,setCustomAttributes] = useState("")
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
-      (group: any) => group.taxGroupId === contest.taxInfo
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
 
     let totalTaxPer = 0;
@@ -146,6 +151,7 @@ const [customAttributes,setCustomAttributes] = useState("")
     !disable;
 
   const deleteItems = async (itemId: any, e: any) => {
+    console.log(itemId, tableItemData);
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -166,7 +172,7 @@ const [customAttributes,setCustomAttributes] = useState("")
         tempTableItemData[idx].discount = Number(e.target.value)
           ? Number(e.target.value)
           : 0;
-        if (tableItemData[idx]?.discountApliedIn === "%") {
+        if (tableItemData[idx]?.discountType === "%") {
           if (
             Number(e.target.value) >
             Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
@@ -188,7 +194,7 @@ const [customAttributes,setCustomAttributes] = useState("")
             setTableItemData(tempTableItemData);
           }
         }
-        if (tableItemData[idx]?.discountApliedIn === "₹") {
+        if (tableItemData[idx]?.discountType === "₹") {
           if (
             Number(e.target.value) >
             Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
@@ -209,12 +215,16 @@ const [customAttributes,setCustomAttributes] = useState("")
     });
   };
 
+  const returnRegStatus = (item: any) => {
+    item?.itemName === 'RegFee';
+  }
+
   const discountMode = (e: any, contest: any, idx: any) => {
     let tempTableItemData: any = [...tableItemData];
     tableItemData?.map((item: any) => {
       if (item?.itemId === contest?.itemId) {
         tempTableItemData[idx].discount = 0;
-        tempTableItemData[idx].discountApliedIn = e.target.value;
+        tempTableItemData[idx].discountType = e.target.value;
         setTableItemData(tempTableItemData);
       }
     });
@@ -227,7 +237,7 @@ const [customAttributes,setCustomAttributes] = useState("")
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if (tableItemData[idx].discountApliedIn === "%") {
+      if (tableItemData[idx].discountType === "%") {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           (tableItemData[idx].unitPrice *
@@ -237,7 +247,7 @@ const [customAttributes,setCustomAttributes] = useState("")
 
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else if (tableItemData[idx].discountApliedIn === "₹") {
+      } else if (tableItemData[idx].discountType === "₹") {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           tableItemData[idx].discount;
@@ -251,12 +261,12 @@ const [customAttributes,setCustomAttributes] = useState("")
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
-
+  console.log(tableItemData, "RetailApidData")
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountApliedIn === "%") {
+      if (tableData[idx].discountType === "%") {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -270,7 +280,7 @@ const [customAttributes,setCustomAttributes] = useState("")
         // tableData[idx].price =
         //   tableData[idx].unitPrice * tableData[idx].quantity -
         //   tableData[idx].unitPrice * tableData[idx].quantity;
-      } else if (tableData[idx].discountApliedIn === "₹") {
+      } else if (tableData[idx].discountType === "₹") {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           tableData[idx].discount;
@@ -476,7 +486,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                     {(ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT &&
                       ApiData?.status === MedexOrderStatus.OPEN) ||
-                    ApiData?.status === MedexOrderStatus.NEW ? (
+                      ApiData?.status === MedexOrderStatus.NEW ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -593,7 +603,7 @@ const [customAttributes,setCustomAttributes] = useState("")
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
+                              {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
 
@@ -639,7 +649,8 @@ const [customAttributes,setCustomAttributes] = useState("")
                                     : false
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className={`${contest?.itemName !== 'USER_REGISTRATION_FEE' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
                               >
                                 -
                               </button>
@@ -660,7 +671,9 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className={`${contest?.itemName !== 'USER_REGISTRATION_FEE' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
+
                               >
                                 +
                               </button>
@@ -670,14 +683,15 @@ const [customAttributes,setCustomAttributes] = useState("")
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discount}</p>
+                                  <p>{contest?.discountInfo?.discount}</p>
 
                                   <div>
                                     <p>
-                                      {contest?.discountApliedIn ===
-                                      DiscountType.percentage
+                                      {contest?.discountInfo?.discountType ===
+                                        DiscountType.percentage
                                         ? "%"
-                                        : contest?.discountApliedIn ===
+                                        : contest?.discountInfo
+                                          ?.discountType ===
                                           DiscountType.rupee
                                         ? "₹"
                                         : "--"}
@@ -706,17 +720,17 @@ const [customAttributes,setCustomAttributes] = useState("")
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
-                                      ? contest?.priceAfterDiscount
-                                      : contest?.price
-                                      ? contest?.price
+                                  contest?.priceAfterDiscount
+                                    ? Math.round(contest?.priceAfterDiscount)
+                                    : contest?.price
+                                      ? Math.round(contest?.price)
                                       : 0
                                   )
                                 : "Not Aplicable"}
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                             {contest.taxAfterDiscount
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
@@ -748,7 +762,9 @@ const [customAttributes,setCustomAttributes] = useState("")
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
                               {Math.round(contest?.sponsorshipAmount)}
-                              <span>({contest?.sponsorshipPercent}%)</span>
+                              <span>
+                                ({contest?.sponsorshipInfo?.sponsorship}%)
+                              </span>
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -761,10 +777,18 @@ const [customAttributes,setCustomAttributes] = useState("")
                           {(ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
                             ApiData?.status === MedexOrderStatus.OPEN) ||
-                          ApiData?.status === MedexOrderStatus.NEW ? (
+                            ApiData?.status === MedexOrderStatus.NEW ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Math.round(contest?.netValue) -
-                                Math.round(contest?.sponsorshipAmount)}
+                              {Math.round(
+                                contest?.netValue
+                                  ? contest?.netValue
+                                  : contest.totalAfterDiscount
+                              ) -
+                                Math.round(
+                                  contest?.sponsorshipAmount
+                                    ? contest?.sponsorshipAmount
+                                    : 0
+                                )}
                             </td>
                           ) : null}
                           {isEditable && (
@@ -772,11 +796,13 @@ const [customAttributes,setCustomAttributes] = useState("")
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
+
+
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                              ApiData?.status ==
+                                ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : ApiData?.status ===
                                   MedexOrderStatus.OPEN ||
-                                ApiData?.status === MedexOrderStatus.NEW ? (
+                                  ApiData?.status === MedexOrderStatus.NEW && contest?.itemName !== 'USER_REGISTRATION_FEE' ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(

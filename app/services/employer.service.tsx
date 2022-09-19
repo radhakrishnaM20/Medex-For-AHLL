@@ -39,6 +39,18 @@ class EmployerSettings {
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByAgrementid}/${data}`
         });
     }
+    getAgreementBySponsorId() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.sponsorAgreements}`
+        });
+    }
+    getPackagesByAgreementId(agreementId:any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.PackagesByAgreementId}/${agreementId}/packages`
+        });
+    }
     updateEmployerByAgrementId(data: any, agrementId: any) {
         return axios({
             method: HTTP_METHODS.PATCH,
