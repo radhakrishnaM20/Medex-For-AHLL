@@ -14,6 +14,7 @@ import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistor
 import { dobInEpochToAge } from "../../utilities/commons";
 import { MedexUser } from "../../models/medexUser";
 import iamService from "../../services/iam.service";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 
 class TabNames {
     static CUSTOMER_DETAILS = "Customer Details";
@@ -111,6 +112,9 @@ export default function MedexUid() {
         const medexUser = await userinfo.getMedexUser(medexUid);
         setMedexUser(medexUser);
 
+        const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
+        console.log(registrationInfoHandler, "testPreffff")
+
         if (medexUser?.employerInfo?.employerId) {
             SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
         } else {
@@ -169,10 +173,15 @@ export default function MedexUid() {
         // (userInfo.data.user);
 
         SetPrisamuhid(medexUser?.prismUHID);
-        setRegistrationInfo({ registrationFeeRequired: true, registrationFee: 5 })
+        setRegistrationInfo({
+            isRegistrationFeeRequired: registrationInfoHandler?.data?.preference
+                ?.preferenceInfo?.isRegistrationFeeRequired, registrationFee: registrationInfoHandler?.data?.preference
+                    ?.preferenceInfo?.registrationFee, preferenceType: registrationInfoHandler?.data?.preference?.preferenceType
+        })
+
+        console.log(registrationInfoHandler, "RegFeeHandler")
 
     };
-
 
     useEffect(() => {
         displayuserDetails();
@@ -186,6 +195,7 @@ export default function MedexUid() {
         // if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
         //     employerInfo = medexUser?.employerInfo;
         // }
+        // console.log(medexUser, "MedUserrrr")
         // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
         medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" ? employerInfo = medexUser?.employerInfo : null;
         let billingObject = {
@@ -209,13 +219,15 @@ export default function MedexUid() {
             orderType: flowName,
             employerInfo: employerInfo,
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            registrationInfo: {
+            preferenceInfo: {
                 registrationFee: registrationInfo?.registrationFee,
-                registrationFeeRequired: registrationInfo?.registrationFeeRequired
+                isRegistrationFeeRequired: registrationInfo?.isRegistrationFeeRequired,
+                preferenceType: registrationInfo?.preferenceType
             }
         };
         console.log(billingObject, "billingObject")
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+        console.log(visitdetails, "VisitDetailssss")
         if (flowName === MedexOrderType.DEPOSIT) {
             Router.push({
                 pathname: "/Deposits/createDeposit",

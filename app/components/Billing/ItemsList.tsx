@@ -35,8 +35,6 @@ const ItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
-  console.log(tableItemData, "ttttttttttttt")
-
   const openTaxModal = () => {
     setopen(true);
   };
@@ -587,13 +585,12 @@ const ItemsList = ({
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== 'RegFee' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
+                                className={`${contest?.itemName !== 'USER_REGISTRATION_FEE' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
                               >
                                 -
                               </button>
                             )}
                             {tableItemData?.[idx]?.quantity}
-                            {tableItemData?.[0]?.itemType === "RegFee"}
                             {isEditable && (
                               <button
                                 type="button"
@@ -608,7 +605,7 @@ const ItemsList = ({
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== 'RegFee' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
+                                className={`${contest?.itemName !== 'USER_REGISTRATION_FEE' ? 'inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500' : ' pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'}`}
 
                               >
                                 +
@@ -732,13 +729,13 @@ const ItemsList = ({
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              {console.log(tableItemData?.[0]?.itemName === "RegFee", "ahjkashdkjhaskdhjkas")}
+
 
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
                                 ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : ApiData?.status ===
                                   MedexOrderStatus.OPEN ||
-                                  ApiData?.status === MedexOrderStatus.NEW && contest?.itemName !== 'RegFee' ? (
+                                  ApiData?.status === MedexOrderStatus.NEW && contest?.itemName !== 'USER_REGISTRATION_FEE' ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(

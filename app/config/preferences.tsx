@@ -1,11 +1,12 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
   preferences() {
     const configObj: any = {
       path: {
         exchangeToken: "ahll/token/exchange",
         callPreferences: {
           preference: "preferences",
+          preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
       },
     };

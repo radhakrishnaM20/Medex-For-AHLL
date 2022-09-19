@@ -242,8 +242,7 @@ const ViewCustomPage = () => {
 
 
 
-
-        if (medexOrder?.data?.ahllVisit?.registrationInfo && medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeRequired === true) {
+        if (medexOrder?.data?.ahllVisit?.preferenceInfo && medexOrder?.data?.ahllVisit?.preferenceInfo?.isRegistrationFeeRequired === true) {
 
           let regLineItems = {
 
@@ -257,22 +256,25 @@ const ViewCustomPage = () => {
               isDiscountApplicable: ""
             },
             taxAmount: 0,
-            netValue: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
+            netValue: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
             itemId: "",
-            itemName: "RegFee",
+            itemName: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             itemCode: "",
             itemDescription: "",
-            itemType: "RegFee",
+            itemType: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             status: "",
             inclusions: "",
-            unitPrice: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
-            price: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee,
+            unitPrice: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
+            price: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
             quantity: 1,
           }
+          console.log(regLineItems, "RegLineItemsData")
+          // console.log(medexOrder, "RegLineItemsData")
+
           tableItemData.push(regLineItems);
           setTableItemData([...tableItemData]);
-        }
 
+        }
 
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
