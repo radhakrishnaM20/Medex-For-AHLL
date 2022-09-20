@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from 'file-saver';
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 const CashPdf = ({download, setDownload}:any) => {
   const loggedInUser: any = useAppSelector(
@@ -151,11 +152,15 @@ const CashPdf = ({download, setDownload}:any) => {
               {1}
             </td>
             <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-              {moment(payment?.paymentlist?.paymentDate)
-                .format("dddd, MMMM Do, YYYY h:mm:ss A")}
+              
+              {/* {moment(payment?.paymentlist?.paymentDate)
+                .format("dddd, MMMM Do, YYYY h:mm:ss A")} */}
+                 { 
+                   dateNew(payment?.paymentlist?.paymentDate)
+            }
             </td>
             <td className="whitespace-nowrap px-8 py-4 text-sm text-gray-500">
-              {payment?.paymentlist?.paymentMode}
+              {payment?.paymentlist?.paymentMethod}
             </td>
             <td className="whitespace-nowrap px-8 py-4 text-sm text-gray-500">
               {payment?.paymentlist?.paymentAmount /100}
