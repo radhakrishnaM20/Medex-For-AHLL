@@ -225,6 +225,14 @@ class AHLLBilling {
     })
   }
 
+  deleteLineItem(data: any){
+    return axios({
+      method: HTTP_METHODS.DELETE,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.deleteLineItem}`,
+      data,
+    })
+  }
+
 }
 
 const ahllbillingService = new AHLLBilling();

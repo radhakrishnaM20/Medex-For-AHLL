@@ -58,7 +58,7 @@ const BillCancelAction = ({
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
   const [emiOrderData, setEmiOrderData] = useState([]);
 
-  let refund: any;
+  let refund: any = 0;
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -83,19 +83,21 @@ const BillCancelAction = ({
   //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
   //     )
   // }, 0)
+  console.log(tableItemData,"tableItemData");
 
   refund =
     ApiData?.totalAfterDiscount -
       (paidAmount ? paidAmount / 100 : 0) -
       tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus.CANCELLED ||
-          LineItemStatus.cancel_requested
+        console.log( Number(accumulator) + Number(item?.totalAfterDiscount),`11111111`)
+        return item?.status === LineItemStatus.cancel_requested || item?.status === LineItemStatus.CANCELLED
           ? Number(accumulator) + Number(item?.totalAfterDiscount)
           : //   Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
             Number(accumulator) + Number(0);
-      }, 0) <
+      }, 0) 
+      <
     0
-      ? -(
+      ? (
           (ApiData?.totalAfterDiscount
             ? ApiData?.totalAfterDiscount
             : tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -104,8 +106,7 @@ const BillCancelAction = ({
           (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
           (paidAmount ? paidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              LineItemStatus.cancel_requested
+            return item?.status === LineItemStatus.cancel_requested || item?.status === LineItemStatus.CANCELLED
               ? Number(accumulator) + Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0)
@@ -120,10 +121,8 @@ const BillCancelAction = ({
       : refund;
 
   console.log(
-    ApiData?.totalAfterDiscount,
-    Math.round(refund) / 100,
-    paidAmount / 100,
-    "total amount"
+    refund,
+    "total amount123"
   );
 
   const approvalAmountChange = (e: any) => {
@@ -133,6 +132,7 @@ const BillCancelAction = ({
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
+    console.log("refund check123", refund );
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
@@ -163,9 +163,17 @@ const BillCancelAction = ({
         ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
       }
 
+      // const orderLineItem = {
+      //   orderLineItem: cancelledItems,
+      // };
+
       cancelledItems?.map((item: any) => {
         if (item.status === LineItemStatus.cancel_requested) {
           item.status = LineItemStatus.CREATED;
+          const orderLineItem = {
+            orderLineItem: item,
+          };
+          AHLLBilling.deleteLineItem(orderLineItem)
         }
       });
       setCancelledItems(cancelledItems);
@@ -216,7 +224,7 @@ const BillCancelAction = ({
       lineItems: ApiData?.lineItems.filter(
         (items: any) =>
           items?.status === LineItemStatus.CANCELLED ||
-          LineItemStatus.cancel_requested
+          items?.status === LineItemStatus.cancel_requested
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: approvalAmount,
@@ -302,6 +310,11 @@ const BillCancelAction = ({
             };
             console.log(cancelSchema, "Cancessssss");
             AHLLBilling.updateCancelledLineItems(orderLineItem);
+            cancelledItems.map((item: any) => {
+              if (item.status === LineItemStatus.CREATED){
+                AHLLBilling.deleteLineItem(orderSchema);
+              }
+            } )
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);

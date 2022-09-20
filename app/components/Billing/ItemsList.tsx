@@ -367,7 +367,7 @@ const ItemsList = ({
     //   })
     // }
   };
-  console.log(cancelledItems,mappedItems, "cancelledItems123");
+  console.log(cancelledItems, mappedItems, "cancelledItems123");
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     if (e.target.value < 0) {
@@ -426,6 +426,13 @@ const ItemsList = ({
                         ITEM Details
                       </th>
                     )}
+
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      Item Status
+                    </th>
 
                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
@@ -595,6 +602,10 @@ const ItemsList = ({
                               </div>
                             </td>
                           )}
+
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.status}
+                          </td>
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -824,26 +835,13 @@ const ItemsList = ({
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.some(
                               (items: any) =>
-                                items.itemId === contest?.itemId &&
+                                items.itemId === contest?.itemId 
+                                &&
                                 items.status === LineItemStatus.cancel_requested
                             ) &&
                             hidecancel === false &&
                             contest?.cancelRequestRaised === true ? (
                               <td>
-                                {cancelApproval === false ? (
-                                  <input
-                                    type="checkbox"
-                                    checked={
-                                      cancelledItems.some(
-                                        (cancelled: any) =>
-                                          cancelled?.itemId === contest?.itemId
-                                      )?.cancelRequestRaised
-                                    }
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                ) : (
                                   <input
                                     type="checkbox"
                                     disabled={contest?.cancelRequestRaised}
@@ -856,7 +854,7 @@ const ItemsList = ({
                                       checkBoxHandler(e, contest, idx)
                                     }
                                   />
-                                )}
+                                
                               </td>
                             ) : (
                               <td>

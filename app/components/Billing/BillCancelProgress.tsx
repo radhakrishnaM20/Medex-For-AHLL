@@ -172,7 +172,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
           setOrderTableItems(medexOrder?.lineItems)
-        setTableItemData(getCancelledItems?.data?.lineItem);
+        setTableItemData(medexOrder?.lineItems);
         setCancelledItems(getCancelledItems?.data?.lineItem);
         setApiSchemaData(apiSchemaFormat);
         console.log(

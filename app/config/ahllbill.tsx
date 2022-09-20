@@ -53,6 +53,7 @@ class CONFIG {
           createLineItemsForCancellation : 'LineItems-Cancellation/create',
           updateCancelledLineItems : 'LineItems-Cancellation/updateLineItem',
           getCancelledLineItem: 'LineItems-Cancellation/getLineItem', 
+          deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
         },
       },
     };
