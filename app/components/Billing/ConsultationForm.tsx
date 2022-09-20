@@ -45,7 +45,9 @@ const ConsultationForm = ({
     );
   };
 
-  const getPlanDetails = async () => {
+  {
+    /*
+const getPlanDetails = async () => {
     const getData: any =
       await doctorTariffPlanServices.getAllDoctorTariffPlan();
     const getAcitveTariffPlan =
@@ -66,6 +68,8 @@ const ConsultationForm = ({
     setActiveDoctorTariffPlan(activePlanDoctors);
     setStoreActiveDoctorTariffPlan(activePlanDoctors);
   };
+*/
+  }
 
   const getConsultationRateCards = async () => {
     const getRateCards = await iamService.getConsultationRateCards();
@@ -92,9 +96,9 @@ const ConsultationForm = ({
     console.log(passingRateCards, "passing ratecards");
     setRateCardIds(passingRateCards);
   };
-  useEffect(() => {
-    getPlanDetails();
-  }, [open]);
+  // useEffect(() => {
+  //   getPlanDetails();
+  // }, [open]);
 
   useEffect(() => {
     getConsultationRateCards();
@@ -115,6 +119,9 @@ const ConsultationForm = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     console.log(doctorFromIam?.data?.ratecards, "doc from iam");
 
+    {
+      /*
+  
     const usingFuse = new Fuse(tempDoctorList, {
       keys: ["doctorName"],
       includeScore: false,
@@ -126,6 +133,8 @@ const ConsultationForm = ({
       setActiveDoctorTariffPlan(result);
     } else {
       setActiveDoctorTariffPlan(storeActiveDoctorTariffPlan);
+    }
+  */
     }
   };
 
@@ -144,17 +153,7 @@ const ConsultationForm = ({
     }
     setOpen(false);
   };
-  let doctorRateCardData;
-  let count = 0;
-  const getOptionItem = (items, item) => {
-    count++;
-    // // setSelectedOption([]);
-    // let pasingItem = [{ items }, { item }];
-    // setSelectedOption(pasingItem);
 
-    console.log(count, "calling otpion select");
-  };
-  console.log(doctorRateCardData, "doctorRateCardData");
   const addDoctorDetails = (item: any) => {
     allDocsFromConsultation?.map((doc: any) => {
       doc?.doctorTariffs?.map((docId: any) => {
@@ -248,7 +247,6 @@ const ConsultationForm = ({
                                   <Combobox.Option
                                     key={idx}
                                     value={item}
-                                    onChange={getOptionItem(items, item)}
                                     className={({ active }) =>
                                       classNames(
                                         "relative  cursor-default select-none py-2 pl-3 pr-9",
@@ -268,13 +266,7 @@ const ConsultationForm = ({
                                                 selected && "font-semibold"
                                               )}
                                             >
-                                              <div
-                                                className="text-sm"
-                                                onClick={getOptionItem(
-                                                  items,
-                                                  item
-                                                )}
-                                              >
+                                              <div className="text-sm">
                                                 {item?.doctorName} -{" "}
                                                 {item?.speciality}
                                                 {/* <p className="text-xs">
