@@ -1020,7 +1020,11 @@ const RetailBill = () => {
             : items?.planName,
         },
 
-        itemId: items?.skuId ? items?.skuId : items?.sku?.skuId,
+        itemId: items?.skuId
+          ? items?.skuId
+          : items?.sku?.skuId
+          ? items?.sku?.skuId
+          : items?.doctorId,
         itemName: items?.skuName
           ? items?.skuName
           : items?.sku?.skuName
@@ -1030,7 +1034,11 @@ const RetailBill = () => {
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,
-        itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        itemType: items?.skuType
+          ? items?.skuType
+          : items?.sku?.skuType
+          ? items?.sku?.skuType
+          : items?.specialityInfo?.specialityName,
         status: LineItemStatus.CREATED,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
