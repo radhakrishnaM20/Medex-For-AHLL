@@ -998,7 +998,7 @@ const RetailBill = () => {
           ? items?.skuSubGroup?.skuSubGroupName
           : items?.sku?.skuSubGroup?.skuSubGroupName
           ? items?.sku?.skuSubGroup?.skuSubGroupName
-          : items?.specialityInfo?.specialityName,
+          : items?.speciality,
       };
 
       const discountApplicableInfo = {
@@ -1014,10 +1014,8 @@ const RetailBill = () => {
 
       let lineItemsSchema = {
         rateCardInfo: {
-          rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
-          rateCardName: items?.rateCardName
-            ? items?.rateCardName
-            : items?.planName,
+          rateCardId: items?.rateCardId,
+          rateCardName: items?.rateCardName,
         },
 
         itemId: items?.skuId
@@ -1034,11 +1032,7 @@ const RetailBill = () => {
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,
-        itemType: items?.skuType
-          ? items?.skuType
-          : items?.sku?.skuType
-          ? items?.sku?.skuType
-          : items?.specialityInfo?.specialityName,
+        itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
         status: LineItemStatus.CREATED,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
