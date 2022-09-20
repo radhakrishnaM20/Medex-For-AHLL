@@ -401,7 +401,6 @@ const EstimatePdf = ({
             <p className="text-xs text-gray-500 ml-2">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
           </div>
         </div>
-        <div className="divide-x mt-4"></div>
       </div>
     </>
   );
