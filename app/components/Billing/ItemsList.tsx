@@ -603,8 +603,14 @@ const ItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.status}
+                          <td className = 
+                          // {contest?.status === LineItemStatus.CREATED ? "px-2 py-4 whitespace-nowrap text-sm text-green-500"
+                          // :  contest?.cancelRequestRaised === true ? "px-2 py-4 whitespace-nowrap text-sm text-yellow-600"                           
+                          // : "px-2 py-4 whitespace-nowrap text-sm text-gray-500" }
+                          "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                          >
+                            {console.log("contest check123", contest)}
+                            {contest?.status ? contest?.status : null}
                           </td>
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
@@ -836,11 +842,14 @@ const ItemsList = ({
                             ApiData?.lineItems?.some(
                               (items: any) =>
                                 items.itemId === contest?.itemId 
-                                &&
-                                items.status === LineItemStatus.cancel_requested
+                                // &&
+                                // items.status === LineItemStatus.cancel_requested
                             ) &&
-                            hidecancel === false &&
-                            contest?.cancelRequestRaised === true ? (
+                            hidecancel === false 
+                            &&
+                            contest?.cancelRequestRaised === true 
+                            ? 
+                            (
                               <td>
                                   <input
                                     type="checkbox"
