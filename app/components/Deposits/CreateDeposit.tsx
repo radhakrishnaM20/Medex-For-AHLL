@@ -27,6 +27,8 @@ export default function CreateDeposit() {
   const [depositId1, setDepositId1] = useState();
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  const [selectedOrderItems, setSelectedOrderItems] = useState([]);
+  const [depositTotal, setDepositTotal] = useState(0)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -393,6 +395,8 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         tableItemData={tableItemData}
         hidecancel={hidecancel}
         ApiData={apiSchemaData}
+        selectedOrderItems={selectedOrderItems}
+        depositTotal={depositTotal}
       />
 
       {/* <div className="float-right md:flex md:items-center md:justify-between">

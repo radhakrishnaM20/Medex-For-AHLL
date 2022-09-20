@@ -12,6 +12,8 @@ const ItemsList = ({
   setHideCancel,
   hidecancel,
   depositId,
+  
+
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();

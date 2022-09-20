@@ -32,6 +32,7 @@ export default function Deposits() {
   const [ordersListFromChild, setOrdersListFromChild] = useState([]);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [listItems, setListItems] = useState([]);
+  const [depositTotal, setDepositTotal] = useState(0);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -99,7 +100,8 @@ export default function Deposits() {
           res?.data?.depositData?.closedInfo?.description;
         depositSchemaFormat.amount = res?.data?.depositData?.amount;
 
-        depositSchemaFormat.convertedInfo = res?.data?.depositData?.convertedInfo;
+        depositSchemaFormat.convertedInfo =
+          res?.data?.depositData?.convertedInfo;
 
         depositSchemaFormat.employerToPay = 0;
         depositSchemaFormat.customerToPay = 0;
@@ -143,19 +145,16 @@ export default function Deposits() {
           };
 
           depositSku.push(lineItems);
-         // listItems.push(lineItems);
+          // listItems.push(lineItems);
         }),
-
-          // (depositSchemaFormat.lineItems = incLineitems),
-          (depositSchemaFormat["lineItems"] = depositSku);
-          setListItems(res?.data?.depositData?.skus)
+          console.log(res?.data?.depositData?.skus, "for checking quantity");
+        // (depositSchemaFormat.lineItems = incLineitems),
+        depositSchemaFormat["lineItems"] = depositSku;
+        setListItems(res?.data?.depositData?.skus);
         setTableItemData(depositSku);
-       
+
         setApiSchemaData(depositSchemaFormat);
       });
-
-    console.log(depositSku, "for checking quantity");
-    
 
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
@@ -170,6 +169,14 @@ export default function Deposits() {
   };
   console.log(apiSchemaData, "apiquantity check");
   const createOrder = () => {
+    selectedOrderItems.map((orderItems: any) => {
+      orderItems.netValue = orderItems?.netValue / orderItems?.quantity;
+      orderItems.taxAfterDiscount=orderItems?.taxAfterDiscount/orderItems?.quantity;
+      orderItems.taxAmount=orderItems.taxAmount/orderItems?.quantity;
+      orderItems.totalAfterDiscount=orderItems?.totalAfterDiscount/orderItems?.quantity;
+      orderItems.quantity = 1;
+    });
+console.log(selectedOrderItems,"createOrder");
     if (incLineitems.length > 0) {
       apiSchemaData.lineItems = incLineitems;
     } else {
@@ -186,7 +193,7 @@ export default function Deposits() {
         convertedOrder:
           incLineitems.length > 0 ? incLineitems : apiSchemaData?.lineItems,
       },
-      tableItemData:listItems,
+      tableItemData: listItems,
       createOrder: apiSchemaData,
     };
     console.log(convertToOrder, "data while converting to order");
@@ -212,64 +219,6 @@ export default function Deposits() {
     objPackageList.push(packageschema);
   });
 
-  const paymentOrderCreate = {
-    clientId: apiSchemaData?.clientId,
-    facilityInfo: apiSchemaData?.facilityInfo,
-    orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : depositId,
-    lineItems: objPackageList,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
-    customerInfo: {
-      customerId: apiSchemaData?.customerInfo?.appUserId,
-      firstName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
-          : apiSchemaData?.customerInfo?.fullName,
-      lastName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
-          : apiSchemaData?.customerInfo?.fullName,
-      email: apiSchemaData?.customerInfo?.email,
-      phoneNumber: apiSchemaData?.customerInfo?.phone,
-    },
-    //checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(partialAmount) * 100,
-    checkoutStatus: "initiated",
-    isAllowPartialPayment: false,
-    totalDisocuntAmount: 0,
-    totalGstAmount: 0,
-  };
-
-  const proceedToCheckOut = async () => {
-    if (!apiSchemaData?.checkoutId) {
-      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        if (res?.data?.status === "Success") {
-          console.log(res, "OrderCreate res");
-          apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-          AHLLBilling.updateCheckoutIdByOrderId(
-            depositId,
-            apiSchemaData.checkoutId
-          )
-            .then((res) => {
-              if (res?.data?.status === "Success") {
-                //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                  apiSchemaData?.checkoutId,
-                  apiSchemaData?.customerInfo?.phone,
-                  apiSchemaData?.customerInfo?.email,
-                  apiSchemaData?.customerInfo?.appUserId
-                );
-                router.push(razorpayLink);
-              }
-            })
-            .catch((err) => {
-              console.log(err);
-            });
-        }
-      });
-    }
-  };
   const getInclusionsAmount = (amt, exists) => {
     if (exists) setIncAmt(amt);
     console.log("amount from incl", amt);
@@ -278,14 +227,8 @@ export default function Deposits() {
     if (data.length > 0) {
       setIncLineitems(data);
     }
-    console.log("lineitems of inc", data);
   };
-  console.log(apiSchemaData?.customerToPay, `customerToPay`);
 
-  // const ordersList=(data)=>{
-  //     setOrdersListFromChild(data);
-  //     console.log('orders from child',data)
-  // }
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -329,6 +272,7 @@ export default function Deposits() {
         // ordersList={ordersList}
         setOrdersListFromChild={setOrdersListFromChild}
         ordersListFromChild={ordersListFromChild}
+        setDepositTotal={setDepositTotal}
       />
 
       <DepositBillTotal
@@ -340,27 +284,18 @@ export default function Deposits() {
         ApiData={apiSchemaData}
         mappedItems={mappedItems}
         selectedOrderItems={selectedOrderItems}
+        depositTotal={depositTotal}
       />
 
       <div className="float-right md:flex md:items-center md:justify-between">
         <div className=" mt-4 flex md:mt-0 md:ml-4">
-          {apiSchemaData?.customerToPay >= 0 ? (
-            <button
-              type="button"
-              onClick={createOrder}
-              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Create Order
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={proceedToCheckOut}
-              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Proceed to CheckOut
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={createOrder}
+            className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Create Order
+          </button>
         </div>
       </div>
     </>

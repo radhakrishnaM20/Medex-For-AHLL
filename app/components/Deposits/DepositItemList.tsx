@@ -29,6 +29,7 @@ const ItemsList = ({
   setIncLineitems,
   selectedOrderItems,
   setSelectedOrderItems,
+  setDepositTotal,
 }: any) => {
   const [orderItems, setOrderItems] = useState([]);
   const [show, setShow] = useState(false);
@@ -51,8 +52,6 @@ const ItemsList = ({
   console.log(tableItemData, mappedItems, "select Item tableItemData");
 
   const checkObj = (id: any) => {
-   
-
     defaultCheck?.convertedInfo.map((item, idx) => {
       item?.convertedOrder.map((nestedItem, idx) => {
         if (nestedItem?.itemId === id) {
@@ -132,9 +131,8 @@ const ItemsList = ({
         inc?.skuPrice -
         (inc?.skuPrice * taxPercentValue) / 100;
 
-      //incDuplicates.splice(inc?.clientId, 1);
       incLineitems.splice(inc?.clientId, 1);
-      // incDuplicates[idx].isChecked = false;
+
       setIncLineitems([...incLineitems]);
     }
     // setMappedItems([...mappedItems]);
@@ -155,15 +153,10 @@ const ItemsList = ({
         return taxPercentValue;
       }
     });
-
-   
-
-    
-   
   };
   console.log(tableItemData, "tableitemdata after checking");
 
-  console.log(ApiData, "converted info");
+  console.log(ApiData, "converted info in itemlist");
 
   const [test1, setTest] = useState([]);
 
@@ -179,22 +172,28 @@ const ItemsList = ({
   });
 
   // console.log(test1, "comparing order items with converted info");
-
+  let selectedLineItems1 = [];
   const orderItemsChange = (id, items, event) => {
+    
     if (event.target.checked === true) {
-      items.quantity = 1;
-      items.checked = true;
       selectedOrderItems.push(items);
-      setSelectedOrderItems(selectedOrderItems);
-      
-    } else {
-      items.checked = false;
-      selectedOrderItems.splice(items, 1);
-    }
+      // selectedOrderItems[selectedOrderItems?.length - 1].quantity = 1;
+      selectedOrderItems[selectedOrderItems?.length - 1].checked = true;
 
-    console.log(selectedOrderItems, "selectedOrderItems12");
+      setSelectedOrderItems([...selectedOrderItems]);
+    } else {
+      const filteredItems = selectedOrderItems.filter((_, i) => i !== 0);
+      console.log(filteredItems, ":SelectedORderItems1");
+      setSelectedOrderItems([...filteredItems]);
+    }
+    // alert("Hi");
+
+    console.log(selectedOrderItems, "SelectedORderItems");
   };
 
+  // selectedOrderItems?.map((res:any)=>{
+  //   console.log(res,"selectedOrderItems")
+  // })
   // if(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId === tableItemData?.[0]?.inclusions?.[0]?.skuId){
   //   //  alert("hii");
   // }
@@ -223,12 +222,6 @@ const ItemsList = ({
     //
 
     (async () => {
-      //   if(tableItemData.lenght>0){
-
-      //
-      //  }
-      // ordersList(selectedOrderItems)
-
       if (tableItemData.length > 0) {
         tableItemData.map((items: any) => {
           for (let i = 0; i < items?.quantity; i++) {
@@ -236,19 +229,17 @@ const ItemsList = ({
           }
           setOrderItems(orderLineItems);
         });
-       // console.log(orderItems, "orderItems1");
 
-       // console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
-      //  console.log("taxGroups: ", taxGroups);
+        //  console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-             // console.log({ taxAmount, taxGroup });
+              // console.log({ taxAmount, taxGroup });
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
@@ -262,22 +253,27 @@ const ItemsList = ({
               taxGroups
             );
             const netValue =
-              (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
+              (taxAmount ? taxAmount * data?.quantity : 0) +
+              (data.price ? data.price * data?.quantity : 0);
             const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount : 0) +
+              (taxAfterDiscount ? taxAfterDiscount * data?.quantity : 0) +
               (data?.priceAfterDiscount
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price
                 : 0);
-            console.log({ taxAmount, netValue }, `taxamount`);
-            data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
+            //  console.log({ taxAmount, netValue }, `taxamount`);
+            console.log(netValue, `tableItemDatatableItemData`);
+            data.taxAmount = taxAmount * data?.quantity;
+            data.taxAfterDiscount = taxAfterDiscount
+              ? taxAfterDiscount * data?.quantity
+              : 0;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
-            data.totalAfterDiscount = netValueAfterDiscount;
+            data.totalAfterDiscount = netValue;
           }
         });
+
         setMappedItems(tableItemData);
       }
     })();
@@ -302,20 +298,6 @@ const ItemsList = ({
 
       taxGroup,
     };
-  };
-
-  const deleteItems = async (itemId: any, e: any) => {
-    e.preventDefault();
-
-    if (tableItemData.length > 1) {
-      let newTableItemData = tableItemData.filter(
-        (value: any) => value.itemId !== itemId
-      );
-      setTableItemData(newTableItemData);
-    } else {
-      setAlertMessageStatus(true);
-      setAlertMessage("you cannot delete all items...!");
-    }
   };
 
   const applyDiscount = (contest: any, e: any, idx: any) => {
@@ -382,88 +364,13 @@ const ItemsList = ({
     setDiscountMode(e.target.value);
   };
 
-  const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    if (itemId === tableItemData[idx]?.itemId) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-
-      if (tableItemData[idx].discountApliedIn === "%") {
-        tableItemData[idx].priceAfterDiscount =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          (tableItemData[idx].unitPrice *
-            tableItemData[idx].quantity *
-            tableItemData[idx].discount) /
-            100;
-
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else if (tableItemData[idx].discountApliedIn === "₹") {
-        tableItemData[idx].priceAfterDiscount =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          tableItemData[idx].discount;
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else {
-        tableItemData[idx].price =
-          tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
-      }
-    }
-    // setMappedItems([...mappedItems])
-    setTableItemData([...tableItemData]);
-  };
-
-  const quantityDecrementhanler = async (idx: any) => {
-    let tableData = [...tableItemData];
-    if (tableData[idx].quantity > 1) {
-      tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountApliedIn === "%") {
-        tableData[idx].priceAfterDiscount =
-          tableData[idx].unitPrice * tableData[idx].quantity -
-          (tableData[idx].unitPrice *
-            tableData[idx].quantity *
-            tableData[idx].discount) /
-            100;
-
-        tableData[idx].price =
-          tableData[idx].unitPrice * tableData[idx].quantity;
-
-        // tableData[idx].price =
-        //   tableData[idx].unitPrice * tableData[idx].quantity -
-        //   tableData[idx].unitPrice * tableData[idx].quantity;
-      } else if (tableData[idx].discountApliedIn === "₹") {
-        tableData[idx].priceAfterDiscount =
-          tableData[idx].unitPrice * tableData[idx].quantity -
-          tableData[idx].discount;
-        tableData[idx].price =
-          tableData[idx].unitPrice * tableData[idx].quantity;
-        //   tableData[idx].price =
-        //     tableData[idx].unitPrice * tableData[idx].quantity;
-      } else {
-        tableData[idx].price =
-          tableData[idx].unitPrice * tableData[idx].quantity;
-      }
-    }
-    setTableItemData(tableData);
-  };
-
   const checkBoxHandler = (e: any, context: any) => {
     if (e.target.checked) {
       tableItemData.map((items: any) => {
-        // if (items.itemId === context.itemId) {
-        //   tableItemData[idx].isCancelled = true;
-        //   setTableItemData([...tableItemData]);
-        // }
         setTableItemData([...tableItemData]);
         console.log(setTableItemData, "checkeddata");
       });
     }
-    // else {
-    //   tableItemData.map((items: any, idx: any) => {
-    //     if (items.itemId === context.itemId) {
-    //       tableItemData[idx].isCancelled = false;
-    //       setTableItemData([...tableItemData]);
-    //     }
-    //   });
-    // }
   };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
@@ -485,26 +392,12 @@ const ItemsList = ({
 
     setTableItemData([...tableItemData]);
   };
-  // const multipleLineItems = (cb) => {
-  //   return cb();
-  // };
 
   return (
     <>
       <div>
         <div>
-          {/* {
-        multipleLineItems(() => {
-          const row = [];
-          for (var i = 0; i < 5; i++) {
-            row.push(<p key={i}>{i}</p>);
-            return (  */}
           <div className="flex flex-col border ">
-            {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
-                  <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    {ApiData?.rateCardInfo?.rateCardName}
-                  </h3>
-                </div> */}
             <div>{/* <h1>table data</h1> */}</div>
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -552,14 +445,14 @@ const ItemsList = ({
                         >
                           Gross VALUE
                         </th>
-                        {isDiscountEnabled ? (
+                        {/* {isDiscountEnabled ? (
                           <th
                             scope="col"
                             className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                           >
                             Discounted Gross Value
                           </th>
-                        ) : null}
+                        ) : null} */}
 
                         <th
                           scope="col"
@@ -656,7 +549,7 @@ const ItemsList = ({
                                 )}
                               </td>
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {tableItemData[idx]?.quantity}
+                                {contest?.quantity}
                               </td>
 
                               {isDiscountEnabled ? (
@@ -711,26 +604,6 @@ const ItemsList = ({
                                   Number(tableItemData[idx]?.quantity)}
                                 {/* {Number(contest?.price)} */}
                               </td>
-                              {console.log(
-                                ApiData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT,
-                                isDiscountEnabled,
-                                "getting validation"
-                              )}
-                              {!isDiscountEnabled ? null : ApiData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.discountInfo?.isDiscountApplicable
-                                    ? Number(
-                                        contest?.priceAfterDiscount
-                                          ? contest?.priceAfterDiscount
-                                          : contest?.price
-                                          ? contest?.price
-                                          : 0
-                                      )
-                                    : "Not Aplicable"}
-                                </td>
-                              )}
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
                                 {contest.taxAfterDiscount
@@ -759,11 +632,11 @@ const ItemsList = ({
                               </td>
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {/* {contest?.totalAfterDiscount
-                                  ? Math.round(contest.totalAfterDiscount)
+                                {contest?.totalAfterDiscount
+                                  ? contest.totalAfterDiscount
                                   : contest?.netValue
                                   ? Math.round(contest?.netValue)
-                                  : "---"} */}
+                                  : "---"}
                               </td>
 
                               {ApiData?.status === MedexOrderStatus.PENDING ||
@@ -791,8 +664,12 @@ const ItemsList = ({
                                       type="checkbox"
                                       // disabled={contest?.isCancelled}
                                       // checked={contest?.isCancelled}
+
+                                      
                                       onClick={(e) =>
-                                        checkBoxHandler(e, contest)
+                                       
+                                          orderItemsChange(idx, contest, e)
+                                        
                                       }
                                     />
                                   </td>
@@ -811,34 +688,8 @@ const ItemsList = ({
                         </tr>
                       )}
                     </tbody>
-
-                    {/* <thead>
-                          <tr>INCLUSIONS</tr>
-                        </thead>
-                        <tbody>
-                        {mappedItems ? (
-                            mappedItems?.map((contest: any, idx: any) => {
-                              <td> {contest?.inclusions?.[0]?.skuName}</td>
-        
-                            }
-                            ) 
-                            ) : "hi" }
-                        </tbody> */}
                   </table>
                 </div>
-
-                {/* <thead>
-                          <tr>INCLUSIONS</tr>
-                        </thead>
-                        <tbody>
-                        {mappedItems ? (
-                            mappedItems?.map((contest: any, idx: any) => {
-                              <td> {contest?.inclusions?.[0]?.skuName}</td>
-        
-                            }
-                            ) 
-                            ) : "hi" }
-                        </tbody> */}
 
                 {mappedItems?.[0]?.itemType === "package" ? (
                   <div className="px-4 sm:px-6 lg:px-8">
@@ -1018,13 +869,6 @@ const ItemsList = ({
               </div>
             </div>
           </div>
-
-          {/* //  );
-        //  }
-         // console.log("roww", row)
-          
-       // })
-     // } */}
         </div>
 
         {mappedItems?.[0]?.itemType !== "package" ? (
@@ -1100,7 +944,7 @@ const ItemsList = ({
                                       type="checkbox"
                                       onClick={(e) => {
                                         orderItemsChange(idx, contest, e);
-                                        
+
                                         // ordersList(selectedOrderItems)
                                       }}
                                       // id="selectItem"
@@ -1136,14 +980,6 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
-
-      {/* <button
-        type="button"
-        //  onClick={}
-        className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Get checked values
-      </button> */}
     </>
   );
 };
