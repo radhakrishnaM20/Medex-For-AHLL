@@ -425,9 +425,7 @@ const CorporateBill = () => {
     checkoutAmount: partialAmount ? Math.round(apiSchemaData.customerToPay * 100) : Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.priceAfterDiscount);
-    }, 0),
+    totalDisocuntAmount: partialAmount ? Math.round(apiSchemaData.customerToPay * 100) : Math.round(apiSchemaData.customerToPay) * 100,
     totalGstAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.taxAmount);
     }, 0)
