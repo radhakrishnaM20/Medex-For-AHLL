@@ -12,7 +12,7 @@ const ItemsList = ({
   setHideCancel,
   hidecancel,
   depositId,
-  
+
 
 }: any) => {
   const [show, setShow] = useState(false);
@@ -54,6 +54,8 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        tableItemData[idx].netValue =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
   };
@@ -62,6 +64,8 @@ const ItemsList = ({
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
       tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
@@ -101,6 +105,7 @@ const ItemsList = ({
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
+        items.netValue = items.quantity * items.unitPrice
         console.log(items, "item of changed price");
       }
     });

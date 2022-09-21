@@ -159,22 +159,44 @@ const ItemsList = ({
   console.log(ApiData, "converted info in itemlist");
 
   const [test1, setTest] = useState([]);
-
+  let orderLength = 0;
   ApiData?.convertedInfo?.map((convertedItem) => {
-    convertedItem?.convertedOrder?.map((item) => {
-      // item?.uniqueId;
-      if (item?.checked) {
-        test1.push(item);
-        console.log(item, "Itemmmmm");
-      }
-      // setTest(test1);
-    });
+    console.log(convertedItem, "suresh asked");
+    console.log(convertedItem.convertedOrder.length, "number of times");
+    orderLength += convertedItem.convertedOrder.length;
+    //convertedItem?.convertedOrder?.map((item) => {
+    //console.log(item.length, "length in convereted order")
+    // item?.uniqueId;
+    // if (item?.checked) {
+    //   test1.push(item);
+    //   console.log(item, "Itemmmmm");
+    // }
+    // setTest(test1);
+    // });
   });
+  console.log(orderLength, "ORDERLENGTHH");
+  // 
+  // // for(let i = 0; i < 1; i++){
+  // //   console.log(orderLength,'len')
 
-  // console.log(test1, "comparing order items with converted info");
+  // //   //orderLength2+=1;
+  // //   //orderItems[1].checked=true;
+  // //    //console.log(orderItems[i].checked+=1, "OSTADHI")
+  // //  }
+  // console.log(orderItems, "OSTADHI")
+  //  console.log(orderLength, "comparing order items with converted info");
+  let orderLength2 = []
+  orderItems.map((length: any, idx: any) => {
+    if (idx < orderLength) {
+       (length.checked = true);
+       orderLength2.push(length)
+    }
+    
+  });
+  console.log("ochey", orderLength2);
+
   let selectedLineItems1 = [];
   const orderItemsChange = (id, items, event) => {
-    
     if (event.target.checked === true) {
       selectedOrderItems.push(items);
       // selectedOrderItems[selectedOrderItems?.length - 1].quantity = 1;
@@ -665,11 +687,8 @@ const ItemsList = ({
                                       // disabled={contest?.isCancelled}
                                       // checked={contest?.isCancelled}
 
-                                      
                                       onClick={(e) =>
-                                       
-                                          orderItemsChange(idx, contest, e)
-                                        
+                                        orderItemsChange(idx, contest, e)
                                       }
                                     />
                                   </td>
@@ -940,6 +959,10 @@ const ItemsList = ({
                                     1
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    
+
+                                    {(idx<orderLength)? "Service Used":
+                                    <>
                                     <input
                                       type="checkbox"
                                       onClick={(e) => {
@@ -947,9 +970,15 @@ const ItemsList = ({
 
                                         // ordersList(selectedOrderItems)
                                       }}
+                                      style={{display:((idx<orderLength)?"none":"block")}}
+                                      // checked={(idx<orderLength)}
+                                      
+                                      disabled={(idx<orderLength)}
                                       // id="selectItem"
                                       // name="selectItem"
                                     />
+                                    </>}
+                                    
                                   </td>
                                 </tr>
                               )

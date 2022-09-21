@@ -117,6 +117,7 @@ export default function Deposits() {
 
         res?.data?.depositData?.skus.map((contest: any) => {
           let lineItems = {
+            
             checked: contest?.checked,
             itemId: contest?.itemId,
             quantity: contest?.quantity,
