@@ -106,7 +106,7 @@ const BillCancelAction = ({
               return Number(accumulator) + Number(item?.totalAfterDiscount);
             }, 0)) -
         (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
-        (paidAmount ? paidAmount : 0) -
+        (paidAmount ? paidAmount /100: 0) -
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.status === LineItemStatus.cancel_requested ||
             item?.status === LineItemStatus.CANCELLED
@@ -122,23 +122,30 @@ const BillCancelAction = ({
         : 0
       : refund;
 
-  console.log(refund, "total amount123");
+  console.log(-(refund),ApiData?.totalAfterDiscount,ApiData?.employerToPay,paidAmount/100,  tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.status === LineItemStatus.cancel_requested ||
+      item?.status === LineItemStatus.CANCELLED
+      ? Number(accumulator) + Number(item?.totalAfterDiscount)
+      : Number(accumulator) + Number(0);
+  }, 0),"total amount123");
 
   const approvalAmountChange = (e: any) => {
-    setApprovalAmount(e.target.value);
-
     ApiData["refundAmount"] = e.target.value;
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     console.log("refund check123", refund);
-    if (Number(e.target.value) > Math.round(refund) / 100) {
+    if (Number(e.target.value) > Math.round(-(refund))) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
       );
       setOpen(true);
       return;
     }
+    else{
+      setApprovalAmount(e.target.value);
+    }
+    
   };
   console.log("refund amount check", orderTableItems);
   const rejectRemarksChange = (e: any) => {
@@ -179,7 +186,7 @@ const BillCancelAction = ({
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (approvalAmount < 0 || approvalAmount > Math.round(refund) / 100) {
+      if (approvalAmount < 0 || approvalAmount > Math.round(-(refund))) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
         // ApiData.refundInfo.refundTo.refundAmount = approvalAmount
