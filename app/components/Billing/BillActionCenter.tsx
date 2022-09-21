@@ -101,6 +101,8 @@ const BillActionCenter = ({
 
   console.log("ordersschemaaa", ApiData);
 
+  console.log("checkoutHide", checkoutHide,hidecancel);
+
   //const orderID=ApiData?.orderId
   console.log(orderID, "PleaseGetThisOrderId");
   console.log(orderID, "myorder");
@@ -520,23 +522,16 @@ const BillActionCenter = ({
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
                 <div>
                   <ul role="list" className="divide-y divide-gray-200">
-                    {ApiData?.changelog.map((log: any, idx: any) => (
+                    {ApiData?.changelog?.map((log: any, idx: any) => (
                       <li key={idx} className="py-4">
                         <div className="flex space-x-3">
                           <div className="flex-1 space-y-1">
                             <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-medium">
-                                {log?.status}
-                              </h3>
-                              <p className="text-sm text-gray-500">
-                                {dateNew(log.updatedAt)}{" "}
-                                <span>
-                                  {" "}
-                                  {moment(new Date(log.updatedAt * 1000))
-                                    .utc(true)
-                                    .format("hh:mm:ss A")}
-                                </span>
-                              </p>
+                              <h3 className="text-sm font-medium">{log?.status}</h3>
+                              <p className="text-sm text-gray-500">{dateNew(log.updatedAt)}{" "}<span>
+                                {" "}{moment(new Date(log.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}</span></p>
                             </div>
                             {/* <p className="text-sm text-gray-500">
                   Deployed {activityItem.project} ({activityItem.commit} in master) to {activityItem.environment}
@@ -602,9 +597,9 @@ const BillActionCenter = ({
               >
                 {ApiData?.status
                   ? ApiData?.status === ""
-                    ? "open"
+                    ? MedexOrderStatus.OPEN
                     : medexOrderStatusDisplayName(ApiData?.status)
-                  : `New Visit`}
+                  : MedexOrderStatus.NEW}
               </div>
             </dd>
           </div>
@@ -625,7 +620,7 @@ const BillActionCenter = ({
             </a>
           ) : null}
 
-          {tableItemData.length > 0 ? (
+          {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.status === MedexOrderStatus.NEW ||
               ApiData?.status === MedexOrderStatus.OPEN ? (
@@ -915,21 +910,25 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ? (
-                <div className="flex-auto flex gap-x-1 items-center justify-end">
-                  {showPrintInvoice ? (
-                    <button
-                      onClick={() => popupModel()}
-                      type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Download Invoice
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ? (
+              {
+                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ?
+                  (
+                    <div className="flex-auto flex gap-x-1 items-center justify-end">
+                      {showPrintInvoice ? (<button
+                        onClick={() => popupModel()}
+                        type="submit"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Download Invoice
+                      </button>
+                      ) : null
+                      }
+
+                    </div>
+
+                  ) : null
+              }
+              {ApiData?.status === MedexOrderStatus.CLOSED ?
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
@@ -944,7 +943,7 @@ const BillActionCenter = ({
                     Full Fillment
                   </button>
                 </div>
-              ) : null}
+               : null}
 
               {hidecancel &&
               (ApiData?.status === MedexOrderStatus.CLOSED ||

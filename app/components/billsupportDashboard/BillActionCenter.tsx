@@ -125,7 +125,7 @@ const BillActionCenter = ({
 
     const apiSchema = {
       clientId: loggedInUser?.appId,
-      status: "cancelled",
+      status: MedexOrderStatus.CANCELLED,
       orderId: router.query?.orderId,
       customerInfo: {
         medexUid: ApiData?.customerInfo?.medexUid,
@@ -483,16 +483,16 @@ const BillActionCenter = ({
           </h3>
           <div
             className={
-              ApiData?.status === "open"
+              ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                : ApiData?.status === "closed"
+                : ApiData?.status === MedexOrderStatus.CLOSED
                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.status === "cancelled"
+                : ApiData?.status === MedexOrderStatus.CANCELLED
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
-            {ApiData?.status ? orderStatus : `New Visit`}
+            {ApiData?.status ? orderStatus : MedexOrderStatus.NEW}
           </div>
           {queryId ? (
             ""

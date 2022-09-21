@@ -336,7 +336,7 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == "closed") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -422,7 +422,7 @@ const CorporateBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(dueAmount) * 100,
+    checkoutAmount: partialAmount ? Math.round(apiSchemaData.customerToPay * 100) : Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -444,9 +444,9 @@ const CorporateBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
+        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           location.reload()
@@ -478,9 +478,9 @@ const CorporateBill = () => {
     AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
+          if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             router.push("./cancelledBill");
@@ -547,6 +547,7 @@ const CorporateBill = () => {
       
     } else {
       if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate,apiSchemaData.customerToPay,`paymentOrderCreate123`)
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
           if (res?.data?.status === "Success") {
@@ -588,7 +589,7 @@ const CorporateBill = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
+      apiSchemaData.status = MedexOrderStatus.OPEN;
     }
     if (apiSchemaData.status === MedexOrderStatus.OPEN || apiSchemaData.status===MedexOrderStatus.PENDING) {
       if (router?.query?.visitId) {

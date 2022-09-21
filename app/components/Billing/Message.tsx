@@ -59,7 +59,7 @@ const Message = ({
     apiSchemaData.cancelInfo.cancelReason = reason;
   }
 
-  if (apiSchemaData?.status == "pending" || apiSchemaData?.status == "closed") {
+  if (apiSchemaData?.status == MedexOrderStatus.PENDING || apiSchemaData?.status == MedexOrderStatus.CLOSED) {
     // apiSchemaData["refundInfo"] = refundInfo;
   }
 
