@@ -116,6 +116,7 @@ const BillTotal = ({
 
     console.log(ApiData?.orderStatus, "due amount");
     apiSchemaData.employerToPay = localSponshipAmount;
+   
     localTotalDueAmount =
       (apiSchemaData?.totalAmount
         ? localTotalAfterDiscount <= 0
@@ -144,11 +145,13 @@ const BillTotal = ({
           (localTotalPaidAmount ? localTotalPaidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED ||
-              LineItemStatus.cancel_requested
+            item?.status ===  LineItemStatus.cancel_requested
               ? Number(accumulator) + Number(item?.netValue)
               : Number(accumulator) + Number(0);
           }, 0)
         : 0;
+
+
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
       console.log(tableItemData, "corporate calculate");

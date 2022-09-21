@@ -83,16 +83,20 @@ const BillCancelAction = ({
   //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
   //     )
   // }, 0)
-  console.log(tableItemData, "tableItemData");
+  console.log(ApiData?.totalAfterDiscount,paidAmount,tableItemData?.reduce(function (accumulator: any, item: any) {
+       
+    return item?.status === LineItemStatus.cancel_requested ||
+      item?.status === LineItemStatus.CANCELLED
+      ? Number(accumulator) + Number(item?.totalAfterDiscount)
+      : //   Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        Number(accumulator) + Number(0);
+  }, 0), "tableItemData");
 
   refund =
     ApiData?.totalAfterDiscount -
       (paidAmount ? paidAmount / 100 : 0) -
       tableItemData?.reduce(function (accumulator: any, item: any) {
-        console.log(
-          Number(accumulator) + Number(item?.totalAfterDiscount),
-          `11111111`
-        );
+       
         return item?.status === LineItemStatus.cancel_requested ||
           item?.status === LineItemStatus.CANCELLED
           ? Number(accumulator) + Number(item?.totalAfterDiscount)
@@ -106,7 +110,7 @@ const BillCancelAction = ({
               return Number(accumulator) + Number(item?.totalAfterDiscount);
             }, 0)) -
         (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
-        (paidAmount ? paidAmount /100: 0) -
+        (paidAmount ? paidAmount / 100 : 0) -
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.status === LineItemStatus.cancel_requested ||
             item?.status === LineItemStatus.CANCELLED
@@ -115,19 +119,41 @@ const BillCancelAction = ({
         }, 0)
       : 0;
 
+  console.log("ref check check123", refund, (ApiData?.totalAfterDiscount
+    ? ApiData?.totalAfterDiscount
+    : tableItemData?.reduce(function (accumulator: any, item: any) {
+        return Number(accumulator) + Number(item?.totalAfterDiscount);
+      }, 0)) - 
+      (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
+      (paidAmount ? paidAmount / 100 : 0) -
+      tableItemData?.reduce(function (accumulator: any, item: any) {
+        return item?.status === LineItemStatus.cancel_requested ||
+          item?.status === LineItemStatus.CANCELLED
+          ? Number(accumulator) + Number(item?.totalAfterDiscount)
+          : Number(accumulator) + Number(0);
+      }, 0)
+      );
+
   refund =
-    ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT
+    ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? paidAmount
         ? paidAmount
         : 0
       : refund;
 
-  console.log(-(refund),ApiData?.totalAfterDiscount,ApiData?.employerToPay,paidAmount/100,  tableItemData?.reduce(function (accumulator: any, item: any) {
-    return item?.status === LineItemStatus.cancel_requested ||
-      item?.status === LineItemStatus.CANCELLED
-      ? Number(accumulator) + Number(item?.totalAfterDiscount)
-      : Number(accumulator) + Number(0);
-  }, 0),"total amount123");
+  console.log(
+    -refund,
+    ApiData?.totalAfterDiscount,
+    ApiData?.employerToPay,
+    paidAmount / 100,
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      return item?.status === LineItemStatus.cancel_requested ||
+        item?.status === LineItemStatus.CANCELLED
+        ? Number(accumulator) + Number(item?.totalAfterDiscount)
+        : Number(accumulator) + Number(0);
+    }, 0),
+    "total amount123"
+  );
 
   const approvalAmountChange = (e: any) => {
     ApiData["refundAmount"] = e.target.value;
@@ -135,17 +161,15 @@ const BillCancelAction = ({
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     console.log("refund check123", refund);
-    if (Number(e.target.value) > Math.round(-(refund))) {
+    if (Number(e.target.value) > Math.round(-refund)) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
       );
       setOpen(true);
       return;
-    }
-    else{
+    } else {
       setApprovalAmount(e.target.value);
     }
-    
   };
   console.log("refund amount check", orderTableItems);
   const rejectRemarksChange = (e: any) => {
@@ -186,7 +210,7 @@ const BillCancelAction = ({
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (approvalAmount < 0 || approvalAmount > Math.round(-(refund))) {
+      if (approvalAmount < 0 || approvalAmount > Math.round(-refund)) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
         // ApiData.refundInfo.refundTo.refundAmount = approvalAmount
