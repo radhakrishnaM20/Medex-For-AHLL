@@ -312,8 +312,8 @@ const CancelledItemsList = ({
         items.itemId === context?.itemId;
       });
 
-      cancelledItems.map((cancelItem: any) => {
-        console.log(cancelItem, "cancelItem");
+
+      cancelledItems?.map((cancelItem: any) => {
         if (cancelItem.itemId === context.itemId) {
           cancelItem.status = LineItemStatus.cancel_requested;
           // cancelItem.cancelRequestRaised = true;
@@ -322,7 +322,7 @@ const CancelledItemsList = ({
       });
     } else {
       cancelledItems?.map((cancelleditem: any) => {
-        console.log(cancelleditem.itemId, context.itemId, "cancelItem");
+        // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
         if (cancelleditem?.itemId === context?.itemId) {
           // alert('hello');
           //   cancelleditem.cancelRequestRaised = false;
@@ -331,7 +331,7 @@ const CancelledItemsList = ({
         }
       });
 
-      console.log(cancelledItems, "table item data out func");
+      // console.log(cancelledItems, "table item data out func");
     }
     setCancelledItems([...cancelledItems]);
     console.log(cancelledItems, "cancelledItems234");

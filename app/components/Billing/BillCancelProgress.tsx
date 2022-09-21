@@ -181,6 +181,7 @@ const BillCancelProgress = () => {
           "apiSchemaFormat order in order id func"
         );
       }
+      console.log("cancelled items123", cancelledItems)
       console.log(amountPaid, "amount paid variable");
       let discountStatus;
       if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
