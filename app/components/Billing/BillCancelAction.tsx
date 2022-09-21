@@ -47,7 +47,7 @@ const BillCancelAction = ({
   cancelledItems,
   setCancelledItems,
   orderTableItems,
-  setOrderTableItems
+  setOrderTableItems,
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -83,34 +83,36 @@ const BillCancelAction = ({
   //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
   //     )
   // }, 0)
-  console.log(tableItemData,"tableItemData");
+  console.log(tableItemData, "tableItemData");
 
   refund =
     ApiData?.totalAfterDiscount -
       (paidAmount ? paidAmount / 100 : 0) -
       tableItemData?.reduce(function (accumulator: any, item: any) {
-        console.log( Number(accumulator) + Number(item?.totalAfterDiscount),`11111111`)
-        return item?.status === LineItemStatus.cancel_requested || item?.status === LineItemStatus.CANCELLED
+        console.log(
+          Number(accumulator) + Number(item?.totalAfterDiscount),
+          `11111111`
+        );
+        return item?.status === LineItemStatus.cancel_requested ||
+          item?.status === LineItemStatus.CANCELLED
           ? Number(accumulator) + Number(item?.totalAfterDiscount)
           : //   Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
             Number(accumulator) + Number(0);
-      }, 0) 
-      <
+      }, 0) <
     0
-      ? (
-          (ApiData?.totalAfterDiscount
-            ? ApiData?.totalAfterDiscount
-            : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return Number(accumulator) + Number(item?.totalAfterDiscount);
-              }, 0)) -
-          (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
-          (paidAmount ? paidAmount : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.cancel_requested || item?.status === LineItemStatus.CANCELLED
-              ? Number(accumulator) + Number(item?.totalAfterDiscount)
-              : Number(accumulator) + Number(0);
-          }, 0)
-        )
+      ? (ApiData?.totalAfterDiscount
+          ? ApiData?.totalAfterDiscount
+          : tableItemData?.reduce(function (accumulator: any, item: any) {
+              return Number(accumulator) + Number(item?.totalAfterDiscount);
+            }, 0)) -
+        (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
+        (paidAmount ? paidAmount : 0) -
+        tableItemData?.reduce(function (accumulator: any, item: any) {
+          return item?.status === LineItemStatus.cancel_requested ||
+            item?.status === LineItemStatus.CANCELLED
+            ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            : Number(accumulator) + Number(0);
+        }, 0)
       : 0;
 
   refund =
@@ -120,10 +122,7 @@ const BillCancelAction = ({
         : 0
       : refund;
 
-  console.log(
-    refund,
-    "total amount123"
-  );
+  console.log(refund, "total amount123");
 
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
@@ -132,7 +131,7 @@ const BillCancelAction = ({
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
-    console.log("refund check123", refund );
+    console.log("refund check123", refund);
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
@@ -173,7 +172,7 @@ const BillCancelAction = ({
           const orderLineItem = {
             orderLineItem: item,
           };
-          AHLLBilling.deleteLineItem(orderLineItem)
+          AHLLBilling.deleteLineItem(orderLineItem);
         }
       });
       setCancelledItems(cancelledItems);
@@ -248,8 +247,8 @@ const BillCancelAction = ({
       order: ApiData,
       creditNote: creditNoteShema,
     };
-    
-   // setOrderTableItems(orderTableItems)
+
+    // setOrderTableItems(orderTableItems)
     // let cancelInfo = {
     //   cancelledAt: moment(new Date()).unix(),
     //   cancelledBy: "",
@@ -271,9 +270,8 @@ const BillCancelAction = ({
       orderTableItems.map((order: any) => {
         cancelledItems.map((contest: any) => {
           if (order?.itemId === contest?.itemId) {
-            console.log(order.status ,contest?.status,`1233333333`)
-            order.status = contest?.status
-            
+            console.log(order.status, contest?.status, `1233333333`);
+            order.status = contest?.status;
           }
         });
       });
@@ -286,7 +284,6 @@ const BillCancelAction = ({
       orderSchema.order.lineItems = orderTableItems;
       console.log(orderSchema, `orderSchemaorderSchema`);
 
-      
       // AHLLBilling.updateCancelledLineItems(orderLineItem);
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
@@ -311,10 +308,10 @@ const BillCancelAction = ({
             console.log(cancelSchema, "Cancessssss");
             AHLLBilling.updateCancelledLineItems(orderLineItem);
             cancelledItems.map((item: any) => {
-              if (item.status === LineItemStatus.CREATED){
+              if (item.status === LineItemStatus.CREATED) {
                 AHLLBilling.deleteLineItem(orderSchema);
               }
-            } )
+            });
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
