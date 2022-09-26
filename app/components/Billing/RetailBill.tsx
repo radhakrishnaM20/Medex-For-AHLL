@@ -218,7 +218,6 @@ const RetailBill = () => {
         if (medexOrder?.data?.ahllVisit?.preferenceInfo && medexOrder?.data?.ahllVisit?.preferenceInfo?.isRegistrationFeeRequired === true) {
 
           let regLineItems = {
-
             rateCardInfo: {
               rateCardId: "",
               rateCardName: "",
@@ -229,16 +228,16 @@ const RetailBill = () => {
               isDiscountApplicable: ""
             },
             taxAmount: 0,
-            netValue: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            itemId: "",
+            netValue: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            itemId: "1df20305-0b8e-4ff0-891f-826a3fe7fc0e",
             itemName: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             itemCode: "",
             itemDescription: "",
             itemType: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            status: "",
-            inclusions: "",
-            unitPrice: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            price: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
+            status: LineItemStatus.CREATED,
+            inclusions: [],
+            unitPrice: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            price: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
             quantity: 1,
           }
           console.log(regLineItems, "RegLineItemsData")

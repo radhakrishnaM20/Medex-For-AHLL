@@ -45,12 +45,10 @@ const ItemsList = ({
     setopen(true);
   };
 
-  console.log(cancelledItems, "cancelledItems");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(ApiData, "apidata itemlsit");
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -117,7 +115,6 @@ const ItemsList = ({
     })();
   }, [tableItemData]);
 
-  console.log(mappedItems, tableItemData, "mapped items");
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -301,7 +298,6 @@ const ItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
-    console.log(context, cancelledItems, `cancelledItemscancelledItems`);
     if (e.target.checked) {
       // if (
       //   cancelledItems?.some((items: any) => {
@@ -318,14 +314,12 @@ const ItemsList = ({
       // const objcount = cancelledItems?.some((items: any) => {
       //   items.itemId === context?.itemId;
       // });
-      console.log(cancelledItems, "table item data out 123");
       context.status = LineItemStatus.cancel_requested;
       context.cancelRequestRaised = true;
       context.orderId = ApiData?.orderId;
-      cancelledItems.push(context);
+      cancelledItems?.push(context);
       setCancelledItems(cancelledItems);
-      mappedItems.map((cancelItem: any) => {
-        console.log(cancelItem, "cancelItem");
+      mappedItems?.map((cancelItem: any) => {
         if (cancelItem.itemId === context.itemId) {
           cancelItem.status = LineItemStatus.cancel_requested;
           cancelItem.cancelRequestRaised = true;
@@ -337,21 +331,17 @@ const ItemsList = ({
       let newTableItemData = cancelledItems?.filter(
         (value: any) => value.itemId !== context?.itemId
       );
-      setCancelledItems(newTableItemData);
-      //  console.log(newTableItemData,`newTableItemData`)
+     // setCancelledItems(newTableItemData);
       mappedItems?.map((cancelleditem: any) => {
-        console.log(cancelleditem.itemId, context.itemId, "cancelItem");
         if (cancelleditem?.itemId === context?.itemId) {
           // alert('hello');
           cancelleditem.cancelRequestRaised = false;
           cancelleditem.status = LineItemStatus.CREATED;
-          // console.log(cancelledItems, "cancelItem");
         }
       });
       // setCancelledItems([...cancelledItems]);
     }
 
-    console.log(mappedItems, cancelledItems, "table item data out func");
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
@@ -371,7 +361,6 @@ const ItemsList = ({
     //   })
     // }
   };
-  console.log(cancelledItems, mappedItems, "cancelledItems123");
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     if (e.target.value < 0) {
@@ -388,7 +377,6 @@ const ItemsList = ({
     });
 
     setTableItemData([...tableItemData]);
-    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
@@ -532,20 +520,19 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("in mapping", contest);
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.status === LineItemStatus.cancel_requested
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
+                      // console.log(
+                      //   ApiData?.lineItems?.filter(
+                      //     (items: any) =>
+                      //       items.itemId === contest?.itemId &&
+                      //       items.status === LineItemStatus.cancel_requested
+                      //   )
+                      //     ? true
+                      //     : false,
+                      //   ApiData?.orderType ===
+                      //     MedexOrderType?.CORPORATE_AGREEMENT,
+                      //   "bgcolor"
+                      // );
                       return (
                         <tr
                           key={idx}
@@ -607,8 +594,7 @@ const ItemsList = ({
                               </div>
                             </td>
                           )}
-
-                          <td
+                          {ApiData?.status != MedexOrderStatus.NEW && ApiData?.status != MedexOrderStatus.OPEN ? <td
                             className={
                               contest?.status === LineItemStatus.CREATED &&
                               contest?.cancelRequestRaised === true
@@ -623,17 +609,10 @@ const ItemsList = ({
                             }
                             // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
                           >
-                            {console.log(
-                              "contest check123",
-                              contest?.status === LineItemStatus.CREATED &&
-                                contest?.cancelRequestRaised === true,
-                              contest?.item?.itemName
-                                ? contest?.item?.itemName
-                                : contest?.itemName,
-                              contest.cancelRequestRaised
-                            )}
-                            {contest?.status ? contest?.status : null}
-                          </td>
+                           
+                            {contest?.status}
+                          </td> : "--" }
+                          
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -742,12 +721,12 @@ const ItemsList = ({
                               Number(tableItemData?.[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          {console.log(
+                          {/* {console.log(
                             ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT,
                             isDiscountEnabled,
                             "getting validation"
-                          )}
+                          )} */}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -883,7 +862,7 @@ const ItemsList = ({
                               <td>
                                 <input
                                   type="checkbox"
-                                  disabled={contest?.cancelRequestRaised}
+                                  disabled={contest?.cancelRequestRaised && ApiData?.orderStatus===MedexOrderStatus?.CANCELLATION_IN_PROGRESS}
                                   checked={
                                     contest?.status !== LineItemStatus.CREATED
                                       ? true
@@ -899,7 +878,7 @@ const ItemsList = ({
                                 <input
                                   type="checkbox"
                                   checked={
-                                    cancelledItems.some(
+                                    cancelledItems?.some(
                                       (cancelled: any) =>
                                         cancelled?.itemId === contest?.itemId
                                     )?.cancelRequestRaised

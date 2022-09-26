@@ -176,7 +176,7 @@ const BillInfo = ({
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
-      objInclusionsSchema.cancelRequestRaised = false,
+      objInclusionsSchema.cancelRequestRaised = false, 
       objInclusionsSchema.statusLog = [];
       objInclusionsSchema.unitPrice =
         skuInclusion?.package?.inclusions?.[j]?.skuPrice;
