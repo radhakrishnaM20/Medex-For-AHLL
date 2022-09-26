@@ -81,8 +81,12 @@ const getPlanDetails = async () => {
     getRateCards?.data?.preference?.preferenceInfo?.rateCards?.map(
       (id: any) => {
         passingRateCards = id?.doctorRateCardId
-          ? passingRateCards + "," + id?.doctorRateCardId
-          : passingRateCards + "," + id?.rateCardId;
+          ? passingRateCards?.length
+            ? passingRateCards + "," + id?.doctorRateCardId
+            : id?.doctorRateCardId
+          : passingRateCards?.length
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
       }
     );
 
