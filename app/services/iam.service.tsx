@@ -1,8 +1,10 @@
 import axios from "axios";
+import { config } from "process";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IAM {
   iamConfig = configService.iam();
+  consultationData = configService.GetConsultationData();
   constructor() {}
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
@@ -23,8 +25,8 @@ class IAM {
   async getPreferences() {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferences}`
-    })
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferences}`,
+    });
   }
 
   addUser(data: any) {
@@ -45,12 +47,10 @@ class IAM {
   }
 
   searchUserByPhoneNumber(phoneNumber: string) {
-
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
-    })
-    .then((res) => {
+    }).then((res) => {
       console.log(res?.data?.uhidList);
       return res?.data?.uhidList;
     });
@@ -125,16 +125,29 @@ class IAM {
     });
   }
 
-  getUserByUHID(prismUHID: string){
+  getConsultationRateCards() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByUhid}`,
-      params: {prismUHID}
-    }).then((res: any) => {
-      return res?.data?.user
+      url: `${this.consultationData.url}/${this.consultationData.path.consultation.rateCardByPreference}`,
     });
   }
 
+  getDoctorByText(rateCardIds: any, text: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.consultationData.url}/${this.consultationData.path.consultation.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}`,
+    });
+  }
+
+  getUserByUHID(prismUHID: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByUhid}`,
+      params: { prismUHID },
+    }).then((res: any) => {
+      return res?.data?.user;
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;
