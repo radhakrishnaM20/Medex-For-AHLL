@@ -16,6 +16,7 @@ import ItemsList from "../Billing/ItemsList";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { Sku_Type } from "../../models/MedexSku";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -116,8 +117,12 @@ export default function Deposits() {
         setDefaultCheck(res?.data?.depositData);
 
         res?.data?.depositData?.skus.map((contest: any) => {
+          console.log(
+            tableItemData?.[0]?.inclusions.length,
+            "tableItemData?.[0]?.itemType"
+          );
+
           let lineItems = {
-            
             checked: contest?.checked,
             itemId: contest?.itemId,
             quantity: contest?.quantity,
@@ -127,7 +132,6 @@ export default function Deposits() {
             itemId: contest?.itemId,
             itemName: contest?.itemName,
             itemCode: contest?.itemCode,
-            itemType: contest?.itemType,
             itemDescription: contest?.itemDescription,
             inclusions: contest?.inclusions,
             unitPrice: contest?.unitPrice,
@@ -146,11 +150,13 @@ export default function Deposits() {
           };
 
           depositSku.push(lineItems);
+
           // listItems.push(lineItems);
         }),
           console.log(res?.data?.depositData?.skus, "for checking quantity");
         // (depositSchemaFormat.lineItems = incLineitems),
         depositSchemaFormat["lineItems"] = depositSku;
+
         setListItems(res?.data?.depositData?.skus);
         setTableItemData(depositSku);
 
@@ -169,20 +175,60 @@ export default function Deposits() {
     });
   };
   console.log(apiSchemaData, "apiquantity check");
+
   const createOrder = () => {
     selectedOrderItems.map((orderItems: any) => {
       orderItems.netValue = orderItems?.netValue / orderItems?.quantity;
-      orderItems.taxAfterDiscount=orderItems?.taxAfterDiscount/orderItems?.quantity;
-      orderItems.taxAmount=orderItems.taxAmount/orderItems?.quantity;
-      orderItems.totalAfterDiscount=orderItems?.totalAfterDiscount/orderItems?.quantity;
+      orderItems.taxAfterDiscount =
+        orderItems?.taxAfterDiscount / orderItems?.quantity;
+      orderItems.taxAmount = orderItems.taxAmount / orderItems?.quantity;
+      orderItems.totalAfterDiscount =
+        orderItems?.totalAfterDiscount / orderItems?.quantity;
       orderItems.quantity = 1;
     });
-console.log(selectedOrderItems,"createOrder");
-    if (incLineitems.length > 0) {
-      apiSchemaData.lineItems = incLineitems;
-    } else {
-      apiSchemaData.lineItems = selectedOrderItems;
-    }
+    console.log(selectedOrderItems, incLineitems, "createOrder");
+    tableItemData.map((tables) => {
+      if (tables?.itemType === Sku_Type.PACKAGE) {
+        if (selectedOrderItems.length > 0) {
+          for (var j = 0; j < selectedOrderItems.length; j++) {
+            let objSchema = {
+              // itemId: incLineitems[j].skuId,
+              // quantity: incLineitems[j].skuQuantity,
+              // rateCardId: incLineitems[j].rateCardId,
+              // rateCardName: incLineitems[j].rateCardName,
+              itemId: selectedOrderItems[j].skuId,
+              itemName: selectedOrderItems[j].skuName,
+              itemCode: selectedOrderItems[j].skuCode,
+              itemDescription: selectedOrderItems[j].skuDescription,
+              inclusions: selectedOrderItems[j].inclusions,
+              unitPrice: selectedOrderItems[j].skuPrice,
+
+              price: Number(selectedOrderItems[j].skuPrice),
+              group: selectedOrderItems[j].skuGroup.skuGroupName,
+              subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
+              taxGroupInfo: selectedOrderItems[j].taxInfo,
+              discountInfo:selectedOrderItems[j].discountInfo,
+              // targetFacilityInfo: targetFacilityInfo,
+              netValue: Number(selectedOrderItems[j].skuPrice),
+              totalAfterDiscount: 0,
+              statusLog: [],
+              remarks: "",
+              status: "", // will be added in fulfillments
+              isCancelled: false,
+            
+           
+             
+            };
+            apiSchemaData.lineItems.push(objSchema);
+          
+          }
+        }
+        
+      } else {
+        apiSchemaData.lineItems = selectedOrderItems;
+      }
+    });
+    // console.log(apiSchemaData, "CHECKKKKK");
 
     let convertToOrder = {
       depositId: depositId,
@@ -191,23 +237,23 @@ console.log(selectedOrderItems,"createOrder");
         convertedAt: moment(new Date()).unix(),
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder:
-          incLineitems.length > 0 ? incLineitems : apiSchemaData?.lineItems,
+        convertedOrder: apiSchemaData?.lineItems,
       },
       tableItemData: listItems,
-      createOrder: apiSchemaData,
+      createOrder:
+        incLineitems.length > 0 ? incLineitems : apiSchemaData?.lineItems,
     };
     console.log(convertToOrder, "data while converting to order");
 
-    depositservice.depositToOrder(convertToOrder).then((res) => {
-    console.log(res, `ressssssssss`);
-    if (res?.data?.data?.status == "Unsuccessfull") {
-      setTitleDatavalue(res?.data?.data?.message);
-      setOpen(true);
-    } else {
-      router.push("../billing/openBill");
-    }
-    });
+    // depositservice.depositToOrder(convertToOrder).then((res) => {
+    //   console.log(res, `ressssssssss`);
+    //   if (res?.data?.data?.status == "Unsuccessfull") {
+    //     setTitleDatavalue(res?.data?.data?.message);
+    //     setOpen(true);
+    //   } else {
+    //     router.push("../billing/openBill");
+    //   }
+    // });
   };
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {

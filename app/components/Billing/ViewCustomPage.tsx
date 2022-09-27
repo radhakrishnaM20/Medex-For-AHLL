@@ -1155,6 +1155,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
+          updateHandler={updateHandler}
           // isDiscountEnabled={getDiscountStatus}
         />
       </div>

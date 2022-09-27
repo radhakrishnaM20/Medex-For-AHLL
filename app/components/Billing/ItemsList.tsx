@@ -18,6 +18,7 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   ApiData,
+  updateHandler,
   setApiSchemaData,
   setHideCancel,
   hidecancel,
@@ -344,7 +345,7 @@ const [customAttributes,setCustomAttributes] = useState("")
          console.log(e.target.value, "targeted unit price value");
           
         } else {
-          alert("11")
+          alert("You can't enter more than maximum Unit Price")
           return items?.maxCustomPrice;
         }
       }
@@ -619,6 +620,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 type="text"
                                 defaultValue={0}
                                 value={contest?.unitPrice}
+                              
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&

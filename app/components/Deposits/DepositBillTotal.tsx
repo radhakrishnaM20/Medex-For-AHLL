@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Sku_Type } from "../../models/MedexSku";
 import Modal from "../Billing/Modal";
 import TransactionHistory from "../Billing/TransactionHistory";
 export default function BillTotal({
@@ -47,27 +48,53 @@ export default function BillTotal({
     0);
     console.log("totalBillAmount2", selectedOrderItems,totalBillAmount);
   } else {
-    totalBillAmount = selectedOrderItems?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      console.log(
-        item?.totalAfterDiscount
-          ? item?.totalAfterDiscount / item?.quantity
-          : item?.netValue / item?.quantity,
-        tableItemData,
-        "item?.price ? item?.price: item?.netValue"
-      );
-      return (
-        Number(accumulator) +
-        Number(
-          item?.totalAfterDiscount
-            ? item?.totalAfterDiscount / item?.quantity
-            : item?.netValue / item?.quantity
-        )
-      );
-    },
-    0);
+    tableItemData.map((tables:any)=>{
+      if(tables?.itemType === Sku_Type.PACKAGE || tables?.skuType === Sku_Type.PACKAGE||  tables?.inclusions.length>0){
+        alert("1");
+        totalBillAmount = selectedOrderItems?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+        console.log(item?.skuPrice,item?.skuQuantity,"item?.skuQuantity");
+          return (
+            Number(accumulator) +
+            Number(
+              item?.skuPrice
+                ? (item?.skuPrice / item?.skuQuantity):0
+            )
+          );
+          
+        },
+        0);
+        //alert("2");
+      }
+      else{
+        totalBillAmount = selectedOrderItems?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+         // alert("3");
+          console.log(
+            item?.totalAfterDiscount
+              ? (item?.totalAfterDiscount / item?.quantity)
+              : (item?.netValue / item?.quantity),
+            tableItemData,selectedOrderItems,
+            "item?.price ? item?.price: item?.netValue"
+          );
+          return (
+            Number(accumulator) +
+            Number(
+              item?.totalAfterDiscount
+                ? (item?.totalAfterDiscount / item?.quantity)
+                : (item?.netValue / item?.quantity)
+            )
+          );
+        },
+        0);
+        //alert("4");
+      }
+    })
+    
     console.log("totalBillAmount3",selectedOrderItems, totalBillAmount);
   }
 
@@ -83,7 +110,7 @@ export default function BillTotal({
 
         return totalAmount;
       });
-      console.log(totalAmount, "getting total amoiunt");
+      //console.log(totalAmount, "getting total amoiunt");
     }
   };
   console.log(getTotalAmount(), "calling total amount");
