@@ -2,20 +2,33 @@ import { useState } from "react";
 import TrackingDialogModal from "../dailogModals/trackingDialogModal";
 import { Status } from '../../constants/orders.constants';
 import FullfillmentSlider from "./fullFillmentsSlider";
+import { Sku_Type } from "../../models/MedexSku";
+import ConsultationForm from "../Billing/ConsultationForm";
 
 
 
 const TableList = ({
     fulfillmentData
 }: any) => {
-    const [showTrackingModal, setShowTrackingModal] = useState(false);
+    // const [showTrackingModal, setShowTrackingModal] = useState(false);
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
     const [statusesArray, setStatusesArray] = useState<any>();
-    const [show, setShow] = useState(false);
+    const [viewPackage, setViewPackage] = useState<any>(false)
+    const [openConsultation, setOpenConsultation] = useState(false);
+    const [consultationData, setConsultationData] = useState({});
 
-    const showSlider = (e:any) => {
+    const [show, setShow] = useState(false);
+    console.log(fulfillmentData, `fulfillmentData`)
+    const showSlider = (e: any) => {
         setShow(true);
-      };
+    };
+    const openItemDetails = () => {
+        if (viewPackage == false) {
+            setViewPackage(true)
+            // scrollToBottom();
+        }
+        else setViewPackage(false)
+    }
     const openItemTrackDailog = (item: any) => {
         let statusesObj: any = {
             created: [],
@@ -48,6 +61,12 @@ const TableList = ({
 
     return (
         <>
+        <ConsultationForm
+        open={openConsultation}
+        setOpen={setOpenConsultation}
+        consultationData={consultationData}
+       // onItemSelected={onItemSelected}
+        />
             <div className="flex flex-col border">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -77,12 +96,7 @@ const TableList = ({
                                         >
                                             ITEM CODE
                                         </th>
-                                        <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            Rate Card
-                                        </th>
+
 
                                         <th
                                             scope="col"
@@ -111,62 +125,127 @@ const TableList = ({
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">
+
                                     {fulfillmentData ? fulfillmentData.map((items: any, idx: any) => (
-                                        <tr>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {idx + 1}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {items?.itemInfo?.itemName}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {items?.itemInfo?.itemCode}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {items?.itemInfo?.rateCardName}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {items?.itemInfo?.group?.groupId}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {items?.status}
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                <div className="flex">
-                                                    <button onClick={(e) => {
-                                                          showSlider(e);
-                                                        setSelectedTrackingItem(items);
-                                                        openItemTrackDailog(items);
-                                                    }}
-                                                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
-                                                        Fulfillment
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
-                                            </td>
-                                        </tr>
+
+                                        items?.itemInfo?.itemType === 'package' ?
+                                            items?.itemInfo?.inclusions.map((res: any, idx: any) => (
+
+                                                <tr>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {idx + 1}
+                                                    </td>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.itemName}
+                                                        {res?.itemType === Sku_Type.CONSULTATION ? 
+                                                        <div>
+                                                        <button onClick={(e) => {
+                                                             setOpenConsultation(true);
+                                                             setConsultationData(res);
+                                                            
+                                                        }}
+                                                            className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">
+                                                             Select Doctor
+                                                        </button>
+                                                    </div>
+                                                        : ""}
+                                                    </td>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.itemCode}
+                                                    </td>
+
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.group?.groupId}
+                                                        
+                                                    </td>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.status}
+                                                    </td>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        <div className="flex">
+                                                            <button onClick={(e) => {
+                                                                showSlider(e);
+                                                                setSelectedTrackingItem(res);
+                                                                openItemTrackDailog(res);
+                                                            }}
+                                                                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
+                                                                Fulfillment
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
+                                                    </td>
+
+                                                    {/* <div ref={itemInfoEndRef} /> */}
+
+                                                </tr>
+
+
+                                            ))
+
+
+
+                                            :
+
+                                            <tr>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {idx + 1}
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {items?.itemInfo?.itemName}
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {items?.itemInfo?.itemCode}
+                                                </td>
+
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {items?.itemInfo?.group?.groupId}
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {items?.status}
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <div className="flex">
+                                                        <button onClick={(e) => {
+                                                            showSlider(e);
+                                                            setSelectedTrackingItem(items);
+                                                            openItemTrackDailog(items);
+                                                        }}
+                                                            className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
+                                                            Fulfillment
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
+                                                </td>
+                                                
+                                                {/* <div ref={itemInfoEndRef} /> */}
+
+                                            </tr>
+
+
+
+
+
+
+
                                     )) : null}
+
+
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
-            {/* {showTrackingModal && (
-                <TrackingDialogModal
-                    statusesArray={statusesArray}
-                    setShowTrackingModal={setShowTrackingModal}
-                    showTrackingModal={showTrackingModal}
-                    selectedTrackingItem={selectedTrackingItem}
-                />
-            )} */}
-          
-         
-         <FullfillmentSlider show={show} setShow={setShow} selectedTrackingItem={selectedTrackingItem}statusesArray={statusesArray}/>
-          
-         </>
+
+
+
+            <FullfillmentSlider show={show} setShow={setShow} selectedTrackingItem={selectedTrackingItem} statusesArray={statusesArray} />
+
+        </>
     );
 };
 export default TableList;
