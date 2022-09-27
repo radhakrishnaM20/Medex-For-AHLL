@@ -47,7 +47,7 @@ const CancelledItemsList = ({
     setopen(true);
   };
 
-  console.log(cancelledItems, "cancelledItems");
+  console.log(cancelledItems, "cancelledItems while setting");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -335,6 +335,7 @@ const CancelledItemsList = ({
       // console.log(cancelledItems, "table item data out func");
     }
     setCancelledItems([...cancelledItems]);
+
     console.log(cancelledItems, "cancelledItems234");
     setTableItemData(cancelledItems);
 

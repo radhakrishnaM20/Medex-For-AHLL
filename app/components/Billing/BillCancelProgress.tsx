@@ -178,26 +178,29 @@ const BillCancelProgress = () => {
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
         
-        getCancelledItems?.data?.lineItem.map((items: any) => {
-          if (
-            items.status === LineItemStatus.cancel_requested &&
-            items.cancelRequestRaised === true
-          ) {
-            cancelledItems.push(items);
-            // if (
-            //   cancelledItems?.some((items: any) => {
-            //     items.itemId === items?.itemId;
-            //   }).length === 0
-            // ) {
-            //   cancelledItems.push(items);
-            // } else if (cancelledItems.length === 0) {
-            //   cancelledItems.push(items);
-            // }
-
-              
-            console.log(cancelledItems,"cancelledItems1");
-          }
-        });
+        if(cancelledItems.length===0){
+          getCancelledItems?.data?.lineItem.map((items: any) => {
+            if (
+              items.status === LineItemStatus.cancel_requested &&
+              items.cancelRequestRaised === true
+            ) {
+              cancelledItems.push(items);
+              // if (
+              //   cancelledItems?.some((items: any) => {
+              //     items.itemId === items?.itemId;
+              //   }).length === 0
+              // ) {
+              //   cancelledItems.push(items);
+              // } else if (cancelledItems.length === 0) {
+              //   cancelledItems.push(items);
+              // }
+  
+                
+              console.log(cancelledItems,"cancelledItems1");
+            }
+          });
+        }
+       
 
         setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
         

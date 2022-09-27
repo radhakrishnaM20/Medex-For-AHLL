@@ -122,7 +122,14 @@ const BillCancelAction = ({
             : Number(accumulator) + Number(0);
         }, 0)
       : 0;
-
+        console.log("refind4567",ApiData?.totalAfterDiscount,tableItemData?.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        }, 0),ApiData?.employerToPay ,paidAmount ,tableItemData?.reduce(function (accumulator: any, item: any) {
+          return item?.status === LineItemStatus.cancel_requested ||
+            item?.status === LineItemStatus.CANCELLED
+            ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            : Number(accumulator) + Number(0);
+        }, 0),refund)
       
 
   // console.log(
@@ -177,6 +184,7 @@ const BillCancelAction = ({
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
+    console.log("refund1234", refund)
     if (Number(e.target.value) > Math.round(refund)) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
