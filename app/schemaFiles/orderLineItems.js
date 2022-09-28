@@ -45,6 +45,7 @@ export const lineItemsSchema ={
   unitPrice: 0,
   price: 0,
   quantity: 0,
+  maxCustomPrice:0,
   group: {
     groupId: "",
     groupName: "",
@@ -77,7 +78,8 @@ export const lineItemsSchema ={
   totalAfterDiscount: 0,
   statusLog: [],
   remarks: "",
-  cancellationInfo: cancellationInfo
+  cancellationInfo: cancellationInfo,
+  
   
   // rateCardId:"",
   // rateCardName:"",

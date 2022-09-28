@@ -72,6 +72,8 @@ const RetailBill = () => {
 
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
+
   let estimateRoutingStatus = false;
 
   let creditNoteID;
@@ -225,20 +227,16 @@ const RetailBill = () => {
               isDiscountApplicable: "",
             },
             taxAmount: 0,
-            netValue:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            itemId: "",
-            itemName:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
+            netValue: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            itemId: "1df20305-0b8e-4ff0-891f-826a3fe7fc0e",
+            itemName: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             itemCode: "",
             itemDescription: "",
-            itemType:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            status: "",
-            inclusions: "",
-            unitPrice:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            price: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
+            itemType: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
+            status: LineItemStatus.CREATED,
+            inclusions: [],
+            unitPrice: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            price: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
             quantity: 1,
           };
           console.log(regLineItems, "RegLineItemsData");
@@ -401,8 +399,9 @@ const RetailBill = () => {
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
-  ) {
-    return item?.isCancelled === true
+  ) 
+  {
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
@@ -1033,7 +1032,8 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
-        status: LineItemStatus?.CREATED,
+        status: LineItemStatus.CREATED,
+        cancelRequestRaised : false,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
@@ -1232,6 +1232,8 @@ const RetailBill = () => {
             rejectDiscount={rejectDiscount}
             checkoutHide={checkoutHide}
             orderID={apiSchemaData.orderId}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1272,6 +1274,9 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             setMappedItems={setMappedItems}
             isDiscountEnabled={getDiscountStatus}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            cancelApproval={true}
           />
 
           {getDiscountStatus ? (
