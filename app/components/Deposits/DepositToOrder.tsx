@@ -86,12 +86,12 @@ export default function Deposits() {
           (depositSchemaFormat.cancelInfo.cancelledBy =
             res?.data?.depositData?.cancelInfo?.cancelledBy),
           (depositSchemaFormat.cancelInfo.description = ""),
-          (depositSchemaFormat.openInfo.openedAt =
-            res?.data?.depositData?.openInfo?.openedAt);
-        depositSchemaFormat.openInfo.openedBy =
-          res?.data?.depositData?.openInfo?.openedBy;
-        depositSchemaFormat.openInfo.description =
-          res?.data?.depositData?.openInfo?.description;
+          depositSchemaFormat.openInfo.openedAt =moment(new Date()).unix();
+            // res?.data?.depositData?.openInfo?.openedAt);
+        depositSchemaFormat.openInfo.openedBy ="";
+          // res?.data?.depositData?.openInfo?.openedBy;
+        depositSchemaFormat.openInfo.description ="";
+          // res?.data?.depositData?.openInfo?.description;
 
         depositSchemaFormat.closedInfo.closedAt =
           res?.data?.depositData?.closedInfo?.closedAt;
@@ -177,6 +177,8 @@ export default function Deposits() {
   console.log(apiSchemaData, "apiquantity check");
 
   const createOrder = () => {
+    let newOrderItems = [];
+    console.log(apiSchemaData.lineItems, "createOrder11");
     selectedOrderItems.map((orderItems: any) => {
       orderItems.netValue = orderItems?.netValue / orderItems?.quantity;
       orderItems.taxAfterDiscount =
@@ -186,9 +188,13 @@ export default function Deposits() {
         orderItems?.totalAfterDiscount / orderItems?.quantity;
       orderItems.quantity = 1;
     });
-    console.log(selectedOrderItems, incLineitems, "createOrder");
+    console.log(selectedOrderItems, incLineitems, tableItemData, "createOrder");
     tableItemData.map((tables) => {
-      if (tables?.itemType === Sku_Type.PACKAGE) {
+      if (
+        tables?.itemType === Sku_Type.PACKAGE ||
+        tables?.skuType === Sku_Type.PACKAGE ||
+        tables.inclusions.length > 0
+      ) {
         if (selectedOrderItems.length > 0) {
           for (var j = 0; j < selectedOrderItems.length; j++) {
             let objSchema = {
@@ -207,7 +213,7 @@ export default function Deposits() {
               group: selectedOrderItems[j].skuGroup.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
               taxGroupInfo: selectedOrderItems[j].taxInfo,
-              discountInfo:selectedOrderItems[j].discountInfo,
+              discountInfo: selectedOrderItems[j].discountInfo,
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(selectedOrderItems[j].skuPrice),
               totalAfterDiscount: 0,
@@ -215,21 +221,17 @@ export default function Deposits() {
               remarks: "",
               status: "", // will be added in fulfillments
               isCancelled: false,
-            
-           
-             
             };
-            apiSchemaData.lineItems.push(objSchema);
-          
+            newOrderItems.push(objSchema);
           }
+          console.log(newOrderItems, "apiSchemaData.lineItems");
         }
-        
       } else {
         apiSchemaData.lineItems = selectedOrderItems;
       }
     });
     // console.log(apiSchemaData, "CHECKKKKK");
-
+    apiSchemaData.lineItems=newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
     let convertToOrder = {
       depositId: depositId,
 
@@ -237,23 +239,25 @@ export default function Deposits() {
         convertedAt: moment(new Date()).unix(),
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder: apiSchemaData?.lineItems,
+        convertedOrder:
+          newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems,
+        //convertedOrder: apiSchemaData?.lineItems,
       },
       tableItemData: listItems,
-      createOrder:
-        incLineitems.length > 0 ? incLineitems : apiSchemaData?.lineItems,
+      createOrder: apiSchemaData,
+      //createOrder:apiSchemaData,
     };
     console.log(convertToOrder, "data while converting to order");
 
-    // depositservice.depositToOrder(convertToOrder).then((res) => {
-    //   console.log(res, `ressssssssss`);
-    //   if (res?.data?.data?.status == "Unsuccessfull") {
-    //     setTitleDatavalue(res?.data?.data?.message);
-    //     setOpen(true);
-    //   } else {
-    //     router.push("../billing/openBill");
-    //   }
-    // });
+    depositservice.depositToOrder(convertToOrder).then((res) => {
+      console.log(res, `ressssssssss`);
+      if (res?.data?.data?.status == "Unsuccessfull") {
+        setTitleDatavalue(res?.data?.data?.message);
+        setOpen(true);
+      } else {
+        router.push("../billing/openBill");
+      }
+    });
   };
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {

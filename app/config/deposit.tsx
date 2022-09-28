@@ -16,7 +16,7 @@ class CONFIG {
   depositService() {
     const configObj = {
 
-      url: "https://orders.play.medeintegra.dev",
+       url: "https://orders.play.medeintegra.dev",
 
        //url: "http://localhost:3002",
 

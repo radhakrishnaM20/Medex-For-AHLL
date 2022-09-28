@@ -50,7 +50,7 @@ export default function BillTotal({
   } else {
     tableItemData.map((tables:any)=>{
       if(tables?.itemType === Sku_Type.PACKAGE || tables?.skuType === Sku_Type.PACKAGE||  tables?.inclusions.length>0){
-        alert("1");
+      //  alert("Checked!!");
         totalBillAmount = selectedOrderItems?.reduce(function (
           accumulator: any,
           item: any
