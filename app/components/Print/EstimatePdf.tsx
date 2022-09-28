@@ -376,9 +376,9 @@ const EstimatePdf = ({
           </div>
         </div>
 
-        <div className="flex justify-between ">
+        <div className=" flex justify-between ">
           <div className="flex divide-x mt-4">
-            <div className="col my-4 mr-2 self-center">
+            <div className="col my-4 mr-1 self-center">
               <img
                 className="w-30 h-30 "
                 src="https://www.apolloclinic.com/assets/images/logo.png"
@@ -386,22 +386,21 @@ const EstimatePdf = ({
               ></img>
             </div>
             <div className="grid grid-cols-1 my-4 ">
-              <p className="text-sm text-gray-500">{`Facility : ${estimateData?.facilityInfo?.facilityName}`}</p>
-              <p className="text-sm text-gray-500">{`Address : 1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
-              <h1 className="text-sm text-gray-500 mb-1">
+              <p className="text-xs text-gray-500">{`Facility : ${estimateData?.facilityInfo?.facilityName}`}</p>
+              <p className="text-xs text-gray-500">{`Address : 1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
+              <h1 className="text-xs text-gray-500 mb-1">
                 {" "}
                 APOLLO SPECIALTY HOSPITALS PRIVATE LIMITED
               </h1>
-              <p className="text-sm text-gray-500 mb-1">{`Visit Us:www.apollocradle.com || Write to us :Kondapur@apollocradle.com`}</p>
-              <p className="text-sm text-gray-500">{`Regd.Office : 1-10-162/2 , Kondapur , Hyderabad , 500090, Telangana`}</p>
+              <p className="text-xs text-gray-500 mb-1">{`Visit Us:www.apollocradle.com || Write to us :Kondapur@apollocradle.com`}</p>
+              <p className="text-xs text-gray-500">{`Regd.Office : 1-10-162/2 , Kondapur , Hyderabad , 500090, Telangana`}</p>
             </div>
           </div>
-          <div className="mt-8 border-l-4 border-gray-300 mr-80">
-            <h1 className="text-md text-gray-500 ml-2">{`GSTIN:36AADCN1803G1ZU`}</h1>
-            <p className="text-sm text-gray-500 ml-2">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
+          <div className="mt-8 border-l-4 border-gray-300 ">
+            <h1 className="text-sm text-gray-500 ml-2">{`GSTIN:36AADCN1803G1ZU`}</h1>
+            <p className="text-xs text-gray-500 ml-2">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
           </div>
         </div>
-        <div className="divide-x mt-4"></div>
       </div>
     </>
   );

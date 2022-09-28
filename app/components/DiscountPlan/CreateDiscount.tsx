@@ -49,7 +49,6 @@ function Discount() {
       const getDisocuntPlan = await discountsService.getDiscountPlanByPlanId(
         planId
       );
-
       setDiscountPlan(getDisocuntPlan?.data?.rateCard);
       setEffectiveDateFrom(
         editStatus === "true"
@@ -70,7 +69,7 @@ function Discount() {
             : null,
         planName:
           editStatus === "true" || isViewMode === "true"
-            ? getDate(getDisocuntPlan?.data?.getDiscountByPlanId?.planName)
+            ? getDisocuntPlan?.data?.getDiscountByPlanId?.planName
             : null,
         fromDate:
           editStatus === "true" || isViewMode === "true"

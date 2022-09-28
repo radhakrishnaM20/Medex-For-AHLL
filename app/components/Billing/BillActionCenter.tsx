@@ -495,18 +495,11 @@ const BillActionCenter = ({
                         <div className="flex space-x-3">
                           <div className="flex-1 space-y-1">
                             <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-medium">
-                                {log?.status}
-                              </h3>
-                              <p className="text-sm text-gray-500">
-                                {dateNew(log.updatedAt)}{" "}
-                                <span>
-                                  {" "}
-                                  {moment(new Date(log.updatedAt * 1000))
-                                    .utc(true)
-                                    .format("hh:mm:ss A")}
-                                </span>
-                              </p>
+                              <h3 className="text-sm font-medium">{log?.status}</h3>
+                              <p className="text-sm text-gray-500">{dateNew(log.updatedAt)}{" "}<span>
+                                {" "}{moment(new Date(log.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}</span></p>
                             </div>
                             {/* <p className="text-sm text-gray-500">
                   Deployed {activityItem.project} ({activityItem.commit} in master) to {activityItem.environment}
