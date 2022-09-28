@@ -345,7 +345,9 @@ const [customAttributes,setCustomAttributes] = useState("")
          console.log(e.target.value, "targeted unit price value");
           
         } else {
-          alert("You can't enter more than maximum Unit Price")
+          setAlertMessageStatus(true);
+          setAlertMessage("You can't enter more than maximum Unit Price");
+
           return items?.maxCustomPrice;
         }
       }

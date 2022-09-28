@@ -117,6 +117,7 @@ const ItemsList = ({
 
   const showSlider = (contest: any) => {
     setShow(true);
+
     setSliderInclusions(contest?.inclusions)
   };
 

@@ -125,7 +125,7 @@ export default function Slider({
 
                       {inclusions ? (
                         <ViewCoorporatePackageItems
-                          inclusions={inclusions?.inclusions}
+                          inclusions={inclusions}
                         />
                       ) : null}
                       
