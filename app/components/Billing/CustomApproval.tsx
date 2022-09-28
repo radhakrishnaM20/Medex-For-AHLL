@@ -13,7 +13,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import { DiscountType } from "../../models/MedexOrder";
+import { DiscountType, LineItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
@@ -418,7 +418,7 @@ const CustomApproval = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled === true
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },

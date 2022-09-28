@@ -16,8 +16,7 @@ const ItemsList = ({
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
 
-  const [sliderInclusions, setSliderInclusions] = useState([])
-
+  const [sliderInclusions, setSliderInclusions] = useState([]);
 
   console.log(hidecancel, "hidecancel");
 
@@ -44,8 +43,8 @@ const ItemsList = ({
       alert("you can not delete all items...!");
     }
   };
-  
-  console.log(depositId, "depp")
+
+  console.log(depositId, "depp");
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx].itemId) {
@@ -87,7 +86,7 @@ const ItemsList = ({
       ApiData.skus = tableItemData;
 
       setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect calling");
+      console.log(tableItemData, "use effect table item data");
     }
   }, [tableItemData]);
 
@@ -110,7 +109,7 @@ const ItemsList = ({
 
   const showSlider = (contest: any) => {
     setShow(true);
-    setSliderInclusions(contest?.inclusions)
+    setSliderInclusions(contest?.inclusions);
   };
 
   return (
@@ -142,14 +141,14 @@ const ItemsList = ({
 
                     {/* {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? ( */}
-                      {/* <th
+                    {/* <th
                         scope="col"
                         className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Package Name
                       </th> */}
                     {/* ) : null} */}
-                   <th
+                    <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
@@ -186,14 +185,12 @@ const ItemsList = ({
                       UNIT PRICE
                     </th>
 
-                   
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       QUANTITY
                     </th>
-                   
 
                     <th
                       scope="col"
@@ -210,7 +207,7 @@ const ItemsList = ({
                         Actions
                       </th>
                     )}
- <th></th> 
+                    <th></th>
                     {/* {depositId ?(): null} */}
                   </tr>
                 </thead>
@@ -221,9 +218,8 @@ const ItemsList = ({
                         contest?.packageName,
                         ApiData?.orderType,
                         "packageName"
-                        
                       );
-                      console.log(contest, "for slider")
+                      console.log(contest, "for slider");
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -276,7 +272,7 @@ const ItemsList = ({
                               <div>
                                 {contest.inclusions.length > 0 ? (
                                   <a
-                                   // onClick={(e) => showSlider()}
+                                    // onClick={(e) => showSlider()}
                                     className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
                                     {contest?.itemName}
@@ -289,20 +285,18 @@ const ItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-
-                          <div>
-                                {contest.inclusions.length > 0 ? (
-                                  <a
+                            <div>
+                              {contest.inclusions.length > 0 ? (
+                                <a
                                   onClick={(e) => showSlider(contest)}
-                                    className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
-                                  >
-                                    {contest?.itemName}
-                                  </a>
-                                ) : (
-                                  contest?.itemName
-                                )}
-                              </div>
-                         
+                                  className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
+                                >
+                                  {contest?.itemName}
+                                </a>
+                              ) : (
+                                contest?.itemName
+                              )}
+                            </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemCode}
@@ -321,48 +315,46 @@ const ItemsList = ({
                           </td> */}
 
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
-                            
-                              <input
-                                type="number"
-                                value={
-                                  contest?.unitPrice > 0
-                                    ? contest?.unitPrice
-                                    : null
-                                }
-                               // disabled={!isEditable}
-                                className="w-24 py-1 px-2 text-center rounded-lg"
-                                onChange={(e) => {
-                                  settingTotalAmount(e, contest, idx);
-                                }}
-                              />
-                            
-                            
+                            <input
+                              type="number"
+                              value={
+                                contest?.unitPrice > 0
+                                  ? contest?.unitPrice
+                                  : null
+                              }
+                              // disabled={!isEditable}
+                              className="w-24 py-1 px-2 text-center rounded-lg"
+                              onChange={(e) => {
+                                settingTotalAmount(e, contest, idx);
+                              }}
+                            />
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-
-                          {depositId || contest?.itemType === "package"? null : (
-                            <button
-                              type="button"
-                              onClick={() => quantityDecrementhanler(idx)}
-                              className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              -
-                            </button>
-                            ) }
+                            {depositId ||
+                            contest?.itemType === "package" ? null : (
+                              <button
+                                type="button"
+                                onClick={() => quantityDecrementhanler(idx)}
+                                className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                -
+                              </button>
+                            )}
 
                             {tableItemData[idx].quantity}
 
-                            {depositId || contest?.itemType == "package" ? null : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                quantityIncrementhanler(idx, contest?.itemId)
-                              }
-                              className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              +
-                            </button>
-                            ) }
+                            {depositId ||
+                            contest?.itemType == "package" ? null : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  quantityIncrementhanler(idx, contest?.itemId)
+                                }
+                                className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                +
+                              </button>
+                            )}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -374,7 +366,7 @@ const ItemsList = ({
                             className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                             colSpan={3}
                           >
-                             {depositId ? null : (
+                            {depositId ? null : (
                               <button
                                 onClick={(e) =>
                                   deleteItems(
@@ -403,7 +395,7 @@ const ItemsList = ({
                                   </svg>
                                 </a>
                               </button>
-                            ) }
+                            )}
                           </td>
 
                           {/* {  ApiData?.lineItems?.filter(

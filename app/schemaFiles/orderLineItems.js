@@ -40,6 +40,7 @@ export const lineItemsSchema ={
     itemDescription: "",
     itemType: "",
     status: "",
+    cancelRequestRaised: "",
     inclusions: [],
     unitPrice: 0,
     price: 0,

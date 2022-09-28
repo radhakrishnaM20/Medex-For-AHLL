@@ -461,7 +461,7 @@ const ViewCustomPage = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled === true
+    return item?.status === LineItemStatus.cancel_requested || item?.status === LineItemStatus.CANCELLED 
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
@@ -1020,6 +1020,7 @@ const ViewCustomPage = () => {
           ? items?.skuType
           : items?.sku?.skuType,
         status: LineItemStatus.CREATED,
+        cancelRequestRaised : false,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
