@@ -104,6 +104,7 @@ export const dateHandlerfunction = async (apiData: any) => {
 
 
 export const dateNew = (handleDate: any)=>{
+  console.log(handleDate ,"handleDate")
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

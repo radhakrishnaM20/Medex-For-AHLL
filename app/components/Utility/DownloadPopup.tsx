@@ -16,7 +16,7 @@ export default function DownloadPopup({open, setOpen}:any) {
 
 
   const sendWindowUrl = () => {
-    setDownload(true)
+    setDownload(true);
     // router.push({
     //   pathname: "/print/invoicePdf",
     //   query: { orderId: orderId, authToken: exchangeToken },
@@ -57,6 +57,8 @@ export default function DownloadPopup({open, setOpen}:any) {
                 <div>
                   <Invoicepdf
                   download={download}
+                  open={open}
+                  setOpen={setOpen}
                   setDownload={setDownload}
                   />
                 </div>
@@ -64,7 +66,7 @@ export default function DownloadPopup({open, setOpen}:any) {
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {sendWindowUrl()}}
+                    onClick={sendWindowUrl}
                   >
                     Download
                   </button>

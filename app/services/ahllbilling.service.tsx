@@ -80,6 +80,7 @@ class AHLLBilling {
   }
 
   sendWindowurl(url: string) {
+    console.log(url,"Sending URL")
     return axios({
       method: HTTP_METHODS.POST,
       url: `https://blob.play.medeintegra.dev/reports/linkToPdf`,

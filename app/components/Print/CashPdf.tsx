@@ -32,7 +32,8 @@ const CashPdf = ({download, setDownload}:any) => {
       .catch((err) => {
         console.log(err);
       });
-  }, []);
+      {download == true? sendWindowUrl() : null}
+  }, [download,open]);
 
   const sendWindowUrl = () => {
     let windowUrl = 
@@ -50,7 +51,6 @@ const CashPdf = ({download, setDownload}:any) => {
   }
   return (
     <>
-    {download == true? sendWindowUrl() : null}
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">
           <div className="col">
