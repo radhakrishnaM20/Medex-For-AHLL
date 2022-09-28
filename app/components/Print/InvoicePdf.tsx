@@ -27,13 +27,8 @@ const Invoicepdf = ({download, setDownload}:any) => {
       .catch((err) => {
         console.log(err);
       });
-      console.log(data, "data")
   }, []);
-  
- console.log(invoiceData, "invoice data")
 
-  console.log(invoiceData, "InvoiceData")
-  
   const sendWindowUrl = () => {
     let windowUrl =
       //"https://ahll.play.medeintegra.app" +
@@ -44,16 +39,12 @@ const Invoicepdf = ({download, setDownload}:any) => {
      let billing = ahllbillingService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
-        console.log(response, "this is the response");
         saveAs(response.data);
         if (response?.status === 201) {
           window.close();
         }
       })
-      .catch((err) => console.log(err.message));
-      console.log(orderId, "this is the order id")
-      console.log(billing, windowUrl, "window and billing")
-      console.log(exchangeToken, "authToken") 
+      .catch((err) => console.log(err.message)); 
   };
 
   return (

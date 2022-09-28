@@ -40,7 +40,6 @@ const CashPdf = ({download, setDownload}:any) => {
     //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
-        console.log(response);
         saveAs(response.data);
         if (response?.status === 201) {
           window.close();

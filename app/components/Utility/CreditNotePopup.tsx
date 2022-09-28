@@ -1,22 +1,16 @@
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from "react";
 import router from "next/router";
-import { Dialog, Transition } from '@headlessui/react'
+import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
-import CreditNotePdf from '../Print/CreditNotePdf';
+import CreditNotePdf from "../Print/CreditNotePdf";
 
-export default function CreditNotePopup({open, setOpen,creditNoteID, }:any) {
-
-
-  //let orderId: any = router.query.orderId;
-  const exchangeToken  = localStorage.getItem("exchangeToken");
-  
-    const [downloadCreditNote, setDownloadCreditNote] = useState(false);
-
-  const cancelButtonRef = useRef(null)
-
+export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [downloadCreditNote, setDownloadCreditNote] = useState(false);
+  const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
-    setDownloadCreditNote(true)    
+    setDownloadCreditNote(true);
     //alert("Hello")
     // router.push({
     //   pathname: "/print/invoicePdf",
@@ -25,13 +19,16 @@ export default function CreditNotePopup({open, setOpen,creditNoteID, }:any) {
     // window.open(
     //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     // );
-    console.log(exchangeToken, "this is the  credit uy exchange token")
   };
-  //console.log(orderID, "popuporderid")
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -58,16 +55,18 @@ export default function CreditNotePopup({open, setOpen,creditNoteID, }:any) {
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
                   <CreditNotePdf
-                  downloadCreditNote={downloadCreditNote}
-                  setDownloadCreditNote={setDownloadCreditNote}
-                  creditNoteID={creditNoteID}
+                    downloadCreditNote={downloadCreditNote}
+                    setDownloadCreditNote={setDownloadCreditNote}
+                    creditNoteID={creditNoteID}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {sendWindowUrl()}}
+                    onClick={() => {
+                      sendWindowUrl();
+                    }}
                   >
                     Download Credit Note
                   </button>
@@ -86,5 +85,5 @@ export default function CreditNotePopup({open, setOpen,creditNoteID, }:any) {
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }

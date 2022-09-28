@@ -73,7 +73,6 @@ const EstimatePdf = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
-        console.log(res?.data, `getOrderByOrderIdwithToken`);
         setEstimateData(res?.data?.order);
       };
       data();
