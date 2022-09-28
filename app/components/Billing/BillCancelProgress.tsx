@@ -77,6 +77,8 @@ const BillCancelProgress = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -256,6 +258,8 @@ const BillCancelProgress = () => {
           setCancelledItems={setCancelledItems}
           orderTableItems={orderTableItems}
           setOrderTableItems={setOrderTableItems}
+          totalRefundableAmount={totalRefundableAmount}
+          setTotalRefundableAmount={setTotalRefundableAmount}
         />
       </div>
       <div>
@@ -346,6 +350,8 @@ const BillCancelProgress = () => {
           hidecancel={false}
           isDiscountEnabled={getDiscountStatus}
           setCheckoutHide={setCheckoutHide}
+          totalRefundableAmount={totalRefundableAmount}
+          setTotalRefundableAmount={setTotalRefundableAmount}
         />
       </div>
     </>

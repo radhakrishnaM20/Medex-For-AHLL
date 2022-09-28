@@ -73,6 +73,8 @@ const RetailBill = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+
 
   let estimateRoutingStatus = false;
 
@@ -1302,6 +1304,8 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount = {setTotalRefundableAmount}
           />
 
           <ConsultationForm

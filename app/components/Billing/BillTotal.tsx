@@ -19,13 +19,15 @@ const BillTotal = ({
   ApiData,
   setTotalAmount,
   setCheckoutHide,
+  totalRefundableAmount,
+  setTotalRefundableAmount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
   const [sponsorshipTotalAmount, setSponsorshipTotalAmount] = useState(0);
   const [totalPaidAmount, setTotalPaidAmount] = useState(0);
   const [totalDueAmount, setTotalDueAmount] = useState(0);
-  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
 
   const openModel = () => {
