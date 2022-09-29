@@ -84,7 +84,7 @@ const TableList = ({
                 consultationData={consultationData}
                 onItemSelected={onItemSelected}
             />
-            <div className="flex flex-col border">
+            <div className="flex flex-col border overflow-hidden">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                         <div className="shadow overflow-hidden border-b border-gray-200 ">

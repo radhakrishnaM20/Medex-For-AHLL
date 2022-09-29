@@ -74,7 +74,7 @@ export default function Slider({
                     <div className="bg-emerald-700 rounded-lg py-6 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
                         <Dialog.Title className="text-lg font-medium text-white">
-                          {title ? title : inclusions?.skuName}
+                          {title ? title : inclusions?.itemName}
                           {inclusions ? (
                             ""
                           ) : (
@@ -125,7 +125,7 @@ export default function Slider({
 
                       {inclusions ? (
                         <ViewCoorporatePackageItems
-                          inclusions={inclusions}
+                          inclusions={inclusions?.inclusions}
                         />
                       ) : null}
                       

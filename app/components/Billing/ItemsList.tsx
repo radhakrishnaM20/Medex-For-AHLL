@@ -605,7 +605,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                             {idx + 1}
                           </td>
 
-                          {/* {MedexOrderType.CORPORATE_AGREEMENT? (
+                         
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -622,7 +622,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 )}
                               </div>
                             </td>
-                          ) : null} */}
+                          ) : null}
                           {
                           MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
