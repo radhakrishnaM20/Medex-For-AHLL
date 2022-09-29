@@ -61,15 +61,16 @@ const TableList = ({
 
     }
     const onItemSelected = async (items: any) => {
-
-        consultationData.itemInfo.doctorInfo = {
+     
+         let doctorInfo = {
             doctorName: items?.doctorName,
             doctorId: items?.doctorId,
             specialityInfo: items?.specialityInfo,
             visitType: items?.typeOfVisit
         }
-        console.log(consultationData, `fulfillmentData123`)
-        await fulfillmentService.updateItemInfoByOrderId(consultationData?.orderInfo?.orderId, consultationData)
+        let doctorinfo = {doctorInfo}
+        console.log(consultationData?.fulfillmentId, doctorInfo, `fulfillmentData123`)
+        await fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
 
 
     }
@@ -222,7 +223,7 @@ const TableList = ({
                                                             </button>
                                                         </div>
                                                         :
-                                                         items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT && items?.itemInfo?.doctorInfo ?
+                                                        items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT && items?.itemInfo?.doctorInfo ?
 
                                                             <div>
 
@@ -230,7 +231,7 @@ const TableList = ({
 
                                                             </div>
                                                             : ""
-                                                        
+
                                                     }
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

@@ -64,10 +64,10 @@ class FulfillmentService {
         url: `${this.ordersConfig.url}/${this.config.fulfillmentByOrderId}/${orderId}`,
     });
   }
-  updateItemInfoByOrderId(orderId:string,data:any){
+  addDoctorInfoToFulfillment(fulfillmentId:string,data:any){
     return axios({
       method: HTTP_METHODS.PATCH,
-      url: `${this.ordersConfig.url}/${this.config.updateItemInfo}/${orderId}`,
+      url: `${this.ordersConfig.url}/${this.config.addDoctorToFulfillment}/${fulfillmentId}`,
       data
   });
   }
