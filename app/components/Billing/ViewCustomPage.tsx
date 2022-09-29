@@ -209,6 +209,9 @@ const ViewCustomPage = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        //  apiSchemaFormat.maxCustomPrice = 0;
+        apiSchemaFormat.customPriceRemarks = "";
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -350,7 +353,9 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
 
-        // setTableItemData([]);
+        apiSchemaFormat.customPriceRemarks = "";
+
+        setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(
@@ -358,6 +363,8 @@ const ViewCustomPage = () => {
           apiSchemaData,
           "apiSchemaFormat-apiSchemaData"
         );
+        console.log(apiSchemaFormat, "for custom remarks");
+
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
         callingPreference?.data?.preferences?.map((res) => {
@@ -785,6 +792,11 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add price to item");
       return;
     }
+    // if(!customPriceRemarks){
+    //   setAlertMessageStatus(true);
+    //   setAlertMessage("Please Enter Remarks");
+    //   return;
+    // }
     // console.log(apiSchemaData, "ApischemaData");
     // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
@@ -880,7 +892,8 @@ const ViewCustomPage = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const onItemSelected = async (items: any) => {
-    items.skuPrice = 0;
+    //const maxCustomPrice = items.skuPrice;
+    // items.skuPrice = maxCustomPrice;
     let compareId: any;
     console.log("items1223", items);
     let indx = 0;
@@ -951,69 +964,14 @@ const ViewCustomPage = () => {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
-
-      // lineItemsSchema.rateCardInfo.rateCardId = items?.rateCardId
-      //   ? items?.rateCardId
-      //   : items?.planId;
-      // lineItemsSchema.rateCardInfo.rateCardName = items?.rateCardName
-      //   ? items?.rateCardName
-      //   : items?.planName;
-      // lineItemsSchema.itemId = items?.skuId ? items?.skuId : items?.sku?.skuId;
-      // lineItemsSchema.itemName = items?.skuName
-      //   ? items?.skuName
-      //   : items?.sku?.skuName
-      //   ? items?.sku?.skuName
-      //   : items?.doctorInfo?.doctorName;
-      // lineItemsSchema.itemCode = items?.skuCode
-      //   ? items?.skuCode
-      //   : items?.sku?.skuCode;
-      // lineItemsSchema.itemDescription = items?.skuDescription
-      //   ? items?.skuDescription
-      //   : items?.sku?.skuDescription;
-      // lineItemsSchema.itemType = items?.skuType ? items?.skuType : "item";
-      // lineItemsSchema.status = LineItemStatus.CREATED;
-      // lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
-      // lineItemsSchema.unitPrice =
-      //   items?.sku?.skuPrice ||
-      //   (items?.newVisitTariff &&
-      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-      //     items?.visitCharge &&
-      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-      //     ? items?.sku?.skuPrice
-      //       ? items?.sku?.skuPrice
-      //       : items?.visitCharge
-      //     : items?.skuPrice;
-      // lineItemsSchema.quantity = items?.skuQuantity
-      //   ? items?.sku?.itemQuantity
-      //   : 1;
-      // lineItemsSchema.price =
-      //   items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-      //     ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-      //     : items?.sku?.skuPrice
-      //     ? items?.sku?.skuPrice *
-      //       (items?.sku?.quantity ? items?.sku?.quantity : 1)
-      //     : items?.visitCharge * 1;
-      // lineItemsSchema.group = group;
-      // lineItemsSchema.subGroup = subGroup;
-      // lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
-      //   ? items?.sku?.taxGroup?.taxGroupId
-      //   : items?.taxGroup?.taxGroupId;
-      // lineItemsSchema.taxGroupInfo.taxGroupName = items?.sku?.taxGroup
-      //   ?.taxGroupName
-      //   ? items?.sku?.taxGroup?.taxGroupName
-      //   : items?.taxGroup?.taxGroupName;
-      // lineItemsSchema.discountInfo = discountApplicableInfo;
-
-      // lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
-      // lineItemsSchema.remarks = "";
       let lineItemsSchema = {
+        customAttributes: items?.customAttributes,
         rateCardInfo: {
           rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
           rateCardName: items?.rateCardName
             ? items?.rateCardName
             : items?.planName,
         },
-
         itemId: items?.skuId ? items?.skuId : items?.sku?.skuId,
         itemName: items?.skuName
           ? items?.skuName
@@ -1034,18 +992,23 @@ const ViewCustomPage = () => {
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
             items?.visitCharge &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-            ? items?.sku?.skuPrice
-              ? items?.sku?.skuPrice
+            ? Number(items?.sku?.skuPrice)
+              ? Number(items?.sku?.skuPrice)
               : items?.visitCharge
-            : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+            : Number(items?.skuPrice),
+        quantity: items?.skuQuantity ? items?.skuQuantity :items?.sku?.itemQuantity,
         price:
-          items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
+            ? Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
             : items?.sku?.skuPrice
             ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
             : items?.visitCharge * 1,
+
+        maxCustomPrice: items?.skuPrice,
+        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
+          ? items?.itemInfo?.taxGroup?.taxGroupId
+          : items?.taxGroup?.taxGroupId,
         group: group,
         subGroup: subGroup,
         taxGroupInfo: {
@@ -1132,9 +1095,10 @@ const ViewCustomPage = () => {
 
       // console.log(lineItem, "line items data in custom");
       tableItemData.push(lineItemsSchema);
+      console.log(lineItemsSchema, "tableItemData while adding");
     }
     setTableItemData([...tableItemData]);
-    console.log(tableItemData, "tableItemData while adding");
+
     return tableItemData;
   };
 
@@ -1234,6 +1198,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
+          updateHandler={updateHandler}
           // isDiscountEnabled={getDiscountStatus}
         />
       </div>
