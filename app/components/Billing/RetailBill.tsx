@@ -937,7 +937,7 @@ const RetailBill = () => {
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
-    console.log("items1223", items, tableItemData);
+    console.log("items1223", items);
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
@@ -1012,6 +1012,16 @@ const RetailBill = () => {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
 
+      const DoctorInfo = {
+        doctorId: items?.doctorId,
+        doctorName: items?.doctorName,
+        specialityInfo: {
+          specialityId: items?.specialityId,
+          specialityName: items?.speciality,
+        },
+        visitType: items?.typeOfVisit,
+      };
+
       let lineItemsSchema = {
         rateCardInfo: {
           rateCardId: items?.rateCardId,
@@ -1033,6 +1043,7 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
