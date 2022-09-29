@@ -4,6 +4,8 @@ import { Status } from '../../constants/orders.constants';
 import FullfillmentSlider from "./fullFillmentsSlider";
 import { Sku_Type } from "../../models/MedexSku";
 import ConsultationForm from "../Billing/ConsultationForm";
+import { MedexOrderType } from "../../models/MedexOrder";
+import fulfillmentService from "../../services/fulfillment.service";
 
 
 
@@ -15,7 +17,7 @@ const TableList = ({
     const [statusesArray, setStatusesArray] = useState<any>();
     const [viewPackage, setViewPackage] = useState<any>(false)
     const [openConsultation, setOpenConsultation] = useState(false);
-    const [consultationData, setConsultationData] = useState({});
+    const [consultationData, setConsultationData] = useState<any>({});
 
     const [show, setShow] = useState(false);
     console.log(fulfillmentData, `fulfillmentData`)
@@ -58,15 +60,29 @@ const TableList = ({
         setStatusesArray(statusesObj);
 
     }
+    const onItemSelected = async (items: any) => {
 
+        consultationData.itemInfo.doctorInfo = {
+            doctorName: items?.doctorName,
+            doctorId: items?.doctorId,
+            specialityInfo: items?.specialityInfo,
+            visitType: items?.typeOfVisit
+        }
+        console.log(consultationData, `fulfillmentData123`)
+        await fulfillmentService.updateItemInfoByOrderId(consultationData?.orderInfo?.orderId, consultationData)
+
+
+    }
+    console.log(fulfillmentData, `fulfillmentData1222`)
+    //console.log(onItemSelected)
     return (
         <>
-        <ConsultationForm
-        open={openConsultation}
-        setOpen={setOpenConsultation}
-        consultationData={consultationData}
-       // onItemSelected={onItemSelected}
-        />
+            <ConsultationForm
+                open={openConsultation}
+                setOpen={setOpenConsultation}
+                consultationData={consultationData}
+                onItemSelected={onItemSelected}
+            />
             <div className="flex flex-col border">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -137,18 +153,18 @@ const TableList = ({
                                                     </td>
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {res?.itemName}
-                                                        {res?.itemType === Sku_Type.CONSULTATION ? 
-                                                        <div>
-                                                        <button onClick={(e) => {
-                                                             setOpenConsultation(true);
-                                                             setConsultationData(res);
-                                                            
-                                                        }}
-                                                            className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">
-                                                             Select Doctor
-                                                        </button>
-                                                    </div>
-                                                        : ""}
+                                                        {res?.itemType === "consultation" ?
+                                                            <div>
+                                                                <button onClick={(e) => {
+                                                                    setOpenConsultation(true);
+                                                                    setConsultationData(res);
+
+                                                                }}
+                                                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">
+                                                                    Select Doctor
+                                                                </button>
+                                                            </div>
+                                                            : ""}
                                                     </td>
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {res?.itemCode}
@@ -156,7 +172,7 @@ const TableList = ({
 
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {res?.group?.groupId}
-                                                        
+
                                                     </td>
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {res?.status}
@@ -192,8 +208,30 @@ const TableList = ({
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {idx + 1}
                                                 </td>
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className="px-2 py-4  text-sm text-gray-500">
                                                     {items?.itemInfo?.itemName}
+                                                    {items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT && !items?.itemInfo?.doctorInfo ?
+                                                        <div>
+                                                            <button onClick={(e) => {
+                                                                setOpenConsultation(true);
+                                                                setConsultationData(items);
+
+                                                            }}
+                                                                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">
+                                                                Select Doctor
+                                                            </button>
+                                                        </div>
+                                                        :
+                                                         items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT && items?.itemInfo?.doctorInfo ?
+
+                                                            <div>
+
+                                                                Doctor <span >{items?.itemInfo?.doctorInfo?.doctorName}</span>
+
+                                                            </div>
+                                                            : ""
+                                                        
+                                                    }
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {items?.itemInfo?.itemCode}
@@ -220,7 +258,7 @@ const TableList = ({
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
                                                 </td>
-                                                
+
                                                 {/* <div ref={itemInfoEndRef} /> */}
 
                                             </tr>

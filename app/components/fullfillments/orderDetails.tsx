@@ -1,15 +1,42 @@
 import moment from "moment";
 import Router from "next/router";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const OrderInfo = ({ fulfillmentData }: any) => {
-    
+
+    const orderRoute = () => {
+
+        if (MedexOrderType.CORPORATE_AGREEMENT === fulfillmentData?.[0]?.orderInfo?.orderType) {
+            Router.push({
+                pathname: "../billing/corporatebill",
+                query: { orderId: fulfillmentData?.[0]?.orderInfo?.orderId },
+            });
+        }
+
+        if (MedexOrderType.RETAIL === fulfillmentData?.[0]?.orderInfo?.orderType) {
+            Router.push({
+                pathname: "/billing/retailBill",
+                query: { orderId: fulfillmentData?.[0]?.orderInfo?.orderId },
+            });
+        }
+        if (MedexOrderType.CUSTOM === fulfillmentData?.[0]?.orderInfo?.orderType) {
+            Router.push({
+                pathname: "../billing/viewCustomPage",
+                query: { orderId: fulfillmentData?.[0]?.orderInfo?.orderId },
+            });
+        }
+    }
+
     return (
         <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
                 <div className="sm:col-span-1">
                     <dt className="text-sm font-medium text-gray-500"> OrderId</dt>
                     <dd className="mt-1 text-sm text-gray-900">
-                        {fulfillmentData?.[0]?.orderInfo?.orderId}
+                        <button
+                            onClick={orderRoute}
+                        >
+                            {fulfillmentData?.[0]?.orderInfo?.orderId}</button>
                     </dd>
                 </div>
 
@@ -24,7 +51,7 @@ const OrderInfo = ({ fulfillmentData }: any) => {
                     </dd>
                 </div>
 
-                
+
 
             </div>
         </div>
