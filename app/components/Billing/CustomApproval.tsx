@@ -13,9 +13,10 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import { DiscountType } from "../../models/MedexOrder";
+import { DiscountType, LineItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
+import CustomPriceRemarks from "./CustomPriceRemarks";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -111,7 +112,8 @@ const CustomApproval = () => {
         rejectedReason: rejectRemarks,
         description: "",
       }
-      apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
+      apiSchemaData.status = MedexOrderStatus.CANCELLED;
+     // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
       apiSchemaData.rejectInfo = rejectSchema;
       setShowRejectModal(false);
     }
@@ -212,6 +214,8 @@ const CustomApproval = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        apiSchemaFormat.customPriceRemarks = ""
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -308,6 +312,8 @@ const CustomApproval = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
+
+        apiSchemaFormat.customPriceRemarks = ""
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
@@ -418,7 +424,7 @@ const CustomApproval = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled === true
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
@@ -879,16 +885,16 @@ const CustomApproval = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      {/* <div>
         {
           apiSchemaData?.rejectInfo?.rejectedReason ?
             <div style={{ marginTop: "10%" }}>
               <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
             </div> : null
         }
-      </div>
+      </div> */}
 
-      <div style={{ marginTop: "10%" }}>
+     <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
           apiSchemaData.status === MedexOrderStatus.NEW ? (
@@ -907,7 +913,12 @@ const CustomApproval = () => {
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
-
+<div>
+  <CustomPriceRemarks
+  ApiData={apiSchemaData}
+  setApiSchemaData={setApiSchemaData}
+  />
+</div>
       <div>
         <ItemsList
           ApiData={apiSchemaData}

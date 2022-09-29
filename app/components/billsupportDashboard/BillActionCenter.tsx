@@ -1,6 +1,6 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
@@ -79,7 +79,7 @@ const BillActionCenter = ({
 
     setSelectedItemListAmount(
       lineItemsSchema.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled
+        return item?.status === LineItemStatus.cancel_requested
           ? Number(accumulator) +
               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
           : Number(accumulator) + Number(0);
