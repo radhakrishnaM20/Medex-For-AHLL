@@ -50,9 +50,10 @@ class CONFIG {
             "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
 
-          createLineItemsForCancellation : '/LineItems-Cancellation/create',
-          updateCancelledLineItems : '/LineItems-Cancellation/updateLineItem',
-          getCancelledLineItem: '/LineItems-Cancellation/updateLineItem', 
+          createLineItemsForCancellation: '/LineItems-Cancellation/create',
+          updateCancelledLineItems: '/LineItems-Cancellation/updateLineItem',
+          getCancelledLineItem: '/LineItems-Cancellation/updateLineItem',
+          getOrdersByDateAndFacility: "orders/todayList"
         },
       },
     };
@@ -62,8 +63,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        // configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
+        // configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";
