@@ -1066,7 +1066,10 @@ const ItemsList = ({
                                       contest?.price
                                     )}
                                   </td>
-                                  {contest?.inclusions>0? <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                  {contest?.inclusions>0    ? 
+
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    
                                     {contest?.serviceStatus ===
                                     "service Used" ? (
                                       "Service Used"
@@ -1093,7 +1096,10 @@ const ItemsList = ({
                                         />
                                       </>
                                     )}
-                                  </td> : 
+                                  </td> 
+                                  
+                                  : 
+
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     {idx<orderLength ? (
                                       "Service Used"
