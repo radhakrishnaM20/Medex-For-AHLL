@@ -82,7 +82,7 @@ export const ordersSchema = {
     refundAmount: 0,
     bankDetails:{
       accountName: "",
-      accountNo: 0,
+      accountNo: "",
       ifsc: "",
       supportingDocuments: [],
     },

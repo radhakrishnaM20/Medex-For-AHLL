@@ -282,7 +282,7 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-          let refundInfoSchema = {
+          let refundInfoSchema = { 
             refundMode: "",
             refundAmount: 0,
             bankDetails: {
