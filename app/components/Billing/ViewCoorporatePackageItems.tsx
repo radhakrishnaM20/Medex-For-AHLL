@@ -30,7 +30,7 @@ function ViewCorporatePackageItems({ inclusions }: any) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
-            {inclusions.map((skus: any, idx: any) => {
+            {inclusions?.map((skus: any, idx: any) => {
               //let inclusions = JSON.parse(skus);
               return (
                   <tr key={idx}>

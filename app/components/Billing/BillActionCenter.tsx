@@ -6,6 +6,7 @@ import {
   DiscountStatus,
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
+  LineItemStatus,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -19,8 +20,11 @@ import CancelRemarksDialogBox from "./CancelRemarks";
 import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
+import CustomPriceRemarks from "./CustomPriceRemarks";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
+import ahllbillingPrefernceService from "../../services/preferenceService";
+// import ahllbillingService from "../../services/ahllbilling.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -71,6 +75,8 @@ const BillActionCenter = ({
   checkoutHide,
   documentsRequired,
   orderID,
+  cancelledItems,
+  setCancelledItems,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -94,7 +100,17 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
 
-  console.log("ordersschemaaa", ApiData);
+  const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+  const customPriceMessage = (e: any) => {
+    setCustomPriceRemarks(e.target.value);
+    ApiData.customPriceRemarks = e.target.value;
+    setApiSchemaData(ApiData)
+    
+  };
+
+  
+
+  console.log("checkoutHide", checkoutHide,hidecancel);
 
   //const orderID=ApiData?.orderId
   console.log(orderID, "PleaseGetThisOrderId");
@@ -124,13 +140,13 @@ const BillActionCenter = ({
   const ReviewButtonHandler = () => {
     console.log(
       ApiData?.lineItems?.map((items: any) => {
-        items.isCancelled === true;
+        items.status === LineItemStatus.cancel_requested;
       }).length,
       "Review Handler"
     );
     if (
       tableItemData.map((items: any) => {
-        items.isCancelled === true;
+        items.status === LineItemStatus.cancel_requested;
       }).length > 0
     ) {
       MedexOrderStatus.HIDDEN = true;
@@ -160,7 +176,7 @@ const BillActionCenter = ({
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) +
           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
@@ -221,7 +237,7 @@ const BillActionCenter = ({
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
-  const cancelPackage = (e: any) => {
+  const cancelPackage = async (e: any) => {
     if (refundMode === "bank_transfer") {
       if (
         reason === null ||
@@ -252,15 +268,28 @@ const BillActionCenter = ({
         return;
       }
     }
+
     if (
-      ApiData?.lineItems.filter((items: any) => items.isCancelled === true)
-        .length <= 0 &&
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.cancel_requested
+      ).length <= 0 &&
       ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
     ) {
       setTitleDatavalue("Please select items before submitting....!");
       setOpen(true);
       return;
     }
+
+    ApiData.lineItems.map((items: any) => {
+      const objLineItem = cancelledItems.filter(
+        (cancelItem: any) =>
+          cancelItem?.itemId === items?.itemId &&
+          cancelItem?.status === LineItemStatus.cancel_requested
+      );
+      if (objLineItem.length > 0) {
+        items.status = objLineItem?.[0]?.status;
+      }
+    });
 
     const creditNoteShema = {
       invoiceId: "",
@@ -297,7 +326,7 @@ const BillActionCenter = ({
         facilityType: "",
       },
       lineItems: ApiData?.lineItems.filter(
-        (items: any) => items.isCancelled === true
+        (items: any) => items.status === LineItemStatus.cancel_requested
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: refund,
@@ -337,8 +366,29 @@ const BillActionCenter = ({
     };
     // console.log(orderSchema, "api data on console");
 
+    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.cancel_requested),"cancelleditemsstatus");
+
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.cancel_requested
+          ),
+          "cancelleditemsstatus"
+        );
+        AHLLBilling.createLineItemsForCancellation(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.cancel_requested
+          )
+        ).then((ress) => {
+          console.log(
+            "cancelleditems after submitting",
+            ress?.status,
+            ress?.data
+          );
+        });
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -599,15 +649,34 @@ const BillActionCenter = ({
 
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
               ApiData?.status === MedexOrderStatus.NEW ? (
-                <div>
-                  <button
-                    onClick={customApproveHandler}
-                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
-                  >
-                    {" "}
-                    Proceed For Approval{" "}
-                  </button>
-                </div>
+                <form className=" sm:flex">
+                  {/* <label htmlFor="email-address" className="sr-only">
+            Email address
+          </label> */}
+                  <input
+                    id="priceApproval-Remarks"
+                    name="text"
+                    type="text"
+                    //required
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    placeholder="Approval Remarks"
+                    onChange={customPriceMessage}
+                    value={customPriceRemarks}
+                    // value={customPriceRemarks}
+                    //onChange={event => setCustomPriceRemarks(event.target.value)}
+                    //onChange={event=> customPriceMessage(event.target.value)}
+                  />
+                  <div className="mt-3 rounded-md shadow sm:mt-0 sm:ml-3 sm:flex-shrink-0">
+                    <button
+                      type="submit"
+                      onClick={customApproveHandler}
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
+                      {" "}
+                      Proceed For Approval{" "}
+                    </button>
+                  </div>
+                </form>
               ) : null}
 
               {console.log(

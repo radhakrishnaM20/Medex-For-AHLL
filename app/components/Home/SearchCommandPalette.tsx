@@ -58,7 +58,7 @@ export const SearchCommandPalette = ({
           "../images/df.png"
       );
     }
-    if (event.target.value.length < 10 ||event.target.value.length >10) {
+    if (event.target.value.length < 10 || event.target.value.length >10 ) {
       setUsersData([]);
     }
   };

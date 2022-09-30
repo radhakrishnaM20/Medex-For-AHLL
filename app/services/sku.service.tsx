@@ -40,7 +40,7 @@ class IGetsku {
     // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?TextOrCode=${text}`,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?searchText=${text}`,
     });
   }
 
@@ -70,12 +70,6 @@ class IGetsku {
     });
   }
 
-  getRateCardFromPreference() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getAllRateCard}`,
-    });
-  }
 
   createSKU(skudata: any) {
     // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
@@ -96,6 +90,12 @@ class IGetsku {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
+    });
+  }
+  getRateCardFromPreference() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getAllRateCard}`,
     });
   }
   skuDataByGroupAndSubGroup(data: any) {
