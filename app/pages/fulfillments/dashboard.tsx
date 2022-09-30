@@ -416,7 +416,7 @@ const Mainbody = () => {
                         </div>
                     </div>
                 </div> : null}
-                <dl className="space-y-3">
+                <dl className="space-y-3 max-h-[28.5rem] overflow-y-auto">
                     {fulfillments?.length > 0 && fulfillments?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
