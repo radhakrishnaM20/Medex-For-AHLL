@@ -78,6 +78,8 @@ const BillCancelProgress = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [approvalAmount, setApprovalAmount] = useState(0);
+
 
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -173,6 +175,7 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
+
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
@@ -260,6 +263,8 @@ const BillCancelProgress = () => {
           setOrderTableItems={setOrderTableItems}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          approvalAmount={approvalAmount}
+          setApprovalAmount = {setApprovalAmount}
         />
       </div>
       <div>

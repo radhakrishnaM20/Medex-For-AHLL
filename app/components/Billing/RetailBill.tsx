@@ -174,6 +174,7 @@ const RetailBill = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+          apiSchemaFormat.refundInfo =medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -281,7 +282,20 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-
+          let refundInfoSchema = {
+            refundMode: "",
+            refundAmount: 0,
+            bankDetails: {
+              accountName: "",
+              accountNo: "",
+              ifsc: "",
+              supportingDocuments: [],
+            },
+            upiDetails: {
+              upiId: "",
+            },
+          };
+          apiSchemaFormat.refundInfo =refundInfoSchema;
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         // apiSchemaFormat.employerInfo.employerName =

@@ -50,11 +50,12 @@ const BillCancelAction = ({
   setOrderTableItems,
   totalRefundableAmount,
   setTotalRefundableAmount,
+  approvalAmount,
+  setApprovalAmount
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
-  const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
@@ -177,6 +178,7 @@ const BillCancelAction = ({
       return;
     } else {
       setApprovalAmount(e.target.value);
+      console.log("approval amount1", approvalAmount)
     }
   };
   const rejectRemarksChange = (e: any) => {
@@ -221,7 +223,8 @@ const BillCancelAction = ({
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (approvalAmount < 0 || approvalAmount > Math.round(refund)) {
+      if (approvalAmount < 0 || approvalAmount > Math.round(totalRefundableAmount)) {
+        console.log(approvalAmount, refund, "approval amount for custom")
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
         // ApiData.refundInfo.refundTo.refundAmount = approvalAmount
@@ -360,8 +363,13 @@ const BillCancelAction = ({
           (item: any) => item.status === LineItemStatus.CANCELLED
         ),
       };
+
+      orderSchema.order.refundInfo.refundAmount = approvalAmount;
+      
+
       orderSchema.order.lineItems = orderTableItems;
       console.log("cancelled items after approval", orderLineItem, orderSchema);
+      console.log(approvalAmount, "approval ammount")
       let deletedItemsSchema = {
         orderLineItem: cancelledItems.filter(
           (item: any) => item.status === LineItemStatus.CREATED
@@ -401,9 +409,11 @@ const BillCancelAction = ({
       //       deleteCancelledItems.push(item);
       //     }
       //   });
-
+      console.log(cancelledItems, "cancelled itens bill action center")
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
-        ApiData.lineItems[i].status = LineItemStatus.CREATED;
+        if(ApiData.lineItems[i].status === LineItemStatus.cancel_requested){
+          ApiData.lineItems[i].status = LineItemStatus.CREATED;
+        }
       }
       const lineItemsSum = ApiData?.lineItems?.reduce(function (
         accumulator: any,

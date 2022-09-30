@@ -48,14 +48,6 @@ import CreditNotePopup from "../Utility/CreditNotePopup";
 import creditNoteService from "../../services/creditNote.service";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 
-const initialValues = {
-  clientType: "",
-  refundMode: "",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
-
 const CorporateBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -77,7 +69,6 @@ const CorporateBill = () => {
   const [creditNotePopup, setCreditNotePopup] = useState(false);
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
@@ -184,6 +175,8 @@ const CorporateBill = () => {
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
 
+        apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
@@ -239,6 +232,21 @@ const CorporateBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
+
+        let refundInfoSchema = {
+          refundMode: "",
+          refundAmount: 0,
+          bankDetails: {
+            accountName: "",
+            accountNo: "",
+            ifsc: "",
+            supportingDocuments: [],
+          },
+          upiDetails: {
+            upiId: "",
+          },
+        };
+        apiSchemaFormat.refundInfo = refundInfoSchema;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";

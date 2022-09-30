@@ -27,6 +27,13 @@ export enum LineItemStatus {
   FULFILLED = 'fulfilled'
 }
 
+export enum RefundMode {
+  CASH = 'cash',
+  WALLET = 'wallet',
+  BANK_TRANSFER = 'bank_transfer',
+  UPI ="upi"
+}
+
 export class DepositStatus {
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";

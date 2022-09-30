@@ -96,6 +96,7 @@ const ViewCustomPage = () => {
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const [totalAmount, setTotalAmoiunt] = useState(0);
   const [estimateOrderId, setEstimateOrderId] = useState("");
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
 
   let estimateRoutingStatus = false;
@@ -204,6 +205,8 @@ const ViewCustomPage = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+
+        apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -315,6 +318,21 @@ const ViewCustomPage = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
+
+        let refundInfoSchema = {
+          refundMode: "",
+          refundAmount: 0,
+          bankDetails: {
+            accountName: "",
+            accountNo: "",
+            ifsc: "",
+            supportingDocuments: [],
+          },
+          upiDetails: {
+            upiId: "",
+          },
+        };
+        apiSchemaFormat.refundInfo = refundInfoSchema;
 
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
@@ -996,7 +1014,9 @@ const ViewCustomPage = () => {
               ? Number(items?.sku?.skuPrice)
               : items?.visitCharge
             : Number(items?.skuPrice),
-        quantity: items?.skuQuantity ? items?.skuQuantity :items?.sku?.itemQuantity,
+        quantity: items?.skuQuantity
+          ? items?.skuQuantity
+          : items?.sku?.itemQuantity,
         price:
           Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
             ? Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
@@ -1148,6 +1168,8 @@ const ViewCustomPage = () => {
           setApiSchemaData={setApiSchemaData}
           approveCustomOrder={approveCustomOrder}
           checkoutHide={checkoutHide}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -1199,6 +1221,8 @@ const ViewCustomPage = () => {
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
           updateHandler={updateHandler}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
           // isDiscountEnabled={getDiscountStatus}
         />
       </div>
