@@ -105,12 +105,13 @@ const BillActionCenter = ({
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
     setApiSchemaData(ApiData)
-    
   };
+
+  // console.log( Api ,"Value Target");
 
   
 
-  console.log("checkoutHide", checkoutHide,hidecancel);
+  console.log("message", customPriceMessage);
 
   //const orderID=ApiData?.orderId
   console.log(orderID, "PleaseGetThisOrderId");

@@ -107,7 +107,7 @@ const ItemsList = ({
         taxInfo: inc?.taxGroup?.taxGroupId,
         discountInfo: inc?.discountInfo,
       };
-      
+
       incLineitems.push(lineItems);
       setIncLineitems([...incLineitems]);
     } else {
@@ -163,22 +163,34 @@ const ItemsList = ({
   const [test1, setTest] = useState([]);
   let orderLength = 0;
   let convertedOrderlength = [];
+
   ApiData?.convertedInfo?.map((convertedItem) => {
     console.log(convertedItem, "item asked");
-    console.log(convertedItem.convertedOrder.length, "number of times");
+    console.log(convertedItem.convertedOrder, "number of times");
     orderLength += convertedItem.convertedOrder.length;
     convertedItem?.convertedOrder.map((convItem: any) => {
+      convertedOrderlength?.filter(
+        (items: any) => items?.itemId === convItem?.itemId
+      );
+      console.log(
+        convertedOrderlength?.filter(
+          (items: any) => items?.itemId === convItem?.itemId
+        ),
+        "converted order length3"
+      );
+
       if (
-        convertedOrderlength?.some((items: any) => {
-          items?.itemId === convItem?.itemId;
-        }) === true
+        convertedOrderlength?.filter(
+          (items: any) => items?.itemId === convItem?.itemId
+        )?.length > 0
       ) {
-        let objlength = convertedOrderlength?.filter((items: any) => {
-          items?.itemId === convItem?.itemId;
-        }).length;
+        // let objlength = convertedOrderlength?.filter((items: any) => {
+        //   items?.itemId === convItem?.itemId;
+        // }).length;
+        console.log(convertedOrderlength, "converted order length1");
         convertedOrderlength?.map((items: any) => {
           if (items?.itemId === convItem?.itemId) {
-            items.count = objlength + 1;
+            items.count = items.count + 1;
           }
         });
       } else {
@@ -187,8 +199,10 @@ const ItemsList = ({
           count: 1,
         };
         convertedOrderlength.push(schema);
+        console.log(convertedOrderlength, "converted order length2");
       }
     });
+    console.log(convertedOrderlength, "converted order length");
     //convertedItem?.convertedOrder?.map((item) => {
     //console.log(item.length, "length in convereted order")
     // item?.uniqueId;
@@ -199,7 +213,7 @@ const ItemsList = ({
     // setTest(test1);
     // });
   });
-  console.log(orderLength,convertedOrderlength, "ORDERLENGTHH");
+  console.log(orderLength, convertedOrderlength, "ORDERLENGTHH");
   //
   // // for(let i = 0; i < 1; i++){
   // //   console.log(orderLength,'len')
@@ -270,10 +284,11 @@ const ItemsList = ({
 
     (async () => {
       if (tableItemData.length > 0) {
-        console.log(tableItemData,"tableItemData-deposit");
+        console.log(tableItemData, "tableItemData-deposit");
         tableItemData.map((items: any) => {
           if (items?.itemType !== Sku_Type?.PACKAGE) {
             for (let i = 0; i < items?.quantity; i++) {
+              items.serviceStatus = "";
               orderLineItems.push(items);
             }
             setOrderItems(orderLineItems);
@@ -326,14 +341,41 @@ const ItemsList = ({
 
         tableItemData?.[0]?.inclusions.map((test: any) => {
           for (let i = 0; i < test?.skuQuantity; i++) {
+            test.serviceStatus = "";
+            // alert("Hi");
             orderLineItems.push(test);
           }
         });
-        orderLineItems.splice(0,1);
+        //to remove table item data from inclusions in type package
+        console.log(tableItemData[0]?.inclusions?.length, "plz workk")
+       
+      {tableItemData[0]?.inclusions?.length ? orderLineItems.splice(0, 1)  :
+      ""}
+          
+   
+
         setOrderItems(orderLineItems);
+        console.log(orderLineItems, "order line items to splice first element");
+        console.log(convertedOrderlength, "objCount2");
+        for (let k = 0; k < convertedOrderlength.length; k++) {
+          let objCount = convertedOrderlength?.[k]?.count;
+          for (let j = 0; j < orderItems.length; j++) {
+            //  console.log(orderLineItems[j],objCount,"objCount1");
+            if (
+              convertedOrderlength?.[k]?.itemId ===
+              orderItems?.[j]?.skuId &&
+              objCount > 0
+            ) {
+              orderItems[j].serviceStatus = "service Used";
+              objCount = objCount - 1;
+              console.log(orderItems?.[j], objCount, "objCount");
+            }
+          }
+        }
+        setOrderItems([...orderLineItems]);
         //  setMappedItems(testQuantity);
         setMappedItems(tableItemData);
-        console.log("checking multi qty incl", orderLineItems);
+        console.log("checking multi qty incl", orderItems);
       }
     })();
   }, [tableItemData]);
@@ -983,6 +1025,12 @@ const ItemsList = ({
                               scope="col"
                               className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                             >
+                              Price
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
                               select items
                             </th>
                           </tr>
@@ -1010,7 +1058,44 @@ const ItemsList = ({
                                     1
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {idx < orderLength ? (
+                                    {Math.round(
+                                      contest?.skuPrice / contest?.skuQuantity
+                                    ) ? Math.round(
+                                      contest?.skuPrice / contest?.skuQuantity
+                                    ): Math.round(
+                                      contest?.price
+                                    )}
+                                  </td>
+                                  {contest?.inclusions>0? <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {contest?.serviceStatus ===
+                                    "service Used" ? (
+                                      "Service Used"
+                                    ) : (
+                                      <>
+                                        <input
+                                          type="checkbox"
+                                          onClick={(e) => {
+                                            orderItemsChange(idx, contest, e);
+
+                                            // ordersList(selectedOrderItems)
+                                          }}
+                                          // style={{
+                                          //   display:
+                                          //     idx < orderLength
+                                          //       ? "none"
+                                          //       : "block",
+                                          // }}
+                                          // checked={(idx<orderLength)}
+
+                                          // disabled={idx < orderLength}
+                                          // id="selectItem"
+                                          // name="selectItem"
+                                        />
+                                      </>
+                                    )}
+                                  </td> : 
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {idx<orderLength ? (
                                       "Service Used"
                                     ) : (
                                       <>
@@ -1027,7 +1112,7 @@ const ItemsList = ({
                                                 ? "none"
                                                 : "block",
                                           }}
-                                          // checked={(idx<orderLength)}
+                                          //checked={(idx<orderLength)}
 
                                           disabled={idx < orderLength}
                                           // id="selectItem"
@@ -1036,7 +1121,9 @@ const ItemsList = ({
                                       </>
                                     )}
                                   </td>
+}
                                 </tr>
+                                        
                               )
                             )
                           )}

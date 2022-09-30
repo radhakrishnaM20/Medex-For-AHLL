@@ -232,6 +232,7 @@ const ViewCustomPage = () => {
           }
         });
       }
+      console.log("checking custom price remarks", apiSchemaFormat)
       console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;

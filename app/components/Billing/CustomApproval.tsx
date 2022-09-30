@@ -841,6 +841,7 @@ const CustomApproval = () => {
     console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
+  console.log(apiSchemaData,"asdhakjhdkahsdhajksd")
 
   return (
     <>

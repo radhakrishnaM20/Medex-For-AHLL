@@ -146,7 +146,9 @@ export default function Deposits() {
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
+            
             discountInfo: contest?.discountInfo,
+            serviceStatus:""
           };
 
           depositSku.push(lineItems);
@@ -213,7 +215,14 @@ export default function Deposits() {
               price: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
               group: selectedOrderItems[j].skuGroup.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
-              taxGroupInfo: selectedOrderItems[j].taxInfo,
+              //taxGroupInfo: selectedOrderItems[j].taxInfo,
+
+
+              taxGroupInfo: {
+                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId,
+                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName,
+              },
+
               discountInfo: selectedOrderItems[j].discountInfo,
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
@@ -231,6 +240,7 @@ export default function Deposits() {
         apiSchemaData.lineItems = selectedOrderItems;
       }
     });
+    console.log(selectedOrderItems, "joooo")
     // console.log(apiSchemaData, "CHECKKKKK");
     apiSchemaData.lineItems=newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
     let convertToOrder = {

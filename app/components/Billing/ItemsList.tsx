@@ -470,6 +470,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                         Rate Card
                       </th>
                     ) : null}
+                    
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
