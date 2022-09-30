@@ -9,10 +9,12 @@ import { Combobox } from "@headlessui/react";
 import Fuse from "fuse.js";
 import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
 import SelectVisit from "./SelectVisit";
+import { ConsultationVisitType } from "../../models/MedexOrder";
 
 const ConsultationForm = ({
   open,
   setOpen,
+  ApiData,
   consultationData,
   onItemSelected,
 }: any) => {
@@ -33,6 +35,7 @@ const ConsultationForm = ({
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [openVisit, setOpenVisit] = useState(false);
+  const [visitData, setVisitData] = useState({});
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
     useState([]);
   const [query, setQuery] = useState("");
@@ -172,8 +175,24 @@ const getPlanDetails = async () => {
         }
       });
     });
+
     setSpecialityName(item?.speciality);
     setSelectedDoctorDetails(item);
+    checkVisitType(item);
+  };
+
+  const checkVisitType = async (selectedDoc) => {
+    console.log(selectedDoc, "selected doc");
+    const visitData = await doctorTariffPlanServices.getVisitType(
+      ApiData?.customerInfo?.appUserId,
+      ApiData?.clientId,
+      selectedDoc?.doctorId,
+      selectedDoc?.numberOfReviewDays,
+      selectedDoc?.numberOfReviewsAllowed
+    );
+    setVisitData(visitData?.data?.visitData);
+
+    console.log(visitData, "visit type data");
   };
 
   return (
@@ -313,18 +332,26 @@ const getPlanDetails = async () => {
                       </Combobox>
                     </div>
                   </div>
-                  <div>
-                    <button
-                      onClick={() => setOpenVisit(true)}
-                      class="mt-3 w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                    >
-                      Select Visit
-                    </button>
+
+
+{console.log(visitData,"visit data getting")}
+                  {visitData?.visitType === ConsultationVisitType.NewVisit ? (
+                    "New Visit"
+                  ) : (
                     <div>
-                      {selectedDoctorDetails?.typeOfVisit}{" "}
-                      {selectedDoctorDetails?.visitCharge}
+                      <button
+                        onClick={() => setOpenVisit(true)}
+                        class="mt-3 w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                      >
+                        Select Visit
+                      </button>
+                      <div>
+                        {selectedDoctorDetails?.typeOfVisit}{" "}
+                        {selectedDoctorDetails?.visitCharge}
+                      </div>
                     </div>
-                  </div>
+                  )}
+
                   {/* <div>
                     <div className="mt-3">
                       <label htmlFor="">Select Visit Type</label>
@@ -369,6 +396,7 @@ const getPlanDetails = async () => {
       <SelectVisit
         open={openVisit}
         setOpen={setOpenVisit}
+        visitData={visitData}
         selectedDoctorDetails={selectedDoctorDetails}
         setSelectedDoctorDetails={setSelectedDoctorDetails}
       />

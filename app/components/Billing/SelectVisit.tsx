@@ -13,6 +13,7 @@ import Webcam from "react-webcam";
 const SelectVisit = ({
   open,
   setOpen,
+  visitData,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
 }: any) => {
@@ -35,17 +36,25 @@ const SelectVisit = ({
     useState([]);
   const [query, setQuery] = useState("");
 
-  const getDate = (unix: any) => {
-    return (
-      new Date(unix).getFullYear() +
-      "-" +
-      new Date(unix).getMonth() +
-      "-" +
-      new Date(unix).getDate()
-    );
-  };
+  // const getDate = (unix: any) => {
+  //   return (
+  //     new Date(unix).getFullYear() +
+  //     "-" +
+  //     new Date(unix).getMonth() +
+  //     "-" +
+  //     new Date(unix).getDate()
+  //   );
+  // };
 
   console.log(selectedDoctorDetails, "in select form data");
+
+  const getDate = (unix: any) => {
+    const currentDate = new Date(unix);
+    let currentDate1 = ("0" + currentDate.getDate()).slice(-2);
+    let currentMonth = ("0" + (currentDate.getMonth() + 1)).slice(-2);
+    let tempDate = `${currentDate.getFullYear()}-${currentMonth}-${currentDate1}`;
+    return tempDate;
+  };
 
   const getConsultationRateCards = async () => {
     const getRateCards = await iamService.getConsultationRateCards();
@@ -194,18 +203,20 @@ const SelectVisit = ({
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
                 <div>
                   <div>Reviews Used</div>
+    {visitData?.visitDetails?.map((visits:any)=>(
 
                   <div className="flex mt-3">
                     <CheckCircleIcon className="h-6 fill-lime-600" />
 
-                    <div className="ml-3">Review used on 19/03/2022</div>
+                    <div className="ml-3">Review used on <span className="font-bold">{visits?.displayDate}</span></div>
                   </div>
+    ))}
                 </div>
 
                 <div className="mt-3 ">
                   <div className="flex ml-9">
                     <p className="text-slate-600">Reviews left</p>
-                    <p className="font-bold ml-3">3</p>
+                    <p className="font-bold ml-3">{visitData.reviewsLeft}</p>
                   </div>
                   <div className="flex ml-9">
                     <p className="text-slate-600">Review Tariff</p>

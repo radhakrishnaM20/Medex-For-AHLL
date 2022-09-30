@@ -42,8 +42,10 @@ const RetailBill = () => {
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(loggedInUser, "logged in user data");
+
   const apiSchemaFormat = ordersSchema;
-  (apiSchemaFormat.clientId = loggedInUser?.appId),
+  (apiSchemaFormat.clientId = loggedInUser?.clientId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -227,16 +229,24 @@ const RetailBill = () => {
               isDiscountApplicable: "",
             },
             taxAmount: 0,
-            netValue: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            netValue: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
             itemId: "1df20305-0b8e-4ff0-891f-826a3fe7fc0e",
-            itemName: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
+            itemName:
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             itemCode: "",
             itemDescription: "",
-            itemType: medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
+            itemType:
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             status: LineItemStatus.CREATED,
             inclusions: [],
-            unitPrice: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
-            price: Number(medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee),
+            unitPrice: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
+            price: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
             quantity: 1,
           };
           console.log(regLineItems, "RegLineItemsData");
@@ -399,8 +409,7 @@ const RetailBill = () => {
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
-  ) 
-  {
+  ) {
     return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
@@ -1044,7 +1053,7 @@ const RetailBill = () => {
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
-        cancelRequestRaised : false,
+        cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
@@ -1320,6 +1329,7 @@ const RetailBill = () => {
             setOpen={setOpenConsultation}
             consultationData={consultationData}
             onItemSelected={onItemSelected}
+            ApiData={apiSchemaData}
           />
         </div>
       </div>
