@@ -73,6 +73,8 @@ const RetailBill = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+
 
   let estimateRoutingStatus = false;
 
@@ -172,6 +174,7 @@ const RetailBill = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+          apiSchemaFormat.refundInfo =medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -279,7 +282,20 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-
+          let refundInfoSchema = { 
+            refundMode: "",
+            refundAmount: 0,
+            bankDetails: {
+              accountName: "",
+              accountNo: "",
+              ifsc: "",
+              supportingDocuments: [],
+            },
+            upiDetails: {
+              upiId: "",
+            },
+          };
+          apiSchemaFormat.refundInfo =refundInfoSchema;
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         // apiSchemaFormat.employerInfo.employerName =
@@ -1302,6 +1318,8 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount = {setTotalRefundableAmount}
           />
 
           <ConsultationForm
