@@ -223,6 +223,13 @@ class AHLLBilling {
 
     })
   }
+  getOrdersByDateAndFacility(facilityId: any, toDate: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrdersByDateAndFacility}?facilityId=${facilityId}&&startEpoch=${toDate}`
+    })
+  }
+
 
   deleteLineItem(data: any) {
     return axios({
