@@ -50,10 +50,10 @@ class CONFIG {
             "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
 
-          createLineItemsForCancellation: '/LineItems-Cancellation/create',
-          updateCancelledLineItems: '/LineItems-Cancellation/updateLineItem',
-          getCancelledLineItem: '/LineItems-Cancellation/updateLineItem',
-          getOrdersByDateAndFacility: "orders/todayList"
+          createLineItemsForCancellation: 'LineItems-Cancellation/create',
+          updateCancelledLineItems: 'LineItems-Cancellation/updateLineItem',
+          getCancelledLineItem: 'LineItems-Cancellation/getLineItem',
+          deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
         },
       },
     };
@@ -61,10 +61,11 @@ class CONFIG {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
         configObj.url = "http://localhost:3002";
+
         break;
       case "play":
-        configObj.url = "http://localhost:3002";
-        // configObj.url = "https://orders.play.medeintegra.dev";
+        //  configObj.url = "http://localhost:3002";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";

@@ -208,26 +208,30 @@ class AHLLBilling {
     })
   }
 
-  updateCancelledLineItems() {
+  updateCancelledLineItems(data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`,
+      data,
     })
   }
 
   getCancelledLineItem(orderId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}?orderId=${orderId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}/${orderId}`,
 
     })
   }
-  getOrdersByDateAndFacility(facilityId: any, toDate: any) {
+
+  deleteLineItem(data: any) {
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrdersByDateAndFacility}?facilityId=${facilityId}&&startEpoch=${toDate}`
+      method: HTTP_METHODS.DELETE,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.deleteLineItem}`,
+      data,
     })
   }
+
 }
 
 const ahllbillingService = new AHLLBilling();

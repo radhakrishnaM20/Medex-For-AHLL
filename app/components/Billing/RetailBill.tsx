@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
+import visitDetails from "./VisitDetails";
 import Reffered from "./Reffered";
 import {
   MedexOrderStatus,
@@ -42,8 +43,10 @@ const RetailBill = () => {
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(loggedInUser, "logged in user data");
+
   const apiSchemaFormat = ordersSchema;
-  (apiSchemaFormat.clientId = loggedInUser?.appId),
+  (apiSchemaFormat.clientId = loggedInUser?.clientId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -72,6 +75,10 @@ const RetailBill = () => {
 
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+
+
   let estimateRoutingStatus = false;
 
   let creditNoteID;
@@ -170,6 +177,7 @@ const RetailBill = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+          apiSchemaFormat.refundInfo =medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -225,20 +233,24 @@ const RetailBill = () => {
               isDiscountApplicable: "",
             },
             taxAmount: 0,
-            netValue:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            itemId: "",
+            netValue: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
+            itemId: "1df20305-0b8e-4ff0-891f-826a3fe7fc0e",
             itemName:
               medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
             itemCode: "",
             itemDescription: "",
             itemType:
               medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            status: "",
-            inclusions: "",
-            unitPrice:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            price: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
+            status: LineItemStatus.CREATED,
+            inclusions: [],
+            unitPrice: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
+            price: Number(
+              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
+            ),
             quantity: 1,
           };
           console.log(regLineItems, "RegLineItemsData");
@@ -281,7 +293,20 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-
+          let refundInfoSchema = { 
+            refundMode: "",
+            refundAmount: 0,
+            bankDetails: {
+              accountName: "",
+              accountNo: "",
+              ifsc: "",
+              supportingDocuments: [],
+            },
+            upiDetails: {
+              upiId: "",
+            },
+          };
+          apiSchemaFormat.refundInfo =refundInfoSchema;
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         // apiSchemaFormat.employerInfo.employerName =
@@ -402,7 +427,7 @@ const RetailBill = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled === true
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
@@ -937,7 +962,7 @@ const RetailBill = () => {
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
-    console.log("items1223", items, tableItemData);
+    console.log("items1223", items);
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
@@ -1012,6 +1037,16 @@ const RetailBill = () => {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
 
+      const DoctorInfo = {
+        doctorId: items?.doctorId,
+        doctorName: items?.doctorName,
+        specialityInfo: {
+          specialityId: items?.specialityId,
+          specialityName: items?.speciality,
+        },
+        visitType: items?.typeOfVisit,
+      };
+
       let lineItemsSchema = {
         rateCardInfo: {
           rateCardId: items?.rateCardId,
@@ -1033,7 +1068,9 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
+        cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
@@ -1232,6 +1269,8 @@ const RetailBill = () => {
             rejectDiscount={rejectDiscount}
             checkoutHide={checkoutHide}
             orderID={apiSchemaData.orderId}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1262,6 +1301,8 @@ const RetailBill = () => {
             ) : null}
           </div>
 
+<visitDetails />  
+
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -1272,6 +1313,9 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             setMappedItems={setMappedItems}
             isDiscountEnabled={getDiscountStatus}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            cancelApproval={true}
           />
 
           {getDiscountStatus ? (
@@ -1297,6 +1341,8 @@ const RetailBill = () => {
             mappedItems={mappedItems}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount = {setTotalRefundableAmount}
           />
 
           <ConsultationForm
@@ -1304,6 +1350,7 @@ const RetailBill = () => {
             setOpen={setOpenConsultation}
             consultationData={consultationData}
             onItemSelected={onItemSelected}
+            ApiData={apiSchemaData}
           />
         </div>
       </div>
