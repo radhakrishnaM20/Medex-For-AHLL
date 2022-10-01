@@ -24,9 +24,6 @@ import {
   EstimationInvoicePdf,
   EstimationInvoice,
 } from "../InvoiceTemplates/templates";
-
-import BillRetail from "./BillRetail";
-import BillCoorporate from "./BillCoorporate";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -237,6 +234,7 @@ const ViewCustomPage = () => {
           }
         });
       }
+      console.log("checking custom price remarks", apiSchemaFormat)
       console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;
@@ -411,32 +409,6 @@ const ViewCustomPage = () => {
 
   console.log(apiSchemaData, "api schema data first");
   console.log(getDiscountStatus, "is discount enabled");
-
-  // const getCreditNoteByPatientId = async () => {
-  //   console.log(loggedInUser, "loggedinUser in po");
-  //   console.log("first");
-  //   const creditnote = await creditNoteService.getCreditnoteByPatientId(
-  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //     apiSchemaData?.customerInfo?.appUserId
-  //   );
-  //   console.log(creditnote,"credite note first");
-
-  //   creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
-  //     if (router?.query?.orderId === creditNoteData?.orderId) {
-  //       console.log(creditNoteData, "creditNoteData");
-  //       setCreditNoteId(creditNoteData?.creditNoteId);
-  //     }
-  //     creditNoteID = creditNoteData?.creditNoteId;
-
-  //     console.log("1cn",creditNoteID);
-  //     console.log("cn",creditNoteData);
-  //   });
-  //   //setCreditNotePopup(true);
-  //  console.log("2cn",creditNoteID);
-
-  // };
-  // console.log("3cn",creditNoteID);
-
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
@@ -752,27 +724,23 @@ const ViewCustomPage = () => {
     }
     if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == "finalized") {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
       createPaymentOrder();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       //router.push("./openBill");
     }
   };
-
   const updateHandler = async () => {
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
@@ -785,11 +753,6 @@ const ViewCustomPage = () => {
       setAlertMessage("Please say the reason for cancel");
       return;
     }
-
-    // if (queryId && apiSchemaData?.totalAmount === 0) {
-    //   alert("bill amount cant be zero");
-    //   return;
-    // }
     if (tableItemData !== null && tableItemData?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Services against the order ...!");
@@ -822,32 +785,6 @@ const ViewCustomPage = () => {
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
-    /*
-    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
-      return;
-    }
-
-    if (tableItemData !== null && tableItemData.length === 0) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
-    }
-
-    if (apiSchemaData.status === "open") {
-      if (router?.query?.visitId) {
-        CreateOrdersData();
-      } else {
-        updateOpenOrder();
-      }
-    }
-    */
     updateHandler();
   };
 
@@ -1045,69 +982,6 @@ const ViewCustomPage = () => {
         remarks: "",
       };
 
-      console.log("line item updated schema", lineItemsSchema);
-
-      // let lineItem = {
-      //   rateCardId: items?.rateCardId,
-      //   rateCardName: items?.rateCardName,
-      //   itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-      //   itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
-      //   itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-      //   itemDescription: items?.skuDescription
-      //     ? items?.skuDescription
-      //     : items?.itemInfo?.itemDescription,
-      //   itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-      //   inclusions: items?.inclusions ? items?.inclusions : [],
-      //   unitPrice:
-      //     // items?.skuPrice === 0 || items?.skuPrice
-      //     //   ? items?.skuPrice
-      //     //   : items?.itemInfo?.itemPrice,
-      //     items?.itemInfo?.itemPrice &&
-      //     apiSchemaData?.orderType !== MedexOrderType.CUSTOM
-      //       ? items?.itemInfo?.itemPrice
-      //       : items?.skuPrice,
-      //   quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-      //   price:
-      //     items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-      //       ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-      //       : items?.itemInfo?.itemPrice *
-      //         (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-      //   taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
-      //     ? items?.itemInfo?.taxGroup?.taxGroupId
-      //     : items?.taxGroup?.taxGroupId,
-      //   group: group,
-      //   subGroup: subGroup,
-      //   discountInfo: discountInfo,
-      //   targetFacilityInfo: targetFacilityInfo,
-      //   remarks: "",
-      //   isCancelled: false,
-      // };
-
-      //   itemId: items?.skuId,
-      //   itemName: items?.skuName,
-      //   itemCode: items?.skuCode,
-      //   itemDescription: items?.skuDescription,
-      //   itemType: items?.skuType,
-      //   inclusions: items?.inclusions ? items?.inclusions : [],
-      //   status: "", // will be added in fulfillments
-      //   statusLog: [], // will be added in fulfillments
-      //   unitPrice: items?.skuPrice,
-      //   quantity: items?.skuQuantity
-      //     ? items?.skuQuantity
-      //     : 1,
-      //   price:
-      //     items?.skuPrice *
-      //     (items?.quantity ? items?.quantity : 1),
-      //   group: {
-      //     groupId: items?.skuGroup?.skuGroupId,
-      //     groupName: items?.skuGroup?.skuGroupName,
-      //   },
-      //   subGroup: {
-      //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
-      //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
-      //   },
-      //   remarks: "string",
-      // };
 
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
