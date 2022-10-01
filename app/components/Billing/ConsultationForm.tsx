@@ -10,6 +10,9 @@ import Fuse from "fuse.js";
 import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
 import SelectVisit from "./SelectVisit";
 import { ConsultationVisitType } from "../../models/MedexOrder";
+import VisitDetails from "./VisitDetails";
+import { XCircle } from "heroicons-react";
+
 
 const ConsultationForm = ({
   open,
@@ -149,18 +152,8 @@ const getPlanDetails = async () => {
 
   console.log(getDocsFromSearch, "adoc from iam");
 
-  const addAsItem = () => {
-    if (selectedDoctorDetails?.doctorId) {
-      console.log(selectedDoctorDetails, "on item selected");
-      // let tempItem: any = { ...selectedDoctorDetails };
-      // tempItem.typeOfVisit = getVisitType;
-      // if (getVisitType === "reviewvisit") {
-      //   tempItem.visitCharge = tempItem?.reviewVisitTariff;
-      // } else {
-      //   tempItem.visitCharge = tempItem?.newVisitTariff;
-      // }
-      onItemSelected(selectedDoctorDetails);
-    }
+  const close = () => {
+
     setOpen(false);
   };
 
@@ -197,6 +190,7 @@ const getPlanDetails = async () => {
 
   return (
     <div>
+      
       <Transition.Root show={open} as={Fragment}>
         <Dialog as="div" className="relative z-10" onClose={setOpen}>
           <Transition.Child
@@ -211,8 +205,11 @@ const getPlanDetails = async () => {
             <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
           </Transition.Child>
 
+
           <div className="fixed z-10 inset-0 overflow-y-auto">
-            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+            
+            <div className="flex items-end sm:items-center justify-center min-h-fit  p-4 text-center sm:p-0">
+              
               <Transition.Child
                 as={Fragment}
                 enter="ease-out duration-300"
@@ -222,8 +219,12 @@ const getPlanDetails = async () => {
                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
-                <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
-                  <div className="flex mt-3 ">
+                
+                <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5  pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-3xl sm:w-full sm:p-6">
+                <div className="flex justify-end cursor-pointer  ">
+                  <XCircle onClick={close}/>
+                 </div>
+                  <div className="flex  ">
                     <div>
                       <label htmlFor="">
                         Select Speciality with Doctor name
@@ -333,9 +334,23 @@ const getPlanDetails = async () => {
                     </div>
                   </div>
 
+                  {selectedDoctorDetails?.doctorId? <VisitDetails
+                    open={openVisit}
+                    setOpen={setOpenVisit}
+                    visitData={visitData}
+                    selectedDoctorDetails={selectedDoctorDetails}
+                    setSelectedDoctorDetails={setSelectedDoctorDetails}
+                    setOpen={setOpen}
+                    onItemSelected={onItemSelected}
+                  />:
+                  <div className="flex justify-center mt-4 ">
+                    Please Select Doctor
+                  </div>
+                  }
 
-{console.log(visitData,"visit data getting")}
-                  {visitData?.visitType === ConsultationVisitType.NewVisit ? (
+                 
+                  {console.log(visitData, "visit data getting")}
+                  {/* {visitData?.visitType === ConsultationVisitType.NewVisit ? (
                     "New Visit"
                   ) : (
                     <div>
@@ -350,7 +365,7 @@ const getPlanDetails = async () => {
                         {selectedDoctorDetails?.visitCharge}
                       </div>
                     </div>
-                  )}
+                  )} */}
 
                   {/* <div>
                     <div className="mt-3">
@@ -377,15 +392,15 @@ const getPlanDetails = async () => {
                     </div>
                   </div> */}
 
-                  <div className="mt-5 sm:mt-6">
+                  {/* <div className="mt-5 sm:mt-6">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={addAsItem}
+                      onClick={close}
                     >
-                      OK
+                      Close
                     </button>
-                  </div>
+                  </div> */}
                 </Dialog.Panel>
               </Transition.Child>
             </div>

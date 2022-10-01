@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
+import visitDetails from "./VisitDetails";
 import Reffered from "./Reffered";
 import {
   MedexOrderStatus,
@@ -1283,6 +1284,8 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
+
+<visitDetails />  
 
           <ItemsList
             ApiData={apiSchemaData}
