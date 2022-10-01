@@ -54,6 +54,8 @@ class CONFIG {
           updateCancelledLineItems: 'LineItems-Cancellation/updateLineItem',
           getCancelledLineItem: 'LineItems-Cancellation/getLineItem',
           deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
+          getOrdersByDateAndFacility: "orders/todayList"
+
         },
       },
     };
