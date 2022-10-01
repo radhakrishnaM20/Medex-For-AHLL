@@ -7,7 +7,7 @@ import { addDays } from "date-fns";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 import Pagination from "./Pagination";
 const moment = require("moment");
@@ -16,11 +16,18 @@ const moment = require("moment");
 const OrderStatus = () => {
 
     const [ordersStatusCount, setOrdersStatusCount] = useState({ open: 0, closed: 0, cancelled: 0, pending: 0, cancellationProgress: 0 })
+    const [orderTypeCount, setOrderTypeCount] = useState({ retail: 0, custom: 0, corporate: 0 })
+    const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({ retail: 0, custom: 0, corporate: 0 })
     const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
     const [allOrders, setAllOrders] = useState<any>();
     const [status, setStus] = useState("");
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
     const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+    const [totalAmount, setTotalAmount] = useState(0);
+    let paidOrdersAmount = 0;
+    let retailOrdersAllAmountTotal = 0;
+    let customOrdersAllAmountTotal = 0;
+    let corporateOrdersAllAmountTotal = 0;
 
     const [date, setDate] = useState([
         {
@@ -40,7 +47,22 @@ const OrderStatus = () => {
     const loggedInUser: any = useAppSelector((state: any) => state.loggedInUserInfo);
     const epochDate = Math.floor(Date.now() / 1000);
 
-    let paidOrdersAmount = 0;
+
+
+    function enumerateDaysBetweenDates(startDate: any, endDate: any) {
+        var dates = [];
+
+        startDate = startDate.add(1, 'days');
+
+        while (startDate.format('M/D/YYYY') !== endDate.format('M/D/YYYY')) {
+            console.log(startDate.toDate());
+            dates.push(startDate.toDate());
+            startDate = startDate.add(1, 'days');
+        }
+
+        return dates;
+    };
+
     const getData = async (fromDateFilter: any, toDateFilter: any) => {
 
         try {
@@ -55,26 +77,111 @@ const OrderStatus = () => {
                 toUnix
             );
             setOrdersFilter(orderStatus);
+            console.log(orderStatus, "AllOrdersUsingDateFilter")
+
+            // let fromDate = moment(fromDateFilter, "DD/MM/YYYY");
+            // let toDate = moment(toDateFilter, "DD/MM/YYYY");
+            // let datediff = toDate.diff(fromDate, "days");
+
+
+
+            //=============Toatl Orders Paid Amount Starts=============//
             orderStatus?.data?.orders?.map((orders: any) => {
+
                 if (orders?.payments?.length > 0) {
                     let objCash = orders?.payments?.reduce((accumulator: any, items: any) => {
-                        console.log(items, "Itemsssss")
                         return Number(accumulator) + Number(items?.paymentAmount / 100);
                     }, 0);
                     paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-                    setTotalOrdersAmount(paidOrdersAmount)
+                    setTotalOrdersAmount(paidOrdersAmount);
                 }
-            })
+                //=============Toatl Orders Paid Amount Ends=============//
+
+            });
+
+            //==============This variables  Returns every Orders Data ===============//
+            const retailOrderTypeCount = orderStatus?.data?.orders?.filter((retailsOrders: any) => retailsOrders.orderType === MedexOrderType.RETAIL);
+            const customOrderTypeCount = orderStatus?.data?.orders?.filter((customOrders: any) => customOrders.orderType === MedexOrderType.CUSTOM);
+            const corporateOrderTypeCount = orderStatus?.data?.orders?.filter((corporateOrders: any) => corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT);
+
+            //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
+            setOrderTypeCount({ ...orderTypeCount, retail: retailOrderTypeCount?.length, custom: customOrderTypeCount?.length, corporate: corporateOrderTypeCount?.length });
+
+
+            //=============Toatl Retail Orders Paid Amount Starts=============//
+            if (retailOrderTypeCount.length > 0) {
+                retailOrderTypeCount?.map((orders: any) => {
+                    if (orders?.payments?.length > 0) {
+                        let orderAmount = orders?.payments?.reduce((accumulator: any, items: any) => {
+                            return Number(accumulator) + Number(items?.paymentAmount / 100);
+                        }, 0);
+
+                        retailOrdersAllAmountTotal = Number(retailOrdersAllAmountTotal) + Number(orderAmount);
+                        // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, retail: retailOrdersAllAmountTotal })
+                    }
+                })
+                console.log(retailOrdersAllAmountTotal, "retailOrdersAllAmountTotal")
+
+            }
+            //=============Toatl Retail Orders Paid Amount Ends=============//
+
+
+            //=============Toatl Custom Orders Paid Amount Starts=============//
+            if (customOrderTypeCount.length > 0) {
+                customOrderTypeCount?.map((orders: any) => {
+                    if (orders?.payments?.length > 0) {
+                        let orderAmount = orders?.payments?.reduce((accumulator: any, items: any) => {
+                            return Number(accumulator) + Number(items?.paymentAmount / 100);
+                        }, 0);
+
+                        customOrdersAllAmountTotal = Number(customOrdersAllAmountTotal) + Number(orderAmount);
+                        // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, custom: retailOrdersAllAmountTotal })
+                    }
+                })
+                console.log(customOrdersAllAmountTotal, "customOrdersAllAmountTotal")
+
+            }
+            //=============Toatl Custom Orders Paid Amount Ends=============//
+
+
+            //=============Toatl Corporate Orders Paid Amount Starts=============//
+            if (corporateOrderTypeCount.length > 0) {
+
+                corporateOrderTypeCount?.map((orders: any) => {
+                    if (orders?.payments?.length > 0) {
+                        let orderAmount = orders?.payments?.reduce((accumulator: any, items: any) => {
+                            return Number(accumulator) + Number(items?.paymentAmount / 100);
+                        }, 0);
+
+                        corporateOrdersAllAmountTotal = Number(corporateOrdersAllAmountTotal) + Number(orderAmount);
+                        // setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, corporate: corporateOrdersAllAmountTotal })
+                    }
+                })
+                console.log(corporateOrdersAllAmountTotal, "corporateOrdersAllAmountTotal")
+
+            }
+            //=============Toatl Corporate  Orders Paid Amount Ends=============//
+            setOrderTypeCountTotalAmount({ ...orderTypeCountTotalAmount, retail: retailOrdersAllAmountTotal, custom: customOrdersAllAmountTotal, corporate: corporateOrdersAllAmountTotal });
 
         } catch (error: any) {
             console.log(error.message);
         }
+
     };
-    console.log(paidOrdersAmount, "paidOrdersAmount")
+
+
+
+
+
+
+
+    // console.log(orderTypeCountTotalAmount?.corporate, "orderTypeCountTotalAmount")
+
 
 
 
     const getOrderHandlers = async () => {
+
         const ordersData: any = await ahllbillingService.getOrdersByDateAndFacility(loggedInUser?.decodedTokenInfo?.facility?.facilityId, epochDate);
         setAllOrders(ordersData?.data?.orders);
         const objOpenOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.OPEN)?.length;
@@ -82,14 +189,32 @@ const OrderStatus = () => {
         const objCancelledOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.CANCELLED)?.length;
         const objPendingOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.PENDING)?.length;
         const objCancellationProgressOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS)?.length;
-
         setOrdersStatusCount({ ...ordersStatusCount, open: objOpenOrdersCount, closed: objClosedOrdersCount, cancelled: objCancelledOrdersCount, pending: objPendingOrdersCount, cancellationProgress: objCancellationProgressOrdersCount });
     }
 
-    let testData: any = [];
-    const [totalAmount, setTotalAmount] = useState(0);
+    const lastWeekOrdersHandler = async (date = new Date()) => {
+        console.log(epochDate, "epochdata")
+        const preDate = new Date(date.getTime());
+        preDate.setDate(date.getDate() - 1);
+        let toDateUnix = moment(preDate, "DD/MM/YYYY").startOf('day').unix();
+        console.log(toDateUnix, "toDateUnix");
+        let fromDateUnix = moment(preDate, "DD/MM/YYYY").subtract(7, 'days').startOf('day').unix();
+
+        //======= Last week Data Call ============//
+
+        const orderStatus = await AHLLBilling.getOrderList(
+            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            fromDateUnix,
+            toDateUnix
+        );
+        console.log(orderStatus?.data, "orderStatus");
+        // orderStatus?.data?.orders?.filter((res: any) => )
 
 
+
+
+
+    }
 
     const cardDataHandler = (event: any) => {
 
@@ -144,28 +269,144 @@ const OrderStatus = () => {
         }
 
     });
-    const options = {
+
+    const options2 = {
         title: {
             text: 'Day Wise Orders'
         },
+
         tooltip: {},
         xAxis: {
-            data: ['shirt', 'cardigan', 'chiffon', 'pants', 'heels', 'socks']
+            data: [`${MedexOrderType?.RETAIL}`, `${MedexOrderType?.RETAIL}`, `${MedexOrderType?.CORPORATE_AGREEMENT}`]
         },
         yAxis: {},
         series: [
             {
-                name: 'sales',
+                name: 'Orders',
                 type: 'bar',
-                data: [5, 20, 36, 10, 10, 20]
+                data: [5, 20, 36, 22, 43, 12, 34]
             }
         ]
     }
-    const selectionRange = {
-        startDate: new Date(),
-        endDate: new Date(),
-        key: 'selection',
-    }
+
+    const ordersStatusChart = {
+
+        dataset: {
+            source: [
+                ['score', 'amount', 'product'],
+                [89.3, 58212, 'Open Orders'],
+                [57.1, 78254, 'Closed Orders'],
+                [74.4, 41032, 'Cancelled Orders'],
+                [50.1, 12755, 'Cancelletion_Progress Orders'],
+
+            ]
+        },
+        grid: { containLabel: true },
+        xAxis: { name: 'amount' },
+        yAxis: { type: 'category' },
+        visualMap: {
+            orient: 'horizontal',
+            left: 'center',
+            min: 10,
+            max: 100,
+            // text: ['High Score', 'Low Score'],
+            // Map the score column to color
+            dimension: 0,
+            inRange: {
+                color: ['#65B581', '#FFCE34', '#FD665F']
+            }
+        },
+        series: [
+            {
+                type: 'bar',
+                encode: {
+                    // Map the "amount" column to X axis.
+                    x: 'amount',
+                    // Map the "product" column to Y axis
+                    y: 'product'
+                }
+            }
+        ]
+    };
+
+    const totalOrdersType = {
+        tooltip: {
+            trigger: 'item'
+        },
+        legend: {
+            top: '1%',
+            left: 'center'
+        },
+        series: [
+            {
+                name: 'Access From',
+                type: 'pie',
+                top: '20',
+                radius: ['40%', '80%'],
+                avoidLabelOverlap: false,
+                label: {
+                    show: false,
+                    position: 'center'
+                },
+                emphasis: {
+                    label: {
+                        show: true,
+                        fontSize: '40',
+                        fontWeight: 'bold'
+                    }
+                },
+                labelLine: {
+                    show: false
+                },
+                data: [
+                    { value: `${orderTypeCount?.retail}`, name: `${MedexOrderType?.RETAIL}` },
+                    { value: `${orderTypeCount?.corporate}`, name: `${MedexOrderType.CORPORATE_AGREEMENT}` },
+                    { value: `${orderTypeCount?.custom}`, name: `${MedexOrderType?.CUSTOM}` },
+
+                ]
+            }
+        ]
+
+    };
+
+    let ordersToatal = orderTypeCountTotalAmount?.retail + orderTypeCountTotalAmount?.custom + orderTypeCountTotalAmount?.corporate;
+    console.log((orderTypeCountTotalAmount), "AllTotalDataaa");
+
+    const amountByOrdersType = {
+        title: {
+            // text: 'Referer of a Website',
+            left: 'top'
+        },
+        tooltip: {
+            trigger: 'item'
+        },
+        legend: {
+            top: 0,
+            left: 'center'
+        },
+        series: [
+            {
+                name: 'Access From',
+                type: 'pie',
+                radius: '76%',
+                top: '20',
+                data: [
+                    { value: orderTypeCountTotalAmount?.retail, name: `${MedexOrderType?.RETAIL}` },
+                    { value: orderTypeCountTotalAmount?.corporate, name: `${MedexOrderType?.CORPORATE_AGREEMENT}` },
+                    { value: orderTypeCountTotalAmount?.custom, name: `${MedexOrderType?.CUSTOM}` },
+                ],
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                }
+            }
+        ]
+    };
+
+
     function handleSelect(ranges: any) {
         setDate([ranges?.selection]);
         let fromDate = ranges?.selection?.startDate.toLocaleDateString();
@@ -179,13 +420,14 @@ const OrderStatus = () => {
     useEffect(() => {
         getOrderHandlers();
         setOrdersFilter([]);
-        getData(fromDateFilter, toDateFilter)
-    }, [loggedInUser, fromDateFilter, toDateFilter]);
+        getData(fromDateFilter, toDateFilter);
+        lastWeekOrdersHandler();
+    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.decodedTokenInfo?.facility?.facilityId : null, fromDateFilter, toDateFilter]);
 
     return (
         <div className="-mt-6 bg-gray-100 h-screen">
 
-            <div className='flex my-10 py-5 w-96'>
+            <div className='flex mb-10 mt-6 py-5 w-96'>
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-2">Select Date :</h5>
 
                 <input
@@ -193,7 +435,7 @@ const OrderStatus = () => {
                     onClick={() => setDisplayDatePicker(!displayDatePicker)}
                     value={fromDateFilter + "  " + toDateFilter}
                     readOnly
-                    className=" form-control self-center block ml-2 px-3 py-4 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                    className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
                     placeholder="Select a date"
                 />
             </div>
@@ -210,7 +452,7 @@ const OrderStatus = () => {
             )}
 
 
-            <div className='flex  justify-around my-10 p-5' >
+            <div className='flex  justify-around mt-5 mb-4 pb-4' >
                 <div className="flex justify-around">
                     <div className="block p-6 rounded-lg shadow-lg bg-white max-w-sm w-96 ">
                         <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">Total Orders</h5>
@@ -219,12 +461,29 @@ const OrderStatus = () => {
                 </div>
                 <div className="block p-6 rounded-lg shadow-lg bg-white max-w-sm  w-96  ">
                     <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">Total Price</h5>
-                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`$ ${totalOrdersAmount}`}</p>
+                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹ ${totalOrdersAmount ? totalOrdersAmount : 0} `}</p>
                 </div>
             </div>
-            <div className='m-10 ' id="eChartDiv">
-                <ReactEcharts option={options} />
+
+            <div className='grid grid-cols-2'>
+                <div >
+                    <ReactEcharts option={totalOrdersType} />
+                </div>
+                <div  >
+                    <ReactEcharts option={amountByOrdersType} />
+                </div>
             </div>
+
+            <div className=' bg-gray-100 pb-2'>
+                <div >
+                    <ReactEcharts option={ordersStatusChart} />
+                </div>
+                {/* <div  >
+                    <ReactEcharts option={amountByOrdersType} />
+                </div> */}
+            </div>
+
+
 
             <div className="">
                 <div className="pt-6 flex flex-row m-4 sm:w-full " >
