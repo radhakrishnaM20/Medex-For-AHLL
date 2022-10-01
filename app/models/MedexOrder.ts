@@ -19,6 +19,13 @@ export class MedexOrderStatus {
   static REJECTED = 'rejected';
   // static CUSTOM_APPROVED = 'custom_approved';
 }
+export class MedexFulfillmentStatus {
+  static CREATED = "created";
+  static INPROGRESS = "in progress";
+  static FULFILLED = "fulfilled";
+  static CANCELLED = "cancelled";
+  
+}
 
 export enum LineItemStatus {
   CREATED = 'created',

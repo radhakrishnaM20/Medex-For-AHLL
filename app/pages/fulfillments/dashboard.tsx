@@ -12,7 +12,9 @@ import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
 import { DatePicker, Button } from 'antd';
 import TrackingDialogModal from '../../components/dailogModals/trackingDialogModal';
-
+import FullfillmentSlider from '../../components/fullfillments/fullFillmentsSlider';
+import { MedexFulfillmentStatus } from '../../models/MedexOrder';
+import Fuse from "fuse.js";
 const { RangePicker } = DatePicker;
 
 function classNames(...classes: any) {
@@ -41,6 +43,7 @@ const Mainbody = () => {
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
+
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(),
         to: DEFAULT_DATE_RANGE[1].unix()
@@ -51,6 +54,7 @@ const Mainbody = () => {
     const [content, setContent] = useState<any>(false)
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
     const [showTrackingModal, setShowTrackingModal] = useState(false);
+    const [userSearch, setUserSearch] = useState("");
 
     const count = useRef(1);
 
@@ -73,7 +77,11 @@ const Mainbody = () => {
             count.current == 1 ? 1 : count.current = count.current - 1;
         }
     }
+    const [show, setShow] = useState(false);
 
+    const showSlider = (e: any) => {
+        setShow(true);
+    };
     const addStatusFilter = (e: any) => {
         let status = e.target.value
         if (status != Status.DEFAULT) {
@@ -122,7 +130,7 @@ const Mainbody = () => {
 
     useEffect(() => {
         listOrders(Constants.FIRSTPAGE);
-    }, [statusFilter, dateFilters])
+    }, [statusFilter, userSearch, dateFilters])
 
     const listOrders = (action: any) => {
         getRequiredPageNumber(action)
@@ -132,6 +140,7 @@ const Mainbody = () => {
         filters['limit'] = Constants.ITEMS_PER_PAGE;
         if (dateFilters.from) Object.assign(filters, dateFilters)
         if (statusFilter) filters['status'] = statusFilter;
+        if (userSearch) filters['userSearch'] = userSearch;
 
         const statusCountFilters: any = { ...filters };
         ['status', 'skip', 'limit'].forEach(param => delete statusCountFilters[param])
@@ -225,441 +234,353 @@ const Mainbody = () => {
         setDailogData(data)
         setOpen(true)
     }
+    console.log(fulfillments, `fulfillments123`)
     const contentBox = () => {
         if (content == false) {
             setContent(true)
         }
         else setContent(false)
     }
+    const filterOrderByName = (e: any) => {
+        setUserSearch(e.target.value);
+        const usingFuse = new Fuse(
+            fulfillments,
+            {
+                keys: [
+                    "customerInfo.fullName",
+                    "customerInfo.phone",
+                    "customerInfo.email",
+                ],
+                includeScore: false,
+            }
+        );
+        let result = usingFuse.search(e.target.value).map((search: any) => search?.item);
+        console.log(result, fulfillments, `resultresult`)
+        setFulfillments(result)
+        // setOrderDataByFilter(
+        //   result.length
+        //     ? result
+        //     : allDataFromStatus.length
+        //     ? allDataFromStatus
+        //     : storeAllData
+        // );
+    };
     return (
-        <div className="-mt-6 bg-gray-100 h-screen">
-            <div className="">
-                <div className="pt-6 flex flex-row m-4 sm:w-full">
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-gray-500 -mb-2"></div>
-                                <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">
-                                        {statusCounts?.created ? statusCounts?.created : "0"}
-                                    </div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Created</div>
-                                </div>
-                            </div>
-                        </div>
+        <div className="-mt-6 h-screen">
+
+            <div className="p-4 pt-8 flex flex-row bg-[#d5dfd5] justify-between m-2 pb-10">
+                <div className="flex">
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" >
+                            Filter By Date
+                        </label>
+                        {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
+
+                        <RangePicker
+                            ranges={{
+                                'Today': [moment().startOf('day'), moment().endOf('day')],
+                                'Last Week': [moment().subtract(6, 'd').startOf('day'), moment().endOf('day')],
+                                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                            }}
+                            open={openCalendar}
+                            onChange={onDateChange}
+                            onOpenChange={(value: boolean) => {
+                                console.log({ value })
+                                /* 
+                                * we are not closing the calendar even though value is false.
+                                * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
+                                */
+                                value && setOpenCalendar(true)
+                            }}
+                            value={selectedDateRanges}
+
+                            renderExtraFooter={() => {
+                                return <>
+                                    <Button type="primary" size={'small'} className='float-right mt-2' onClick={addDateFilter}>Ok</Button>
+                                    <Button type="default" size={'small'} className='float-right mt-2 mr-2' onClick={onDaterangeCancel}>Cancel</Button>
+                                </>
+                            }}
+                        />
                     </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="background w-6 -mb-2">
-                                    <style>
-                                        {`.background {
-                                        background-color:#7fd1b9;
-                                         } `}
-                                    </style>
-                                </div>
-                                <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress'] ? statusCounts?.['in progress'] : "0"}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
-                                </div>
-                            </div>
-                        </div>
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-72 ">
+                        <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
+                            Filter By Status
+                        </label>
+                        <select
+                            onChange={addStatusFilter}
+                            className="max-w-sm ml-4 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                        //  value={orderStatus}
+                        >
+                            {" "}
+                            <option value={Status.DEFAULT}>Filter By Status</option>
+                            <option value={Status.CREATED}>Created</option>
+                            {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
+                            <option value={Status.IN_PROGRESS}>In Progress</option>
+                            <option value={Status.FULFILLED}>Fulfilled</option>
+                            <option value={Status.CANCELLED}>Cancelled</option>
+                        </select>
                     </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-green-600 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.fulfilled ? statusCounts?.fulfilled : "0"}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-red-600 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.cancelled ? statusCounts?.cancelled : "0"}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Cancelled</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {/* <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-orange-300 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.refund ? statusCounts?.refund : "0"}</div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Refund</div>
-                                </div>
-                            </div>
-                        </div>
+                    {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2">
+                            Filter By User
+                        </label>
+                        <input
+                            placeholder="Name/PhoneNo/Email"
+                            //  value={patientName}
+                            className="max-w-sm ml-2 w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                            onChange={(e) => filterOrderByName(e)}
+                            type="text"
+                        />
                     </div> */}
+                    <div className="sm:mt-0 sm:col-span-1 sm:pl-72 right-0 pt-4 ">
+                        {/* <label class="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                        <button
+                            //  onClick={clearFilter}
+                            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
+                        >
+                            Reset Filters
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div className="flex flex-row justify-between m-2 pt-6">
-                <div className="lg:w-60 ml-2">
-                    {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
-                    <RangePicker
-                        ranges={{
-                            'Today': [moment().startOf('day'), moment().endOf('day')],
-                            'Last Week': [moment().subtract(6, 'd').startOf('day'), moment().endOf('day')],
-                            'This Month': [moment().startOf('month'), moment().endOf('month')],
-                        }}
-                        open={openCalendar}
-                        onChange={onDateChange}
-                        onOpenChange={(value: boolean) => {
-                            console.log({ value })
-                            /* 
-                            * we are not closing the calendar even though value is false.
-                            * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
-                            */
-                            value && setOpenCalendar(true)
-                        }}
-                        value={selectedDateRanges}
+            <div className="flex justify-between">
+                <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
+                    Showing {' '}
+                    <span className="font-medium">{totalFulfillments == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
+                    <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalFulfillments ? totalFulfillments : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
+                    <span className="font-medium">{totalFulfillments}</span> results
+                </p>
+                <div
+                    className="flex items-center"
+                    aria-label="Pagination"
+                >
+                    <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
+                        <button
+                            disabled={count.current == 1 ? true : false}
+                            className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                            onClick={() => listOrders(Constants.FIRSTPAGE)}
+                        >
+                            First Page
+                        </button>
+                        <button
+                            disabled={count.current == 1 ? true : false}
+                            className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                            onClick={() => listOrders(Constants.PREVIOUSPAGE)}
+                            title='Previous'
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
 
-                        renderExtraFooter={() => {
-                            return <>
-                                <Button type="primary" size={'small'} className='float-right mt-2' onClick={addDateFilter}>Ok</Button>
-                                <Button type="default" size={'small'} className='float-right mt-2 mr-2' onClick={onDaterangeCancel}>Cancel</Button>
-                            </>
-                        }}
-                    />
-                </div>
-                <div className="">
-                    <button onClick={contentBox} title='filters' className="bg-white py-1 lg:-ml-64 flex hover:bg-gray-100 border border-gray-400 rounded shadow text-gray-800 font-semibold px-4">
-                        <svg className="h-5 w-6 text-gray-500 mt-1 mr-2 -ml-1" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1z"></path></svg>
-                        Filters <ChevronDownIcon
-                            className={classNames(content ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
-                            aria-hidden="true"
-                        /></button>
+                        </button>
+                        <button
+                            disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                            className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                            onClick={() => listOrders(Constants.NEXTPAGE)}
+                            title='Next'
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                            </svg>
+                        </button>
+                        <button
+                            disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                            className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                            onClick={() => listOrders(Constants.LASTPAGE)}
+                        >
+                            Last Page
 
-                </div>
-                <div className="flex flex-col">
-                    <div
-                        className="flex items-center justify-between"
-                        aria-label="Pagination"
-                    >
-                        <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-                            <button
-                                disabled={count.current == 1 ? true : false}
-                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.FIRSTPAGE)}
-                            >
-                                First Page
-                            </button>
-                            <button
-                                disabled={count.current == 1 ? true : false}
-                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.PREVIOUSPAGE)}
-                                title='Previous'
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                                </svg>
-
-                            </button>
-                            <button
-                                disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.NEXTPAGE)}
-                                title='Next'
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                                </svg>
-                            </button>
-                            <button
-                                disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.LASTPAGE)}
-                            >
-                                Last Page
-                                {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-                                </svg> */}
-                            </button>
-                        </div>
+                        </button>
                     </div>
-                    <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
-                        Showing {' '}
-                        <span className="font-medium">{totalFulfillments == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
-                        <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalFulfillments ? totalFulfillments : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
-                        <span className="font-medium">{totalFulfillments}</span> results
-                    </p>
                 </div>
+
             </div>
             <>
-                {content ? <div className="w-100 bg-white py-1 shadow-lg rounded-lg space-y-6 m-4">
-                    <div className="flex space-x-20 m-3">
-                        {/* <div className='flex border-b border-gray-500'>
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mt-3" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                            </svg>
-                            <input className="appearance-none bg-transparent border-none w-full text-gray-700 mr-3 px-2 leading-tight focus:outline-none" placeholder="Search By Patient Name" />
-                        </div> */}
-                        <div className='flex border-b border-gray-500'>
-                            <select
-                                onChange={addStatusFilter}
-                                className="form-select -pl-3 appearance-none block border-none text-base font-normal text-gray-700 bg-white bg-clip-padding transition ease-in-out m-0 focus:text-gray-700 focus:bg-white  focus:outline-none" aria-label="Default select example">
-                                <option value={Status.DEFAULT}>Filter By Status</option>
-                                <option value={Status.CREATED}>Created</option>
-                                {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
-                                <option value={Status.IN_PROGRESS}>In Progress</option>
-                                <option value={Status.FULFILLED}>Fulfilled</option>
-                                <option value={Status.CANCELLED}>Cancelled</option>
-                                {/* <option value={Status.REFUND}>Refund</option> */}
-                            </select>
-                        </div>
-                    </div>
-                </div> : null}
-                <dl className="space-y-3 max-h-[28.5rem] overflow-y-auto">
-                    {fulfillments?.length > 0 && fulfillments?.map((item: any, index: number) => (
-                        <Disclosure as="div" key={index}
-                            className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
-                            {({ open }) => (
-                                <>
-                                    <dt className="text-lg">
-                                        <Disclosure.Button
-                                            className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
-                                            <div className="ml-3 grid grid-cols-6 gap-3 w-full">
-                                                <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Item Name</div>
-                                                    <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
-                                                </div>
-                                                <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Item Type</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemType ? item?.itemInfo?.itemType : "--"}</div>
-                                                </div>
-                                                <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Customer Name</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
-                                                </div>
-                                                <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Created At</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
-                                                </div>
-                                                <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Status</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
-                                                </div>
-                                                <div className="pt-4 lg:ml-14 mt-2">
-                                                    {/* <ChevronDownIcon
-                                                        className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
-                                                        aria-hidden="true"
-                                                    /> */}
-                                                    <a onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 text-md hover:text-white font-normal font-sarif py-2 px-2 border border-blue-400 rounded">View Fulfillment</a>
-                                                    {/* <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button> */}
-                                                </div>
-                                            </div>
-                                        </Disclosure.Button>
-                                    </dt>
-                                    <Disclosure.Panel as="dd" className="pr-12">
-                                        <div className="grid grid-cols-4 gap-4 ml-3 pb-4">
-                                            <div>
-                                                <div className="text-gray-700 text-lg font-medium">Customer Information</div>
-                                                <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Date of Birth: </span>{item?.customerInfo?.age ? moment.unix(item?.customerInfo?.age).format('DD-MM-YYYY') : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Email: </span>{item?.customerInfo?.email ? item?.customerInfo?.email : "--"} </div>
-                                                <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Gender: </span>{item?.customerInfo?.gender ? item?.customerInfo?.gender : "--"} </div>
-                                            </div>
-                                            <div className="lg:ml-10">
-                                                <div className="text-gray-700 text-lg font-medium">Item Details</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Name: </span>{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Unit Price: </span>{item?.itemInfo?.unitPrice ? item?.itemInfo?.unitPrice : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Quantity: </span>{item?.itemInfo?.quantity ? item?.itemInfo?.quantity : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Total Price: </span>{item?.itemInfo?.price ? item?.itemInfo?.price : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Group: </span>{item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--"}</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Sub-Group: </span>{item?.itemInfo?.subGroup?.subGroupName ? item?.itemInfo?.subGroup?.subGroupName : "--"}</div>
-                                            </div>
-                                            <div className="lg:ml-10">
-                                                <div className="text-gray-700 text-lg font-medium">Facility</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Facility Name: </span>{item?.facilityInfo?.facilityName}</div>
-                                            </div>
-                                            <div className="lg:mt-3 ml-auto mr-0">
-                                                <button onClick={() => {
-                                                    setShowTrackingModal(true)
-                                                    setSelectedTrackingItem(item);
-                                                    openItemTrackDailog(item);
-                                                }}
-                                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track
-                                                    Fulfillment
-                                                </button>
-                                                <br />
-                                                {/* <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button> */}
-                                            </div>
-                                        </div>
-                                    </Disclosure.Panel>
-                                </>
-                            )}
-                        </Disclosure>
-                    ))}
-                    {!fulfillments?.length && <div className='flex justify-center text-gray-500 text-lg'>No Fulfillments found</div>}
-                </dl>
-                <div className='relative top-0 right-0'>
-                    <Transition.Root show={open} as={Fragment}>
-                        <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
-                            onClose={() => {
-                                setOpen(false);
-                                setSelectedValue("");
-                                setSubStatus("");
-                            }}
-                        >
-                            <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0"
-                                    enterTo="opacity-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100"
-                                    leaveTo="opacity-0"
-                                >
-                                    <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                                </Transition.Child>
 
-                                {/* This element is to trick the browser into centering the modal contents. */}
-                                <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-                                    &#8203;
-                                </span>
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                    enterTo="opacity-100 translate-y-0 sm:scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                                    leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                <div className="space-y-3  max-h-[39.5rem] overflow-y-auto">
+                    <table className="w-full mb-8 p-2 m-1 border-gray-200 divide-slate-200">
+                        <thead className="w-full bg-gray-200">
+                            <tr className="">
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                                 >
-                                    <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                                        <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t">
-                                            <div className='text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800'>
-                                                Update Fulfillment Status
-                                            </div>
-                                            <button
-                                                type="button"
-                                                className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                                                onClick={() => {
-                                                    setOpen(false);
-                                                    setSelectedValue("");
-                                                    setSubStatus("");
-                                                }}
-                                            >
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                        <div className='grid grid-cols-2 gap-3 p-6'>
-                                            <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                                                Fulfillment Status:
-                                            </div>
-                                            <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                {' ' + dailogData?.status}
-                                            </div>
-                                            {
-                                                dailogData?.statusLog?.length > 0
-                                                    ?
-                                                    <>
-                                                        <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                                                            Sub Status:
-                                                        </div>
-                                                        <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                            {dailogData?.statusLog ?
-                                                                <>
-                                                                    <div>
-                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
-                                                                    </div>
-                                                                    <div>
-                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt ? `${moment.unix(dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
-                                                                    </div>
-                                                                </> : "-"}
-                                                        </div>
-                                                    </>
-                                                    :
-                                                    null
+                                    S.No
+                                </th>
+
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Fulfillment Id
+                                </th>
+                                {/* <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Order DATE
+                                </th> */}
+
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Customer
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Item Name
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Item Type
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Group
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-center  text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Staus
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    Track
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                                >
+                                    View
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody className='divide-y divide-gray-200 bg-white'>
+                            {fulfillments?.length > 0 && fulfillments?.map((item: any, index: number) => (
+
+                                <tr key={index}>
+                                    <td className="px-6 py-2 whitespace-nowrap text-sm text-gray-500">
+                                        {index + 1}
+                                    </td>
+                                    <td className="px-6 py-4 shrink whitespace-nowrap text-sm text-gray-500">
+                                        {item?.fulfillmentId}
+                                    </td>
+                                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        
+                                    </td> */}
+
+                                    <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                                        {item?.customerInfo?.fullName}
+                                    </td>
+                                    <td
+
+                                        className="px-6  py-4 text-left text-sm text-gray-500">
+                                        {item?.itemInfo?.itemName}
+                                    </td>
+                                    <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
+                                        {item?.lineItemInfo?.lineItemType}
+
+                                    </td>
+                                    <td
+                                        className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize"
+                                    >
+                                        {item?.itemInfo?.group?.groupName}
+                                    </td>
+                                    <td
+                                        className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize"
+
+                                    >
+                                        <span
+                                            className={
+                                                item?.status === MedexFulfillmentStatus.CREATED
+                                                    ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                                    : item?.status === MedexFulfillmentStatus.INPROGRESS
+                                                        ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                                        : item?.status === MedexFulfillmentStatus.FULFILLED
+                                                            ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                                            : item?.status ===
+                                                                MedexFulfillmentStatus.CANCELLED
+                                                                ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+
+                                                                : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                             }
-                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
-                                                Change Status:
-                                            </div>
-                                            <div>
-                                                <select
-                                                    defaultValue={Status.DEFAULT}
-                                                    onChange={(e: any) => {
-                                                        setSelectedValue(e.target.value);
-                                                        setSubStatus("")
-                                                    }}
-                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                                                    aria-label="Default select example">
-                                                    <option value={Status.DEFAULT}>Choose Status</option>
+                                        >
 
-                                                    {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
-                                                        <option value={Status.CREATED}>Created</option>}
+                                            {item?.status}
+                                        </span>
+                                    </td>
+                                    <td
+                                        className="px-6 py-4 flex flex-nowrap text-left text-sm font-medium"
 
-                                                    {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
-                                                        <option value={Status.IN_PROGRESS}>In Progress</option>}
-
-                                                    {dailogData?.status == Status.CANCELLED ? null :
-                                                        <option value={Status.FULFILLED}>Fulfilled</option>}
-
-                                                    {dailogData?.status == Status.FULFILLED ? null :
-                                                        <>
-                                                            <option value={Status.CANCELLED}>Cancelled</option>
-                                                        </>}
-
-                                                </select>
-                                            </div>
-                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
-
-                                            <div className="text-lg">
-                                                <input
-                                                    value={subStatus}
-                                                    onChange={(e: any) => { setSubStatus(e.target.value) }}
-                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                                                    type="text"
+                                    ><button onClick={() => {
+                                        setShow(true)
+                                        setSelectedTrackingItem(item);
+                                        openItemTrackDailog(item);
+                                    }}
+                                    // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                                    >
+                                            <div className="px-2 py-1 flex-nowrap ">
+                                                <img
+                                                    src='https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png'
+                                                    alt='track'
+                                                 
                                                 />
                                             </div>
-                                        </div>
-                                        <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
-                                            <button
-                                                disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : dailogData?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
-                                                type="submit"
-                                                className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                                onClick={UpdateOrder}
-                                            >
-                                                Update
-                                            </button>
 
-                                            <button
-                                                type="button"
-                                                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                                                onClick={() => {
-                                                    setOpen(false);
-                                                    setSelectedValue("");
-                                                    setSubStatus("");
-                                                }}
-                                            >
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </div>
-                                </Transition.Child>
-                            </div>
-                        </Dialog>
-                    </Transition.Root>
+                                        </button>
 
-                    {showTrackingModal && (
-                        <TrackingDialogModal
-                            statusesArray={statusesArray}
-                            setShowTrackingModal={setShowTrackingModal}
-                            showTrackingModal={showTrackingModal}
-                            selectedTrackingItem={selectedTrackingItem}
-                        />
-                    )}
+                                    </td>
+                                    <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                                        <button onClick={() => {
+                                            ViewOrder(item)
+                                        }}
+                                        // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                                        >
+                                            <div className="px-3 py-1 flex-nowrap ">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    className="h-6 w-6"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                                    />
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                                    />
+                                                </svg>
+                                            </div>
+
+
+
+                                        </button>
+                                    </td>
+                                </tr>
+
+                            ))} </tbody>
+                        {!fulfillments?.length && <div className='flex justify-center text-gray-500 text-lg'>No Fulfillments found</div>}
+                    </table>
                 </div>
+                <FullfillmentSlider show={show} setShow={setShow} selectedTrackingItem={selectedTrackingItem} statusesArray={statusesArray} />
+
             </>
         </div >
     )

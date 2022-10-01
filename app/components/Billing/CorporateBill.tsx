@@ -433,13 +433,7 @@ const CorporateBill = () => {
       : Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.priceAfterDiscount);
-    },
-    0),
+    totalDisocuntAmount:Math.round(apiSchemaData.customerToPay * 100),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
@@ -565,7 +559,7 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         console.log(
-          paymentOrderCreate,
+          paymentOrderCreate,apiSchemaData,
           apiSchemaData.customerToPay,
           `paymentOrderCreate123`
         );
@@ -787,7 +781,7 @@ const CorporateBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col h-screen overflow-y-auto">
         <div className="flex border-b">
           <BillActionCenter
             ApiData={apiSchemaData}

@@ -157,7 +157,7 @@ const FulfillmentDetails = () => {
                     </button>
                 </div>
             </div>
-            <div className="bg-white px-4 py-4 border-b m-6 border-gray-200 sm:px-6 rounded-lg shadow-md">
+            <div className="bg-white px-4 py-4 border-b m-6 border-gray-200 sm:px-6 rounded-lg shadow-md max-h-[39.5rem] overflow-y-auto">
                 {fulfillment ?
                     <div className="mt-2 space-y-2">
                         <h3 className="text-lg leading-6 font-medium text-gray-900">Fulfillment Details</h3>

@@ -4,8 +4,9 @@ import { Status } from '../../constants/orders.constants';
 import FullfillmentSlider from "./fullFillmentsSlider";
 import { Sku_Type } from "../../models/MedexSku";
 import ConsultationForm from "../Billing/ConsultationForm";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexFulfillmentStatus, MedexOrderType } from "../../models/MedexOrder";
 import fulfillmentService from "../../services/fulfillment.service";
+import ahllbillingService from "../../services/ahllbilling.service";
 
 
 
@@ -61,16 +62,20 @@ const TableList = ({
 
     }
     const onItemSelected = async (items: any) => {
-     
-         let doctorInfo = {
+
+        let doctorInfo = {
             doctorName: items?.doctorName,
             doctorId: items?.doctorId,
-            specialityInfo: items?.specialityInfo,
+            specialityInfo: {
+                specialityName: items?.speciality,
+                specialityId: ""
+            },
             visitType: items?.typeOfVisit
         }
-        let doctorinfo = {doctorInfo}
-        console.log(consultationData?.fulfillmentId, doctorInfo, `fulfillmentData123`)
+        let doctorinfo = { doctorInfo }
+       
         await fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
+        await ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId,consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
 
 
     }
@@ -238,11 +243,30 @@ const TableList = ({
                                                     {items?.itemInfo?.itemCode}
                                                 </td>
 
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td
+                                                    className="px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                                                >
                                                     {items?.itemInfo?.group?.groupId}
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {items?.status}
+                                                    <span
+                                                        className={
+                                                            items?.status === MedexFulfillmentStatus.CREATED
+                                                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                                                : items?.status === MedexFulfillmentStatus.INPROGRESS
+                                                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                                                    : items?.status === MedexFulfillmentStatus.FULFILLED
+                                                                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                                                        : items?.status ===
+                                                                            MedexFulfillmentStatus.CANCELLED
+                                                                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+
+                                                                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                                        }
+
+                                                    >
+                                                        {items?.status}
+                                                    </span>
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     <div className="flex">
