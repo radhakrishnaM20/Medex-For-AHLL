@@ -41,7 +41,7 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
-const [customAttributes,setCustomAttributes] = useState("")
+  const [customAttributes, setCustomAttributes] = useState("");
   const openTaxModal = () => {
     setopen(true);
   };
@@ -49,7 +49,6 @@ const [customAttributes,setCustomAttributes] = useState("")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -115,7 +114,6 @@ const [customAttributes,setCustomAttributes] = useState("")
       }
     })();
   }, [tableItemData]);
-
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -332,7 +330,7 @@ const [customAttributes,setCustomAttributes] = useState("")
       let newTableItemData = cancelledItems?.filter(
         (value: any) => value.itemId !== context?.itemId
       );
-     // setCancelledItems(newTableItemData);
+      // setCancelledItems(newTableItemData);
       mappedItems?.map((cancelleditem: any) => {
         if (cancelleditem?.itemId === context?.itemId) {
           // alert('hello');
@@ -342,7 +340,6 @@ const [customAttributes,setCustomAttributes] = useState("")
       });
       // setCancelledItems([...cancelledItems]);
     }
-
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
@@ -387,8 +384,7 @@ const [customAttributes,setCustomAttributes] = useState("")
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
           items.price = items.quantity * items.unitPrice;
           items.netValue = items.quantity * items.unitPrice;
-         console.log(e.target.value, "targeted unit price value");
-          
+          console.log(e.target.value, "targeted unit price value");
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
@@ -623,8 +619,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                               </div>
                             </td>
                           ) : null} */}
-                          {
-                          MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
@@ -640,8 +635,14 @@ const [customAttributes,setCustomAttributes] = useState("")
                               </div>
                             </td>
                           ) : null}
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.itemName}
+                            </td>
+                          ) : null}
+                          {/* {console.log("ratecard name check", contest)} */}
                           {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest?.item?.itemName
@@ -654,26 +655,30 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 {contest?.subGroup?.subGroupName}(Sub-Group )
                               </div>
                             </td>
+                          ) : null}
+
+                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          ApiData?.status != MedexOrderStatus.OPEN ? (
+                            <td
+                              className={
+                                contest?.status === LineItemStatus.CREATED &&
+                                contest?.cancelRequestRaised === true
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
+                                  : contest?.status === LineItemStatus.CANCELLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
+                                  : contest?.status === LineItemStatus.CREATED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                                  : contest?.status === LineItemStatus.FULFILLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                                  : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                              }
+                              // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                            >
+                              {contest?.status}
+                            </td>
+                          ) : (
+                            "--"
                           )}
-                          {ApiData?.status != MedexOrderStatus.NEW && ApiData?.status != MedexOrderStatus.OPEN ? <td
-                            className={
-                              contest?.status === LineItemStatus.CREATED &&
-                              contest?.cancelRequestRaised === true
-                                ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
-                                : contest?.status === LineItemStatus.CANCELLED
-                                ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
-                                : contest?.status === LineItemStatus.CREATED
-                                ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
-                                : contest?.status === LineItemStatus.FULFILLED
-                                ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
-                                : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
-                            }
-                            // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
-                          >
-                           
-                            {contest?.status}
-                          </td> : "--" }
-                          
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -693,7 +698,6 @@ const [customAttributes,setCustomAttributes] = useState("")
                                 type="text"
                                 defaultValue={0}
                                 value={contest?.unitPrice}
-                              
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
@@ -736,7 +740,7 @@ const [customAttributes,setCustomAttributes] = useState("")
                             )}
 
                             {tableItemData?.[idx]?.quantity}
-                            
+
                             {isEditable && (
                               <button
                                 type="button"
@@ -932,7 +936,11 @@ const [customAttributes,setCustomAttributes] = useState("")
                               <td>
                                 <input
                                   type="checkbox"
-                                  disabled={contest?.cancelRequestRaised && ApiData?.orderStatus===MedexOrderStatus?.CANCELLATION_IN_PROGRESS}
+                                  disabled={
+                                    contest?.cancelRequestRaised &&
+                                    ApiData?.orderStatus ===
+                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+                                  }
                                   checked={
                                     contest?.status !== LineItemStatus.CREATED
                                       ? true
@@ -993,8 +1001,13 @@ const [customAttributes,setCustomAttributes] = useState("")
           message={alertMessage}
         />
       ) : null}
-      {customShow ?
-      <CustomAttributes show={customShow} setShow={setCustomShow} customAttributes={customAttributes}/> : null}
+      {customShow ? (
+        <CustomAttributes
+          show={customShow}
+          setShow={setCustomShow}
+          customAttributes={customAttributes}
+        />
+      ) : null}
     </>
   );
 };
