@@ -50,10 +50,12 @@ class CONFIG {
             "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
 
-          createLineItemsForCancellation : 'LineItems-Cancellation/create',
-          updateCancelledLineItems : 'LineItems-Cancellation/updateLineItem',
-          getCancelledLineItem: 'LineItems-Cancellation/getLineItem', 
+          createLineItemsForCancellation: 'LineItems-Cancellation/create',
+          updateCancelledLineItems: 'LineItems-Cancellation/updateLineItem',
+          getCancelledLineItem: 'LineItems-Cancellation/getLineItem',
           deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
+          getOrdersByDateAndFacility: "orders/todayList"
+
         },
       },
     };
@@ -61,7 +63,7 @@ class CONFIG {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
         configObj.url = "http://localhost:3002";
-        
+
         break;
       case "play":
         //  configObj.url = "http://localhost:3002";
