@@ -107,6 +107,12 @@ const navigation = [
     icon: CollectionOutline,
     current: false,
   },
+  {
+    name: "Orders Charts",
+    href: "/billing/OrdersStatusPage",
+    icon: CollectionOutline,
+    current: false,
+  },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "#", icon: CogIcon },
@@ -191,7 +197,7 @@ function MedeXAppShell({
   };
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);
-  console.log(router.asPath,"mypath");
+  console.log(router.asPath, "mypath");
 
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
@@ -268,7 +274,7 @@ function MedeXAppShell({
                     <div className="px-2 space-y-1">
                       {navigation.map((item) => (
                         <a
-                      
+
                           key={item.name}
                           href={item.href}
                           className={classNames(
@@ -335,21 +341,21 @@ function MedeXAppShell({
             >
               <div className="px-2 space-y-1">
                 {navigation.map((item) => (
-                    // console.log(item.current)
-                  <a 
+                  // console.log(item.current)
+                  <a
                     key={item.name}
                     href={item.href}
                     className={classNames(
                       //item.current 
-                      item.current&&router.asPath=="/" ? "bg-primary-800 text-onPrimary shadow"
-                      :
-                      router.asPath === item.href
-                        ? "bg-primary-800 text-onPrimary shadow"
-                        : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                      item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
+                        :
+                        router.asPath === item.href
+                          ? "bg-primary-800 text-onPrimary shadow"
+                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                       "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                     )}
                     // aria-current={item.current ? "page" : undefined}
-                    aria-current={router.asPath === item.href ? 'page' : undefined }
+                    aria-current={router.asPath === item.href ? 'page' : undefined}
                   >
                     <item.icon
                       className="mr-4 flex-shrink-0 h-6 w-6"
