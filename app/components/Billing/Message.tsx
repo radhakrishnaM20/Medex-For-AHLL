@@ -4,7 +4,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, RefundMode } from "../../models/MedexOrder";
 import MedexDocuments from "../../utilities/documents";
 
 
@@ -143,17 +143,22 @@ const Message = ({
   };
   // console.log("blobbb", blobUrl);
 
-  apiSchemaData.refundInfo.refundTo = "";
-  apiSchemaData.refundInfo.refundTypes.refundType = refundMode;
-  if (refundMode === "bank_transfer") {
-    apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsBank;
-    apiSchemaData.refundInfo.refundTypes.supportDocument = blobUrl;
+  // apiSchemaData.refundInfo.refundTo = "";
+  // apiSchemaData.refundInfo.refundMode = refundMode === null ? "" : refundMode;
+  if (refundMode === RefundMode.BANK_TRANSFER) {
+   
+    console.log(apiSchemaData.refundInfo, refundDetailsBank,"refundDetailsBank");
+    apiSchemaData.refundInfo.bankDetails = refundDetailsBank;
+    apiSchemaData.refundInfo.bankDetails.supportingDocuments = blobUrl;
+    // console.log(refundDetailsBank, blobUrl )
   }
-  if (refundMode === "upi") {
-    apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsUpi;
+
+  if (refundMode === RefundMode.BANK_TRANSFER) {
+    apiSchemaData.refundInfo.upiDetails = refundDetailsUpi;
   }
   console.log(apiSchemaData, "apischemadatadatadata");
   console.log(refundDetailsBank, "bank details for state");
+  console.log(apiSchemaData.refundInfo, "refund updated check")
 
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
@@ -201,7 +206,7 @@ const Message = ({
         </select>
       </div>
 
-      {refundMode === "bank_transfer" ? (
+      {refundMode === RefundMode.BANK_TRANSFER ? (
         <div>
           <div className="font-semibold my-5">Add Your Account Details</div>
           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
@@ -261,13 +266,13 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {apiSchemaData.refundInfo.refundTypes.supportDocument? (
+              {apiSchemaData.refundInfo.bankDetails.supportingDocuments? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
                 Selected Documents
               </dt>
               <MedexDocuments
-                array={apiSchemaData.refundInfo.refundTypes.supportDocument}
+                array={apiSchemaData.refundInfo.bankDetails.supportingDocuments}
                 nameKey={'documentName'}
                 urlKey={'url'}
               />
@@ -279,7 +284,7 @@ const Message = ({
         </div>
       ) : null}
 
-      {refundMode === "upi" ? (
+      {refundMode === RefundMode.UPI ? (
         <div>
           <div className="font-semibold">Add Your UPI Details</div>
           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2">

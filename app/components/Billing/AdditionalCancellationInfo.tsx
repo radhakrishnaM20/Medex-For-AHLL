@@ -1,4 +1,5 @@
 import moment from "moment";
+import { RefundMode } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 
 export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
@@ -62,46 +63,46 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
               </dd>
             </div>
 
-            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
-            "bank_transfer" ? (
+            {apiSchemaData?.refundInfo?.refundMode ===
+           RefundMode.BANK_TRANSFER ? (
                  <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   Account Name
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountName}</p>
+                  <p>{apiSchemaData?.refundInfo?.bankDetails?.accountName}</p>
                 </dd>
               </div>             
             ) : null}
-            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
-            "bank_transfer" ? ( 
+            {apiSchemaData?.refundInfo?.refundMode ===
+            RefundMode.BANK_TRANSFER ? ( 
             <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">
               Account Number
             </dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-              <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountNo}</p>
+              <p>{apiSchemaData?.refundInfo?.bankDetails?.accountNo}</p>
             </dd>
           </div>
           ) : null}
-            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
-              "bank_transfer" ? (
+            {apiSchemaData?.refundInfo?.refundMode ===
+              RefundMode.BANK_TRANSFER ? (
               <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500">
                 IFSC
               </dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.ifsc}</p>
+                <p>{apiSchemaData?.refundInfo?.bankDetails?.ifsc}</p>
               </dd>
             </div>) : null}
-              {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
-                "bank_transfer" ? (<div className="sm:col-span-1">
+              {apiSchemaData?.refundInfo?.refundMode ===
+                RefundMode.BANK_TRANSFER ? (<div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   Supporting Documents
                 </dt>
-                {apiSchemaData?.refundInfo?.refundTypes.supportDocument?.map((doc : any)=> <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                {apiSchemaData?.refundInfo?.bankDetails?.supportingDocuments?.map((doc : any)=> <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                   <p className="underline text-blue-600">
-                    {console.log(apiSchemaData?.refundInfo?.refundTypes.supportDocument, "docssss")}
+                    {console.log(apiSchemaData?.refundInfo?.bankDetails?.supportingDocuments, "docssss")}
                   <a href={doc.url} className="text-blue" target="_blank" >
                     {doc?.documentName}</a>
                   </p>
@@ -110,14 +111,14 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
               </div>) : null}
 
 
-            {apiSchemaData?.refundInfo?.refundTypes?.refundType ==
-            "upi" ? (
+            {apiSchemaData?.refundInfo?.refundMode==
+            RefundMode.UPI ? (
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   UPI ID
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.upiId}</p>
+                  <p>{apiSchemaData?.refundInfo?.upiDetails?.upiId}</p>
                 </dd>
               </div>
 

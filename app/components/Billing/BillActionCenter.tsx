@@ -7,6 +7,7 @@ import {
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
   LineItemStatus,
+  RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -89,17 +90,16 @@ const BillActionCenter = ({
   const [reason, setReason] = useState(null);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [blobUrl, setBlobUrl] = useState([]);
-
   const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: null,
-    accountNo: null,
-    ifsc: null,
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    supportingDocuments: [],
   });
   const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: null,
+    upiId: "",
   });
   const [refundMode, setRefundMode] = useState("");
-
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
@@ -239,7 +239,8 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-    if (refundMode === "bank_transfer") {
+   
+    if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
         reason === null ||
         blobUrl === null ||
@@ -257,7 +258,7 @@ const BillActionCenter = ({
         return;
       }
     }
-    if (refundMode === "upi") {
+    if (refundMode === RefundMode.UPI) {
       if (
         reason === null ||
         refundDetailsUpi.upiId === null ||
@@ -280,6 +281,22 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
+
+    let refundInfoSchema = {
+      refundMode: refundMode,
+      refundAmount: 0,
+      bankDetails: {
+        accountName: refundDetailsBank?.accountName,
+        accountNo: refundDetailsBank?.accountNo,
+        ifsc: refundDetailsBank?.ifsc,
+        supportingDocuments: blobUrl,
+      },
+      upiDetails: {
+        upiId: refundDetailsUpi?.upiId,
+      },
+    };
+
+    ApiData.refundInfo = refundInfoSchema;
 
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
@@ -537,11 +554,18 @@ const BillActionCenter = ({
                         <div className="flex space-x-3">
                           <div className="flex-1 space-y-1">
                             <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-medium">{log?.status}</h3>
-                              <p className="text-sm text-gray-500">{dateNew(log.updatedAt)}{" "}<span>
-                                {" "}{moment(new Date(log.updatedAt * 1000))
-                                .utc(true)
-                                .format("hh:mm:ss A")}</span></p>
+                              <h3 className="text-sm font-medium">
+                                {log?.status}
+                              </h3>
+                              <p className="text-sm text-gray-500">
+                                {dateNew(log.updatedAt)}{" "}
+                                <span>
+                                  {" "}
+                                  {moment(new Date(log.updatedAt * 1000))
+                                    .utc(true)
+                                    .format("hh:mm:ss A")}
+                                </span>
+                              </p>
                             </div>
                             {/* <p className="text-sm text-gray-500">
                   Deployed {activityItem.project} ({activityItem.commit} in master) to {activityItem.environment}
@@ -939,25 +963,21 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {
-                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ?
-                  (
-                    <div className="flex-auto flex gap-x-1 items-center justify-end">
-                      {showPrintInvoice ? (<button
-                        onClick={() => popupModel()}
-                        type="submit"
-                        className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                      >
-                        Download Invoice
-                      </button>
-                      ) : null
-                      }
-
-                    </div>
-
-                  ) : null
-              }
-              {ApiData?.status === MedexOrderStatus.CLOSED ?
+              {ApiData?.status === MedexOrderStatus.CLOSED &&
+              ApiData?.payments ? (
+                <div className="flex-auto flex gap-x-1 items-center justify-end">
+                  {showPrintInvoice ? (
+                    <button
+                      onClick={() => popupModel()}
+                      type="submit"
+                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Download Invoice
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {ApiData?.status === MedexOrderStatus.CLOSED ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
@@ -972,7 +992,7 @@ const BillActionCenter = ({
                     Full Fillment
                   </button>
                 </div>
-               : null}
+              ) : null}
 
               {hidecancel &&
               (ApiData?.status === MedexOrderStatus.CLOSED ||
