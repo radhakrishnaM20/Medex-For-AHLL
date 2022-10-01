@@ -8,7 +8,7 @@ function ViewRateCardItems({ retailRateCard }: any) {
     <div>
       <div className="w-52">
         <table className="w-full divide-y  divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-cyan-100">
             <tr>
               <th
                 scope="col"
