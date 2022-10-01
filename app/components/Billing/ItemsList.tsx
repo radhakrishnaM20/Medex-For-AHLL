@@ -466,6 +466,7 @@ const ItemsList = ({
                         Rate Card
                       </th>
                     ) : null}
+                    
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
