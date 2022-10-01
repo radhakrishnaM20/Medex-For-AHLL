@@ -1,4 +1,5 @@
-import OrderStatus from "../../components/Billing/ordersStatus";
+import OrderStatus from "../../components/Billing/OrdersStatus";
+
 
 
 function ordersStatusPage() {
