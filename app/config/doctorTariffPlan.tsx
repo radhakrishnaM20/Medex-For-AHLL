@@ -29,6 +29,7 @@ class CONFIG {
             "doctorTariffPlan/updateDoctorTariffPlanById",
           deleteDoctorTariffPlanById:
             "doctorTariffPlan/deleteDoctorTariffPlanById",
+          getVisitType: "doctorTariffPlan/visitType",
         },
       },
     };

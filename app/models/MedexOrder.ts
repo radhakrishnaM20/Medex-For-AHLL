@@ -12,11 +12,11 @@ export class MedexOrderStatus {
   static PARTIALLY_CANCELLED = "partially_cancelled";
   static CANCELLED = "cancelled";
   static HIDDEN = false;
-  static PENDING = 'pending';
-  static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
-  static CUSTOM_APPROVAL_IN_PROGRESS = 'custom_approval_in_progress';
-  static EMI_APPROVAL_IN_PROGRESS = 'emi_approval_in_progress';
-  static REJECTED = 'rejected';
+  static PENDING = "pending";
+  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
+  static CUSTOM_APPROVAL_IN_PROGRESS = "custom_approval_in_progress";
+  static EMI_APPROVAL_IN_PROGRESS = "emi_approval_in_progress";
+  static REJECTED = "rejected";
   // static CUSTOM_APPROVED = 'custom_approved';
 }
 export class MedexFulfillmentStatus {
@@ -28,10 +28,17 @@ export class MedexFulfillmentStatus {
 }
 
 export enum LineItemStatus {
-  CREATED = 'created',
-  cancel_requested = 'cancel_requested',
-  CANCELLED = 'cancelled',
-  FULFILLED = 'fulfilled'
+  CREATED = "created",
+  cancel_requested = "cancel_requested",
+  CANCELLED = "cancelled",
+  FULFILLED = "fulfilled",
+}
+
+export enum RefundMode {
+  CASH = 'cash',
+  WALLET = 'wallet',
+  BANK_TRANSFER = 'bank_transfer',
+  UPI ="upi"
 }
 
 export class DepositStatus {
@@ -61,8 +68,13 @@ export class DiscountStatus {
   static rejected = "Discount_Rejected";
 }
 
-export function medexOrderTypeDisplayName(type: MedexOrderType){
-  switch (type){
+export class ConsultationVisitType {
+  static NewVisit = "newVisit";
+  static ReviewVisit = "reviewVisit";
+}
+
+export function medexOrderTypeDisplayName(type: MedexOrderType) {
+  switch (type) {
     case MedexOrderType.DEPOSIT:
       return "Deposit";
     case MedexOrderType.CUSTOM:
@@ -74,8 +86,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType){
   }
 }
 
-export function medexOrderStatusDisplayName(status: MedexOrderStatus){
-  switch (status){
+export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
+  switch (status) {
     case MedexOrderStatus.NEW:
       return "New";
     case MedexOrderStatus.OPEN:
@@ -98,6 +110,5 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus){
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
-
   }
 }
