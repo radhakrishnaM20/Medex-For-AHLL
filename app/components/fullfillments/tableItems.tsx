@@ -74,8 +74,8 @@ const TableList = ({
         }
         let doctorinfo = { doctorInfo }
        
-        await fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
-        await ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId,consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
+         fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
+         ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId,consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
 
 
     }
