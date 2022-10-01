@@ -110,10 +110,10 @@ const VisitDetails = ({
                     {visitData.reviewsLeft}
                   </td>
                   <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {selectedDoctorDetails?.newVisitTariff}
+                    {/* {selectedDoctorDetails?.reviewDaysLeft} */}15
                   </td>
                   <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {selectedDoctorDetails?.reviewVisitTariff}
+                  ₹{selectedDoctorDetails?.reviewVisitTariff}
                   </td>
                 </tr>
               </tbody>
@@ -180,10 +180,10 @@ const VisitDetails = ({
                         {selectedDoctorDetails?.numberOfReviewsAllowed}
                       </td>
                       <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                     {selectedDoctorDetails?.reviewVisitTariff}
+                      ₹{selectedDoctorDetails?.reviewVisitTariff}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                      {selectedDoctorDetails?.newVisitTariff}
+                      ₹{selectedDoctorDetails?.newVisitTariff}
                       </td>
                     </tr>
                   </tbody>
