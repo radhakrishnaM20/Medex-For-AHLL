@@ -36,14 +36,35 @@ const BillAddItem = ({
       apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
-  const SkuList = async (e: any) => {
-    const list = await skuservice.skuDataByTextOrCode(e.target.value);
-    console.log(list, e.target.value, "data from text");
-    setSkuFilterList(list?.data?.skus);
-  };
+  // const SkuList = async (e: any) => {
+  //   const list = await skuservice.skuDataByTextOrCode(e.target.value);
+  //   console.log(list, e.target.value, "data from text");
+  //   setSkuFilterList(list?.data?.skus);
+  // };
+
+
+
+
+  const [rateCardIdList , setRateCardIdList ] = useState<any>([]);
+
+  const preferenceList = async(e:any) => {
+    const prefList = await skuservice.getRateCardFromPreference();
+    prefList.data?.preference?.preferenceInfo?.rateCards?.map((rateCardres:any)=>{
+      rateCardIdList.push(rateCardres?.rateCardId);
+      setRateCardIdList(rateCardIdList);
+    });
+    const rateCardListDataHandler:any = await skuservice.rateCardSkuByText(rateCardIdList ,"","" ,e.target.value);
+    setSkuFilterList(rateCardListDataHandler?.data?.skus);
+  }
+console.log(skuFilterList,"skuFilterList")
+
+
+
+
 
   const addFilteredItems = async (items: any) => {
     console.log(items, `items123`);
+    // console.log(tableItemData, `items123`);
     //items.skuPrice = 0;
 
     let compareId: any;
@@ -83,11 +104,11 @@ const BillAddItem = ({
         : null;
       if (!itemStatus) {
         const group: any = {
-          groupId: items?.skuGroup?.skuGroupId
-            ? items?.skuGroup?.skuGroupId
+          groupId: items?.sku?.skuGroup?.skuGroupId
+            ? items?.sku?.skuGroup?.skuGroupId
             : items?.itemInfo?.group?.groupId,
-          groupName: items?.skuGroup?.skuGroupName
-            ? items?.skuGroup?.skuGroupName
+          groupName: items?.sku?.skuGroup?.skuGroupName
+            ? items?.sku?.skuGroup?.skuGroupName
             : items?.itemInfo?.group?.groupName,
         };
         const discountInfo = {
@@ -97,11 +118,11 @@ const BillAddItem = ({
         };
 
         const subGroup = {
-          subGroupId: items?.skuSubGroup?.skuSubGroupId
-            ? items?.skuSubGroup?.skuSubGroupId
+          subGroupId: items?.sku?.skuSubGroup?.skuSubGroupId
+            ? items?.sku?.skuSubGroup?.skuSubGroupId
             : items?.itemInfo?.subGroup?.subGroupId,
-          subGroupName: items?.skuSubGroup?.skuSubGroupName
-            ? items?.skuSubGroup?.skuSubGroupName
+          subGroupName: items?.sku?.skuSubGroup?.skuSubGroupName
+            ? items?.sku?.skuSubGroup?.skuSubGroupName
             : items?.itemInfo?.subGroup?.subGroupName,
         };
         const targetFacilityInfo = {
@@ -109,30 +130,31 @@ const BillAddItem = ({
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
         let lineItem = {
-          itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-          itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
-          itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-          itemDescription: items?.skuDescription
-            ? items?.skuDescription
-            : items?.itemInfo?.itemDescription,
-          itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-          inclusions: items?.inclusions ? items?.inclusions : [],
+          itemId: items?.sku?.skuId ? items?.sku?.skuId : items?.itemInfo?.itemId,
+          itemName: items?.sku?.skuName ? items?.sku?.skuName : items?.itemInfo?.itemName,
+          itemCode: items?.sku?.skuCode ? items?.sku?.skuCode : items?.itemInfo?.itemCode,
+          itemDescription: items?.sku?.skuDescription
+            ? items?.sku?.skuDescription
+            : items?.sku?.itemInfo?.itemDescription,
+          itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.itemInfo?.itemType,
+          inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
           unitPrice:
             // items?.skuPrice === 0 || items?.skuPrice
             //   ? items?.skuPrice
             //   : items?.itemInfo?.itemPrice,
 
-            items?.skuPrice ? Number(items?.skuPrice) : 0,
-          quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-          price: items?.skuPrice * (items?.quantity ? items?.quantity : 1),
-          netValue: items?.skuPrice * (items?.quantity ? items?.quantity : 1),
+            items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
+          //  quantity: items?.sku?.skuQuantity ? 1 : items?.sku?.skuQuantity,
+          quantity: items?.sku?.skuQuantity ?  items?.sku?.skuQuantity : 1,
+          price: items?.sku?.skuPrice * (items?.sku?.quantity ? items?.sku?.quantity : 1),
+          netValue: items?.sku?.skuPrice * (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1),
           group: group,
           subGroup: subGroup,
           discountInfo: discountInfo,
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,
-          taxInfo: items?.taxGroup?.taxGroupId,
+          taxInfo: items?.sku?.taxGroup?.taxGroupId,
         };
 
         setApiSchemaData(apiData);
@@ -182,7 +204,8 @@ const BillAddItem = ({
                   placeholder="Search Item......"
                   className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
-                    SkuList(e);
+                   // SkuList(e);
+                   preferenceList(e);
                   }}
                 />
               )}
@@ -195,12 +218,14 @@ const BillAddItem = ({
                     aria-hidden="true"
                   /> */}
               </Combobox.Button>
+              {console.log(skuFilterList,"asdhaksjdflkjafs")}
               <ul>
                 {skuFilterList.length > 0 && (
                   <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                    
                     {skuFilterList.map((item: any, idx) => (
                       <Combobox.Option
-                        key={item?.itemId}
+                        key={item?.sku?.skuId}
                         value={item}
                         className={({ active }) =>
                           classNames(
@@ -225,7 +250,7 @@ const BillAddItem = ({
                                     selected && "font-semibold"
                                   )}
                                 >
-                                  {item?.skuName}
+                                  {item?.sku?.skuName}
                                 </span>
                                 <span
                                   className={classNames(
@@ -233,7 +258,7 @@ const BillAddItem = ({
                                     selected && "font-semibold"
                                   )}
                                 >
-                                  {item?.itemInfo?.itemName}
+                                  {item?.rateCardName}
                                 </span>
                               </div>
                             </li>

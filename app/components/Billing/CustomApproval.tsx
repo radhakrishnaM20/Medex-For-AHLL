@@ -13,9 +13,10 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import { DiscountType } from "../../models/MedexOrder";
+import { DiscountType, LineItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
+import CustomPriceRemarks from "./CustomPriceRemarks";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -83,7 +84,9 @@ const CustomApproval = () => {
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [showRejectModal, setShowRejectModal] = useState(false);
-  const [checkoutHide,setCheckoutHide] = useState(false)
+  const [checkoutHide, setCheckoutHide] = useState(false);
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+
   let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -97,21 +100,25 @@ const CustomApproval = () => {
     setTimeout(() => {
       getData();
     }, 2000);
-    router.push(`/billing/viewCustomPage?orderId=${objOrderId}`)
+    router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
   };
 
   const onClickRejectionHandler = () => {
-    if (rejectRemarks === undefined || rejectRemarks === null || rejectRemarks === "") {
+    if (
+      rejectRemarks === undefined ||
+      rejectRemarks === null ||
+      rejectRemarks === ""
+    ) {
       setTitleDatavalue("Please Enter Remarks");
       setOpen(true);
-    }
-    else {
+    } else {
       let rejectSchema = {
         rejectedAt: moment(new Date()).unix(),
         rejectedReason: rejectRemarks,
         description: "",
-      }
-      apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
+      };
+      apiSchemaData.status = MedexOrderStatus.CANCELLED;
+      // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
       apiSchemaData.rejectInfo = rejectSchema;
       setShowRejectModal(false);
     }
@@ -212,6 +219,8 @@ const CustomApproval = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        apiSchemaFormat.customPriceRemarks = "";
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -227,7 +236,7 @@ const CustomApproval = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
@@ -309,6 +318,8 @@ const CustomApproval = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
 
+        apiSchemaFormat.customPriceRemarks = "";
+
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -323,14 +334,14 @@ const CustomApproval = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
             console.log(
               getDiscStatus,
               res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
               "disc status"
             );
           }
@@ -388,8 +399,8 @@ const CustomApproval = () => {
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.paymentAmount);
-    }, 0)
+        return Number(accumulator) + Number(item?.paymentAmount);
+      }, 0)
     : 0;
 
   // let dueAmount =
@@ -418,11 +429,11 @@ const CustomApproval = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.isCancelled === true
+    return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-    0);
+  0);
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -442,13 +453,13 @@ const CustomApproval = () => {
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-        ? Math.round(dueAmount) * 100
-        : 0,
+      ? Math.round(dueAmount) * 100
+      : 0,
     finalAmount: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-        ? Math.round(dueAmount) * 100
-        : 0,
+      ? Math.round(dueAmount) * 100
+      : 0,
   };
 
   const updateOpenOrder = () => {
@@ -602,7 +613,10 @@ const CustomApproval = () => {
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
-    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED && cancelReason == "") {
+    if (
+      apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
+      cancelReason == ""
+    ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
       return;
@@ -704,34 +718,34 @@ const CustomApproval = () => {
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
-        if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          res?.rateCardId === items?.rateCardId &&
-          apiSchemaData?.orderType === MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          apiSchemaData?.orderType !== MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.skuId &&
-          apiSchemaData?.orderType === MedexOrderType.CUSTOM
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        }
-      })
+          compareId = res?.itemId;
+          if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            res?.rateCardId === items?.rateCardId &&
+            apiSchemaData?.orderType === MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            apiSchemaData?.orderType !== MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.skuId &&
+            apiSchemaData?.orderType === MedexOrderType.CUSTOM
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          }
+        })
       : null;
 
     if (!itemStatus) {
@@ -778,7 +792,7 @@ const CustomApproval = () => {
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
           items?.itemInfo?.itemPrice &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM
+          apiSchemaData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -786,7 +800,7 @@ const CustomApproval = () => {
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.itemInfo?.itemPrice *
-            (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
           ? items?.itemInfo?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,
@@ -835,6 +849,7 @@ const CustomApproval = () => {
     console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
+  console.log(apiSchemaData,"asdhakjhdkahsdhajksd")
 
   return (
     <>
@@ -868,8 +883,10 @@ const CustomApproval = () => {
           setApiSchemaData={setApiSchemaData}
           approveCustomOrder={approveCustomOrder}
           onClickRejectionHandler={onClickRejectionHandler}
-          rejectRemarks={rejectRemarks} setRejectRemarks={setRejectRemarks}
-          showRejectModal={showRejectModal} setShowRejectModal={setShowRejectModal}
+          rejectRemarks={rejectRemarks}
+          setRejectRemarks={setRejectRemarks}
+          showRejectModal={showRejectModal}
+          setShowRejectModal={setShowRejectModal}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -879,19 +896,19 @@ const CustomApproval = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      {/* <div>
         {
           apiSchemaData?.rejectInfo?.rejectedReason ?
             <div style={{ marginTop: "10%" }}>
               <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
             </div> : null
         }
-      </div>
+      </div> */}
 
       <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
-          apiSchemaData.status === MedexOrderStatus.NEW ? (
+        apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
             searchItemFrom={SearchItemFrom.SKU}
             rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
@@ -900,14 +917,18 @@ const CustomApproval = () => {
         ) : null}
       </div>
 
-
       {/* <div>
         {
           ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
-
+      <div>
+        <CustomPriceRemarks
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+        />
+      </div>
       <div>
         <ItemsList
           ApiData={apiSchemaData}
@@ -918,7 +939,7 @@ const CustomApproval = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
-        // isDiscountEnabled={getDiscountStatus}
+          // isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
@@ -931,6 +952,8 @@ const CustomApproval = () => {
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
           setCheckoutHide={setCheckoutHide}
+          totalRefundableAmount={totalRefundableAmount}
+          setTotalRefundableAmount={setTotalRefundableAmount}
         />
       </div>
 
