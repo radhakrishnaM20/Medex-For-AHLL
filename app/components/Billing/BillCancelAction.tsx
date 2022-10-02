@@ -14,6 +14,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
+import { checkIsManualRevalidate } from "next/dist/server/api-utils";
 
 class ApprovalType {
   static APPROVED = "Approved";
@@ -127,7 +128,7 @@ const BillCancelAction = ({
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
       );
-      setOpen(true);
+      setOpen(true); 
       return;
     } else {
       setApprovalAmount(e.target.value);
@@ -165,6 +166,7 @@ const BillCancelAction = ({
         setOpen(true);
         return;
       }
+    
     }
 
     const creditNoteShema = {

@@ -451,12 +451,7 @@ const ItemsList = ({
                       </th>
                     )}
 
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                    >
-                      Item Status
-                    </th>
+                   
 
                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
@@ -466,6 +461,12 @@ const ItemsList = ({
                         Rate Card
                       </th>
                     ) : null}
+                     <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      Item Status
+                    </th>
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
@@ -649,14 +650,19 @@ const ItemsList = ({
                                   ? contest?.item?.itemName
                                   : contest?.itemName}
                               </div>
-                              <div>{contest?.group?.groupName}(Group )</div>
+                              {/* <div>{contest?.group?.groupName}(Group )</div>
 
                               <div>
                                 {contest?.subGroup?.subGroupName}(Sub-Group )
-                              </div>
+                              </div> */}
                             </td>
                           ) : null}
 
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardInfo?.rateCardName}
+                            </td>
+                          ) : null}
                           {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
@@ -679,12 +685,6 @@ const ItemsList = ({
                           ) : (
                             "--"
                           )}
-
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardInfo?.rateCardName}
-                            </td>
-                          ) : null}
 
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

@@ -131,7 +131,7 @@ const BillActionCenter = ({
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
     setHideCancel(true);
-    setPrintInvoice(false);
+    setPrintInvoice(false); 
   };
 
   const ReviewButtonHandler = () => {
