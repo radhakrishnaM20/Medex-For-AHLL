@@ -240,17 +240,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log({ employerInfo });
 
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-      //Need to push to prism server;
+      // Need to push to prism server;
     }
 
-    if (
-      paymentPreference &&
-      paymentPreference?.preferenceInfo?.isRegistrationFeeRequired
-    ) {
-      //Send to pending users api
-    } else {
-      // send to register user
-    }
+    // Send data to save user.
+
   }
 
   return (
