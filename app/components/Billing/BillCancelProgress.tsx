@@ -78,7 +78,7 @@ const BillCancelProgress = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
-  const [approvalAmount, setApprovalAmount] = useState(0);
+  const [approvalAmount, setApprovalAmount] = useState(-1);
 
 
 
