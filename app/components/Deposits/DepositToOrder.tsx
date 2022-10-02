@@ -37,7 +37,7 @@ export default function Deposits() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  //console.log(ordersListFromChild,"ordersListFromChild")
+
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
@@ -146,7 +146,9 @@ export default function Deposits() {
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
+            
             discountInfo: contest?.discountInfo,
+            serviceStatus:""
           };
 
           depositSku.push(lineItems);
@@ -198,10 +200,6 @@ export default function Deposits() {
         if (selectedOrderItems.length > 0) {
           for (var j = 0; j < selectedOrderItems.length; j++) {
             let objSchema = {
-              // itemId: incLineitems[j].skuId,
-              // quantity: incLineitems[j].skuQuantity,
-              // rateCardId: incLineitems[j].rateCardId,
-              // rateCardName: incLineitems[j].rateCardName,
               itemId: selectedOrderItems[j].skuId,
               itemName: selectedOrderItems[j].skuName,
               itemCode: selectedOrderItems[j].skuCode,
@@ -209,11 +207,14 @@ export default function Deposits() {
               inclusions: selectedOrderItems[j].inclusions,
               quantity:1,
               unitPrice: selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity,
-
               price: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
               group: selectedOrderItems[j].skuGroup.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
-              taxGroupInfo: selectedOrderItems[j].taxInfo,
+              //taxGroupInfo: selectedOrderItems[j].taxInfo,
+              taxGroupInfo: {
+                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId,
+                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName,
+              },
               discountInfo: selectedOrderItems[j].discountInfo,
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
@@ -231,11 +232,11 @@ export default function Deposits() {
         apiSchemaData.lineItems = selectedOrderItems;
       }
     });
+    console.log(selectedOrderItems, "joooo")
     // console.log(apiSchemaData, "CHECKKKKK");
     apiSchemaData.lineItems=newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
     let convertToOrder = {
       depositId: depositId,
-
       convertedInfo: {
         convertedAt: moment(new Date()).unix(),
         convertedBy: "",

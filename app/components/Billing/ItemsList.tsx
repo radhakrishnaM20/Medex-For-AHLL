@@ -466,6 +466,7 @@ const ItemsList = ({
                         Rate Card
                       </th>
                     ) : null}
+                    
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
@@ -601,7 +602,7 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
 
-                          {/* {MedexOrderType.CORPORATE_AGREEMENT? (
+                         
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -618,8 +619,9 @@ const ItemsList = ({
                                 )}
                               </div>
                             </td>
-                          ) : null} */}
-                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                          ) : null}
+                          {
+                          MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
