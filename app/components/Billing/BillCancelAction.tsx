@@ -166,7 +166,8 @@ const BillCancelAction = ({
         setOpen(true);
         return;
       }
-    
+    console.log("approval amount validation", approvalAmount < 0 ||
+    approvalAmount > Math.round(totalRefundableAmount) )
     }
 
     const creditNoteShema = {
@@ -333,6 +334,7 @@ const BillCancelAction = ({
           }
         }
       );
+      
     } else {
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
         if (ApiData.lineItems[i].status === LineItemStatus.cancel_requested) {

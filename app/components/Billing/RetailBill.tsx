@@ -752,7 +752,7 @@ const RetailBill = () => {
     }
   };
 
-  const updateHandler = async () => {
+  const updateHandler = async () => { 
     console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
     if (
