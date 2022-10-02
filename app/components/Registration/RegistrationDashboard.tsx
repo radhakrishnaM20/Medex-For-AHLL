@@ -133,11 +133,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let paymentPreference: any;
   let prismPreference: any;
 
-  const gender = [
-    { id: "male", title: "Male" },
-    { id: "female", title: "Female" },
-    { id: "other", title: "Other" },
-  ];
+  const genders = ["male", "female", "other"];
 
   const uploadDocuments = async (event: any) => {
     setLoading(true);
@@ -236,12 +232,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function savePatient() {
     const values = getValues();
     //alert("hi");
-    // console.log({ generalDetails });
-    // console.log({ personalInfo });
-    // console.log({ identificationDetails });
-    // console.log({ temporaryAddress });
-    // console.log({ permanentAddress });
-    // console.log({ employerInfo });
+    console.log({ generalDetails });
+    console.log({ personalInfo });
+    console.log({ identificationDetails });
+    console.log({ temporaryAddress });
+    console.log({ permanentAddress });
+    console.log({ employerInfo });
 
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
       //Need to push to prism server;
@@ -296,7 +292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     htmlFor="title"
                     className="block text-sm font-medium text-gray-700"
                   >
-                    Title*
+                    Title<span className="text-red-700">*</span>
                   </label>
                   <Controller
                     render={({ field }) => (
@@ -304,11 +300,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         id="title"
                         disabled={isViewMode}
-                        // name="title"
                         autoComplete="title"
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                         //onChange={(e) => setGeneralDetails({...field, title: e.target.value})}
-                        value={field.value}
+                        onChange={(e) => {
+                          setGeneralDetails({...generalDetails, title: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                       >
                         <option>Select</option>
                         <option value="Mr.">Mr.</option>
@@ -334,7 +331,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     htmlFor="firstName"
                     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                   >
-                    First Name*
+                    First Name<span className="text-red-700">*</span>
                   </label>
                   <Controller
                     render={({ field }) => (
@@ -345,11 +342,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => field.onChange((ee:any) => {
-                          
                         //   return {...generalDetails, firstName: ee.target.value}
                         // })}
-                        // onChange={(e) => setGeneralDetails({...generalDetails, firstName: e.target.value})}
-                        value={field?.value}
+                        onChange={(e) => {
+                          setGeneralDetails({...generalDetails, firstName: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
+                        // value={field.value}
                         placeholder="First Name"
                         //disabled={isViewMode}
                       />
@@ -378,12 +377,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     type="text"
                     name="middleName"
                     id="middleName"
-                    // onChange={(e) =>
-                    //   setGeneralDetails({
-                    //     ...generalDetails,
-                    //     middleName: e.target.value,
-                    //   })
-                    // }
+                    onChange={(e) => {
+                      setGeneralDetails({...generalDetails, middleName: e.target.value})
+                      field.onChange(e.target.value)
+                    }}
                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                     placeholder="Middle Name"
                     value={field?.value}
@@ -400,7 +397,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     htmlFor="lastName"
                     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                   >
-                    Last Name*
+                    Last Name<span className="text-red-700">*</span>
                   </label>
                   <Controller
                     render={({ field }) => (
@@ -410,10 +407,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="lastName"
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        //onChange={(e) => setGeneralDetails({...generalDetails, lastName: e.target.value})}
-                        // value={generalDetails?.lastName}
+                        onChange={(e) => {
+                          setGeneralDetails({...generalDetails, lastName: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         placeholder="Last Name"
-                        value={field?.value}
+                        // value={field?.value}
                       />
                     )}
                     name="lastName"
@@ -428,42 +427,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 </div>
                 <div>
                   <label className="text-xl font-medium text-gray-900">
-                    Gender*
+                    Gender<span className="text-red-700">*</span>
                   </label>
                   <Controller
                     render={({ field }) => (
                       <fieldset className="mt-4">
                         <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                          {gender.map((gender) => (
-                            <div key={gender.id} className="flex items-center">
-                              
+                          {genders.map((gender) => (
+                            <div key={gender} className="flex items-center">
                               <input
                                 {...field}
-                                id="gender"
+                                id={gender}
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
                                 checked={
-                                  gender.title === generalDetails?.gender
+                                  gender === generalDetails?.gender
                                 }
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                // onChange={(e) =>
-                                //   setGeneralDetails({
-                                //     ...generalDetails,
-                                //     gender: e.target.value,
-                                //   })
-                                // }
-                                // value={field.value}
-                                value={gender.title}
-                                name={gender.title}
-                          
+                                onChange={(e) => {
+                                  setGeneralDetails({...generalDetails, gender: e.target.value})
+                                  field.onChange(e.target.value)
+                                }}
+                                value={gender}
+                                name={gender}
                               />
 
                               <label
-                                htmlFor={gender.id}
-                                className="ml-3 block text-sm font-medium text-gray-700"
+                                htmlFor={gender}
+                                className="ml-3 block text-sm font-medium text-gray-700 capitalize"
                               >
-                                {gender.title}
+                                {gender}
                               </label>
                             </div>
                           ))}
@@ -488,7 +482,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="date-of-birth"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Date of Birth*
+                        Date of Birth<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -497,8 +491,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="date"
                             name="date-of-birth"
                             id="date-of-birth"
-                            // onChange={(e) => setGeneralDetails({...generalDetails, dobInEpoch: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setGeneralDetails({...generalDetails, dobInEpoch: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                             autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -520,7 +517,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="age"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Age*
+                        Age<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -531,8 +528,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="age"
                             autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setGeneralDetails({...generalDetails, age: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setGeneralDetails({...generalDetails, age: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                           />
                         )}
                         name="age"
@@ -554,7 +554,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="mobile-number"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        10 Digit Mobile Number*
+                        10 Digit Mobile Number<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -567,8 +567,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mobile-number"
                             autoComplete="mobile-number"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setGeneralDetails({...generalDetails, mobileNumber: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setGeneralDetails({...generalDetails, mobileNumber: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                           />
                         )}
                         name="mobileNumber"
@@ -600,14 +603,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         maxLength={10}
                         autoComplete="mobile-number"
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     altMobileNumber: e.target.value,
-                        //   })
-                        // }
-                        //value={generalDetails?.altMobileNumber}
-                        value={field?.value}
+                        onChange={(e) => {
+                          setGeneralDetails({...generalDetails, altMobileNumber: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
+                        // value={field?.value}
                       />
                       )}
                         name="altMobileNumber"
@@ -635,14 +635,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         id="email-address"
                         autoComplete="email"
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     emailId: e.target.value,
-                        //   })
-                        // }
-                        //value={generalDetails?.emailId}
-                        value={field?.value}
+                        onChange={(e) => {
+                          setGeneralDetails({...generalDetails, communication: {emailId: e.target.value}})
+                          field.onChange(e.target.value)
+                        }}
+                        // value={field?.value}
                       />
                       )}
                         name="emailId"
@@ -679,7 +676,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="addressProof"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Address Proof*
+                        Address Proof<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -690,8 +687,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setIdentificationDetails({...identificationDetails, addressProof: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setIdentificationDetails({...identificationDetails, addressProof: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="No ID Proof Available">
@@ -738,14 +738,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         placeholder="Identification Number"
                         autoComplete="IdentificationNumber"
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setIdentificationDetails({
-                        //     ...identificationDetails,
-                        //     addressProofNumber: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setIdentificationDetails({...identificationDetails, addressProofNumber: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         //value={identificationDetails?.addressProofNumber}
-                        value={field?.value}
+                        // value={field?.value}
                       />
                       )}
                         name="IdentificationNumber"
@@ -784,14 +782,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="MaritalStatus"
                         autoComplete="MaritalStatus"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     maritalStatus: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, maritalStatus: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         //value={personalInfo?.maritalStatus}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>SELECT</option>
                         <option value="Not applicable">Not applicable</option>
@@ -821,14 +817,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="occupation"
                         autoComplete="occupation"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     occupation: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, occupation: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         //value={personalInfo?.occupation}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>
                           SELECT
@@ -872,14 +866,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="religion"
                         autoComplete="religion"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     religion: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, religion: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={personalInfo?.religion}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>SELECT</option>
                         <option value="Hindu">Hindu</option>
@@ -912,14 +904,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="incomeGroup"
                         autoComplete="incomeGroup"
                         className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     incomeGroup: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, incomeGroup: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={generalDetails?.incomeGroup}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>SELECT</option>
                         <option value="HIGH">HIGH</option>
@@ -948,14 +938,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="education"
                         autoComplete="education"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     education: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, education: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={personalInfo?.education}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>SELECT</option>
                         <option value="Graduate/Post Graduate">
@@ -998,14 +986,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="bloodGroup"
                         autoComplete="bloodGroup"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     bloodGroup: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, bloodGroup: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={generalDetails?.bloodGroup}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>
                           SELECT
@@ -1057,14 +1043,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="relationType"
                         autoComplete="relationType"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     relationType: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, relationType: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={personalInfo?.relationType}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         <option>
                           SELECT
@@ -1095,14 +1079,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="relativeName"
                         autoComplete="relativeName"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     relativeName: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, relativeName: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         //value={personalInfo?.relativeName}
-                        value={field?.value}
+                        // value={field?.value}
                       />
                       )}
                         name="relativeName"
@@ -1125,14 +1107,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="mothersName"
                         autoComplete="mothersName"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setPersonalInfo({
-                        //     ...personalInfo,
-                        //     mothersName: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setPersonalInfo({...personalInfo, mothersName: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={personalInfo?.mothersName}
-                        value={field?.value}
+                        // value={field?.value}
                       />
                       )}
                         name="mothersName"
@@ -1160,7 +1140,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="location"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Location*
+                        Location<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -1170,8 +1150,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="location"
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setTemporaryAddress({...temporaryAddress, location: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setTemporaryAddress({...temporaryAddress, location: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                           />
                         )}
                         name="location"
@@ -1199,14 +1182,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="area"
                         autoComplete="area"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setTemporaryAddress({
-                        //     ...temporaryAddress,
-                        //     area: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setTemporaryAddress({...temporaryAddress, area: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={temporaryAddress?.area}
-                        value={field?.value}
+                        // value={field?.value}
                       />
                       )}
                       name="area"
@@ -1219,7 +1200,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="city"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        City/Village*
+                        City/Village<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -1229,8 +1210,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="city"
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setTemporaryAddress({...temporaryAddress, city: e.target.value})}
-                            value={field?.value}
+                            onChange={(e) => {
+                              setTemporaryAddress({...temporaryAddress, city: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
+                            // value={field?.value}
                           />
                         )}
                         name="city"
@@ -1248,7 +1232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="State"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        State/Province*
+                        State/Province<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -1258,7 +1242,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="state"
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => setTemporaryAddress({...temporaryAddress, state: e.target.value})}
+                            onChange={(e) => {
+                              setTemporaryAddress({...temporaryAddress, state: e.target.value})
+                              field.onChange(e.target.value)
+                            }}
                             value={field?.value}
                           />
                         )}
@@ -1288,14 +1275,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="country"
                         autoComplete="country"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setTemporaryAddress({
-                        //     ...temporaryAddress,
-                        //     country: e.target.value,
-                        //   })
-                        // }
-                        // value={temporaryAddress?.country}
-                        value={field?.value}
+                        onChange={(e) => {
+                          setTemporaryAddress({...temporaryAddress, country: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
+                        // value={field?.value}
                       />
                       )}
                       name="country"
@@ -1318,14 +1302,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="pincode"
                         autoComplete="pincode"
                         className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setTemporaryAddress({
-                        //     ...temporaryAddress,
-                        //     pincode: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setTemporaryAddress({...temporaryAddress, pincode: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={temporaryAddress?.pincode}
-                        value={field?.value}
+                        // value={field?.value}
                       />
                       )}
                       name="pincode"
@@ -1370,12 +1352,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="location"
                           autoComplete="location"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     location: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, location: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.location}
                           value={field?.value}
                         />
@@ -1400,14 +1380,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="area"
                           autoComplete="area"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     area: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, area: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.area}
-                          value={field?.value}
+                          // value={field?.value}
                         />
                         )}
                         name="parmanentarea"
@@ -1430,14 +1408,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="city"
                           autoComplete="city"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     city: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, city: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.city}
-                          value={field?.value}
+                          // value={field?.value}
                         />
                         )}
                         name="parmanentcity"
@@ -1460,14 +1436,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="state"
                           autoComplete="state"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     state: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, state: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.state}
-                          value={field?.value}
+                          // value={field?.value}
                         />
                         )}
                         name="parmenentstate"
@@ -1490,14 +1464,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="country"
                           autoComplete="country"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     country: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, country: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.country}
-                          value={field?.value}
+                          // value={field?.value}
                         />
                         )}
                         name="permanentCountry"
@@ -1520,12 +1492,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="pincode"
                           autoComplete="pincode"
                           className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          // onChange={(e) =>
-                          //   setPermanentAddress({
-                          //     ...permanentAddress,
-                          //     pincode: e.target.value,
-                          //   })
-                          // }
+                          onChange={(e) => {
+                            setPermanentAddress({...permanentAddress, pincode: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
                           // value={permanentAddress?.pincode}
                         />
                         )}
@@ -1566,14 +1536,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="employerName"
                         autoComplete="employerName"
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setEmployerInfo({
-                        //     ...employerInfo,
-                        //     employerName: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setEmployerInfo({...employerInfo, employerName: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={employerInfo?.employerName}
-                        value={field?.value}
+                        // value={field?.value}
                       >
                         {sponsorsList?.map((list:any)=>(
                             <option>{list.employerName}</option>
@@ -1602,12 +1570,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         placeholder="EmployeeId"
                         autoComplete="EmployeeId"
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setEmployerInfo({
-                        //     ...employerInfo,
-                        //     employeeId: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setEmployerInfo({...employerInfo, employeeId: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={employerInfo?.employeeId}
                       />
                       )}
@@ -1633,12 +1599,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         placeholder="Document Name"
                         autoComplete="Document Name"
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        // onChange={(e) =>
-                        //   setEmployerInfo({
-                        //     ...employerInfo,
-                        //     documents: e.target.value,
-                        //   })
-                        // }
+                        onChange={(e) => {
+                          setEmployerInfo({...employerInfo, name: e.target.value})
+                          field.onChange(e.target.value)
+                        }}
                         // value={employerInfo?.documents.name}
                         value={field?.value}
                       />
