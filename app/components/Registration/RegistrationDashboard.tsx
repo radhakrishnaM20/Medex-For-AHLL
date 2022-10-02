@@ -191,13 +191,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const sponsors = await iamService.getCorporates();
       setSponsorsList(sponsors?.data?.employers);
 
-      setPrsimPreference(await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-      ));
+      const prismPreference = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.USER_PRISM_INTEGRATION)
+      setPrsimPreference(prismPreference);
 
-      setPayamentPreference(await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_REGISTRATION_FEE
-      ));
+
+      const paymentPreference = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.USER_REGISTRATION_FEE)
+      setPayamentPreference(paymentPreference);
 
       console.log({
         sponsors: sponsors?.data?.employers,
@@ -205,12 +204,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         paymentPreference
       });
 
-      generateUHID();
+      generateUHID(prismPreference);
       // getFormData();
     })();
   }, [isViewMode]);
 
-  let generateUHID: any = async () => {
+  let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
     const patient = await iamService.getUserByUHID(uhid);
@@ -240,7 +239,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     const body = {
-      prismUHID,
+      uhid: prismUHID,
       appUserDisplayId: prismUHID,
       appUserInfo,
       employerInfo,
