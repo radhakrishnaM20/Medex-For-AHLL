@@ -33,8 +33,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [editStatus] = useState(router.query?.editStatus);
   const [isViewMode, setIsViewMode] = useState();
-  // const [paymentPreference, setPayamentPreference] = useState<any>(null);
-  // const [prismPreference, setPrsimPreference] = useState<any>(null);
+  const [paymentPreference, setPayamentPreference] = useState<any>(null);
+  const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const webcamRef = useRef<Webcam>(null);
 
@@ -118,10 +118,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ],
   });
 
-  const [registrationInfo, setRegistrationInfo] = useState<any>({
-    registrationFeeRequired: true,
-    registrationFee: "5000",
-  });
 
   const videoConstraints = {
     width: 3000,
@@ -130,8 +126,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
-  let paymentPreference: any;
-  let prismPreference: any;
 
   const genders = ["male", "female", "other"];
 
@@ -193,22 +187,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      console.log("testingggggggggggggggggggggg");
+
       const sponsors = await iamService.getCorporates();
       setSponsorsList(sponsors?.data?.employers);
-      console.log(sponsors?.data?.employers, "sponsors?.data?.employers");
 
-      prismPreference = await iamService.getPreferenceByPreferenceType(
+      setPrsimPreference(await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-      );
-      paymentPreference = await iamService.getPreferenceByPreferenceType(
+      ));
+
+      setPayamentPreference(await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_REGISTRATION_FEE
-      );
+      ));
 
       console.log({
         sponsors: sponsors?.data?.employers,
-        prismPreference: prismPreference?.data?.preference,
-        paymentPreference: paymentPreference?.data?.preference,
+        prismPreference,
+        paymentPreference
       });
 
       generateUHID();
@@ -229,9 +223,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return generateUHID();
   };
 
-  function savePatient() {
-    const values = getValues();
-    //alert("hi");
+  async function savePatient() {
     console.log({ generalDetails });
     console.log({ personalInfo });
     console.log({ identificationDetails });
@@ -239,12 +231,33 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log({ permanentAddress });
     console.log({ employerInfo });
 
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-      // Need to push to prism server;
+    const appUserInfo = {
+      ...generalDetails,
+      personalInfo,
+      identificationDetails,
+      temporaryAddress,
+      permanentAddress
     }
 
-    // Send data to save user.
+    const body = {
+      prismUHID,
+      appUserDisplayId: prismUHID,
+      appUserInfo,
+      employerInfo,
+      registrationInfo: {
+        registrationFeeStatus: paymentPreference?.preferenceInfo?.isRegistrationFeeRequired ? "PENDING_PAYMENT" : 'NOT_REQUIRED',
+        registrationFeeRequired: true,
+        registrationFee: paymentPreference?.preferenceInfo?.isRegistrationFeeRequired ? paymentPreference?.preferenceInfo?.registrationFee : 0
+      },
+    }
 
+    console.log("bodyyy", body);
+
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+      await iamService.pushPatientToPrism(body);
+    }
+
+    const user = await iamService.addUser(body);
   }
 
   return (

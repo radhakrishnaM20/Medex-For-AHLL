@@ -35,7 +35,9 @@ class IAM {
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
       data,
-    });
+    }).then((res: any) => {
+      return res?.data?.user;
+    });;
   }
 
   updateUser(data: any) {
@@ -157,7 +159,15 @@ class IAM {
     });
   }
 
-  
+  pushPatientToPrism(body: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.pushToPrism}`,
+      data: body
+    }).then((res: any) => {
+      return res?.data?.uhid;
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;

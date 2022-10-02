@@ -39,6 +39,7 @@ class CONFIG {
           // searchUserByPhoneNumber: "users/search/phone",
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
+          pushToPrism: "prism/users/push"
         },
         facilities: {
           addOrUpdateFacility: "facilities/add",
