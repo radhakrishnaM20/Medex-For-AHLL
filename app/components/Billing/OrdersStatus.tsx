@@ -485,7 +485,7 @@ const OrderStatus = () => {
 
 
 
-            <div className="">
+            {/* <div className="">
                 <div className="pt-6 flex flex-row m-4 sm:w-full " >
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.OPEN)}>
                         <div>
@@ -558,16 +558,16 @@ const OrderStatus = () => {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
 
             <div className="px-4 pt-6 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
-                    <div className="sm:flex-auto">
+                    {/* <div className="sm:flex-auto">
                         <h1 className="text-xl font-semibold text-gray-900">{status.toLocaleUpperCase()} ORDERS </h1>
                         <p className="mt-2 text-sm text-gray-700">
                             A list of all the Orders in This Facility account including their name, title, email and Order Status.
                         </p>
-                    </div>
+                    </div> */}
                     {/* <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
                         <button
                             type="button"
@@ -578,7 +578,7 @@ const OrderStatus = () => {
                     </div> */}
                 </div>
                 <div className="inline-block bg-white  min-w-full py-4 my-4 align-middle md:px-6 lg:px-8">
-                    <div className="grid grid-rows-1">
+                    {/* <div className="grid grid-rows-1">
                         <div className="flex justify-between">
                             <div className="flex justify-self-center">
                                 <h1 className="text-xl font-bold self-center">Total Cash :</h1>
@@ -589,14 +589,14 @@ const OrderStatus = () => {
                             <div>2</div>
                             <div>3</div>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
                 <div className="mt-8 flex flex-col max-h-96">
                     <div className="-my-2 -mx-4 overflow-y-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                                 <table className="min-w-full divide-y divide-gray-300">
-                                    <thead className="bg-gray-50">
+                                    {/* <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
                                                 S.No
@@ -625,12 +625,9 @@ const OrderStatus = () => {
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                 Order Type
                                             </th>
-                                            {/* <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                <span className="sr-only">Edit</span>
-                                            </th> */}
                                         </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-200 bg-white">
+                                    </thead> */}
+                                    {/* <tbody className="divide-y divide-gray-200 bg-white">
                                         {ordersFilter?.filterData ? ordersFilter?.filterData?.map((order: any, idx: any) => (
                                             <tr key={order?.orderId}>
                                                 <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
@@ -646,7 +643,7 @@ const OrderStatus = () => {
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.orderType}</td>
                                             </tr>
                                         )) : <p className="p-10">No Data Found</p>}
-                                    </tbody>
+                                    </tbody> */}
                                 </table>
                             </div>
                         </div>
