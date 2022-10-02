@@ -238,6 +238,13 @@ class AHLLBilling {
       data,
     })
   }
+  updateConsultionInfo(orderId:string,lineItemId:string,itemId:string,data: any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateConsultion}/${orderId}/${lineItemId}/${itemId}`,
+      data,
+    })
+  }
 
 }
 

@@ -54,6 +54,7 @@ class CONFIG {
           updateCancelledLineItems: 'LineItems-Cancellation/updateLineItem',
           getCancelledLineItem: 'LineItems-Cancellation/getLineItem',
           deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
+          updateConsultion:"orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList"
 
         },
@@ -66,8 +67,8 @@ class CONFIG {
 
         break;
       case "play":
-        //  configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+         //configObj.url = "http://localhost:3002";
+       configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";
