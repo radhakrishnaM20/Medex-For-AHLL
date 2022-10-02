@@ -124,6 +124,14 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
     });
   }
+  getPreferenceByPreferenceType(preferenceType: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+    }).then((res: any) => {
+      return res?.data?.preference;
+    });;
+  }
 
   getConsultationRateCards() {
     return axios({
@@ -148,6 +156,8 @@ class IAM {
       return res?.data?.user;
     });
   }
+
+  
 }
 const iamService = new IAM();
 export default iamService;

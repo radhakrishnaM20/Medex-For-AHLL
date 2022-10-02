@@ -57,6 +57,7 @@ class CONFIG {
         },
         preferences: {
           getPreferences: "preferences",
+          getPreferenceByPreferenceType: "preferences/preferenceType/"
         },
       },
     };

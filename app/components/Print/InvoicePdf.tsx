@@ -66,7 +66,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
     // console.log(billing, windowUrl, "window and billing");
     // console.log(exchangeToken, "authToken");
     // console.log(payment, "authToken");
-    // setOpen(false)
+    //setOpen(false)
 
   };
 
