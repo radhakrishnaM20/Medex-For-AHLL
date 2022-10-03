@@ -46,6 +46,20 @@ class DoctorTariffPlanService {
       url: `${this.doctorTariffPlan.url}/${this.doctorTariffPlan.path.ahllEmployer.getActiveTariffPlan}`,
     });
   }
+
+  getVisitType(
+    patientId: any,
+    clientId: any,
+    doctorId: any,
+    reviewDays: any,
+    reviewsAllowed: any
+  ) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.doctorTariffPlan.url}/${this.doctorTariffPlan.path.ahllEmployer.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
+    });
+  }
+
   updateDoctorTariffPlanById(
     doctorTariffPlanBody: any,
     doctorTariffPlanId: any

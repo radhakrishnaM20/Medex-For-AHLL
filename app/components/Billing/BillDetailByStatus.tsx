@@ -235,7 +235,7 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPostInPage, "all data");
+  console.log(currentPost, "all data");
 
   return (
     <>

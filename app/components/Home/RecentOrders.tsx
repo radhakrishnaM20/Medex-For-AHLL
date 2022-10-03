@@ -115,10 +115,22 @@ const RecentOrders = () => {
                           // }}
                           className={
                             res?.status === MedexOrderStatus.OPEN
-                              ? "cursor-pointer flex-shrink-0 px-4 py-2 text-green-800 text-sm font-medium bg-green-100 rounded-full"
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : res?.status === MedexOrderStatus.PENDING
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                               : res?.status === MedexOrderStatus.CLOSED
-                              ? "cursor-pointer flex-shrink-0 px-4 py-2 text-blue-800 text-sm font-medium bg-blue-100 rounded-full"
-                              : "cursor-pointer inline-flex items-center shadow-sm px-2.5 py-0.5 border border-gray-300 text-sm leading-5 font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50"
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                              : res?.status ===
+                                MedexOrderStatus.CANCELLED
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : res?.status ===
+                                MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : res?.status ===
+                              MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
+                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full w-full text-center"
+                           
+                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {res?.status}

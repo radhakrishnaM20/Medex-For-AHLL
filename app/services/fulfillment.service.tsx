@@ -64,6 +64,13 @@ class FulfillmentService {
         url: `${this.ordersConfig.url}/${this.config.fulfillmentByOrderId}/${orderId}`,
     });
   }
+  addDoctorInfoToFulfillment(fulfillmentId:string,data:any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.config.addDoctorToFulfillment}/${fulfillmentId}`,
+      data
+  });
+  }
 }
 
 const fulfillmentService = new FulfillmentService();
