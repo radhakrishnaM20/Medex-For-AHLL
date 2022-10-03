@@ -27,6 +27,11 @@ export default function DownloadPopup({open, setOpen}:any) {
     console.log(exchangeToken, "this is the exchange token")
   };
 
+  const cancelFun = () => {
+    setOpen(false);
+    setDownload(false);
+  }
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
@@ -73,7 +78,7 @@ export default function DownloadPopup({open, setOpen}:any) {
                   <button
                     type="button"
                     className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-1 md:mt-0 md:text-sm"
-                    onClick={() => setOpen(false)}
+                    onClick={() => cancelFun()}
                     ref={cancelButtonRef}
                   >
                     Cancel

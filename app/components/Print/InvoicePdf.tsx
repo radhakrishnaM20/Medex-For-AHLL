@@ -34,6 +34,8 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
       {download===true ? sendWindowUrl() : null} 
   }, [download,open]);
 
+  
+
   console.log(orderId, "invoice data");
 
   // console.log(invoiceData, "InvoiceData")

@@ -118,6 +118,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ],
   });
 
+  const[imgUrl, setImgUrl] = useState<any>({
+    data:""
+  });
 
   const videoConstraints = {
     width: 3000,
@@ -1645,16 +1648,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                           </svg>
                           <span className="px-4 text-sm">Add Documents</span>
-                          
+                          <Controller
+                        render={({ field }) => (
                           <input
-                         
+                          {...field}
                             type="file"
                             className="hidden"
                             //defaultFile={blobUrl}
-                            onChange={(e) => uploadDocuments(e)}
+                            //onChange={(e) => uploadDocuments(e)}
                             //value={field?.value}
                            // value={field?.docsUrl}
+                           onChange={(e) => {
+                            uploadDocuments(e), 
+                            setEmployerInfo({...employerInfo, url: e.target.value})
+                            field.onChange(e.target.value)
+                          }}
+                          value={field?.value}
                           />
+                          )}
+                          name="url"
+                          control={control}
+                          rules={{ required: false }}
+                        />
                         </label>
                          
                       ) : (
@@ -1706,15 +1721,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     <div>
                       {url === null ? (
+                      //  <Controller
+                      //  render={({ field }) => (
                         <Webcam
+                        //{...field}
                           audio={false}
                           width={640}
                           height={1460}
                           ref={webcamRef}
                           className="w-40"
                           screenshotFormat="image/jpeg"
+                          // onChange={(e) => {
+                          //   setImgUrl({...imgUrl, data: e.target.value})
+                          //   field.onChange(e.target.value)
+                          // }}
+                          //value={field?.value}
                           //videoConstraints={videoConstraints}
                         />
+                      //   )}
+                      //   name="data"
+                      //   control={control}
+                      //   rules={{ required: false }}
+                      // />
                       ) : (
                         <div>
                           <img src={url} alt="Capture" />

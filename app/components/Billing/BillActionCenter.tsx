@@ -958,11 +958,6 @@ const BillActionCenter = ({
       </div>
       <div>
         <DownloadPopup open={showPopup} setOpen={setShowPopup} />
-        {/* <DownloadPopupEstimate
-        orderID= {ApiData}
-        open={showPopupEstimate}
-        setOpen={setShowPopupEstimate}
-        /> */}
       </div>
       <div>
         <CancelRemarksDialogBox
