@@ -72,7 +72,7 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [regLineItemsData, setRegLineItemsData] = useState([]);
-
+const[orderId,setOrderId]=useState('')
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
@@ -384,6 +384,7 @@ const RetailBill = () => {
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
+        setOrderId(res?.data?.orderId)
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
@@ -736,9 +737,7 @@ const RetailBill = () => {
 
           setOpen(true);
           console.log(apiSchemaData, "api data in estimate routing");
-          router.push(
-            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`
-          );
+        
         }
       } else {
         updateOpenOrder();
@@ -873,6 +872,15 @@ const RetailBill = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  useEffect(()=>{
+    if(router?.query?.visitId && orderId){
+      console.log('calling condition')
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`
+      );
+    }
+  },[orderId])
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
