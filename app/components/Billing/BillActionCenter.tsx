@@ -158,7 +158,7 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
-  };
+  }; 
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 

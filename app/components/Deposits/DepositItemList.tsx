@@ -249,7 +249,7 @@ const ItemsList = ({
           if (items?.itemType !== Sku_Type?.PACKAGE) {
             for (let i = 0; i < items?.quantity; i++) {
               items.serviceStatus = "";
-              orderItems.push(items);
+              orderLineItems.push(items);
               setOrderItems(orderItems);
             }
             setOrderItems(orderLineItems);
@@ -304,7 +304,7 @@ const ItemsList = ({
           for (let i = 0; i < test?.skuQuantity; i++) {
             test.serviceStatus = "";
             // alert("Hi");
-            orderItems.push(test);
+            orderLineItems.push(test);
           }
         });
         //to remove table item data from inclusions in type package
@@ -312,7 +312,7 @@ const ItemsList = ({
 
         {
           tableItemData[0]?.inclusions?.length
-            ? orderItems.splice(0, 1)
+            ? orderLineItems.splice(0, 1)
             : "";
         }
 
