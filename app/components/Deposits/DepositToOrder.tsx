@@ -37,7 +37,7 @@ export default function Deposits() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+console.log(tableItemData, "table item data schema for tax")
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
@@ -86,12 +86,12 @@ export default function Deposits() {
           (depositSchemaFormat.cancelInfo.cancelledBy =
             res?.data?.depositData?.cancelInfo?.cancelledBy),
           (depositSchemaFormat.cancelInfo.description = ""),
-          depositSchemaFormat.openInfo.openedAt =moment(new Date()).unix();
-            // res?.data?.depositData?.openInfo?.openedAt);
-        depositSchemaFormat.openInfo.openedBy ="";
-          // res?.data?.depositData?.openInfo?.openedBy;
-        depositSchemaFormat.openInfo.description ="";
-          // res?.data?.depositData?.openInfo?.description;
+          (depositSchemaFormat.openInfo.openedAt = moment(new Date()).unix());
+        // res?.data?.depositData?.openInfo?.openedAt);
+        depositSchemaFormat.openInfo.openedBy = "";
+        // res?.data?.depositData?.openInfo?.openedBy;
+        depositSchemaFormat.openInfo.description = "";
+        // res?.data?.depositData?.openInfo?.description;
 
         depositSchemaFormat.closedInfo.closedAt =
           res?.data?.depositData?.closedInfo?.closedAt;
@@ -118,7 +118,7 @@ export default function Deposits() {
 
         res?.data?.depositData?.skus.map((contest: any) => {
           console.log(
-            tableItemData?.[0]?.inclusions.length,
+            contest,
             "tableItemData?.[0]?.itemType"
           );
 
@@ -145,10 +145,22 @@ export default function Deposits() {
             isCancelled: false,
             status: "", // will be added in fulfillments
             statusLog: [],
-            taxInfo: contest?.taxInfo,
-            
+            //taxInfo: contest?.taxInfo,
+            // taxGroupInfo: {
+            //   taxGroupId: "",
+            //   taxGroupName: "",
+            // },
+            taxGroupInfo: {
+              taxGroupId: contest?.taxInfo
+                ? contest?.taxInfo
+                : contest?.taxGroup?.taxGroupId,
+              taxGroupName: contest?.taxGroupName
+                ? contest?.taxGroupName
+                : contest?.taxGroup?.taxGroupName,
+            },
+
             discountInfo: contest?.discountInfo,
-            serviceStatus:""
+            serviceStatus: "",
           };
 
           depositSku.push(lineItems);
@@ -164,6 +176,7 @@ export default function Deposits() {
 
         setApiSchemaData(depositSchemaFormat);
       });
+      console.log(tableItemData, "hhhhhhhh")
 
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
@@ -191,6 +204,8 @@ export default function Deposits() {
       orderItems.quantity = 1;
     });
     console.log(selectedOrderItems, incLineitems, tableItemData, "createOrder");
+    console.log(selectedOrderItems, "workk");
+
     tableItemData.map((tables) => {
       if (
         tables?.itemType === Sku_Type.PACKAGE ||
@@ -205,20 +220,46 @@ export default function Deposits() {
               itemCode: selectedOrderItems[j].skuCode,
               itemDescription: selectedOrderItems[j].skuDescription,
               inclusions: selectedOrderItems[j].inclusions,
-              quantity:1,
-              unitPrice: selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity,
-              price: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
+              quantity: 1,
+              unitPrice:
+                selectedOrderItems[j].skuPrice /
+                selectedOrderItems[j].skuQuantity,
+              price: Number(
+                selectedOrderItems[j].skuPrice /
+                  selectedOrderItems[j].skuQuantity
+              ),
               group: selectedOrderItems[j].skuGroup.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
-              //taxGroupInfo: selectedOrderItems[j].taxInfo,
+            //  taxGroupInfo: selectedOrderItems[j].taxInfo,
+
               taxGroupInfo: {
-                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId,
-                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName,
+                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId ? 
+                selectedOrderItems[j].taxGroup.taxGroupId:
+                selectedOrderItems[j].taxGroupId,
+                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName ?
+                selectedOrderItems[j].taxGroup.taxGroupName :
+                selectedOrderItems[j].taxGroupName
+                ,
               },
+              // taxGroupInfo: {
+              //   taxGroupId: selectedOrderItems[j].sku?.taxGroup?.taxGroupId
+              //     ? selectedOrderItems[j]?.sku?.taxGroup?.taxGroupId
+              //     : selectedOrderItems[j]?.taxGroup?.taxGroupId,
+              //   taxGroupName: selectedOrderItems[j]?.sku?.taxGroup?.taxGroupName
+              //     ? contest?.sku?.taxGroup?.taxGroupName
+              //     : contest?.taxGroup?.taxGroupName,
+              // },
+              
               discountInfo: selectedOrderItems[j].discountInfo,
               // targetFacilityInfo: targetFacilityInfo,
-              netValue: Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
-              totalAfterDiscount:Number(selectedOrderItems[j].skuPrice/selectedOrderItems[j].skuQuantity),
+              netValue: Number(
+                selectedOrderItems[j].skuPrice /
+                  selectedOrderItems[j].skuQuantity
+              ),
+              totalAfterDiscount: Number(
+                selectedOrderItems[j].skuPrice /
+                  selectedOrderItems[j].skuQuantity
+              ),
               statusLog: [],
               remarks: "",
               status: "", // will be added in fulfillments
@@ -232,9 +273,10 @@ export default function Deposits() {
         apiSchemaData.lineItems = selectedOrderItems;
       }
     });
-    console.log(selectedOrderItems, "joooo")
+    console.log(selectedOrderItems, "joooo");
     // console.log(apiSchemaData, "CHECKKKKK");
-    apiSchemaData.lineItems=newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
+    apiSchemaData.lineItems =
+      newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems;
     let convertToOrder = {
       depositId: depositId,
       convertedInfo: {
@@ -339,16 +381,19 @@ export default function Deposits() {
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
       />
-
+      {console.log(tableItemData, "table dataaaa")}
       <div className="float-right md:flex md:items-center md:justify-between">
         <div className=" mt-4 flex md:mt-0 md:ml-4">
-          <button
-            type="button"
-            onClick={createOrder}
-            className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            Create Order
-          </button>
+          {tableItemData?.[0]?.inclusions.length > 0 ||
+          selectedOrderItems.length ? (
+            <button
+              type="button"
+              onClick={createOrder}
+              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Create Order
+            </button>
+          ) : null}
         </div>
       </div>
     </>

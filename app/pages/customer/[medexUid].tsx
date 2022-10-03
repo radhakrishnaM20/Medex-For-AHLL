@@ -189,6 +189,7 @@ export default function MedexUid() {
     }, [router]);
 
     const Placeorder = async (e: any) => {
+        console.log(e,"E in custom button click")
         let flowName = e.value;
         console.log(flowName, "values of flow");
         let employerInfo: any = null;

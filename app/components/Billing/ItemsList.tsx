@@ -560,6 +560,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
+                      console.log("mmm", contest)
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -623,7 +624,8 @@ const ItemsList = ({
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
-                                {contest.inclusions ? (
+
+                                {contest.inclusions && contest?.customAttributes ? (
                                   <a
                                     onClick={(e) => showCustomSlider(contest)}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
