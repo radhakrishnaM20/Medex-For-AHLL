@@ -58,11 +58,13 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
+          console.log(data,"data from table")
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data.inclusions.map((inc: any) => {
+              console.log(inc,"inc data for inclusion")
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
@@ -87,7 +89,7 @@ const ItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount;
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: data?.price
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
