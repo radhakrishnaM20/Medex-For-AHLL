@@ -89,7 +89,8 @@ const ItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: data?.price
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: (data?.price - data?.sponsorshipAmount)
+            console.log("data corporate", data)
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
@@ -644,8 +645,7 @@ const ItemsList = ({
                               {contest?.itemName}
                             </td>
                           ) : null}
-                          {/* {console.log("ratecard name check", contest)} */}
-                          {ApiData?.orderType ===
+                          {/* {ApiData?.orderType ===
                           MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
@@ -653,19 +653,16 @@ const ItemsList = ({
                                   ? contest?.item?.itemName
                                   : contest?.itemName}
                               </div>
-                              {/* <div>{contest?.group?.groupName}(Group )</div>
-
-                              <div>
-                                {contest?.subGroup?.subGroupName}(Sub-Group )
-                              </div> */}
+                             
                             </td>
-                          ) : null}
+                          ) : null} */}
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
+                          
                           {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td

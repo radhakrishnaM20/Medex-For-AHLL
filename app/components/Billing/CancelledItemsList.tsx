@@ -91,7 +91,7 @@ const CancelledItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount;
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: (data?.price - data?.sponsorshipAmount)
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
