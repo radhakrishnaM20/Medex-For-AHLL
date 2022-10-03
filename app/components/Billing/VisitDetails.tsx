@@ -63,7 +63,7 @@ const VisitDetails = ({
                 <CheckCircleIcon className="h-6 fill-lime-600" />
 
                 <div className="ml-3">
-                  Review used on{" "}
+                Visited  on{" "}
                   <span className="font-bold">{visits?.displayDate}</span>
                 </div>
               </div>
@@ -110,7 +110,7 @@ const VisitDetails = ({
                     {visitData.reviewsLeft}
                   </td>
                   <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                    {/* {selectedDoctorDetails?.reviewDaysLeft} */}15
+                     {visitData?.reviewDaysLeft} 
                   </td>
                   <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                   ₹{selectedDoctorDetails?.reviewVisitTariff}
