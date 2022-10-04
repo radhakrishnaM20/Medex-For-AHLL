@@ -350,7 +350,7 @@ const EstimatePdf = ({
             </div>
           </dl>
         </div> */}
-        <div class="grid grid-cols-2 divide-x-2 mt-2">
+        <div className="grid grid-cols-2 divide-x-2 mt-2">
           <div className="ml-4">
             <span className="text-base font-normal text-gray-900">
               Total Amount
