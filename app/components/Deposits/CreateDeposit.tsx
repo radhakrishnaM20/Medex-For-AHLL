@@ -308,6 +308,12 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         setAlertMessage("You cannot deposit more than " + apiSchemaData?.totalAmount);
         setOpen(true);
       }
+      
+       if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
+        console.log(apiSchemaData, "workingg :)" );
+        setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
+        setOpen(true);
+       }
    }
     
     else{
@@ -355,6 +361,8 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         // depositId={depositId}
 
         ApiData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
+
         updateHandler={updateHandler}
         //EstimateHandler={EstimateHandler}
         partialAmountChange={partialAmountChange}

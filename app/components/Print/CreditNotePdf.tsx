@@ -69,8 +69,6 @@ const CreditNotePdf = ({
                 new Date().getFullYear()
               }`}</p>
             </div>
-            {/* <div className="flex col pr-6">
-          </div> */}
           </div>
           <div className="ml-3 pt-3 grid pb-3 grid-cols-2 gap-4 w-full">
             <div className="text-md text-gray-700 pt-2 pb-1">
@@ -311,17 +309,14 @@ const CreditNotePdf = ({
                 ></img>
               </div>
               <div className="grid grid-cols-1 my-4 ">
-                <p className="text-xs text-gray-500">{`Facility : ${creditNote?.facilityInfo?.facilityName}`}</p>
+                <p className="text-xs text-gray-500">{`Facility :${creditNote?.facilityInfo?.facilityName}`}</p>
                 <p className="text-xs text-gray-500">{`Address : 1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
-                <h1 className="text-xs text-gray-500 mb-1">
-                  {" "}
-                  APOLLO SPECIALTY HOSPITALS PRIVATE LIMITED
-                </h1>
+                <h1 className="text-xs text-gray-500 mb-1">  APOLLO SPECIALTY HOSPITALS PRIVATE LIMITED</h1>
                 <p className="text-xs text-gray-500 mb-1">{`Visit Us:www.apollocradle.com || Write to us :Kondapur@apollocradle.com`}</p>
                 <p className="text-xs text-gray-500">{`Regd.Office : 1-10-162/2 , Kondapur , Hyderabad , 500090, Telangana`}</p>
               </div>
             </div>
-            <div className="mt-8 border-l-4 border-gray-300 ">
+            <div className="mt-8 border-l-4 border-gray-300">
               <h1 className="text-sm text-gray-500 ml-2">{`GSTIN:36AADCN1803G1ZU`}</h1>
               <p className="text-xs text-gray-500 ml-2">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
             </div>
