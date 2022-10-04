@@ -758,7 +758,7 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
 
   useEffect(()=>{
     if(router?.query?.visitId && orderId){
@@ -767,7 +767,8 @@ const CorporateBill = () => {
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
       );
-      getData()
+      router.query.orderId=orderId
+      router.query.visitId=null
     }
   },[orderId])
 

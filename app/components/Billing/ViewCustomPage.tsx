@@ -849,7 +849,7 @@ const ViewCustomPage = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
 
   useEffect(()=>{
     if(router?.query?.visitId && orderId){
@@ -857,6 +857,8 @@ const ViewCustomPage = () => {
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
       );
+      router.query.orderId=orderId
+      router.query.visitId=null
     }
   },[orderId])
 
