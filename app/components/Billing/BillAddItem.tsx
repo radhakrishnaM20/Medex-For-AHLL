@@ -97,13 +97,13 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     }
   };
   useEffect(() => {
-    //subGroupService(rateCardId, serviceGroup);
+    subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
     gettingRateCardList();
   }, []);
   useEffect(() => {
-    //groupService(rateCardId);
+    groupService(rateCardId);
   }, [rateCardId, getRateCardIds]);
   useEffect(() => {
     settingAllRateCard();

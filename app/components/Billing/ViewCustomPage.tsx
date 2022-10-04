@@ -95,6 +95,8 @@ const ViewCustomPage = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [orderId, setOrderId] = useState("");
+
 
   let estimateRoutingStatus = false;
 
@@ -422,7 +424,9 @@ const ViewCustomPage = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
+
+
+        setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
         //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
@@ -539,6 +543,7 @@ const ViewCustomPage = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        setOrderId(res?.data?.orderId)
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
@@ -704,9 +709,9 @@ const ViewCustomPage = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
-          router.push(
-            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`
-          );
+          // router.push(
+          //   `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`
+          // );
         }
       } else {
         // UpdateOrdersData();
@@ -845,6 +850,15 @@ const ViewCustomPage = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  useEffect(()=>{
+    if(router?.query?.visitId && orderId){
+      console.log('calling condition')
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
+      );
+    }
+  },[orderId])
 
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;

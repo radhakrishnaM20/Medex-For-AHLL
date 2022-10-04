@@ -193,6 +193,7 @@ const[orderId,setOrderId]=useState('')
           "apiSchemaFormat order in order id func"
         );
 
+
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
 
@@ -879,8 +880,9 @@ const[orderId,setOrderId]=useState('')
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`
       );
+     
     }
-  },[orderId])
+  },[orderId,router])
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
