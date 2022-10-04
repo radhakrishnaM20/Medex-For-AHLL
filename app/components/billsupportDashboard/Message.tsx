@@ -29,7 +29,7 @@ const Message = ({ apiSchemaData,setApiSchemaData,creditAt, setCreditAt,reason,s
           id="clientType"
           name="clientType"
           autoComplete="clientType"
-          value={creditAt.clientType}
+        //  value={creditAt.clientType}
           onChange={(e) => handleChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
 
@@ -43,7 +43,7 @@ const Message = ({ apiSchemaData,setApiSchemaData,creditAt, setCreditAt,reason,s
           id="refundMode"
           name="refundMode"
           autoComplete="refundMode"
-          value={creditAt.refundMode}
+          //value={creditAt.refundMode}
           onChange={(e) => handleChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
 

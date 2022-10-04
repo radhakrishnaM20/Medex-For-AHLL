@@ -3,7 +3,7 @@ import { CheckIcon } from "@heroicons/react/outline";
 import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
-import Message from "../billsupportDashboard/Message";
+import Message from "./Message";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiData,creditAt,setCreditAt,setApiSchemaData,cancelPackage,reason,setReason}: any) => {
@@ -11,7 +11,7 @@ const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiDa
   
 
   const disableModule = () => {
-    setOpenCancelRemarks(false);
+    setOpenCancelRemarks(false); 
     
   };
   

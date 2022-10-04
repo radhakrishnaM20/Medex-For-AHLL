@@ -137,20 +137,20 @@ function DepositPanel(Mnumber: any) {
                             </td>
 
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              <button 
-                              className={
+                           
+                               {/* className={
                                 (contest?.depositStatus === DepositStatus.DEPOSITED )
-                                ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-yellow-200 hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                                ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs  shadow-sm text-black "
                                 : ( contest?.depositStatus === DepositStatus.CONVERTED) 
                                 ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-green-200 hover:bg-green-300  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" 
                                 : (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS || contest?.depositStatus === DepositStatus.CANCELLED) 
                                 ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-red-200 hover:bg-red-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" 
                                 : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-blue-200 hover:bg-blue-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
-                                }
-                                >
+                                } */}
+                                
                                 {contest?.depositStatus} 
                               
-                              </button>
+                             
                             </td>
 
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">

@@ -32,7 +32,8 @@ const router = useRouter()
 
         //sendWindowUrl()
       });
-  }, [loggedInUser]);
+      {downloadCreditNote == true? sendWindowUrl() : null}
+  }, [downloadCreditNote,open,loggedInUser]);
   console.log(creditNote, "ccccccc")
 
   const sendWindowUrl = () => {
@@ -53,7 +54,7 @@ const router = useRouter()
 
   return (
     <>
-    {downloadCreditNote == true? sendWindowUrl() : null}
+    {/* {downloadCreditNote == true? sendWindowUrl() : null} */}
     <div>
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">

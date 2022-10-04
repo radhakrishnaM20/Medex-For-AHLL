@@ -121,6 +121,7 @@ export default function MedexUid() {
             SetOtype(MedexOrderType.RETAIL);
         }
 
+        console.log(medexUser,"medexUser?.appUserId")
         SetAppUserId(medexUser?.appUserId);
         SetAppUserDisplayId(medexUser?.appUserDisplayId);
         SetMedexUid(medexUser?.medexUID);
@@ -189,6 +190,7 @@ export default function MedexUid() {
     }, [router]);
 
     const Placeorder = async (e: any) => {
+        console.log(e,"E in custom button click")
         let flowName = e.value;
         console.log(flowName, "values of flow");
         let employerInfo: any = null;
@@ -418,7 +420,7 @@ export default function MedexUid() {
                                 type="button"
                                 onClick={() =>
                                     router.push({
-                                        pathname: `https://users.play.medeintegra.app/user/edit/${MedexUid}`,
+                                        pathname: `/Registrations/registrationDashboard`,
                                         query: AppUserId,
                                     })
                                 }

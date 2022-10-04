@@ -50,14 +50,14 @@ const Message = ({
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
   };
-
+ 
   if (
     apiSchemaData?.cancelInfo === undefined ||
     apiSchemaData?.cancelInfo === null
   ) {
   } else {
     apiSchemaData.cancelInfo.cancelReason = reason;
-  }
+  } 
 
   if (apiSchemaData?.status == MedexOrderStatus.PENDING || apiSchemaData?.status == MedexOrderStatus.CLOSED) {
     // apiSchemaData["refundInfo"] = refundInfo;
