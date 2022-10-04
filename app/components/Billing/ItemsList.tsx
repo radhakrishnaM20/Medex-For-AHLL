@@ -58,11 +58,13 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
+          console.log(data,"data from table")
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data.inclusions.map((inc: any) => {
+              console.log(inc,"inc data for inclusion")
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
@@ -87,7 +89,7 @@ const ItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount;
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: data?.price
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
@@ -603,7 +605,7 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
 
-                          {/* {MedexOrderType.CORPORATE_AGREEMENT? (
+                         
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -620,8 +622,9 @@ const ItemsList = ({
                                 )}
                               </div>
                             </td>
-                          ) : null} */}
-                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                          ) : null}
+                          {
+                          MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
 

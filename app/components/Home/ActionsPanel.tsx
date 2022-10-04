@@ -16,6 +16,7 @@ import Link from "next/link";
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
+import { useRouter } from 'next/router'
 
 const actions = [
   {
@@ -93,6 +94,7 @@ const ActionsPanel = () => {
   const [searchField, setSearchField] = useState(false);
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(true);
+  const router = useRouter();
 
   function SearchModalViewHandler(action: any) {
     console.log(action,"action data")
@@ -104,7 +106,7 @@ const ActionsPanel = () => {
         setShow(true);
         break;
       default:
-        window.location = action.href;
+        router.push(action.href);
         break;
     }
   }

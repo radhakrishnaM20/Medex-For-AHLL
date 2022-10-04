@@ -38,7 +38,7 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className="min-h-full bg-[#fafbfc]">
+            <div className=" bg-[#fafbfc]">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>
