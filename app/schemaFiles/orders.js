@@ -64,16 +64,30 @@ export const ordersSchema = {
     cancelReason: "",
     description: "",
   },
+  // refundInfo: {
+  //   refundTo: {
+  //     refundToId: "",
+  //     refundTo: "",
+  //   },
+  //   refundTypes: {
+  //     refundTypeId: "",
+  //     refundType: "",
+  //     refundDetails: {},
+  //     supportDocument: [],
+  //   },
+  // },
+
   refundInfo: {
-    refundTo: {
-      refundToId: "",
-      refundTo: "",
+    refundMode: "",
+    refundAmount: 0,
+    bankDetails:{
+      accountName: "",
+      accountNo: "",
+      ifsc: "",
+      supportingDocuments: [],
     },
-    refundTypes: {
-      refundTypeId: "",
-      refundType: "",
-      refundDetails: {},
-      supportDocument: [],
+    upiDetails: {
+      upiId: "",
     },
   },
   payments: [],
@@ -92,5 +106,7 @@ export const ordersSchema = {
     sponsorAmount: 0,
     emiDocuments: "",
     instructions: ""
-  }
+  },
+  
+  customPriceRemarks : ""
 };
