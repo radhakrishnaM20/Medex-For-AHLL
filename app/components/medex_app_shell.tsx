@@ -29,6 +29,7 @@ import {
   CalendarIcon,
   CashIcon,
   ShieldCheckIcon,
+  PlusIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -108,9 +109,9 @@ const navigation = [
     current: false,
   },
   {
-    name: "Orders Charts",
-    href: "/billing/OrdersStatusPage",
-    icon: CollectionOutline,
+    name: "Registration",
+    href: "/Registrations/registrationDashboard",
+    icon: PlusIcon,
     current: false,
   },
 ];

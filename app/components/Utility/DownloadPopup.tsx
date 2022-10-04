@@ -21,6 +21,11 @@ export default function DownloadPopup({ open, setOpen }: any) {
     // );)
   };
 
+  const cancelFun = () => {
+    setOpen(false);
+    setDownload(false);
+  }
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -54,22 +59,25 @@ export default function DownloadPopup({ open, setOpen }: any) {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
-                  <Invoicepdf download={download} setDownload={setDownload} />
+                  <Invoicepdf
+                  download={download}
+                  open={open}
+                  setOpen={setOpen}
+                  setDownload={setDownload}
+                  />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {
-                      sendWindowUrl();
-                    }}
+                    onClick={sendWindowUrl}
                   >
                     Download
                   </button>
                   <button
                     type="button"
                     className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-1 md:mt-0 md:text-sm"
-                    onClick={() => setOpen(false)}
+                    onClick={() => cancelFun()}
                     ref={cancelButtonRef}
                   >
                     Cancel

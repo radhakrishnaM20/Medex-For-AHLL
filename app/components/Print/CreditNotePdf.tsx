@@ -30,7 +30,9 @@ const CreditNotePdf = ({
 
         //sendWindowUrl()
       });
-  }, [loggedInUser]);
+      {downloadCreditNote == true? sendWindowUrl() : null}
+  }, [downloadCreditNote,open,loggedInUser]);
+  console.log(creditNote, "ccccccc")
 
   const sendWindowUrl = () => {
     let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
@@ -49,25 +51,38 @@ const CreditNotePdf = ({
 
   return (
     <>
-      {downloadCreditNote == true ? sendWindowUrl() : null}
-      <div>
-        <div className="divide-y-2 pb-10 my-10 mx-6">
-          <div className="row flex justify-between mb-4">
-            <div className="flex col">
-              <img src="https://www.apolloclinic.com/assets/images/logo.png" />
-            </div>
-            <div className="self-center justify-center">
-              <h1 className="text-4xl text-gray-600">Apollo Clinics </h1>
-              <p className="text-sm text-gray-500 text-center mt-4">{`Facility  : ${creditNote?.facilityInfo?.facilityName}`}</p>
-            </div>
-            <div className="self-center">
-              <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${
-                new Date().getDate() +
-                "-" +
-                new Date().getDay() +
-                "-" +
-                new Date().getFullYear()
-              }`}</p>
+    {/* {downloadCreditNote == true? sendWindowUrl() : null} */}
+    <div>
+      <div className="divide-y-2 pb-10 m-6">
+        <div className="row flex justify-between mb-4">
+          <div className="col ml-4 ">
+            <img src="https://www.apolloclinic.com/assets/images/logo.png" />
+          </div>
+          <div className="self-center justify-center" >
+            <h1 className="text-4xl text-gray-600">Apollo Clinics </h1>
+            <p className="text-sm text-gray-500 text-center mt-4">{`Facility  : ${creditNote?.facilityInfo?.facilityName}`}</p>
+
+          </div>
+          <div className="self-center">
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${new Date().toLocaleDateString()}`}</p>
+          </div>
+          {/* <div className="flex col pr-6">
+          </div> */}
+        </div>
+        <div className="ml-3 pt-3 grid pb-3 grid-cols-2 gap-4 w-full">
+          <div className="text-md text-gray-700 pt-2 pb-1">
+            <span className="text-lg text-gray-500">Order Id:  </span>
+            {creditNote?.orderId}
+          </div>
+        </div>
+        <div>
+          <div className="font-semibold text-xl mt-4 ml-3 text-gray-600">
+            Customer Details:
+          </div>
+          <div className="ml-3 pt-2 pb-3 grid grid-cols-3 gap-2 w-full">
+            <div className="text-sm text-gray-700 pt-2 pb-1">
+              <span className="text-lg text-gray-500">Customer Id: </span>
+              {creditNote?.customerInfo?.medexUid}
             </div>
           </div>
           <div className="ml-3 pt-3 grid pb-3 grid-cols-2 gap-4 w-full">
@@ -322,7 +337,8 @@ const CreditNotePdf = ({
             </div>
           </div>
         </div>
-      </div>
+      </div> 
+    </div>
     </>
   );
 };
