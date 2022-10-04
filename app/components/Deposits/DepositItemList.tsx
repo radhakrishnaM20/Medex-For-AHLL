@@ -152,10 +152,67 @@ const ItemsList = ({
   let orderLength = 0;
   let convertedOrderlength = [];
 
+  let orderLength2 = [];
+
+  orderItems?.map((length: any, idx: any) => {
+    if (idx < orderLength) {
+      length.checked = true;
+      orderLength2.push(length);
+    }
+  });
+  console.log("order length2", orderLength2);
+
+  let selectedLineItems1 = [];
+  const orderItemsChange = (id, items, event) => {
+    if (event.target.checked === true) {
+      selectedOrderItems.push(items);
+      // selectedOrderItems[selectedOrderItems?.length - 1].quantity = 1;
+      selectedOrderItems[selectedOrderItems?.length - 1].checked = true;
+
+      setSelectedOrderItems([...selectedOrderItems]);
+    } else {
+      let count = 1;
+      selectedOrderItems.map((unchecked: any, idx: any) => {
+        if (unchecked?.skuId === items?.skuId && count > 0) {
+          selectedOrderItems.splice(idx, 1);
+          count = count - 1;
+        }
+      });
+      const filteredItems = selectedOrderItems.filter(
+        (item: any, i) => item?.checked === true
+      );
+
+      console.log(filteredItems, ":SelectedORderItems1");
+      setSelectedOrderItems(filteredItems);
+    }
+    // alert("Hi");
+
+    console.log(selectedOrderItems, "SelectedORderItems");
+  };
+
+  const calculateAmount = (data: any, e) => {
+    let x;
+    alert("calling");
+    console.log(data, e, "calling funciton");
+  };
+
+  const openTaxModal = () => {
+    setopen(true);
+  };
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(orderItems, `orderLineItems`);
+  console.log(hidecancel, "hidecancel");
+
+  let testQuantity = [];
+  let orderLineItems = [];
+
   ApiData?.convertedInfo?.map((convertedItem) => {
-    console.log(convertedItem, "item asked");
     console.log(convertedItem.convertedOrder, "number of times");
     orderLength += convertedItem.convertedOrder.length;
+
     convertedItem?.convertedOrder.map((convItem: any) => {
       convertedOrderlength?.filter(
         (items: any) => items?.itemId === convItem?.itemId
@@ -190,69 +247,47 @@ const ItemsList = ({
         console.log(convertedOrderlength, "converted order length2");
       }
     });
+
     console.log(convertedOrderlength, "converted order length");
   });
   console.log(orderLength, convertedOrderlength, "ORDERLENGTHH");
-  let orderLength2 = [];
 
-  orderItems?.map((length: any, idx: any) => {
-    if (idx < orderLength) {
-      length.checked = true;
-      orderLength2.push(length);
+  for (let k = 0; k < convertedOrderlength.length; k++) {
+    let objCount = convertedOrderlength?.[k]?.count;
+
+    for (let j = 0; j < orderItems.length; j++) {
+      //  console.log(orderLineItems[j],objCount,"objCount1");
+      if (
+        convertedOrderlength?.[k]?.itemId === orderItems?.[j]?.skuId &&
+        objCount > 0
+      ) {
+        orderItems[j] = {
+          ...orderItems[j],
+          serviceStatus: "service Used",
+        };
+
+        objCount = objCount - 1;
+        console.log(orderItems, objCount, "objCount");
+      }
     }
-  });
-  console.log("order length2", orderLength2);
+    //  setOrderItems(orderItems);
+  }
 
-  let selectedLineItems1 = [];
-  const orderItemsChange = (id, items, event) => {
-    if (event.target.checked === true) {
-      selectedOrderItems.push(items);
-      // selectedOrderItems[selectedOrderItems?.length - 1].quantity = 1;
-      selectedOrderItems[selectedOrderItems?.length - 1].checked = true;
-
-      setSelectedOrderItems([...selectedOrderItems]);
-    } else {
-      const filteredItems = selectedOrderItems.filter((_, i) => i !== 0);
-      console.log(filteredItems, ":SelectedORderItems1");
-      setSelectedOrderItems([...filteredItems]);
-    }
-    // alert("Hi");
-
-    console.log(selectedOrderItems, "SelectedORderItems");
-  };
-
-  const calculateAmount = (data: any, e) => {
-    let x;
-    alert("calling");
-    console.log(data, e, "calling funciton");
-  };
-
-  const openTaxModal = () => {
-    setopen(true);
-  };
-
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
-  console.log(orderItems, `orderLineItems`);
-  console.log(hidecancel, "hidecancel");
-
-  let testQuantity = [];
-  let orderLineItems = [];
   useEffect(() => {
-    //
-
+    setOrderItems([]);
+    console.log(ApiData?.convertedInfo, "item asked");
     (async () => {
       if (tableItemData.length > 0) {
         console.log(tableItemData, "tableItemData-deposit");
         tableItemData.map((items: any) => {
-          if (items?.itemType !== Sku_Type?.PACKAGE) {
+          if (
+            items?.itemType !== Sku_Type?.PACKAGE ||
+            items?.inclusions.length === 0
+          ) {
             for (let i = 0; i < items?.quantity; i++) {
               items.serviceStatus = "";
-              orderLineItems.push(items);
-              setOrderItems(orderItems);
+              orderItems.push(items);
             }
-            setOrderItems(orderLineItems);
           }
         });
 
@@ -260,15 +295,42 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
-          if (data.itemType === Sku_Type?.PACKAGE) {
+          if (
+            data.itemType === Sku_Type?.PACKAGE ||
+            data.inclusions.length > 0
+          ) {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
-              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              // console.log({ taxAmount, taxGroup });
-              totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += taxAmount + inc.price;
+              const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+                data,
+                taxGroups
+              );
+              const netValue =
+                (taxAmount ? taxAmount * data?.quantity : 0) +
+                (data.price ? data.price * data?.quantity : 0);
+              const netValueAfterDiscount =
+                (taxAfterDiscount ? taxAfterDiscount * data?.quantity : 0) +
+                (data?.priceAfterDiscount
+                  ? data?.priceAfterDiscount
+                  : data?.price
+                  ? data?.price
+                  : 0);
+              //  console.log({ taxAmount, netValue }, `taxamount`);
+              console.log(netValue, `tableItemDatatableItemData`);
+              data.taxAmount = taxAmount * data?.quantity;
+              data.taxAfterDiscount = taxAfterDiscount
+                ? taxAfterDiscount * data?.quantity
+                : 0;
+              data.netValue = netValue;
               data.taxGroup = taxGroup;
+              data.totalAfterDiscount = netValue;
+
+              // const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              // // console.log({ taxAmount, taxGroup });
+              // totalPackageTaxAmount += taxAmount;
+              // totalPackageNetAmount += taxAmount + inc.price;
+              // data.taxGroup = taxGroup;
             });
 
             data.taxAmount = totalPackageTaxAmount;
@@ -303,53 +365,33 @@ const ItemsList = ({
         tableItemData?.[0]?.inclusions.map((test: any) => {
           for (let i = 0; i < test?.skuQuantity; i++) {
             test.serviceStatus = "";
-            // alert("Hi");
-            orderLineItems.push(test);
+            orderItems.push(test);
           }
         });
         //to remove table item data from inclusions in type package
         console.log(tableItemData[0]?.inclusions?.length, "plz workk");
 
-        {
-          tableItemData[0]?.inclusions?.length
-            ? orderLineItems.splice(0, 1)
-            : "";
-        }
+        tableItemData[0]?.inclusions?.length ? orderItems.splice(0, 1) : "";
 
-        setOrderItems(orderLineItems);
+        // setOrderItems(orderLineItems);
         console.log(orderLineItems, "order line items to splice first element");
         console.log(convertedOrderlength, "objCount2");
 
-        for (let k = 0; k < convertedOrderlength.length; k++) {
-          let objCount = convertedOrderlength?.[k]?.count;
-
-          for (let j = 0; j < orderItems.length; j++) {
-            //  console.log(orderLineItems[j],objCount,"objCount1");
-            if (
-              convertedOrderlength?.[k]?.itemId === orderItems?.[j]?.skuId &&
-              objCount > 0
-            ) {
-              orderItems[j] = {
-                ...orderItems[j],
-                serviceStatus: "service Used",
-              };
-
-              objCount = objCount - 1;
-              console.log(orderItems, objCount, "objCount");
-            }
-          }
-        }
         setOrderItems(orderItems);
         //  setMappedItems(testQuantity);
         setMappedItems(tableItemData);
-        console.log("checking multi qty incl", orderItems);
+        console.log(
+          "checking multi qty incl",
+          convertedOrderlength,
+          orderItems
+        );
       }
     })();
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
-      (group: any) => group.taxGroupId === contest.taxGroupInfo.taxGroupId
+      (group: any) => group.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
     console.log(contest, taxGroup, "shreya");
     let totalTaxPer = 0;

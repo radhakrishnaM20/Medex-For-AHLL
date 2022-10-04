@@ -361,6 +361,8 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         // depositId={depositId}
 
         ApiData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
+
         updateHandler={updateHandler}
         //EstimateHandler={EstimateHandler}
         partialAmountChange={partialAmountChange}

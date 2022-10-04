@@ -47,7 +47,7 @@ console.log(tableItemData, "table item data schema for tax")
 
     const medexDeposit: any = await depositservice
       .getDepositsByDepositId(depositId)
-      .then((res) => {
+      .then((res:any) => {
         setApiData(res?.data?.depositData);
         console.log(res?.data?.depositData, `medexDeposit`);
         (depositSchemaFormat.orderId = null),
@@ -170,11 +170,9 @@ console.log(tableItemData, "table item data schema for tax")
           console.log(res?.data?.depositData?.skus, "for checking quantity");
         // (depositSchemaFormat.lineItems = incLineitems),
         depositSchemaFormat["lineItems"] = depositSku;
-
+        //  setApiSchemaData(depositSchemaFormat);
         setListItems(res?.data?.depositData?.skus);
         setTableItemData(depositSku);
-
-        setApiSchemaData(depositSchemaFormat);
       });
       console.log(tableItemData, "hhhhhhhh")
 
@@ -188,6 +186,7 @@ console.log(tableItemData, "table item data schema for tax")
         setGetDiscountStatus(getDiscStatus ? true : false);
       }
     });
+    setApiSchemaData(depositSchemaFormat);
   };
   console.log(apiSchemaData, "apiquantity check");
 
