@@ -17,7 +17,6 @@ import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr } from "../Billing/ReUsableFunctions";
 
-
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
   const {
@@ -46,6 +45,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
 
+  // const [patientDetails, setPatientDetails] = useState([]);
+
   //const [phnNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
@@ -59,7 +60,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phnNumber, "phnNumber")
-
+  const phnNumber = router.query?.userPhoneNumber;
   const [personalInfo, setPersonalInfo] = useState<any>({
     relationType: "",
     relativeName: "",
@@ -99,7 +100,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
-    mobileNumber: "",
+    mobileNumber: phnNumber,
     altMobileNumber: "",
     firstName: "",
     lastName: "",
@@ -124,7 +125,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     employerId: "",
     documents: [],
   });
-
 
   const videoConstraints = {
     width: 3000,
@@ -225,19 +225,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         prismPreference,
         paymentPreference,
       });
+      if (router.query?.prismUHId) {
+        getDetailsByUhid(router.query?.prismUHId);
+        getRegisteredData()
+      } else { 
+        generateUHID(prismPreference);
+      }
 
-      generateUHID(prismPreference);
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [isViewMode]);
+  }, [router.query?.prismUHId]);
+
+  
+
+  const getDetailsByUhid = async (uhid: any) => {
+    const patient = await iamService.getUserByUHID(uhid);
+    setPrismUHID(uhid);
+
+    console.log("get patient detaiuls by uhid", uhid, patient);
+  };
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
     const patient = await iamService.getUserByUHID(uhid);
 
-    console.log(uhid, patient);
+    //console.log("get patient detaiuls by uhid", uhid, patient);
+
     if (!patient) {
       setPrismUHID(uhid);
       return;
@@ -302,16 +317,193 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     console.log("bodyyy", body);
 
-    // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-    //   await iamService.pushPatientToPrism(body);
-    // }
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+      await iamService.pushPatientToPrism(body);
+    }
 
-    // const user = await iamService.addUser(body);
+    const user = await iamService.addUser(body);
   }
+  // useEffect(() => {
+  //   savePatient();
+  // }, [isViewMode]);
+  // useEffect(() => {
+  //   if (router.query?.editStatus) {
+  //     setIsViewMode(router.query?.editStatus);
+  //   }
+  // }, [router.query?.editStatus]);
 
-  const phnNumber = router.query?.userPhoneNumber;
+   console.log(router.query, "router.query?.view");
 
-  console.log(phnNumber, "aaaaaa");
+   const getRegisteredData = async() => {
+     alert("hihi")
+    setLoading(false);
+
+    if(prismUHID){
+      const getRegisterData = await iamService.getUserByUHID(prismUHID);
+      console.log(getRegisterData,"getRegisterData")
+      setUsersData(getRegisterData);
+      reset({
+        title:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.title
+        :null,
+        firstName:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.firstName
+        :null,
+        middleName:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.middleName
+        :null,
+        lastName:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.lastName
+        :null,
+        gender:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.gender
+        :null,
+        dobInEpoch:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.dobInEpoch
+        :null,
+        age:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.age
+        :null,
+        mobileNumber:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.mobileNumber
+        :null,
+        altMobileNumber:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.altMobileNumber
+        :null,
+        email:
+        editStatus === "true" 
+        ? getRegisterData?.appUserInfo?.communication?.emailId
+        :null,
+        bloodGroup:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.bloodGroup
+        :null,
+        dob:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.dob
+        :null,
+        incomeGroup:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.incomeGroup
+        :null,
+        relationType:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.relationType
+        :null,
+        relativeName:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.relativeName
+        :null,
+        mothersName:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.mothersName
+        :null,
+        religion:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.religion
+        :null,
+        caste:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.caste
+        :null,
+        maritalStatus:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.maritalStatus
+        :null,
+        occupation:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.occupation
+        :null,
+        education:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.personalInfo?.education
+        :null,
+        addressProof:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.identificationDetails?.addressProof
+        :null,
+        addressProofNumber:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.identificationDetails?.addressProofNumber
+        :null,
+        area:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.area
+        :null,
+        location:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.location
+        :null,
+        city:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.city
+        :null,
+        state:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.state
+        :null,
+        country:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.country
+        :null,
+        pincode:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.temporaryAddress?.pincode
+        :null,
+        permanentarea:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.area
+        :null,
+        permanentlocation:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.location
+        :null,
+        permanentcity:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.city
+        :null,
+        permanentstate:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.state
+        :null,
+        permanentcountry:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.country
+        :null,
+        permanentpincode:
+        editStatus === "true"
+        ? getRegisterData?.appUserInfo?.permanentAddress?.pincode
+        :null,
+        employerName:
+        editStatus === "true"
+        ? getRegisterData?.employerInfo?.employerName
+        :null,
+        employeeId:
+        editStatus === "true"
+        ? getRegisterData?.employerInfo?.employeeId
+        :null,
+        employerId:
+        editStatus === "true"
+        ? getRegisterData?.employerInfo?.employerId
+        :null,
+        documents:
+        editStatus === "true"
+        ? getRegisterData?.employerInfo?.documents
+        :null,
+      })
+    }
+   }
+  
+
   return (
     <>
       <div className="flex flex-col h-screen">
@@ -570,6 +762,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="date"
                             name="date-of-birth"
+                          
                             id="date-of-birth"
                             disabled={isViewMode}
                             onChange={(e) => {
@@ -578,12 +771,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 dobInEpoch: moment(e.target.value).unix(),
                               });
                               field.onChange(moment(e.target.value).unix());
+                            }}
+                            {...console.log(
+                              moment(generalDetails?.dobInEpoch * 1000).unix(),
+                              "j"
+                            )}
 
-                            }}  
                             
-                            {...console.log(moment(generalDetails?.dobInEpoch *1000).unix(),"j")}
                             //value={moment(generalDetails?.dobInEpoch).unix()}
-                            value={dateNewr(moment(generalDetails?.dobInEpoch *1000).unix())}
+                            value={dateNewr(
+                              moment(generalDetails?.dobInEpoch * 1000).unix()
+                            )}
+                           
                             autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -655,26 +854,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="text"
                             name="mobile-number"
-                            value={phnNumber}
                             disabled
+                            value={phnNumber}
                             maxLength={10}
-                            pattern="[0-9]{10}"
                             id="mobile-number"
                             autoComplete="mobile-number"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                mobileNumber: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     mobileNumber: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
                         name="mobileNumber"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
                       {errors.mobileNumber &&
                         errors.mobileNumber.type === "required" && (

@@ -4,7 +4,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from '../Print/CashPdf';
 
-export default function CashTransactionPop({open, setOpen}:any) {
+export default function CashTransactionPop({open, setOpen, paymentId}:any) {
 
 
   let orderId: any = router.query.orderId;
@@ -58,6 +58,7 @@ export default function CashTransactionPop({open, setOpen}:any) {
                   <CashPdf
                   download={download}
                   setDownload={setDownload}
+                  paymentId={paymentId}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">

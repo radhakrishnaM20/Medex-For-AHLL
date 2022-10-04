@@ -6,31 +6,31 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import CashTransactionPop from "../Utility/CashTransactionPop";
 
 function TransactionHistory({ apiSchemaData }: any) {
+  const [paymentId, setPaymentId] = useState();
 
-  var paymentId; 
+  const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
 
-  const [cashTransactionPopup, setCashTransactionPopup] = useState(false)
-
-  console.log(apiSchemaData, "transaction info in transaction history");
+  console.log(
+    apiSchemaData?.payments,
+    "transaction info in transaction history"
+  );
 
   const { orderId } = useRouter().query;
 
-  const transactionPopup = () =>{
-    setCashTransactionPopup(true)
+  const transactionPopup = () => {
+    setCashTransactionPopup(true);
     // router.push({
     //   pathname: "/print/cashPdf",
     //   query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
     // });
-  }
-  
-
+  };
 
   const invoiceGenerator = (contest: any) => {
     // console.log(tableItemData, `itemData`)
 
     const bs64 = btoa(CashReceipt(apiSchemaData, contest));
-    
-    paymentId = contest?.paymentId;
+
+    // paymentId = contest?.paymentId;
 
     const content = atob(bs64);
 
@@ -60,7 +60,7 @@ function TransactionHistory({ apiSchemaData }: any) {
   };
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-  console.log(paymentId, "thisIsThePaymentId")
+  console.log(paymentId, "thisIsThePaymentId");
 
   return (
     <div>
@@ -83,7 +83,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Bill Paid</h1>
+                    <h1>Bill Paid </h1>
                   </th>
                   <th
                     scope="col"
@@ -124,7 +124,10 @@ function TransactionHistory({ apiSchemaData }: any) {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <button
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            onClick={()=>{transactionPopup()}}
+                            onClick={() => {
+                              transactionPopup();
+                              setPaymentId(contest?.gatewayReferenceNo);
+                            }}
                           >
                             download
                           </button>
@@ -140,8 +143,9 @@ function TransactionHistory({ apiSchemaData }: any) {
         </div>
         <div>
           <CashTransactionPop
-          open={cashTransactionPopup}
-          setOpen={setCashTransactionPopup}
+            open={cashTransactionPopup}
+            setOpen={setCashTransactionPopup}
+            paymentId={paymentId}
           />
         </div>
         {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
