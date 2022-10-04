@@ -161,7 +161,7 @@ const Invoicepdf = ({ download, setDownload }: any) => {
                 className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
               >
                 Sub Group
-              </th>
+              </th>̀
               <th
                 scope="col"
                 className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
@@ -201,6 +201,7 @@ const Invoicepdf = ({ download, setDownload }: any) => {
               </th>
             </tr>
           </thead>
+          <tbody>
           {invoiceData?.lineItems?.map((item: any, index: number) => (
             <tr key={index}>
               <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
@@ -235,6 +236,7 @@ const Invoicepdf = ({ download, setDownload }: any) => {
               </td>
             </tr>
           ))}
+          </tbody>
         </table>
         {/* <div className="border-t border-b">
         <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 lg:grid-cols-2 md:divide-y-0 md:divide-x">
