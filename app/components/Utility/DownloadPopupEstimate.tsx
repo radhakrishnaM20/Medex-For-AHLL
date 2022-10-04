@@ -1,42 +1,39 @@
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from "react";
 import router from "next/router";
-import { Dialog, Transition } from '@headlessui/react'
+import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
-import EstimatePdf from '../Print/EstimatePdf';
+import EstimatePdf from "../Print/EstimatePdf";
 import ahllbillingService from "../../services/ahllbilling.service";
-import { saveAs } from 'file-saver';
+import { saveAs } from "file-saver";
 
-export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
-
-  //let orderId: any = router.query.orderId;
-  const exchangeToken  = localStorage.getItem("exchangeToken");
-  
-    const [downloadEstimate, setDownloadEstimate] = useState(false);
-
-    const cancelButtonRef = useRef(null)
-
-    console.log(orderID, "odddd")
+export default function DownloadPopupEstimate({ open, setOpen, orderID }: any) {
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [downloadEstimate, setDownloadEstimate] = useState(false);
+  const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
-    let windowUrl = 
-    //'https://ahll.play.medeintegra.app' + 
-    `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`
-    //window.location.pathname + window.location.search;
-     const billing = ahllbillingService.sendWindowurl(windowUrl).then(
-      (response: any) => {
+    let windowUrl = `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
+    const billing = ahllbillingService
+      .sendWindowurl(windowUrl)
+      .then((response: any) => {
         console.log(response, "responseData");
         saveAs(response.data);
         if (response?.status === 201) {
           window.close();
         }
         console.log(response, "this is the response");
-      }
-    ).catch(err => console.log(err.message));
-    };
+      })
+      .catch((err) => console.log(err.message));
+  };
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -63,16 +60,18 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
                   <EstimatePdf
-                  downloadEstimate={downloadEstimate}
-                  setDownloadEstimate={setDownloadEstimate}
-                  orderID ={orderID}
+                    downloadEstimate={downloadEstimate}
+                    setDownloadEstimate={setDownloadEstimate}
+                    orderID={orderID}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {sendWindowUrl()}}
+                    onClick={() => {
+                      sendWindowUrl();
+                    }}
                   >
                     Download Estimate
                   </button>
@@ -91,5 +90,5 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }

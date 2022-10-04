@@ -374,11 +374,8 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         createPaymentOrder={createPaymentOrder}
 
         //ReviewButtonHandler={ReviewButtonHandler}
-      />
-      <div className="mb-32">
+      />  
         <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
-      </div>
-
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       <BillAddItem
         apiData={apiSchemaData}

@@ -1,19 +1,14 @@
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from "react";
 import router from "next/router";
-import { Dialog, Transition } from '@headlessui/react'
+import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
-import Invoicepdf from '../Print/InvoicePdf';
+import Invoicepdf from "../Print/InvoicePdf";
 
-export default function DownloadPopup({open, setOpen}:any) {
-
-
+export default function DownloadPopup({ open, setOpen }: any) {
   let orderId: any = router.query.orderId;
-  const exchangeToken  = localStorage.getItem("exchangeToken");
-  
-    const [download, setDownload] = useState(false);
-
-  const cancelButtonRef = useRef(null)
-
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [download, setDownload] = useState(false);
+  const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
     setDownload(true);
@@ -23,8 +18,7 @@ export default function DownloadPopup({open, setOpen}:any) {
     // });
     // window.open(
     //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
-    console.log(exchangeToken, "this is the exchange token")
+    // );)
   };
 
   const cancelFun = () => {
@@ -34,7 +28,12 @@ export default function DownloadPopup({open, setOpen}:any) {
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -90,5 +89,5 @@ export default function DownloadPopup({open, setOpen}:any) {
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }
