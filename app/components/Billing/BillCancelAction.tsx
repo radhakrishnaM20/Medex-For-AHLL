@@ -162,7 +162,7 @@ const BillCancelAction = ({
       lineItems: ApiData?.lineItems.filter(
         (items: any) =>
           items?.status === LineItemStatus.CANCELLED ||
-          items?.status === LineItemStatus.cancel_requested
+          items?.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: approvalAmount,
@@ -230,12 +230,14 @@ const BillCancelAction = ({
     // };
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
+
       cancelledItems?.map((item: any) => {
-        if (item.status === LineItemStatus.cancel_requested) {
+        if (item.status === LineItemStatus.CANCEL_REQUESTED) {
           item.status = LineItemStatus.CANCELLED;
           setCancelledItems(cancelledItems, { item });
         }
       });
+      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
 
       orderTableItems.map((order: any) => {
         cancelledItems.map((contest: any) => {
@@ -266,6 +268,8 @@ const BillCancelAction = ({
         ),
       };
 
+      console.log("api data while cancellation approval", orderSchema,creditNoteShema)
+
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
@@ -291,9 +295,11 @@ const BillCancelAction = ({
         }
      );
 
-    } else {
+    } 
+    else {
+
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
-        if (ApiData.lineItems[i].status === LineItemStatus.cancel_requested) {
+        if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
           ApiData.lineItems[i].status = LineItemStatus.CREATED;
         }
       }
@@ -318,6 +324,8 @@ const BillCancelAction = ({
         totalPaymentSum
       );
 
+      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
+
       if (lineItemsSum === totalPaymentSum) {
         ApiData.closedInfo.closedAt = moment(new Date()).unix();
         ApiData.closedInfo.cancelledBy = "";
@@ -337,8 +345,6 @@ const BillCancelAction = ({
         order: ApiData,
         creditNote: creditNoteShema,
       };
-
-     
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,

@@ -326,14 +326,14 @@ const ItemsList = ({
       // const objcount = cancelledItems?.some((items: any) => {
       //   items.itemId === context?.itemId;
       // });
-      context.status = LineItemStatus.cancel_requested;
+      context.status = LineItemStatus.CANCEL_REQUESTED;
       context.cancelRequestRaised = true;
       context.orderId = ApiData?.orderId;
       cancelledItems?.push(context);
       setCancelledItems(cancelledItems);
       mappedItems?.map((cancelItem: any) => {
         if (cancelItem.itemId === context.itemId) {
-          cancelItem.status = LineItemStatus.cancel_requested;
+          cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
           cancelItem.cancelRequestRaised = true;
           cancelItem.orderId = ApiData?.orderId;
         }
@@ -357,7 +357,7 @@ const ItemsList = ({
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
     //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.cancel_requested
+    //     item.status === LineItemStatus.CANCEL_REQUESTED
     //     setTableItemData([...tableItemData])
     //   })
 
@@ -604,7 +604,7 @@ const ItemsList = ({
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.status ===
-                                        LineItemStatus.cancel_requested
+                                        LineItemStatus.CANCEL_REQUESTED
                                   )
                                     ? true
                                     : false
@@ -955,7 +955,7 @@ const ItemsList = ({
                             ApiData?.lineItems?.some(
                               (items: any) => items.itemId === contest?.itemId
                               // &&
-                              // items.status === LineItemStatus.cancel_requested
+                              // items.status === LineItemStatus.CANCEL_REQUESTED
                             ) &&
                             hidecancel === false &&
                             contest?.cancelRequestRaised === true ? (

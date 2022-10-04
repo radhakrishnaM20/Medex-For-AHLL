@@ -29,7 +29,8 @@ export class MedexFulfillmentStatus {
 
 export enum LineItemStatus {
   CREATED = "created",
-  cancel_requested = "cancel_requested",
+  CANCEL_REQUESTED = "cancel_requested",
+  // cancel_requested = "cancel_requested",
   CANCELLED = "cancelled",
   FULFILLED = "fulfilled",
 }

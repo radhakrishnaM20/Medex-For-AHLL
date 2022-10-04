@@ -338,9 +338,16 @@ const CancelledItemsList = ({
 
       cancelledItems?.map((cancelItem: any) => {
         if (cancelItem.itemId === context.itemId) {
-          cancelItem.status = LineItemStatus.cancel_requested;
+          cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
           // cancelItem.cancelRequestRaised = true;
           cancelItem.orderId = ApiData?.orderId;
+        }
+      });
+
+      tableItemData?.map((allItems:any)=>{
+        if(allItems?.itemId===context?.itemId)
+        {
+          allItems.status=LineItemStatus.CANCEL_REQUESTED
         }
       });
     } else {
@@ -354,18 +361,27 @@ const CancelledItemsList = ({
         }
       });
 
+      tableItemData?.map((allItems:any)=>{
+        if(allItems?.itemId===context?.itemId)
+        {
+          allItems.status=LineItemStatus.CREATED
+        }
+      });
+
       // console.log(cancelledItems, "table item data out func");
     }
     setCancelledItems([...cancelledItems]);
 
     console.log(cancelledItems, "cancelledItems234");
-    setTableItemData(cancelledItems);
+    
+  
+     setTableItemData(tableItemData);
     console.log("tableitem data check at cancel progress", tableItemData);
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
     //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.cancel_requested
+    //     item.status === LineItemStatus.CANCEL_REQUESTED
     //     setTableItemData([...tableItemData])
     //   })
 
@@ -387,16 +403,17 @@ const CancelledItemsList = ({
       e.target.value = 0;
     }
 
-    tableItemData?.forEach((items: any) => {
-      if (items.itemId === contest.itemId) {
-        items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-        items.price = items.quantity * items.unitPrice;
-        items.netValue = items.quantity * items.unitPrice;
-        console.log(items, "item of changed price");
-      }
-    });
+    // tableItemData?.forEach((items: any) => {
+    //   if (items.itemId === contest.itemId) {
+    //     items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
+    //     items.price = items.quantity * items.unitPrice;
+    //     items.netValue = items.quantity * items.unitPrice;
+    //     console.log(items, "item of changed price");
+    //   }
+    // });
 
-    setTableItemData([...tableItemData]);
+    // setTableItemData([...tableItemData]);
+
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
@@ -543,14 +560,14 @@ const CancelledItemsList = ({
                       {
                         console.log(cancelledItems, "contest in Page123 ");
                       }
-                      // (contest.status === LineItemStatus.cancel_requested ?
+                      // (contest.status === LineItemStatus.CANCEL_REQUESTED ?
                       // (
 
                       // )
                       // :null
 
                       return (
-                        //(contest.cancelRequestRaised===false  || contest.cancelRequestRaised===true) && (contest?.status===LineItemStatus.CREATED || contest?.status===LineItemStatus.cancel_requested)? (
+                        //(contest.cancelRequestRaised===false  || contest.cancelRequestRaised===true) && (contest?.status===LineItemStatus.CREATED || contest?.status===LineItemStatus.CANCEL_REQUESTED)? (
                         <tr
                           key={idx}
                           className={
@@ -566,7 +583,7 @@ const CancelledItemsList = ({
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.status ===
-                                        LineItemStatus.cancel_requested
+                                        LineItemStatus.CANCEL_REQUESTED
                                   )
                                     ? true
                                     : false
@@ -868,7 +885,7 @@ const CancelledItemsList = ({
                                 type="checkbox"
                                 checked={
                                   contest.status ===
-                                  LineItemStatus.cancel_requested
+                                  LineItemStatus.CANCEL_REQUESTED
                                     ? true
                                     : false
                                   // contest?.status !== LineItemStatus.CREATED
@@ -924,7 +941,7 @@ const CancelledItemsList = ({
                       //             (items: any) =>
                       //               items.itemId === contest?.itemId &&
                       //               items.status ===
-                      //                 LineItemStatus.cancel_requested
+                      //                 LineItemStatus.CANCEL_REQUESTED
                       //           )
                       //             ? true
                       //             : false

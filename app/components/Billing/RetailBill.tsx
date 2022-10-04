@@ -428,7 +428,7 @@ const[orderId,setOrderId]=useState('')
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested
+    return item?.status === LineItemStatus.CANCEL_REQUESTED
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },

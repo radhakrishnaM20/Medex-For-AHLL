@@ -378,7 +378,7 @@ const CorporateBill = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested ||
+    return item?.status === LineItemStatus.CANCEL_REQUESTED ||
       item?.status === LineItemStatus.CANCELLED
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);

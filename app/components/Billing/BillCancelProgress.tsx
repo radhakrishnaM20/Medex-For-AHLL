@@ -186,7 +186,7 @@ const BillCancelProgress = () => {
         if(cancelledItems.length===0){
           getCancelledItems?.data?.lineItem.map((items: any) => {
             if (
-              items.status === LineItemStatus.cancel_requested &&
+              items.status === LineItemStatus.CANCEL_REQUESTED &&
               items.cancelRequestRaised === true
             ) {
               cancelledItems.push(items);
@@ -357,6 +357,7 @@ const BillCancelProgress = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          cancelledItems={cancelledItems}
         />
       </div>
     </>
