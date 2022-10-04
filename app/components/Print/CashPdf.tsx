@@ -32,7 +32,8 @@ const CashPdf = ({download, setDownload}:any) => {
       .catch((err) => {
         console.log(err);
       });
-  }, []);
+      {download == true? sendWindowUrl() : null}
+  }, [download,open]);
 
   const sendWindowUrl = () => {
     let windowUrl = 
@@ -50,7 +51,6 @@ const CashPdf = ({download, setDownload}:any) => {
   }
   return (
     <>
-    {download == true? sendWindowUrl() : null}
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">
           <div className="col">
@@ -68,7 +68,8 @@ const CashPdf = ({download, setDownload}:any) => {
         <div className="flex flex-start font-semibold text-xl pt-6 mb-6 text-gray-600 ml-3">
           Payment Id:{" "}
           <span className="text-md font-normal pl-2 text-gray-700">
-            {payment?.paymentlist?.paymentId}
+            {payment?.paymentlist?.gatewayReferenceNo}
+            {console.log(payment?.paymentlist?.paymentId, "{payment?.paymentlist?.paymentId}")}
           </span>
         </div>
         <div>
