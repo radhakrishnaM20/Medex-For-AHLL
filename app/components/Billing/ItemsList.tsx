@@ -351,8 +351,9 @@ const ItemsList = ({
           cancelleditem.status = LineItemStatus.CREATED;
         }
       });
-      // setCancelledItems([...cancelledItems]);
+       
     }
+    setCancelledItems([...cancelledItems]);
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
@@ -372,6 +373,7 @@ const ItemsList = ({
     //   })
     // }
   };
+
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     if (e.target.value < 0) {

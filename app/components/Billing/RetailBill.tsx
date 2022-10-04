@@ -1351,6 +1351,8 @@ const[orderId,setOrderId]=useState('')
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount = {setTotalRefundableAmount}
+            cancelledItems={cancelledItems}
+
           />
 
           <ConsultationForm

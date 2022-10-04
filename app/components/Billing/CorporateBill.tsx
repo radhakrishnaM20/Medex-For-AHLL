@@ -892,6 +892,8 @@ const CorporateBill = () => {
                   setCheckoutHide={setCheckoutHide}
                   totalRefundableAmount={totalRefundableAmount}
                   setTotalRefundableAmount={setTotalRefundableAmount}
+                  cancelledItems={cancelledItems}
+
                 />
               </div>
             </div>

@@ -1112,6 +1112,8 @@ const ViewCustomPage = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          cancelledItems={cancelledItems}
+
         />
       </div>
 

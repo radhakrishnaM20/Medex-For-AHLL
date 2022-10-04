@@ -43,6 +43,7 @@ const BillTotal = ({
     let localTotalDueAmount = 0;
     let localTotalRefundableAmount = 0;
     let localTotalAfterDiscount = 0;
+    
     console.log(
       apiSchemaData,
       localTotalAfterDiscount,
@@ -74,6 +75,7 @@ const BillTotal = ({
         },
         0
       );
+      
     } else if (mappedItems && mappedItems?.length) {
       localTotalBillAmount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
@@ -112,17 +114,6 @@ const BillTotal = ({
             );
           }, 0)
         : 0;
-
-    // localTotalDueAmount =
-    //   apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-    //     ? selectedAgreement?.sponsorshipPercent
-    //       ? (Number(selectedAgreement?.sponsorshipPercent) *
-    //           localTotalBillAmount) /
-    //         100
-    //       : apiSchemaData?.employerToPay
-    //       ? apiSchemaData?.employerToPay
-    //       : 0
-    //     : 0;
 
     console.log(apiSchemaData, tableItemData, "due amount");
     //  apiSchemaData.employerToPay = localSponshipAmount;
@@ -189,7 +180,7 @@ const BillTotal = ({
               item?.status === LineItemStatus.CANCEL_REQUESTED
               ? Number(accumulator) + Number(item?.netValue)
               : Number(accumulator) + Number(0);
-          }, 0) >=
+          }, 0)>=
         0
           ? (apiSchemaData?.totalAmount
               ? localTotalAfterDiscount <= 0
@@ -207,6 +198,8 @@ const BillTotal = ({
                 : Number(accumulator) + Number(0);
             }, 0)
           : 0;
+
+          console.log(localTotalDueAmount, "totalRefundableAmount1")
     }
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
@@ -232,6 +225,7 @@ const BillTotal = ({
               (apiSchemaData?.employerToPay
                 ? apiSchemaData?.employerToPay
                 : 0) -
+              
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCELLED ||
@@ -255,7 +249,17 @@ const BillTotal = ({
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
     ) {
       console.log(tableItemData, "corporate calculate11");
-      localTotalRefundableAmount =
+      if(totalAfterDiscount===localTotalPaidAmount+apiSchemaData?.employerToPay){
+        localTotalRefundableAmount =tableItemData?.reduce(function (accumulator: any, item: any) {
+          return item?.status === LineItemStatus.CANCELLED ||
+            item?.status === LineItemStatus.CANCEL_REQUESTED
+            ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            : Number(accumulator) + Number(0);
+        }, 0)
+      }
+      else
+      {
+        localTotalRefundableAmount =
         apiSchemaData?.totalAmount -
         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
@@ -265,23 +269,20 @@ const BillTotal = ({
             ? Number(accumulator) + Number(item?.totalAfterDiscount)
             : Number(accumulator) + Number(0);
         }, 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
+        cancelledItems?.reduce(function (accumulator: any, item: any) {
           return item?.status === LineItemStatus.CREATED &&
             item?.cancelRequestRaised === true
             ? Number(accumulator) + Number(item?.totalAfterDiscount)
             : Number(accumulator) + Number(0);
         }, 0);
-
-      // tableItemData.map((items: any) => {
-      //   if (items?.status === LineItemStatus.CANCEL_REQUESTED) {
-      //     localTotalRefundableAmount += items?.totalAfterDiscount ;
-      //     alert(localTotalRefundableAmount);
-      //   }
-      // });
+      }
+      
     } else {
+
       localTotalRefundableAmount =
         localTotalAfterDiscount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED ||
               item?.status === LineItemStatus.CANCEL_REQUESTED
@@ -301,6 +302,7 @@ const BillTotal = ({
                 ? apiSchemaData?.employerToPay
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+              
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCELLED ||
                   item?.status === LineItemStatus.CANCEL_REQUESTED
@@ -309,9 +311,10 @@ const BillTotal = ({
               }, 0)
             )
           : 0;
+         
     }
 
-    console.log(totalRefundableAmount, "totalRefundableAmount");
+    // console.log(totalRefundableAmount, "totalRefundableAmount");
 
     console.log(
       apiSchemaData?.totalAmount,
