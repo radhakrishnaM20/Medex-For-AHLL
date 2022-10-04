@@ -89,8 +89,18 @@ const ItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: (data?.price - data?.sponsorshipAmount)
-            console.log("data corporate", data)
+            if (ApiData?.orderType === MedexOrderType.RETAIL || ApiData?.orderType === MedexOrderType.CUSTOM ){
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: (data?.price )}
+            if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT){
+              data.netValue = totalPackageNetAmount ? totalPackageNetAmount: data?.price 
+              data.totalAfterDiscount = data?.netValue - data?.sponsorshipAmount;
+              console.log("corporate totals ", 
+              totalPackageNetAmount, 
+              data?.price, 
+              data?.sponsorshipAmount, 
+              data.netValue)
+              console.log("checkcheckcheck", data)
+            }
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
@@ -257,7 +267,7 @@ const ItemsList = ({
           tableItemData[idx].discount;
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else {
+      } else { 
         tableItemData[idx].price =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
@@ -539,8 +549,9 @@ const ItemsList = ({
                     </th>
                     {(ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT &&
-                      ApiData?.status === MedexOrderStatus.OPEN) ||
-                    ApiData?.status === MedexOrderStatus.NEW ? (
+                      ApiData?.status === MedexOrderStatus.OPEN) || 
+                    (ApiData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.NEW )? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -548,6 +559,7 @@ const ItemsList = ({
                         To Pay
                       </th>
                     ) : null}
+
                     {isEditable && (
                       <th
                         colSpan={2}
@@ -853,17 +865,30 @@ const ItemsList = ({
                               </span>
                             </td>
                           ) : null}
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
-                              ? Math.round(contest.totalAfterDiscount)
-                              : contest?.netValue
+
+                          {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?  <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.netValue
                               ? Math.round(contest?.netValue)
                               : "---"}
-                          </td>
+                          </td> 
+                          : 
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.totalAfterDiscount
+                            ? Math.round(contest.totalAfterDiscount)
+                            : contest?.netValue
+                            ? Math.round(contest?.netValue)
+                            : "---"}
+                        </td>
+                          
+                          }
+
+                         
+
                           {(ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
                             ApiData?.status === MedexOrderStatus.OPEN) ||
-                          ApiData?.status === MedexOrderStatus.NEW ? (
+                            (ApiData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.NEW ) ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
                                 contest?.netValue
@@ -877,6 +902,7 @@ const ItemsList = ({
                                 )}
                             </td>
                           ) : null}
+
                           {isEditable && (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "

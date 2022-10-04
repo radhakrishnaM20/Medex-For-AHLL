@@ -40,7 +40,6 @@ const CancelledItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
-  
   // cancelledItems=[];
   // alert(cancelledItems.length);
   const openTaxModal = () => {
@@ -57,16 +56,18 @@ const CancelledItemsList = ({
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData.length > 0) {
+      if (tableItemData?.length > 0) {
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
+          console.log(data, "data from table");
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data.inclusions.map((inc: any) => {
+              console.log(inc, "inc data for inclusion");
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
@@ -91,7 +92,29 @@ const CancelledItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount ? totalPackageNetAmount: (data?.price - data?.sponsorshipAmount)
+            if (
+              ApiData?.orderType === MedexOrderType.RETAIL ||
+              ApiData?.orderType === MedexOrderType.CUSTOM
+            ) {
+              data.netValue = totalPackageNetAmount
+                ? totalPackageNetAmount
+                : data?.price;
+            }
+            if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+              data.netValue = totalPackageNetAmount
+                ? totalPackageNetAmount
+                : data?.price;
+              data.totalAfterDiscount =
+                data?.netValue - data?.sponsorshipAmount;
+              console.log(
+                "corporate totals ",
+                totalPackageNetAmount,
+                data?.price,
+                data?.sponsorshipAmount,
+                data.netValue
+              );
+              console.log("checkcheckcheck", data);
+            }
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
@@ -320,7 +343,6 @@ const CancelledItemsList = ({
           cancelItem.orderId = ApiData?.orderId;
         }
       });
-      
     } else {
       cancelledItems?.map((cancelleditem: any) => {
         // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
@@ -338,7 +360,7 @@ const CancelledItemsList = ({
 
     console.log(cancelledItems, "cancelledItems234");
     setTableItemData(cancelledItems);
-    console.log("tableitem data check at cancel progress", tableItemData)
+    console.log("tableitem data check at cancel progress", tableItemData);
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
     //   tableItemData?.map((item: any) => {
@@ -492,10 +514,10 @@ const CancelledItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {(ApiData?.orderType ===
+                    {ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT &&
-                      ApiData?.status === MedexOrderStatus.OPEN) ||
-                    ApiData?.status === MedexOrderStatus.NEW ? (
+                    ApiData?.status ===
+                      MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -528,7 +550,7 @@ const CancelledItemsList = ({
                       // :null
 
                       return (
-                      //(contest.cancelRequestRaised===false  || contest.cancelRequestRaised===true) && (contest?.status===LineItemStatus.CREATED || contest?.status===LineItemStatus.cancel_requested)? (
+                        //(contest.cancelRequestRaised===false  || contest.cancelRequestRaised===true) && (contest?.status===LineItemStatus.CREATED || contest?.status===LineItemStatus.cancel_requested)? (
                         <tr
                           key={idx}
                           className={
@@ -774,10 +796,11 @@ const CancelledItemsList = ({
                               ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
-                          {(ApiData?.orderType ===
+
+                          {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
-                            ApiData?.status === MedexOrderStatus.OPEN) ||
-                          ApiData?.status === MedexOrderStatus.NEW ? (
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
                                 contest?.netValue
@@ -836,15 +859,18 @@ const CancelledItemsList = ({
                           )}
 
                           {
-                          // ApiData?.status ===
-                          //   MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                          // ApiData?.status === MedexOrderStatus.PENDING ||
-                          // ApiData?.status === MedexOrderStatus.CLOSED ? (
+                            // ApiData?.status ===
+                            //   MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                            // ApiData?.status === MedexOrderStatus.PENDING ||
+                            // ApiData?.status === MedexOrderStatus.CLOSED ? (
                             <td>
                               <input
                                 type="checkbox"
                                 checked={
-                                  contest.status === LineItemStatus.cancel_requested ? true : false
+                                  contest.status ===
+                                  LineItemStatus.cancel_requested
+                                    ? true
+                                    : false
                                   // contest?.status !== LineItemStatus.CREATED
                                   //   ? true
                                   //   : false
@@ -854,32 +880,32 @@ const CancelledItemsList = ({
                                 }
                               />
                             </td>
-                          // ) : (
-                          //   <td>
-                          //     <input
-                          //       type="checkbox"
-                               
-                          //       checked={
-                          //         cancelledItems?.filter(
-                          //           (cancelled: any) =>
-                          //             cancelled?.itemId === contest?.itemId
-                          //         )?.cancelRequestRaised
-                          //           ? false
-                          //           : cancelledItems?.filter(
-                          //               (cancelled: any) =>
-                          //                 cancelled?.itemId === contest?.itemId
-                          //             )?.cancelRequestRaised
-                          //       }
-                          //       onClick={(e) =>
-                          //         checkBoxHandler(e, contest, idx)
-                          //       }
-                          //     />
-                          //   </td>
-                          // )
+                            // ) : (
+                            //   <td>
+                            //     <input
+                            //       type="checkbox"
+
+                            //       checked={
+                            //         cancelledItems?.filter(
+                            //           (cancelled: any) =>
+                            //             cancelled?.itemId === contest?.itemId
+                            //         )?.cancelRequestRaised
+                            //           ? false
+                            //           : cancelledItems?.filter(
+                            //               (cancelled: any) =>
+                            //                 cancelled?.itemId === contest?.itemId
+                            //             )?.cancelRequestRaised
+                            //       }
+                            //       onClick={(e) =>
+                            //         checkBoxHandler(e, contest, idx)
+                            //       }
+                            //     />
+                            //   </td>
+                            // )
                           }
                         </tr>
-                       ) 
-                       //: null;
+                      );
+                      //: null;
 
                       // return (
 

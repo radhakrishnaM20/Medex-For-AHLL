@@ -204,7 +204,7 @@ const BillInfo = ({
     }
 
 
-    let lineItemsSchema = { 
+    let lineItemsSchema = {  
       agreementInfo : agreementInfo,
       itemId : skuInclusion?.packageId,
       itemName : skuInclusion?.package?.skuName,
