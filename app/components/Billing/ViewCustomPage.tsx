@@ -284,7 +284,7 @@ const ViewCustomPage = () => {
           tableItemData.push(regLineItems);
           setTableItemData([...tableItemData]);
         }
-
+        console.log(tableItemData,"itemDataTbale")
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
@@ -742,6 +742,7 @@ const ViewCustomPage = () => {
     }
   };
   const updateHandler = async () => {
+
     let count = 0;
     apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
@@ -768,11 +769,19 @@ const ViewCustomPage = () => {
         count++;
       }
     });
+
     if (count > 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add price to item");
       return;
     }
+
+    if (apiSchemaData?.customPriceRemarks === "") {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please enter remarks!!");
+      return;
+    }
+
     // if(!customPriceRemarks){
     //   setAlertMessageStatus(true);
     //   setAlertMessage("Please Enter Remarks");

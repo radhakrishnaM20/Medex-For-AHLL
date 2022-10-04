@@ -3,7 +3,11 @@ import { useForm } from "react-hook-form";
 import handler from "../../pages/api/hello";
 
 
-const Message = ({ apiSchemaData, setApiSchemaData, creditAt, setCreditAt }: any) => {
+const Message = ({ 
+  apiSchemaData, 
+  setApiSchemaData
+
+}: any) => {
   
 const[reason,setReason]=useState();
   const handler = (e: any) => {
@@ -31,10 +35,10 @@ const[reason,setReason]=useState();
   // }
   const handleChange = async (e: any) => {
     const { name, value } = e.target;
-    await setCreditAt({
-      ...creditAt,
-      [name]: value,
-    });
+    // await setCreditAt({
+    //   ...creditAt,
+    //   [name]: value,
+    // });
     // console.log("set Credit details", creditAt)
   }
   return (
@@ -45,7 +49,7 @@ const[reason,setReason]=useState();
           id="clientType"
           name="clientType"
           autoComplete="clientType"
-          value={creditAt.clientType}
+          // value={creditAt.clientType}
           onChange={(e) => handleChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
 
@@ -59,7 +63,7 @@ const[reason,setReason]=useState();
           id="refundMode"
           name="refundMode"
           autoComplete="refundMode"
-          value={creditAt.refundMode}
+          // value={creditAt.refundMode}
           onChange={(e) => handleChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
 
@@ -71,7 +75,7 @@ const[reason,setReason]=useState();
 
         </select>
       </div>
-      {creditAt?.refundMode == 'bank_transfer' ?
+      {/* {creditAt?.refundMode == 'bank_transfer' ?
         <div>
           <div className="font-semibold">Add Your Account Details</div>
           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2">
@@ -103,7 +107,7 @@ const[reason,setReason]=useState();
               placeholder="ifsc"
             />
           </div>
-        </div> : null}
+        </div> : null} */}
       {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
       <div className="w-full">
         <textarea

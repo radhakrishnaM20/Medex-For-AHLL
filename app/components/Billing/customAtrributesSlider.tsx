@@ -8,6 +8,7 @@ import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
 
 export default function Slider({ show, setShow, customAttributes }: any) {
   console.log("Slider", customAttributes);
+  
 
   for (let key of Object?.keys(customAttributes?.customAttributes)) {
     console.log(`${key}: ${customAttributes?.customAttributes[key]}`, "jjjj");
