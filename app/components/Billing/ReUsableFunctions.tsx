@@ -115,3 +115,15 @@ export const dateNew = (handleDate: any)=>{
   // console.log(`${check}`, "DateFormat");
   return check;
 }
+export const dateNewr = (handleDate: any)=>{
+  console.log(handleDate ,"handleDate")
+  const unixTimestamp = handleDate;
+  const date = new Date(unixTimestamp * 1000);
+  const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+  const year = date.getFullYear();
+  const month = months[date.getMonth()];
+  const dt = date.getDate();
+  const check = `${year}-${month}-${dt}`;
+  // console.log(`${check}`, "DateFormat");
+  return check;
+}

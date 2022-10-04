@@ -53,7 +53,7 @@ class IAM {
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
     }).then((res) => {
-      console.log(res?.data?.uhidList);
+      console.log(res?.data?.uhidList, "res?.data?.uhidList");
       return res?.data?.uhidList;
     });
   }

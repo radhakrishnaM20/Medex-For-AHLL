@@ -13,7 +13,7 @@ function Discount() {
   const {
     handleSubmit,
     control,
-    reset,
+     ,
     formState: { errors },
   } = useForm();
   const [loading, setLoading] = useState(false);
@@ -112,6 +112,7 @@ function Discount() {
     }
   }, [router.query?.view]);
 
+  //console.log(router.query, "router.query?.view")
   //==============================settingEffectiveDateFrom============================
   const settingEffectiveDateFrom = (e) => {
     console.log(e.target.value, "settingEffectiveDateFrom");

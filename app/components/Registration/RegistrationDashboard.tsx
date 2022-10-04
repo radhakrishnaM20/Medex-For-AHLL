@@ -10,6 +10,13 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { title } from "process";
+import { sendData } from "../Home/SearchCommandPalette";
+import { quartersToYears } from "date-fns";
+import { PaperClipIcon } from "@heroicons/react/outline";
+import Loader from "../Billing/Loader";
+import moment from "moment";
+import { dateNewr } from "../Billing/ReUsableFunctions";
+
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -21,6 +28,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     formState: { errors },
   } = useForm();
 
+  // const [phnNumber] = useState(router.query?.phnNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
@@ -32,21 +40,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [sponsorsList, setSponsorsList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [editStatus] = useState(router.query?.editStatus);
-  const [isViewMode, setIsViewMode] = useState();
+  const [isViewMode, setIsViewMode] = useState(false);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
+  const [usersData, setUsersData] = useState([]);
+
+  //const [phnNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
   function onSubmit() {
     const values = getValues();
     savePatient();
-    console.log(values);
+    console.log(values, `111111`);
   }
   function addressHide() {
     setHideParmanentAddress(!hideParmanentAddress);
     //console.log(setHideParmanentAddress,"ji");
   }
+  //console.log(phnNumber, "phnNumber")
 
   const [personalInfo, setPersonalInfo] = useState<any>({
     relationType: "",
@@ -110,17 +122,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     employerName: "",
     employeeId: "",
     employerId: "",
-    documents: [
-      {
-        name: "",
-        url: "",
-      },
-    ],
+    documents: [],
   });
 
-  const[imgUrl, setImgUrl] = useState<any>({
-    data:""
-  });
 
   const videoConstraints = {
     width: 3000,
@@ -154,60 +158,76 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const result = JSON.parse(JSON.stringify(uploadResult));
     console.log(result, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
-    let passUrlToMedex: any = [
-      {
-        documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-        url: result?.data?.data?.blobUrl,
-      },
-    ];
+
+    let passUrlToMedex: any = {
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    employerInfo?.documents.push(passUrlToMedex);
+    setEmployerInfo(employerInfo);
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
     setDocsUrl(passUrlToMedex);
 
     // setApiSchemaData(apiSchemaData);
-    // setLoading(false);
+    setLoading(false);
   };
   const [url, setUrl] = useState<string | null>(null);
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
       setUrl(imageSrc);
+      generalDetails.dp = imageSrc;
     }
+
+    console.log(imageSrc, "image url");
   }, [webcamRef]);
 
   const recapture = () => {
+    generalDetails.dp = "";
     setUrl(null);
     capture();
   };
 
-  console.log(url, "image url");
-
-  const deleteDoc = () => {
-    setDocsUrl([]);
+  const deleteDoc = (uploadedFile: any) => {
+    let newBlobUrl = employerInfo.documents?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `uploadedFile`);
+    employerInfo.documents = newBlobUrl;
+    //  setEmployerInfo(employerInfo)
+    //setDocsUrl([]);
   };
 
   useEffect(() => {
     (async () => {
-      setLoading(true);
-
       const sponsors = await iamService.getCorporates();
       setSponsorsList(sponsors?.data?.employers);
 
-      const prismPreference = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.USER_PRISM_INTEGRATION)
+      const prismPreference = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.USER_PRISM_INTEGRATION
+      );
       setPrsimPreference(prismPreference);
 
+      const phoneNumber = await iamService.searchUserByPhoneNumber(
+        PREFERENCE_TYPES.BILLING
+      );
+      setUsersData(phoneNumber);
 
-      const paymentPreference = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.USER_REGISTRATION_FEE)
+      const paymentPreference = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.USER_REGISTRATION_FEE
+      );
       setPayamentPreference(paymentPreference);
 
       console.log({
         sponsors: sponsors?.data?.employers,
         prismPreference,
-        paymentPreference
+        paymentPreference,
       });
 
       generateUHID(prismPreference);
+      //searchingHandler(phoneNumber);
       // getFormData();
     })();
   }, [isViewMode]);
@@ -225,6 +245,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return generateUHID();
   };
 
+  // const phnNumber:any = async(event:any) =>{
+  //   if (event.target.value.length === 10) {
+  //     const users = await iamService.searchUserByPhoneNumber(
+  //       event.target.value
+  //     )
+  //     alert("phnNumber")
+  //   console.log(users, "phnNumber")
+  //   }
+  //   return phnNumber();
+  // }
+  // const searchingHandler = async (event: any) => {
+  //   console.log(event.target.value,'serached value')
+  //   if (event?.target?.value.length === 10) {
+  //     const users = await iamService.searchUserByPhoneNumber(
+  //       event.target.value
+  //     );
+  //     console.log("userssssssdata", users);
+  //     alert("hi");
+  //      const prismUhid = await iamService.GetPrismID(event.target.value);
+  //   }
+  // };
   async function savePatient() {
     console.log({ generalDetails });
     console.log({ personalInfo });
@@ -238,8 +279,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       personalInfo,
       identificationDetails,
       temporaryAddress,
-      permanentAddress
-    }
+      permanentAddress,
+    };
 
     const body = {
       uhid: prismUHID,
@@ -247,21 +288,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       appUserInfo,
       employerInfo,
       registrationInfo: {
-        registrationFeeStatus: paymentPreference?.preferenceInfo?.isRegistrationFeeRequired ? "PENDING_PAYMENT" : 'NOT_REQUIRED',
+        registrationFeeStatus: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? "PENDING_PAYMENT"
+          : "NOT_REQUIRED",
         registrationFeeRequired: true,
-        registrationFee: paymentPreference?.preferenceInfo?.isRegistrationFeeRequired ? paymentPreference?.preferenceInfo?.registrationFee : 0
+        registrationFee: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? paymentPreference?.preferenceInfo?.registrationFee
+          : 0,
       },
-    }
+    };
 
     console.log("bodyyy", body);
 
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-      await iamService.pushPatientToPrism(body);
-    }
+    // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+    //   await iamService.pushPatientToPrism(body);
+    // }
 
-    const user = await iamService.addUser(body);
+    // const user = await iamService.addUser(body);
   }
 
+  const phnNumber = router.query?.userPhoneNumber;
+
+  console.log(phnNumber, "aaaaaa");
   return (
     <>
       <div className="flex flex-col h-screen">
@@ -312,8 +362,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         autoComplete="title"
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                         onChange={(e) => {
-                          setGeneralDetails({...generalDetails, title: e.target.value})
-                          field.onChange(e.target.value)
+                          setGeneralDetails({
+                            ...generalDetails,
+                            title: e.target.value,
+                          });
+                          field.onChange(e.target.value);
                         }}
                       >
                         <option>Select</option>
@@ -348,14 +401,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
+                        disabled={isViewMode}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => field.onChange((ee:any) => {
                         //   return {...generalDetails, firstName: ee.target.value}
                         // })}
                         onChange={(e) => {
-                          setGeneralDetails({...generalDetails, firstName: e.target.value})
-                          field.onChange(e.target.value)
+                          setGeneralDetails({
+                            ...generalDetails,
+                            firstName: e.target.value,
+                          });
+                          field.onChange(e.target.value);
                         }}
                         // value={field.value}
                         placeholder="First Name"
@@ -381,25 +438,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   </label>
                   <Controller
                     render={({ field }) => (
-                  <input
-                  {...field}
-                    type="text"
-                    name="middleName"
-                    id="middleName"
-                    onChange={(e) => {
-                      setGeneralDetails({...generalDetails, middleName: e.target.value})
-                      field.onChange(e.target.value)
-                    }}
-                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                    placeholder="Middle Name"
-                    value={field?.value}
-                    //value={generalDetails?.middleName}
-                  />
-                  )}
+                      <input
+                        {...field}
+                        type="text"
+                        name="middleName"
+                        id="middleName"
+                        disabled={isViewMode}
+                        onChange={(e) => {
+                          setGeneralDetails({
+                            ...generalDetails,
+                            middleName: e.target.value,
+                          });
+                          field.onChange(e.target.value);
+                        }}
+                        className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        placeholder="Middle Name"
+                        value={field?.value}
+                        //value={generalDetails?.middleName}
+                      />
+                    )}
                     name="middleName"
                     control={control}
                     rules={{ required: false }}
-                    />
+                  />
                 </div>
                 <div className="relative rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                   <label
@@ -414,11 +475,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="lastName"
+                        disabled={isViewMode}
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         onChange={(e) => {
-                          setGeneralDetails({...generalDetails, lastName: e.target.value})
-                          field.onChange(e.target.value)
+                          setGeneralDetails({
+                            ...generalDetails,
+                            lastName: e.target.value,
+                          });
+                          field.onChange(e.target.value);
                         }}
                         placeholder="Last Name"
                         // value={field?.value}
@@ -447,16 +512,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id={gender}
+                                disabled={isViewMode}
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
-                                checked={
-                                  gender === generalDetails?.gender
-                                }
+                                checked={gender === generalDetails?.gender}
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
                                 onChange={(e) => {
-                                  setGeneralDetails({...generalDetails, gender: e.target.value})
-                                  field.onChange(e.target.value)
+                                  setGeneralDetails({
+                                    ...generalDetails,
+                                    gender: e.target.value,
+                                  });
+                                  field.onChange(e.target.value);
                                 }}
                                 value={gender}
                                 name={gender}
@@ -477,11 +544,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     control={control}
                     rules={{ required: true }}
                   />
-                  { (generalDetails?.gender===null ||generalDetails?.gender==="" ||  generalDetails?.gender===undefined)&& errors.gender && errors.gender.type === "required" && (
-                    <p role="alert" className="text-red-500">
-                      Gender is required
-                    </p>
-                  )}
+                  {(generalDetails?.gender === null ||
+                    generalDetails?.gender === "" ||
+                    generalDetails?.gender === undefined) &&
+                    errors.gender &&
+                    errors.gender.type === "required" && (
+                      <p role="alert" className="text-red-500">
+                        Gender is required
+                      </p>
+                    )}
                 </div>
 
                 <div className="mt-5 md:col-span-2 md:mt-0">
@@ -500,11 +571,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="date"
                             name="date-of-birth"
                             id="date-of-birth"
+                            disabled={isViewMode}
                             onChange={(e) => {
-                              setGeneralDetails({...generalDetails, dobInEpoch: e.target.value})
-                              field.onChange(e.target.value)
-                            }}
-                            // value={field?.value}
+                              setGeneralDetails({
+                                ...generalDetails,
+                                dobInEpoch: moment(e.target.value).unix(),
+                              });
+                              field.onChange(moment(e.target.value).unix());
+
+                            }}  
+                            
+                            {...console.log(moment(generalDetails?.dobInEpoch *1000).unix(),"j")}
+                            //value={moment(generalDetails?.dobInEpoch).unix()}
+                            value={dateNewr(moment(generalDetails?.dobInEpoch *1000).unix())}
                             autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -535,11 +614,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="age"
                             id="age"
+                            disabled={isViewMode}
                             autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setGeneralDetails({...generalDetails, age: e.target.value})
-                              field.onChange(e.target.value)
+                              setGeneralDetails({
+                                ...generalDetails,
+                                age: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             // value={field?.value}
                           />
@@ -563,7 +646,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="mobile-number"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        10 Digit Mobile Number<span className="text-red-700">*</span>
+                        10 Digit Mobile Number
+                        <span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -571,14 +655,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="text"
                             name="mobile-number"
+                            value={phnNumber}
+                            disabled
                             maxLength={10}
                             pattern="[0-9]{10}"
                             id="mobile-number"
                             autoComplete="mobile-number"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setGeneralDetails({...generalDetails, mobileNumber: e.target.value})
-                              field.onChange(e.target.value)
+                              setGeneralDetails({
+                                ...generalDetails,
+                                mobileNumber: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             // value={field?.value}
                           />
@@ -604,21 +693,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        type="text"
-                        name="mobile-number"
-                        id="mobile-number"
-                        maxLength={10}
-                        autoComplete="mobile-number"
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setGeneralDetails({...generalDetails, altMobileNumber: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            type="text"
+                            name="mobile-number"
+                            id="mobile-number"
+                            maxLength={10}
+                            disabled={isViewMode}
+                            autoComplete="mobile-number"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setGeneralDetails({
+                                ...generalDetails,
+                                altMobileNumber: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={field?.value}
+                          />
+                        )}
                         name="altMobileNumber"
                         control={control}
                         rules={{ required: false }}
@@ -637,20 +730,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        type="email"
-                        name="email-address"
-                        id="email-address"
-                        autoComplete="email"
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setGeneralDetails({...generalDetails, communication: {emailId: e.target.value}})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            type="email"
+                            name="email-address"
+                            id="email-address"
+                            disabled={isViewMode}
+                            autoComplete="email"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setGeneralDetails({
+                                ...generalDetails,
+                                communication: { emailId: e.target.value },
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={field?.value}
+                          />
+                        )}
                         name="emailId"
                         control={control}
                         rules={{ required: false }}
@@ -694,11 +791,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="AddressProof"
                             name="AddressProof"
                             autoComplete="AddressProof"
+                            disabled={isViewMode}
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setIdentificationDetails({...identificationDetails, addressProof: e.target.value})
-                              field.onChange(e.target.value)
+                              setIdentificationDetails({
+                                ...identificationDetails,
+                                addressProof: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             // value={field?.value}
                           >
@@ -739,22 +840,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        type="text"
-                        name="IdentificationNumber"
-                        id="IdentificationNumber"
-                        placeholder="Identification Number"
-                        autoComplete="IdentificationNumber"
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setIdentificationDetails({...identificationDetails, addressProofNumber: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        //value={identificationDetails?.addressProofNumber}
-                        // value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            type="text"
+                            name="IdentificationNumber"
+                            id="IdentificationNumber"
+                            placeholder="Identification Number"
+                            disabled={isViewMode}
+                            autoComplete="IdentificationNumber"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setIdentificationDetails({
+                                ...identificationDetails,
+                                addressProofNumber: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            //value={identificationDetails?.addressProofNumber}
+                            // value={field?.value}
+                          />
+                        )}
                         name="IdentificationNumber"
                         control={control}
                         rules={{ required: false }}
@@ -785,31 +890,39 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="MaritalStatus"
+                          <select
+                            {...field}
+                            id="MaritalStatus"
+                            name="MaritalStatus"
+                            autoComplete="MaritalStatus"
+                            disabled={isViewMode}
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                maritalStatus: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            //value={personalInfo?.maritalStatus}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="Not applicable">
+                              Not applicable
+                            </option>
+                            <option value="Married">Married</option>
+                            <option value="Unmarried">Unmarried</option>
+                            <option value="Spouse Expired">
+                              Spouse Expired
+                            </option>
+                            <option value="Divorced">Divorced</option>
+                          </select>
+                        )}
                         name="MaritalStatus"
-                        autoComplete="MaritalStatus"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, maritalStatus: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        //value={personalInfo?.maritalStatus}
-                        // value={field?.value}
-                      >
-                        <option>SELECT</option>
-                        <option value="Not applicable">Not applicable</option>
-                        <option value="Married">Married</option>
-                        <option value="Unmarried">Unmarried</option>
-                        <option value="Spouse Expired">Spouse Expired</option>
-                        <option value="Divorced">Divorced</option>
-                      </select>
-                      )}
-                      name="MaritalStatus"
-                      control={control}
-                      rules={{ required: false }}
-                    />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -820,45 +933,49 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="occupation"
+                          <select
+                            {...field}
+                            id="occupation"
+                            name="occupation"
+                            autoComplete="occupation"
+                            disabled={isViewMode}
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                occupation: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            //value={personalInfo?.occupation}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="Clerical/Shop Owner">
+                              Clerical/Shop Owner
+                            </option>
+                            <option value="Semi Professional">
+                              Semi Professional
+                            </option>
+                            <option value="Skilled Worker">
+                              Skilled Worker
+                            </option>
+                            <option value="Semi-Skilled Worker">
+                              Semi-Skilled Worker
+                            </option>
+                            <option value="Professional (white collar)">
+                              Professional (white collar)
+                            </option>
+                            <option value="Unskilled Worker">
+                              Unskilled Worker
+                            </option>
+                            <option value="Unemployed">Unemployed</option>
+                          </select>
+                        )}
                         name="occupation"
-                        autoComplete="occupation"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, occupation: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        //value={personalInfo?.occupation}
-                        // value={field?.value}
-                      >
-                        <option>
-                          SELECT
-                        </option>
-                        <option value="Clerical/Shop Owner">
-                          Clerical/Shop Owner
-                        </option>
-                        <option value="Semi Professional">
-                          Semi Professional
-                        </option>
-                        <option value="Skilled Worker">Skilled Worker</option>
-                        <option value="Semi-Skilled Worker">
-                          Semi-Skilled Worker
-                        </option>
-                        <option value="Professional (white collar)">
-                          Professional (white collar)
-                        </option>
-                        <option value="Unskilled Worker">
-                          Unskilled Worker
-                        </option>
-                        <option value="Unemployed">Unemployed</option>
-                      </select>
-                      )}
-                      name="occupation"
-                      control={control}
-                      rules={{ required: false }}
-                    />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -869,33 +986,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="religion"
+                          <select
+                            {...field}
+                            id="religion"
+                            name="religion"
+                            disabled={isViewMode}
+                            autoComplete="religion"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                religion: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={personalInfo?.religion}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Muslim">Muslim</option>
+                            <option value="Christian">Christian</option>
+                            <option value="Sikh">Sikh</option>
+                            <option value="Jain">Jain</option>
+                            <option value="Zoroastrian">Zoroastrian</option>
+                            <option value="Judah">Judah</option>
+                          </select>
+                        )}
                         name="religion"
-                        autoComplete="religion"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, religion: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={personalInfo?.religion}
-                        // value={field?.value}
-                      >
-                        <option>SELECT</option>
-                        <option value="Hindu">Hindu</option>
-                        <option value="Muslim">Muslim</option>
-                        <option value="Christian">Christian</option>
-                        <option value="Sikh">Sikh</option>
-                        <option value="Jain">Jain</option>
-                        <option value="Zoroastrian">Zoroastrian</option>
-                        <option value="Judah">Judah</option>
-                      </select>
-                      )}
-                      name="religion"
-                      control={control}
-                      rules={{ required: false }}
-                    />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
 
                     <div className="col-span-6 sm:col-span-3">
@@ -907,30 +1028,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="incomeGroup"
+                          <select
+                            {...field}
+                            id="incomeGroup"
+                            name="incomeGroup"
+                            disabled={isViewMode}
+                            autoComplete="incomeGroup"
+                            className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                incomeGroup: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={generalDetails?.incomeGroup}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MIDDLE">MIDDLE</option>
+                            <option value="LOW">LOW</option>
+                            <option value="BPL">BPL</option>
+                          </select>
+                        )}
                         name="incomeGroup"
-                        autoComplete="incomeGroup"
-                        className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, incomeGroup: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={generalDetails?.incomeGroup}
-                        // value={field?.value}
-                      >
-                        <option>SELECT</option>
-                        <option value="HIGH">HIGH</option>
-                        <option value="MIDDLE">MIDDLE</option>
-                        <option value="LOW">LOW</option>
-                        <option value="BPL">BPL</option>
-                      </select>
-                      )}
-                      name="incomeGroup"
-                      control={control}
-                      rules={{ required: false }}
-                    />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -941,40 +1066,44 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                        {...field}
-                        id="education"
-                        name="education"
-                        autoComplete="education"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, education: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={personalInfo?.education}
-                        // value={field?.value}
-                      >
-                        <option>SELECT</option>
-                        <option value="Graduate/Post Graduate">
-                          Graduate/Post Graduate
-                        </option>
-                        <option value="High School Certificate">
-                          High School Certificate
-                        </option>
-                        <option value="Intermediate or Post high School Diploma">
-                          Intermediate or Post high School Diploma
-                        </option>
-                        <option value="Middle School Certificate">
-                          Middle School Certificate
-                        </option>
-                        <option value="Professional Degree">
-                          Professional Degree
-                        </option>
-                        <option value="Primary School Certificate">
-                          Primary School Certificate
-                        </option>
-                      </select>
-                      )}
+                          <select
+                            {...field}
+                            id="education"
+                            name="education"
+                            disabled={isViewMode}
+                            autoComplete="education"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                education: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={personalInfo?.education}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="Graduate/Post Graduate">
+                              Graduate/Post Graduate
+                            </option>
+                            <option value="High School Certificate">
+                              High School Certificate
+                            </option>
+                            <option value="Intermediate or Post high School Diploma">
+                              Intermediate or Post high School Diploma
+                            </option>
+                            <option value="Middle School Certificate">
+                              Middle School Certificate
+                            </option>
+                            <option value="Professional Degree">
+                              Professional Degree
+                            </option>
+                            <option value="Primary School Certificate">
+                              Primary School Certificate
+                            </option>
+                          </select>
+                        )}
                         name="education"
                         control={control}
                         rules={{ required: false }}
@@ -989,37 +1118,39 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="bloodGroup"
+                          <select
+                            {...field}
+                            id="bloodGroup"
+                            disabled={isViewMode}
+                            name="bloodGroup"
+                            autoComplete="bloodGroup"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                bloodGroup: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={generalDetails?.bloodGroup}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="Unknown">Unknown</option>
+                            <option value="A+">A+</option>
+                            <option value="A">A</option>
+                            <option value="B+">B+</option>
+                            <option value="B">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O">O-</option>
+                          </select>
+                        )}
                         name="bloodGroup"
-                        autoComplete="bloodGroup"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, bloodGroup: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={generalDetails?.bloodGroup}
-                        // value={field?.value}
-                      >
-                        <option>
-                          SELECT
-                        </option>
-                        <option value="Unknown">Unknown</option>
-                        <option value="A+">A+</option>
-                        <option value="A">A</option>
-                        <option value="B+">B+</option>
-                        <option value="B">B-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB">AB-</option>
-                        <option value="O+">O+</option>
-                        <option value="O">O-</option>
-                      </select>
-                      )}
-                      name="bloodGroup"
-                      control={control}
-                      rules={{ required: false }}
-                    />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -1046,32 +1177,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="relationType"
+                          <select
+                            {...field}
+                            id="relationType"
+                            name="relationType"
+                            disabled={isViewMode}
+                            autoComplete="relationType"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                relationType: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={personalInfo?.relationType}
+                            // value={field?.value}
+                          >
+                            <option>SELECT</option>
+                            <option value="S/O">S/O</option>
+                            <option value="D/O">D/O</option>
+                            <option value="W/O">W/O</option>
+                            <option value="H/O">H/O</option>
+                          </select>
+                        )}
                         name="relationType"
-                        autoComplete="relationType"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, relationType: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={personalInfo?.relationType}
-                        // value={field?.value}
-                      >
-                        <option>
-                          SELECT
-                        </option>
-                        <option value="S/O">S/O</option>
-                        <option value="D/O">D/O</option>
-                        <option value="W/O">W/O</option>
-                        <option value="H/O">H/O</option>
-                      </select>
-                       )}
-                       name="relationType"
-                       control={control}
-                       rules={{ required: false }}
-                     />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -1082,20 +1215,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        id="relativeName"
-                        name="relativeName"
-                        autoComplete="relativeName"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, relativeName: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        //value={personalInfo?.relativeName}
-                        // value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            id="relativeName"
+                            name="relativeName"
+                            disabled={isViewMode}
+                            autoComplete="relativeName"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                relativeName: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            //value={personalInfo?.relativeName}
+                            // value={field?.value}
+                          />
+                        )}
                         name="relativeName"
                         control={control}
                         rules={{ required: false }}
@@ -1110,20 +1247,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        id="mothersName"
-                        name="mothersName"
-                        autoComplete="mothersName"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setPersonalInfo({...personalInfo, mothersName: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={personalInfo?.mothersName}
-                        // value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            id="mothersName"
+                            name="mothersName"
+                            disabled={isViewMode}
+                            autoComplete="mothersName"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setPersonalInfo({
+                                ...personalInfo,
+                                mothersName: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={personalInfo?.mothersName}
+                            // value={field?.value}
+                          />
+                        )}
                         name="mothersName"
                         control={control}
                         rules={{ required: false }}
@@ -1157,11 +1298,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="location"
                             name="location"
+                            disabled={isViewMode}
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setTemporaryAddress({...temporaryAddress, location: e.target.value})
-                              field.onChange(e.target.value)
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                location: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             // value={field?.value}
                           />
@@ -1185,24 +1330,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        id="area"
+                          <input
+                            {...field}
+                            id="area"
+                            name="area"
+                            disabled={isViewMode}
+                            autoComplete="area"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                area: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={temporaryAddress?.area}
+                            // value={field?.value}
+                          />
+                        )}
                         name="area"
-                        autoComplete="area"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setTemporaryAddress({...temporaryAddress, area: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={temporaryAddress?.area}
-                        // value={field?.value}
+                        control={control}
+                        rules={{ required: false }}
                       />
-                      )}
-                      name="area"
-                      control={control}
-                      rules={{ required: false }}
-                    />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -1217,11 +1366,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="city"
                             name="city"
+                            disabled={isViewMode}
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setTemporaryAddress({...temporaryAddress, city: e.target.value})
-                              field.onChange(e.target.value)
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                city: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             // value={field?.value}
                           />
@@ -1246,14 +1399,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <Controller
                         render={({ field }) => (
                           <input
-                          {...field}
+                            {...field}
                             id="state"
                             name="state"
+                            disabled={isViewMode}
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
-                              setTemporaryAddress({...temporaryAddress, state: e.target.value})
-                              field.onChange(e.target.value)
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                state: e.target.value,
+                              });
+                              field.onChange(e.target.value);
                             }}
                             value={field?.value}
                           />
@@ -1262,12 +1419,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: true }}
                       />
-                      {errors.state &&
-                        errors.state.type === "required" && (
-                          <p role="alert" className="text-red-500">
-                            State/Province is required
-                          </p>
-                        )}
+                      {errors.state && errors.state.type === "required" && (
+                        <p role="alert" className="text-red-500">
+                          State/Province is required
+                        </p>
+                      )}
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -1278,23 +1434,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        id="country"
+                          <input
+                            {...field}
+                            id="country"
+                            name="country"
+                            disabled={isViewMode}
+                            autoComplete="country"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                country: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={field?.value}
+                          />
+                        )}
                         name="country"
-                        autoComplete="country"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setTemporaryAddress({...temporaryAddress, country: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={field?.value}
+                        control={control}
+                        rules={{ required: false }}
                       />
-                      )}
-                      name="country"
-                      control={control}
-                      rules={{ required: false }}
-                    />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -1305,24 +1465,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                        {...field}
-                        id="pincode"
+                          <input
+                            {...field}
+                            id="pincode"
+                            name="pincode"
+                            disabled={isViewMode}
+                            autoComplete="pincode"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setTemporaryAddress({
+                                ...temporaryAddress,
+                                pincode: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={temporaryAddress?.pincode}
+                            // value={field?.value}
+                          />
+                        )}
                         name="pincode"
-                        autoComplete="pincode"
-                        className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setTemporaryAddress({...temporaryAddress, pincode: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={temporaryAddress?.pincode}
-                        // value={field?.value}
+                        control={control}
+                        rules={{ required: false }}
                       />
-                      )}
-                      name="pincode"
-                      control={control}
-                      rules={{ required: false }}
-                    />
                     </div>
                   </div>
                 </div>
@@ -1354,25 +1518,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Location
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                          {...field}
-                          id="location"
-                          name="location"
-                          autoComplete="location"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, location: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.location}
-                          value={field?.value}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="location"
+                              name="location"
+                              disabled={isViewMode}
+                              autoComplete="location"
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  location: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.location}
+                              value={field?.value}
+                            />
+                          )}
+                          name="permanentlocation"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="permanentlocation"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1382,25 +1550,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Area
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                        {...field}
-                          id="area"
-                          name="area"
-                          autoComplete="area"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, area: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.area}
-                          // value={field?.value}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="area"
+                              name="area"
+                              disabled={isViewMode}
+                              autoComplete="area"
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  area: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.area}
+                              // value={field?.value}
+                            />
+                          )}
+                          name="parmanentarea"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="parmanentarea"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1410,25 +1582,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           City/Village
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                        {...field}
-                          id="city"
-                          name="city"
-                          autoComplete="city"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, city: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.city}
-                          // value={field?.value}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="city"
+                              name="city"
+                              disabled={isViewMode}
+                              autoComplete="city"
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  city: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.city}
+                              // value={field?.value}
+                            />
+                          )}
+                          name="parmanentcity"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="parmanentcity"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1438,25 +1614,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           State/Province
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                        {...field}
-                          id="state"
-                          name="state"
-                          autoComplete="state"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, state: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.state}
-                          // value={field?.value}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="state"
+                              name="state"
+                              autoComplete="state"
+                              disabled={isViewMode}
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  state: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.state}
+                              // value={field?.value}
+                            />
+                          )}
+                          name="parmenentstate"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="parmenentstate"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1466,25 +1646,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Country
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                        {...field}
-                          id="country"
-                          name="country"
-                          autoComplete="country"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, country: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.country}
-                          // value={field?.value}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="country"
+                              name="country"
+                              autoComplete="country"
+                              disabled={isViewMode}
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  country: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.country}
+                              // value={field?.value}
+                            />
+                          )}
+                          name="permanentCountry"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="permanentCountry"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1494,24 +1678,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Pin code
                         </label>
                         <Controller
-                        render={({ field }) => (
-                        <input
-                        {...field}
-                          id="pincode"
-                          name="pincode"
-                          autoComplete="pincode"
-                          className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                          onChange={(e) => {
-                            setPermanentAddress({...permanentAddress, pincode: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          // value={permanentAddress?.pincode}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="pincode"
+                              name="pincode"
+                              disabled={isViewMode}
+                              autoComplete="pincode"
+                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              onChange={(e) => {
+                                setPermanentAddress({
+                                  ...permanentAddress,
+                                  pincode: e.target.value,
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                              // value={permanentAddress?.pincode}
+                            />
+                          )}
+                          name="permanentPincode"
+                          control={control}
+                          rules={{ required: false }}
                         />
-                        )}
-                        name="permanentPincode"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                       </div>
                     </div>
                   )}
@@ -1539,28 +1727,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <select
-                      {...field}
-                        id="employerName"
+                          <select
+                            {...field}
+                            id="employerName"
+                            name="employerName"
+                            autoComplete="employerName"
+                            disabled={isViewMode}
+                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setEmployerInfo({
+                                ...employerInfo,
+                                employerName: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={employerInfo?.employerName}
+                            // value={field?.value}
+                          >
+                            {sponsorsList?.map((list: any) => (
+                              <option>{list.employerName}</option>
+                            ))}
+                          </select>
+                        )}
                         name="employerName"
-                        autoComplete="employerName"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setEmployerInfo({...employerInfo, employerName: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={employerInfo?.employerName}
-                        // value={field?.value}
-                      >
-                        {sponsorsList?.map((list:any)=>(
-                            <option>{list.employerName}</option>
-                        ))}
-                      </select>
-                       )}
-                       name="employerName"
-                       control={control}
-                       rules={{ required: false }}
-                     />
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
@@ -1571,21 +1763,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        type="text"
-                        name="EmployeeId"
-                        id="EmployeeId"
-                        placeholder="EmployeeId"
-                        autoComplete="EmployeeId"
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setEmployerInfo({...employerInfo, employeeId: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={employerInfo?.employeeId}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            type="text"
+                            name="EmployeeId"
+                            id="EmployeeId"
+                            disabled={isViewMode}
+                            placeholder="EmployeeId"
+                            autoComplete="EmployeeId"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setEmployerInfo({
+                                ...employerInfo,
+                                employeeId: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={employerInfo?.employeeId}
+                          />
+                        )}
                         name="EmployeeId"
                         control={control}
                         rules={{ required: false }}
@@ -1600,22 +1796,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                      <input
-                      {...field}
-                        type="text"
-                        name="DocumentName"
-                        id="DocumentName"
-                        placeholder="Document Name"
-                        autoComplete="Document Name"
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
-                          setEmployerInfo({...employerInfo, name: e.target.value})
-                          field.onChange(e.target.value)
-                        }}
-                        // value={employerInfo?.documents.name}
-                        value={field?.value}
-                      />
-                      )}
+                          <input
+                            {...field}
+                            type="text"
+                            name="DocumentName"
+                            id="DocumentName"
+                            placeholder="Document Name"
+                            disabled={isViewMode}
+                            autoComplete="Document Name"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            onChange={(e) => {
+                              setEmployerInfo({
+                                ...employerInfo,
+                                name: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                            // value={employerInfo?.documents.name}
+                            value={field?.value}
+                          />
+                        )}
                         name="DocumentName"
                         control={control}
                         rules={{ required: false }}
@@ -1636,71 +1836,109 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     {console.log(docsUrl, "docs url FOR ")}
 
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
-                      {!docsUrl?.length ? (
-                       
-                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                          <svg
-                            className=" h-6"
-                            fill="currentColor"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                          >
-                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                          </svg>
-                          <span className="px-4 text-sm">Add Documents</span>
-                          <Controller
-                        render={({ field }) => (
-                          <input
-                          {...field}
-                            type="file"
-                            className="hidden"
-                            //defaultFile={blobUrl}
-                            //onChange={(e) => uploadDocuments(e)}
-                            //value={field?.value}
-                           // value={field?.docsUrl}
-                           onChange={(e) => {
-                            uploadDocuments(e), 
-                            setEmployerInfo({...employerInfo, url: e.target.value})
-                            field.onChange(e.target.value)
-                          }}
-                          value={field?.value}
-                          />
-                          )}
-                          name="url"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        </label>
-                         
-                      ) : (
-                        <div className="flex-3">
-                          <div>
-                            <MedexDocuments
-                              array={docsUrl}
-                              nameKey={"documentName"}
-                              urlKey={"url"}
-                            />
-                          </div>
-                          <div>
+                      {
+                        !docsUrl?.length ? (
+                          <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                             <svg
+                              className=" h-6"
+                              fill="currentColor"
                               xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke-width="1.5"
-                              stroke="currentColor"
-                              className="mt-3 w-6 h-6 cursor-pointer"
-                              onClick={deleteDoc}
+                              viewBox="0 0 20 20"
                             >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                              />
+                              <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                             </svg>
-                          </div>
-                        </div>
-                      )}
-                      
+                            <span className="px-4 text-sm">Add Documents</span>
+                            <input
+                              type="file"
+                              className="hidden"
+                              disabled={isViewMode}
+                              // defaultFile={blobUrl}
+                              onChange={(e) => uploadDocuments(e)}
+                            />
+                          </label>
+                        ) : null
+
+                        // <Controller
+                        //   render={({ field }) => (
+                        //     <div className="flex-3">
+                        //       <div>
+                        //         <MedexDocuments
+                        //           {...field}
+                        //           array={docsUrl}
+                        //           nameKey={"documentName"}
+                        //           urlKey={"url"}
+                        //           onChange={(e: any) => {
+                        //             setEmployerInfo({
+                        //               ...employerInfo,
+                        //               documents: e.target.value,
+                        //             });
+                        //             field.onChange(e.target.value);
+                        //           }}
+                        //           value={field?.value}
+                        //         />
+                        //       </div>
+
+                        //       <div>
+                        //         <svg
+                        //           xmlns="http://www.w3.org/2000/svg"
+                        //           fill="none"
+                        //           viewBox="0 0 24 24"
+                        //           stroke-width="1.5"
+                        //           stroke="currentColor"
+                        //           className="mt-3 w-6 h-6 cursor-pointer"
+                        //           onClick={deleteDoc}
+                        //         >
+                        //           <path
+                        //             stroke-linecap="round"
+                        //             stroke-linejoin="round"
+                        //             d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                        //           />
+                        //         </svg>
+                        //       </div>
+                        //     </div>
+                        //   )}
+                        //   name="uploadedDoc"
+                        //   control={control}
+                        //   rules={{ required: false }}
+                        // />
+                      }
+                    </div>
+                    {loading ? (
+                      <div className="mb-8 ml-4">
+                        <Loader />
+                      </div>
+                    ) : null}
+                    <div>
+                      {employerInfo?.documents.length > 0
+                        ? employerInfo?.documents.map((uploadedFile: any) => (
+                            <div>
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a href={uploadedFile?.url}>
+                                {uploadedFile?.documentName}
+                              </a>
+                              <div>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke-width="1.5"
+                                  stroke="currentColor"
+                                  className="mt-3 w-6 h-6 cursor-pointer"
+                                  onClick={() => deleteDoc(uploadedFile)}
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
+                          ))
+                        : null}
                     </div>
                   </div>
                 </div>
@@ -1717,14 +1955,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-5 space-y-6 md:col-span-2 md:mt-0">
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   <div className="grid grid-cols-3 gap-6">
-                    {console.log(docsUrl, "docs url FOR ")}
+                    {console.log(docsUrl, "docs url FORi ")}
 
                     <div>
                       {url === null ? (
-                      //  <Controller
-                      //  render={({ field }) => (
+                        //  <Controller
+                        //  render={({ field }) => (
                         <Webcam
-                        //{...field}
+                          //{...field}
                           audio={false}
                           width={640}
                           height={1460}
@@ -1738,12 +1976,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           //value={field?.value}
                           //videoConstraints={videoConstraints}
                         />
-                      //   )}
-                      //   name="data"
-                      //   control={control}
-                      //   rules={{ required: false }}
-                      // />
                       ) : (
+                        //   )}
+                        //   name="data"
+                        //   control={control}
+                        //   rules={{ required: false }}
+                        // />
                         <div>
                           <img src={url} alt="Capture" />
                         </div>
