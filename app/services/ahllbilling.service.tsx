@@ -7,7 +7,7 @@ class AHLLBilling {
   paymentsConfig = configService.payments();
   razorpayGatewayConfig = configService.razorPayGateway();
 
-  constructor() {}
+  constructor() { }
 
   getExchangeToken(auth0IdToken: string) {
     return axios({
@@ -53,7 +53,7 @@ class AHLLBilling {
     });
   }
 
-   updateOrdersData(data: any, orderID: string) {
+  updateOrdersData(data: any, orderID: string) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateOrder}/${orderID}`,
@@ -159,11 +159,10 @@ class AHLLBilling {
     emailId: string,
     medexUID: string
   ) {
-    return `${
-      this.razorpayGatewayConfig.url
-    }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
-      "exchangeToken"
-    )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+    return `${this.razorpayGatewayConfig.url
+      }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+        "exchangeToken"
+      )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
   }
 
   ordersWebhookURL() {
@@ -178,13 +177,13 @@ class AHLLBilling {
     });
   }
 
-  updateTransactionInfoBycheckoutId(data: any,token:any) {
+  updateTransactionInfoBycheckoutId(data: any, token: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoBycheckoutId}`,
       headers: {
         Authorization: `Bearer ${token}`,
-    },
+      },
       data,
     });
   }
@@ -194,7 +193,7 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
     })
   }
-  emiApprovalByOrderId(orderId: any, data: any ){
+  emiApprovalByOrderId(orderId: any, data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.emiApprovalByOrderId}?orderId=${orderId}`,
@@ -202,26 +201,49 @@ class AHLLBilling {
     })
   }
 
-  createLineItemsForCancellation(data: any){
+  createLineItemsForCancellation(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createLineItemsForCancellation}`, 
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createLineItemsForCancellation}`,
       data,
     })
   }
 
-  updateCancelledLineItems(){
+  updateCancelledLineItems(data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`,
+      data,
     })
   }
 
-  getCancelledLineItem(orderId: any){
+  getCancelledLineItem(orderId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}?orderId=${orderId}`,
-      
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}/${orderId}`,
+
+    })
+  }
+  getOrdersByDateAndFacility(facilityId: any, toDate: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrdersByDateAndFacility}?facilityId=${facilityId}&&startEpoch=${toDate}`
+    })
+  }
+
+
+  deleteLineItem(data: any) {
+    return axios({
+      method: HTTP_METHODS.DELETE,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.deleteLineItem}`,
+      data,
+    })
+  }
+  updateConsultionInfo(orderId:string,lineItemId:string,itemId:string,data: any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateConsultion}/${orderId}/${lineItemId}/${itemId}`,
+      data,
     })
   }
 

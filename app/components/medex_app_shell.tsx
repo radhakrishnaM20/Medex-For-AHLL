@@ -198,7 +198,7 @@ function MedeXAppShell({
   };
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);
-  console.log(router.asPath,"mypath");
+  console.log(router.asPath, "mypath");
 
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
@@ -273,41 +273,41 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {navigation.map((item) => (
-                        <a
-                      
-                          key={item.name}
-                          href={item.href}
-                          className={classNames(
-                            item.current
-                              ? "bg-primary-800 text-onPrimary"
-                              : "text-onSecondary hover:text-white hover:bg-primary-600",
-                            "group flex items-center px-2 py-2 text-base font-medium rounded-md"
-                          )}
-                          aria-current={item.current ? "page" : undefined}
-                        >
-                          <item.icon
-                            className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
-                            aria-hidden="true"
-                          />
-                          {item.name}
-                        </a>
+                      {navigation.map((item:any) => (
+                        <Link href={item.href} key={item.name}>
+                          <a
+                            className={classNames(
+                              item.current
+                                ? "bg-primary-800 text-onPrimary"
+                                : "text-onSecondary hover:text-white hover:bg-primary-600",
+                              "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                            )}
+                            aria-current={item.current ? "page" : undefined}
+                          >
+                            <item.icon
+                              className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                              aria-hidden="true"
+                            />
+                            {item.name}
+                          </a>
+                        </Link>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
                         {secondaryNavigation.map((item) => (
-                          <a
-                            key={item.name}
-                            href={item.href}
-                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
-                          >
-                            <item.icon
-                              className="mr-4 h-6 w-6 text-primary-200"
-                              aria-hidden="true"
-                            />
-                            {item.name}
-                          </a>
+                          <Link href={item.href} key={item.name}>
+                            <a
+
+                              className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
+                            >
+                              <item.icon
+                                className="mr-4 h-6 w-6 text-primary-200"
+                                aria-hidden="true"
+                              />
+                              {item.name}
+                            </a>
+                          </Link>
                         ))}
                       </div>
                     </div>
@@ -342,41 +342,43 @@ function MedeXAppShell({
             >
               <div className="px-2 space-y-1">
                 {navigation.map((item) => (
-                    // console.log(item.current)
-                  <a 
-                    key={item.name}
-                    href={item.href}
-                    className={classNames(
-                      //item.current 
-                      item.current&&router.asPath=="/" ? "bg-primary-800 text-onPrimary shadow"
-                      :
-                      router.asPath === item.href
-                        ? "bg-primary-800 text-onPrimary shadow"
-                        : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                    )}
-                    // aria-current={item.current ? "page" : undefined}
-                    aria-current={router.asPath === item.href ? 'page' : undefined }
-                  >
-                    <item.icon
-                      className="mr-4 flex-shrink-0 h-6 w-6"
-                      aria-hidden="true"
-                    />
-                    {item.name}
-                  </a>
+                  // console.log(item.current)
+                  <Link href={item.href ?? ""} key={item.name}>
+                    <a
+
+                      className={classNames(
+                        //item.current
+                        item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
+                          :
+                          router.asPath === item.href
+                            ? "bg-primary-800 text-onPrimary shadow"
+                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                      )}
+                      // aria-current={item.current ? "page" : undefined}
+                      aria-current={router.asPath === item.href ? 'page' : undefined}
+                    >
+                      <item.icon
+                        className="mr-4 flex-shrink-0 h-6 w-6"
+                        aria-hidden="true"
+                      />
+                      {item.name}
+                    </a>
+                  </Link>
                 ))}
               </div>
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
                   {secondaryNavigation.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
-                    >
-                      <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
-                      {item.name}
-                    </a>
+                    <Link href={item.href} key={item.name}>
+                      <a
+
+                        className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
+                      >
+                        <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                        {item.name}
+                      </a>
+                    </Link>
                   ))}
 
                   <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">

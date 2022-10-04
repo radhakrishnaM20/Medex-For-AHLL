@@ -59,7 +59,7 @@ export default function Slider({
 
         <div className="fixed inset-0 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-fullrounded-lg pl-10">
               <Transition.Child
                 as={Fragment}
                 enter="transform transition ease-in-out duration-500 sm:duration-700"
@@ -69,22 +69,22 @@ export default function Slider({
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >
-                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
+                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl ">
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                    <div className="px-1 sm:px-6">
-                      <div className="flex items-start justify-between">
-                        <Dialog.Title className="text-lg font-medium text-gray-900">
-                          {title ? title : inclusions?.skuName}
+                    <div className="bg-emerald-700 rounded-lg py-6 px-4 sm:px-6">
+                      <div className="flex items-center justify-between">
+                        <Dialog.Title className="text-lg font-medium text-white">
+                          {title ? title : inclusions?.itemName}
                           {inclusions ? (
                             ""
                           ) : (
-                            <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-gray-500">
+                            <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-black">
                               Sort By
                               <select
                                 name="sortBy"
                                 id="sortBy"
                                 onChange={(e) => onChangeSortingDataHandler(e)}
-                                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm text-black border-gray-300 rounded-md"
                               >
                                 <option value="">-- Sort By --</option>
                                 <option value="A">A-Z Ascending Order</option>
@@ -128,6 +128,7 @@ export default function Slider({
                           inclusions={inclusions?.inclusions}
                         />
                       ) : null}
+                      
                     </div>
                   </div>
                 </Dialog.Panel>

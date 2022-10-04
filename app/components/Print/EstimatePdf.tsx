@@ -107,13 +107,7 @@ const EstimatePdf = ({
             <p className="text-sm text-gray-500 text-center mt-4">{`Facility : ${estimateData?.facilityInfo?.facilityName}`}</p>
           </div>
           <div className="self-center">
-            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${
-              new Date().getDate() +
-              "-" +
-              new Date().getDay() +
-              "-" +
-              new Date().getFullYear()
-            }`}</p>
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${new Date().toLocaleDateString()}`}</p>
           </div>
           {/* <div className="col pr-6">
         </div> */}

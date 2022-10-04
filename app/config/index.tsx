@@ -91,6 +91,7 @@ class CONFIG {
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
           fulfillmentByOrderId: "fulfillments/order",
+          addDoctorToFulfillment:"fulfillments/add/doctor/to/fulfillment"
         },
         referrals: {
           listReferrals: "referrals/list",
@@ -187,14 +188,14 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
-        // configObj.url = "http://localhost:3002";
+         configObj.url = "https://orders.play.medeintegra.dev";
+        //configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://payments.demo.medeintegra.dev";
+        configObj.url = "https://payments.demo.medeintegra.dev";  
         break;
       case "prod":
         configObj.url = "https://payments.medeintegra.dev";
@@ -400,16 +401,16 @@ class CONFIG {
 
   GetSku() {
     const configObj = {
-      url: "https://orders.play.medeintegra.dev",
+      url: "https://iam.play.medeintegra.devv",
       // url:"http://localhost:3002",
 
       path: {
         exchangeToken: "ahll/token/exchange",
         sku: {
-          skulist: "skus/list",
+          skulist: "skus",
           skucreate: "skus/create",
           skuview: "skus/sku",
-          skuByText: "skus/sku",
+          skuByText: "skus/search",
           skuByGroupAndSubGroup: "skus/searchSkuByFilters",
           getSkuServiceGroupFilter: "skus/getServiceGroupFilter",
           getSkuServiceSubGroupFilter: "skus/serviceGroup",
@@ -418,7 +419,7 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "https://iam.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.test.medeintegra.dev";
