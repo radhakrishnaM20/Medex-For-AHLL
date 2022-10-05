@@ -8,22 +8,31 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import { dateNew } from "./ReUsableFunctions";
-import Pagination from "./Pagination";
-const moment = require("moment");
+import ahllCashAcknowledgmentService from '../../services/cashAknowledgement.service';
+import { Divider, Modal } from 'antd';
+import AlertMesseages from './AlertMesseages';
 
+
+const moment = require("moment");
 
 const OrderStatus = () => {
 
-    const [ordersStatusCount, setOrdersStatusCount] = useState({ open: 0, closed: 0, cancelled: 0, pending: 0, cancellationProgress: 0 })
+    const people = [
+        { name: 'Lindsay Walton', title: 'Front-end Developer', email: 'lindsay.walton@example.com', role: 'Member' },
+        // More people...
+    ]
     const [orderTypeCount, setOrderTypeCount] = useState({ retail: 0, custom: 0, corporate: 0 })
     const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({ retail: 0, custom: 0, corporate: 0 })
+    const [orderStatusCount, setOrderStatusCount] = useState<any>({ newOrders: 0, openOrders: 0, closedOrders: 0, partially_cancelledOrders: 0, cancelledOrders: 0, pendingOrders: 0, cancellation_in_progressOrders: 0, custom_approval_in_progressOrders: 0, emi_approval_in_progressOrders: 0, rejectedOrders: 0 });
     const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
-    const [allOrders, setAllOrders] = useState<any>();
-    const [status, setStus] = useState("");
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
     const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
-    const [totalAmount, setTotalAmount] = useState(0);
+    const [cashOrders, setCashOrders] = useState<any>([]);
+    const [orderCashPerDay, setOrderCashPerDay] = useState({ perDayOrdersAmountInCash: 0 });
+    const [cashacknowledgementState, setCashacknowledgementState] = useState<any>();
+
+
+    let OrderCash = 0;
     let paidOrdersAmount = 0;
     let retailOrdersAllAmountTotal = 0;
     let customOrdersAllAmountTotal = 0;
@@ -37,6 +46,7 @@ const OrderStatus = () => {
         },
     ]);
 
+
     const [fromDateFilter, setFromDateFilter] = useState(
         date?.[0]?.startDate.toLocaleDateString()
     );
@@ -46,29 +56,40 @@ const OrderStatus = () => {
 
     const loggedInUser: any = useAppSelector((state: any) => state.loggedInUserInfo);
     const epochDate = Math.floor(Date.now() / 1000);
+    console.log(loggedInUser, "loggedInUser")
 
 
 
-    function enumerateDaysBetweenDates(startDate: any, endDate: any) {
-        var dates = [];
-
-        startDate = startDate.add(1, 'days');
-
-        while (startDate.format('M/D/YYYY') !== endDate.format('M/D/YYYY')) {
-            console.log(startDate.toDate());
-            dates.push(startDate.toDate());
-            startDate = startDate.add(1, 'days');
-        }
-
-        return dates;
-    };
-
-    const getData = async (fromDateFilter: any, toDateFilter: any) => {
+    const getData = async (fromDateFilter: any, toDateFilter: any, date = new Date()) => {
 
         try {
             let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
             let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             let toUnix = passingToDate + 86399;
+
+            let toDayDate = new Date(date.getTime());
+            toDayDate.setDate(date.getDate());
+            let toDateUnix = moment(toDayDate, "DD/MM/YYYY").startOf('day').unix();
+
+            const ordersByDate = await ahllbillingService.getOrdersByDateAndFacility(loggedInUser?.decodedTokenInfo?.facility?.facilityId, toDateUnix);
+            console.log(ordersByDate, "ordersCashPerday")
+
+            ordersByDate?.data?.orders?.map((response: any) => {
+                response?.payments?.map((pay: any) => {
+                    if (pay?.paymentMethod === 'Cash') {
+                        console.log(pay, "allacashMethods")
+                        cashOrders.push(pay);
+                        setCashOrders(cashOrders);
+                    }
+                })
+            });
+            if (cashOrders?.length > 0) {
+                let objCash = cashOrders?.reduce((accumulator: any, item: any) => {
+                    return Number(accumulator) + Number(item?.paymentAmount / 100);
+                }, 0);
+                OrderCash = Number(OrderCash) + Number(objCash);
+            };
+            setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: OrderCash });
 
 
             const orderStatus = await AHLLBilling.getOrderList(
@@ -77,14 +98,7 @@ const OrderStatus = () => {
                 toUnix
             );
             setOrdersFilter(orderStatus);
-            console.log(orderStatus, "AllOrdersUsingDateFilter")
-
-            // let fromDate = moment(fromDateFilter, "DD/MM/YYYY");
-            // let toDate = moment(toDateFilter, "DD/MM/YYYY");
-            // let datediff = toDate.diff(fromDate, "days");
-
-
-
+            console.log(orderStatus?.data?.orders?.length, "OrdersStatus")
             //=============Toatl Orders Paid Amount Starts=============//
             orderStatus?.data?.orders?.map((orders: any) => {
 
@@ -104,8 +118,23 @@ const OrderStatus = () => {
             const customOrderTypeCount = orderStatus?.data?.orders?.filter((customOrders: any) => customOrders.orderType === MedexOrderType.CUSTOM);
             const corporateOrderTypeCount = orderStatus?.data?.orders?.filter((corporateOrders: any) => corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT);
 
+            const newOrdersCount = orderStatus?.data?.orders?.filter((newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW);
+            const openOrdersCount = orderStatus?.data?.orders?.filter((openOrders: any) => openOrders?.status === MedexOrderStatus?.OPEN);
+            const closedOrdersCount = orderStatus?.data?.orders?.filter((closedOrders: any) => closedOrders?.status === MedexOrderStatus?.CLOSED);
+            const partially_cancelledOrdersCount = orderStatus?.data?.orders?.filter((partiallyCancelledOrders: any) => partiallyCancelledOrders?.status === MedexOrderStatus?.PARTIALLY_CANCELLED);
+            const cancelledOrdersCount = orderStatus?.data?.orders?.filter((cancelledOrders: any) => cancelledOrders?.status === MedexOrderStatus?.CANCELLED);
+            const pendingdOrdersCount = orderStatus?.data?.orders?.filter((pendingOrders: any) => pendingOrders?.status === MedexOrderStatus?.PENDING);
+            const cancellation_in_progressOrdersCount = orderStatus?.data?.orders?.filter((cancellation_in_progress: any) => cancellation_in_progress?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+            const custom_approval_in_progressOrdersCount = orderStatus?.data?.orders?.filter((custom_approval_in_progress: any) => custom_approval_in_progress?.status === MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS);
+            const emi_approval_in_progressOrdersCount = orderStatus?.data?.orders?.filter((emi_approval_in_progress: any) => emi_approval_in_progress?.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS);
+            const rejectedOrdersCount = orderStatus?.data?.orders?.filter((rejectedOrders: any) => rejectedOrders?.status === MedexOrderStatus?.REJECTED);
+
+            console.log(retailOrderTypeCount, "retailOrderTypeCount");
+
             //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
             setOrderTypeCount({ ...orderTypeCount, retail: retailOrderTypeCount?.length, custom: customOrderTypeCount?.length, corporate: corporateOrderTypeCount?.length });
+            //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
+            setOrderStatusCount({ ...orderStatusCount, newOrders: newOrdersCount?.length, openOrders: openOrdersCount?.length, closedOrders: closedOrdersCount?.length, partially_cancelledOrders: partially_cancelledOrdersCount?.length, cancelledOrders: cancelledOrdersCount?.length, pendingOrders: pendingdOrdersCount?.length, cancellation_in_progressOrders: cancellation_in_progressOrdersCount?.length, custom_approval_in_progressOrders: custom_approval_in_progressOrdersCount?.length, emi_approval_in_progressOrders: emi_approval_in_progressOrdersCount?.length, rejectedOrders: rejectedOrdersCount?.length });
 
 
             //=============Toatl Retail Orders Paid Amount Starts=============//
@@ -168,36 +197,18 @@ const OrderStatus = () => {
         }
 
     };
+    console.log(orderCashPerDay, "orderscashhhh");
 
-
-
-
-
-
-
-    // console.log(orderTypeCountTotalAmount?.corporate, "orderTypeCountTotalAmount")
-
-
-
-
-    const getOrderHandlers = async () => {
-
-        const ordersData: any = await ahllbillingService.getOrdersByDateAndFacility(loggedInUser?.decodedTokenInfo?.facility?.facilityId, epochDate);
-        setAllOrders(ordersData?.data?.orders);
-        const objOpenOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.OPEN)?.length;
-        const objClosedOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.CLOSED)?.length;
-        const objCancelledOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.CANCELLED)?.length;
-        const objPendingOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.PENDING)?.length;
-        const objCancellationProgressOrdersCount = ordersData?.data?.orders?.filter((res: any) => res.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS)?.length;
-        setOrdersStatusCount({ ...ordersStatusCount, open: objOpenOrdersCount, closed: objClosedOrdersCount, cancelled: objCancelledOrdersCount, pending: objPendingOrdersCount, cancellationProgress: objCancellationProgressOrdersCount });
-    }
 
     const lastWeekOrdersHandler = async (date = new Date()) => {
-        console.log(epochDate, "epochdata")
+        console.log(epochDate, "epochdata");
+        let testDate = new Date();
+        testDate.setDate(testDate.getTime());
+        let toDateUnix11 = moment(testDate, "DD/MM/YYYY").startOf('day').unix();
+
         const preDate = new Date(date.getTime());
         preDate.setDate(date.getDate() - 1);
         let toDateUnix = moment(preDate, "DD/MM/YYYY").startOf('day').unix();
-        console.log(toDateUnix, "toDateUnix");
         let fromDateUnix = moment(preDate, "DD/MM/YYYY").subtract(7, 'days').startOf('day').unix();
 
         //======= Last week Data Call ============//
@@ -216,117 +227,178 @@ const OrderStatus = () => {
 
     }
 
-    const cardDataHandler = (event: any) => {
+    // const cardDataHandler = (event: any) => {
 
-        if (event === MedexOrderStatus?.OPEN) {
-            const openOrders: any = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.OPEN);
-            setOrdersFilter({ ...ordersFilter, filterData: openOrders });
-            setStus(MedexOrderStatus?.OPEN);
-        }
-        if (event === MedexOrderStatus?.CANCELLED) {
-            const cancelledOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLED);
-            setOrdersFilter({ ...ordersFilter, filterData: cancelledOrders });
-            setStus(MedexOrderStatus?.CANCELLED);
-        }
-        if (event === MedexOrderStatus?.PENDING) {
-            const pendingdOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.PENDING);
-            setOrdersFilter({ ...ordersFilter, filterData: pendingdOrders })
-            setStus(MedexOrderStatus?.PENDING);
-        }
-        if (event === MedexOrderStatus?.CANCELLATION_IN_PROGRESS) {
-            const cancellationProgressdOrers = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-            setOrdersFilter({ ...ordersFilter, filterData: cancellationProgressdOrers });
-            setStus(MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-        }
-        if (event === MedexOrderStatus?.CLOSED) {
-            const closedOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CLOSED);
-            closedOrders?.map((res: any) => {
-                res?.payments?.map((res1: any) => {
-                    if (res1?.paymentMethod === 'Cash') {
-                        // totalAmount = totalAmount + res1?.paymentAmount / 100;
-                        let amount = totalAmount + res1?.paymentAmount / 100;
-                        setTotalAmount(amount);
-                        console.log(amount, totalAmount, "amountsec")
-                    }
-                })
-            })
-            setOrdersFilter({ ...ordersFilter, filterData: closedOrders });
-            setStus(MedexOrderStatus?.CLOSED);
+    //     if (event === MedexOrderStatus?.OPEN) {
+    //         const openOrders: any = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.OPEN);
+    //         setOrdersFilter({ ...ordersFilter, filterData: openOrders });
+    //         setStus(MedexOrderStatus?.OPEN);
+    //     }
+    //     if (event === MedexOrderStatus?.CANCELLED) {
+    //         const cancelledOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLED);
+    //         setOrdersFilter({ ...ordersFilter, filterData: cancelledOrders });
+    //         setStus(MedexOrderStatus?.CANCELLED);
+    //     }
+    //     if (event === MedexOrderStatus?.PENDING) {
+    //         const pendingdOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.PENDING);
+    //         setOrdersFilter({ ...ordersFilter, filterData: pendingdOrders })
+    //         setStus(MedexOrderStatus?.PENDING);
+    //     }
+    //     if (event === MedexOrderStatus?.CANCELLATION_IN_PROGRESS) {
+    //         const cancellationProgressdOrers = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+    //         setOrdersFilter({ ...ordersFilter, filterData: cancellationProgressdOrers });
+    //         setStus(MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+    //     }
+    //     if (event === MedexOrderStatus?.CLOSED) {
+    //         const closedOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CLOSED);
+    //         closedOrders?.map((res: any) => {
+    //             res?.payments?.map((res1: any) => {
+    //                 if (res1?.paymentMethod === 'Cash') {
+    //                     // totalAmount = totalAmount + res1?.paymentAmount / 100;
+    //                     let amount = totalAmount + res1?.paymentAmount / 100;
+    //                     setTotalAmount(amount);
+    //                     console.log(amount, totalAmount, "amountsec")
+    //                 }
+    //             })
+    //         })
+    //         setOrdersFilter({ ...ordersFilter, filterData: closedOrders });
+    //         setStus(MedexOrderStatus?.CLOSED);
 
-        }
-    }
-    let objTotalCash = 0;
-    ordersFilter?.filterData?.map((orderItems: any) => {
-        if (orderItems?.payments?.length > 0) {
-            let objCash = orderItems?.payments?.reduce(
-                (accumulator: any, item: any) => {
-                    return (Number(accumulator) + Number(item?.paymentAmount / 100));
-                },
-                0
-            )
-            objTotalCash = Number(objTotalCash) + Number(objCash);
-            console.log(objTotalCash, objCash, "OrdersFilterData2");
-        }
+    //     }
+    // }
 
-    });
 
-    const options2 = {
-        title: {
-            text: 'Day Wise Orders'
+    const ordersStatusChart = {
+
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
         },
-
-        tooltip: {},
         xAxis: {
-            data: [`${MedexOrderType?.RETAIL}`, `${MedexOrderType?.RETAIL}`, `${MedexOrderType?.CORPORATE_AGREEMENT}`]
+            data: [`${MedexOrderStatus?.NEW}`, `${MedexOrderStatus?.OPEN}`, `${MedexOrderStatus?.CLOSED}`, `${MedexOrderStatus?.CANCELLED}`, `${MedexOrderStatus?.PENDING}`]
         },
         yAxis: {},
         series: [
             {
-                name: 'Orders',
                 type: 'bar',
-                data: [5, 20, 36, 22, 43, 12, 34]
+                data: [
+                    {
+                        value: orderStatusCount?.newOrders,
+                        itemStyle: {
+                            color: '#91cc75',
+                            borderType: 'none',
+                            opacity: 0.5,
+                            barBorderRadius: 5,
+                            borderWidth: 1,
+                            borderColor: '#91cc75',
+                            shadowColor: '#91cc75',
+                            shadowBlur: 1
+                        }
+                    },
+
+                    {
+                        value: orderStatusCount?.openOrders,
+                        itemStyle: {
+                            color: '#3498db',
+                            borderType: 'none',
+                            opacity: 0.5,
+                            barBorderRadius: 5,
+                            borderWidth: 1,
+                            borderColor: '#3498db',
+                            shadowColor: '#3498db',
+                            shadowBlur: 1
+                        }
+                    },
+                    {
+                        value: orderStatusCount?.closedOrders,
+                        itemStyle: {
+                            color: '#07bc0c',
+                            borderType: 'none',
+                            opacity: 0.5,
+                            barBorderRadius: 5,
+                            borderWidth: 1,
+                            borderColor: '#07bc0c',
+                            shadowColor: '#07bc0c',
+                            shadowBlur: 1
+                        }
+                    },
+                    {
+                        value: orderStatusCount?.cancelledOrders,
+                        itemStyle: {
+                            color: '#e74c3c',
+                            borderType: 'none',
+                            opacity: 0.5,
+                            barBorderRadius: 5,
+                            borderWidth: 1,
+                            borderColor: '#e74c3c',
+                            shadowColor: '#e74c3c',
+                            shadowBlur: 1
+                        }
+                    },
+
+                    {
+                        value: orderStatusCount?.pendingOrders,
+                        itemStyle: {
+                            color: '#f1c40f',
+                            borderType: 'none',
+                            opacity: 0.5,
+                            barBorderRadius: 5,
+                            borderWidth: 1,
+                            borderColor: '#f1c40f',
+                            shadowColor: '#f1c40f',
+                            shadowBlur: 1
+                        }
+                    },
+                ],
+
             }
         ]
-    }
 
-    const ordersStatusChart = {
 
-        dataset: {
-            source: [
-                ['score', 'amount', 'product'],
-                [89.3, 58212, 'Open Orders'],
-                [57.1, 78254, 'Closed Orders'],
-                [74.4, 41032, 'Cancelled Orders'],
-                [50.1, 12755, 'Cancelletion_Progress Orders'],
+    };
+    const ordersStatusChart1 = {
 
-            ]
-        },
-        grid: { containLabel: true },
-        xAxis: { name: 'amount' },
-        yAxis: { type: 'category' },
-        visualMap: {
-            orient: 'horizontal',
-            left: 'center',
-            min: 10,
-            max: 100,
-            // text: ['High Score', 'Low Score'],
-            // Map the score column to color
-            dimension: 0,
-            inRange: {
-                color: ['#65B581', '#FFCE34', '#FD665F']
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
             }
         },
+        xAxis: {
+            data: [`1`, `2`, '3', `4`, `5`]
+        },
+        yAxis: {},
         series: [
             {
                 type: 'bar',
-                encode: {
-                    // Map the "amount" column to X axis.
-                    x: 'amount',
-                    // Map the "product" column to Y axis
-                    y: 'product'
+                data: [
+                    orderStatusCount?.partially_cancelledOrders,
+                    orderStatusCount?.cancellation_in_progressOrders,
+                    orderStatusCount?.custom_approval_in_progressOrders,
+                    orderStatusCount?.emi_approval_in_progressOrders,
+                    {
+                        itemStyle: {
+                            color: '#91cc75',
+                            shadowColor: '#91cc75',
+                            borderType: 'none',
+                            opacity: 0.5
+                        }
+                    },
+                ],
+                itemStyle: {
+                    barBorderRadius: 5,
+                    borderWidth: 1,
+                    borderType: 'solid',
+                    borderColor: '#73c0de',
+                    shadowColor: '#5470c6',
+                    shadowBlur: 1
                 }
             }
         ]
+
+
     };
 
     const totalOrdersType = {
@@ -339,7 +411,7 @@ const OrderStatus = () => {
         },
         series: [
             {
-                name: 'Access From',
+                name: 'Orders Count',
                 type: 'pie',
                 top: '20',
                 radius: ['40%', '80%'],
@@ -386,7 +458,7 @@ const OrderStatus = () => {
         },
         series: [
             {
-                name: 'Access From',
+                name: 'Orders Amount',
                 type: 'pie',
                 radius: '76%',
                 top: '20',
@@ -417,19 +489,78 @@ const OrderStatus = () => {
         console.log(fromDate, toDate, "rangesss");
 
     }
+
+
+    // const getCashAcknowledgementsHandler = async () => {
+    //     const results = await ahllCashAcknowledgmentService.getCashAknowledgeDetails();
+    //     setCashacknowledgementState(results?.data?.cashAcknowledgeData);
+    //     console.log(loggedInUser, "userLoggedIn")
+    // }
+
+
+    const [availableCash, setAvailableCash] = useState();
+    const [flag, setFlag] = useState(false);
+    const [tableFalg, setTableFlag] = useState(false);
+    const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
+
+
+    const gettingTodayAknowledgementHandler = async () => {
+        const responseData = await ahllCashAcknowledgmentService.getAcknowledgementsBydayTocurrent(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+        setTableFlag(true);
+        setgetAcknowledgementsState(responseData?.data?.acknowledgeData);
+        console.log(responseData, "responseData");
+    }
+
+
+    const acknowledgeHandler = async () => {
+        let acknowledgeDateAndTime = moment().unix();
+
+        if (Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) {
+
+            const acknowledgementSchema = {
+                "acknowledge": {
+                    "clientId": loggedInUser?.clientId,
+                    "facilityInfo": {
+                        "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                        "facilityName": loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+                        "facilityType": loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+                    },
+                    "expectedCash": orderCashPerDay?.perDayOrdersAmountInCash,
+                    "availableCash": Number(availableCash),
+                    "totalCash": orderCashPerDay?.perDayOrdersAmountInCash,
+                    "cashAcknowledgeTimeStamp": Number(acknowledgeDateAndTime),
+                    "acknowledgeStatus": "acknowledged",
+                    "acknowledgedBy": {
+                        "resourceId": loggedInUser?.decodedTokenInfo?.sub,
+                        "name": `${loggedInUser?.user_metadata?.fullName}`,
+                        "email": `${loggedInUser?.user_metadata?.emailId}`
+                    }
+                }
+            }
+
+            await ahllCashAcknowledgmentService.createCashAknowledgeDetails(acknowledgementSchema).then(async (res: any) => {
+                if (res?.data?.status === "Success") {
+                    setFlag(false);
+                    alert("Submited Success !");
+                }
+            });
+        } else {
+            alert("False");
+        }
+    }
+    console.log(getAcknowledgementsState, "getAcknowledgementsState")
     useEffect(() => {
-        getOrderHandlers();
         setOrdersFilter([]);
+        // getCashAcknowledgementsHandler();
+        gettingTodayAknowledgementHandler();
         getData(fromDateFilter, toDateFilter);
         lastWeekOrdersHandler();
-    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.decodedTokenInfo?.facility?.facilityId : null, fromDateFilter, toDateFilter]);
+    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.decodedTokenInfo?.facility?.facilityId : null, fromDateFilter, toDateFilter, tableFalg]);
 
     return (
-        <div className="-mt-6 bg-gray-100 h-screen">
-
-            <div className='flex mb-10 mt-6 py-5 w-96'>
+        <div className="-mt-6  bg-gray-100 h-screen">
+            <div className='flex mb-10 mt-6  py-5 w-96'>
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-2">Select Date :</h5>
-
                 <input
                     type="text"
                     onClick={() => setDisplayDatePicker(!displayDatePicker)}
@@ -439,7 +570,6 @@ const OrderStatus = () => {
                     placeholder="Select a date"
                 />
             </div>
-
             {displayDatePicker && (
                 <div className="flex justify-center ">
                     <DateRangePicker
@@ -450,9 +580,7 @@ const OrderStatus = () => {
                     />
                 </div>
             )}
-
-
-            <div className='flex  justify-around mt-5 mb-4 pb-4' >
+            <div className='flex  justify-around max-h-full  mt-5 mb-4 pb-4' >
                 <div className="flex justify-around">
                     <div className="block p-6 rounded-lg shadow-lg bg-white max-w-sm w-96 ">
                         <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">Total Orders</h5>
@@ -464,197 +592,108 @@ const OrderStatus = () => {
                     <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹ ${totalOrdersAmount ? totalOrdersAmount : 0} `}</p>
                 </div>
             </div>
-
-            <div className='grid grid-cols-2'>
+            <div className='grid grid-cols-2 mt-10 p-0 h-2/5 '>
                 <div >
+                    <h1 className='text-center mb-8'>ORDERS BY COUNT </h1>
+
                     <ReactEcharts option={totalOrdersType} />
                 </div>
                 <div  >
+                    <h1 className=' text-center mb-8'>ORDERS BY AMOUNT </h1>
+
                     <ReactEcharts option={amountByOrdersType} />
                 </div>
             </div>
-
-            <div className=' bg-gray-100 pb-2'>
+            <div className='grid grid-cols-2 bg-gray-100 p-0 h-2/5 '>
                 <div >
                     <ReactEcharts option={ordersStatusChart} />
                 </div>
-                {/* <div  >
-                    <ReactEcharts option={amountByOrdersType} />
-                </div> */}
-            </div>
-
-
-
-            {/* <div className="">
-                <div className="pt-6 flex flex-row m-4 sm:w-full " >
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.OPEN)}>
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-gray-500 -mb-2"></div>
-                                <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">
-                                        {ordersStatusCount?.open}
-                                    </div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Open Orders </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.CLOSED)}>
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="background w-6 -mb-2">
-                                    <style>
-                                        {`.background {
-                                    background-color:#7fd1b9;
-                                     } `}
-                                    </style>
-                                </div>
-                                <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{ordersStatusCount?.closed}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Closed Orders</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.PENDING)}>
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-green-600 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{ordersStatusCount?.pending}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Pending Orders</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-4 cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.CANCELLED)}>
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="w-6 bg-red-600 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{ordersStatusCount?.cancelled}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Cancelled Orders</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md  cursor-pointer" onClick={() => cardDataHandler(MedexOrderStatus?.CANCELLATION_IN_PROGRESS)}>
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="background w-6 -mb-2">
-                                    <style>
-                                        {`.background {
-                                    background-color:#ff2a26;
-                                     } `}
-                                    </style>
-                                </div>
-                                <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{ordersStatusCount?.cancellationProgress}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Cancelation Progress </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div >
+                    <ReactEcharts option={ordersStatusChart1} />
                 </div>
-            </div> */}
-
-            <div className="px-4 pt-6 sm:px-6 lg:px-8">
-                <div className="sm:flex sm:items-center">
-                    {/* <div className="sm:flex-auto">
-                        <h1 className="text-xl font-semibold text-gray-900">{status.toLocaleUpperCase()} ORDERS </h1>
-                        <p className="mt-2 text-sm text-gray-700">
-                            A list of all the Orders in This Facility account including their name, title, email and Order Status.
-                        </p>
-                    </div> */}
-                    {/* <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            </div>
+            <div className='py-2  grid grid-cols-3 gap-2 mx-1 '>
+                <div className=' border shadow-md h-56 p-5 rounded text-center'>
+                    <div>
+                        <h1 className=' text-gray-600 text-base leading-tight font-medium mb-2'>Collected Cash</h1>
+                        <p className='text-gray-700 text-4xl mb-4 pt-2 font-bold'>{`₹  ${orderCashPerDay?.perDayOrdersAmountInCash}`}</p>
+                    </div>
+                    <div>
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
-                        >
-                            Add user
-                        </button>
-                    </div> */}
+                            onClick={() => setFlag(true)}
+                            className={`${flag ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm" : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"}`}
+                        >Acknowledge</button>
+                    </div>
                 </div>
-                <div className="inline-block bg-white  min-w-full py-4 my-4 align-middle md:px-6 lg:px-8">
-                    {/* <div className="grid grid-rows-1">
-                        <div className="flex justify-between">
-                            <div className="flex justify-self-center">
-                                <h1 className="text-xl font-bold self-center">Total Cash :</h1>
-                                <p className="self-center px-2 text-sm">{
-                                    objTotalCash
-                                }</p>
-                            </div>
-                            <div>2</div>
-                            <div>3</div>
-                        </div>
-                    </div> */}
+                {flag && (<div className=' border h-56  p-5 shadow-md rounded '>
+                    <div className='text-center pt-5'>
+                        <h1 className=' text-gray-600 text-base leading-tight font-medium '>Please Enter Available Cash In Desk</h1>
+                    </div>
+                    <div className='flex  items-center justify-center pt-5'>
+                        <input onChange={(e: any) => setAvailableCash(e.target.value)} type="text" className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none" />
+                        <button
+                            type="button"
+                            onClick={acknowledgeHandler}
+                            className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        >Submit </button>
+                        <button
+                            type="button"
+                            onClick={() => setFlag(false)}
+                            className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        >Cancle </button>
+                    </div>
+                    <div className='text-center mt-2'>
+                        <small>Note: Ensure Desk Cash with Paid Orders  Cash</small>
+                    </div>
                 </div>
-                <div className="mt-8 flex flex-col max-h-96">
-                    <div className="-my-2 -mx-4 overflow-y-auto sm:-mx-6 lg:-mx-8">
-                        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                <table className="min-w-full divide-y divide-gray-300">
-                                    {/* <thead className="bg-gray-50">
-                                        <tr>
-                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                S.No
-                                            </th>
-                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                Order DisplayID
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Ph.No
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Email
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Patient Name
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Gander
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Status
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Created Date
-                                            </th>
-                                            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                Order Type
-                                            </th>
-                                        </tr>
-                                    </thead> */}
-                                    {/* <tbody className="divide-y divide-gray-200 bg-white">
-                                        {ordersFilter?.filterData ? ordersFilter?.filterData?.map((order: any, idx: any) => (
-                                            <tr key={order?.orderId}>
-                                                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                    {idx + 1}
-                                                </td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.orderDisplayId}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.customerInfo?.phone}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.customerInfo?.email}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.customerInfo?.fullName}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.customerInfo?.gender}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.status}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(order?.metaInfo?.createdAt)}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{order?.orderType}</td>
-                                            </tr>
-                                        )) : <p className="p-10">No Data Found</p>}
-                                    </tbody> */}
-                                </table>
+                )}
+                {tableFalg && getAcknowledgementsState?.length > 0 ? (<div className='col-span-2 border h-56  shadow-md rounded'>
+                    <div className="my-0">
+                        <div className="flex flex-col">
+                            <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
+                                <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                                    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                                        <table className="min-w-full divide-y divide-gray-300">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                        Name
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        Total
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        Email
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        AvailableCash
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-200 bg-white">
+                                                {getAcknowledgementsState?.map((content: any, idx: any) => (
+                                                    <tr key={content.acknowledgedBy?.name}>
+                                                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                            {content.acknowledgedBy?.name}
+                                                        </td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.totalCash}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content.acknowledgedBy?.email}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.availableCash}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>) : ""}
             </div>
-            {/* <div className="py-3 pr-3">
-                <Pagination postPerPage={postPerPage} totalPosts={allOrders?.length} currentPage={currentPage} disablePrevious={disablePrevious} />
-
-            </div> */}
         </div >
     )
 }
 export default OrderStatus;
+
+{/* <div className='col-span-2 border h-56 p-5 shadow-md rounded'>2</div> */ }

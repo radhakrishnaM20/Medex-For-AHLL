@@ -95,6 +95,7 @@ const ViewCustomPage = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [quantity, setQuantity] = useState()
   const [orderId, setOrderId] = useState("");
 
 
@@ -229,7 +230,7 @@ const ViewCustomPage = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
@@ -286,7 +287,7 @@ const ViewCustomPage = () => {
           tableItemData.push(regLineItems);
           setTableItemData([...tableItemData]);
         }
-        console.log(tableItemData,"itemDataTbale")
+        console.log(tableItemData, "itemDataTbale")
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
@@ -373,7 +374,7 @@ const ViewCustomPage = () => {
 
         apiSchemaFormat.customPriceRemarks = "";
 
-        setTableItemData([]);
+        // setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(
@@ -389,14 +390,14 @@ const ViewCustomPage = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
             console.log(
               getDiscStatus,
               res?.preferenceInfo?.isDiscountEnabled &&
-                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
               "disc status"
             );
           }
@@ -459,8 +460,8 @@ const ViewCustomPage = () => {
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount);
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount);
+    }, 0)
     : 0;
 
   let cancelledAmount = tableItemData?.reduce(function (
@@ -472,7 +473,7 @@ const ViewCustomPage = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -518,7 +519,7 @@ const ViewCustomPage = () => {
     ) {
       return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
     },
-    0),
+      0),
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (
@@ -527,14 +528,14 @@ const ViewCustomPage = () => {
     ) {
       return Number(accumulator) + Number(item?.totalAfterDiscount);
     },
-    0),
+      0),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAmount);
     },
-    0),
+      0),
   };
   console.log(paymentOrderCreate, apiSchemaData, `paymentOrderCreate`);
 
@@ -858,56 +859,57 @@ const ViewCustomPage = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  useEffect(()=>{
-    if(router?.query?.visitId && orderId){
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
       console.log('calling condition')
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
       );
-      router.query.orderId=orderId
-      router.query.visitId=null
+      router.query.orderId = orderId
+      router.query.visitId = null
     }
-  },[orderId])
+  }, [orderId])
 
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
     let compareId: any;
-    console.log("items1223", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemId;
-          if (
-            res?.itemId === items?.sku?.skuId &&
-            res?.rateCardInfo?.rateCardId === items?.rateCardId &&
-            apiSchemaData?.orderType === MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          } else if (
-            res?.itemId === items?.sku?.skuId &&
-            apiSchemaData?.orderType !== MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          } else if (
-            res?.itemId === items?.skuId &&
-            apiSchemaData?.orderType === MedexOrderType.CUSTOM
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          }
-        })
+        console.log("items1223", res);
+
+        compareId = res?.itemId;
+        if (
+          res?.itemId === items?.sku?.skuId &&
+          res?.rateCardInfo?.rateCardId === items?.rateCardId &&
+          apiSchemaData?.orderType === MedexOrderType.RETAIL
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          setQuantity(res);
+        } else if (
+          res?.itemId === items?.sku?.skuId &&
+          apiSchemaData?.orderType !== MedexOrderType.RETAIL
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          setQuantity(res);
+        } else if (
+          res?.itemId === items?.skuId &&
+          apiSchemaData?.orderType === MedexOrderType.CUSTOM
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          setQuantity(res);
+        }
+      })
       : null;
 
     if (!itemStatus) {
@@ -956,8 +958,8 @@ const ViewCustomPage = () => {
         itemName: items?.skuName
           ? items?.skuName
           : items?.sku?.skuName
-          ? items?.sku?.skuName
-          : items?.doctorInfo?.doctorName,
+            ? items?.sku?.skuName
+            : items?.doctorInfo?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
@@ -968,10 +970,10 @@ const ViewCustomPage = () => {
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
-          (items?.newVisitTariff &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-            items?.visitCharge &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+            (items?.newVisitTariff &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+              items?.visitCharge &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
             ? Number(items?.sku?.skuPrice)
               ? Number(items?.sku?.skuPrice)
               : items?.visitCharge
@@ -983,9 +985,9 @@ const ViewCustomPage = () => {
           Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
             ? Number(items?.skuPrice) * (items?.quantity ? items?.quantity : 1)
             : items?.sku?.skuPrice
-            ? items?.sku?.skuPrice *
+              ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-            : items?.visitCharge * 1,
+              : items?.visitCharge * 1,
 
         maxCustomPrice: items?.skuPrice,
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
@@ -1036,6 +1038,10 @@ const ViewCustomPage = () => {
             open={alertMessageStatus}
             setOpen={setAlertMessageStatus}
             message={alertMessage}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            apiSchemaData={apiSchemaData}
+            quantity={quantity}
           />
         ) : null}
       </div>
@@ -1076,8 +1082,8 @@ const ViewCustomPage = () => {
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
       {apiSchemaData?.employerInfo?.employerId === null ||
-      apiSchemaData?.employerInfo?.employerId === undefined ||
-      apiSchemaData?.employerInfo?.employerId === "" ? null : (
+        apiSchemaData?.employerInfo?.employerId === undefined ||
+        apiSchemaData?.employerInfo?.employerId === "" ? null : (
         <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
       )}
       <div>
@@ -1122,7 +1128,7 @@ const ViewCustomPage = () => {
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
-          // isDiscountEnabled={getDiscountStatus}
+        // isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
@@ -1140,15 +1146,17 @@ const ViewCustomPage = () => {
         />
       </div>
 
-      <div>
+      {/* <div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
             setOpen={setAlertMessageStatus}
             message={alertMessage}
+            quantity={quantity}
+            tableItemData={tableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
     </>
   );
 };

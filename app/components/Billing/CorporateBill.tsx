@@ -372,7 +372,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -383,19 +383,19 @@ const CorporateBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.netValue);
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   const dueAmount =
@@ -444,14 +444,14 @@ const CorporateBill = () => {
       : Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount:Math.round(apiSchemaData.customerToPay * 100),
+    totalDisocuntAmount: Math.round(apiSchemaData.customerToPay * 100),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAmount);
     },
-    0),
+      0),
   };
 
   console.log(paymentOrderCreate?.checkoutAmount, `paymentOrderCreate`);
@@ -570,7 +570,7 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         console.log(
-          paymentOrderCreate,apiSchemaData,
+          paymentOrderCreate, apiSchemaData,
           apiSchemaData.customerToPay,
           `paymentOrderCreate123`
         );
@@ -846,7 +846,7 @@ const CorporateBill = () => {
           />
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-          tableItemData.length > 0 ? (
+            tableItemData.length > 0 ? (
             <div>
               <div>
                 <ItemsList
