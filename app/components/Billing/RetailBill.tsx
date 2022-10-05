@@ -177,7 +177,7 @@ const RetailBill = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
-          apiSchemaFormat.refundInfo =medexOrder?.refundInfo;
+        apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -200,7 +200,7 @@ const RetailBill = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
@@ -293,20 +293,20 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-          let refundInfoSchema = { 
-            refundMode: "",
-            refundAmount: 0,
-            bankDetails: {
-              accountName: "",
-              accountNo: "",
-              ifsc: "",
-              supportingDocuments: [],
-            },
-            upiDetails: {
-              upiId: "",
-            },
-          };
-          apiSchemaFormat.refundInfo =refundInfoSchema;
+        let refundInfoSchema = {
+          refundMode: "",
+          refundAmount: 0,
+          bankDetails: {
+            accountName: "",
+            accountNo: "",
+            ifsc: "",
+            supportingDocuments: [],
+          },
+          upiDetails: {
+            upiId: "",
+          },
+        };
+        apiSchemaFormat.refundInfo = refundInfoSchema;
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         // apiSchemaFormat.employerInfo.employerName =
@@ -356,7 +356,7 @@ const RetailBill = () => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
@@ -419,8 +419,8 @@ const RetailBill = () => {
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount);
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount);
+    }, 0)
     : 0;
 
   let cancelledAmount = tableItemData?.reduce(function (
@@ -431,7 +431,7 @@ const RetailBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -486,17 +486,17 @@ const RetailBill = () => {
     ) {
       return Number(accumulator) + Number(item?.priceAfterDiscount);
     },
-    0),
+      0),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAfterDiscount);
     },
-    0),
+      0),
   };
 
-  console.log(dueAmount, "dueAmount");
+  console.log(paymentOrderCreate, "dueAmount");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -639,7 +639,8 @@ const RetailBill = () => {
                 });
             }
           });
-        } else {
+        }
+        else {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
@@ -668,53 +669,79 @@ const RetailBill = () => {
           });
         }
       });
-    } else {
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        if (!apiSchemaData?.checkoutId) {
-          paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? Math.round(partialAmount * 100)
-              : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
-          console.log(paymentOrderCreate, "schema passing in !checkoutId");
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-            if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res");
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
-              // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-              AHLLBilling.updateCheckoutIdByOrderId(
-                apiSchemaData?.orderId,
-                apiSchemaData?.checkoutId
-              )
-                .then((res) => {
-                  if (res?.data?.status === "Success") {
-                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                      apiSchemaData?.checkoutId,
-                      apiSchemaData?.customerInfo?.phone,
-                      apiSchemaData?.customerInfo?.email,
-                      apiSchemaData?.customerInfo?.appUserId
-                    );
-                    router.push(razorpayLink);
-                  }
-                })
-                .catch((err) => {
-                  console.log(err);
-                });
-            }
+    } else
+      if (apiSchemaData?.status === MedexOrderStatus.OPEN && apiSchemaData?.checkoutId) {
+        updateOpenOrder()
+        paymentOrderCreate.checkoutAmount =
+          partialAmount > 0
+            ? Math.round(partialAmount * 100)
+            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+        AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, paymentOrderCreate).then((res) => {
+          if (res?.data?.status === "Success") {
+            //apiSchemaData.checkoutId = res?.data?.checkoutId;
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              apiSchemaData?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        })
+          .catch((err) => {
+            console.log(err);
           });
-        } else {
-          // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            apiSchemaData?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          router.push(razorpayLink);
-        }
-      });
-    }
+
+      }
+      else {
+        AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+          if (!apiSchemaData?.checkoutId) {
+            paymentOrderCreate.checkoutAmount =
+              partialAmount > 0
+                ? Math.round(partialAmount * 100)
+                : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+            console.log(paymentOrderCreate, "schema passing in !checkoutId");
+            AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+              if (res?.data?.status === "Success") {
+                console.log(res, "OrderCreate res");
+                apiSchemaData.checkoutId = res?.data?.checkoutId;
+                // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+                AHLLBilling.updateCheckoutIdByOrderId(
+                  apiSchemaData?.orderId,
+                  apiSchemaData?.checkoutId
+                )
+                  .then((res) => {
+                    if (res?.data?.status === "Success") {
+                      //apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+                      let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                        apiSchemaData?.checkoutId,
+                        apiSchemaData?.customerInfo?.phone,
+                        apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId
+                      );
+                      router.push(razorpayLink);
+                    }
+                  })
+                  .catch((err) => {
+                    console.log(err);
+                  });
+              }
+            });
+          }
+
+          else {
+            // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              apiSchemaData?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      }
   };
 
   console.log(paymentOrderCreate, "paymentOrderCreate");
@@ -889,7 +916,7 @@ const RetailBill = () => {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity -
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
-              100;
+            100;
           console.log(tempTableItemData, "temp table item data");
           setTableItemData(tempTableItemData);
         } else {
@@ -972,34 +999,34 @@ const RetailBill = () => {
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemId;
-          if (
-            res?.itemId === items?.sku?.skuId &&
-            res?.rateCardInfo?.rateCardId === items?.rateCardId &&
-            apiSchemaData?.orderType === MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          } else if (
-            res?.itemId === items?.sku?.skuId &&
-            apiSchemaData?.orderType !== MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          } else if (
-            res?.itemId === items?.skuId &&
-            apiSchemaData?.orderType === MedexOrderType.CUSTOM
-          ) {
-            itemStatus = true;
-            setAlertMessageStatus(true);
-            setAlertMessage("Are you sure want to Add Another Item");
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          }
-        })
+        compareId = res?.itemId;
+        if (
+          res?.itemId === items?.sku?.skuId &&
+          res?.rateCardInfo?.rateCardId === items?.rateCardId &&
+          apiSchemaData?.orderType === MedexOrderType.RETAIL
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+        } else if (
+          res?.itemId === items?.sku?.skuId &&
+          apiSchemaData?.orderType !== MedexOrderType.RETAIL
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+        } else if (
+          res?.itemId === items?.skuId &&
+          apiSchemaData?.orderType === MedexOrderType.CUSTOM
+        ) {
+          itemStatus = true;
+          setAlertMessageStatus(true);
+          setAlertMessage("Are you sure want to Add Another Item");
+          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+        }
+      })
       : null;
 
     if (!itemStatus) {
@@ -1010,10 +1037,10 @@ const RetailBill = () => {
         groupName: items?.skuGroup?.skuGroupName
           ? items?.skuGroup?.skuGroupName
           : items?.sku?.skuGroup?.skuGroupName
-          ? items?.sku?.skuGroup?.skuGroupName
-          : "Consultation",
+            ? items?.sku?.skuGroup?.skuGroupName
+            : "Consultation",
       };
-      console.log(discountInfo, "items adding on add items");
+
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -1022,8 +1049,8 @@ const RetailBill = () => {
         subGroupName: items?.skuSubGroup?.skuSubGroupName
           ? items?.skuSubGroup?.skuSubGroupName
           : items?.sku?.skuSubGroup?.skuSubGroupName
-          ? items?.sku?.skuSubGroup?.skuSubGroupName
-          : items?.speciality,
+            ? items?.sku?.skuSubGroup?.skuSubGroupName
+            : items?.speciality,
       };
 
       const discountApplicableInfo = {
@@ -1056,13 +1083,13 @@ const RetailBill = () => {
         itemId: items?.skuId
           ? items?.skuId
           : items?.sku?.skuId
-          ? items?.sku?.skuId
-          : items?.doctorId,
+            ? items?.sku?.skuId
+            : items?.doctorId,
         itemName: items?.skuName
           ? items?.skuName
           : items?.sku?.skuName
-          ? items?.sku?.skuName
-          : items?.doctorName,
+            ? items?.sku?.skuName
+            : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
@@ -1074,10 +1101,10 @@ const RetailBill = () => {
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           items?.sku?.skuPrice ||
-          (items?.newVisitTariff &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-            items?.visitCharge &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+            (items?.newVisitTariff &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+              items?.visitCharge &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
             ? items?.sku?.skuPrice
               ? items?.sku?.skuPrice
               : items?.visitCharge
@@ -1087,9 +1114,9 @@ const RetailBill = () => {
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.sku?.skuPrice
-            ? items?.sku?.skuPrice *
+              ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-            : items?.visitCharge * 1,
+              : items?.visitCharge * 1,
         group: group,
         subGroup: subGroup,
         taxGroupInfo: {
@@ -1170,7 +1197,7 @@ const RetailBill = () => {
             (lineItemsSchema.unitPrice *
               lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-              100;
+            100;
         } else {
           lineItemsSchema.priceAfterDiscount =
             lineItemsSchema.unitPrice * lineItemsSchema.quantity -
@@ -1278,8 +1305,8 @@ const RetailBill = () => {
           <BillCustomerInfo customerDetails={apiSchemaData} />
 
           {apiSchemaData?.employerInfo?.employerId === null ||
-          apiSchemaData?.employerInfo?.employerId === undefined ||
-          apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            apiSchemaData?.employerInfo?.employerId === undefined ||
+            apiSchemaData?.employerInfo?.employerId === "" ? null : (
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
 
@@ -1291,7 +1318,7 @@ const RetailBill = () => {
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
               apiSchemaData.status === MedexOrderStatus.NEW) &&
-            apiSchemaData?.discountInfo?.discountStatus !==
+              apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
@@ -1301,7 +1328,7 @@ const RetailBill = () => {
             ) : null}
           </div>
 
-<visitDetails />  
+          <visitDetails />
 
           <ItemsList
             ApiData={apiSchemaData}
@@ -1342,7 +1369,7 @@ const RetailBill = () => {
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
-            setTotalRefundableAmount = {setTotalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
           />
 
           <ConsultationForm

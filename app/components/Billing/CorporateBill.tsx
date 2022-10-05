@@ -370,7 +370,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -381,19 +381,19 @@ const CorporateBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.netValue);
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   const dueAmount =
@@ -437,22 +437,20 @@ const CorporateBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Math.round(apiSchemaData.customerToPay * 100)
-      : Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount: Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount:Math.round(apiSchemaData.customerToPay * 100),
+    totalDisocuntAmount: Math.round(apiSchemaData.customerToPay * 100),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
       return Number(accumulator) + Number(item?.taxAmount);
     },
-    0),
+      0),
   };
 
-  console.log(paymentOrderCreate?.checkoutAmount, `paymentOrderCreate`);
+  console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
@@ -568,10 +566,11 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         console.log(
-          paymentOrderCreate,apiSchemaData,
+          paymentOrderCreate, apiSchemaData,
           apiSchemaData.customerToPay,
           `paymentOrderCreate123`
         );
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
@@ -598,15 +597,34 @@ const CorporateBill = () => {
               });
           }
         });
-      } else {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
-      }
+      } else
+        if (apiSchemaData?.status === MedexOrderStatus.OPEN && apiSchemaData?.checkoutId) {
+          AHLLBilling.updateCheckOutByCheckoutId(paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
+            .catch((err) => {
+              console.log(err);
+            });
+
+        }
+        else {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            apiSchemaData?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
     }
   };
 
@@ -686,7 +704,7 @@ const CorporateBill = () => {
       alert("Please say the reason for cancel");
       return;
     }
-
+  
     if (tableItemData !== null && tableItemData.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
@@ -698,7 +716,7 @@ const CorporateBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
     }
-
+  
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -832,7 +850,7 @@ const CorporateBill = () => {
           />
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-          tableItemData.length > 0 ? (
+            tableItemData.length > 0 ? (
             <div>
               <div>
                 <ItemsList

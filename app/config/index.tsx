@@ -410,8 +410,8 @@ class CONFIG {
           skuview: "skus/sku",
           skuByText: "skus/search",
           skuByGroupAndSubGroup: "skus/searchSkuByFilters",
-          getSkuServiceGroupFilter: "skus/getServiceGroupFilter",
-          getSkuServiceSubGroupFilter: "skus/serviceGroup",
+          getSkuServiceGroupFilter: "sku/groups",
+          getSkuServiceSubGroupFilter: "sku/subGroups",
         },
       },
     };

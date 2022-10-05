@@ -97,6 +97,7 @@ class CONFIG {
           //checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
+            updateCheckout:'checkout/updateCheckout'
         },
       },
     };
@@ -106,7 +107,8 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-        configObj.url = "https://checkout.play.medeintegra.dev";
+       // configObj.url = "http://localhost:3001";
+         configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://checkout.play.medeintegra.dev";

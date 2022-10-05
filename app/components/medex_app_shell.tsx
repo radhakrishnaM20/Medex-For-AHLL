@@ -272,25 +272,25 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {navigation.map((item) => (
-                        <a
+                      {navigation.map((item: any) => (
+                        <Link href={item?.href}>
+                          <a
+                            key={item.name}
 
-                          key={item.name}
-                          href={item.href}
-                          className={classNames(
-                            item.current
-                              ? "bg-primary-800 text-onPrimary"
-                              : "text-onSecondary hover:text-white hover:bg-primary-600",
-                            "group flex items-center px-2 py-2 text-base font-medium rounded-md"
-                          )}
-                          aria-current={item.current ? "page" : undefined}
-                        >
-                          <item.icon
-                            className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
-                            aria-hidden="true"
-                          />
-                          {item.name}
-                        </a>
+                            className={classNames(
+                              item.current
+                                ? "bg-primary-800 text-onPrimary"
+                                : "text-onSecondary hover:text-white hover:bg-primary-600",
+                              "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                            )}
+                            aria-current={item.current ? "page" : undefined}
+                          >
+                            <item.icon
+                              className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                              aria-hidden="true"
+                            />
+                            {item.name}
+                          </a></Link>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
@@ -340,29 +340,31 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {navigation.map((item) => (
+                {navigation.map((item: any) => (
                   // console.log(item.current)
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    className={classNames(
-                      //item.current 
-                      item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
-                        :
-                        router.asPath === item.href
-                          ? "bg-primary-800 text-onPrimary shadow"
-                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                    )}
-                    // aria-current={item.current ? "page" : undefined}
-                    aria-current={router.asPath === item.href ? 'page' : undefined}
-                  >
-                    <item.icon
-                      className="mr-4 flex-shrink-0 h-6 w-6"
-                      aria-hidden="true"
-                    />
-                    {item.name}
-                  </a>
+                  <Link href={item.href}>
+                    <a
+                      key={item.name}
+
+                      className={classNames(
+                        //item.current 
+                        item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
+                          :
+                          router.asPath === item.href
+                            ? "bg-primary-800 text-onPrimary shadow"
+                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                      )}
+                      // aria-current={item.current ? "page" : undefined}
+                      aria-current={router.asPath === item.href ? 'page' : undefined}
+                    >
+                      <item.icon
+                        className="mr-4 flex-shrink-0 h-6 w-6"
+                        aria-hidden="true"
+                      />
+                      {item.name}
+                    </a>
+                  </Link>
                 ))}
               </div>
               <div className="mt-6 pt-6">

@@ -61,11 +61,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     console.log("subgroup", serviceSubGroup);
     if (searchItemFrom === SearchItemFrom.SKU) {
       const res = await skuservice.getSkuSeriveSubGroupdata(
-        e.target.options[e.target.options.selectedIndex].text
       );
 
       console.log(res, `getSkuSeriveSubGroupdata`);
-      setServiceSubGroups1(res?.data?.serviceSubGroup?.[0]?.subGroupName);
+      setServiceSubGroups1(res?.data?.skuSubGroups);
     }
   };
   const skuList = async (e: any) => {
@@ -97,13 +96,13 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     }
   };
   useEffect(() => {
-    //subGroupService(rateCardId, serviceGroup);
+    subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
     gettingRateCardList();
   }, []);
   useEffect(() => {
-    //groupService(rateCardId);
+    groupService(rateCardId);
   }, [rateCardId, getRateCardIds]);
   useEffect(() => {
     settingAllRateCard();
@@ -179,10 +178,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     if (searchItemFrom === SearchItemFrom.SKU) {
       const res = await skuservice.getSkuSeriveGroupdata();
       console.log(
-        res?.data?.ServiceGroup?.[0]?.groupName,
+        res?.data?.skuGroups,
         `getSkuSeriveGroupdata`
       );
-      setServiceGroups1(res?.data?.ServiceGroup?.[0]?.groupName);
+      setServiceGroups1(res?.data?.skuGroups);
     }
   };
 
@@ -514,7 +513,9 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               </ul>
             </div>
           </Combobox>
-          <select
+       {searchItemFrom === SearchItemFrom.RATE_CARD ?  
+       
+       <select
             id="serviceType"
             onChange={(e: any) => serviceGroupHandler(e)}
             className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -524,13 +525,35 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             </option>
             {serviceGroups1
               ? //@ts-ignore
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+              serviceGroups1?.map((res: any, idx: any) => {
+                return <option key={idx}>{res}</option>;
+              })
               : ""}
           </select>
+       :
+       null
+      //  <select
+      //       id="serviceType"
+      //       onChange={(e: any) => serviceGroupHandler(e)}
+      //       className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+      //     >
+      //       <option selected defaultValue="" hidden>
+      //         Select Group
+      //       </option>
+      //       {serviceGroups1
+      //         ? //@ts-ignore
+      //         serviceGroups1?.map((res: any, idx: any) => {
+      //           return <option key={idx}>{res?.skuGroupName}</option>;
+      //         })
+      //         : ""}
+      //     </select>
+       
+       
+       }
+          
           {serviceGroup ? (
-            <select
+            searchItemFrom === SearchItemFrom.RATE_CARD ? 
+              <select
               onChange={(e: any) => serviceSubGroupHandler(e)}
               className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
@@ -540,14 +563,34 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               {console.log(serviceSubGroups1, "option call")}
               {serviceSubGroups1
                 ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return (
-                      <option key={idx} value={res?.skuSubGroupId}>
-                        {res?.skuSubGroupName}
-                      </option>
-                    );
-                  })
+                  return (
+                    <option key={idx} value={res?.skuSubGroupId}>
+                      {res?.skuSubGroupName}
+                    </option>
+                  );
+                })
                 : ""}
             </select>
+              : null
+            //   <select
+            //   onChange={(e: any) => serviceSubGroupHandler(e)}
+            //   className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            // >
+            //   <option value="" hidden>
+            //     Select Sub-Group
+            //   </option>
+            //   {console.log(serviceSubGroups1, "option call")}
+            //   {serviceSubGroups1
+            //     ? serviceSubGroups1.map((res: any, idx: any) => {
+            //       return (
+            //         <option key={idx} value={res?.skuSubGroupId}>
+            //           {res?.skuSubGroupName}
+            //         </option>
+            //       );
+            //     })
+            //     : ""}
+            // </select>
+           
           ) : (
             " "
           )}
@@ -567,7 +610,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         searchItemFrom={searchItemFrom}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

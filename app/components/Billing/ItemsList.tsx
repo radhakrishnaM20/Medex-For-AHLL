@@ -145,8 +145,8 @@ const ItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM ||
-      ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM 
+     ) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -725,7 +725,7 @@ const ItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
@@ -743,13 +743,13 @@ const ItemsList = ({
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable && (
+                            {isEditable &&  (
                               <button
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
+                                  ApiData?.status == MedexOrderStatus.OPEN 
                                     ? true
                                     : false
                                 }
