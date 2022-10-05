@@ -55,9 +55,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const postApiCallForRegistration = async(schemaPassing:any)=>{
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
       await iamService.pushPatientToPrism(schemaPassing);
+      //alert("hi")
     }
 
-     await iamService.addUser(schemaPassing);
+    await iamService.addUser(schemaPassing);
   }
 
   function onSubmit(e:any) {
@@ -137,6 +138,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // }
 
   const schemaPassing = {
+    uhid: prismUHID,
+    appUserDisplayId: prismUHID,
     appUserInfo: {
       ...generalDetails,
       personalInfo:personalInfo,
@@ -438,11 +441,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
    // console.log("bodyyy", body);
 
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-      await iamService.pushPatientToPrism(body);
-    }
+    // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+    //   await iamService.pushPatientToPrism(body);
+    // }
 
-     await iamService.addUser(body);
+    //  await iamService.addUser(body);
   }
   // useEffect(() => {
   //   savePatient();
