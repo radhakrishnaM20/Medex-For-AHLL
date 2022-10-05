@@ -51,7 +51,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //const [phnNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
-  
+console.log(schemaData, "welcome")  
 
   const postApiCallForRegistration = async(schemaPassing:any)=>{
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
@@ -110,7 +110,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     age: e.age,
     dobInEpoch: e.dobInEpoch,
     gender: e.gender,
-    dob: "",
+    dob: moment(e.dobInEpoch).unix(),
     bloodGroup: e.bloodGroup,
     citizenship: "",
     incomeGroup: e.incomeGroup,
@@ -167,7 +167,7 @@ setSchemaData(schemaPassing)
     postApiCallForRegistration(schemaPassing)
     console.log(schemaPassing, `111111`);
   }
-
+console.log()
  
   function addressHide() {
     setHideParmanentAddress(!hideParmanentAddress);
@@ -316,6 +316,7 @@ setSchemaData(schemaPassing)
   // useEffect(()=> {
   //   getRegisteredData()
   // },[])
+  //console.log(new Date(1636309800*1000), "1636309800jdcbsjdhcbjds")
 
   useEffect(() => {
     (async () => {
@@ -361,7 +362,6 @@ setSchemaData(schemaPassing)
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
-    setUsersData(patient);
     setSchemaData(patient)
     console.log("get patient detaiuls by uhid", uhid, patient);
   };
@@ -418,13 +418,6 @@ setSchemaData(schemaPassing)
     // }
 
 
-
- 
-   
-
-
-
-
     // const body = {
     //   uhid: prismUHID,
     //   appUserDisplayId: prismUHID,
@@ -451,14 +444,6 @@ setSchemaData(schemaPassing)
 
     //  await iamService.addUser(body);
   }
-  // useEffect(() => {
-  //   savePatient();
-  // }, [isViewMode]);
-  // useEffect(() => {
-  //   if (router.query?.editStatus) {
-  //     setIsViewMode(router.query?.editStatus);
-  //   }
-  // }, [router.query?.editStatus]);
 
    console.log(router.query, "router.query?.view");
 
@@ -466,11 +451,11 @@ setSchemaData(schemaPassing)
      //alert("hihi")
     setLoading(false);
 
-    if(prismUHID){
-      const getRegisterData = await iamService.getUserByUHID(prismUHID);
-      console.log(getRegisterData,"aaaa")
-      
-      reset({
+     if(prismUHID){
+     // const getRegisterData = await iamService.getUserByUHID(prismUHID);
+      //onsole.log(getRegisterData,"aaaa")
+
+       reset({
         title:
         editStatus === "true"
         ? schemaData?.appUserInfo?.title
@@ -493,7 +478,7 @@ setSchemaData(schemaPassing)
         :null,
         dobInEpoch:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.dobInEpoch
+        ? new Date(schemaData?.appUserInfo?.dobInEpoch*1000)
         :null,
         age:
         editStatus === "true"
@@ -507,7 +492,7 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.appUserInfo?.altMobileNumber
         :null,
-        email:
+        emailId:
         editStatus === "true"
         ? schemaData?.appUserInfo?.communication?.emailId
         :null,
@@ -543,7 +528,7 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.appUserInfo?.personalInfo?.caste
         :null,
-        maritalStatus:
+        MaritalStatus:
         editStatus === "true"
         ? schemaData?.appUserInfo?.personalInfo?.maritalStatus
         :null,
@@ -559,7 +544,11 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.appUserInfo?.identificationDetails?.addressProof
         :null,
-        addressProofNumber:
+        aadharNumber:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.identificationDetails?.aadharNumber
+        :null,
+        IdentificationNumber:
         editStatus === "true"
         ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
         :null,
@@ -587,27 +576,27 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.appUserInfo?.temporaryAddress?.pincode
         :null,
-        permanentarea:
+        parmanentarea:
         editStatus === "true"
         ? schemaData?.appUserInfo?.permanentAddress?.area
         :null,
         permanentlocation:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.location
+        ? schemaData?.appUserInfo?.permanentAddress.location
         :null,
-        permanentcity:
+        parmanentcity:
         editStatus === "true"
         ? schemaData?.appUserInfo?.permanentAddress?.city
         :null,
-        permanentstate:
+        parmenentstate:
         editStatus === "true"
         ? schemaData?.appUserInfo?.permanentAddress?.state
         :null,
-        permanentcountry:
+        permanentCountry:
         editStatus === "true"
         ? schemaData?.appUserInfo?.permanentAddress?.country
         :null,
-        permanentpincode:
+        permanentPincode:
         editStatus === "true"
         ? schemaData?.appUserInfo?.permanentAddress?.pincode
         :null,
@@ -615,7 +604,7 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.employerInfo?.employerName
         :null,
-        employeeId:
+        EmployeeId:
         editStatus === "true"
         ? schemaData?.employerInfo?.employeeId
         :null,
@@ -627,7 +616,11 @@ setSchemaData(schemaPassing)
         editStatus === "true"
         ? schemaData?.employerInfo?.documents
         :null,
-      })
+        // dp:
+        // editStatus === "true"
+        // ? schemaData?.appUserInfo?.dp
+        // :null,
+      });   
     }
    }
  
@@ -678,9 +671,10 @@ setSchemaData(schemaPassing)
                       <select
                         {...field}
                         id="title"
-                        autoComplete="title"
+                        // autoComplete="title"
+                        //checked= {title === schemaData?.appUserInfo?.title}
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
+                        onChange={(e:any) => {
                           setGeneralDetails({
                             ...generalDetails,
                             title: e.target.value,
@@ -886,10 +880,10 @@ setSchemaData(schemaPassing)
                             type="date"
                             name="date-of-birth"
                             id="date-of-birth"
-                            disabled={isViewMode}
                             onChange={(e) => {
                               setGeneralDetails({
                                 ...generalDetails,
+                                dob: (e.target.value),
                                 dobInEpoch: moment(e.target.value).unix(),
                               });
                               field.onChange(moment(e.target.value).unix());
@@ -897,7 +891,6 @@ setSchemaData(schemaPassing)
                             // {...console.log(
                             //   moment(generalDetails?.dobInEpoch * 1000).unix(),
                             // )}
-
                            
                             //value={moment(generalDetails?.dobInEpoch).unix()}
                             value={dateNewr(
@@ -977,8 +970,8 @@ setSchemaData(schemaPassing)
                             disabled
                             value={phnNumber}
                             maxLength={10}
-                            id="mobile-number"
-                            autoComplete="mobile-number"
+                            id="mobileNumber"
+                            //autoComplete="mobile-number"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             // onChange={(e) => {
                             //   setGeneralDetails({
@@ -2204,6 +2197,7 @@ setSchemaData(schemaPassing)
                               <PaperClipIcon
                                 className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                                 aria-hidden="true"
+                                onClick={() => deleteDoc(uploadedFile)}
                               />
                               <a href={uploadedFile?.url}>
                                 {uploadedFile?.name}
