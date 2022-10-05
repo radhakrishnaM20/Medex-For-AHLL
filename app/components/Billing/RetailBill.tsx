@@ -598,7 +598,6 @@ const RetailBill = () => {
 
   const createPaymentOrder = () => {
     let openDate = moment(new Date()).unix();
-    console.log(router.query?.visitId, "router.query?.visitId");
     if (router.query?.visitId) {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -680,7 +679,8 @@ const RetailBill = () => {
           partialAmount > 0
             ? Math.round(partialAmount * 100)
             : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
-        AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, paymentOrderCreate).then((res) => {
+        let checkout = paymentOrderCreate
+        AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, { checkout }).then((res) => {
           if (res?.data?.status === "Success") {
             //apiSchemaData.checkoutId = res?.data?.checkoutId;
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -695,7 +695,6 @@ const RetailBill = () => {
           .catch((err) => {
             console.log(err);
           });
-
       }
       else {
         AHLLBilling.createOrdersData(apiSchemaData).then((res) => {

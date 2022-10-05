@@ -178,7 +178,7 @@ function CancellationOrdersDashboard() {
     setCurrentPage(1);
   };
   return (
-    <div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
       {/* <div className="flex items-center justify-center">
         <div className="mb-3">
           <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
@@ -344,7 +344,8 @@ function CancellationOrdersDashboard() {
                           className={
                             order?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                              ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >

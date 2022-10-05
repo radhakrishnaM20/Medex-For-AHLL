@@ -24,7 +24,7 @@ const OrdersDashBoard = () => {
     }, [orderId])
     return (
         <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
-            <div className="min-w-0 flex-1 text-center">
+            <div className="min-w-0 p-6 flex-1">
                 <h2 className="text-2xl font-bold  leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
                     Fullfillment Dashboard
                 </h2>

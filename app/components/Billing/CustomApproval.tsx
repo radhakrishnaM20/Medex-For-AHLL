@@ -853,7 +853,9 @@ const CustomApproval = () => {
 
   return (
     <>
-      <div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+
+       <div >
         <DailogBox
           open={open}
           setOpen={setOpen}
@@ -966,6 +968,8 @@ const CustomApproval = () => {
           />
         ) : null}
       </div>
+      </div>
+
     </>
   );
 };

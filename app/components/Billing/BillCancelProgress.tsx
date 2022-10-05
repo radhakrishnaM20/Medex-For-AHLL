@@ -244,6 +244,7 @@ const BillCancelProgress = () => {
 
   return (
     <>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
       <div>
         <DailogBox
           open={open}
@@ -358,6 +359,7 @@ const BillCancelProgress = () => {
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
         />
+      </div>
       </div>
     </>
   );

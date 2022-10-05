@@ -34,7 +34,7 @@ const EmiApprovalDashboard = () => {
 //   console.log("customorderstobeapproved", customOrdersData);
 
   return (
-    <div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -131,8 +131,8 @@ const EmiApprovalDashboard = () => {
                       <p
                         className={
                           order?.status ===
-                          MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full"
+                          MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS
+                          ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
                       >
