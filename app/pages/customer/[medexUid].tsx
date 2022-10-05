@@ -112,8 +112,8 @@ export default function MedexUid() {
         const medexUser = await userinfo.getMedexUser(medexUid);
         setMedexUser(medexUser);
 
-       const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
-       console.log(registrationInfoHandler, "testPreffff")
+        const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
+        console.log(registrationInfoHandler, "testPreffff");
 
         if (medexUser?.employerInfo?.employerId) {
             SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
@@ -179,9 +179,9 @@ export default function MedexUid() {
                     ?.preferenceInfo?.registrationFee, preferenceType: registrationInfoHandler?.data?.preference?.preferenceType
         })
 
-        console.log(registrationInfoHandler, "RegFeeHandler")
 
     };
+    console.log(registrationInfo, "RegFeeHandler")
 
     useEffect(() => {
         displayuserDetails();

@@ -2,10 +2,27 @@
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { ExclamationIcon } from "@heroicons/react/outline";
+import { MedexOrderType } from "../../models/MedexOrder";
 
-export default function AlertMesseages({ open, setOpen, message }: any) {
-  console.log("message",message)
+export default function AlertMesseages({ open, setOpen, message, quantity, tableItemData, setTableItemData, apiSchemaData }: any) {
+  console.log("quantity", apiSchemaData)
   const cancelButtonRef = useRef(null);
+
+
+  const addItemHandler = () => {
+
+    tableItemData?.map((res: any) => {
+
+      if (quantity?.itemId === res?.itemId) {
+        quantity.quantity = quantity.quantity + 1;
+        quantity.price = quantity?.unitPrice * quantity?.quantity;
+      }
+
+    });
+    setTableItemData([...tableItemData]);
+
+    setOpen(false)
+  }
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -48,9 +65,6 @@ export default function AlertMesseages({ open, setOpen, message }: any) {
                       >
                         {message}
                       </Dialog.Title>
-                      {/* <div className="mt-2">
-                        <p className="text-sm text-gray-500">{message}</p>
-                      </div> */}
                     </div>
                   </div>
                 </div>
@@ -62,6 +76,15 @@ export default function AlertMesseages({ open, setOpen, message }: any) {
                   >
                     Close
                   </button>
+                  {apiSchemaData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ? (
+                    <button
+                      type="button"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      onClick={addItemHandler}
+                    >
+                      Add
+                    </button>
+                  ) : ""}
                 </div>
               </Dialog.Panel>
             </Transition.Child>
