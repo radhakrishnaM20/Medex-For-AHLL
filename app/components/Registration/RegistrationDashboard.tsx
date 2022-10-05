@@ -61,42 +61,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   //console.log(phnNumber, "phnNumber")
   const phnNumber = router.query?.userPhoneNumber;
-  const [personalInfo, setPersonalInfo] = useState<any>({
-    relationType: "",
-    relativeName: "",
-    mothersName: "",
-    religion: "",
-    caste: "",
-    maritalStatus: "",
-    occupation: "",
-    education: "",
-  });
+  // const [personalInfo, setPersonalInfo] = useState<any>({
+  //   relationType: "",
+  //   relativeName: "",
+  //   mothersName: "",
+  //   religion: "",
+  //   caste: "",
+  //   maritalStatus: "",
+  //   occupation: "",
+  //   education: "",
+  // });
 
-  const [identificationDetails, setIdentificationDetails] = useState<any>({
-    aadharNumber: "",
-    addressProof: "",
-    addressProofNumber: "",
-  });
+  // const [identificationDetails, setIdentificationDetails] = useState<any>({
+  //   aadharNumber: "",
+  //   addressProof: "",
+  //   addressProofNumber: "",
+  // });
 
-  const [temporaryAddress, setTemporaryAddress] = useState<any>({
-    address: "",
-    location: "",
-    area: "",
-    city: "",
-    state: "",
-    country: "",
-    pincode: "",
-  });
+  // const [temporaryAddress, setTemporaryAddress] = useState<any>({
+  //   address: "",
+  //   location: "",
+  //   area: "",
+  //   city: "",
+  //   state: "",
+  //   country: "",
+  //   pincode: "",
+  // });
 
-  const [permanentAddress, setPermanentAddress] = useState<any>({
-    address: "",
-    location: "",
-    area: "",
-    city: "",
-    state: "",
-    country: "",
-    pincode: "",
-  });
+  // const [permanentAddress, setPermanentAddress] = useState<any>({
+  //   address: "",
+  //   location: "",
+  //   area: "",
+  //   city: "",
+  //   state: "",
+  //   country: "",
+  //   pincode: "",
+  // });
 
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
@@ -199,6 +199,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //  setEmployerInfo(employerInfo)
     //setDocsUrl([]);
   };
+  // useEffect(()=> {
+  //   getRegisteredData() 
+  // },[])
 
   useEffect(() => {
     (async () => {
@@ -225,19 +228,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         prismPreference,
         paymentPreference,
       });
+
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
         getRegisteredData()
+        
       } else { 
         generateUHID(prismPreference);
       }
-
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
   }, [router.query?.prismUHId]);
 
-  
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await iamService.getUserByUHID(uhid);
@@ -295,7 +298,86 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       identificationDetails,
       temporaryAddress,
       permanentAddress,
-    };
+    }
+    const identificationDetails: {
+      aadharNumber: null,
+      addressProof: Aadhar Number,
+      addressProofNumber: 620691958823
+  }
+    const personalInfo: {
+      relationType: W/O,
+      relativeName: drtbdt,
+      mothersName: basdhe,
+      religion: Muslim,
+      caste: ,
+      maritalStatus: Unmarried,
+      occupation: Semi Professional,
+      education:  High School Certificate
+  }
+  const temporaryAddress: {
+    address: tkejh, fdvf, dfv, dfv, dfv, trb,
+    location: tkejh,
+    area: fdvf,
+    city: dfv,
+    state: dfv,
+    country: dfv,
+    pincode: trb
+}
+const  permanentAddress: {
+  address: tkejh, fdvf, dfv, dfv, dfv, trb,
+  location: tkejh,
+  area: fdvf,
+  city: dfv,
+  state: dfv,
+  country: dfv,
+  pincode: trb
+}
+  const schemaPassing = {
+    appUserInfo: {
+      title: "",
+      mobileNumber: "",
+      altMobileNumber: "",
+      firstName: "",
+      lastName: "",
+      middleName: "",
+      age: "",
+      dobInEpoch: "",
+      gender: "male",
+      dob: 1349192628,
+      bloodGroup: "A+",
+      personalInfo:personalInfo,
+      citizenship: INDIAN,
+      incomeGroup: MIDDLE,
+      identificationDetails:identificationDetails,
+      temporaryAddress:temporaryAddress,
+      isCurrentAddressPermanent: true,
+      permanentAddress:permanentAddress,
+      registeredAt: 1664725438,
+      communication: {
+          emailId: sdkjs@kjdf.com
+      },
+      dp: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAA95KcaoK+coY8KW7d4WM8Vvw/4wB7Nv3mQ63WVKXtRL+H4wiHXR+cUsuPXy5imDf5PzmUCresJgGDuV3WqxkenyOCv5wo42O/Jiyg0mnKROls6ytIcRs8nnNV9J+cbkNIUm6cD//Z
+  },
+  employerInfo: {
+      employerName: MindTree,
+      employeeId: tbrdt,
+      employerId: medex_employer|1090e3db-f45a-4114-b514-c0c869d56f88,
+      documents: [
+          {
+              name: etbre,
+              url: https://blob.play.medeintegra.dev/blob/mede_blob_9d7ecdb7-758b-4be8-bfe6-238c14bd1ee7.png
+          }
+      ]
+  },
+  registrationInfo: {
+      registrationFeeStatus: PENDING_PAYMENT,
+      registrationFeeRequired: true,
+      registrationFee: 5000
+  },
+  appUserDisplayId: APJ1.DNG9ME19GKWC,
+  uhid: APJ1.DNG9ME19GKWC
+}
+    
 
     const body = {
       uhid: prismUHID,
@@ -340,7 +422,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if(prismUHID){
       const getRegisterData = await iamService.getUserByUHID(prismUHID);
-      console.log(getRegisterData,"getRegisterData")
+      console.log(getRegisterData,"aaaa")
       setUsersData(getRegisterData);
       reset({
         title:
@@ -550,7 +632,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <select
                         {...field}
                         id="title"
-                        disabled={isViewMode}
                         autoComplete="title"
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                         onChange={(e) => {
@@ -593,7 +674,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
-                        disabled={isViewMode}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => field.onChange((ee:any) => {
@@ -608,7 +688,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         }}
                         // value={field.value}
                         placeholder="First Name"
-                        //disabled={isViewMode}
                       />
                     )}
                     name="firstName"
@@ -635,7 +714,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="middleName"
                         id="middleName"
-                        disabled={isViewMode}
                         onChange={(e) => {
                           setGeneralDetails({
                             ...generalDetails,
@@ -667,7 +745,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="lastName"
-                        disabled={isViewMode}
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         onChange={(e) => {
@@ -704,7 +781,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id={gender}
-                                disabled={isViewMode}
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
@@ -762,7 +838,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="date"
                             name="date-of-birth"
-                          
                             id="date-of-birth"
                             disabled={isViewMode}
                             onChange={(e) => {
@@ -774,7 +849,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             }}
                             {...console.log(
                               moment(generalDetails?.dobInEpoch * 1000).unix(),
-                              "j"
                             )}
 
                             
@@ -813,7 +887,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="age"
                             id="age"
-                            disabled={isViewMode}
                             autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -897,7 +970,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="mobile-number"
                             id="mobile-number"
                             maxLength={10}
-                            disabled={isViewMode}
                             autoComplete="mobile-number"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -933,7 +1005,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="email"
                             name="email-address"
                             id="email-address"
-                            disabled={isViewMode}
                             autoComplete="email"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -989,7 +1060,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="AddressProof"
                             name="AddressProof"
                             autoComplete="AddressProof"
-                            disabled={isViewMode}
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1044,7 +1114,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="IdentificationNumber"
                             id="IdentificationNumber"
                             placeholder="Identification Number"
-                            disabled={isViewMode}
                             autoComplete="IdentificationNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1093,7 +1162,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                            disabled={isViewMode}
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
                               setPersonalInfo({
@@ -1136,7 +1204,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="occupation"
                             name="occupation"
                             autoComplete="occupation"
-                            disabled={isViewMode}
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
                               setPersonalInfo({
@@ -1188,7 +1255,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="religion"
                             name="religion"
-                            disabled={isViewMode}
                             autoComplete="religion"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1230,7 +1296,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="incomeGroup"
                             name="incomeGroup"
-                            disabled={isViewMode}
                             autoComplete="incomeGroup"
                             className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1268,7 +1333,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="education"
                             name="education"
-                            disabled={isViewMode}
                             autoComplete="education"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1319,7 +1383,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <select
                             {...field}
                             id="bloodGroup"
-                            disabled={isViewMode}
                             name="bloodGroup"
                             autoComplete="bloodGroup"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
@@ -1379,7 +1442,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="relationType"
                             name="relationType"
-                            disabled={isViewMode}
                             autoComplete="relationType"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1417,7 +1479,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="relativeName"
                             name="relativeName"
-                            disabled={isViewMode}
                             autoComplete="relativeName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1449,7 +1510,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="mothersName"
                             name="mothersName"
-                            disabled={isViewMode}
                             autoComplete="mothersName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1496,7 +1556,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="location"
                             name="location"
-                            disabled={isViewMode}
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1532,7 +1591,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="area"
                             name="area"
-                            disabled={isViewMode}
                             autoComplete="area"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1564,7 +1622,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="city"
                             name="city"
-                            disabled={isViewMode}
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1600,7 +1657,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="state"
                             name="state"
-                            disabled={isViewMode}
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1636,7 +1692,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="country"
                             name="country"
-                            disabled={isViewMode}
                             autoComplete="country"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1667,7 +1722,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="pincode"
                             name="pincode"
-                            disabled={isViewMode}
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -1721,7 +1775,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="location"
                               name="location"
-                              disabled={isViewMode}
                               autoComplete="location"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
@@ -1753,7 +1806,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="area"
                               name="area"
-                              disabled={isViewMode}
                               autoComplete="area"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
@@ -1785,7 +1837,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="city"
                               name="city"
-                              disabled={isViewMode}
                               autoComplete="city"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
@@ -1818,7 +1869,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="state"
                               name="state"
                               autoComplete="state"
-                              disabled={isViewMode}
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
                                 setPermanentAddress({
@@ -1850,7 +1900,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="country"
                               name="country"
                               autoComplete="country"
-                              disabled={isViewMode}
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
                                 setPermanentAddress({
@@ -1881,7 +1930,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="pincode"
                               name="pincode"
-                              disabled={isViewMode}
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                               onChange={(e) => {
@@ -1930,7 +1978,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="employerName"
                             name="employerName"
                             autoComplete="employerName"
-                            disabled={isViewMode}
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
                               setEmployerInfo({
@@ -1966,7 +2013,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="EmployeeId"
                             id="EmployeeId"
-                            disabled={isViewMode}
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
@@ -2000,7 +2046,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="DocumentName"
                             id="DocumentName"
                             placeholder="Document Name"
-                            disabled={isViewMode}
                             autoComplete="Document Name"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -2049,7 +2094,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               type="file"
                               className="hidden"
-                              disabled={isViewMode}
                               // defaultFile={blobUrl}
                               onChange={(e) => uploadDocuments(e)}
                             />
@@ -2157,10 +2201,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     <div>
                       {url === null ? (
-                        //  <Controller
-                        //  render={({ field }) => (
                         <Webcam
-                          //{...field}
                           audio={false}
                           width={640}
                           height={1460}
