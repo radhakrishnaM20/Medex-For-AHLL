@@ -42,6 +42,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isViewMode, setIsViewMode] = useState(false);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
+  const [schemaData,setSchemaData]=useState<any>({})
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
 
@@ -160,6 +161,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           : 0,
       },
 }
+
+setSchemaData(schemaPassing)
     const values = getValues();
     postApiCallForRegistration(schemaPassing)
     console.log(schemaPassing, `111111`);
@@ -359,6 +362,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setUsersData(patient);
+    setSchemaData(patient)
     console.log("get patient detaiuls by uhid", uhid, patient);
   };
 
@@ -469,159 +473,159 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       reset({
         title:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.title
+        ? schemaData?.appUserInfo?.title
         :null,
         firstName:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.firstName
+        ? schemaData?.appUserInfo?.firstName
         :null,
         middleName:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.middleName
+        ? schemaData?.appUserInfo?.middleName
         :null,
         lastName:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.lastName
+        ? schemaData?.appUserInfo?.lastName
         :null,
         gender:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.gender
+        ? schemaData?.appUserInfo?.gender
         :null,
         dobInEpoch:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.dobInEpoch
+        ? schemaData?.appUserInfo?.dobInEpoch
         :null,
         age:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.age
+        ? schemaData?.appUserInfo?.age
         :null,
         mobileNumber:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.mobileNumber
+        ? schemaData?.appUserInfo?.mobileNumber
         :null,
         altMobileNumber:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.altMobileNumber
+        ? schemaData?.appUserInfo?.altMobileNumber
         :null,
         email:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.communication?.emailId
+        ? schemaData?.appUserInfo?.communication?.emailId
         :null,
         bloodGroup:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.bloodGroup
+        ? schemaData?.appUserInfo?.bloodGroup
         :null,
         dob:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.dob
+        ? schemaData?.appUserInfo?.dob
         :null,
         incomeGroup:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.incomeGroup
+        ? schemaData?.appUserInfo?.incomeGroup
         :null,
         relationType:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.relationType
+        ? schemaData?.appUserInfo?.personalInfo?.relationType
         :null,
         relativeName:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.relativeName
+        ? schemaData?.appUserInfo?.personalInfo?.relativeName
         :null,
         mothersName:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.mothersName
+        ? schemaData?.appUserInfo?.personalInfo?.mothersName
         :null,
         religion:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.religion
+        ? schemaData?.appUserInfo?.personalInfo?.religion
         :null,
         caste:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.caste
+        ? schemaData?.appUserInfo?.personalInfo?.caste
         :null,
         maritalStatus:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.maritalStatus
+        ? schemaData?.appUserInfo?.personalInfo?.maritalStatus
         :null,
         occupation:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.occupation
+        ? schemaData?.appUserInfo?.personalInfo?.occupation
         :null,
         education:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.personalInfo?.education
+        ? schemaData?.appUserInfo?.personalInfo?.education
         :null,
         addressProof:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.identificationDetails?.addressProof
+        ? schemaData?.appUserInfo?.identificationDetails?.addressProof
         :null,
         addressProofNumber:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.identificationDetails?.addressProofNumber
+        ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
         :null,
         area:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.area
+        ? schemaData?.appUserInfo?.temporaryAddress?.area
         :null,
         location:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.location
+        ? schemaData?.appUserInfo?.temporaryAddress?.location
         :null,
         city:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.city
+        ? schemaData?.appUserInfo?.temporaryAddress?.city
         :null,
         state:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.state
+        ? schemaData?.appUserInfo?.temporaryAddress?.state
         :null,
         country:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.country
+        ? schemaData?.appUserInfo?.temporaryAddress?.country
         :null,
         pincode:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.temporaryAddress?.pincode
+        ? schemaData?.appUserInfo?.temporaryAddress?.pincode
         :null,
         permanentarea:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.area
+        ? schemaData?.appUserInfo?.permanentAddress?.area
         :null,
         permanentlocation:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.location
+        ? schemaData?.appUserInfo?.permanentAddress?.location
         :null,
         permanentcity:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.city
+        ? schemaData?.appUserInfo?.permanentAddress?.city
         :null,
         permanentstate:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.state
+        ? schemaData?.appUserInfo?.permanentAddress?.state
         :null,
         permanentcountry:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.country
+        ? schemaData?.appUserInfo?.permanentAddress?.country
         :null,
         permanentpincode:
         editStatus === "true"
-        ? getRegisterData?.appUserInfo?.permanentAddress?.pincode
+        ? schemaData?.appUserInfo?.permanentAddress?.pincode
         :null,
         employerName:
         editStatus === "true"
-        ? getRegisterData?.employerInfo?.employerName
+        ? schemaData?.employerInfo?.employerName
         :null,
         employeeId:
         editStatus === "true"
-        ? getRegisterData?.employerInfo?.employeeId
+        ? schemaData?.employerInfo?.employeeId
         :null,
         employerId:
         editStatus === "true"
-        ? getRegisterData?.employerInfo?.employerId
+        ? schemaData?.employerInfo?.employerId
         :null,
         documents:
         editStatus === "true"
-        ? getRegisterData?.employerInfo?.documents
+        ? schemaData?.employerInfo?.documents
         :null,
       })
     }
@@ -814,6 +818,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <label className="text-xl font-medium text-gray-900">
                     Gender<span className="text-red-700">*</span>
                   </label>
+                  {console.log(schemaData,"schema data passing")}
                   <Controller
                     render={({ field }) => (
                       <fieldset className="mt-4">
@@ -826,9 +831,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
-                                checked={gender === generalDetails?.gender}
+                                checked={gender === schemaData?.appUserInfo?.gender}
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                onChange={(e) => {
+                                onChange={(e:any) => {
                                   setGeneralDetails({
                                     ...generalDetails,
                                     gender: e.target.value,
