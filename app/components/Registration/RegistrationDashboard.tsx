@@ -358,7 +358,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
-
+    setUsersData(patient);
     console.log("get patient detaiuls by uhid", uhid, patient);
   };
 
@@ -459,13 +459,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
    console.log(router.query, "router.query?.view");
 
    const getRegisteredData = async() => {
-     alert("hihi")
+     //alert("hihi")
     setLoading(false);
 
     if(prismUHID){
       const getRegisterData = await iamService.getUserByUHID(prismUHID);
       console.log(getRegisterData,"aaaa")
-      setUsersData(getRegisterData);
+      
       reset({
         title:
         editStatus === "true"
