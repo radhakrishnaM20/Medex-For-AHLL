@@ -140,6 +140,7 @@ function ApplyDiscount({
     setTableItemData(passTempTableItemData);
     setMappedItems(passTempMappedTableItemData);
     setApiSchemaData(apiSchemaData);
+    document.getElementsByName("randomComboBoxUnique")[0].value = "";  
   };
 
   const viewRejectReason = () => {
