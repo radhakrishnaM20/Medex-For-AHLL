@@ -331,26 +331,26 @@ const ItemsList = ({
       context.orderId = ApiData?.orderId;
       cancelledItems?.push(context);
       setCancelledItems(cancelledItems);
-      mappedItems?.map((cancelItem: any) => {
-        if (cancelItem.itemId === context.itemId) {
-          cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
-          cancelItem.cancelRequestRaised = true;
-          cancelItem.orderId = ApiData?.orderId;
-        }
-      });
+      // mappedItems?.map((cancelItem: any) => {
+      //   if (cancelItem.itemId === context.itemId) {
+      //     cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
+      //     cancelItem.cancelRequestRaised = true;
+      //     cancelItem.orderId = ApiData?.orderId;
+      //   }
+      // });
       // setCancelledItems([...cancelledItems]);
     } else {
       let newTableItemData = cancelledItems?.filter(
         (value: any) => value.itemId !== context?.itemId
       );
-      // setCancelledItems(newTableItemData);
-      mappedItems?.map((cancelleditem: any) => {
-        if (cancelleditem?.itemId === context?.itemId) {
-          // alert('hello');
-          cancelleditem.cancelRequestRaised = false;
-          cancelleditem.status = LineItemStatus.CREATED;
-        }
-      });
+      setCancelledItems(newTableItemData);
+      // mappedItems?.map((cancelleditem: any) => {
+      //   if (cancelleditem?.itemId === context?.itemId) {
+      //     // alert('hello');
+      //     cancelleditem.cancelRequestRaised = false;
+      //     cancelleditem.status = LineItemStatus.CREATED;
+      //   }
+      // });
        
     }
     setCancelledItems([...cancelledItems]);
@@ -965,9 +965,13 @@ const ItemsList = ({
                                 <input
                                   type="checkbox"
                                   disabled={
-                                    contest?.cancelRequestRaised &&
-                                    ApiData?.orderStatus ===
-                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+                                    contest?.cancelRequestRaised 
+                                    &&
+                                   ( ApiData?.status ===
+                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
+                                      MedexOrderStatus?.CLOSED || ApiData?.status ===
+                                      MedexOrderStatus?.CANCELLED ) 
+                                      // && contest?.status === LineItemStatus.CANCELLED
                                   }
                                   checked={
                                     contest?.status !== LineItemStatus.CREATED
@@ -980,6 +984,17 @@ const ItemsList = ({
                                 />
                               </td>
                             ) : (
+                              // {ApiData?.status === MedexOrderStatus.PENDING ||
+                              //   ApiData?.status === MedexOrderStatus.CLOSED ||
+                              //   ApiData?.status ===
+                              //     MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                              //     ApiData?.lineItems?.some(
+                              //       (items: any) => items.itemId === contest?.itemId
+                              //       // &&
+                              //       // items.status === LineItemStatus.CANCEL_REQUESTED
+                              //     ) &&
+                              //     hidecancel === false &&
+                              //     contest?.cancelRequestRaised === true ? : ""}
                               <td>
                                 <input
                                   type="checkbox"
@@ -997,6 +1012,20 @@ const ItemsList = ({
                             )
                           ) : (
                             ""
+                          //   <td>
+                          //   <input
+                          //     type="checkbox"
+                          //     checked={
+                          //       cancelledItems?.some(
+                          //         (cancelled: any) =>
+                          //           cancelled?.itemId === contest?.itemId
+                          //       )?.cancelRequestRaised
+                          //     }
+                          //     onClick={(e) =>
+                          //       checkBoxHandler(e, contest, idx)
+                          //     }
+                          //   />
+                          // </td>
                           )}
                         </tr>
                       );
