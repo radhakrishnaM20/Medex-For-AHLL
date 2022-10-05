@@ -1040,7 +1040,7 @@ const ItemsList = ({
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && contest?.status === LineItemStatus.CANCELLED
+                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
                                     checked={
                                       contest?.status !== LineItemStatus.CREATED
