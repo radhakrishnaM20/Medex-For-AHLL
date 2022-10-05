@@ -62,6 +62,10 @@ console.log(schemaData, "welcome")
     await iamService.addUser(schemaPassing);
   }
 
+  const convertEpochToDob=(epochValue:number)=>{  
+    return moment.unix(epochValue).format("DD/MM/YYYY")
+  }
+
   function onSubmit(e:any) {
 
     console.log(e,"value from form")
@@ -119,7 +123,6 @@ console.log(schemaData, "welcome")
       emailId: e.emailId,
     },
     dp: url,}
-   
     const  permanentAddress= {
       address: e.permanentlocation + " " + e.parmanentarea + " " + e.parmanentcity + " " + e.parmenentstate + " " + e.permanentCountry + " " + e.permanentPincode,
       location: e.permanentlocation,
@@ -284,9 +287,16 @@ console.log()
     setPassUrlForMedex(passUrlToMedex);
     setDocsUrl(passUrlToMedex);
 
+    let tempSchemaData={...schemaData}
+    tempSchemaData.employerInfo.documents=passUrlToMedex;
+    setSchemaData(tempSchemaData)
+
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
+
+
+
   const [url, setUrl] = useState<string | null>(null);
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
@@ -308,11 +318,19 @@ console.log()
     let newBlobUrl = employerInfo.documents?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `uploadedFile`);
+    console.log(newBlobUrl,uploadedFile, `uploadedFile`);
     employerInfo.documents = newBlobUrl;
+   let tempSchemaData={...schemaData}
+   if(newBlobUrl?.length){
+     tempSchemaData.employerInfo.documents=newBlobUrl
+   }else{
+    tempSchemaData.employerInfo.documents={}
+   }
+    setSchemaData(tempSchemaData)
     //  setEmployerInfo(employerInfo)
     //setDocsUrl([]);
   };
+  console.log('redn')
   // useEffect(()=> {
   //   getRegisteredData()
   // },[])
@@ -452,9 +470,13 @@ console.log()
     setLoading(false);
 
      if(prismUHID){
-     // const getRegisterData = await iamService.getUserByUHID(prismUHID);
-      //onsole.log(getRegisterData,"aaaa")
 
+      let tempSchemaData={...schemaData}
+      let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
+      tempSchemaData.appUserInfo.dob=epochInDob
+      console.log(tempSchemaData,"temp schema data")
+      setSchemaData(tempSchemaData)
+      setUrl(schemaData?.appUserInfo?.dp)
        reset({
         title:
         editStatus === "true"
@@ -478,7 +500,7 @@ console.log()
         :null,
         dobInEpoch:
         editStatus === "true"
-        ? new Date(schemaData?.appUserInfo?.dobInEpoch*1000)
+        ? convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
         :null,
         age:
         editStatus === "true"
@@ -612,6 +634,12 @@ console.log()
         editStatus === "true"
         ? schemaData?.employerInfo?.employerId
         :null,
+        DocumentName:editStatus === "true"
+        ? schemaData?.employerInfo?.documents?.name
+        :null,
+        DocumentUrl:editStatus === "true"
+        ? schemaData?.employerInfo?.documents?.url
+        :null,
         documents:
         editStatus === "true"
         ? schemaData?.employerInfo?.documents
@@ -623,6 +651,8 @@ console.log()
       });   
     }
    }
+
+   console.log(schemaData,'render')
  
 
   return (
@@ -812,7 +842,6 @@ console.log()
                   <label className="text-xl font-medium text-gray-900">
                     Gender<span className="text-red-700">*</span>
                   </label>
-                  {console.log(schemaData,"schema data passing")}
                   <Controller
                     render={({ field }) => (
                       <fieldset className="mt-4">
@@ -955,23 +984,22 @@ console.log()
                   <div className="grid grid-cols-6 gap-6">
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         10 Digit Mobile Number
                         <span className="text-red-700">*</span>
-                      </label>
+                      </label> 
                       <Controller
                         render={({ field }) => (
                           <input
                             {...field}
                             type="text"
-                            name="mobile-number"
+                            name="mobileNumber"
                             disabled
-                            value={phnNumber}
                             maxLength={10}
                             id="mobileNumber"
-                            //autoComplete="mobile-number"
+                            //autoComplete="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             // onChange={(e) => {
                             //   setGeneralDetails({
@@ -997,7 +1025,7 @@ console.log()
 
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         Alternate Mobile Number
@@ -1007,10 +1035,10 @@ console.log()
                           <input
                             {...field}
                             type="text"
-                            name="mobile-number"
-                            id="mobile-number"
+                            name="mobileNumber"
+                            id="mobileNumber"
                             maxLength={10}
-                            autoComplete="mobile-number"
+                            autoComplete="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
                               setGeneralDetails({
@@ -1141,7 +1169,7 @@ console.log()
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         Identification Number
@@ -2078,7 +2106,43 @@ console.log()
                       >
                         Document Name
                       </label>
-                      <Controller
+                      <div>
+                      {schemaData?.employerInfo?.documents?.url ?
+                        // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
+                            <div className="flex">
+                              <div className="flex mt-4">
+
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                                onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
+                              />
+                              <a href={schemaData?.employerInfo.documents?.url} target="_blank">
+                                {schemaData?.employerInfo.documents?.name}
+                              </a>
+                              </div>
+                              <div className="ml-8 mt-1">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke-width="1.5"
+                                  stroke="currentColor"
+                                  className="mt-3 w-6 h-6 cursor-pointer"
+                                  onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
+                          // ))
+                        : null}
+                    </div>
+                      {/* <Controller
                         render={({ field }) => (
                           <input
                             {...field}
@@ -2096,13 +2160,14 @@ console.log()
                             //   field.onChange(e.target.value);
                             // }}
                             // value={employerInfo?.documents.name}
-                            value={field?.value}
-                          />
+                            // value={field?.value}
+                         /> 
                         )}
                         name="DocumentName"
                         control={control}
                         rules={{ required: false }}
-                      />
+                      /> */}
+
                     </div>
                     {/* <div className="col-span-6 sm:col-span-3">
                     <span className="px-4 text-sm">
@@ -2116,7 +2181,6 @@ console.log()
                       />
                     </div> */}
 
-                    {console.log(docsUrl, "docs url FOR ")}
 
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
@@ -2190,39 +2254,7 @@ console.log()
                         <Loader />
                       </div>
                     ) : null}
-                    <div>
-                      {employerInfo?.documents.length > 0
-                        ? employerInfo?.documents.map((uploadedFile: any) => (
-                            <div>
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                                onClick={() => deleteDoc(uploadedFile)}
-                              />
-                              <a href={uploadedFile?.url}>
-                                {uploadedFile?.name}
-                              </a>
-                              <div>
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="1.5"
-                                  stroke="currentColor"
-                                  className="mt-3 w-6 h-6 cursor-pointer"
-                                  onClick={() => deleteDoc(uploadedFile)}
-                                >
-                                  <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          ))
-                        : null}
-                    </div>
+            
                   </div>
                 </div>
               </div>
