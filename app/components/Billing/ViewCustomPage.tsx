@@ -46,6 +46,7 @@ import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import QantityPopup from "./QuantityPopup";
 
 const initialValues = {
   clientType: "",
@@ -97,6 +98,7 @@ const ViewCustomPage = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [quantity, setQuantity] = useState()
   const [orderId, setOrderId] = useState("");
+  const [qtyAlert, setQtyAlert] = useState(false);
 
 
   let estimateRoutingStatus = false;
@@ -913,6 +915,7 @@ const ViewCustomPage = () => {
           itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
+          setQtyAlert(true);
           setQuantity(res);
         } else if (
           res?.itemId === items?.sku?.skuId &&
@@ -921,6 +924,7 @@ const ViewCustomPage = () => {
           itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
+          setQtyAlert(true);
           setQuantity(res);
         } else if (
           res?.itemId === items?.skuId &&
@@ -929,6 +933,7 @@ const ViewCustomPage = () => {
           itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
+          setQtyAlert(true);
           setQuantity(res);
         }
       })
@@ -1057,6 +1062,19 @@ const ViewCustomPage = () => {
       <div>
         {alertMessageStatus ? (
           <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            apiSchemaData={apiSchemaData}
+            quantity={quantity}
+          />
+        ) : null}
+      </div>
+      <div>
+        {qtyAlert ? (
+          <QantityPopup
             open={alertMessageStatus}
             setOpen={setAlertMessageStatus}
             message={alertMessage}
