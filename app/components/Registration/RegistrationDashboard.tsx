@@ -56,6 +56,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
       await iamService.pushPatientToPrism(schemaPassing);
     }
+
+     await iamService.addUser(schemaPassing);
   }
 
   function onSubmit(e:any) {
@@ -317,6 +319,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const prismPreference = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
       );
+
+      console.log(prismPreference,"prism data ")
       setPrsimPreference(prismPreference);
 
       const phoneNumber = await iamService.searchUserByPhoneNumber(
@@ -438,7 +442,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       await iamService.pushPatientToPrism(body);
     }
 
-    const user = await iamService.addUser(body);
+     await iamService.addUser(body);
   }
   // useEffect(() => {
   //   savePatient();
