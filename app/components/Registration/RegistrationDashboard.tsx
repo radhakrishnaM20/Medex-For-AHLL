@@ -43,6 +43,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData,setSchemaData]=useState<any>({})
+  const [userGender,setGender]=useState('')
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
 
@@ -66,9 +67,10 @@ console.log(schemaData, "welcome")
     return moment.unix(epochValue).format("DD/MM/YYYY")
   }
 
+  console.log('rendern')
+
   function onSubmit(e:any) {
 
-    console.log(e,"value from form")
 
     const personalInfo= {
       relationType: e.relationType,
@@ -463,7 +465,7 @@ console.log()
     //  await iamService.addUser(body);
   }
 
-   console.log(router.query, "router.query?.view");
+
 
    const getRegisteredData = async() => {
      //alert("hihi")
@@ -477,6 +479,7 @@ console.log()
       console.log(tempSchemaData,"temp schema data")
       setSchemaData(tempSchemaData)
       setUrl(schemaData?.appUserInfo?.dp)
+      setGender(schemaData?.appUserInfo?.gender)
        reset({
         title:
         editStatus === "true"
@@ -652,7 +655,7 @@ console.log()
     }
    }
 
-   console.log(schemaData,'render')
+
  
 
   return (
@@ -854,13 +857,15 @@ console.log()
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
-                                checked={gender === schemaData?.appUserInfo?.gender}
+                                // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                checked={gender === userGender }
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
                                 onChange={(e:any) => {
                                   setGeneralDetails({
                                     ...generalDetails,
                                     gender: e.target.value,
-                                  });
+                                  });    
+                                  setGender(e.target.value) 
                                   field.onChange(e.target.value);
                                 }}
                                 value={gender}
@@ -999,7 +1004,6 @@ console.log()
                             disabled
                             maxLength={10}
                             id="mobileNumber"
-                            //autoComplete="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             // onChange={(e) => {
                             //   setGeneralDetails({
@@ -1008,7 +1012,7 @@ console.log()
                             //   });
                             //   field.onChange(e.target.value);
                             // }}
-                            // value={field?.value}
+                            value={router?.query?.userPhoneNumber ?router?.query?.userPhoneNumber:schemaData?.appUserInfo?.mobileNumber }
                           />
                         )}
                         name="mobileNumber"
