@@ -217,7 +217,7 @@ const BillTotal = ({
 
     apiSchemaData.totalAmount = Math.round(localTotalBillAmount);
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
-    apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscount);
+    apiSchemaData.totalAfterDiscount =localTotalAfterDiscount? Math.round(localTotalAfterDiscount) :Math.round(localTotalDueAmount)
     apiSchemaData.customerToPay = localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
     setApiSchemaData(apiSchemaData);

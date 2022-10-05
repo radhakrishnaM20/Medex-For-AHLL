@@ -29,6 +29,7 @@ import {
   CalendarIcon,
   CashIcon,
   ShieldCheckIcon,
+  PlusIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -108,9 +109,9 @@ const navigation = [
     current: false,
   },
   {
-    name: "Orders Charts",
-    href: "/billing/OrdersStatusPage",
-    icon: CollectionOutline,
+    name: "Registration",
+    href: "/Registrations/registrationDashboard",
+    icon: PlusIcon,
     current: false,
   },
 ];
@@ -296,17 +297,18 @@ function MedeXAppShell({
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
                         {secondaryNavigation.map((item) => (
-                          <a
-                            key={item.name}
-                            href={item.href}
-                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
-                          >
-                            <item.icon
-                              className="mr-4 h-6 w-6 text-primary-200"
-                              aria-hidden="true"
-                            />
-                            {item.name}
-                          </a>
+                          <Link href={item.href} key={item.name}>
+                            <a
+
+                              className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
+                            >
+                              <item.icon
+                                className="mr-4 h-6 w-6 text-primary-200"
+                                aria-hidden="true"
+                              />
+                              {item.name}
+                            </a>
+                          </Link>
                         ))}
                       </div>
                     </div>
@@ -370,14 +372,15 @@ function MedeXAppShell({
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
                   {secondaryNavigation.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
-                    >
-                      <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
-                      {item.name}
-                    </a>
+                    <Link href={item.href} key={item.name}>
+                      <a
+
+                        className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
+                      >
+                        <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                        {item.name}
+                      </a>
+                    </Link>
                   ))}
 
                   <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">

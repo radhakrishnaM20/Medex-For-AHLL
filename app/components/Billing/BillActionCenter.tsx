@@ -109,7 +109,7 @@ const BillActionCenter = ({
 
   // console.log( Api ,"Value Target");
 
-  
+
 
   console.log("message", customPriceMessage);
 
@@ -158,7 +158,7 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
-  };
+  }; 
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -169,8 +169,8 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount) / 100;
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount) / 100;
+    }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (
@@ -179,10 +179,10 @@ const BillActionCenter = ({
   ) {
     return item?.status === LineItemStatus.cancel_requested
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let totalAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -193,7 +193,7 @@ const BillActionCenter = ({
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
   },
-  0);
+    0);
   //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
   //   accumulator: any,
   //   item: any
@@ -209,12 +209,12 @@ const BillActionCenter = ({
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
       cancelledAmount <
-    0
+      0
       ? -(
-          ApiData?.totalAmount -
-          (paidAmount ? paidAmount / 100 : 0) -
-          cancelledAmount
-        )
+        ApiData?.totalAmount -
+        (paidAmount ? paidAmount / 100 : 0) -
+        cancelledAmount
+      )
       : 0;
 
   const { orderId } = useRouter().query;
@@ -239,7 +239,7 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-   
+
     if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
         reason === null ||
@@ -656,7 +656,7 @@ const BillActionCenter = ({
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.status === MedexOrderStatus.NEW ||
-              ApiData?.status === MedexOrderStatus.OPEN ? (
+                ApiData?.status === MedexOrderStatus.OPEN ? (
                 <div>
                   <button
                     onClick={updateHandler}
@@ -672,7 +672,7 @@ const BillActionCenter = ({
               ) : null}
 
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
-              ApiData?.status === MedexOrderStatus.NEW ? (
+                ApiData?.status === MedexOrderStatus.NEW ? (
                 <form className=" sm:flex">
                   {/* <label htmlFor="email-address" className="sr-only">
             Email address
@@ -686,16 +686,17 @@ const BillActionCenter = ({
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
-                    // value={customPriceRemarks}
-                    //onChange={event => setCustomPriceRemarks(event.target.value)}
-                    //onChange={event=> customPriceMessage(event.target.value)}
+                  // value={customPriceRemarks}
+                  //onChange={event => setCustomPriceRemarks(event.target.value)}
+                  //onChange={event=> customPriceMessage(event.target.value)}
                   />
                   <div className="mt-3 rounded-md shadow sm:mt-0 sm:ml-3 sm:flex-shrink-0">
                     <button
                       type="submit"
-                      onClick={customApproveHandler}
+                      onClick={updateHandler}
                       className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
+
                       {" "}
                       Proceed For Approval{" "}
                     </button>
@@ -728,20 +729,20 @@ const BillActionCenter = ({
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
+                    ApiData?.status === MedexOrderStatus.CANCELLED ||
+                    ApiData?.status ===
                     MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                  ApiData?.status ===
+                    ApiData?.status ===
                     MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-                  (ApiData?.status === MedexOrderStatus.NEW &&
-                    ApiData?.orderType === MedexOrderType.CUSTOM) ||
-                  ApiData?.status ===
+                    (ApiData?.status === MedexOrderStatus.NEW &&
+                      ApiData?.orderType === MedexOrderType.CUSTOM) ||
+                    ApiData?.status ===
                     MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                  ApiData?.discountInfo?.discountStatus ===
+                    ApiData?.discountInfo?.discountStatus ===
                     DiscountStatus.pending ||
-                  (discountAdmin &&
-                    ApiData?.orderType === MedexOrderType.RETAIL) ||
-                  hidecancel ? null : (
+                    (discountAdmin &&
+                      ApiData?.orderType === MedexOrderType.RETAIL) ||
+                    hidecancel ? null : (
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
@@ -861,7 +862,7 @@ const BillActionCenter = ({
               ) : ApiData?.status === MedexOrderStatus.OPEN ||
                 (ApiData?.status === MedexOrderStatus.NEW &&
                   ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                  MedexOrderType?.CORPORATE_AGREEMENT) ? (
                 <div>
                   <button
                     onClick={createCorporateOrder}
@@ -901,7 +902,7 @@ const BillActionCenter = ({
                   </button>
                 </div>
               ) : ApiData?.discountInfo?.discountStatus ===
-                  DiscountStatus.pending &&
+                DiscountStatus.pending &&
                 (ApiData?.status === MedexOrderStatus.OPEN ||
                   ApiData?.status === MedexOrderStatus.NEW) ? (
                 <button
@@ -915,7 +916,7 @@ const BillActionCenter = ({
 
               {(ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+                !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -963,7 +964,7 @@ const BillActionCenter = ({
               } */}
 
               {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.payments ? (
+                ApiData?.payments ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -994,8 +995,8 @@ const BillActionCenter = ({
               ) : null}
 
               {hidecancel &&
-              (ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.PENDING) ? (
+                (ApiData?.status === MedexOrderStatus.CLOSED ||
+                  ApiData?.status === MedexOrderStatus.PENDING) ? (
                 <button
                   type="submit"
                   onClick={(e) => ReviewButtonHandler()}
@@ -1008,18 +1009,18 @@ const BillActionCenter = ({
                   Review
                 </button>
               ) : // <button
-              //   type="submit"
-              //   onClick={(e) => cancelPackage(e)}
-              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
-              //   className={
-              //     ApiData?.cancelInfo?.cancelReason == 0
-              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              //   }
-              // >
-              //   Review & Submitg
-              // </button>
-              null}
+                //   type="submit"
+                //   onClick={(e) => cancelPackage(e)}
+                //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+                //   className={
+                //     ApiData?.cancelInfo?.cancelReason == 0
+                //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                //   }
+                // >
+                //   Review & Submitg
+                // </button>
+                null}
               {ApiData?.status === MedexOrderStatus.CANCELLED ? (
                 <button
                   onClick={canceRefund}
@@ -1047,11 +1048,6 @@ const BillActionCenter = ({
       </div>
       <div>
         <DownloadPopup open={showPopup} setOpen={setShowPopup} />
-        {/* <DownloadPopupEstimate
-        orderID= {ApiData}
-        open={showPopupEstimate}
-        setOpen={setShowPopupEstimate}
-        /> */}
       </div>
       <div>
         <CancelRemarksDialogBox

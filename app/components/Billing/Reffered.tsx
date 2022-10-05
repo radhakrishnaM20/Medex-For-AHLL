@@ -48,7 +48,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const getRefferalsData: any = await refferalsservice.listReferrals();
     setData(getRefferalsData?.data?.referral);
   }
-  console.log(ApiData, "RefferName doc id");
 
   useEffect(() => {
     callItemMasterAPI();
@@ -56,7 +55,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const getRefferdBy = (e: any) => {
     const optionsData = optionHandler(e);
-    console.log(optionsData, "optionsData");
     // referralSchema.referrerId = optionsData[1];
     // referralSchema.referrerType = optionsData[0];
     setReferralBy({ referralId: optionsData[1], referralBy: optionsData[0] });
@@ -70,28 +68,23 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   const doctroSearchHandler = (e: any) => {
-    console.log(e.target.value, "E Valueeeee");
     setSearchedValue(e.target.value);
     if (e.target.value.length == 0) {
       setFilteredData([]);
       return;
     }
     const result: any = data.filter((res: any) =>
-      res?.referralName.toLowerCase().includes(searchedValue.toLowerCase())
+      res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
     setFilteredData(result);
   };
 
   const doctorResulthandler = (context: any) => {
-    console.log(context, "Contextttttttt");
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referrerNameId = context?.referralId;
     ApiData.referralInfo.referrerName = context?.referralName;
     setFilteredData([]);
   };
-
-  console.log(ApiData, "APi Data in Action");
-  console.log(ApiData?.referralInfo?.referrerName, "reffered name in input");
 
   return (
     <div className="grid grid-cols-4 py-6 px-4 border-b">

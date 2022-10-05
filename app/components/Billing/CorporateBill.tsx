@@ -88,6 +88,7 @@ const CorporateBill = () => {
   const [showEstimatePopup, setShowEstimatePopup] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [orderId,setOrderId]=useState('')
 
   let estimateRoutingStatus = false;
 
@@ -328,6 +329,7 @@ const CorporateBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        setOrderId(res?.data?.orderId)
         // apiSchemaData?.lineItems?.map((item: any) => {
         //   item.orderId = res?.data?.orderId;
         // });
@@ -774,7 +776,19 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
+
+  useEffect(()=>{
+    if(router?.query?.visitId && orderId){
+      console.log('calling condition')
+
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
+      );
+      router.query.orderId=orderId
+      router.query.visitId=null
+    }
+  },[orderId])
 
   return (
     <>

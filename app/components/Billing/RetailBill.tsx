@@ -33,7 +33,8 @@ import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
-import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
+
 
 const RetailBill = () => {
   const router = useRouter();
@@ -44,6 +45,7 @@ const RetailBill = () => {
   );
 
   console.log(loggedInUser, "logged in user data");
+
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.clientId),
@@ -72,7 +74,8 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [regLineItemsData, setRegLineItemsData] = useState([]);
-
+  const [quantity, setQuantity] = useState();
+  const [orderId, setOrderId] = useState('')
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
@@ -193,6 +196,7 @@ const RetailBill = () => {
           "apiSchemaFormat order in order id func"
         );
 
+
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
 
@@ -254,7 +258,6 @@ const RetailBill = () => {
             quantity: 1,
           };
           console.log(regLineItems, "RegLineItemsData");
-          // console.log(medexOrder, "RegLineItemsData")
 
           tableItemData.push(regLineItems);
           setTableItemData([...tableItemData]);
@@ -384,6 +387,7 @@ const RetailBill = () => {
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
+        setOrderId(res?.data?.orderId)
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
@@ -763,9 +767,7 @@ const RetailBill = () => {
 
           setOpen(true);
           console.log(apiSchemaData, "api data in estimate routing");
-          router.push(
-            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`
-          );
+
         }
       } else {
         updateOpenOrder();
@@ -899,10 +901,19 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  console.log(apiSchemaData, "api schema data in bill retail");
-  console.log(alertMessageStatus, "alert messgae status");
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
+      console.log('calling condition')
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`
+      )
+      router.query.orderId = orderId
+      router.query.visitId = null
+    }
+  }, [orderId])
+
 
   const applyDiscount = (item: any) => {
     setDiscountInfo(item);
@@ -985,11 +996,13 @@ const RetailBill = () => {
       pathname: "../billing/pendingDiscountOrders",
     });
   };
+  console.log(tableItemData, "adasdasdasd")
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
+    localStorage.setItem("items", items)
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
@@ -1005,26 +1018,33 @@ const RetailBill = () => {
           res?.rateCardInfo?.rateCardId === items?.rateCardId &&
           apiSchemaData?.orderType === MedexOrderType.RETAIL
         ) {
+
+          // debugger
+
           itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          setQuantity(res)
+
+
         } else if (
           res?.itemId === items?.sku?.skuId &&
           apiSchemaData?.orderType !== MedexOrderType.RETAIL
         ) {
+
           itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          setQuantity(res)
         } else if (
           res?.itemId === items?.skuId &&
           apiSchemaData?.orderType === MedexOrderType.CUSTOM
         ) {
           itemStatus = true;
+          itemStatus = true;
           setAlertMessageStatus(true);
           setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          setQuantity(res)
         }
       })
       : null;
@@ -1275,6 +1295,11 @@ const RetailBill = () => {
             open={alertMessageStatus}
             setOpen={setAlertMessageStatus}
             message={alertMessage}
+            quantity={quantity}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+
+
           />
         ) : null}
       </div>
