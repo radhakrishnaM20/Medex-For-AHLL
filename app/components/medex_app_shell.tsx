@@ -109,6 +109,12 @@ const navigation = [
     current: false,
   },
   {
+    name: "Orders Charts",
+    href: "/billing/OrdersStatusPage",
+    icon: ReceiptRefundIcon,
+    current: false,
+  },
+  {
     name: "Registration",
     href: "/Registrations/registrationDashboard",
     icon: PlusIcon,
@@ -273,7 +279,7 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {navigation.map((item:any) => (
+                      {navigation.map((item: any) => (
                         <Link href={item.href} key={item.name}>
                           <a
                             className={classNames(

@@ -34,6 +34,7 @@ import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
+import QantityPopup from "./QuantityPopup";
 
 
 const RetailBill = () => {
@@ -1249,6 +1250,19 @@ const RetailBill = () => {
         />
       </div>
       <div>
+        {alertMessageStatus && (
+
+          <QantityPopup
+            quantity={quantity}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        )}
+      </div>
+      <div>
         <DownloadPopupEstimate
           orderID={estimateOrderId}
           open={showPopupEstimate}
@@ -1262,20 +1276,17 @@ const RetailBill = () => {
           setOpen={setCreditNotePopup}
         />
       </div>
-      <div>
+      {/* <div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
             setOpen={setAlertMessageStatus}
             message={alertMessage}
-            quantity={quantity}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-
-
           />
         ) : null}
-      </div>
+
+      </div> */}
+
       <div className="flex flex-col h-screen">
         <div className="border-b">
           <BillActionCenter
