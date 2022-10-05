@@ -50,11 +50,117 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //const [phnNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
-  function onSubmit() {
-    const values = getValues();
-    savePatient();
-    console.log(values, `111111`);
+  
+
+  const postApiCallForRegistration = async(schemaPassing:any)=>{
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+      await iamService.pushPatientToPrism(schemaPassing);
+    }
   }
+
+  function onSubmit(e:any) {
+
+    console.log(e,"value from form")
+
+    const personalInfo= {
+      relationType: e.relationType,
+      relativeName: e.relativeName,
+      mothersName: e.mothersName,
+      religion: e.religion,
+      caste: "",
+      maritalStatus: e.MaritalStatus,
+      occupation: e.occupation,
+      education:  e.education
+    }
+   
+    const identificationDetails= {
+      aadharNumber: e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
+     addressProof: e?.addressProof,
+     addressProofNumber: e.IdentificationNumber,
+    }
+    const employerInfo={
+      employerName: e.employerName,
+      employeeId: e.EmployeeId,
+      employerId: "",
+      documents: docsUrl,
+    }
+   
+    const temporaryAddress= {
+      address: e.location + " " + e.area + " " + e.city + " " + e.state + " " + e.country + " " + e.pincode,
+      location: e.location,
+      area: e.area,
+      city: e.city,
+      state: e.state,
+      country: e.country,
+      pincode: e.pincode,
+    }
+   
+   
+    const generalDetails:any={
+    title: e.title,
+    mobileNumber: phnNumber,
+    altMobileNumber: e.altMobileNumber,
+    firstName: e.firstName,
+    lastName: e.lastName,
+    middleName: e.middleName,
+    age: e.age,
+    dobInEpoch: e.dobInEpoch,
+    gender: e.gender,
+    dob: "",
+    bloodGroup: e.bloodGroup,
+    citizenship: "",
+    incomeGroup: e.incomeGroup,
+    isCurrentAddressPermanent: true,
+    communication: {
+      emailId: e.emailId,
+    },
+    dp: url,}
+   
+    const  permanentAddress= {
+      address: e.permanentlocation + " " + e.parmanentarea + " " + e.parmanentcity + " " + e.parmenentstate + " " + e.permanentCountry + " " + e.permanentPincode,
+      location: e.permanentlocation,
+      area: e.parmanentarea,
+      city: e.parmanentcity,
+      state: e.parmenentstate,
+      country: e.permanentCountry,
+      pincode: e.permanentPincode,
+    }
+   
+ 
+   
+    // const registrationInfo={
+    //   registrationFeeStatus: 'PENDING_PAYMENT',
+    //   registrationFeeRequired: true,
+    //   registrationFee: 5000
+    // }
+
+  const schemaPassing = {
+    appUserInfo: {
+      ...generalDetails,
+      personalInfo:personalInfo,
+      identificationDetails:identificationDetails,
+      temporaryAddress:temporaryAddress,
+      permanentAddress:permanentAddress,
+  },
+  employerInfo: employerInfo,
+  registrationInfo: {
+        registrationFeeStatus: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? "PENDING_PAYMENT"
+          : "NOT_REQUIRED",
+        registrationFeeRequired: true,
+        registrationFee: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? paymentPreference?.preferenceInfo?.registrationFee
+          : 0,
+      },
+}
+    const values = getValues();
+    postApiCallForRegistration(schemaPassing)
+    console.log(schemaPassing, `111111`);
+  }
+
+ 
   function addressHide() {
     setHideParmanentAddress(!hideParmanentAddress);
     //console.log(setHideParmanentAddress,"ji");
@@ -160,11 +266,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setBlobUrl(result.data.data.blobUrl);
 
     let passUrlToMedex: any = {
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
       url: result?.data?.data?.blobUrl,
     };
     employerInfo?.documents.push(passUrlToMedex);
-    setEmployerInfo(employerInfo);
+    // setEmployerInfo(employerInfo);
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
@@ -200,7 +306,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //setDocsUrl([]);
   };
   // useEffect(()=> {
-  //   getRegisteredData() 
+  //   getRegisteredData()
   // },[])
 
   useEffect(() => {
@@ -232,8 +338,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
         getRegisteredData()
-        
-      } else { 
+       
+      } else {
         generateUHID(prismPreference);
       }
       //searchingHandler(phoneNumber);
@@ -285,119 +391,48 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   }
   // };
   async function savePatient() {
-    console.log({ generalDetails });
-    console.log({ personalInfo });
-    console.log({ identificationDetails });
-    console.log({ temporaryAddress });
-    console.log({ permanentAddress });
-    console.log({ employerInfo });
+    // console.log({ generalDetails });
+    // console.log({ personalInfo });
+    // console.log({ identificationDetails });
+    // console.log({ temporaryAddress });
+    // console.log({ permanentAddress });
+    // console.log({ employerInfo });
 
-    const appUserInfo = {
-      ...generalDetails,
-      personalInfo,
-      identificationDetails,
-      temporaryAddress,
-      permanentAddress,
-    }
-    const identificationDetails: {
-      aadharNumber: null,
-      addressProof: Aadhar Number,
-      addressProofNumber: 620691958823
-  }
-    const personalInfo: {
-      relationType: W/O,
-      relativeName: drtbdt,
-      mothersName: basdhe,
-      religion: Muslim,
-      caste: ,
-      maritalStatus: Unmarried,
-      occupation: Semi Professional,
-      education:  High School Certificate
-  }
-  const temporaryAddress: {
-    address: tkejh, fdvf, dfv, dfv, dfv, trb,
-    location: tkejh,
-    area: fdvf,
-    city: dfv,
-    state: dfv,
-    country: dfv,
-    pincode: trb
-}
-const  permanentAddress: {
-  address: tkejh, fdvf, dfv, dfv, dfv, trb,
-  location: tkejh,
-  area: fdvf,
-  city: dfv,
-  state: dfv,
-  country: dfv,
-  pincode: trb
-}
-  const schemaPassing = {
-    appUserInfo: {
-      title: "",
-      mobileNumber: "",
-      altMobileNumber: "",
-      firstName: "",
-      lastName: "",
-      middleName: "",
-      age: "",
-      dobInEpoch: "",
-      gender: "male",
-      dob: 1349192628,
-      bloodGroup: "A+",
-      personalInfo:personalInfo,
-      citizenship: INDIAN,
-      incomeGroup: MIDDLE,
-      identificationDetails:identificationDetails,
-      temporaryAddress:temporaryAddress,
-      isCurrentAddressPermanent: true,
-      permanentAddress:permanentAddress,
-      registeredAt: 1664725438,
-      communication: {
-          emailId: sdkjs@kjdf.com
-      },
-      dp: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAA95KcaoK+coY8KW7d4WM8Vvw/4wB7Nv3mQ63WVKXtRL+H4wiHXR+cUsuPXy5imDf5PzmUCresJgGDuV3WqxkenyOCv5wo42O/Jiyg0mnKROls6ytIcRs8nnNV9J+cbkNIUm6cD//Z
-  },
-  employerInfo: {
-      employerName: MindTree,
-      employeeId: tbrdt,
-      employerId: medex_employer|1090e3db-f45a-4114-b514-c0c869d56f88,
-      documents: [
-          {
-              name: etbre,
-              url: https://blob.play.medeintegra.dev/blob/mede_blob_9d7ecdb7-758b-4be8-bfe6-238c14bd1ee7.png
-          }
-      ]
-  },
-  registrationInfo: {
-      registrationFeeStatus: PENDING_PAYMENT,
-      registrationFeeRequired: true,
-      registrationFee: 5000
-  },
-  appUserDisplayId: APJ1.DNG9ME19GKWC,
-  uhid: APJ1.DNG9ME19GKWC
-}
-    
+    // const appUserInfo = {
+    //   ...generalDetails,
+    //   personalInfo,
+    //   identificationDetails,
+    //   temporaryAddress,
+    //   permanentAddress,
+    // }
 
-    const body = {
-      uhid: prismUHID,
-      appUserDisplayId: prismUHID,
-      appUserInfo,
-      employerInfo,
-      registrationInfo: {
-        registrationFeeStatus: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? "PENDING_PAYMENT"
-          : "NOT_REQUIRED",
-        registrationFeeRequired: true,
-        registrationFee: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? paymentPreference?.preferenceInfo?.registrationFee
-          : 0,
-      },
-    };
 
-    console.log("bodyyy", body);
+
+ 
+   
+
+
+
+
+    // const body = {
+    //   uhid: prismUHID,
+    //   appUserDisplayId: prismUHID,
+    //   appUserInfo,
+    //   employerInfo,
+    //   registrationInfo: {
+    //     registrationFeeStatus: paymentPreference?.preferenceInfo
+    //       ?.isRegistrationFeeRequired
+    //       ? "PENDING_PAYMENT"
+    //       : "NOT_REQUIRED",
+    //     registrationFeeRequired: true,
+    //     registrationFee: paymentPreference?.preferenceInfo
+    //       ?.isRegistrationFeeRequired
+    //       ? paymentPreference?.preferenceInfo?.registrationFee
+    //       : 0,
+    //   },
+    // };
+
+   // console.log("bodyyy", body);
 
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
       await iamService.pushPatientToPrism(body);
@@ -462,7 +497,7 @@ const  permanentAddress: {
         ? getRegisterData?.appUserInfo?.altMobileNumber
         :null,
         email:
-        editStatus === "true" 
+        editStatus === "true"
         ? getRegisterData?.appUserInfo?.communication?.emailId
         :null,
         bloodGroup:
@@ -584,7 +619,7 @@ const  permanentAddress: {
       })
     }
    }
-  
+ 
 
   return (
     <>
@@ -847,11 +882,11 @@ const  permanentAddress: {
                               });
                               field.onChange(moment(e.target.value).unix());
                             }}
-                            {...console.log(
-                              moment(generalDetails?.dobInEpoch * 1000).unix(),
-                            )}
+                            // {...console.log(
+                            //   moment(generalDetails?.dobInEpoch * 1000).unix(),
+                            // )}
 
-                            
+                           
                             //value={moment(generalDetails?.dobInEpoch).unix()}
                             value={dateNewr(
                               moment(generalDetails?.dobInEpoch * 1000).unix()
@@ -1062,13 +1097,13 @@ const  permanentAddress: {
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setIdentificationDetails({
-                                ...identificationDetails,
-                                addressProof: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setIdentificationDetails({
+                            //     ...identificationDetails,
+                            //     addressProof: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           >
                             <option>SELECT</option>
@@ -1116,13 +1151,13 @@ const  permanentAddress: {
                             placeholder="Identification Number"
                             autoComplete="IdentificationNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setIdentificationDetails({
-                                ...identificationDetails,
-                                addressProofNumber: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setIdentificationDetails({
+                            //     ...identificationDetails,
+                            //     addressProofNumber: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={identificationDetails?.addressProofNumber}
                             // value={field?.value}
                           />
@@ -1163,13 +1198,13 @@ const  permanentAddress: {
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                maritalStatus: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     maritalStatus: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.maritalStatus}
                             // value={field?.value}
                           >
@@ -1205,13 +1240,13 @@ const  permanentAddress: {
                             name="occupation"
                             autoComplete="occupation"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                occupation: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     occupation: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.occupation}
                             // value={field?.value}
                           >
@@ -1257,13 +1292,13 @@ const  permanentAddress: {
                             name="religion"
                             autoComplete="religion"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                religion: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     religion: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.religion}
                             // value={field?.value}
                           >
@@ -1298,13 +1333,13 @@ const  permanentAddress: {
                             name="incomeGroup"
                             autoComplete="incomeGroup"
                             className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                incomeGroup: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     incomeGroup: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={generalDetails?.incomeGroup}
                             // value={field?.value}
                           >
@@ -1335,13 +1370,13 @@ const  permanentAddress: {
                             name="education"
                             autoComplete="education"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                education: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     education: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.education}
                             // value={field?.value}
                           >
@@ -1386,13 +1421,13 @@ const  permanentAddress: {
                             name="bloodGroup"
                             autoComplete="bloodGroup"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                bloodGroup: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     bloodGroup: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={generalDetails?.bloodGroup}
                             // value={field?.value}
                           >
@@ -1444,13 +1479,13 @@ const  permanentAddress: {
                             name="relationType"
                             autoComplete="relationType"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                relationType: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     relationType: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.relationType}
                             // value={field?.value}
                           >
@@ -1481,13 +1516,13 @@ const  permanentAddress: {
                             name="relativeName"
                             autoComplete="relativeName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                relativeName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     relativeName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.relativeName}
                             // value={field?.value}
                           />
@@ -1512,13 +1547,13 @@ const  permanentAddress: {
                             name="mothersName"
                             autoComplete="mothersName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                mothersName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     mothersName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.mothersName}
                             // value={field?.value}
                           />
@@ -1558,13 +1593,13 @@ const  permanentAddress: {
                             name="location"
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                location: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     location: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1593,13 +1628,13 @@ const  permanentAddress: {
                             name="area"
                             autoComplete="area"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                area: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     area: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={temporaryAddress?.area}
                             // value={field?.value}
                           />
@@ -1624,13 +1659,13 @@ const  permanentAddress: {
                             name="city"
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                city: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     city: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1659,13 +1694,13 @@ const  permanentAddress: {
                             name="state"
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                state: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     state: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             value={field?.value}
                           />
                         )}
@@ -1694,13 +1729,13 @@ const  permanentAddress: {
                             name="country"
                             autoComplete="country"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                country: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     country: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1724,13 +1759,13 @@ const  permanentAddress: {
                             name="pincode"
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                pincode: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     pincode: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={temporaryAddress?.pincode}
                             // value={field?.value}
                           />
@@ -1777,13 +1812,13 @@ const  permanentAddress: {
                               name="location"
                               autoComplete="location"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  location: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     location: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.location}
                               value={field?.value}
                             />
@@ -1808,13 +1843,13 @@ const  permanentAddress: {
                               name="area"
                               autoComplete="area"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  area: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     area: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.area}
                               // value={field?.value}
                             />
@@ -1839,13 +1874,13 @@ const  permanentAddress: {
                               name="city"
                               autoComplete="city"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  city: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     city: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.city}
                               // value={field?.value}
                             />
@@ -1870,13 +1905,13 @@ const  permanentAddress: {
                               name="state"
                               autoComplete="state"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  state: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     state: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.state}
                               // value={field?.value}
                             />
@@ -1901,13 +1936,13 @@ const  permanentAddress: {
                               name="country"
                               autoComplete="country"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  country: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     country: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.country}
                               // value={field?.value}
                             />
@@ -1932,13 +1967,13 @@ const  permanentAddress: {
                               name="pincode"
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  pincode: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     pincode: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.pincode}
                             />
                           )}
@@ -1979,13 +2014,13 @@ const  permanentAddress: {
                             name="employerName"
                             autoComplete="employerName"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                employerName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     employerName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={employerInfo?.employerName}
                             // value={field?.value}
                           >
@@ -2016,14 +2051,14 @@ const  permanentAddress: {
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                employeeId: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
-                            // value={employerInfo?.employeeId}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     employeeId: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                             //value={employerInfo?.employeeId}
                           />
                         )}
                         name="EmployeeId"
@@ -2048,13 +2083,13 @@ const  permanentAddress: {
                             placeholder="Document Name"
                             autoComplete="Document Name"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                name: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     name: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={employerInfo?.documents.name}
                             value={field?.value}
                           />
@@ -2159,7 +2194,7 @@ const  permanentAddress: {
                                 aria-hidden="true"
                               />
                               <a href={uploadedFile?.url}>
-                                {uploadedFile?.documentName}
+                                {uploadedFile?.name}
                               </a>
                               <div>
                                 <svg
@@ -2254,7 +2289,7 @@ const  permanentAddress: {
             </button>
             <button
               className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              onClick={() => onSubmit()}
+              // onClick={() => onSubmit()}
             >
               Submit
             </button>
