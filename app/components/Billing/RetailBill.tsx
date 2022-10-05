@@ -75,6 +75,7 @@ const RetailBill = () => {
   const [consultationData, setConsultationData] = useState({});
   const [regLineItemsData, setRegLineItemsData] = useState([]);
   const [quantity, setQuantity] = useState();
+  const [orderId, setOrderId] = useState('')
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
@@ -194,6 +195,7 @@ const RetailBill = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
+
 
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
@@ -385,6 +387,7 @@ const RetailBill = () => {
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
+        setOrderId(res?.data?.orderId)
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
@@ -737,9 +740,7 @@ const RetailBill = () => {
 
           setOpen(true);
           console.log(apiSchemaData, "api data in estimate routing");
-          router.push(
-            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`
-          );
+
         }
       } else {
         updateOpenOrder();
@@ -873,10 +874,19 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  console.log(apiSchemaData, "api schema data in bill retail");
-  console.log(alertMessageStatus, "alert messgae status");
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
+      console.log('calling condition')
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`
+      )
+      router.query.orderId = orderId
+      router.query.visitId = null
+    }
+  }, [orderId])
+
 
   const applyDiscount = (item: any) => {
     setDiscountInfo(item);

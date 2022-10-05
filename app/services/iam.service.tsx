@@ -35,7 +35,9 @@ class IAM {
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
       data,
-    });
+    }).then((res: any) => {
+      return res?.data?.user;
+    });;
   }
 
   updateUser(data: any) {
@@ -51,7 +53,7 @@ class IAM {
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
     }).then((res) => {
-      console.log(res?.data?.uhidList);
+      console.log(res?.data?.uhidList, "res?.data?.uhidList");
       return res?.data?.uhidList;
     });
   }
@@ -124,6 +126,14 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
     });
   }
+  getPreferenceByPreferenceType(preferenceType: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+    }).then((res: any) => {
+      return res?.data?.preference;
+    });;
+  }
 
   getConsultationRateCards() {
     return axios({
@@ -146,6 +156,16 @@ class IAM {
       params: { prismUHID },
     }).then((res: any) => {
       return res?.data?.user;
+    });
+  }
+
+  pushPatientToPrism(body: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.pushToPrism}`,
+      data: body
+    }).then((res: any) => {
+      return res?.data?.uhid;
     });
   }
 }

@@ -60,13 +60,13 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
-
+          console.log(data, "data from table")
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data.inclusions.map((inc: any) => {
-
+              console.log(inc, "inc data for inclusion")
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
@@ -92,7 +92,7 @@ const ItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            data.netValue = totalPackageNetAmount;
+            data.netValue = totalPackageNetAmount ? totalPackageNetAmount : data?.price
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
@@ -568,6 +568,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
+                      console.log("mmm", contest)
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -632,7 +633,8 @@ const ItemsList = ({
                             MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 <div>
-                                  {contest.inclusions ? (
+
+                                  {contest.inclusions && contest?.customAttributes ? (
                                     <a
                                       onClick={(e) => showCustomSlider(contest)}
                                       className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
