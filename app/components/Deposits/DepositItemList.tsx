@@ -759,14 +759,14 @@ const ItemsList = ({
                                     items.isCancelled === true
                                 ) && hidecancel === false ? (
                                   <td>
-                                    <input
+                                    {/* <input
                                       type="checkbox"
                                       disabled={contest?.isCancelled}
                                       checked={contest?.isCancelled}
                                       onClick={(e) =>
                                         checkBoxHandler(e, contest)
                                       }
-                                    />
+                                    /> */}
                                   </td>
                                 ) : (
                                   <td>
