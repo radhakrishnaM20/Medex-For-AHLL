@@ -478,6 +478,7 @@ setEmployerInfo(employerInfo)
     const schemaData=patient
 
      if(router?.query?.prismUHId){
+      console.log(schemaData,'schema data in func')
       let tempSchemaData={...schemaData}
       let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
       tempSchemaData.appUserInfo.dob=epochInDob
@@ -485,6 +486,7 @@ setEmployerInfo(employerInfo)
       setSchemaData(tempSchemaData)
       setUrl(schemaData?.appUserInfo?.dp)
       setGender(schemaData?.appUserInfo?.gender)
+      generalDetails.dobInEpoch =tempSchemaData?.appUserInfo?.dobInEpoch
        reset({
         title:
         editStatus === "true"
@@ -612,7 +614,7 @@ setEmployerInfo(employerInfo)
         :null,
         permanentlocation:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress.location
+        ? schemaData?.appUserInfo?.permanentAddress?.location
         :null,
         parmanentcity:
         editStatus === "true"
@@ -902,6 +904,8 @@ setEmployerInfo(employerInfo)
                       </p>
                     )}
                 </div>
+
+                {console.log(generalDetails?.dobInEpoch,"generalDetails?.dobInEpoch")}
 
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   <div className="grid grid-cols-6 gap-6">
