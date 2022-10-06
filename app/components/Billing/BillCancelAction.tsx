@@ -14,6 +14,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
+import { checkIsManualRevalidate } from "next/dist/server/api-utils";
 
 class ApprovalType {
   static APPROVED = "Approved";
@@ -62,7 +63,6 @@ const BillCancelAction = ({
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
 
-  let refund: any = 0;
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -74,49 +74,6 @@ const BillCancelAction = ({
       }, 0)
     : 0;
 
- 
-  
-
-  console.log("refundable amount from bill total", totalRefundableAmount);
-
-  refund =
-    ApiData?.totalAfterDiscount -
-      (paidAmount ? paidAmount / 100 : 0) -
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus.cancel_requested ||
-          item?.status === LineItemStatus.CANCELLED
-          ? Number(accumulator) + Number(item?.totalAfterDiscount)
-          : //   Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            Number(accumulator) + Number(0);
-      }, 0) <
-    0
-      ? (ApiData?.totalAfterDiscount
-          ? ApiData?.totalAfterDiscount
-          : tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount);
-            }, 0)) -
-        (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
-        (paidAmount ? paidAmount / 100 : 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.status === LineItemStatus.cancel_requested ||
-            item?.status === LineItemStatus.CANCELLED
-            ? Number(accumulator) + Number(item?.totalAfterDiscount)
-            : Number(accumulator) + Number(0);
-        }, 0)
-      : 0;
- 
-
-  refund =
-    ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-      ? paidAmount / 100
-        ? paidAmount / 100
-        : 0
-      : refund;
-
-  //retail and custom orders refund < 0, coorporate orders refund > 0
-  refund = refund < 0 ? -refund : refund;
-
-
   const approvalAmountChange = (e: any) => {
     ApiData["refundAmount"] = e.target.value;
 
@@ -127,12 +84,13 @@ const BillCancelAction = ({
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
       );
-      setOpen(true);
+      setOpen(true); 
       return;
     } else {
       setApprovalAmount(e.target.value);
     }
   };
+  
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
@@ -165,6 +123,7 @@ const BillCancelAction = ({
         setOpen(true);
         return;
       }
+    console.log("approval amount validation", approvalAmount)
     }
 
     const creditNoteShema = {
@@ -203,7 +162,7 @@ const BillCancelAction = ({
       lineItems: ApiData?.lineItems.filter(
         (items: any) =>
           items?.status === LineItemStatus.CANCELLED ||
-          items?.status === LineItemStatus.cancel_requested
+          items?.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: approvalAmount,
@@ -271,12 +230,14 @@ const BillCancelAction = ({
     // };
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
+
       cancelledItems?.map((item: any) => {
-        if (item.status === LineItemStatus.cancel_requested) {
+        if (item.status === LineItemStatus.CANCEL_REQUESTED) {
           item.status = LineItemStatus.CANCELLED;
           setCancelledItems(cancelledItems, { item });
         }
       });
+      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
 
       orderTableItems.map((order: any) => {
         cancelledItems.map((contest: any) => {
@@ -307,6 +268,8 @@ const BillCancelAction = ({
         ),
       };
 
+      console.log("api data while cancellation approval", orderSchema,creditNoteShema)
+
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
@@ -330,10 +293,13 @@ const BillCancelAction = ({
             setOpen(true);
           }
         }
-      );
-    } else {
+     );
+
+    } 
+    else {
+
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
-        if (ApiData.lineItems[i].status === LineItemStatus.cancel_requested) {
+        if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
           ApiData.lineItems[i].status = LineItemStatus.CREATED;
         }
       }
@@ -358,6 +324,8 @@ const BillCancelAction = ({
         totalPaymentSum
       );
 
+      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
+
       if (lineItemsSum === totalPaymentSum) {
         ApiData.closedInfo.closedAt = moment(new Date()).unix();
         ApiData.closedInfo.cancelledBy = "";
@@ -377,8 +345,6 @@ const BillCancelAction = ({
         order: ApiData,
         creditNote: creditNoteShema,
       };
-
-     
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,

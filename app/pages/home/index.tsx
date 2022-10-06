@@ -38,7 +38,7 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className=" bg-[#fafbfc]">
+            <div className=" bg-[#fafbfc] ">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>
@@ -46,14 +46,14 @@ const HomePage = () => {
                     <div className="max-w-3xl mx-auto py-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
-                        <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8">
+                        <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[42rem] overflow-y-auto">
                             {/* Left column */}
-                            <div className="grid grid-cols-1 gap-4 lg:col-span-2">
+                            <div className="grid grid-cols-1 gap-4 lg:col-span-2 ">
                                 {/* Actions panel */}
                                 <ActionsPanel/>
 
                                 {/* Announcements */}
-                                <section aria-labelledby="announcements-title" className="py-4">
+                                <section aria-labelledby="announcements-title" className="py-4 overflow-y-auto">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
                                             <h2 className="text-base font-medium text-gray-900" id="announcements-title">
@@ -91,7 +91,7 @@ const HomePage = () => {
                             </div>
 
                             {/* Right column */}
-                            <div className="grid grid-cols-1 gap-4">
+                            <div className="grid grid-cols-1 gap-4  max-h-[35rem] overflow-y-auto">
                                 {/* Recent Orders */}
                                 <RecentOrders/>
                                 {/* Announcements */}

@@ -17,7 +17,6 @@ import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr } from "../Billing/ReUsableFunctions";
 
-
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
   const {
@@ -43,63 +42,184 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isViewMode, setIsViewMode] = useState(false);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
+  const [schemaData,setSchemaData]=useState<any>({})
+  const [userGender,setGender]=useState('')
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
+
+  // const [patientDetails, setPatientDetails] = useState([]);
 
   //const [phnNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
-  function onSubmit() {
-    const values = getValues();
-    savePatient();
-    console.log(values, `111111`);
+console.log(schemaData, "welcome")  
+
+  const postApiCallForRegistration = async(schemaPassing:any)=>{
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+      await iamService.pushPatientToPrism(schemaPassing);
+      //alert("hi")
+    }
+
+    await iamService.addUser(schemaPassing);
   }
+
+  const convertEpochToDob=(epochValue:number)=>{  
+    return moment.unix(epochValue).format("DD/MM/YYYY")
+  }
+
+  console.log('rendern')
+
+  function onSubmit(e:any) {
+
+
+    const personalInfo= {
+      relationType: e.relationType,
+      relativeName: e.relativeName,
+      mothersName: e.mothersName,
+      religion: e.religion,
+      caste: "",
+      maritalStatus: e.MaritalStatus,
+      occupation: e.occupation,
+      education:  e.education
+    }
+   
+    const identificationDetails= {
+      aadharNumber: e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
+     addressProof: e?.addressProof,
+     addressProofNumber: e.IdentificationNumber,
+    }
+    const employerInfo={
+      employerName: e.employerName,
+      employeeId: e.EmployeeId,
+      employerId: "",
+      documents: docsUrl,
+    }
+   
+    const temporaryAddress= {
+      address: e.location + " " + e.area + " " + e.city + " " + e.state + " " + e.country + " " + e.pincode,
+      location: e.location,
+      area: e.area,
+      city: e.city,
+      state: e.state,
+      country: e.country,
+      pincode: e.pincode,
+    }
+   
+   
+    const generalDetails:any={
+    title: e.title,
+    mobileNumber: phnNumber,
+    altMobileNumber: e.altMobileNumber,
+    firstName: e.firstName,
+    lastName: e.lastName,
+    middleName: e.middleName,
+    age: e.age,
+    dobInEpoch: e.dobInEpoch,
+    gender: e.gender,
+    dob: moment(e.dobInEpoch).unix(),
+    bloodGroup: e.bloodGroup,
+    citizenship: "",
+    incomeGroup: e.incomeGroup,
+    isCurrentAddressPermanent: true,
+    communication: {
+      emailId: e.emailId,
+    },
+    dp: url,}
+    const  permanentAddress= {
+      address: e.permanentlocation + " " + e.parmanentarea + " " + e.parmanentcity + " " + e.parmenentstate + " " + e.permanentCountry + " " + e.permanentPincode,
+      location: e.permanentlocation,
+      area: e.parmanentarea,
+      city: e.parmanentcity,
+      state: e.parmenentstate,
+      country: e.permanentCountry,
+      pincode: e.permanentPincode,
+    }
+   
+ 
+   
+    // const registrationInfo={
+    //   registrationFeeStatus: 'PENDING_PAYMENT',
+    //   registrationFeeRequired: true,
+    //   registrationFee: 5000
+    // }
+
+  const schemaPassing = {
+    uhid: prismUHID,
+    appUserDisplayId: prismUHID,
+    appUserInfo: {
+      ...generalDetails,
+      personalInfo:personalInfo,
+      identificationDetails:identificationDetails,
+      temporaryAddress:temporaryAddress,
+      permanentAddress:permanentAddress,
+  },
+  employerInfo: employerInfo,
+  registrationInfo: {
+        registrationFeeStatus: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? "PENDING_PAYMENT"
+          : "NOT_REQUIRED",
+        registrationFeeRequired: true,
+        registrationFee: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? paymentPreference?.preferenceInfo?.registrationFee
+          : 0,
+      },
+}
+
+setSchemaData(schemaPassing)
+    const values = getValues();
+    postApiCallForRegistration(schemaPassing)
+    console.log(schemaPassing, `111111`);
+  }
+console.log()
+ 
   function addressHide() {
     setHideParmanentAddress(!hideParmanentAddress);
     //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phnNumber, "phnNumber")
+  const phnNumber = router.query?.userPhoneNumber;
+  // const [personalInfo, setPersonalInfo] = useState<any>({
+  //   relationType: "",
+  //   relativeName: "",
+  //   mothersName: "",
+  //   religion: "",
+  //   caste: "",
+  //   maritalStatus: "",
+  //   occupation: "",
+  //   education: "",
+  // });
 
-  const [personalInfo, setPersonalInfo] = useState<any>({
-    relationType: "",
-    relativeName: "",
-    mothersName: "",
-    religion: "",
-    caste: "",
-    maritalStatus: "",
-    occupation: "",
-    education: "",
-  });
+  // const [identificationDetails, setIdentificationDetails] = useState<any>({
+  //   aadharNumber: "",
+  //   addressProof: "",
+  //   addressProofNumber: "",
+  // });
 
-  const [identificationDetails, setIdentificationDetails] = useState<any>({
-    aadharNumber: "",
-    addressProof: "",
-    addressProofNumber: "",
-  });
+  // const [temporaryAddress, setTemporaryAddress] = useState<any>({
+  //   address: "",
+  //   location: "",
+  //   area: "",
+  //   city: "",
+  //   state: "",
+  //   country: "",
+  //   pincode: "",
+  // });
 
-  const [temporaryAddress, setTemporaryAddress] = useState<any>({
-    address: "",
-    location: "",
-    area: "",
-    city: "",
-    state: "",
-    country: "",
-    pincode: "",
-  });
-
-  const [permanentAddress, setPermanentAddress] = useState<any>({
-    address: "",
-    location: "",
-    area: "",
-    city: "",
-    state: "",
-    country: "",
-    pincode: "",
-  });
+  // const [permanentAddress, setPermanentAddress] = useState<any>({
+  //   address: "",
+  //   location: "",
+  //   area: "",
+  //   city: "",
+  //   state: "",
+  //   country: "",
+  //   pincode: "",
+  // });
 
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
-    mobileNumber: "",
+    mobileNumber: phnNumber,
     altMobileNumber: "",
     firstName: "",
     lastName: "",
@@ -124,7 +244,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     employerId: "",
     documents: [],
   });
-
 
   const videoConstraints = {
     width: 3000,
@@ -160,19 +279,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setBlobUrl(result.data.data.blobUrl);
 
     let passUrlToMedex: any = {
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
       url: result?.data?.data?.blobUrl,
     };
     employerInfo?.documents.push(passUrlToMedex);
-    setEmployerInfo(employerInfo);
+    // setEmployerInfo(employerInfo);
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
     setDocsUrl(passUrlToMedex);
 
+    let tempSchemaData={...schemaData}
+    employerInfo.documents=passUrlToMedex
+    tempSchemaData.employerInfo=employerInfo
+    setSchemaData(tempSchemaData)
+
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
+
+
+
   const [url, setUrl] = useState<string | null>(null);
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
@@ -191,14 +318,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const deleteDoc = (uploadedFile: any) => {
-    let newBlobUrl = employerInfo.documents?.filter(
-      (value: any) => value.url !== uploadedFile.url
-    );
-    console.log(newBlobUrl, `uploadedFile`);
-    employerInfo.documents = newBlobUrl;
+    // let newBlobUrl = employerInfo.documents?.filter(
+    //   (value: any) => value.url !== uploadedFile.url
+    // );
+    // console.log(newBlobUrl,uploadedFile, `uploadedFile`);
+    // employerInfo.documents = newBlobUrl;
+   let tempSchemaData={...schemaData}
+  //  if(newBlobUrl?.length){
+  //    tempSchemaData.employerInfo.documents=newBlobUrl
+  //  }else{
+  //   tempSchemaData.employerInfo.documents={}
+  //  }
+employerInfo.documents=[]
+setEmployerInfo(employerInfo)
+   tempSchemaData.employerInfo=employerInfo
+    setSchemaData(tempSchemaData)
     //  setEmployerInfo(employerInfo)
     //setDocsUrl([]);
   };
+  console.log('redn')
+  // useEffect(()=> {
+  //   getRegisteredData()
+  // },[])
+  //console.log(new Date(1636309800*1000), "1636309800jdcbsjdhcbjds")
 
   useEffect(() => {
     (async () => {
@@ -208,6 +350,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const prismPreference = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
       );
+
+      console.log(prismPreference,"prism data ")
       setPrsimPreference(prismPreference);
 
       const phoneNumber = await iamService.searchUserByPhoneNumber(
@@ -226,18 +370,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         paymentPreference,
       });
 
-      generateUHID(prismPreference);
+      if (router.query?.prismUHId) {
+        getDetailsByUhid(router.query?.prismUHId);
+        
+       
+      } else {
+        generateUHID(prismPreference);
+      }
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [isViewMode]);
+  }, [router.query?.prismUHId]);
+
+
+  const getDetailsByUhid = async (uhid: any) => {
+    const patient = await iamService.getUserByUHID(uhid);
+    setPrismUHID(uhid);
+    setSchemaData(patient)
+    console.log("get patient detaiuls by uhid", uhid, patient);
+    getRegisteredData(patient)
+  };
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
     const patient = await iamService.getUserByUHID(uhid);
 
-    console.log(uhid, patient);
+    //console.log("get patient detaiuls by uhid", uhid, patient);
+
     if (!patient) {
       setPrismUHID(uhid);
       return;
@@ -267,51 +427,242 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   }
   // };
   async function savePatient() {
-    console.log({ generalDetails });
-    console.log({ personalInfo });
-    console.log({ identificationDetails });
-    console.log({ temporaryAddress });
-    console.log({ permanentAddress });
-    console.log({ employerInfo });
+    // console.log({ generalDetails });
+    // console.log({ personalInfo });
+    // console.log({ identificationDetails });
+    // console.log({ temporaryAddress });
+    // console.log({ permanentAddress });
+    // console.log({ employerInfo });
 
-    const appUserInfo = {
-      ...generalDetails,
-      personalInfo,
-      identificationDetails,
-      temporaryAddress,
-      permanentAddress,
-    };
+    // const appUserInfo = {
+    //   ...generalDetails,
+    //   personalInfo,
+    //   identificationDetails,
+    //   temporaryAddress,
+    //   permanentAddress,
+    // }
 
-    const body = {
-      uhid: prismUHID,
-      appUserDisplayId: prismUHID,
-      appUserInfo,
-      employerInfo,
-      registrationInfo: {
-        registrationFeeStatus: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? "PENDING_PAYMENT"
-          : "NOT_REQUIRED",
-        registrationFeeRequired: true,
-        registrationFee: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? paymentPreference?.preferenceInfo?.registrationFee
-          : 0,
-      },
-    };
 
-    console.log("bodyyy", body);
+    // const body = {
+    //   uhid: prismUHID,
+    //   appUserDisplayId: prismUHID,
+    //   appUserInfo,
+    //   employerInfo,
+    //   registrationInfo: {
+    //     registrationFeeStatus: paymentPreference?.preferenceInfo
+    //       ?.isRegistrationFeeRequired
+    //       ? "PENDING_PAYMENT"
+    //       : "NOT_REQUIRED",
+    //     registrationFeeRequired: true,
+    //     registrationFee: paymentPreference?.preferenceInfo
+    //       ?.isRegistrationFeeRequired
+    //       ? paymentPreference?.preferenceInfo?.registrationFee
+    //       : 0,
+    //   },
+    // };
+
+   // console.log("bodyyy", body);
 
     // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
     //   await iamService.pushPatientToPrism(body);
     // }
 
-    // const user = await iamService.addUser(body);
+    //  await iamService.addUser(body);
   }
 
-  const phnNumber = router.query?.userPhoneNumber;
 
-  console.log(phnNumber, "aaaaaa");
+
+   const getRegisteredData = async(patient:any) => {
+     //alert("hihi")
+    setLoading(false);
+    const schemaData=patient
+
+     if(router?.query?.prismUHId){
+      let tempSchemaData={...schemaData}
+      let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
+      tempSchemaData.appUserInfo.dob=epochInDob
+      console.log(tempSchemaData,"temp schema data")
+      setSchemaData(tempSchemaData)
+      setUrl(schemaData?.appUserInfo?.dp)
+      setGender(schemaData?.appUserInfo?.gender)
+       reset({
+        title:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.title
+        :null,
+        firstName:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.firstName
+        :null,
+        middleName:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.middleName
+        :null,
+        lastName:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.lastName
+        :null,
+        gender:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.gender
+        :null,
+        dobInEpoch:
+        editStatus === "true"
+        ? convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
+        :null,
+        age:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.age
+        :null,
+        mobileNumber:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.mobileNumber
+        :null,
+        altMobileNumber:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.altMobileNumber
+        :null,
+        emailId:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.communication?.emailId
+        :null,
+        bloodGroup:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.bloodGroup
+        :null,
+        dob:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.dob
+        :null,
+        incomeGroup:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.incomeGroup
+        :null,
+        relationType:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.relationType
+        :null,
+        relativeName:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.relativeName
+        :null,
+        mothersName:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.mothersName
+        :null,
+        religion:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.religion
+        :null,
+        caste:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.caste
+        :null,
+        MaritalStatus:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.maritalStatus
+        :null,
+        occupation:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.occupation
+        :null,
+        education:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.personalInfo?.education
+        :null,
+        addressProof:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.identificationDetails?.addressProof
+        :null,
+        aadharNumber:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.identificationDetails?.aadharNumber
+        :null,
+        IdentificationNumber:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
+        :null,
+        area:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.area
+        :null,
+        location:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.location
+        :null,
+        city:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.city
+        :null,
+        state:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.state
+        :null,
+        country:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.country
+        :null,
+        pincode:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.temporaryAddress?.pincode
+        :null,
+        parmanentarea:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress?.area
+        :null,
+        permanentlocation:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress.location
+        :null,
+        parmanentcity:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress?.city
+        :null,
+        parmenentstate:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress?.state
+        :null,
+        permanentCountry:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress?.country
+        :null,
+        permanentPincode:
+        editStatus === "true"
+        ? schemaData?.appUserInfo?.permanentAddress?.pincode
+        :null,
+        employerName:
+        editStatus === "true"
+        ? schemaData?.employerInfo?.employerName
+        :null,
+        EmployeeId:
+        editStatus === "true"
+        ? schemaData?.employerInfo?.employeeId
+        :null,
+        employerId:
+        editStatus === "true"
+        ? schemaData?.employerInfo?.employerId
+        :null,
+        DocumentName:editStatus === "true"
+        ? schemaData?.employerInfo?.documents?.name
+        :null,
+        DocumentUrl:editStatus === "true"
+        ? schemaData?.employerInfo?.documents?.url
+        :null,
+        documents:
+        editStatus === "true"
+        ? schemaData?.employerInfo?.documents
+        :null,
+        // dp:
+        // editStatus === "true"
+        // ? schemaData?.appUserInfo?.dp
+        // :null,
+      });   
+    }
+   }
+
+
+// console.log(schemaData,"schema data")
+
   return (
     <>
       <div className="flex flex-col h-screen">
@@ -358,10 +709,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <select
                         {...field}
                         id="title"
-                        disabled={isViewMode}
-                        autoComplete="title"
+                        // autoComplete="title"
+                        //checked= {title === schemaData?.appUserInfo?.title}
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e) => {
+                        onChange={(e:any) => {
                           setGeneralDetails({
                             ...generalDetails,
                             title: e.target.value,
@@ -401,7 +752,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
-                        disabled={isViewMode}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => field.onChange((ee:any) => {
@@ -416,7 +766,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         }}
                         // value={field.value}
                         placeholder="First Name"
-                        //disabled={isViewMode}
                       />
                     )}
                     name="firstName"
@@ -443,7 +792,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="middleName"
                         id="middleName"
-                        disabled={isViewMode}
                         onChange={(e) => {
                           setGeneralDetails({
                             ...generalDetails,
@@ -475,7 +823,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="lastName"
-                        disabled={isViewMode}
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         onChange={(e) => {
@@ -512,17 +859,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id={gender}
-                                disabled={isViewMode}
                                 //name="notification-method"
                                 type="radio"
                                 radioGroup="a"
-                                checked={gender === generalDetails?.gender}
+                                // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                checked={gender === userGender }
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                onChange={(e) => {
+                                onChange={(e:any) => {
                                   setGeneralDetails({
                                     ...generalDetails,
                                     gender: e.target.value,
-                                  });
+                                  });    
+                                  setGender(e.target.value) 
                                   field.onChange(e.target.value);
                                 }}
                                 value={gender}
@@ -571,19 +919,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="date"
                             name="date-of-birth"
                             id="date-of-birth"
-                            disabled={isViewMode}
                             onChange={(e) => {
                               setGeneralDetails({
                                 ...generalDetails,
+                                dob: (e.target.value),
                                 dobInEpoch: moment(e.target.value).unix(),
                               });
                               field.onChange(moment(e.target.value).unix());
-
-                            }}  
-                            
-                            {...console.log(moment(generalDetails?.dobInEpoch *1000).unix(),"j")}
+                            }}
+                            // {...console.log(
+                            //   moment(generalDetails?.dobInEpoch * 1000).unix(),
+                            // )}
+                           
                             //value={moment(generalDetails?.dobInEpoch).unix()}
-                            value={dateNewr(moment(generalDetails?.dobInEpoch *1000).unix())}
+                            value={dateNewr(
+                              moment(generalDetails?.dobInEpoch * 1000).unix()
+                            )}
+                           
                             autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -614,7 +966,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="age"
                             id="age"
-                            disabled={isViewMode}
                             autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -643,38 +994,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-6 gap-6">
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         10 Digit Mobile Number
                         <span className="text-red-700">*</span>
-                      </label>
+                      </label> 
                       <Controller
                         render={({ field }) => (
                           <input
                             {...field}
                             type="text"
-                            name="mobile-number"
-                            value={phnNumber}
+                            name="mobileNumber"
                             disabled
                             maxLength={10}
-                            pattern="[0-9]{10}"
-                            id="mobile-number"
-                            autoComplete="mobile-number"
+                            id="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                mobileNumber: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
-                            // value={field?.value}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     mobileNumber: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                            value={router?.query?.userPhoneNumber ?router?.query?.userPhoneNumber:schemaData?.appUserInfo?.mobileNumber }
                           />
                         )}
                         name="mobileNumber"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
                       {errors.mobileNumber &&
                         errors.mobileNumber.type === "required" && (
@@ -686,7 +1034,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         Alternate Mobile Number
@@ -696,11 +1044,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             type="text"
-                            name="mobile-number"
-                            id="mobile-number"
+                            name="mobileNumber"
+                            id="mobileNumber"
                             maxLength={10}
-                            disabled={isViewMode}
-                            autoComplete="mobile-number"
+                            autoComplete="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
                               setGeneralDetails({
@@ -735,7 +1082,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="email"
                             name="email-address"
                             id="email-address"
-                            disabled={isViewMode}
                             autoComplete="email"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             onChange={(e) => {
@@ -791,16 +1137,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="AddressProof"
                             name="AddressProof"
                             autoComplete="AddressProof"
-                            disabled={isViewMode}
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setIdentificationDetails({
-                                ...identificationDetails,
-                                addressProof: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setIdentificationDetails({
+                            //     ...identificationDetails,
+                            //     addressProof: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           >
                             <option>SELECT</option>
@@ -833,7 +1178,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       <label
-                        htmlFor="mobile-number"
+                        htmlFor="mobileNumber"
                         className="block text-sm font-medium text-gray-700"
                       >
                         Identification Number
@@ -846,16 +1191,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="IdentificationNumber"
                             id="IdentificationNumber"
                             placeholder="Identification Number"
-                            disabled={isViewMode}
                             autoComplete="IdentificationNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setIdentificationDetails({
-                                ...identificationDetails,
-                                addressProofNumber: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setIdentificationDetails({
+                            //     ...identificationDetails,
+                            //     addressProofNumber: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={identificationDetails?.addressProofNumber}
                             // value={field?.value}
                           />
@@ -895,15 +1239,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                            disabled={isViewMode}
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                maritalStatus: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     maritalStatus: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.maritalStatus}
                             // value={field?.value}
                           >
@@ -938,15 +1281,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="occupation"
                             name="occupation"
                             autoComplete="occupation"
-                            disabled={isViewMode}
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                occupation: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     occupation: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.occupation}
                             // value={field?.value}
                           >
@@ -990,16 +1332,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="religion"
                             name="religion"
-                            disabled={isViewMode}
                             autoComplete="religion"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                religion: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     religion: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.religion}
                             // value={field?.value}
                           >
@@ -1032,16 +1373,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="incomeGroup"
                             name="incomeGroup"
-                            disabled={isViewMode}
                             autoComplete="incomeGroup"
                             className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                incomeGroup: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     incomeGroup: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={generalDetails?.incomeGroup}
                             // value={field?.value}
                           >
@@ -1070,16 +1410,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="education"
                             name="education"
-                            disabled={isViewMode}
                             autoComplete="education"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                education: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     education: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.education}
                             // value={field?.value}
                           >
@@ -1121,17 +1460,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <select
                             {...field}
                             id="bloodGroup"
-                            disabled={isViewMode}
                             name="bloodGroup"
                             autoComplete="bloodGroup"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                bloodGroup: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     bloodGroup: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={generalDetails?.bloodGroup}
                             // value={field?.value}
                           >
@@ -1181,16 +1519,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="relationType"
                             name="relationType"
-                            disabled={isViewMode}
                             autoComplete="relationType"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                relationType: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     relationType: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.relationType}
                             // value={field?.value}
                           >
@@ -1219,16 +1556,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="relativeName"
                             name="relativeName"
-                            disabled={isViewMode}
                             autoComplete="relativeName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                relativeName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     relativeName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             //value={personalInfo?.relativeName}
                             // value={field?.value}
                           />
@@ -1251,16 +1587,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="mothersName"
                             name="mothersName"
-                            disabled={isViewMode}
                             autoComplete="mothersName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setPersonalInfo({
-                                ...personalInfo,
-                                mothersName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setPersonalInfo({
+                            //     ...personalInfo,
+                            //     mothersName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={personalInfo?.mothersName}
                             // value={field?.value}
                           />
@@ -1298,16 +1633,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="location"
                             name="location"
-                            disabled={isViewMode}
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                location: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     location: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1334,16 +1668,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="area"
                             name="area"
-                            disabled={isViewMode}
                             autoComplete="area"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                area: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     area: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={temporaryAddress?.area}
                             // value={field?.value}
                           />
@@ -1366,16 +1699,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="city"
                             name="city"
-                            disabled={isViewMode}
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                city: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     city: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1402,16 +1734,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="state"
                             name="state"
-                            disabled={isViewMode}
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                state: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     state: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             value={field?.value}
                           />
                         )}
@@ -1438,16 +1769,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="country"
                             name="country"
-                            disabled={isViewMode}
                             autoComplete="country"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                country: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     country: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={field?.value}
                           />
                         )}
@@ -1469,16 +1799,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="pincode"
                             name="pincode"
-                            disabled={isViewMode}
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setTemporaryAddress({
-                                ...temporaryAddress,
-                                pincode: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setTemporaryAddress({
+                            //     ...temporaryAddress,
+                            //     pincode: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={temporaryAddress?.pincode}
                             // value={field?.value}
                           />
@@ -1523,16 +1852,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="location"
                               name="location"
-                              disabled={isViewMode}
                               autoComplete="location"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  location: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     location: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.location}
                               value={field?.value}
                             />
@@ -1555,16 +1883,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="area"
                               name="area"
-                              disabled={isViewMode}
                               autoComplete="area"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  area: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     area: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.area}
                               // value={field?.value}
                             />
@@ -1587,16 +1914,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="city"
                               name="city"
-                              disabled={isViewMode}
                               autoComplete="city"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  city: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     city: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.city}
                               // value={field?.value}
                             />
@@ -1620,15 +1946,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="state"
                               name="state"
                               autoComplete="state"
-                              disabled={isViewMode}
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  state: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     state: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.state}
                               // value={field?.value}
                             />
@@ -1652,15 +1977,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="country"
                               name="country"
                               autoComplete="country"
-                              disabled={isViewMode}
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  country: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     country: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.country}
                               // value={field?.value}
                             />
@@ -1683,16 +2007,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="pincode"
                               name="pincode"
-                              disabled={isViewMode}
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              onChange={(e) => {
-                                setPermanentAddress({
-                                  ...permanentAddress,
-                                  pincode: e.target.value,
-                                });
-                                field.onChange(e.target.value);
-                              }}
+                              // onChange={(e) => {
+                              //   setPermanentAddress({
+                              //     ...permanentAddress,
+                              //     pincode: e.target.value,
+                              //   });
+                              //   field.onChange(e.target.value);
+                              // }}
                               // value={permanentAddress?.pincode}
                             />
                           )}
@@ -1732,15 +2055,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="employerName"
                             name="employerName"
                             autoComplete="employerName"
-                            disabled={isViewMode}
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                employerName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     employerName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={employerInfo?.employerName}
                             // value={field?.value}
                           >
@@ -1768,18 +2090,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="EmployeeId"
                             id="EmployeeId"
-                            disabled={isViewMode}
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                employeeId: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
-                            // value={employerInfo?.employeeId}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     employeeId: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                             //value={employerInfo?.employeeId}
                           />
                         )}
                         name="EmployeeId"
@@ -1794,7 +2115,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Document Name
                       </label>
-                      <Controller
+                      <div>
+                      {schemaData?.employerInfo?.documents?.url ?
+                        // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
+                            <div className="flex">
+                              <div className="flex mt-4">
+
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                                onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
+                              />
+                              <a href={schemaData?.employerInfo.documents?.url} target="_blank">
+                                {schemaData?.employerInfo.documents?.name}
+                              </a>
+                              </div>
+                              <div className="ml-8 mt-1">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke-width="1.5"
+                                  stroke="currentColor"
+                                  className="mt-3 w-6 h-6 cursor-pointer"
+                                  onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
+                          // ))
+                        : null}
+                    </div>
+                      {/* <Controller
                         render={({ field }) => (
                           <input
                             {...field}
@@ -1802,24 +2159,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="DocumentName"
                             id="DocumentName"
                             placeholder="Document Name"
-                            disabled={isViewMode}
                             autoComplete="Document Name"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setEmployerInfo({
-                                ...employerInfo,
-                                name: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setEmployerInfo({
+                            //     ...employerInfo,
+                            //     name: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             // value={employerInfo?.documents.name}
-                            value={field?.value}
-                          />
+                            // value={field?.value}
+                         /> 
                         )}
                         name="DocumentName"
                         control={control}
                         rules={{ required: false }}
-                      />
+                      /> */}
+
                     </div>
                     {/* <div className="col-span-6 sm:col-span-3">
                     <span className="px-4 text-sm">
@@ -1833,7 +2190,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                     </div> */}
 
-                    {console.log(docsUrl, "docs url FOR ")}
 
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
@@ -1851,7 +2207,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               type="file"
                               className="hidden"
-                              disabled={isViewMode}
                               // defaultFile={blobUrl}
                               onChange={(e) => uploadDocuments(e)}
                             />
@@ -1908,38 +2263,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <Loader />
                       </div>
                     ) : null}
-                    <div>
-                      {employerInfo?.documents.length > 0
-                        ? employerInfo?.documents.map((uploadedFile: any) => (
-                            <div>
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a href={uploadedFile?.url}>
-                                {uploadedFile?.documentName}
-                              </a>
-                              <div>
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="1.5"
-                                  stroke="currentColor"
-                                  className="mt-3 w-6 h-6 cursor-pointer"
-                                  onClick={() => deleteDoc(uploadedFile)}
-                                >
-                                  <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          ))
-                        : null}
-                    </div>
+            
                   </div>
                 </div>
               </div>
@@ -1959,10 +2283,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     <div>
                       {url === null ? (
-                        //  <Controller
-                        //  render={({ field }) => (
                         <Webcam
-                          //{...field}
                           audio={false}
                           width={640}
                           height={1460}
@@ -2015,7 +2336,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </button>
             <button
               className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              onClick={() => onSubmit()}
+              // onClick={() => onSubmit()}
             >
               Submit
             </button>

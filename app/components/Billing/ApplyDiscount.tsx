@@ -111,27 +111,36 @@ function ApplyDiscount({
     let tempMappedItemData = [...mappedItems];
     setApiSchemaData(apiSchemaData);
     setDiscountInfo([]);
-    tempTableItemData?.map((item: any) => {
-      if (Number(item?.discount) > 0) {
-        item.discount = 0;
+   const passTempTableItemData= tempTableItemData?.map((item: any) => {
+      if (Number(item?.discountInfo?.discount) > 0) {
+        // item.discount = 0;
         item.priceAfterDiscount = item.price;
         item.totalAfterDiscount = item.netValue;
         item.taxAfterDiscount = item.taxAmount;
+        item.discountInfo.discount=0
       }
+
+      return item
     });
 
-    tempMappedItemData?.map((item: any) => {
-      if (Number(item?.discount) > 0) {
-        item.discount = 0;
+  const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
+      if (Number(item?.discountInfo?.discount) > 0) {
+        // item.discount = 0;
         item.priceAfterDiscount = item.price;
         item.totalAfterDiscount = item.netValue;
         item.taxAfterDiscount = item.taxAmount;
+        item.discountInfo.discount=0
       }
+      return item
     });
+
     apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
-    setTableItemData(tempTableItemData);
-    setMappedItems(tempMappedItemData);
+
+    console.log(passTempMappedTableItemData,passTempTableItemData,"passTempTableItemData")
+    setTableItemData(passTempTableItemData);
+    setMappedItems(passTempMappedTableItemData);
     setApiSchemaData(apiSchemaData);
+    document.getElementsByName("randomComboBoxUnique")[0].value = "";  
   };
 
   const viewRejectReason = () => {

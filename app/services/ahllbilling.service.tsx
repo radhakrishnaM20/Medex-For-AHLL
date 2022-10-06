@@ -145,6 +145,13 @@ class AHLLBilling {
       url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByCheckoutId}?checkoutId=${orderId}`,
     });
   }
+  updateCheckOutByCheckoutId(orderId: string, data:any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.updateCheckout}?checkoutId=${orderId}`,
+      data,
+    });
+  }
   // createPaymentsOrder(data: any) {
   //   return axios({
   //     method: HTTP_METHODS.POST,
