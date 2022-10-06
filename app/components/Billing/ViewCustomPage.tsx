@@ -17,6 +17,7 @@ import ahllbillingPrefernceService from "../../services/preferenceService";
 import { DiscountType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
+import { v4 as uuidv4 } from 'uuid';
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -252,41 +253,72 @@ const ViewCustomPage = () => {
         console.log(medexOrder?.data?.ahllVisit, "medexOrder for visit");
 
         if (
-          medexOrder?.data?.ahllVisit?.preferenceInfo &&
-          medexOrder?.data?.ahllVisit?.preferenceInfo
-            ?.isRegistrationFeeRequired === true
+          medexOrder?.data?.ahllVisit?.registrationInfo && medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeStatus === 'PENDING_PAYMENT'
         ) {
-          let regLineItems = {
-            rateCardInfo: {
-              rateCardId: "",
-              rateCardName: "",
+          let lineItemsSchema = {
+            aggrementInfo: {
+              aggrementId: "",
+              aggrementName: ""
+            },
+            cancelRequestRaised: "",
+            cancellationInfo: {
+              approvedAmount: 0,
+              approverId: "",
+              isApproved: "",
+              processedAt: "",
+              remarks: "",
             },
             discountInfo: {
               discount: 0,
               discountType: "",
-              isDiscountApplicable: "",
+              isDiscountApplicable: ""
             },
-            taxAmount: 0,
-            netValue:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            itemId: "",
-            itemName:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
+            group: {
+              groupId: "",
+              groupName: ""
+            },
+            inclusions: [],
             itemCode: "",
-            itemDescription: "",
-            itemType:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            status: "",
-            inclusions: "",
-            unitPrice:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
-            price: medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee,
+            itemDescription: "Registration",
+            itemId: `regFee|${uuidv4()}`,
+            itemName: "Registration_Fee",
+            itemType: 'Registration',
+            maxCustomPrice: 0,
+            netValue: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
+            orderId: "",
+            price: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
             quantity: 1,
-          };
-          console.log(regLineItems, "RegLineItemsData");
-          // console.log(medexOrder, "RegLineItemsData")
+            rateCardInfo: {
+              rateCardId: "",
+              rateCardName: ""
+            },
+            remarks: "",
+            sponsorshipInfo: {
+              sponsorship: 0,
+              sponsorshipType: ""
+            },
+            status: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeStatus,
+            statusLog: [],
+            subGroup: {
+              subGroupId: "",
+              subGroupName: ""
+            },
+            targetFacilityInfo: {
+              facilityId: "",
+              facilityName: ""
+            },
+            taxAfterDiscount: 0,
+            taxAmount: 0,
+            taxGroupInfo: {
+              taxGroupId: "",
+              taxGroupName: ""
+            },
+            totalAfterDiscount: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
+            unitPrice: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee)
+          }
+          console.log(lineItemsSchema, "testLineItemsSchema")
 
-          tableItemData.push(regLineItems);
+          tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
         console.log(tableItemData, "itemDataTbale")

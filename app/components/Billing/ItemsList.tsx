@@ -166,8 +166,8 @@ const ItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM 
-     ) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM
+    ) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -604,7 +604,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("mmm", contest)
+                      console.log("mmmqweqeqwe", contest)
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -772,7 +772,7 @@ const ItemsList = ({
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
+                                className={`${contest?.itemName !== "Registration_Fee"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
@@ -783,21 +783,22 @@ const ItemsList = ({
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable &&  (
+                            {isEditable && (
                               <button
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN 
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
+
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
+                                className={`${contest?.itemName !== "Registration_Fee"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
@@ -938,12 +939,12 @@ const ItemsList = ({
                               colSpan={3}
                             >
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                                ApiData?.status ==
-                                MedexOrderStatus.OPEN ? null : ApiData?.status ===
-                                  MedexOrderStatus.OPEN ||
+                                ApiData?.status ===
+                                MedexOrderStatus.OPEN ? null : (ApiData?.status ===
+                                  MedexOrderStatus.OPEN && contest?.itemName !== 'Registration_Fee') ||
                                   (ApiData?.status === MedexOrderStatus.NEW &&
                                     contest?.itemName !==
-                                    "USER_REGISTRATION_FEE") ? (
+                                    "Registration_Fee") ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -999,7 +1000,7 @@ const ItemsList = ({
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED )
+                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
                                     checked={
                                       contest?.status !== LineItemStatus.CREATED
@@ -1027,7 +1028,7 @@ const ItemsList = ({
                                   />
                                 </td>
                               )
-                            ):null
+                            ) : null
                             ) : (ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
@@ -1062,9 +1063,9 @@ const ItemsList = ({
                                   />
                                 </td>
                               ) : (
-                               null
+                                null
                               )
-                            ):null)
+                            ) : null)
 
 
                           }

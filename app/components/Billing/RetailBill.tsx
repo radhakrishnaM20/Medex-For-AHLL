@@ -35,7 +35,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
 import QantityPopup from "./QuantityPopup";
-
+import { v4 as uuidv4 } from 'uuid';
 
 const RetailBill = () => {
   const router = useRouter();
@@ -45,7 +45,7 @@ const RetailBill = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(loggedInUser, "logged in user data");
+  console.log(lineItemsSchema, "logged in user data");
 
 
   const apiSchemaFormat = ordersSchema;
@@ -223,44 +223,71 @@ const RetailBill = () => {
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
 
         if (
-          medexOrder?.data?.ahllVisit?.preferenceInfo &&
-          medexOrder?.data?.ahllVisit?.preferenceInfo
-            ?.isRegistrationFeeRequired === true
+          medexOrder?.data?.ahllVisit?.registrationInfo && medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeStatus === 'PENDING_PAYMENT'
         ) {
-          let regLineItems = {
-            rateCardInfo: {
-              rateCardId: "",
-              rateCardName: "",
+          let lineItemsSchema = {
+            aggrementInfo: {
+              aggrementId: "",
+              aggrementName: ""
+            },
+            cancelRequestRaised: "",
+            cancellationInfo: {
+              approvedAmount: 0,
+              approverId: "",
+              isApproved: "",
+              processedAt: "",
+              remarks: "",
             },
             discountInfo: {
               discount: 0,
               discountType: "",
-              isDiscountApplicable: "",
+              isDiscountApplicable: ""
             },
-            taxAmount: 0,
-            netValue: Number(
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
-            ),
-            itemId: "1df20305-0b8e-4ff0-891f-826a3fe7fc0e",
-            itemName:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            itemCode: "",
-            itemDescription: "",
-            itemType:
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.preferenceType,
-            status: LineItemStatus.CREATED,
+            group: {
+              groupId: "",
+              groupName: ""
+            },
             inclusions: [],
-            unitPrice: Number(
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
-            ),
-            price: Number(
-              medexOrder?.data?.ahllVisit?.preferenceInfo?.registrationFee
-            ),
+            itemCode: "",
+            itemDescription: "Registration",
+            itemId: `regFee|${uuidv4()}`,
+            itemName: "Registration_Fee",
+            itemType: 'Registration',
+            maxCustomPrice: 0,
+            netValue: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
+            orderId: "",
+            price: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
             quantity: 1,
-          };
-          console.log(regLineItems, "RegLineItemsData");
-
-          tableItemData.push(regLineItems);
+            rateCardInfo: {
+              rateCardId: "",
+              rateCardName: ""
+            },
+            remarks: "",
+            sponsorshipInfo: {
+              sponsorship: 0,
+              sponsorshipType: ""
+            },
+            status: medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFeeStatus,
+            statusLog: [],
+            subGroup: {
+              subGroupId: "",
+              subGroupName: ""
+            },
+            targetFacilityInfo: {
+              facilityId: "",
+              facilityName: ""
+            },
+            taxAfterDiscount: 0,
+            taxAmount: 0,
+            taxGroupInfo: {
+              taxGroupId: "",
+              taxGroupName: ""
+            },
+            totalAfterDiscount: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee),
+            unitPrice: Number(medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee)
+          }
+          console.log(lineItemsSchema, "testLineItemsSchema");
+          tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
 
@@ -791,7 +818,7 @@ const RetailBill = () => {
     }
   };
 
-  const updateHandler = async () => { 
+  const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
     if (
@@ -1404,7 +1431,7 @@ const RetailBill = () => {
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
-            setTotalRefundableAmount = {setTotalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
             cancelledItems={cancelledItems}
 
           />
