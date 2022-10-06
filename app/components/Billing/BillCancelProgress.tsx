@@ -78,7 +78,7 @@ const BillCancelProgress = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
-  const [approvalAmount, setApprovalAmount] = useState(0);
+  const [approvalAmount, setApprovalAmount] = useState(-1);
 
 
 
@@ -183,32 +183,6 @@ const BillCancelProgress = () => {
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
         
-        if(cancelledItems.length===0){
-          getCancelledItems?.data?.lineItem.map((items: any) => {
-            if (
-              items.status === LineItemStatus.cancel_requested &&
-              items.cancelRequestRaised === true
-            ) {
-              cancelledItems.push(items);
-              // if (
-              //   cancelledItems?.some((items: any) => {
-              //     items.itemId === items?.itemId;
-              //   }).length === 0
-              // ) {
-              //   cancelledItems.push(items);
-              // } else if (cancelledItems.length === 0) {
-              //   cancelledItems.push(items);
-              // }
-  
-                
-              console.log(cancelledItems,"cancelledItems1");
-            }
-          });
-        }
-       
-
-        setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
-        
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -230,6 +204,33 @@ const BillCancelProgress = () => {
     }
   };
 
+  if(cancelledItems.length===0){
+    apiSchemaFormat?.lineItems?.map((items: any) => {
+      if (
+        items.status === LineItemStatus.CANCEL_REQUESTED &&
+        items.cancelRequestRaised === true
+      ) {
+        cancelledItems.push(items);
+        // if (
+        //   cancelledItems?.some((items: any) => {
+        //     items.itemId === items?.itemId;
+        //   }).length === 0
+        // ) {
+        //   cancelledItems.push(items);
+        // } else if (cancelledItems.length === 0) {
+        //   cancelledItems.push(items);
+        // }
+
+          
+        console.log(cancelledItems,"cancelledItems1");
+      }
+      setCancelledItems(cancelledItems)
+    });
+    // setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
+  }
+ 
+
+  
   console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
@@ -358,6 +359,7 @@ const BillCancelProgress = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          cancelledItems={cancelledItems}
         />
       </div>
       </div>

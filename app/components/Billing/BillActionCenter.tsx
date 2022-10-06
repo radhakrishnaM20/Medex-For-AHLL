@@ -135,19 +135,19 @@ const BillActionCenter = ({
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
     setHideCancel(true);
-    setPrintInvoice(false);
+    setPrintInvoice(false); 
   };
 
   const ReviewButtonHandler = () => {
     console.log(
       ApiData?.lineItems?.map((items: any) => {
-        items.status === LineItemStatus.cancel_requested;
+        items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length,
       "Review Handler"
     );
     if (
       tableItemData.map((items: any) => {
-        items.status === LineItemStatus.cancel_requested;
+        items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length > 0
     ) {
       MedexOrderStatus.HIDDEN = true;
@@ -177,7 +177,7 @@ const BillActionCenter = ({
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested
+    return item?.status === LineItemStatus.CANCEL_REQUESTED
       ? Number(accumulator) +
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
@@ -273,7 +273,7 @@ const BillActionCenter = ({
 
     if (
       cancelledItems.filter(
-        (items: any) => items.status === LineItemStatus.cancel_requested
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
       ).length <= 0 &&
       ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
     ) {
@@ -302,7 +302,7 @@ const BillActionCenter = ({
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
           cancelItem?.itemId === items?.itemId &&
-          cancelItem?.status === LineItemStatus.cancel_requested
+          cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -344,7 +344,7 @@ const BillActionCenter = ({
         facilityType: "",
       },
       lineItems: ApiData?.lineItems.filter(
-        (items: any) => items.status === LineItemStatus.cancel_requested
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: refund,
@@ -384,21 +384,21 @@ const BillActionCenter = ({
     };
     // console.log(orderSchema, "api data on console");
 
-    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.cancel_requested),"cancelleditemsstatus");
+    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
 
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
           cancelledItems?.filter(
             (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.cancel_requested
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
           ),
           "cancelleditemsstatus"
         );
         AHLLBilling.createLineItemsForCancellation(
           cancelledItems?.filter(
             (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.cancel_requested
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
           )
         ).then((ress) => {
           console.log(
