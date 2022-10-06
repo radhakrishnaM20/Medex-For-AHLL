@@ -282,6 +282,8 @@ function MedeXAppShell({
                       {navigation.map((item: any) => (
                         <Link href={item.href} key={item.name}>
                           <a
+                            key={item.name}
+
                             className={classNames(
                               item.current
                                 ? "bg-primary-800 text-onPrimary"
@@ -295,8 +297,7 @@ function MedeXAppShell({
                               aria-hidden="true"
                             />
                             {item.name}
-                          </a>
-                        </Link>
+                          </a></Link>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
@@ -347,13 +348,14 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {navigation.map((item) => (
+                {navigation.map((item: any) => (
                   // console.log(item.current)
-                  <Link href={item.href ?? ""} key={item.name}>
+                  <Link href={item.href}>
                     <a
+                      key={item.name}
 
                       className={classNames(
-                        //item.current
+                        //item.current 
                         item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
                           :
                           router.asPath === item.href

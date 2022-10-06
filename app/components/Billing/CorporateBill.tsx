@@ -348,7 +348,9 @@ const CorporateBill = () => {
           // });
         }
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -378,7 +380,7 @@ const CorporateBill = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested ||
+    return item?.status === LineItemStatus.CANCEL_REQUESTED ||
       item?.status === LineItemStatus.CANCELLED
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
@@ -398,13 +400,14 @@ const CorporateBill = () => {
           : 0
       : 0;
 
-  const dueAmount =
+  let dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.netValue);
     }, 0) -
     Number(sponshipAmount) -
     (paidAmount ? paidAmount / 100 : 0) -
     (cancelledAmount ? cancelledAmount : 0);
+
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
@@ -415,7 +418,13 @@ const CorporateBill = () => {
     };
     objPackageList.push(packageschema);
   });
-  console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
+  console.log(
+    sponshipAmount,
+    dueAmount,
+    Number(paidAmount),
+    partialAmount,apiSchemaData.customerToPay,
+    "sponshipAmount-partialAmount"
+  );
   //console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
 
   const paymentOrderCreate = {
@@ -439,9 +448,7 @@ const CorporateBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Math.round(apiSchemaData.customerToPay * 100)
-      : Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount: Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: Math.round(apiSchemaData.customerToPay * 100),
@@ -454,17 +461,20 @@ const CorporateBill = () => {
       0),
   };
 
-  console.log(paymentOrderCreate?.checkoutAmount, `paymentOrderCreate`);
+  console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } 
+        else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        } 
+        else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           location.reload();
@@ -518,6 +528,7 @@ const CorporateBill = () => {
   console.log(paymentOrderCreate, "schema passing");
 
   const createPaymentOrder = async () => {
+
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -529,27 +540,34 @@ const CorporateBill = () => {
         Math.round(apiSchemaData?.employerToPay);
       setApiSchemaData(apiSchemaData);
 
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      AHLLBilling.createOrdersData(apiSchemaData).then((res:any) => {
         let orderId = res?.data?.orderId;
 
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        paymentOrderCreate.checkoutAmount = partialAmount
-          ? partialAmount * 100
-          : Math.round(apiSchemaData.customerToPay) * 100;
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay*100,
+         
+          console.log(
+            paymentOrderCreate.checkoutAmount,
+            dueAmount,
+            partialAmount,
+            `paymentOrderCreate11`
+          );
+
         if (!apiSchemaData?.checkoutId) {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-            if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res");
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
+          console.log(paymentOrderCreate, "paymentOrderCreate1");
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((rescheck:any) => {
+            if (rescheck?.data?.status === "Success") {
+              console.log(rescheck, "OrderCreate res");
+              apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
 
               AHLLBilling.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
               )
-                .then((res) => {
-                  if (res?.data?.status === "Success") {
+                .then((resOrder:any) => {
+                  if (resOrder?.data?.status === "Success") {
                     //apiSchemaData.checkoutId = res?.data?.checkoutId;
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
@@ -557,7 +575,7 @@ const CorporateBill = () => {
                       apiSchemaData?.customerInfo?.email,
                       apiSchemaData?.customerInfo?.appUserId
                     );
-                    router.push(razorpayLink);
+                     router.push(razorpayLink);
                   }
                 })
                 .catch((err) => {
@@ -574,6 +592,7 @@ const CorporateBill = () => {
           apiSchemaData.customerToPay,
           `paymentOrderCreate123`
         );
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
@@ -583,7 +602,7 @@ const CorporateBill = () => {
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
             )
-              .then((res) => {
+              .then((res:any) => {
                 if (res?.data?.status === "Success") {
                   //apiSchemaData.checkoutId = res?.data?.checkoutId;
                   let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -600,20 +619,40 @@ const CorporateBill = () => {
               });
           }
         });
-      } else {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
-      }
+      } else
+        if (apiSchemaData?.status === MedexOrderStatus.OPEN && apiSchemaData?.checkoutId) {
+          AHLLBilling.updateCheckOutByCheckoutId(paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
+            .catch((err) => {
+              console.log(err);
+            });
+
+        }
+        else {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            apiSchemaData?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
     }
   };
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
+
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
@@ -626,6 +665,9 @@ const CorporateBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(
+            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`
+          );
         }
       } else {
         updateOpenOrder();
@@ -688,7 +730,7 @@ const CorporateBill = () => {
       alert("Please say the reason for cancel");
       return;
     }
-
+  
     if (tableItemData !== null && tableItemData.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
@@ -700,7 +742,7 @@ const CorporateBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
     }
-
+  
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -722,6 +764,7 @@ const CorporateBill = () => {
       createPaymentOrder();
     }
   };
+
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
@@ -873,6 +916,8 @@ const CorporateBill = () => {
                   setCheckoutHide={setCheckoutHide}
                   totalRefundableAmount={totalRefundableAmount}
                   setTotalRefundableAmount={setTotalRefundableAmount}
+                  cancelledItems={cancelledItems}
+
                 />
               </div>
             </div>

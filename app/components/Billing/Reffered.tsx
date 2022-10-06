@@ -88,7 +88,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   return (
     <div className="grid grid-cols-4 py-6 px-4 border-b">
-      <p className="col-span-1 text-lg">Referral Details:</p>
+      <p className="col-span-1 text-lg">
+        Referral Details:
+      </p>
       <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
         <label
           htmlFor="country"
@@ -136,13 +138,13 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             <Combobox
               disabled={
                 ApiData?.status == MedexOrderStatus.OPEN ||
-                ApiData?.status == MedexOrderStatus.NEW
+                  ApiData?.status == MedexOrderStatus.NEW
                   ? false
                   : true || disabled
               }
               as="div"
               value={ApiData?.referralInfo?.referrerName}
-              onChange={(context: any) => doctorResulthandler(context)}
+              onChange={(context:any) => doctorResulthandler(context)}
             >
               <div className="relative">
                 <Combobox.Input
@@ -155,13 +157,13 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                     aria-hidden="true"
                   />
                 </Combobox.Button>
-                {filteredData.length > 0 && (
+                {filteredData  && (
                   <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                     {filteredData.map((context: any, idx: any) => (
                       <Combobox.Option
                         key={idx}
                         value={context}
-                        onClick={(e: any) => doctorResulthandler(context)}
+                        // onClick={(e: any) => doctorResulthandler(context)}
                         className={({ active }) =>
                           classNames(
                             "relative cursor-default select-none py-2 pl-3 pr-9",
@@ -173,26 +175,28 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                       >
                         {({ active, selected }) => (
                           <>
-                            <span
-                              className={classNames(
-                                "block truncate",
-                                selected && "font-semibold"
-                              )}
-                            >
-                              {context?.referralName}
-                            </span>
-                            {selected && (
-                              <li>
-                                <span
-                                  className={classNames(
-                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                    active ? "text-white" : "text-indigo-600"
-                                  )}
-                                  // onClick={(e) => doctorResulthandler(context)}
-                                >
-                                  {/* <CheckIcon className="h-5 w-5" aria-hidden="true" /> */}
-                                </span>
+                            <li>
+                              <span
+                                className={classNames(
+                                  "block truncate",
+                                  selected && "font-semibold"
+                                )}
+                                // onClick={(e) => doctorResulthandler(context)}
+                              //
+                              >
+                                {context?.referralName}
+                              </span>
                               </li>
+                            {selected && (
+                              <span
+                                className={classNames(
+                                  "absolute inset-y-0 right-0 flex items-center pr-4",
+                                  active ? "text-white" : "text-indigo-600"
+                                )}
+                              // onClick={(e) => doctorResulthandler(context)}
+                              >
+                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                              </span>
                             )}
                           </>
                         )}

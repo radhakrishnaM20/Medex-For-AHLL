@@ -30,7 +30,7 @@ function PendingDiscountOrders() {
     getOrdersData();
   }, []);
   return (
-    <div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -152,7 +152,7 @@ function PendingDiscountOrders() {
                       </p>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                      <p className="flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full">
+                      <p className= "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize">
                         {contest?.discountInfo?.discountStatus}
                       </p>
                     </td>

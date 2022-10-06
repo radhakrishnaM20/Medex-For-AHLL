@@ -470,7 +470,7 @@ const ViewCustomPage = () => {
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested ||
+    return item?.status === LineItemStatus.CANCEL_REQUESTED ||
       item?.status === LineItemStatus.CANCELLED
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
@@ -686,15 +686,39 @@ const ViewCustomPage = () => {
               });
           }
         });
-      } else {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
-      }
+      } else
+        if (apiSchemaData?.status === MedexOrderStatus.OPEN && apiSchemaData?.checkoutId) {
+          updateOpenOrder()
+          paymentOrderCreate.checkoutAmount =
+            partialAmount > 0
+              ? Math.round(partialAmount * 100)
+              : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+          AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
+            .catch((err) => {
+              console.log(err);
+            });
+
+        }
+        else {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            apiSchemaData?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
     }
   };
   //=====================================update order ===================
@@ -882,8 +906,6 @@ const ViewCustomPage = () => {
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        console.log("items1223", res);
-
         compareId = res?.itemId;
         if (
           res?.itemId === items?.sku?.skuId &&
@@ -1161,6 +1183,8 @@ const ViewCustomPage = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          cancelledItems={cancelledItems}
+
         />
       </div>
 

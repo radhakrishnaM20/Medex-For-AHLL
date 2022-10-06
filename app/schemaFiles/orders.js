@@ -64,19 +64,6 @@ export const ordersSchema = {
     cancelReason: "",
     description: "",
   },
-  // refundInfo: {
-  //   refundTo: {
-  //     refundToId: "",
-  //     refundTo: "",
-  //   },
-  //   refundTypes: {
-  //     refundTypeId: "",
-  //     refundType: "",
-  //     refundDetails: {},
-  //     supportDocument: [],
-  //   },
-  // },
-
   refundInfo: {
     refundMode: "",
     refundAmount: 0,
@@ -85,7 +72,7 @@ export const ordersSchema = {
       accountNo: "",
       ifsc: "",
       supportingDocuments: [],
-    },
+    }, 
     upiDetails: {
       upiId: "",
     },

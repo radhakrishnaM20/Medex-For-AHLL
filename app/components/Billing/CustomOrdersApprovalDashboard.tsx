@@ -34,7 +34,7 @@ const CustomOrdersApproval = () => {
   console.log("customorderstobeapproved", customOrdersData);
 
   return (
-    <div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -132,7 +132,7 @@ const CustomOrdersApproval = () => {
                         className={
                           order?.status ===
                           MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full"
+                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
                       >
