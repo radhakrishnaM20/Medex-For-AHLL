@@ -14,6 +14,7 @@ import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
 import AgreementSlider from "./AgreementSlider";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import AlertMesseages from "./AlertMesseages";
 
 const BillInfo = ({
   apiData,
@@ -140,7 +141,8 @@ const BillInfo = ({
     setApiSchemaData(apiData);
     setLoading(false);
   };
-
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(skuInclusion, "skuInclusion");
 
@@ -148,7 +150,8 @@ const BillInfo = ({
       (res: any) => res?.itemId === skuInclusion?.packageId
     );
     if (item) {
-      confirm("Item already Exists ...!");
+      setAlertMessage("Item Already Exist..!");
+      setOpen(true);
       return;
     }
     let targetFacilityInfo = {
@@ -164,7 +167,7 @@ const BillInfo = ({
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      
+
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
@@ -176,8 +179,8 @@ const BillInfo = ({
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
-      objInclusionsSchema.cancelRequestRaised = false, 
-      objInclusionsSchema.statusLog = [];
+      objInclusionsSchema.cancelRequestRaised = false,
+        objInclusionsSchema.statusLog = [];
       objInclusionsSchema.unitPrice =
         skuInclusion?.package?.inclusions?.[j]?.skuPrice;
       objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
@@ -199,39 +202,39 @@ const BillInfo = ({
       };
 
       objInclusionsSchema.taxGroupInfo =
-        skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup: "";
+        skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
       inclusions.push(objInclusionsSchema);
     }
 
 
-    let lineItemsSchema = {  
-      agreementInfo : agreementInfo,
-      itemId : skuInclusion?.packageId,
-      itemName : skuInclusion?.package?.skuName,
-      itemCode : skuInclusion?.package?.skuCode,
-      itemDescription : skuInclusion?.package?.skuDescription,
-      itemType : skuInclusion?.package?.skuType,
-      sponsorshipInfo : {
-        sponsorship : skuInclusion?.sponsorshipPercent,
+    let lineItemsSchema = {
+      agreementInfo: agreementInfo,
+      itemId: skuInclusion?.packageId,
+      itemName: skuInclusion?.package?.skuName,
+      itemCode: skuInclusion?.package?.skuCode,
+      itemDescription: skuInclusion?.package?.skuDescription,
+      itemType: skuInclusion?.package?.skuType,
+      sponsorshipInfo: {
+        sponsorship: skuInclusion?.sponsorshipPercent,
       },
-      inclusions : inclusions,
-      status : LineItemStatus.CREATED,
-      cancelRequestRaised : false,
-      statusLog : [],
-      unitPrice : skuInclusion?.package?.skuPrice,    
-      quantity : skuInclusion?.quantity
-      ? skuInclusion?.quantity
-      : 1,  
-      price : skuInclusion?.package?.skuPrice * 1,
-      group : {
+      inclusions: inclusions,
+      status: LineItemStatus.CREATED,
+      cancelRequestRaised: false,
+      statusLog: [],
+      unitPrice: skuInclusion?.package?.skuPrice,
+      quantity: skuInclusion?.quantity
+        ? skuInclusion?.quantity
+        : 1,
+      price: skuInclusion?.package?.skuPrice * 1,
+      group: {
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
         groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
       },
-      subGroup : {
+      subGroup: {
         subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
-      targetFacilityInfo : targetFacilityInfo,
+      targetFacilityInfo: targetFacilityInfo,
     }
 
     // lineItemsSchema.agreementInfo = agreementInfo;
@@ -261,7 +264,7 @@ const BillInfo = ({
     //   subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
     // };
     // lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
-   
+
 
     // let objlineItemsSchema = {};
     // objlineItemsSchema.orderId = router?.query?.orderId;
@@ -363,7 +366,7 @@ const BillInfo = ({
               Agreement Name:
             </label>
             {apiData.status === MedexOrderStatus.NEW ||
-            apiData.status === MedexOrderStatus.OPEN ? (
+              apiData.status === MedexOrderStatus.OPEN ? (
               <div className="sm:col-span-3 items-center text-sm text-gray-900">
                 <MedexCombobox
                   array={corporateAgreements}
@@ -426,47 +429,47 @@ const BillInfo = ({
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                          (uploadedFile: any) => {
-                                            if (
-                                              uploadedFile?.documentFor ===
-                                              docsInfo?.title
-                                            ) {
-                                              return (
-                                                <div className="flex">
-                                                  <PaperClipIcon
-                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                    aria-hidden="true"
-                                                  />
-                                                  <a href={uploadedFile?.url}>
-                                                    {uploadedFile?.documentName}
+                                        (uploadedFile: any) => {
+                                          if (
+                                            uploadedFile?.documentFor ===
+                                            docsInfo?.title
+                                          ) {
+                                            return (
+                                              <div className="flex">
+                                                <PaperClipIcon
+                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                  aria-hidden="true"
+                                                />
+                                                <a href={uploadedFile?.url}>
+                                                  {uploadedFile?.documentName}
+                                                </a>
+                                                <button
+                                                  onClick={(e) =>
+                                                    deleteDocs(uploadedFile)
+                                                  }
+                                                  style={{
+                                                    pointerEvents: "initial",
+                                                  }}
+                                                >
+                                                  <a href="#">
+                                                    <svg
+                                                      xmlns="http://www.w3.org/2000/svg"
+                                                      className="h-6 w-6 fill-error"
+                                                      viewBox="0 0 20 20"
+                                                    >
+                                                      <path
+                                                        fillRule="evenodd"
+                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                        clipRule="evenodd"
+                                                      />
+                                                    </svg>
                                                   </a>
-                                                  <button
-                                                    onClick={(e) =>
-                                                      deleteDocs(uploadedFile)
-                                                    }
-                                                    style={{
-                                                      pointerEvents: "initial",
-                                                    }}
-                                                  >
-                                                    <a href="#">
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        className="h-6 w-6 fill-error"
-                                                        viewBox="0 0 20 20"
-                                                      >
-                                                        <path
-                                                          fillRule="evenodd"
-                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                          clipRule="evenodd"
-                                                        />
-                                                      </svg>
-                                                    </a>
-                                                  </button>
-                                                </div>
-                                              );
-                                            }
+                                                </button>
+                                              </div>
+                                            );
                                           }
-                                        )
+                                        }
+                                      )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
@@ -487,7 +490,7 @@ const BillInfo = ({
                                         disabled={
                                           apiData?.status ==
                                             MedexOrderStatus.OPEN ||
-                                          apiData?.status ==
+                                            apiData?.status ==
                                             MedexOrderStatus.NEW
                                             ? false
                                             : true
@@ -520,7 +523,7 @@ const BillInfo = ({
             </div>
           ) : null}
           {apiData?.status === MedexOrderStatus.NEW ||
-          apiData?.status === MedexOrderStatus.OPEN ? null : (
+            apiData?.status === MedexOrderStatus.OPEN ? null : (
             <div className="py-4 col-start-2">
               <table className="min-w-full divide-y divide-gray-300">
                 <tbody className="divide-y divide-gray-200 bg-white">
@@ -593,6 +596,9 @@ const BillInfo = ({
           setShow={setShow}
           agreementData={agreementData}
         />
+      </div>
+      <div>
+        <AlertMesseages message={alertMessage} open={open} setOpen={setOpen} apiSchemaData={apiData} />
       </div>
     </>
   );

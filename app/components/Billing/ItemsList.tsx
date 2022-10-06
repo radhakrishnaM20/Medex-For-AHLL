@@ -50,6 +50,8 @@ const ItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(tableItemData, "tableItemDatain Item list");
+
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -69,6 +71,7 @@ const ItemsList = ({
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
+
               data.taxGroup = taxGroup;
               console.log(
                 "called length",
@@ -107,6 +110,8 @@ const ItemsList = ({
               data,
               taxGroups
             );
+            console.log(data?.price, `taxamount`);
+
             const netValue =
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
@@ -128,6 +133,8 @@ const ItemsList = ({
       }
     })();
   }, [tableItemData]);
+
+  //  setTableItemData([...tableItemData])
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -597,6 +604,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
+                      console.log("mmm", contest)
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -661,7 +669,8 @@ const ItemsList = ({
                             MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 <div>
-                                  {contest.inclusions ? (
+
+                                  {contest.inclusions && contest?.customAttributes ? (
                                     <a
                                       onClick={(e) => showCustomSlider(contest)}
                                       className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"

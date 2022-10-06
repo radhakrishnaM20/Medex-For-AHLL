@@ -244,7 +244,7 @@ function OpenBill() {
         <div className="p-4 bg-[#d5dfd5]">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
-              <label class="block text-gray-700 text-sm font-bold mb-2" for="username">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
               </label>
               <div className="datepicker relative form-floating mb-3 xl:w-64 flex">
@@ -285,7 +285,7 @@ function OpenBill() {
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label class="block text-gray-700 text-sm font-bold mb-2">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
                 <select
@@ -306,7 +306,7 @@ function OpenBill() {
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label class="block text-gray-700 text-sm font-bold mb-2">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By User
               </label>
               <input
@@ -319,7 +319,7 @@ function OpenBill() {
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                {/* <label class="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                 <button
                     onClick={clearFilter}
                     className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
@@ -417,13 +417,8 @@ function OpenBill() {
                   </tr>
                 </thead>
 
-                {loading ? (
-                  <div className="mb-8 ml-4">
-                    <Loader />
-                  </div>
-                ) : null}
-
                 <tbody className="bg-white divide-y divide-gray-200">
+                  {loading && <tr><td><Loader /></td></tr>}
                   {currentPostInPage.length
                     ? currentPostInPage.map((contest: any, idx: any) => (
                         <tr key={idx}>
@@ -456,7 +451,7 @@ function OpenBill() {
                             {contest?.orderType === "corporate_agreement" ? "Corporate Agreement" : contest?.orderType}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                          {/* <span class="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
+                          {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                             Cancellation in progress
                           </span> */}
                             <span
