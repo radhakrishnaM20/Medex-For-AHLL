@@ -6,11 +6,11 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from 'file-saver';
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-const CashPdf = ({download, setDownload}:any) => {
+const CashPdf = ({download, setDownload ,paymentId}:any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const { orderId, paymentId, authToken }: any = useRouter().query;
+  const { orderId, authToken }: any = useRouter().query;
 
   const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -23,10 +23,12 @@ const CashPdf = ({download, setDownload}:any) => {
         authToken
       )
       .then((response: any) => {
+        console.log(response,`paymentlist`)
         const paymentlist = response?.data?.order?.payments?.find(
-          (paymentlist: any) => paymentlist?.paymentId === paymentId
+          (paymentlist: any) => paymentlist?.gatewayReferenceNo === paymentId
         );
         setPayment({ ...response?.data?.order, paymentlist });
+      
         //sendWindowUrl()
       })
       .catch((err) => {

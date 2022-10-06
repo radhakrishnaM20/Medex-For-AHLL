@@ -111,6 +111,7 @@ function Discount() {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
+  console.log(router.query?.view, "")
 
   //==============================settingEffectiveDateFrom============================
   const settingEffectiveDateFrom = (e) => {

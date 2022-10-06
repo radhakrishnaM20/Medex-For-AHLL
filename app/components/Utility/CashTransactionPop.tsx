@@ -4,7 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from "../Print/CashPdf";
 
-export default function CashTransactionPop({ open, setOpen }: any) {
+export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [download, setDownload] = useState(false);
@@ -54,7 +54,11 @@ export default function CashTransactionPop({ open, setOpen }: any) {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
-                  <CashPdf download={download} setDownload={setDownload} />
+                  <CashPdf
+                  download={download}
+                  setDownload={setDownload}
+                  paymentId={paymentId}
+                  />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
                   <button
