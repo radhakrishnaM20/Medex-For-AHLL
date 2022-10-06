@@ -82,11 +82,12 @@ const BillCancelAction = ({
     // console.log("refund1234", refund);
     if (Number(e.target.value) > Math.round(totalRefundableAmount)) {
       setTitleDatavalue(
-        "Refunded amount excedeed more then refundable amount "
+        "Refundable amount excedeed refund amount "
       );
       setOpen(true); 
       return;
-    } else {
+    } else
+    if(Number(e.target.value) <= Math.round(totalRefundableAmount)) {
       setApprovalAmount(e.target.value);
     }
   };
