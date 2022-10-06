@@ -577,7 +577,7 @@ const ItemsList = ({
                           NET VALUE
                         </th>
 
-                        <th></th>
+                       <th></th>
                       </tr>
                     </thead>
 
@@ -749,7 +749,7 @@ const ItemsList = ({
                                   : "---"}
                               </td>
 
-                              {ApiData?.status === MedexOrderStatus.PENDING ||
+                              {/* {ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -783,7 +783,7 @@ const ItemsList = ({
                                 )
                               ) : (
                                 ""
-                              )}
+                              )} */}
                             </tr>
                           );
                         })
