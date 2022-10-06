@@ -290,7 +290,8 @@ console.log()
     setDocsUrl(passUrlToMedex);
 
     let tempSchemaData={...schemaData}
-    tempSchemaData.employerInfo.documents=passUrlToMedex;
+    employerInfo.documents=passUrlToMedex
+    tempSchemaData.employerInfo=employerInfo
     setSchemaData(tempSchemaData)
 
     // setApiSchemaData(apiSchemaData);
