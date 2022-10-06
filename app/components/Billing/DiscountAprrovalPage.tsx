@@ -75,6 +75,7 @@ const RetailBill = () => {
     let amountPaid = 0;
 
     try {
+
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
@@ -189,98 +190,9 @@ const RetailBill = () => {
           }
         });
       }
-      if (queryId) {
-        const medexOrder = await AHLLBilling.getPDetailsByVisit(
-          queryId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        );
-        //**************** Date Handler Function From reUsble Function Component starts  ******************/
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
-        apiSchemaFormat.orderDisplayId = "";
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
-        apiSchemaFormat.customerInfo.appUserId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
-        apiSchemaFormat.customerInfo.appUserDisplayId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
-        apiSchemaFormat.customerInfo.fullName =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
-        apiSchemaFormat.customerInfo.phone =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
-        apiSchemaFormat.customerInfo.email =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-        apiSchemaFormat.customerInfo.age =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.age;
-        apiSchemaFormat.customerInfo.gender =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-        apiSchemaFormat.customerInfo.address =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
 
-        apiSchemaFormat.rateCardInfo.rateCardId = "";
-        apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.referralInfo.referrerId = "";
-        apiSchemaFormat.referralInfo.referrerType = "";
-        apiSchemaFormat.referralInfo.referrerName = "";
-        apiSchemaFormat.referralInfo.referrerNameId = "";
-
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
-
-        apiSchemaFormat.agreementInfo.agreementId = "";
-        apiSchemaFormat.agreementInfo.agreementName = "";
-        apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
-        apiSchemaFormat.lineItems = [];
-
-        apiSchemaFormat.totalAmount = 0;
-        apiSchemaFormat.employerToPay = 0;
-        apiSchemaFormat.customerToPay = 0;
-        apiSchemaFormat.amountPaid = 0;
-
-        apiSchemaFormat.openInfo.openedAt = "";
-        apiSchemaFormat.openInfo.openedBy = "";
-        apiSchemaFormat.openInfo.description = "";
-
-        apiSchemaFormat.closedInfo.closedAt = "";
-        apiSchemaFormat.closedInfo.closedBy = "";
-        apiSchemaFormat.closedInfo.description = "";
-
-        apiSchemaFormat.cancelInfo.cancelledAt = "";
-        apiSchemaFormat.cancelInfo.cancelledBy = "";
-        apiSchemaFormat.cancelInfo.cancelReason = "";
-        apiSchemaFormat.cancelInfo.description = "";
-
-        apiSchemaFormat.payments = [];
-        apiSchemaFormat.supportedDocuments = [];
-        apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
-
-        setTableItemData([]);
-        setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          apiSchemaData,
-          "apiSchemaFormat-apiSchemaData"
-        );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
-      }
+    
     } catch (error: any) {
       console.log(error.message);
     }
@@ -704,7 +616,7 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility]);
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
