@@ -259,7 +259,6 @@ const BillCancelAction = ({
       };
 
       orderSchema.order.refundInfo.refundAmount = approvalAmount;
-
       orderSchema.order.lineItems = orderTableItems;
       console.log(
         approvalAmount,
