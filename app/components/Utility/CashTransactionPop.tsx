@@ -1,22 +1,17 @@
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from "react";
 import router from "next/router";
-import { Dialog, Transition } from '@headlessui/react'
+import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
-import CashPdf from '../Print/CashPdf';
+import CashPdf from "../Print/CashPdf";
 
-export default function CashTransactionPop({open, setOpen, paymentId}:any) {
-
-
+export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
   let orderId: any = router.query.orderId;
-  const exchangeToken  = localStorage.getItem("exchangeToken");
-  
-    const [download, setDownload] = useState(false);
-
-  const cancelButtonRef = useRef(null)
-
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [download, setDownload] = useState(false);
+  const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
-    setDownload(true)
+    setDownload(true);
     // router.push({
     //   pathname: "/print/invoicePdf",
     //   query: { orderId: orderId, authToken: exchangeToken },
@@ -24,12 +19,16 @@ export default function CashTransactionPop({open, setOpen, paymentId}:any) {
     // window.open(
     //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     // );
-    console.log(exchangeToken, "this is the exchange token")
   };
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -65,7 +64,9 @@ export default function CashTransactionPop({open, setOpen, paymentId}:any) {
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {sendWindowUrl()}}
+                    onClick={() => {
+                      sendWindowUrl();
+                    }}
                   >
                     Download
                   </button>
@@ -84,5 +85,5 @@ export default function CashTransactionPop({open, setOpen, paymentId}:any) {
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }
