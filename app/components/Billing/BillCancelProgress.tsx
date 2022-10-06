@@ -147,6 +147,7 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
+          
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
@@ -202,34 +203,22 @@ const BillCancelProgress = () => {
     } catch (error: any) {
       console.log(error.message);
     }
-  };
 
-  if(cancelledItems.length===0){
-    apiSchemaFormat?.lineItems?.map((items: any) => {
-      if (
-        items.status === LineItemStatus.CANCEL_REQUESTED &&
-        items.cancelRequestRaised === true
-      ) {
-        cancelledItems.push(items);
-        // if (
-        //   cancelledItems?.some((items: any) => {
-        //     items.itemId === items?.itemId;
-        //   }).length === 0
-        // ) {
-        //   cancelledItems.push(items);
-        // } else if (cancelledItems.length === 0) {
-        //   cancelledItems.push(items);
-        // }
-
+    if(cancelledItems.length===0){
+      apiSchemaFormat?.lineItems?.map((items: any) => {
+        if (
+          items.status === LineItemStatus.CANCEL_REQUESTED &&
+          items.cancelRequestRaised === true
+        ) {
+          cancelledItems.push(items);
           
-        console.log(cancelledItems,"cancelledItems1");
-      }
-      setCancelledItems(cancelledItems)
-    });
-    // setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
-  }
- 
-
+          console.log(cancelledItems,apiSchemaFormat?.lineItems,"cancelledItems1");
+        }
+        setCancelledItems([...cancelledItems])
+      });
+      
+    }
+  };
   
   console.log(apiSchemaData, "api schema data first");
 
