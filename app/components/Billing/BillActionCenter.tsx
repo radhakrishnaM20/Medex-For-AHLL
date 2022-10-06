@@ -135,19 +135,19 @@ const BillActionCenter = ({
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
     setHideCancel(true);
-    setPrintInvoice(false);
+    setPrintInvoice(false); 
   };
 
   const ReviewButtonHandler = () => {
     console.log(
       ApiData?.lineItems?.map((items: any) => {
-        items.status === LineItemStatus.cancel_requested;
+        items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length,
       "Review Handler"
     );
     if (
       tableItemData.map((items: any) => {
-        items.status === LineItemStatus.cancel_requested;
+        items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length > 0
     ) {
       MedexOrderStatus.HIDDEN = true;
@@ -177,7 +177,7 @@ const BillActionCenter = ({
     accumulator: any,
     item: any
   ) {
-    return item?.status === LineItemStatus.cancel_requested
+    return item?.status === LineItemStatus.CANCEL_REQUESTED
       ? Number(accumulator) +
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
@@ -273,7 +273,7 @@ const BillActionCenter = ({
 
     if (
       cancelledItems.filter(
-        (items: any) => items.status === LineItemStatus.cancel_requested
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
       ).length <= 0 &&
       ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
     ) {
@@ -302,7 +302,7 @@ const BillActionCenter = ({
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
           cancelItem?.itemId === items?.itemId &&
-          cancelItem?.status === LineItemStatus.cancel_requested
+          cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -344,7 +344,7 @@ const BillActionCenter = ({
         facilityType: "",
       },
       lineItems: ApiData?.lineItems.filter(
-        (items: any) => items.status === LineItemStatus.cancel_requested
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: refund,
@@ -384,21 +384,21 @@ const BillActionCenter = ({
     };
     // console.log(orderSchema, "api data on console");
 
-    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.cancel_requested),"cancelleditemsstatus");
+    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
 
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
           cancelledItems?.filter(
             (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.cancel_requested
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
           ),
           "cancelleditemsstatus"
         );
         AHLLBilling.createLineItemsForCancellation(
           cancelledItems?.filter(
             (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.cancel_requested
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
           )
         ).then((ress) => {
           console.log(
@@ -611,26 +611,22 @@ const BillActionCenter = ({
             </dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
               <div
-                className={
-                  ApiData?.status === MedexOrderStatus.OPEN
-                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.PENDING
-                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : ApiData?.status === MedexOrderStatus.CLOSED
-                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                        : ApiData?.status ===
-                          MedexOrderStatus.CANCELLED
-                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                          : ApiData?.status ===
-                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : ApiData?.status ===
-                              MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                              ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full w-full text-center"
-
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                }
-
+              className={
+                ApiData?.status === MedexOrderStatus.OPEN
+                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                  : ApiData?.status === MedexOrderStatus.PENDING
+                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                  : ApiData?.status === MedexOrderStatus.CLOSED
+                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                  : ApiData?.status ===
+                    MedexOrderStatus.CANCELLED
+                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                  : ApiData?.status ===
+                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+              }
+               
               >
                 {ApiData?.status
                   ? ApiData?.status === ""

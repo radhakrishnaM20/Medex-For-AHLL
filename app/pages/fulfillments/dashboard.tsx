@@ -275,7 +275,6 @@ const Mainbody = () => {
                             Filter By Date
                         </label>
                         {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
-
                         <RangePicker
                             ranges={{
                                 'Today': [moment().startOf('day'), moment().endOf('day')],
@@ -308,7 +307,7 @@ const Mainbody = () => {
                         </label>
                         <select
                             onChange={addStatusFilter}
-                            className="max-w-sm ml-4 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                            className="max-w-sm ml-2 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         //  value={orderStatus}
                         >
                             {" "}
@@ -534,7 +533,7 @@ const Mainbody = () => {
                                                 <img
                                                     src='https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png'
                                                     alt='track'
-                                                 
+
                                                 />
                                             </div>
 

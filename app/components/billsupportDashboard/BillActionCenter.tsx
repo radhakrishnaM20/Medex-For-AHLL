@@ -79,7 +79,7 @@ const BillActionCenter = ({
 
     setSelectedItemListAmount(
       lineItemsSchema.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus.cancel_requested
+        return item?.status === LineItemStatus.CANCEL_REQUESTED
           ? Number(accumulator) +
               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
           : Number(accumulator) + Number(0);

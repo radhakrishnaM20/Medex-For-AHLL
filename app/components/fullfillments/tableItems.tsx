@@ -73,9 +73,9 @@ const TableList = ({
             visitType: items?.typeOfVisit
         }
         let doctorinfo = { doctorInfo }
-       
-         fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
-         ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId,consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
+
+        fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
+        ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
 
 
     }
@@ -98,15 +98,15 @@ const TableList = ({
                                     <tr>
                                         <th
                                             scope="col"
-                                            className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-4 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
-                                            SL. NO
+                                            S. NO
                                         </th>
 
 
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
                                             Item Name
                                         </th>
@@ -114,33 +114,33 @@ const TableList = ({
 
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
-                                            ITEM CODE
+                                            Item Code
                                         </th>
 
 
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
                                             Group
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
-                                            Fullfillment Status
+                                            Status
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
-                                            Fullfillment Log
+                                            Track
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                                         >
                                             TAT
                                         </th>
@@ -154,7 +154,7 @@ const TableList = ({
                                             items?.itemInfo?.inclusions.map((res: any, idx: any) => (
 
                                                 <tr>
-                                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="p-4  py-3 whitespace-nowrap text-sm text-gray-500">
                                                         {idx + 1}
                                                     </td>
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -211,7 +211,7 @@ const TableList = ({
                                             :
 
                                             <tr>
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {idx + 1}
                                                 </td>
                                                 <td className="px-2 py-4  text-sm text-gray-500">

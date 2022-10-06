@@ -86,10 +86,10 @@ class IGetsku {
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceGroupFilter}`,
     });
   }
-  getSkuSeriveSubGroupdata(serviceGroup: any) {
+  getSkuSeriveSubGroupdata() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}`,
     });
   }
   getRateCardFromPreference() {

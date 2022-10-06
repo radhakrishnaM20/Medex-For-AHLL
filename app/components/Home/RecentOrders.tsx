@@ -3,7 +3,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
 //import {MedexOrderStatus} from "../../models/MedexOrder";
@@ -95,49 +95,50 @@ const RecentOrders = () => {
             <ul role="list" className="-my-5 divide-y divide-gray-200">
               {ordersData
                 ? ordersData.map((res: any, idx: any) => (
-                    <li key={idx} className="py-4">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
-                            {res?.customerInfo?.fullName}
-                          </p>
-                          <p className="text-sm text-gray-500 capitalize truncate">
-                            {res?.orderType} | INR {res?.totalAmount}
-                          </p>
-                        </div>
-                        <a
-                          onClick={(e) => routeHandler(res)}
-                          // onClick={() => {
-                          //     Router.push({
-                          //         pathname: "/billing/openBill",
-                          //         query: {orderId: res?.orderId},
-                          //     });
-                          // }}
-                          className={
-                            res?.status === MedexOrderStatus.OPEN
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : res?.status === MedexOrderStatus.PENDING
+                  <li key={idx} className="py-4">
+                    <div className="flex items-center space-x-4">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {res?.customerInfo?.fullName}
+                        </p>
+                        <p className="text-sm text-gray-500 capitalize truncate">
+                          {res?.orderType} | INR {res?.totalAmount}
+                        </p>
+                      </div>
+                      <a
+                        onClick={(e) => routeHandler(res)}
+                        // onClick={() => {
+                        //     Router.push({
+                        //         pathname: "/billing/openBill",
+                        //         query: {orderId: res?.orderId},
+                        //     });
+                        // }}
+                        className={
+                          res?.status === MedexOrderStatus.OPEN
+                            ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                            : res?.status === MedexOrderStatus.PENDING
                               ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                               : res?.status === MedexOrderStatus.CLOSED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : res?.status ===
-                                MedexOrderStatus.CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : res?.status ===
-                                MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : res?.status ===
-                              MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full w-full text-center"
-                           
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                          }
-                        >
-                          {res?.status}
-                        </a>
-                      </div>
-                    </li>
-                  ))
+                                ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                : res?.status ===
+                                  MedexOrderStatus.CANCELLED
+                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : res?.status ===
+                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                        }
+                      >
+                        {/* {res?.status} */}
+                        {res?.status
+                          ? res?.status === ""
+                            ? MedexOrderStatus.OPEN
+                            : medexOrderStatusDisplayName(res?.status)
+                          : MedexOrderStatus.NEW}
+                      </a>
+                    </div>
+                  </li>
+                ))
                 : null}
             </ul>
           </div>
