@@ -277,12 +277,14 @@ console.log()
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
       setUrl(imageSrc);
-       generalDetails.dp = imageSrc;
-      return
+      generalDetails.dp = imageSrc;
+      return;
     }
 
     console.log(imageSrc, "image url");
   }, [webcamRef]);
+
+
 
   const recapture = () => {
     generalDetails.dp = "";
@@ -435,6 +437,7 @@ setEmployerInfo(employerInfo)
     const schemaData=patient
 
      if(router?.query?.prismUHId){
+      console.log(schemaData,'schema data in func')
       let tempSchemaData={...schemaData}
       let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
       tempSchemaData.appUserInfo.dob=epochInDob
@@ -442,6 +445,7 @@ setEmployerInfo(employerInfo)
       setSchemaData(tempSchemaData)
       setUrl(schemaData?.appUserInfo?.dp)
       setGender(schemaData?.appUserInfo?.gender)
+      generalDetails.dobInEpoch =tempSchemaData?.appUserInfo?.dobInEpoch
        reset({
         title:
         editStatus === "true"
@@ -569,7 +573,7 @@ setEmployerInfo(employerInfo)
         :null,
         permanentlocation:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress.location
+        ? schemaData?.appUserInfo?.permanentAddress?.location
         :null,
         parmanentcity:
         editStatus === "true"
@@ -870,6 +874,8 @@ setEmployerInfo(employerInfo)
                       </p>
                     )}
                 </div>
+
+                {console.log(generalDetails?.dobInEpoch,"generalDetails?.dobInEpoch")}
 
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   <div className="grid grid-cols-6 gap-6">
@@ -2280,6 +2286,7 @@ setEmployerInfo(employerInfo)
 
                       {url === null ? (
                         <button
+                          type='button'
                           className="inline-flex items-center w-40 justify-center text-blue-500 rounded-md border border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                           onClick={capture}
                         >
@@ -2287,6 +2294,7 @@ setEmployerInfo(employerInfo)
                         </button>
                       ) : (
                         <button
+                          type='button'
                           onClick={recapture}
                           className="inline-flex items-center w-40 justify-center rounded-md border text-blue-500 border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
