@@ -147,7 +147,7 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
-          
+
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
@@ -183,7 +183,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
-        
+
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -203,23 +203,25 @@ const BillCancelProgress = () => {
     } catch (error: any) {
       console.log(error.message);
     }
-
-    if(cancelledItems.length===0){
+    if (cancelledItems.length === 0) {
       apiSchemaFormat?.lineItems?.map((items: any) => {
         if (
           items.status === LineItemStatus.CANCEL_REQUESTED &&
           items.cancelRequestRaised === true
         ) {
           cancelledItems.push(items);
-          
-          console.log(cancelledItems,apiSchemaFormat?.lineItems,"cancelledItems1");
+          console.log(cancelledItems, "cancelledItems1");
         }
-        setCancelledItems([...cancelledItems])
+        setCancelledItems(cancelledItems)
       });
-      
+      // setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
     }
   };
-  
+
+
+
+
+
   console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
@@ -234,39 +236,39 @@ const BillCancelProgress = () => {
 
   return (
     <>
-    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-      <div>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        <BillCancelAction
-          ApiData={apiSchemaData}
-          tableItemData={tableItemData}
-          setTableItemData={setTableItemData}
-          setApiSchemaData={setApiSchemaData}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-          orderTableItems={orderTableItems}
-          setOrderTableItems={setOrderTableItems}
-          totalRefundableAmount={totalRefundableAmount}
-          setTotalRefundableAmount={setTotalRefundableAmount}
-          approvalAmount={approvalAmount}
-          setApprovalAmount = {setApprovalAmount}
-        />
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
+      <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+        <div>
+          <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
+          />
+        </div>
+        <div>
+          <BillCancelAction
+            ApiData={apiSchemaData}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            setApiSchemaData={setApiSchemaData}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            orderTableItems={orderTableItems}
+            setOrderTableItems={setOrderTableItems}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
+            approvalAmount={approvalAmount}
+            setApprovalAmount={setApprovalAmount}
+          />
+        </div>
+        <div>
+          <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
 
-      {/* <div>
+        {/* <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div> */}
 
-      {/* <div style={{ marginTop: "10%" }}>
+        {/* <div style={{ marginTop: "10%" }}>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status !== MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
           <BillRetail
             apiData={apiSchemaData}
@@ -277,7 +279,7 @@ const BillCancelProgress = () => {
         ) : null}
       </div> */}
 
-      {/* {router?.route ===
+        {/* {router?.route ===
         "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
           MedexOrderType.CORPORATE_AGREEMENT ? (
         <BillCoorporate
@@ -288,7 +290,7 @@ const BillCancelProgress = () => {
         />
       ) : null} */}
 
-      {/* <div>
+        {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
         apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
@@ -300,57 +302,57 @@ const BillCancelProgress = () => {
         ) : null}
       </div> */}
 
-      {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-      apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
-        <Message
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
+        {apiSchemaData?.status === MedexOrderStatus.PENDING ||
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          <Message
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
           // creditAt={creditAt}
           // setCreditAt={setCreditAt}
-        />
-      ) : null}
-
-      <div className="mb-40">
-        {apiSchemaData?.status ===
-        MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-          <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
+          />
         ) : null}
-        {apiSchemaData?.status ===
-        MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
-          <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
-        ) : null}
-      </div>
 
-      <div>
-        <CancelledItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-          hidecancel={false}
-          cancelApproval={false}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          hidecancel={false}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-          totalRefundableAmount={totalRefundableAmount}
-          setTotalRefundableAmount={setTotalRefundableAmount}
-          cancelledItems={cancelledItems}
-        />
-      </div>
+        <div className="mb-40">
+          {apiSchemaData?.status ===
+            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+            <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
+          ) : null}
+          {apiSchemaData?.status ===
+            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
+            <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
+          ) : null}
+        </div>
+
+        <div>
+          <CancelledItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            hidecancel={false}
+            cancelApproval={false}
+          />
+        </div>
+        <div>
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            hidecancel={false}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
+            cancelledItems={cancelledItems}
+          />
+        </div>
       </div>
     </>
   );
