@@ -505,6 +505,7 @@ const ItemsList = ({
 
   return (
     <>
+    <div>
       <div>
         <div>
           <div className="flex flex-col border ">
@@ -767,7 +768,7 @@ const ItemsList = ({
                                         checkBoxHandler(e, contest)
                                       }
                                     /> */}
-                                  </td>
+                                  {/* </td>
                                 ) : (
                                   <td>
                                     <input
@@ -783,7 +784,7 @@ const ItemsList = ({
                                 )
                               ) : (
                                 ""
-                              )} */}
+                              )} */} 
                             </tr>
                           );
                         })
@@ -978,6 +979,7 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
+      </div>
     </>
   );
 };
