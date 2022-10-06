@@ -224,8 +224,9 @@ const BillCancelProgress = () => {
           
         console.log(cancelledItems,"cancelledItems1");
       }
+      setCancelledItems(cancelledItems)
     });
-    setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
+    // setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
   }
  
 
