@@ -15,7 +15,7 @@ import { quartersToYears } from "date-fns";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
-import { dateNewr } from "../Billing/ReUsableFunctions";
+import { dateNewr,dateNewc } from "../Billing/ReUsableFunctions";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -55,9 +55,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 console.log(schemaData, "welcome")  
 
   const postApiCallForRegistration = async(schemaPassing:any)=>{
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber) {
       await iamService.pushPatientToPrism(schemaPassing);
-      //alert("hi")
     }
 
     await iamService.addUser(schemaPassing);
@@ -116,7 +115,7 @@ console.log(schemaData, "welcome")
     age: e.age,
     dobInEpoch: e.dobInEpoch,
     gender: e.gender,
-    dob: moment(e.dobInEpoch).unix(),
+    dob: e.dob,
     bloodGroup: e.bloodGroup,
     citizenship: "",
     incomeGroup: e.incomeGroup,
@@ -143,7 +142,7 @@ console.log(schemaData, "welcome")
     //   registrationFee: 5000
     // }
 
-  const schemaPassing = {
+  const schemaPassing:any  = {
     uhid: prismUHID,
     appUserDisplayId: prismUHID,
     appUserInfo: {
@@ -165,6 +164,11 @@ console.log(schemaData, "welcome")
           ? paymentPreference?.preferenceInfo?.registrationFee
           : 0,
       },
+}
+
+if(schemaData?.appId){
+  schemaPassing["appId"] =schemaData?.appId
+  schemaPassing["appUserId"] = schemaData?.appUserId
 }
 
 setSchemaData(schemaPassing)
@@ -470,10 +474,9 @@ setEmployerInfo(employerInfo)
     //  await iamService.addUser(body);
   }
 
-
+  var dateValue:any;
 
    const getRegisteredData = async(patient:any) => {
-     //alert("hihi")
     setLoading(false);
     const schemaData=patient
 
@@ -506,9 +509,13 @@ setEmployerInfo(employerInfo)
         editStatus === "true"
         ? schemaData?.appUserInfo?.gender
         :null,
+        // dobInEpoch:
+        // editStatus === "true"
+        // ? convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
+        // :null,
         dobInEpoch:
         editStatus === "true"
-        ? convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
+        ? schemaData.appUserInfo.dobInEpoch
         :null,
         age:
         editStatus === "true"
@@ -530,6 +537,10 @@ setEmployerInfo(employerInfo)
         editStatus === "true"
         ? schemaData?.appUserInfo?.bloodGroup
         :null,
+        // dob:
+        // editStatus === "true"
+        // ? schemaData?.appUserInfo?.dob
+        // :null,
         dob:
         editStatus === "true"
         ? schemaData?.appUserInfo?.dob
@@ -658,6 +669,19 @@ setEmployerInfo(employerInfo)
         // :null,
       });   
     }
+   }
+   var toSet=false;
+   if(editStatus === "true"&&toSet==false){
+     //alert("date in human form")
+     dateValue=dateNewc(
+      moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
+    );
+   }
+   else{
+    //alert("date in epoch form")
+     dateValue=dateNewr(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
    }
 
 
@@ -825,13 +849,13 @@ setEmployerInfo(employerInfo)
                         name="lastName"
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        onChange={(e) => {
-                          setGeneralDetails({
-                            ...generalDetails,
-                            lastName: e.target.value,
-                          });
-                          field.onChange(e.target.value);
-                        }}
+                        // onChange={(e) => {
+                        //   setGeneralDetails({
+                        //     ...generalDetails,
+                        //     lastName: e.target.value,
+                        //   });
+                        //   field.onChange(e.target.value);
+                        // }}
                         placeholder="Last Name"
                         // value={field?.value}
                       />
@@ -917,8 +941,8 @@ setEmployerInfo(employerInfo)
                           <input
                             {...field}
                             type="date"
-                            name="date-of-birth"
-                            id="date-of-birth"
+                            name="dobInEpoch"
+                            id="dobInEpoch"
                             onChange={(e) => {
                               setGeneralDetails({
                                 ...generalDetails,
@@ -932,11 +956,13 @@ setEmployerInfo(employerInfo)
                             // )}
                            
                             //value={moment(generalDetails?.dobInEpoch).unix()}
-                            value={dateNewr(
-                              moment(generalDetails?.dobInEpoch * 1000).unix()
-                            )}
+                            // value={dateNewr(
+                            //   moment(generalDetails?.dobInEpoch * 1000).unix()
+                            // )}
+                            value={dateValue}
+                            {...console.log(dateValue,"tyu")}
                            
-                            autoComplete="date-of-birth"
+                            //autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
                         )}
