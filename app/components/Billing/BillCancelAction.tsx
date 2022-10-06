@@ -75,7 +75,7 @@ const BillCancelAction = ({
     : 0;
 
   const approvalAmountChange = (e: any) => {
-    ApiData["refundAmount"] = e.target.value;
+   
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
@@ -89,6 +89,9 @@ const BillCancelAction = ({
     } else
     if(Number(e.target.value) <= Math.round(totalRefundableAmount)) {
       setApprovalAmount(e.target.value);
+      // ApiData["refundAmount"] = e.target.value;
+      console.log(ApiData, "Api Data")
+
     }
   };
   
@@ -565,6 +568,9 @@ const BillCancelAction = ({
                     <input
                       onChange={(e) => approvalAmountChange(e)}
                       // disabled={disable}
+                      value={approvalAmount>0 ? approvalAmount: ""}
+                      defaultValue={approvalAmount>0 ? approvalAmount: ""}
+
                       type="text"
                       name="RefundAmount"
                       placeholder="Refund Amount"
