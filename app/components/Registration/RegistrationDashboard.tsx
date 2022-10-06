@@ -175,6 +175,10 @@ setSchemaData(schemaPassing)
     const values = getValues();
     postApiCallForRegistration(schemaPassing)
     console.log(schemaPassing, `111111`);
+  
+     router.push({
+      pathname: `/home`,
+  })
   }
 console.log()
  
@@ -184,43 +188,7 @@ console.log()
   }
   //console.log(phnNumber, "phnNumber")
   const phnNumber = router.query?.userPhoneNumber;
-  // const [personalInfo, setPersonalInfo] = useState<any>({
-  //   relationType: "",
-  //   relativeName: "",
-  //   mothersName: "",
-  //   religion: "",
-  //   caste: "",
-  //   maritalStatus: "",
-  //   occupation: "",
-  //   education: "",
-  // });
-
-  // const [identificationDetails, setIdentificationDetails] = useState<any>({
-  //   aadharNumber: "",
-  //   addressProof: "",
-  //   addressProofNumber: "",
-  // });
-
-  // const [temporaryAddress, setTemporaryAddress] = useState<any>({
-  //   address: "",
-  //   location: "",
-  //   area: "",
-  //   city: "",
-  //   state: "",
-  //   country: "",
-  //   pincode: "",
-  // });
-
-  // const [permanentAddress, setPermanentAddress] = useState<any>({
-  //   address: "",
-  //   location: "",
-  //   area: "",
-  //   city: "",
-  //   state: "",
-  //   country: "",
-  //   pincode: "",
-  // });
-
+  
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
     mobileNumber: phnNumber,
@@ -309,7 +277,8 @@ console.log()
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
       setUrl(imageSrc);
-      generalDetails.dp = imageSrc;
+       generalDetails.dp = imageSrc;
+      return
     }
 
     console.log(imageSrc, "image url");
@@ -381,6 +350,7 @@ setEmployerInfo(employerInfo)
       } else {
         generateUHID(prismPreference);
       }
+
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
@@ -419,24 +389,8 @@ setEmployerInfo(employerInfo)
   //   }
   //   return phnNumber();
   // }
-  // const searchingHandler = async (event: any) => {
-  //   console.log(event.target.value,'serached value')
-  //   if (event?.target?.value.length === 10) {
-  //     const users = await iamService.searchUserByPhoneNumber(
-  //       event.target.value
-  //     );
-  //     console.log("userssssssdata", users);
-  //     alert("hi");
-  //      const prismUhid = await iamService.GetPrismID(event.target.value);
-  //   }
-  // };
+  
   async function savePatient() {
-    // console.log({ generalDetails });
-    // console.log({ personalInfo });
-    // console.log({ identificationDetails });
-    // console.log({ temporaryAddress });
-    // console.log({ permanentAddress });
-    // console.log({ employerInfo });
 
     // const appUserInfo = {
     //   ...generalDetails,
@@ -509,10 +463,6 @@ setEmployerInfo(employerInfo)
         editStatus === "true"
         ? schemaData?.appUserInfo?.gender
         :null,
-        // dobInEpoch:
-        // editStatus === "true"
-        // ? convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
-        // :null,
         dobInEpoch:
         editStatus === "true"
         ? schemaData.appUserInfo.dobInEpoch
@@ -537,10 +487,6 @@ setEmployerInfo(employerInfo)
         editStatus === "true"
         ? schemaData?.appUserInfo?.bloodGroup
         :null,
-        // dob:
-        // editStatus === "true"
-        // ? schemaData?.appUserInfo?.dob
-        // :null,
         dob:
         editStatus === "true"
         ? schemaData?.appUserInfo?.dob
@@ -684,8 +630,6 @@ setEmployerInfo(employerInfo)
     );
    }
 
-
-// console.log(schemaData,"schema data")
 
   return (
     <>
@@ -2362,7 +2306,6 @@ setEmployerInfo(employerInfo)
             </button>
             <button
               className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              // onClick={() => onSubmit()}
             >
               Submit
             </button>
