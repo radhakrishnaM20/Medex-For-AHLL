@@ -40,18 +40,15 @@ const CancelledItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
-  // cancelledItems=[];
-  // alert(cancelledItems.length);
+  
   const openTaxModal = () => {
     setopen(true);
   };
 
-  console.log(cancelledItems, "cancelledItems while setting");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(ApiData, "apidata itemlsit");
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -142,7 +139,6 @@ const CancelledItemsList = ({
     })();
   }, [tableItemData]);
 
-  console.log(mappedItems, tableItemData, "mapped items");
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -372,7 +368,6 @@ const CancelledItemsList = ({
     }
     // setCancelledItems([...cancelledItems]);
 
-    console.log(cancelledItems, "cancelledItems234");
     
   
      setTableItemData([...tableItemData]);
@@ -414,9 +409,7 @@ const CancelledItemsList = ({
 
     // setTableItemData([...tableItemData]);
 
-    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
-  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);

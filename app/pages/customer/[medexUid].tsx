@@ -421,7 +421,11 @@ export default function MedexUid() {
                                 onClick={() =>
                                     router.push({
                                         pathname: `/Registrations/registrationDashboard`,
-                                        query: AppUserId,
+                                        query:{
+                                            prismUHId:Prisamuhid,
+                                            editStatus: true,
+                                        } 
+                                        
                                     })
                                 }
                                 className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"

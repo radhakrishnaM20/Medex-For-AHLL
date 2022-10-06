@@ -356,9 +356,7 @@ console.log(tableItemData, "table item data schema for tax")
          proceedToCheckOut={proceedToCheckOut}
          createOrder={createOrder}
         /> */}
-      <div className="">
         <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
       <DepositItemsList
