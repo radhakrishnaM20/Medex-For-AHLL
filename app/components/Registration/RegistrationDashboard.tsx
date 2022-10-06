@@ -27,7 +27,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     formState: { errors },
   } = useForm();
 
-  // const [phnNumber] = useState(router.query?.phnNumber);
+  // const [phoneNumber] = useState(router.query?.phoneNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
@@ -46,10 +46,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender,setGender]=useState('')
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
+  const [phoneNumber,setPhoneNumber]=useState(router?.query?.userPhoneNumber)
+
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
-  //const [phnNumber, setPhnNumber] = useState<any>();
+  //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
 console.log(schemaData, "welcome")  
@@ -107,7 +109,7 @@ console.log(schemaData, "welcome")
    
     const generalDetails:any={
     title: e.title,
-    mobileNumber: phnNumber,
+    mobileNumber: phoneNumber,
     altMobileNumber: e.altMobileNumber,
     firstName: e.firstName,
     lastName: e.lastName,
@@ -171,14 +173,14 @@ if(schemaData?.appId){
   schemaPassing["appUserId"] = schemaData?.appUserId
 }
 
-setSchemaData(schemaPassing)
-    const values = getValues();
+    setSchemaData(schemaPassing)
+    //post api call
     postApiCallForRegistration(schemaPassing)
-    console.log(schemaPassing, `111111`);
+    console.log(schemaPassing,phoneNumber, `111111`);
   
-     router.push({
-      pathname: `/home`,
-  })
+  //    router.push({
+  //     pathname: `/home`,
+  // })
   }
 console.log()
  
@@ -186,12 +188,12 @@ console.log()
     setHideParmanentAddress(!hideParmanentAddress);
     //console.log(setHideParmanentAddress,"ji");
   }
-  //console.log(phnNumber, "phnNumber")
-  const phnNumber = router.query?.userPhoneNumber;
+  //console.log(phoneNumber, "phoneNumber")
+  
   
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
-    mobileNumber: phnNumber,
+    mobileNumber: phoneNumber,
     altMobileNumber: "",
     firstName: "",
     lastName: "",
@@ -381,15 +383,15 @@ setEmployerInfo(employerInfo)
     return generateUHID();
   };
 
-  // const phnNumber:any = async(event:any) =>{
+  // const phoneNumber:any = async(event:any) =>{
   //   if (event.target.value.length === 10) {
   //     const users = await iamService.searchUserByPhoneNumber(
   //       event.target.value
   //     )
-  //     alert("phnNumber")
-  //   console.log(users, "phnNumber")
+  //     alert("phoneNumber")
+  //   console.log(users, "phoneNumber")
   //   }
-  //   return phnNumber();
+  //   return phoneNumber();
   // }
   
   async function savePatient() {
@@ -438,6 +440,8 @@ setEmployerInfo(employerInfo)
 
      if(router?.query?.prismUHId){
       console.log(schemaData,'schema data in func')
+      setPhoneNumber(schemaData?.appUserInfo?.mobileNumber)
+      setDocsUrl(schemaData?.employerInfo?.documents)
       let tempSchemaData={...schemaData}
       let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
       tempSchemaData.appUserInfo.dob=epochInDob
