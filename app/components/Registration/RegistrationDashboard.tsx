@@ -318,17 +318,20 @@ console.log()
   };
 
   const deleteDoc = (uploadedFile: any) => {
-    let newBlobUrl = employerInfo.documents?.filter(
-      (value: any) => value.url !== uploadedFile.url
-    );
-    console.log(newBlobUrl,uploadedFile, `uploadedFile`);
-    employerInfo.documents = newBlobUrl;
+    // let newBlobUrl = employerInfo.documents?.filter(
+    //   (value: any) => value.url !== uploadedFile.url
+    // );
+    // console.log(newBlobUrl,uploadedFile, `uploadedFile`);
+    // employerInfo.documents = newBlobUrl;
    let tempSchemaData={...schemaData}
-   if(newBlobUrl?.length){
-     tempSchemaData.employerInfo.documents=newBlobUrl
-   }else{
-    tempSchemaData.employerInfo.documents={}
-   }
+  //  if(newBlobUrl?.length){
+  //    tempSchemaData.employerInfo.documents=newBlobUrl
+  //  }else{
+  //   tempSchemaData.employerInfo.documents={}
+  //  }
+employerInfo.documents=[]
+setEmployerInfo(employerInfo)
+   tempSchemaData.employerInfo=employerInfo
     setSchemaData(tempSchemaData)
     //  setEmployerInfo(employerInfo)
     //setDocsUrl([]);
