@@ -166,8 +166,8 @@ const CorporateItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM 
-     ) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM
+    ) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -783,13 +783,13 @@ const CorporateItemsList = ({
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable &&  (
+                            {isEditable && (
                               <button
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN 
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
@@ -939,8 +939,8 @@ const CorporateItemsList = ({
                             >
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
                                 ApiData?.status ==
-                                MedexOrderStatus.OPEN ? null : ApiData?.status ===
-                                  MedexOrderStatus.OPEN ||
+                                MedexOrderStatus.OPEN ? null : (ApiData?.status ===
+                                  MedexOrderStatus.OPEN && contest?.itemName !== 'Registration_Fee') ||
                                   (ApiData?.status === MedexOrderStatus.NEW &&
                                     contest?.itemName !==
                                     "USER_REGISTRATION_FEE") ? (
@@ -999,7 +999,7 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED )
+                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
                                     checked={
                                       contest?.status !== LineItemStatus.CREATED
@@ -1027,7 +1027,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               )
-                            ):null
+                            ) : null
                             ) : (ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
@@ -1062,9 +1062,9 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                               null
+                                null
                               )
-                            ):null)
+                            ) : null)
 
 
                           }

@@ -50,7 +50,7 @@ const RetailItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(tableItemData, "tableItemDatain Item list");
+
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -166,8 +166,8 @@ const RetailItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM 
-     ) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM
+    ) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -604,7 +604,7 @@ const RetailItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("mmm", contest)
+                      console.log("eeeeeeeee", contest)
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -772,7 +772,7 @@ const RetailItemsList = ({
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
+                                className={`${contest?.itemName !== "Registration_Fee"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
@@ -783,13 +783,13 @@ const RetailItemsList = ({
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable &&  (
+                            {isEditable && (
                               <button
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN 
+                                    ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
@@ -797,7 +797,7 @@ const RetailItemsList = ({
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
+                                className={`${contest?.itemName !== "Registration_Fee"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
@@ -939,11 +939,11 @@ const RetailItemsList = ({
                             >
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
                                 ApiData?.status ==
-                                MedexOrderStatus.OPEN ? null : ApiData?.status ===
-                                  MedexOrderStatus.OPEN ||
+                                MedexOrderStatus.OPEN ? null : (ApiData?.status ===
+                                  MedexOrderStatus.OPEN && contest?.itemName !== 'Registration_Fee') ||
                                   (ApiData?.status === MedexOrderStatus.NEW &&
                                     contest?.itemName !==
-                                    "USER_REGISTRATION_FEE") ? (
+                                    "Registration_Fee") ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -999,7 +999,7 @@ const RetailItemsList = ({
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED )
+                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
                                     checked={
                                       contest?.status !== LineItemStatus.CREATED
@@ -1027,7 +1027,7 @@ const RetailItemsList = ({
                                   />
                                 </td>
                               )
-                            ):null
+                            ) : null
                             ) : (ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
@@ -1062,9 +1062,9 @@ const RetailItemsList = ({
                                   />
                                 </td>
                               ) : (
-                               null
+                                null
                               )
-                            ):null)
+                            ) : null)
 
 
                           }
@@ -1092,20 +1092,24 @@ const RetailItemsList = ({
         apiData={ApiData}
       ></Slider>
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
-      {alertMessageStatus ? (
-        <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
-        />
-      ) : null}
-      {customShow ? (
-        <CustomAttributes
-          show={customShow}
-          setShow={setCustomShow}
-          customAttributes={customAttributes}
-        />
-      ) : null}
+      {
+        alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null
+      }
+      {
+        customShow ? (
+          <CustomAttributes
+            show={customShow}
+            setShow={setCustomShow}
+            customAttributes={customAttributes}
+          />
+        ) : null
+      }
     </>
   );
 };

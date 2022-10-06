@@ -36,6 +36,7 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
 import QantityPopup from "./QuantityPopup";
 import { v4 as uuidv4 } from 'uuid';
+import RetailItemsList from "./ItemLists/RetailItemsList";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -1392,7 +1393,21 @@ const RetailBill = () => {
 
           <visitDetails />
 
-          <ItemsList
+          {/* <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            cancelApproval={true}
+          /> */}
+          <RetailItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
@@ -1406,6 +1421,7 @@ const RetailBill = () => {
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
           />
+
 
           {getDiscountStatus ? (
             <ApplyDiscount

@@ -48,6 +48,7 @@ import CreditNotePopup from "../Utility/CreditNotePopup";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
+import CustomItemsList from "./ItemLists/CustomItemsList";
 
 const initialValues = {
   clientType: "",
@@ -1188,7 +1189,7 @@ const ViewCustomPage = () => {
       </div> */}
 
       <div>
-        <ItemsList
+        {/* <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
@@ -1201,8 +1202,22 @@ const ViewCustomPage = () => {
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
         // isDiscountEnabled={getDiscountStatus}
+        /> */}
+        <CustomItemsList
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
+          updateHandler={updateHandler}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
         />
       </div>
+
       <div>
         <BillTotal
           apiSchemaData={apiSchemaData}
