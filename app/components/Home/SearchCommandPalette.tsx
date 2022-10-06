@@ -13,10 +13,17 @@ import * as moment from "moment";
 import configService from "../../config/index.tsx";
 
 
+// const router = useRouter();
+
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
-
+export const sendData = ( {
+  usersData,
+  setUsersData
+}:any) => {
+  const [phnNumber, setPhnNumber] = useState();
+}
 export const SearchCommandPalette = ({
   show,
   setShow,
@@ -32,11 +39,14 @@ export const SearchCommandPalette = ({
   const [searchedValue, setSearchedValue] = useState("");
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
+  const [phnNumber, setPhnNumber] = useState();
 
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
+    console.log(event.target.value,"event.target.value")
+    setPhnNumber(event.target.value)
     setSearchedValue(event.target.value);
     if (event.target.value.length === 10) {
       const users = await iamService.searchUserByPhoneNumber(
@@ -82,8 +92,14 @@ export const SearchCommandPalette = ({
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
-    Router.push(configService.getUsersRegisterAppUrl());
+    //Router.push(configService.getUsersRegisterAppUrl());
+    Router.push({
+      pathname:'/Registrations/registrationDashboard',
+      query:{userPhoneNumber : phnNumber}
+    });
+    
   };
+  console.log(usersData, "configService.getUsersRegisterAppUrl()")
 
   const keyPressHandler = (e) => {
     e.preventDefault();
@@ -140,6 +156,7 @@ export const SearchCommandPalette = ({
                           onChange={(event) => searchingHandler(event)}
                         />
                       </div>
+                      {console.log(usersData, "usersData")}
 
                       {(query !== "" || usersData.length > 0) && (
                         <Combobox.Options

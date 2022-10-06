@@ -29,6 +29,7 @@ import {
   CalendarIcon,
   CashIcon,
   ShieldCheckIcon,
+  PlusIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -110,7 +111,13 @@ const navigation = [
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
-    icon: CollectionOutline,
+    icon: ReceiptRefundIcon,
+    current: false,
+  },
+  {
+    name: "Registration",
+    href: "/Registrations/registrationDashboard",
+    icon: PlusIcon,
     current: false,
   },
 ];
@@ -272,7 +279,7 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {navigation.map((item:any) => (
+                      {navigation.map((item: any) => (
                         <Link href={item.href} key={item.name}>
                           <a
                             className={classNames(

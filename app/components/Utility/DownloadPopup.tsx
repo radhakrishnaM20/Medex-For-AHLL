@@ -1,35 +1,39 @@
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from "react";
 import router from "next/router";
-import { Dialog, Transition } from '@headlessui/react'
+import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
-import Invoicepdf from '../Print/InvoicePdf';
+import Invoicepdf from "../Print/InvoicePdf";
 
-export default function DownloadPopup({open, setOpen}:any) {
-
-
+export default function DownloadPopup({ open, setOpen }: any) {
   let orderId: any = router.query.orderId;
-  const exchangeToken  = localStorage.getItem("exchangeToken");
-  
-    const [download, setDownload] = useState(false);
-
-  const cancelButtonRef = useRef(null)
-
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [download, setDownload] = useState(false);
+  const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
-    setDownload(true)
+    setDownload(true);
     // router.push({
     //   pathname: "/print/invoicePdf",
     //   query: { orderId: orderId, authToken: exchangeToken },
     // });
     // window.open(
     //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
-    console.log(exchangeToken, "this is the exchange token")
+    // );)
   };
+
+  const cancelFun = () => {
+    setOpen(false);
+    setDownload(false);
+  }
 
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" initialFocus={cancelButtonRef} onClose={setOpen}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        initialFocus={cancelButtonRef}
+        onClose={setOpen}
+      >
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -57,6 +61,8 @@ export default function DownloadPopup({open, setOpen}:any) {
                 <div>
                   <Invoicepdf
                   download={download}
+                  open={open}
+                  setOpen={setOpen}
                   setDownload={setDownload}
                   />
                 </div>
@@ -64,14 +70,14 @@ export default function DownloadPopup({open, setOpen}:any) {
                   <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
-                    onClick={() => {sendWindowUrl()}}
+                    onClick={sendWindowUrl}
                   >
                     Download
                   </button>
                   <button
                     type="button"
                     className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-1 md:mt-0 md:text-sm"
-                    onClick={() => setOpen(false)}
+                    onClick={() => cancelFun()}
                     ref={cancelButtonRef}
                   >
                     Cancel
@@ -83,5 +89,5 @@ export default function DownloadPopup({open, setOpen}:any) {
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }
