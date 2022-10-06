@@ -144,11 +144,19 @@ const BillActionCenter = ({
       }
     });
     console.log(
-      validation?.length,
-
+      ApiData?.lineItems?.map((items: any) => {
+        items.status === LineItemStatus.CANCEL_REQUESTED;
+      }).length,
+      cancelledItems.filter((items: any) => 
+        items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length,cancelledItems,
       "Review Handler"
     );
-    if (validation?.length > 0) {
+    if (
+      cancelledItems.filter((items: any) => 
+        items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length > 0
+    ) {
       MedexOrderStatus.HIDDEN = true;
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
