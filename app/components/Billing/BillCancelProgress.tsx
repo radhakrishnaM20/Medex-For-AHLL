@@ -203,6 +203,7 @@ const BillCancelProgress = () => {
     } catch (error: any) {
       console.log(error.message);
     }
+    
     if (cancelledItems.length === 0) {
       apiSchemaFormat?.lineItems?.map((items: any) => {
         if (
@@ -212,9 +213,8 @@ const BillCancelProgress = () => {
           cancelledItems.push(items);
           console.log(cancelledItems, "cancelledItems1");
         }
-        setCancelledItems(cancelledItems)
       });
-      // setCancelledItems(cancelledItems); //getCancelledItems?.data?.lineItem
+      setCancelledItems(cancelledItems);
     }
   };
 
