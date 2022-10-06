@@ -351,7 +351,7 @@ const BillCancelAction = ({
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,
-       
+
       };
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
