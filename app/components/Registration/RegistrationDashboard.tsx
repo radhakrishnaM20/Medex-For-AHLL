@@ -55,7 +55,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 console.log(schemaData, "welcome")  
 
   const postApiCallForRegistration = async(schemaPassing:any)=>{
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber) {
       await iamService.pushPatientToPrism(schemaPassing);
       //alert("hi")
     }
@@ -306,10 +306,13 @@ console.log()
     if (imageSrc) {
       setUrl(imageSrc);
       generalDetails.dp = imageSrc;
+      return;
     }
 
     console.log(imageSrc, "image url");
   }, [webcamRef]);
+
+
 
   const recapture = () => {
     generalDetails.dp = "";
@@ -2314,6 +2317,7 @@ setEmployerInfo(employerInfo)
 
                       {url === null ? (
                         <button
+                          type='button'
                           className="inline-flex items-center w-40 justify-center text-blue-500 rounded-md border border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                           onClick={capture}
                         >
@@ -2321,6 +2325,7 @@ setEmployerInfo(employerInfo)
                         </button>
                       ) : (
                         <button
+                          type='button'
                           onClick={recapture}
                           className="inline-flex items-center w-40 justify-center rounded-md border text-blue-500 border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
