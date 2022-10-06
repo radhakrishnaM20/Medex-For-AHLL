@@ -319,21 +319,7 @@ const ItemsList = ({
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
-      // if (
-      //   cancelledItems?.some((items: any) => {
-      //     items.itemId === context?.itemId;
-      //   }).length === 0
-      // ) {
-      //   alert("12")
-      //   cancelledItems.push(context);
-      // } else if (cancelledItems.length === 0) {
-
-      //   cancelledItems.push(context);
-      //   setCancelledItems(cancelledItems)
-      // }
-      // const objcount = cancelledItems?.some((items: any) => {
-      //   items.itemId === context?.itemId;
-      // });
+      
       if (cancelledItems?.some(
         (value: any) => value.itemId === context?.itemId
       )) {
