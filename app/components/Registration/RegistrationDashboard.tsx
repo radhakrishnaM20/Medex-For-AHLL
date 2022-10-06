@@ -372,7 +372,7 @@ setEmployerInfo(employerInfo)
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        getRegisteredData()
+        
        
       } else {
         generateUHID(prismPreference);
@@ -388,6 +388,7 @@ setEmployerInfo(employerInfo)
     setPrismUHID(uhid);
     setSchemaData(patient)
     console.log("get patient detaiuls by uhid", uhid, patient);
+    getRegisteredData(patient)
   };
 
   let generateUHID: any = async (prismPreference: any) => {
@@ -471,12 +472,12 @@ setEmployerInfo(employerInfo)
 
 
 
-   const getRegisteredData = async() => {
+   const getRegisteredData = async(patient:any) => {
      //alert("hihi")
     setLoading(false);
+    const schemaData=patient
 
-     if(prismUHID){
-
+     if(router?.query?.prismUHId){
       let tempSchemaData={...schemaData}
       let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
       tempSchemaData.appUserInfo.dob=epochInDob
@@ -660,7 +661,7 @@ setEmployerInfo(employerInfo)
    }
 
 
- 
+// console.log(schemaData,"schema data")
 
   return (
     <>
