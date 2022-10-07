@@ -40,7 +40,6 @@ const CancelledItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
-  
   const openTaxModal = () => {
     setopen(true);
   };
@@ -48,7 +47,6 @@ const CancelledItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
 
   useEffect(() => {
     let localSponshipAmount = 0;
@@ -112,7 +110,7 @@ const CancelledItemsList = ({
               );
               console.log("checkcheckcheck", data);
             }
-          } else {
+          } else if (ApiData.orderType === MedexOrderType.RETAIL) {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
               data,
               taxGroups
@@ -132,13 +130,19 @@ const CancelledItemsList = ({
             data.netValue = netValue;
             data.taxGroup = taxGroup;
             data.totalAfterDiscount = netValueAfterDiscount;
+          } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+            data.taxAmount = 0;
+            data.taxAfterDiscount = 0;
+            data.netValue = data?.price ? data?.price : 0;
+            data.totalAfterDiscount = data?.netValue
+              ? data?.netValue
+              : data?.price;
           }
         });
         setMappedItems(tableItemData);
       }
     })();
   }, [tableItemData]);
-
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -340,10 +344,9 @@ const CancelledItemsList = ({
         }
       });
 
-      tableItemData?.map((allItems:any)=>{
-        if(allItems?.itemId===context?.itemId)
-        {
-          allItems.status=LineItemStatus.CANCEL_REQUESTED
+      tableItemData?.map((allItems: any) => {
+        if (allItems?.itemId === context?.itemId) {
+          allItems.status = LineItemStatus.CANCEL_REQUESTED;
         }
       });
     } else {
@@ -357,10 +360,9 @@ const CancelledItemsList = ({
         }
       });
 
-      tableItemData?.map((allItems:any)=>{
-        if(allItems?.itemId===context?.itemId)
-        {
-          allItems.status=LineItemStatus.CREATED
+      tableItemData?.map((allItems: any) => {
+        if (allItems?.itemId === context?.itemId) {
+          allItems.status = LineItemStatus.CREATED;
         }
       });
 
@@ -368,9 +370,7 @@ const CancelledItemsList = ({
     }
     // setCancelledItems([...cancelledItems]);
 
-    
-  
-     setTableItemData([...tableItemData]);
+    setTableItemData([...tableItemData]);
     console.log("tableitem data check at cancel progress", tableItemData);
 
     // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
@@ -408,7 +408,6 @@ const CancelledItemsList = ({
     // });
 
     // setTableItemData([...tableItemData]);
-
   };
 
   const showSlider = (contest: any) => {
@@ -501,13 +500,15 @@ const CancelledItemsList = ({
                         Discounted Gross Value
                       </th>
                     ) : null}
+                    {ApiData.orderType === MedexOrderType?.CUSTOM ? null : (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        TAX AMOUNT
+                      </th>
+                    )}
 
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                    >
-                      TAX AMOUNT
-                    </th>
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
@@ -761,32 +762,35 @@ const CancelledItemsList = ({
                                 : "Not Aplicable"}
                             </td>
                           )}
+                          {ApiData.orderType ===
+                          MedexOrderType.CUSTOM ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                              {contest.taxAfterDiscount
+                                ? Math.round(contest.taxAfterDiscount)
+                                : contest.taxAmount
+                                ? Math.round(contest.taxAmount)
+                                : "--"}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-3.5 w-3.5 ml-1"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                onClick={() => {
+                                  openTaxModal();
+                                  setSelectedTaxGroup(contest?.taxGroup);
+                                }}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </td>
+                          )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {contest.taxAfterDiscount
-                              ? Math.round(contest.taxAfterDiscount)
-                              : contest.taxAmount
-                              ? Math.round(contest.taxAmount)
-                              : "--"}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-3.5 w-3.5 ml-1"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              onClick={() => {
-                                openTaxModal();
-                                setSelectedTaxGroup(contest?.taxGroup);
-                              }}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                          </td>
                           {ApiData?.orderType ===
                           MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td
