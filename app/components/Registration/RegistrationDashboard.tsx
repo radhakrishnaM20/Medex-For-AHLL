@@ -10,12 +10,13 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { title } from "process";
-import { sendData } from "../Home/SearchCommandPalette";
+//import { sendData } from "../Home/SearchCommandPalette";
 import { quartersToYears } from "date-fns";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr,dateNewc } from "../Billing/ReUsableFunctions";
+
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -46,6 +47,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender,setGender]=useState('')
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
+  const [disabled, setDisabled] = useState(false)
+  const [employerId, setEmployerId] = useState<any>("");
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
@@ -55,7 +58,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 console.log(schemaData, "welcome")  
 
   const postApiCallForRegistration = async(schemaPassing:any)=>{
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber) {
+    if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber&& router?.query?.userPhoneNumber) {
       await iamService.pushPatientToPrism(schemaPassing);
     }
 
@@ -66,7 +69,7 @@ console.log(schemaData, "welcome")
     return moment.unix(epochValue).format("DD/MM/YYYY")
   }
 
-  console.log('rendern')
+  //console.log('rendern')
 
   function onSubmit(e:any) {
 
@@ -90,10 +93,12 @@ console.log(schemaData, "welcome")
     const employerInfo={
       employerName: e.employerName,
       employeeId: e.EmployeeId,
-      employerId: "",
+      employerId: employerId,
       documents: docsUrl,
     }
    
+    
+
     const temporaryAddress= {
       address: e.location + " " + e.area + " " + e.city + " " + e.state + " " + e.country + " " + e.pincode,
       location: e.location,
@@ -117,7 +122,7 @@ console.log(schemaData, "welcome")
     gender: e.gender,
     dob: e.dob,
     bloodGroup: e.bloodGroup,
-    citizenship: "",
+    citizenship: "Indian",
     incomeGroup: e.incomeGroup,
     isCurrentAddressPermanent: true,
     communication: {
@@ -292,6 +297,7 @@ console.log()
     capture();
   };
 
+  
   const deleteDoc = (uploadedFile: any) => {
     // let newBlobUrl = employerInfo.documents?.filter(
     //   (value: any) => value.url !== uploadedFile.url
@@ -316,6 +322,8 @@ setEmployerInfo(employerInfo)
   //   getRegisteredData()
   // },[])
   //console.log(new Date(1636309800*1000), "1636309800jdcbsjdhcbjds")
+
+  console.log()
 
   useEffect(() => {
     (async () => {
@@ -343,7 +351,7 @@ setEmployerInfo(employerInfo)
         sponsors: sponsors?.data?.employers,
         prismPreference,
         paymentPreference,
-      });
+      },"sponsors?.data?.employers");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -357,7 +365,12 @@ setEmployerInfo(employerInfo)
       // getFormData();
     })();
   }, [router.query?.prismUHId]);
+  
+  console.log(sponsorsList,"sponsorsList")
 
+  const employerIdInfo = (e:any) =>{
+    //setEmployerId(sponsorsList[e]?.employerId)
+  }
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await iamService.getUserByUHID(uhid);
@@ -381,16 +394,6 @@ setEmployerInfo(employerInfo)
     return generateUHID();
   };
 
-  // const phnNumber:any = async(event:any) =>{
-  //   if (event.target.value.length === 10) {
-  //     const users = await iamService.searchUserByPhoneNumber(
-  //       event.target.value
-  //     )
-  //     alert("phnNumber")
-  //   console.log(users, "phnNumber")
-  //   }
-  //   return phnNumber();
-  // }
   
   async function savePatient() {
 
@@ -449,7 +452,7 @@ setEmployerInfo(employerInfo)
        reset({
         title:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.title
+        ? schemaData?.appUserInfo?.title && setDisabled(true)
         :null,
         firstName:
         editStatus === "true"
@@ -613,10 +616,6 @@ setEmployerInfo(employerInfo)
         editStatus === "true"
         ? schemaData?.employerInfo?.documents
         :null,
-        // dp:
-        // editStatus === "true"
-        // ? schemaData?.appUserInfo?.dp
-        // :null,
       });   
     }
    }
@@ -634,6 +633,9 @@ setEmployerInfo(employerInfo)
     );
    }
 
+  //  if(editStatus === "true"){
+  //    setDisabled(true)
+  //  }
 
   return (
     <>
@@ -684,13 +686,8 @@ setEmployerInfo(employerInfo)
                         // autoComplete="title"
                         //checked= {title === schemaData?.appUserInfo?.title}
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                        onChange={(e:any) => {
-                          setGeneralDetails({
-                            ...generalDetails,
-                            title: e.target.value,
-                          });
-                          field.onChange(e.target.value);
-                        }}
+                        disabled={disabled}
+                        value={schemaData?.appUserInfo?.title}
                       >
                         <option>Select</option>
                         <option value="Mr.">Mr.</option>
@@ -724,18 +721,20 @@ setEmployerInfo(employerInfo)
                         {...field}
                         type="text"
                         name="firstName"
+                        disabled={disabled}
+                        //disabled={disableFunction()}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => field.onChange((ee:any) => {
                         //   return {...generalDetails, firstName: ee.target.value}
                         // })}
-                        onChange={(e) => {
-                          setGeneralDetails({
-                            ...generalDetails,
-                            firstName: e.target.value,
-                          });
-                          field.onChange(e.target.value);
-                        }}
+                        // onChange={(e) => {
+                        //   setGeneralDetails({
+                        //     ...generalDetails,
+                        //     firstName: e.target.value,
+                        //   });
+                        //   field.onChange(e.target.value);
+                        // }}
                         // value={field.value}
                         placeholder="First Name"
                       />
@@ -795,6 +794,7 @@ setEmployerInfo(employerInfo)
                         {...field}
                         type="text"
                         name="lastName"
+                        disabled={disabled}
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         // onChange={(e) => {
@@ -833,6 +833,7 @@ setEmployerInfo(employerInfo)
                                 id={gender}
                                 //name="notification-method"
                                 type="radio"
+                                disabled={disabled}
                                 radioGroup="a"
                                 // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                 checked={gender === userGender }
@@ -893,6 +894,7 @@ setEmployerInfo(employerInfo)
                             type="date"
                             name="dobInEpoch"
                             id="dobInEpoch"
+                            disabled={disabled}
                             onChange={(e) => {
                               setGeneralDetails({
                                 ...generalDetails,
@@ -901,14 +903,6 @@ setEmployerInfo(employerInfo)
                               });
                               field.onChange(moment(e.target.value).unix());
                             }}
-                            // {...console.log(
-                            //   moment(generalDetails?.dobInEpoch * 1000).unix(),
-                            // )}
-                           
-                            //value={moment(generalDetails?.dobInEpoch).unix()}
-                            // value={dateNewr(
-                            //   moment(generalDetails?.dobInEpoch * 1000).unix()
-                            // )}
                             value={dateValue}
                             {...console.log(dateValue,"tyu")}
                            
@@ -982,7 +976,7 @@ setEmployerInfo(employerInfo)
                             {...field}
                             type="text"
                             name="mobileNumber"
-                            disabled
+                            disabled={disabled}
                             maxLength={10}
                             id="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
@@ -1057,6 +1051,7 @@ setEmployerInfo(employerInfo)
                             {...field}
                             type="email"
                             name="email-address"
+                            disabled={disabled}
                             id="email-address"
                             autoComplete="email"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
@@ -2032,18 +2027,11 @@ setEmployerInfo(employerInfo)
                             name="employerName"
                             autoComplete="employerName"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setEmployerInfo({
-                            //     ...employerInfo,
-                            //     employerName: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={employerInfo?.employerName}
-                            // value={field?.value}
                           >
                             {sponsorsList?.map((list: any) => (
-                              <option>{list.employerName}</option>
+                              <option
+                              onChange={(e:any)=>employerIdInfo(e.target.value)}
+                              >{list.employerName}</option>
                             ))}
                           </select>
                         )}
