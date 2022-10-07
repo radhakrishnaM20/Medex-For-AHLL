@@ -635,7 +635,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       <div className="flex flex-col h-screen">
         <div>
           <h1 className="p-6 text-2xl text-cyan-600">
-            New Patient Registration
+            {disabled ? "Patient Registration":"  New Patient Registration" }
+          
           </h1>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
