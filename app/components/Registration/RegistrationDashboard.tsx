@@ -54,6 +54,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
   );
+  const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
@@ -78,6 +79,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
   };
+  console.log(permanentAddressAsTemporaryAddress,"permanentAddressAsTemporaryAddress")
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
@@ -146,7 +148,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       },
       dp: url,
     };
-    const permanentAddress = {
+
+ 
+    let permanentAddress = {
       address:
         e.permanentlocation +
         " " +
@@ -166,6 +170,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       country: e.permanentCountry,
       pincode: e.permanentPincode,
     };
+
+    if(permanentAddressAsTemporaryAddress){
+      permanentAddress=temporaryAddress
+    }
 
     const schemaPassing: any = {
       uhid: prismUHID,
@@ -197,17 +205,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
+    console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
     //post api call
-    postApiCallForRegistration(schemaPassing)
+    // postApiCallForRegistration(schemaPassing)
 
-       router.push({
-        pathname: `/home`,
-    })
+    //    router.push({
+    //     pathname: `/home`,
+    // })
   }
   console.log();
 
-  function addressHide() {
-    setHideParmanentAddress(!hideParmanentAddress);
+  function addressHide(e:any) {
+    if(e.target.checked){
+      setPermanentAddressAsTemporaryAddress(true)
+      setHideParmanentAddress(!hideParmanentAddress);
+      let tempSchemaData={...schemaData}
+      tempSchemaData.appUserInfo.permanentAddress=tempSchemaData?.appUserInfo?.temporaryAddress;
+      setSchemaData(tempSchemaData)
+    }
+    if(!e.target.checked){
+      setPermanentAddressAsTemporaryAddress(false)
+      setHideParmanentAddress(!hideParmanentAddress);
+    }
+   console.log(permanentAddressAsTemporaryAddress,'permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress')
     //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phoneNumber, "phoneNumber")
@@ -1778,7 +1798,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <span className="text-xs text-gray-500">
                     SAME AS PRESENT ADDRESS -{" "}
                   </span>
-                  <input onClick={() => addressHide()} type="checkbox" />
+                  <input onClick={(e) => addressHide(e)} type="checkbox" />
                 </div>
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   {hideParmanentAddress ? null : (
