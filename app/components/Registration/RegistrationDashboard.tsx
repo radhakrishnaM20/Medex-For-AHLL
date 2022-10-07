@@ -375,6 +375,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const employerIdInfo = (e: any) => {
     employerNameId.name = e.target.options[e.target.options.selectedIndex].text;
     employerNameId.id = e.target.value;
+    let tempSchemaData={...schemaData}
+    tempSchemaData.employerInfo.employerName=e.target.options[e.target.options.selectedIndex].text;
+    tempSchemaData.employerInfo.employerId=e.target.value
+    setSchemaData(tempSchemaData)
   };
 
   const getDetailsByUhid = async (uhid: any) => {
@@ -603,6 +607,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //  if(editStatus === "true"){
   //    setDisabled(true)
   //  }
+
+  console.log(schemaData,"schema data after change")
 
   return (
     <>
