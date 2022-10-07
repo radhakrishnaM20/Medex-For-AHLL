@@ -52,6 +52,7 @@ const CustomItemsList = ({
 
   console.log(tableItemData, "tableItemDatain Item list");
 
+
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -296,7 +297,7 @@ const CustomItemsList = ({
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
     }
-    // setMappedItems([...mappedItems])
+    //setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
   console.log(tableItemData, "RetailApidData");
@@ -617,6 +618,7 @@ const CustomItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
+                  
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       console.log("mmm", contest);
