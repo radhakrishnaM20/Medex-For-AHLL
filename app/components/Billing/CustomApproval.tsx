@@ -86,6 +86,8 @@ const CustomApproval = () => {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [cancelledItems, setCancelledItems] = useState<any>([]);
+
 
   let estimateRoutingStatus = false;
 
@@ -923,15 +925,17 @@ const CustomApproval = () => {
       </div>
       <div>
         <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          // isDiscountEnabled={getDiscountStatus}
+           ApiData={apiSchemaData}
+           setApiSchemaData={setApiSchemaData}
+           setTableItemData={setTableItemData}
+           tableItemData={tableItemData}
+           setHideCancel={setHideCancel}
+           hidecancel={hidecancel}
+           mappedItems={mappedItems}
+           setMappedItems={setMappedItems}
+           updateHandler={updateHandler}
+           cancelledItems={cancelledItems}
+           setCancelledItems={setCancelledItems}
         />
       </div>
       <div>
