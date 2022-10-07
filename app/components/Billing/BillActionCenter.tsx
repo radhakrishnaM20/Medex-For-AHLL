@@ -660,7 +660,7 @@ const BillActionCenter = ({
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
 
-{ApiData?.orderType === MedexOrderType.CUSTOM &&
+          {ApiData?.orderType === MedexOrderType.CUSTOM &&
               ApiData?.status === MedexOrderStatus.NEW ? (
                 <form className=" sm:flex">
                   {/* <label htmlFor="email-address" className="sr-only">
@@ -700,8 +700,8 @@ const BillActionCenter = ({
                 </div>
                    ) : null}
                   
-              {ApiData?.status === MedexOrderStatus.NEW ||
-              ApiData?.status === MedexOrderStatus.OPEN ? (
+              {ApiData?.orderType === MedexOrderType.CUSTOM &&
+              ApiData?.status === MedexOrderStatus.NEW ? (
                 <div>
                   <button
                     onClick={updateHandler}
