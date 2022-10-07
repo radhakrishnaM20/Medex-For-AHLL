@@ -206,12 +206,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(schemaPassing);
     console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
-    //post api call
-    // postApiCallForRegistration(schemaPassing)
+ //   post api call
+    postApiCallForRegistration(schemaPassing)
 
-    //    router.push({
-    //     pathname: `/home`,
-    // })
+       router.push({
+        pathname: `/home`,
+    })
   }
   console.log();
 
