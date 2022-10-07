@@ -47,7 +47,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender,setGender]=useState('')
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
-  const [disabled, setDisabled] = useState(false)
+  const [disabled, setDisabled] = useState(router?.query?.prismUHId ? true : false)
   const [employerId, setEmployerId] = useState<any>("");
   const [phoneNumber,setPhoneNumber]=useState(router?.query?.userPhoneNumber)
 
@@ -140,14 +140,6 @@ console.log(schemaData, "welcome")
       country: e.permanentCountry,
       pincode: e.permanentPincode,
     }
-   
- 
-   
-    // const registrationInfo={
-    //   registrationFeeStatus: 'PENDING_PAYMENT',
-    //   registrationFeeRequired: true,
-    //   registrationFee: 5000
-    // }
 
   const schemaPassing:any  = {
     uhid: prismUHID,
@@ -183,9 +175,9 @@ if(schemaData?.appId){
     postApiCallForRegistration(schemaPassing)
     console.log(schemaPassing,phoneNumber, `111111`);
   
-  //    router.push({
-  //     pathname: `/home`,
-  // })
+     router.push({
+      pathname: `/home`,
+  })
   }
 console.log()
  
@@ -456,7 +448,7 @@ setEmployerInfo(employerInfo)
        reset({
         title:
         editStatus === "true"
-        ? schemaData?.appUserInfo?.title && setDisabled(true)
+        ? schemaData?.appUserInfo?.title 
         :null,
         firstName:
         editStatus === "true"
