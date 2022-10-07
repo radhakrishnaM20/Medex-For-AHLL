@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
-import Slider from "../Billing/slider";
+import DepositPackageSlider from "./DepositPackageSlider";
 
 const ItemsList = ({
   tableItemData,
@@ -279,7 +279,7 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          {MedexOrderType.CORPORATE_AGREEMENT ===
+                          {/* {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                               <div>
@@ -295,13 +295,14 @@ const ItemsList = ({
                                 )}
                               </div>
                             </td>
-                          ) : null}
+                          ) : null} */}
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div>
                               {contest.inclusions.length > 0 ? (
                                 <a
-                                  onClick={(e) => showSlider(contest)}
+                                 // onClick={(e) => showSlider(contest)}
+                                 onClick={(e) => showSlider(contest)}
                                   className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                 >
                                   {contest?.itemName}
@@ -311,6 +312,7 @@ const ItemsList = ({
                               )}
                             </div>
                           </td>
+                          
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
@@ -348,8 +350,8 @@ const ItemsList = ({
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                >
                                 -
                               </button>
                             )}
@@ -363,7 +365,7 @@ const ItemsList = ({
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
-                                className="inline-flex text-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 +
                               </button>
@@ -456,13 +458,15 @@ const ItemsList = ({
         </div>
       </div>
 
-      <Slider
+      <DepositPackageSlider
         show={show}
         setShow={setShow}
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-      ></Slider>
+       // depositId={depositId}
+      
+      ></DepositPackageSlider>
       {/* <Slider
         show={show}
         setShow={setShow}
