@@ -15,8 +15,7 @@ import { quartersToYears } from "date-fns";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
-import { dateNewr,dateNewc } from "../Billing/ReUsableFunctions";
-
+import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -43,40 +42,46 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isViewMode, setIsViewMode] = useState(false);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
-  const [schemaData,setSchemaData]=useState<any>({})
-  const [userGender,setGender]=useState('')
+  const [schemaData, setSchemaData] = useState<any>({});
+  const [userGender, setGender] = useState("");
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
-  const [disabled, setDisabled] = useState(router?.query?.prismUHId ? true : false)
+  const [disabled, setDisabled] = useState(
+    router?.query?.prismUHId ? true : false
+  );
   const [employerId, setEmployerId] = useState<any>("");
-  const [phoneNumber,setPhoneNumber]=useState(router?.query?.userPhoneNumber)
-
+  const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
+  const [phoneNumber, setPhoneNumber] = useState(
+    router?.query?.userPhoneNumber
+  );
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
-console.log(schemaData, "welcome")  
+  console.log(schemaData, "welcome");
 
-  const postApiCallForRegistration = async(schemaPassing:any)=>{
-    if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber&& router?.query?.userPhoneNumber) {
+  const postApiCallForRegistration = async (schemaPassing: any) => {
+    if (
+      prismPreference &&
+      prismPreference?.preferenceInfo?.isRequired &&
+      router?.query?.userPhoneNumber &&
+      router?.query?.userPhoneNumber
+    ) {
       await iamService.pushPatientToPrism(schemaPassing);
     }
 
     await iamService.addUser(schemaPassing);
-  }
+  };
 
-  const convertEpochToDob=(epochValue:number)=>{  
-    return moment.unix(epochValue).format("DD/MM/YYYY")
-  }
+  const convertEpochToDob = (epochValue: number) => {
+    return moment.unix(epochValue).format("DD/MM/YYYY");
+  };
 
-  //console.log('rendern')
-
-  function onSubmit(e:any) {
-
-
-    const personalInfo= {
+  function onSubmit(e: any) {
+    console.log(e, "value of e");
+    const personalInfo = {
       relationType: e.relationType,
       relativeName: e.relativeName,
       mothersName: e.mothersName,
@@ -84,75 +89,96 @@ console.log(schemaData, "welcome")
       caste: "",
       maritalStatus: e.MaritalStatus,
       occupation: e.occupation,
-      education:  e.education
-    }
-   
-    const identificationDetails= {
-      aadharNumber: e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
-     addressProof: e?.addressProof,
-     addressProofNumber: e.IdentificationNumber,
-    }
-    const employerInfo={
-      employerName: e.employerName,
-      employeeId: e.EmployeeId,
-      employerId: employerId,
-      documents: docsUrl,
-    }
-   
-    
+      education: e.education,
+    };
 
-    const temporaryAddress= {
-      address: e.location + " " + e.area + " " + e.city + " " + e.state + " " + e.country + " " + e.pincode,
+    const identificationDetails = {
+      aadharNumber:
+        e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
+      addressProof: e?.addressProof,
+      addressProofNumber: e.IdentificationNumber,
+    };
+    const employerInfo = {
+      employerName: employerNameId.name,
+      employeeId: e.EmployeeId,
+      employerId: employerNameId.id,
+      documents: docsUrl,
+    };
+
+    const temporaryAddress = {
+      address:
+        e.location +
+        " " +
+        e.area +
+        " " +
+        e.city +
+        " " +
+        e.state +
+        " " +
+        e.country +
+        " " +
+        e.pincode,
       location: e.location,
       area: e.area,
       city: e.city,
       state: e.state,
       country: e.country,
       pincode: e.pincode,
-    }
-   
-   
-    const generalDetails:any={
-    title: e.title,
-    mobileNumber: phoneNumber,
-    altMobileNumber: e.altMobileNumber,
-    firstName: e.firstName,
-    lastName: e.lastName,
-    middleName: e.middleName,
-    age: e.age,
-    dobInEpoch: e.dobInEpoch,
-    gender: e.gender,
-    dob: e.dob,
-    bloodGroup: e.bloodGroup,
-    citizenship: "Indian",
-    incomeGroup: e.incomeGroup,
-    isCurrentAddressPermanent: true,
-    communication: {
-      emailId: e.emailId,
-    },
-    dp: url,}
-    const  permanentAddress= {
-      address: e.permanentlocation + " " + e.parmanentarea + " " + e.parmanentcity + " " + e.parmenentstate + " " + e.permanentCountry + " " + e.permanentPincode,
+    };
+
+    const generalDetails: any = {
+      title: e.title,
+      mobileNumber: phoneNumber,
+      altMobileNumber: e.altMobileNumber,
+      firstName: e.firstName,
+      lastName: e.lastName,
+      middleName: e.middleName,
+      age: e.age,
+      dobInEpoch: e.dobInEpoch,
+      gender: e.gender,
+      dob: e.dob,
+      bloodGroup: e.bloodGroup,
+      citizenship: "Indian",
+      incomeGroup: e.incomeGroup,
+      isCurrentAddressPermanent: true,
+      communication: {
+        emailId: e.emailId,
+      },
+      dp: url,
+    };
+    const permanentAddress = {
+      address:
+        e.permanentlocation +
+        " " +
+        e.parmanentarea +
+        " " +
+        e.parmanentcity +
+        " " +
+        e.parmenentstate +
+        " " +
+        e.permanentCountry +
+        " " +
+        e.permanentPincode,
       location: e.permanentlocation,
       area: e.parmanentarea,
       city: e.parmanentcity,
       state: e.parmenentstate,
       country: e.permanentCountry,
       pincode: e.permanentPincode,
-    }
+    };
 
-  const schemaPassing:any  = {
-    uhid: prismUHID,
-    appUserDisplayId: prismUHID,
-    appUserInfo: {
-      ...generalDetails,
-      personalInfo:personalInfo,
-      identificationDetails:identificationDetails,
-      temporaryAddress:temporaryAddress,
-      permanentAddress:permanentAddress,
-  },
-  employerInfo: employerInfo,
-  registrationInfo: {
+    const schemaPassing: any = {
+      uhid: prismUHID,
+      appUserDisplayId: prismUHID,
+      appUserInfo: {
+        ...generalDetails,
+        personalInfo: personalInfo,
+        identificationDetails: identificationDetails,
+        temporaryAddress: temporaryAddress,
+        permanentAddress: permanentAddress,
+      },
+      employerInfo: employerInfo,
+      registrationInfo: {
         registrationFeeStatus: paymentPreference?.preferenceInfo
           ?.isRegistrationFeeRequired
           ? "PENDING_PAYMENT"
@@ -163,31 +189,29 @@ console.log(schemaData, "welcome")
           ? paymentPreference?.preferenceInfo?.registrationFee
           : 0,
       },
-}
+    };
 
-if(schemaData?.appId){
-  schemaPassing["appId"] =schemaData?.appId
-  schemaPassing["appUserId"] = schemaData?.appUserId
-}
+    if (schemaData?.appId) {
+      schemaPassing["appId"] = schemaData?.appId;
+      schemaPassing["appUserId"] = schemaData?.appUserId;
+    }
 
-    setSchemaData(schemaPassing)
+    setSchemaData(schemaPassing);
     //post api call
     postApiCallForRegistration(schemaPassing)
-    console.log(schemaPassing,phoneNumber, `111111`);
-  
-     router.push({
-      pathname: `/home`,
-  })
+
+       router.push({
+        pathname: `/home`,
+    })
   }
-console.log()
- 
+  console.log();
+
   function addressHide() {
     setHideParmanentAddress(!hideParmanentAddress);
     //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phoneNumber, "phoneNumber")
-  
-  
+
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
     mobileNumber: phoneNumber,
@@ -260,16 +284,14 @@ console.log()
     setPassUrlForMedex(passUrlToMedex);
     setDocsUrl(passUrlToMedex);
 
-    let tempSchemaData={...schemaData}
-    employerInfo.documents=passUrlToMedex
-    tempSchemaData.employerInfo=employerInfo
-    setSchemaData(tempSchemaData)
+    let tempSchemaData = { ...schemaData };
+    employerInfo.documents = passUrlToMedex;
+    tempSchemaData.employerInfo = employerInfo;
+    setSchemaData(tempSchemaData);
 
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
-
-
 
   const [url, setUrl] = useState<string | null>(null);
   const capture = useCallback(() => {
@@ -283,41 +305,38 @@ console.log()
     console.log(imageSrc, "image url");
   }, [webcamRef]);
 
-
-
   const recapture = () => {
     generalDetails.dp = "";
     setUrl(null);
     capture();
   };
 
-  
   const deleteDoc = (uploadedFile: any) => {
     // let newBlobUrl = employerInfo.documents?.filter(
     //   (value: any) => value.url !== uploadedFile.url
     // );
     // console.log(newBlobUrl,uploadedFile, `uploadedFile`);
     // employerInfo.documents = newBlobUrl;
-   let tempSchemaData={...schemaData}
-  //  if(newBlobUrl?.length){
-  //    tempSchemaData.employerInfo.documents=newBlobUrl
-  //  }else{
-  //   tempSchemaData.employerInfo.documents={}
-  //  }
-employerInfo.documents=[]
-setEmployerInfo(employerInfo)
-   tempSchemaData.employerInfo=employerInfo
-    setSchemaData(tempSchemaData)
+    let tempSchemaData = { ...schemaData };
+    //  if(newBlobUrl?.length){
+    //    tempSchemaData.employerInfo.documents=newBlobUrl
+    //  }else{
+    //   tempSchemaData.employerInfo.documents={}
+    //  }
+    employerInfo.documents = [];
+    setEmployerInfo(employerInfo);
+    tempSchemaData.employerInfo = employerInfo;
+    setSchemaData(tempSchemaData);
     //  setEmployerInfo(employerInfo)
     //setDocsUrl([]);
   };
-  console.log('redn')
+  console.log("redn");
   // useEffect(()=> {
   //   getRegisteredData()
   // },[])
   //console.log(new Date(1636309800*1000), "1636309800jdcbsjdhcbjds")
 
-  console.log()
+  console.log();
 
   useEffect(() => {
     (async () => {
@@ -328,7 +347,7 @@ setEmployerInfo(employerInfo)
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
       );
 
-      console.log(prismPreference,"prism data ")
+      console.log(prismPreference, "prism data ");
       setPrsimPreference(prismPreference);
 
       const phoneNumber = await iamService.searchUserByPhoneNumber(
@@ -341,16 +360,17 @@ setEmployerInfo(employerInfo)
       );
       setPayamentPreference(paymentPreference);
 
-      console.log({
-        sponsors: sponsors?.data?.employers,
-        prismPreference,
-        paymentPreference,
-      },"sponsors?.data?.employers");
+      console.log(
+        {
+          sponsors: sponsors?.data?.employers,
+          prismPreference,
+          paymentPreference,
+        },
+        "sponsors?.data?.employers"
+      );
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        
-       
       } else {
         generateUHID(prismPreference);
       }
@@ -359,19 +379,20 @@ setEmployerInfo(employerInfo)
       // getFormData();
     })();
   }, [router.query?.prismUHId]);
-  
-  console.log(sponsorsList,"sponsorsList")
 
-  const employerIdInfo = (e:any) =>{
-    //setEmployerId(sponsorsList[e]?.employerId)
-  }
+  console.log(sponsorsList, "sponsorsList");
+
+  const employerIdInfo = (e: any) => {
+    employerNameId.name = e.target.options[e.target.options.selectedIndex].text;
+    employerNameId.id = e.target.value;
+  };
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
-    setSchemaData(patient)
+    setSchemaData(patient);
     console.log("get patient detaiuls by uhid", uhid, patient);
-    getRegisteredData(patient)
+    getRegisteredData(patient);
   };
 
   let generateUHID: any = async (prismPreference: any) => {
@@ -388,9 +409,7 @@ setEmployerInfo(employerInfo)
     return generateUHID();
   };
 
-  
   async function savePatient() {
-
     // const appUserInfo = {
     //   ...generalDetails,
     //   personalInfo,
@@ -398,8 +417,6 @@ setEmployerInfo(employerInfo)
     //   temporaryAddress,
     //   permanentAddress,
     // }
-
-
     // const body = {
     //   uhid: prismUHID,
     //   appUserDisplayId: prismUHID,
@@ -417,217 +434,181 @@ setEmployerInfo(employerInfo)
     //       : 0,
     //   },
     // };
-
-   // console.log("bodyyy", body);
-
+    // console.log("bodyyy", body);
     // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
     //   await iamService.pushPatientToPrism(body);
     // }
-
     //  await iamService.addUser(body);
   }
 
-  var dateValue:any;
+  var dateValue: any;
 
-   const getRegisteredData = async(patient:any) => {
+  const getRegisteredData = async (patient: any) => {
     setLoading(false);
-    const schemaData=patient
+    const schemaData = patient;
 
-     if(router?.query?.prismUHId){
-      console.log(schemaData,'schema data in func')
-      setPhoneNumber(schemaData?.appUserInfo?.mobileNumber)
-      setDocsUrl(schemaData?.employerInfo?.documents)
-      let tempSchemaData={...schemaData}
-      let epochInDob=convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch)
-      tempSchemaData.appUserInfo.dob=epochInDob
-      console.log(tempSchemaData,"temp schema data")
-      setSchemaData(tempSchemaData)
-      setUrl(schemaData?.appUserInfo?.dp)
-      setGender(schemaData?.appUserInfo?.gender)
-      generalDetails.dobInEpoch =tempSchemaData?.appUserInfo?.dobInEpoch
-       reset({
-        title:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.title 
-        :null,
+    if (router?.query?.prismUHId) {
+      console.log(schemaData, "schema data in func");
+      setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
+      setDocsUrl(schemaData?.employerInfo?.documents);
+      let tempSchemaData = { ...schemaData };
+      let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
+      tempSchemaData.appUserInfo.dob = epochInDob;
+      console.log(tempSchemaData, "temp schema data");
+      setSchemaData(tempSchemaData);
+      setUrl(schemaData?.appUserInfo?.dp);
+      setGender(schemaData?.appUserInfo?.gender);
+      employerNameId.name = schemaData?.employerInfo?.employerName;
+      employerNameId.id = schemaData?.employerInfo?.employerId;
+      generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
+      reset({
+        title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
         firstName:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.firstName
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.firstName : null,
         middleName:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.middleName
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.middleName : null,
         lastName:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.lastName
-        :null,
-        gender:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.gender
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.lastName : null,
+        gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
-        editStatus === "true"
-        ? schemaData.appUserInfo.dobInEpoch
-        :null,
-        age:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.age
-        :null,
+          editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
+        age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         mobileNumber:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.mobileNumber
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.mobileNumber : null,
         altMobileNumber:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.altMobileNumber
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.altMobileNumber
+            : null,
         emailId:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.communication?.emailId
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.communication?.emailId
+            : null,
         bloodGroup:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.bloodGroup
-        :null,
-        dob:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.dob
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
+        dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : null,
         incomeGroup:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.incomeGroup
-        :null,
+          editStatus === "true" ? schemaData?.appUserInfo?.incomeGroup : null,
         relationType:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.relationType
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.relationType
+            : null,
         relativeName:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.relativeName
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.relativeName
+            : null,
         mothersName:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.mothersName
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.mothersName
+            : null,
         religion:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.religion
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.religion
+            : null,
         caste:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.caste
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.caste
+            : null,
         MaritalStatus:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.maritalStatus
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.maritalStatus
+            : null,
         occupation:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.occupation
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.occupation
+            : null,
         education:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.personalInfo?.education
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.education
+            : null,
         addressProof:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.identificationDetails?.addressProof
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.addressProof
+            : null,
         aadharNumber:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.identificationDetails?.aadharNumber
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.aadharNumber
+            : null,
         IdentificationNumber:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
+            : null,
         area:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.area
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.area
+            : null,
         location:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.location
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.location
+            : null,
         city:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.city
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.city
+            : null,
         state:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.state
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.state
+            : null,
         country:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.country
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.country
+            : null,
         pincode:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.temporaryAddress?.pincode
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.temporaryAddress?.pincode
+            : null,
         parmanentarea:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.area
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.area
+            : null,
         permanentlocation:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.location
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.location
+            : null,
         parmanentcity:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.city
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.city
+            : null,
         parmenentstate:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.state
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.state
+            : null,
         permanentCountry:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.country
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.country
+            : null,
         permanentPincode:
-        editStatus === "true"
-        ? schemaData?.appUserInfo?.permanentAddress?.pincode
-        :null,
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.permanentAddress?.pincode
+            : null,
         employerName:
-        editStatus === "true"
-        ? schemaData?.employerInfo?.employerName
-        :null,
+          editStatus === "true" ? schemaData?.employerInfo?.employerName : null,
         EmployeeId:
-        editStatus === "true"
-        ? schemaData?.employerInfo?.employeeId
-        :null,
+          editStatus === "true" ? schemaData?.employerInfo?.employeeId : null,
         employerId:
-        editStatus === "true"
-        ? schemaData?.employerInfo?.employerId
-        :null,
-        DocumentName:editStatus === "true"
-        ? schemaData?.employerInfo?.documents?.name
-        :null,
-        DocumentUrl:editStatus === "true"
-        ? schemaData?.employerInfo?.documents?.url
-        :null,
+          editStatus === "true" ? schemaData?.employerInfo?.employerId : null,
+        DocumentName:
+          editStatus === "true"
+            ? schemaData?.employerInfo?.documents?.name
+            : null,
+        DocumentUrl:
+          editStatus === "true"
+            ? schemaData?.employerInfo?.documents?.url
+            : null,
         documents:
-        editStatus === "true"
-        ? schemaData?.employerInfo?.documents
-        :null,
-      });   
+          editStatus === "true" ? schemaData?.employerInfo?.documents : null,
+      });
     }
-   }
-   var toSet=false;
-   if(editStatus === "true"&&toSet==false){
-     //alert("date in human form")
-     dateValue=dateNewc(
+  };
+  var toSet = false;
+  if (editStatus === "true" && toSet == false) {
+    //alert("date in human form")
+    dateValue = dateNewc(
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
-   }
-   else{
+  } else {
     //alert("date in epoch form")
-     dateValue=dateNewr(
-      moment(generalDetails?.dobInEpoch * 1000).unix()
-    );
-   }
+    dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
+  }
 
   //  if(editStatus === "true"){
   //    setDisabled(true)
@@ -832,14 +813,14 @@ setEmployerInfo(employerInfo)
                                 disabled={disabled}
                                 radioGroup="a"
                                 // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                checked={gender === userGender }
+                                checked={gender === userGender}
                                 className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                onChange={(e:any) => {
+                                onChange={(e: any) => {
                                   setGeneralDetails({
                                     ...generalDetails,
                                     gender: e.target.value,
-                                  });    
-                                  setGender(e.target.value) 
+                                  });
+                                  setGender(e.target.value);
                                   field.onChange(e.target.value);
                                 }}
                                 value={gender}
@@ -872,8 +853,6 @@ setEmployerInfo(employerInfo)
                     )}
                 </div>
 
-                {console.log(generalDetails?.dobInEpoch,"generalDetails?.dobInEpoch")}
-
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   <div className="grid grid-cols-6 gap-6">
                     <div className="col-span-6 sm:col-span-3">
@@ -894,14 +873,12 @@ setEmployerInfo(employerInfo)
                             onChange={(e) => {
                               setGeneralDetails({
                                 ...generalDetails,
-                                dob: (e.target.value),
+                                dob: e.target.value,
                                 dobInEpoch: moment(e.target.value).unix(),
                               });
                               field.onChange(moment(e.target.value).unix());
                             }}
                             value={dateValue}
-                            {...console.log(dateValue,"tyu")}
-                           
                             //autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -965,7 +942,7 @@ setEmployerInfo(employerInfo)
                       >
                         10 Digit Mobile Number
                         <span className="text-red-700">*</span>
-                      </label> 
+                      </label>
                       <Controller
                         render={({ field }) => (
                           <input
@@ -983,7 +960,11 @@ setEmployerInfo(employerInfo)
                             //   });
                             //   field.onChange(e.target.value);
                             // }}
-                            value={router?.query?.userPhoneNumber ?router?.query?.userPhoneNumber:schemaData?.appUserInfo?.mobileNumber }
+                            value={
+                              router?.query?.userPhoneNumber
+                                ? router?.query?.userPhoneNumber
+                                : schemaData?.appUserInfo?.mobileNumber
+                            }
                           />
                         )}
                         name="mobileNumber"
@@ -2022,12 +2003,18 @@ setEmployerInfo(employerInfo)
                             id="employerName"
                             name="employerName"
                             autoComplete="employerName"
+                            onChange={(e: any) => employerIdInfo(e)}
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           >
+                            <option hidden>
+                              {schemaData?.employerInfo?.employerName
+                                ? schemaData?.employerInfo?.employerName
+                                : "Select"}
+                            </option>
                             {sponsorsList?.map((list: any) => (
-                              <option
-                              onChange={(e:any)=>employerIdInfo(e.target.value)}
-                              >{list.employerName}</option>
+                              <option value={list.employerId}>
+                                {list.employerName}
+                              </option>
                             ))}
                           </select>
                         )}
@@ -2060,7 +2047,7 @@ setEmployerInfo(employerInfo)
                             //   });
                             //   field.onChange(e.target.value);
                             // }}
-                             //value={employerInfo?.employeeId}
+                            //value={employerInfo?.employeeId}
                           />
                         )}
                         name="EmployeeId"
@@ -2076,41 +2063,47 @@ setEmployerInfo(employerInfo)
                         Document Name
                       </label>
                       <div>
-                      {schemaData?.employerInfo?.documents?.url ?
-                        // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
-                            <div className="flex">
-                              <div className="flex mt-4">
-
+                        {schemaData?.employerInfo?.documents?.url ? (
+                          // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
+                          <div className="flex">
+                            <div className="flex mt-4">
                               <PaperClipIcon
                                 className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                                 aria-hidden="true"
-                                onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
+                                onClick={() =>
+                                  deleteDoc(schemaData?.employerInfo.documents)
+                                }
                               />
-                              <a href={schemaData?.employerInfo.documents?.url} target="_blank">
+                              <a
+                                href={schemaData?.employerInfo.documents?.url}
+                                target="_blank"
+                              >
                                 {schemaData?.employerInfo.documents?.name}
                               </a>
-                              </div>
-                              <div className="ml-8 mt-1">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="1.5"
-                                  stroke="currentColor"
-                                  className="mt-3 w-6 h-6 cursor-pointer"
-                                  onClick={() => deleteDoc(schemaData?.employerInfo.documents)}
-                                >
-                                  <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                  />
-                                </svg>
-                              </div>
                             </div>
-                          // ))
-                        : null}
-                    </div>
+                            <div className="ml-8 mt-1">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                                className="mt-3 w-6 h-6 cursor-pointer"
+                                onClick={() =>
+                                  deleteDoc(schemaData?.employerInfo.documents)
+                                }
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+                        ) : // ))
+                        null}
+                      </div>
                       {/* <Controller
                         render={({ field }) => (
                           <input
@@ -2136,20 +2129,7 @@ setEmployerInfo(employerInfo)
                         control={control}
                         rules={{ required: false }}
                       /> */}
-
                     </div>
-                    {/* <div className="col-span-6 sm:col-span-3">
-                    <span className="px-4 text-sm">
-                        Add Supporting Documents
-                      </span>
-                      <input
-                     
-                        type="file"
-                       
-                        onChange={(e) => uploadDocuments(e)}
-                      />
-                    </div> */}
-
 
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
@@ -2172,50 +2152,6 @@ setEmployerInfo(employerInfo)
                             />
                           </label>
                         ) : null
-
-                        // <Controller
-                        //   render={({ field }) => (
-                        //     <div className="flex-3">
-                        //       <div>
-                        //         <MedexDocuments
-                        //           {...field}
-                        //           array={docsUrl}
-                        //           nameKey={"documentName"}
-                        //           urlKey={"url"}
-                        //           onChange={(e: any) => {
-                        //             setEmployerInfo({
-                        //               ...employerInfo,
-                        //               documents: e.target.value,
-                        //             });
-                        //             field.onChange(e.target.value);
-                        //           }}
-                        //           value={field?.value}
-                        //         />
-                        //       </div>
-
-                        //       <div>
-                        //         <svg
-                        //           xmlns="http://www.w3.org/2000/svg"
-                        //           fill="none"
-                        //           viewBox="0 0 24 24"
-                        //           stroke-width="1.5"
-                        //           stroke="currentColor"
-                        //           className="mt-3 w-6 h-6 cursor-pointer"
-                        //           onClick={deleteDoc}
-                        //         >
-                        //           <path
-                        //             stroke-linecap="round"
-                        //             stroke-linejoin="round"
-                        //             d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                        //           />
-                        //         </svg>
-                        //       </div>
-                        //     </div>
-                        //   )}
-                        //   name="uploadedDoc"
-                        //   control={control}
-                        //   rules={{ required: false }}
-                        // />
                       }
                     </div>
                     {loading ? (
@@ -2223,7 +2159,6 @@ setEmployerInfo(employerInfo)
                         <Loader />
                       </div>
                     ) : null}
-            
                   </div>
                 </div>
               </div>
@@ -2239,8 +2174,6 @@ setEmployerInfo(employerInfo)
               <div className="mt-5 space-y-6 md:col-span-2 md:mt-0">
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   <div className="grid grid-cols-3 gap-6">
-                    {console.log(docsUrl, "docs url FORi ")}
-
                     <div>
                       {url === null ? (
                         <Webcam
@@ -2258,11 +2191,6 @@ setEmployerInfo(employerInfo)
                           //videoConstraints={videoConstraints}
                         />
                       ) : (
-                        //   )}
-                        //   name="data"
-                        //   control={control}
-                        //   rules={{ required: false }}
-                        // />
                         <div>
                           <img src={url} alt="Capture" />
                         </div>
@@ -2270,7 +2198,7 @@ setEmployerInfo(employerInfo)
 
                       {url === null ? (
                         <button
-                          type='button'
+                          type="button"
                           className="inline-flex items-center w-40 justify-center text-blue-500 rounded-md border border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                           onClick={capture}
                         >
@@ -2278,7 +2206,7 @@ setEmployerInfo(employerInfo)
                         </button>
                       ) : (
                         <button
-                          type='button'
+                          type="button"
                           onClick={recapture}
                           className="inline-flex items-center w-40 justify-center rounded-md border text-blue-500 border-gray-300 bg-white py-2 px-2 mt-1 text-sm font-medium leading-4 text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
@@ -2296,9 +2224,7 @@ setEmployerInfo(employerInfo)
             <button className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Cancel
             </button>
-            <button
-              className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-            >
+            <button className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Submit
             </button>
           </div>
