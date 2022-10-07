@@ -9,18 +9,12 @@ import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from '../../services/cashAknowledgement.service';
-import { Divider, Modal } from 'antd';
 import AlertMesseages from './AlertMesseages';
-
-
 const moment = require("moment");
 
 const OrderStatus = () => {
 
-    const people = [
-        { name: 'Lindsay Walton', title: 'Front-end Developer', email: 'lindsay.walton@example.com', role: 'Member' },
-        // More people...
-    ]
+
     const [orderTypeCount, setOrderTypeCount] = useState({ retail: 0, custom: 0, corporate: 0 })
     const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({ retail: 0, custom: 0, corporate: 0 })
     const [orderStatusCount, setOrderStatusCount] = useState<any>({ newOrders: 0, openOrders: 0, closedOrders: 0, partially_cancelledOrders: 0, cancelledOrders: 0, pendingOrders: 0, cancellation_in_progressOrders: 0, custom_approval_in_progressOrders: 0, emi_approval_in_progressOrders: 0, rejectedOrders: 0 });
@@ -29,7 +23,12 @@ const OrderStatus = () => {
     const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
     const [cashOrders, setCashOrders] = useState<any>([]);
     const [orderCashPerDay, setOrderCashPerDay] = useState({ perDayOrdersAmountInCash: 0 });
-    const [cashacknowledgementState, setCashacknowledgementState] = useState<any>();
+    const [message, setMessage] = useState("");
+    const [availableCash, setAvailableCash] = useState();
+    const [flag, setFlag] = useState(false);
+    const [tableFalg, setTableFlag] = useState(false);
+    const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
+
 
 
     let OrderCash = 0;
@@ -72,7 +71,6 @@ const OrderStatus = () => {
             let toDateUnix = moment(toDayDate, "DD/MM/YYYY").startOf('day').unix();
 
             const ordersByDate = await ahllbillingService.getOrdersByDateAndFacility(loggedInUser?.decodedTokenInfo?.facility?.facilityId, toDateUnix);
-            console.log(ordersByDate, "ordersCashPerday")
 
             ordersByDate?.data?.orders?.map((response: any) => {
                 response?.payments?.map((pay: any) => {
@@ -83,6 +81,7 @@ const OrderStatus = () => {
                     }
                 })
             });
+
             if (cashOrders?.length > 0) {
                 let objCash = cashOrders?.reduce((accumulator: any, item: any) => {
                     return Number(accumulator) + Number(item?.paymentAmount / 100);
@@ -90,7 +89,6 @@ const OrderStatus = () => {
                 OrderCash = Number(OrderCash) + Number(objCash);
             };
             setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: OrderCash });
-
 
             const orderStatus = await AHLLBilling.getOrderList(
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -128,8 +126,6 @@ const OrderStatus = () => {
             const custom_approval_in_progressOrdersCount = orderStatus?.data?.orders?.filter((custom_approval_in_progress: any) => custom_approval_in_progress?.status === MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS);
             const emi_approval_in_progressOrdersCount = orderStatus?.data?.orders?.filter((emi_approval_in_progress: any) => emi_approval_in_progress?.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS);
             const rejectedOrdersCount = orderStatus?.data?.orders?.filter((rejectedOrders: any) => rejectedOrders?.status === MedexOrderStatus?.REJECTED);
-
-            console.log(retailOrderTypeCount, "retailOrderTypeCount");
 
             //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
             setOrderTypeCount({ ...orderTypeCount, retail: retailOrderTypeCount?.length, custom: customOrderTypeCount?.length, corporate: corporateOrderTypeCount?.length });
@@ -491,30 +487,21 @@ const OrderStatus = () => {
     }
 
 
-    // const getCashAcknowledgementsHandler = async () => {
-    //     const results = await ahllCashAcknowledgmentService.getCashAknowledgeDetails();
-    //     setCashacknowledgementState(results?.data?.cashAcknowledgeData);
-    //     console.log(loggedInUser, "userLoggedIn")
-    // }
-
-
-    const [availableCash, setAvailableCash] = useState();
-    const [flag, setFlag] = useState(false);
-    const [tableFalg, setTableFlag] = useState(false);
-    const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
-
-
     const gettingTodayAknowledgementHandler = async () => {
         const responseData = await ahllCashAcknowledgmentService.getAcknowledgementsBydayTocurrent(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
         setTableFlag(true);
         setgetAcknowledgementsState(responseData?.data?.acknowledgeData);
-        console.log(responseData, "responseData");
     }
 
+    const convertTimeStampToDate = (unix: any) => {
+        return moment.unix(unix).format('lll');
+    }
+
+    const [open, setOpen] = useState(false);
 
     const acknowledgeHandler = async () => {
-        let acknowledgeDateAndTime = moment().unix();
 
+        let acknowledgeDateAndTime = moment().unix();
         if (Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) {
 
             const acknowledgementSchema = {
@@ -537,21 +524,24 @@ const OrderStatus = () => {
                     }
                 }
             }
-
             await ahllCashAcknowledgmentService.createCashAknowledgeDetails(acknowledgementSchema).then(async (res: any) => {
                 if (res?.data?.status === "Success") {
                     setFlag(false);
-                    alert("Submited Success !");
+                    setMessage("Submited Success !");
+                    setOpen(true);
+                    if (getAcknowledgementsState?.length > 0) {
+                        gettingTodayAknowledgementHandler();
+                    }
                 }
             });
         } else {
             alert("False");
         }
     }
-    console.log(getAcknowledgementsState, "getAcknowledgementsState")
+
+
     useEffect(() => {
         setOrdersFilter([]);
-        // getCashAcknowledgementsHandler();
         gettingTodayAknowledgementHandler();
         getData(fromDateFilter, toDateFilter);
         lastWeekOrdersHandler();
@@ -664,6 +654,9 @@ const OrderStatus = () => {
                                                         Total
                                                     </th>
                                                     <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        Time
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                         Email
                                                     </th>
                                                     <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
@@ -678,7 +671,8 @@ const OrderStatus = () => {
                                                             {content.acknowledgedBy?.name}
                                                         </td>
                                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.totalCash}</td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content.acknowledgedBy?.email}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{convertTimeStampToDate(content?.cashAcknowledgeTimeStamp)}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.acknowledgedBy?.email}</td>
                                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.availableCash}</td>
                                                     </tr>
                                                 ))}
@@ -690,6 +684,7 @@ const OrderStatus = () => {
                         </div>
                     </div>
                 </div>) : ""}
+                <AlertMesseages message={message} open={open} setOpen={setOpen} />
             </div>
         </div >
     )

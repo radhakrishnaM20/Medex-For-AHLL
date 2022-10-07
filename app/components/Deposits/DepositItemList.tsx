@@ -505,6 +505,7 @@ const ItemsList = ({
 
   return (
     <>
+    <div>
       <div>
         <div>
           <div className="flex flex-col border ">
@@ -759,15 +760,15 @@ const ItemsList = ({
                                     items.isCancelled === true
                                 ) && hidecancel === false ? (
                                   <td>
-                                    <input
+                                    {/* <input
                                       type="checkbox"
                                       disabled={contest?.isCancelled}
                                       checked={contest?.isCancelled}
                                       onClick={(e) =>
                                         checkBoxHandler(e, contest)
                                       }
-                                    />
-                                  </td>
+                                    /> */}
+                                  {/* </td>
                                 ) : (
                                   <td>
                                     <input
@@ -783,7 +784,7 @@ const ItemsList = ({
                                 )
                               ) : (
                                 ""
-                              )} */}
+                              )} */} 
                             </tr>
                           );
                         })
@@ -978,6 +979,7 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
+      </div>
     </>
   );
 };

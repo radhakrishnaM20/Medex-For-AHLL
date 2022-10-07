@@ -976,3 +976,6 @@ const RetailBill = () => {
   );
 };
 export default RetailBill;
+
+
+
