@@ -277,16 +277,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       name: result?.data?.data?.extraInfo?.fileOriginalName,
       url: result?.data?.data?.blobUrl,
     };
-    employerInfo?.documents.push(passUrlToMedex);
+   
     // setEmployerInfo(employerInfo);
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
     const tempDocsData:any=[passUrlToMedex]
+    employerInfo.documents=tempDocsData
     setDocsUrl(tempDocsData)
 
     let tempSchemaData = { ...schemaData };
-    employerInfo.documents = passUrlToMedex;
     tempSchemaData.employerInfo = employerInfo;
     setSchemaData(tempSchemaData);
 
@@ -313,25 +313,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const deleteDoc = (uploadedFile: any) => {
-    // let newBlobUrl = employerInfo.documents?.filter(
-    //   (value: any) => value.url !== uploadedFile.url
-    // );
-    // console.log(newBlobUrl,uploadedFile, `uploadedFile`);
-    // employerInfo.documents = newBlobUrl;
+
     let tempSchemaData = { ...schemaData };
-    //  if(newBlobUrl?.length){
-    //    tempSchemaData.employerInfo.documents=newBlobUrl
-    //  }else{
-    //   tempSchemaData.employerInfo.documents={}
-    //  }
     employerInfo.documents = [];
     setEmployerInfo(employerInfo);
     tempSchemaData.employerInfo = employerInfo;
     setSchemaData(tempSchemaData);
-    //  setEmployerInfo(employerInfo)
-    //setDocsUrl([]);
+
   };
-  console.log("redn");
   // useEffect(()=> {
   //   getRegisteredData()
   // },[])
@@ -2063,8 +2052,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Document Name
                       </label>
+                          {console.log(schemaData?.employerInfo,'schema data in emp')}
                       <div>
-                        {schemaData?.employerInfo?.documents?.url ? (
+                        {schemaData?.employerInfo?.documents?.[0]?.url ? (
                           // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
                           <div className="flex">
                             <div className="flex mt-4">
@@ -2076,10 +2066,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                               />
                               <a
-                                href={schemaData?.employerInfo.documents?.url}
+                                href={schemaData?.employerInfo.documents?.[0]?.url}
                                 target="_blank"
                               >
-                                {schemaData?.employerInfo.documents?.name}
+                                {schemaData?.employerInfo.documents?.[0]?.name}
                               </a>
                             </div>
                             <div className="ml-8 mt-1">
@@ -2131,10 +2121,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       /> */}
                     </div>
-
+{console.log(docsUrl,"docs url data")}
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
-                        !docsUrl?.length ? (
                           <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                             <svg
                               className=" h-6"
@@ -2152,7 +2141,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onChange={(e) => uploadDocuments(e)}
                             />
                           </label>
-                        ) : null
                       }
                     </div>
                     {loading ? (
