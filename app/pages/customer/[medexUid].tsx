@@ -110,6 +110,7 @@ export default function MedexUid() {
     const displayuserDetails = async () => {
         const { medexUid } = router.query;
         const medexUser = await userinfo.getMedexUser(medexUid);
+        console.log(medexUser, "mdexUserData")
         setMedexUser(medexUser);
 
         const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
@@ -121,7 +122,7 @@ export default function MedexUid() {
             SetOtype(MedexOrderType.RETAIL);
         }
 
-        console.log(medexUser,"medexUser?.appUserId")
+        console.log(medexUser, "medexUser?.appUserId")
         SetAppUserId(medexUser?.appUserId);
         SetAppUserDisplayId(medexUser?.appUserDisplayId);
         SetMedexUid(medexUser?.medexUID);
@@ -166,19 +167,11 @@ export default function MedexUid() {
         const patage = medexUser?.appUserInfo?.age
             .toString()
             .split(",");
-        // alert(patage);
         SetAge(patage[0]);
         console.log("age:" + Age);
         SetMonths("Years" || patage[1]);
-        // setUserData
-        // (userInfo.data.user);
-
         SetPrisamuhid(medexUser?.prismUHID);
-        setRegistrationInfo({
-            isRegistrationFeeRequired: registrationInfoHandler?.data?.preference
-                ?.preferenceInfo?.isRegistrationFeeRequired, registrationFee: registrationInfoHandler?.data?.preference
-                    ?.preferenceInfo?.registrationFee, preferenceType: registrationInfoHandler?.data?.preference?.preferenceType
-        })
+        setRegistrationInfo({ registrationFeeRequired: medexUser?.registrationInfo?.registrationFeeRequired, registrationFee: Number(medexUser?.registrationInfo?.registrationFee), registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus });
 
 
     };
@@ -190,7 +183,7 @@ export default function MedexUid() {
     }, [router]);
 
     const Placeorder = async (e: any) => {
-        console.log(e,"E in custom button click")
+        console.log(e, "E in custom button click")
         let flowName = e.value;
         console.log(flowName, "values of flow");
         let employerInfo: any = null;
@@ -220,10 +213,10 @@ export default function MedexUid() {
             orderType: flowName,
             employerInfo: employerInfo,
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            preferenceInfo: {
+            registrationInfo: {
                 registrationFee: registrationInfo?.registrationFee,
-                isRegistrationFeeRequired: registrationInfo?.isRegistrationFeeRequired,
-                preferenceType: registrationInfo?.preferenceType
+                registrationFeeRequired: registrationInfo?.registrationFeeRequired,
+                registrationFeeStatus: registrationInfo?.registrationFeeStatus
             }
         };
         console.log(billingObject, "billingObject")
@@ -421,11 +414,11 @@ export default function MedexUid() {
                                 onClick={() =>
                                     router.push({
                                         pathname: `/Registrations/registrationDashboard`,
-                                        query:{
-                                            prismUHId:Prisamuhid,
+                                        query: {
+                                            prismUHId: Prisamuhid,
                                             editStatus: true,
-                                        } 
-                                        
+                                        }
+
                                     })
                                 }
                                 className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"

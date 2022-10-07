@@ -75,19 +75,23 @@ const BillCancelAction = ({
     : 0;
 
   const approvalAmountChange = (e: any) => {
-    ApiData["refundAmount"] = e.target.value;
+   
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     // console.log("refund1234", refund);
     if (Number(e.target.value) > Math.round(totalRefundableAmount)) {
       setTitleDatavalue(
-        "Refunded amount excedeed more then refundable amount "
+        "Refundable amount excedeed refund amount "
       );
       setOpen(true); 
       return;
-    } else {
+    } else
+    if(Number(e.target.value) <= Math.round(totalRefundableAmount)) {
       setApprovalAmount(e.target.value);
+      // ApiData["refundAmount"] = e.target.value;
+      console.log(ApiData, "Api Data")
+
     }
   };
   
@@ -255,13 +259,13 @@ const BillCancelAction = ({
       };
 
       orderSchema.order.refundInfo.refundAmount = approvalAmount;
-
       orderSchema.order.lineItems = orderTableItems;
       console.log(
         approvalAmount,
-        orderSchema.order.refundInfo.refundAmount,
+        orderSchema.order.refundInfo.refundAmount,ApiData,
         "approval ammount"
       );
+
       let deletedItemsSchema = {
         orderLineItem: cancelledItems.filter(
           (item: any) => item.status === LineItemStatus.CREATED
@@ -287,6 +291,7 @@ const BillCancelAction = ({
               );
             }
             AHLLBilling.deleteLineItem(deletedItemsSchema);
+            
             AHLLBilling.updateCancelledLineItems(orderLineItem);
           } else {
             setTitleDatavalue("Something went wrong....!");
@@ -341,6 +346,7 @@ const BillCancelAction = ({
       }
       ApiData.cancelInfo.cancelledAt = "";
       ApiData.amountPaid = paidAmount / 100;
+
       const orderSchema = {
         order: ApiData,
         creditNote: creditNoteShema,
@@ -348,7 +354,7 @@ const BillCancelAction = ({
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,
-       
+
       };
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
@@ -564,6 +570,9 @@ const BillCancelAction = ({
                     <input
                       onChange={(e) => approvalAmountChange(e)}
                       // disabled={disable}
+                      value={approvalAmount >= 0 ? approvalAmount : ""}
+                      defaultValue={approvalAmount >= 0 ? approvalAmount : ""}
+
                       type="text"
                       name="RefundAmount"
                       placeholder="Refund Amount"

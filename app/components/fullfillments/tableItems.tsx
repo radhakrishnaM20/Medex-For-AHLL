@@ -7,6 +7,7 @@ import ConsultationForm from "../Billing/ConsultationForm";
 import { MedexFulfillmentStatus, MedexOrderType } from "../../models/MedexOrder";
 import fulfillmentService from "../../services/fulfillment.service";
 import ahllbillingService from "../../services/ahllbilling.service";
+import DailogBox from "../Billing/DailogBox";
 
 
 
@@ -19,6 +20,8 @@ const TableList = ({
     const [viewPackage, setViewPackage] = useState<any>(false)
     const [openConsultation, setOpenConsultation] = useState(false);
     const [consultationData, setConsultationData] = useState<any>({});
+    const [titleDataValue, setTitleDatavalue] = useState("");
+    const [open, setOpen] = useState(false);
 
     const [show, setShow] = useState(false);
     console.log(fulfillmentData, `fulfillmentData`)
@@ -73,9 +76,22 @@ const TableList = ({
             visitType: items?.typeOfVisit
         }
         let doctorinfo = { doctorInfo }
+        ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo).then((res) => {
 
-        fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo)
-        ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo)
+            if (res?.data?.status === "Success") {
+                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo).then((res) => {
+
+                    if (res?.data?.status === "Success") {
+                        setTitleDatavalue("Updated Successfully");
+                        setOpen(true);
+                        location.reload()
+                    }
+                });
+            }
+        });
+
+
+
 
 
     }
@@ -83,6 +99,13 @@ const TableList = ({
     //console.log(onItemSelected)
     return (
         <>
+        <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
+      </div>
             <ConsultationForm
                 open={openConsultation}
                 setOpen={setOpenConsultation}

@@ -120,6 +120,13 @@ const navigation = [
     icon: PlusIcon,
     current: false,
   },
+  ,
+  {
+    name: "Deposits",
+    href: "/Deposits/depositDashboard",
+    icon: CollectionOutline,
+    current: false,
+  },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "#", icon: CogIcon },

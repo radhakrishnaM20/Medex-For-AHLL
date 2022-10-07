@@ -505,6 +505,7 @@ const ItemsList = ({
 
   return (
     <>
+    <div>
       <div>
         <div>
           <div className="flex flex-col border ">
@@ -749,7 +750,7 @@ const ItemsList = ({
                                   : "---"}
                               </td>
 
-                              {ApiData?.status === MedexOrderStatus.PENDING ||
+                              {/* {ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -759,15 +760,15 @@ const ItemsList = ({
                                     items.isCancelled === true
                                 ) && hidecancel === false ? (
                                   <td>
-                                    <input
+                                    {/* <input
                                       type="checkbox"
                                       disabled={contest?.isCancelled}
                                       checked={contest?.isCancelled}
                                       onClick={(e) =>
                                         checkBoxHandler(e, contest)
                                       }
-                                    />
-                                  </td>
+                                    /> */}
+                                  {/* </td>
                                 ) : (
                                   <td>
                                     <input
@@ -783,7 +784,7 @@ const ItemsList = ({
                                 )
                               ) : (
                                 ""
-                              )}
+                              )} */} 
                             </tr>
                           );
                         })
@@ -978,6 +979,7 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
+      </div>
     </>
   );
 };

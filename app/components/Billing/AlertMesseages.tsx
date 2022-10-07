@@ -5,24 +5,7 @@ import { ExclamationIcon } from "@heroicons/react/outline";
 import { MedexOrderType } from "../../models/MedexOrder";
 
 export default function AlertMesseages({ open, setOpen, message }: any) {
-  // console.log("quantity", apiSchemaData)
   const cancelButtonRef = useRef(null);
-
-
-  // const addItemHandler = () => {
-
-  //   tableItemData?.map((res: any) => {
-
-  //     if (quantity?.itemId === res?.itemId) {
-  //       quantity.quantity = quantity.quantity + 1;
-  //       quantity.price = quantity?.unitPrice * quantity?.quantity;
-  //     }
-
-  //   });
-  //   setTableItemData([...tableItemData]);
-
-  //   setOpen(false)
-  // }
 
   return (
     <Transition.Root show={open} as={Fragment}>
