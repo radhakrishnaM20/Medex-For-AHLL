@@ -129,11 +129,15 @@ const RetailItemsList = ({
             data.totalAfterDiscount = netValueAfterDiscount;
           }
         });
-        setMappedItems(tableItemData);
+        updateMappedItems();
+        // setMappedItems(tableItemData);
       }
     })();
   }, [tableItemData]);
 
+  const updateMappedItems = useCallback(() => {
+    setMappedItems([...tableItemData]);
+  }, [tableItemData]);
   //  setTableItemData([...tableItemData])
 
   const getTaxAmount = (contest: any, taxGroups: any) => {

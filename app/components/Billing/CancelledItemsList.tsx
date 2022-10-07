@@ -139,12 +139,16 @@ const CancelledItemsList = ({
               : data?.price;
           }
         });
+        updateMappedItems();
       }
     })();
-  }, [tableItemData]);
+  }, [tableItemData,cancelledItems]);
 
-  setMappedItems([...tableItemData]);
+  const updateMappedItems = useCallback(() => {
+    setMappedItems([...tableItemData]);
+  }, [tableItemData,cancelledItems]);
   
+  console.log(cancelledItems,"cancelledItemsaaaaa");
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
