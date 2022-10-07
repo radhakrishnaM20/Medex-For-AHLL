@@ -56,6 +56,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   );
   const [url, setUrl] = useState<string | null>(null);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
+  let personalInfo;
+  let identificationDetails
+  let schemaEmployerInfo
+  let temporaryAddress 
+  let schemaGeneralDetails
+  let permanentAddress
+  let tempSchemaData
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
@@ -66,7 +73,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const declaringSchema=()=>{
 
-    let personalInfo = {
+     personalInfo = {
      relationType: "",
      relativeName: '',
      mothersName: '',
@@ -78,7 +85,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
    };
   
   
-   let identificationDetails = {
+    identificationDetails = {
      aadharNumber:
       '',
      addressProof: '',
@@ -86,14 +93,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
    };
   
   
-   let schemaEmployerInfo = {
+    schemaEmployerInfo = {
      employerName: employerNameId.name,
      employeeId: '',
      employerId: employerNameId.id,
      documents: docsUrl,
    };
   
-   let temporaryAddress = {
+    temporaryAddress = {
      address:
       '',
      location:'',
@@ -104,7 +111,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
      pincode: '',
    };
   
-   let schemaGeneralDetails: any = {
+    schemaGeneralDetails = {
      title: '',
      mobileNumber: phoneNumber,
      altMobileNumber: '',
@@ -126,7 +133,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
    };
   
   
-   let permanentAddress = {
+    permanentAddress = {
      address:
     '',
      location:'',
@@ -138,7 +145,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
    };
   
   
-   let tempSchemaData={
+    tempSchemaData={
      appUserInfo: {
        ...schemaGeneralDetails,
        personalInfo: personalInfo,
