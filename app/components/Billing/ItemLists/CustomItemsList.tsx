@@ -147,12 +147,16 @@ const CustomItemsList = ({
               : data?.price;
           }
         });
-        
+        updateMappedItems();
       }
     })();
   }, [tableItemData]);
 
-  setMappedItems([...tableItemData]);
+  const updateMappedItems = useCallback(() => {
+    setMappedItems([...tableItemData]);
+  }, [tableItemData]);
+
+  
   //  setTableItemData([...tableItemData])
 
   const getTaxAmount = (contest: any, taxGroups: any) => {

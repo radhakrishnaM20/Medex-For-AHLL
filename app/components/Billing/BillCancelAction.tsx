@@ -50,7 +50,7 @@ const BillCancelAction = ({
   orderTableItems,
   setOrderTableItems,
   totalRefundableAmount,
-  setTotalRefundableAmount,
+   setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
 }: any) => {

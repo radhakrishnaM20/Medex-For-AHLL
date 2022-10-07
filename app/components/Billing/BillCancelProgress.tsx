@@ -204,19 +204,6 @@ const BillCancelProgress = () => {
       console.log(error.message);
     }
     
-    if (cancelledItems.length === 0) {
-      apiSchemaFormat?.lineItems?.map((items: any) => {
-        if (
-          items.status === LineItemStatus.CANCEL_REQUESTED &&
-          items.cancelRequestRaised === true
-        ) {
-          cancelledItems.push(items);
-          console.log(cancelledItems, "cancelledItems1");
-        }
-      });
-      // setCancelledItems(cancelledItems);
-      setCancelledItems([...cancelledItems]);
-    }
   };
 
 
@@ -227,11 +214,28 @@ const BillCancelProgress = () => {
 
   useEffect(() => {
     getData();
+    getCancelledItems();
     // setApiSchemaData(apiSchemaFormat);
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    router?.query?.orderId,
+    router?.query?.orderId,apiSchemaData
   ]);
+  const getCancelledItems = useCallback(() => {
+    if (cancelledItems.length === 0) {
+      apiSchemaFormat?.lineItems?.map((items: any) => {
+        if (
+          items.status === LineItemStatus.CANCEL_REQUESTED &&
+          items.cancelRequestRaised === true
+        ) {
+          cancelledItems.push(items);
+          console.log(cancelledItems, "cancelledItems1");
+        }
+      });
+      console.log(cancelledItems,apiSchemaFormat?.lineItems,"123456");
+      setCancelledItems([...cancelledItems]);
+    }
+    
+  }, []);
 
   console.log("router", router);
 
@@ -256,7 +260,7 @@ const BillCancelProgress = () => {
             orderTableItems={orderTableItems}
             setOrderTableItems={setOrderTableItems}
             totalRefundableAmount={totalRefundableAmount}
-            setTotalRefundableAmount={setTotalRefundableAmount}
+            // setTotalRefundableAmount={setTotalRefundableAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
           />
