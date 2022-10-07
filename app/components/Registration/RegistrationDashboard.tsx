@@ -282,7 +282,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
-    setDocsUrl(passUrlToMedex);
+    const tempDocsData:any=[passUrlToMedex]
+    setDocsUrl(tempDocsData)
 
     let tempSchemaData = { ...schemaData };
     employerInfo.documents = passUrlToMedex;
