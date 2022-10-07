@@ -139,11 +139,12 @@ const CancelledItemsList = ({
               : data?.price;
           }
         });
-        setMappedItems(tableItemData);
       }
     })();
   }, [tableItemData]);
 
+  setMappedItems([...tableItemData]);
+  
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
