@@ -54,12 +54,116 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
   );
+  const [url, setUrl] = useState<string | null>(null);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
+  let personalInfo;
+  let identificationDetails
+  let schemaEmployerInfo
+  let temporaryAddress 
+  let schemaGeneralDetails
+  let permanentAddress
+  let tempSchemaData
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
+
+
+
+  const declaringSchema=()=>{
+
+     personalInfo = {
+     relationType: "",
+     relativeName: '',
+     mothersName: '',
+     religion: '',
+     caste: "",
+     maritalStatus: '',
+     occupation: '',
+     education: '',
+   };
+  
+  
+    identificationDetails = {
+     aadharNumber:
+      '',
+     addressProof: '',
+     addressProofNumber: '',
+   };
+  
+  
+    schemaEmployerInfo = {
+     employerName: employerNameId.name,
+     employeeId: '',
+     employerId: employerNameId.id,
+     documents: docsUrl,
+   };
+  
+    temporaryAddress = {
+     address:
+      '',
+     location:'',
+     area: '',
+     city: '',
+     state: '',
+     country: '',
+     pincode: '',
+   };
+  
+    schemaGeneralDetails = {
+     title: '',
+     mobileNumber: phoneNumber,
+     altMobileNumber: '',
+     firstName: '',
+     lastName: '',
+     middleName: '',
+     age: '',
+     dobInEpoch: '',
+     gender: '',
+     dob: '',
+     bloodGroup:'',
+     citizenship: '',
+     incomeGroup: '',
+     isCurrentAddressPermanent: true,
+     communication: {
+       emailId: '',
+     },
+     dp: url,
+   };
+  
+  
+    permanentAddress = {
+     address:
+    '',
+     location:'',
+     area: '',
+     city: '',
+     state: '',
+     country: '',
+     pincode: '',
+   };
+  
+  
+    tempSchemaData={
+     appUserInfo: {
+       ...schemaGeneralDetails,
+       personalInfo: personalInfo,
+       identificationDetails: identificationDetails,
+       temporaryAddress: temporaryAddress,
+       permanentAddress: permanentAddress,
+     },
+     employerInfo: schemaEmployerInfo,
+   }
+
+   setSchemaData(tempSchemaData)
+  }
+
+useEffect(()=>{
+  declaringSchema()
+},[])
+
+
 
   console.log(schemaData, "welcome");
 
@@ -83,7 +187,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
-    const personalInfo = {
+     personalInfo = {
       relationType: e.relationType,
       relativeName: e.relativeName,
       mothersName: e.mothersName,
@@ -94,20 +198,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       education: e.education,
     };
 
-    const identificationDetails = {
+     identificationDetails = {
       aadharNumber:
         e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
       addressProof: e?.addressProof,
       addressProofNumber: e.IdentificationNumber,
     };
-    const employerInfo = {
+    schemaEmployerInfo = {
       employerName: employerNameId.name,
       employeeId: e.EmployeeId,
       employerId: employerNameId.id,
       documents: docsUrl,
     };
 
-    const temporaryAddress = {
+     temporaryAddress = {
       address:
         e.location +
         " " +
@@ -128,7 +232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       pincode: e.pincode,
     };
 
-    const generalDetails: any = {
+    schemaGeneralDetails = {
       title: e.title,
       mobileNumber: phoneNumber,
       altMobileNumber: e.altMobileNumber,
@@ -150,7 +254,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
  
-    let permanentAddress = {
+     permanentAddress = {
       address:
         e.permanentlocation +
         " " +
@@ -179,13 +283,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       uhid: prismUHID,
       appUserDisplayId: prismUHID,
       appUserInfo: {
-        ...generalDetails,
+        ...schemaGeneralDetails,
         personalInfo: personalInfo,
         identificationDetails: identificationDetails,
         temporaryAddress: temporaryAddress,
         permanentAddress: permanentAddress,
       },
-      employerInfo: employerInfo,
+      employerInfo: schemaEmployerInfo,
       registrationInfo: {
         registrationFeeStatus: paymentPreference?.preferenceInfo
           ?.isRegistrationFeeRequired
@@ -314,7 +418,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
-  const [url, setUrl] = useState<string | null>(null);
+
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
@@ -681,7 +785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         //checked= {title === schemaData?.appUserInfo?.title}
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                         disabled={disabled}
-                        value={schemaData?.appUserInfo?.title}
+                        // value={schemaData?.appUserInfo?.title}
                       >
                         <option>Select</option>
                         <option value="Mr.">Mr.</option>
