@@ -861,6 +861,7 @@ useEffect(()=>{
                         type="text"
                         name="middleName"
                         id="middleName"
+                        disabled={disabled}
                         onChange={(e) => {
                           setGeneralDetails({
                             ...generalDetails,
@@ -1868,6 +1869,7 @@ useEffect(()=>{
                             {...field}
                             id="pincode"
                             name="pincode"
+                            type="number"
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             // onChange={(e) => {
@@ -2075,6 +2077,7 @@ useEffect(()=>{
                             <input
                               {...field}
                               id="pincode"
+                              type="number"
                               name="pincode"
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
