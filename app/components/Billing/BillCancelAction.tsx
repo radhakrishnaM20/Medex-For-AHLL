@@ -50,7 +50,7 @@ const BillCancelAction = ({
   orderTableItems,
   setOrderTableItems,
   totalRefundableAmount,
-  setTotalRefundableAmount,
+   setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
 }: any) => {
@@ -75,19 +75,23 @@ const BillCancelAction = ({
     : 0;
 
   const approvalAmountChange = (e: any) => {
-    ApiData["refundAmount"] = e.target.value;
+   
 
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     // console.log("refund1234", refund);
     if (Number(e.target.value) > Math.round(totalRefundableAmount)) {
       setTitleDatavalue(
-        "Refunded amount excedeed more then refundable amount "
+        "Refundable amount excedeed refund amount "
       );
       setOpen(true); 
       return;
-    } else {
+    } else
+    if(Number(e.target.value) <= Math.round(totalRefundableAmount)) {
       setApprovalAmount(e.target.value);
+      // ApiData["refundAmount"] = e.target.value;
+      console.log(ApiData, "Api Data")
+
     }
   };
   
@@ -255,13 +259,13 @@ const BillCancelAction = ({
       };
 
       orderSchema.order.refundInfo.refundAmount = approvalAmount;
-
       orderSchema.order.lineItems = orderTableItems;
       console.log(
         approvalAmount,
-        orderSchema.order.refundInfo.refundAmount,
+        orderSchema.order.refundInfo.refundAmount,ApiData,
         "approval ammount"
       );
+
       let deletedItemsSchema = {
         orderLineItem: cancelledItems.filter(
           (item: any) => item.status === LineItemStatus.CREATED
@@ -287,6 +291,7 @@ const BillCancelAction = ({
               );
             }
             AHLLBilling.deleteLineItem(deletedItemsSchema);
+            
             AHLLBilling.updateCancelledLineItems(orderLineItem);
           } else {
             setTitleDatavalue("Something went wrong....!");
@@ -341,6 +346,7 @@ const BillCancelAction = ({
       }
       ApiData.cancelInfo.cancelledAt = "";
       ApiData.amountPaid = paidAmount / 100;
+
       const orderSchema = {
         order: ApiData,
         creditNote: creditNoteShema,
@@ -348,7 +354,7 @@ const BillCancelAction = ({
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,
-       
+
       };
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
@@ -442,7 +448,7 @@ const BillCancelAction = ({
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
                 <div>
                   <ul role="list" className="divide-y divide-gray-200">
-                    {ApiData?.changelog.map((log: any, idx: any) => (
+                    {ApiData?.changelog?.map((log: any, idx: any) => (
                       <li key={idx} className="py-4">
                         <div className="flex space-x-3">
                           <div className="flex-1 space-y-1">
@@ -564,6 +570,9 @@ const BillCancelAction = ({
                     <input
                       onChange={(e) => approvalAmountChange(e)}
                       // disabled={disable}
+                      value={approvalAmount >= 0 ? approvalAmount : ""}
+                      defaultValue={approvalAmount >= 0 ? approvalAmount : ""}
+
                       type="text"
                       name="RefundAmount"
                       placeholder="Refund Amount"

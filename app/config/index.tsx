@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   getAudience() {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -91,7 +91,7 @@ class CONFIG {
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
           fulfillmentByOrderId: "fulfillments/order",
-          addDoctorToFulfillment:"fulfillments/add/doctor/to/fulfillment"
+          addDoctorToFulfillment: "fulfillments/add/doctor/to/fulfillment"
         },
         referrals: {
           listReferrals: "referrals/list",
@@ -188,14 +188,14 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-         configObj.url = "https://orders.play.medeintegra.dev";
-        //configObj.url = "http://localhost:3002";
+        configObj.url = "https://orders.play.medeintegra.dev";
+        // configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://payments.demo.medeintegra.dev";  
+        configObj.url = "https://payments.demo.medeintegra.dev";
         break;
       case "prod":
         configObj.url = "https://payments.medeintegra.dev";
