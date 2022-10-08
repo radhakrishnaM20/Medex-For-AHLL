@@ -578,7 +578,7 @@ const ItemsList = ({
                           NET VALUE
                         </th>
 
-                        <th></th>
+                       <th></th>
                       </tr>
                     </thead>
 
