@@ -186,7 +186,8 @@ const BillActionCenter = ({
                     <button
                       type="button"
                       onClick={createPaymentOrder}
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-indigo-100 bg-indigo-700 hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                      // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                   className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       Checkout
                     </button>

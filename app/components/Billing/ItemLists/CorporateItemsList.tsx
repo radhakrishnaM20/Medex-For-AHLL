@@ -129,11 +129,15 @@ const CorporateItemsList = ({
             data.totalAfterDiscount = netValueAfterDiscount;
           }
         });
-        setMappedItems(tableItemData);
+        // setMappedItems(tableItemData);
+        updateMappedItems();
       }
     })();
   }, [tableItemData]);
 
+  const updateMappedItems = useCallback(() => {
+    setMappedItems([...tableItemData]);
+  }, [tableItemData]);
   //  setTableItemData([...tableItemData])
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
