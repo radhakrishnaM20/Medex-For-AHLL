@@ -13,8 +13,11 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
   );
 
   const exchangeToken = localStorage.getItem("exchangeToken");
+  const [tempTotalPaidAmount, setTempTotalPaidAmount] = useState(0);
   const [invoiceData, setInvoiceData] = useState<any>();
   const [payment, setPayment] = useState<any>();
+
+  let localTotalPaidAmount = 0;
 
   useEffect(() => {
     const data = ahllbillingService
@@ -38,7 +41,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
 
   console.log(orderId, "invoice data");
 
-  // console.log(invoiceData, "InvoiceData")
+  console.log(invoiceData, "InvoiceDataaaaa")
 
   const sendWindowUrl =async () => {
     //alert('hii');
@@ -89,6 +92,21 @@ function inWords (num:any) {
     return str;
 }
 
+if (invoiceData?.payments) {
+  localTotalPaidAmount = invoiceData?.payments?.reduce(
+  (accumulator: any, item: any) => {
+  return Number(accumulator) + Number(item?.paymentAmount / 100);
+    },
+    0
+    );
+    //setTempTotalPaidAmount(localTotalPaidAmount);
+    }
+
+    console.log(localTotalPaidAmount, "tempTotalPaidAmount")
+
+  // if(invoiceData?.payments){
+  //   for(var i=0; i<=)
+  // }
 
   return (
     <>
@@ -351,12 +369,16 @@ function inWords (num:any) {
               <dt className="text-base font-normal text-gray-900">
                 Amount Paid
               </dt>
+              {/* {invoiceData?.payments?.paymentAmount/100} */}
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {invoiceData?.customerToPay}
+                  {localTotalPaidAmount}
+                  {/* {tempTotalPaidAmount} */}
+                  {/* {invoiceData?.payments?.[0]?.paymentAmount/100} */}
+                  {/* {invoiceData?.customerToPay} */}
                 </div>
               </dd>
             </div>
@@ -393,8 +415,7 @@ function inWords (num:any) {
                 </th>
               </tr>
             </thead>
-            {
-                  invoiceData?.payments?.map((data:any)=>(
+            {invoiceData?.payments?.map((data:any)=>(
                     <tr>
            
                <td className="whitespace-nowrap px-3 py-4 pl-6 text-sm text-gray-500">
@@ -418,7 +439,7 @@ function inWords (num:any) {
    
           Amount in Rupees:
           </div>
-          <div className="text-sm text-gray-500">{inWords(invoiceData?.payments?.[0]?.paymentAmount/100)}</div>
+          <div className="text-sm text-gray-500">{inWords(localTotalPaidAmount)}</div>
           </div>
         </div>
          
