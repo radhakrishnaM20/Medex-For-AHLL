@@ -150,6 +150,7 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
+
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
@@ -185,6 +186,7 @@ const BillCancelProgress = () => {
         setTableItemData(medexOrder?.lineItems);
 
         setApiSchemaData(apiSchemaFormat);
+        getCancelledItemsData(medexOrder?.lineItems);
         console.log(
           apiSchemaFormat,
           medexOrder,
@@ -214,15 +216,16 @@ const BillCancelProgress = () => {
 
   useEffect(() => {
     getData();
-    getCancelledItems();
+    
     // setApiSchemaData(apiSchemaFormat);
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,apiSchemaData
   ]);
-  const getCancelledItems = useCallback(() => {
+
+  const getCancelledItemsData = useCallback((itemsData) => {
     if (cancelledItems.length === 0) {
-      apiSchemaFormat?.lineItems?.map((items: any) => {
+      itemsData?.map((items: any) => {
         if (
           items.status === LineItemStatus.CANCEL_REQUESTED &&
           items.cancelRequestRaised === true
@@ -231,11 +234,16 @@ const BillCancelProgress = () => {
           console.log(cancelledItems, "cancelledItems1");
         }
       });
-      console.log(cancelledItems,apiSchemaFormat?.lineItems,"123456");
+      console.log(cancelledItems,itemsData,"123456");
       setCancelledItems([...cancelledItems]);
+      // setCancelledItems(cancelledItems);
+
+
     }
     
   }, []);
+
+  console.log("cancelled items", cancelledItems)
 
   console.log("router", router);
 
