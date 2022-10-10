@@ -377,6 +377,8 @@ export default function MedexUid() {
         }
     }
 
+    console.log("customer info", medexUser?.appUserInfo)
+
     return (
         <div className="h-screen">
             <div className="bg-background h-full">
