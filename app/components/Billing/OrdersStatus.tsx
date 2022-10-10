@@ -29,8 +29,6 @@ const OrderStatus = () => {
     const [tableFalg, setTableFlag] = useState(false);
     const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
 
-
-
     let OrderCash = 0;
     let paidOrdersAmount = 0;
     let retailOrdersAllAmountTotal = 0;
