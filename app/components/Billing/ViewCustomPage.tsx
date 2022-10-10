@@ -1189,21 +1189,7 @@ const ViewCustomPage = () => {
       </div> */}
 
       <div>
-        {/* <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          updateHandler={updateHandler}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-        // isDiscountEnabled={getDiscountStatus}
-        /> */}
-        <CustomItemsList
+        <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
