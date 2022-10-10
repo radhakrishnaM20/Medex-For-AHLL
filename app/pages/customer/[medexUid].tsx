@@ -74,7 +74,7 @@ export default function MedexUid() {
         { name: TabNames.CUSTOMER_DETAILS, href: '#', current: true },
         { name: TabNames.ORDERS, href: '#', current: false },
         { name: TabNames.DEPOSITS, href: '#', current: false },
-        { name: TabNames.Wallet, href: '#', current: false },
+        // { name: TabNames.Wallet, href: '#', current: false },
         { name: TabNames.Appointments, href: '#', current: false },
     ]);
 
