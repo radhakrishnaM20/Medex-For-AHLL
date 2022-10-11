@@ -712,6 +712,10 @@ const CustomApproval = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  useEffect(()=>{
+    setMappedItems(apiSchemaData?.lineItems)
+    setTableItemData(apiSchemaData?.lineItems)
+  },[apiSchemaData])
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
@@ -926,6 +930,7 @@ const CustomApproval = () => {
         />
       </div>
       <div>
+        {console.log(mappedItems,'mapped in custom approval')}
         <ItemsList
            ApiData={apiSchemaData}
            setApiSchemaData={setApiSchemaData}
