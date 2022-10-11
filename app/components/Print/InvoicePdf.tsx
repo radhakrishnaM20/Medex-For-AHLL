@@ -13,7 +13,6 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
   );
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-  const [tempTotalPaidAmount, setTempTotalPaidAmount] = useState(0);
   const [invoiceData, setInvoiceData] = useState<any>();
   const [payment, setPayment] = useState<any>();
 
@@ -45,11 +44,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
 
   const sendWindowUrl =async () => {
     let windowUrl =
-      //"https://ahll.play.medeintegra.app" +
-      //"https://ahll.play.medeintegra.app/print/invoicePdf?" +
       `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
-    // window.location.pathname +
-    // window.location.search;
 
     let billing = ahllbillingService.sendWindowurl(windowUrl)
       .then((response: any) => {
@@ -60,7 +55,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
         //   (paymentlist: any) => paymentlist?.paymentId === paymentId
         // );
 
-        saveAs(response.data);
+        saveAs(response.data,`${invoiceData?.customerInfo?.fullName}_invoice.pdf`);
         if (response?.status === 201) {
           window.close();
         }
@@ -69,14 +64,10 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
         console.log(response?.data?.order,paymentlist,"response?.data?.order");
       })
       .catch((err) => console.log(err.message));
-    // console.log(billing, windowUrl, "window and billing");
-    // console.log(exchangeToken, "authToken");
-    // console.log(payment, "authToken");
     //setOpen(false)
 
   };
 
- //var num = invoiceData?.totalAfterDiscount;
 
 var a = ['','one ','two ','three ','four ', 'five ','six ','seven ','eight ','nine ','ten ','eleven ','twelve ','thirteen ','fourteen ','fifteen ','sixteen ','seventeen ','eighteen ','nineteen '];
 var b = ['', '', 'twenty','thirty','forty','fifty', 'sixty','seventy','eighty','ninety'];
@@ -101,7 +92,6 @@ if (invoiceData?.payments) {
     },
     0
     );
-    //setTempTotalPaidAmount(localTotalPaidAmount);
     }
       
     console.log(localTotalPaidAmount, "tempTotalPaidAmount")

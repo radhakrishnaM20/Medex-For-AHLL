@@ -10,20 +10,25 @@ export default function DownloadPopupEstimate({ open, setOpen, orderID }: any) {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [downloadEstimate, setDownloadEstimate] = useState(false);
   const cancelButtonRef = useRef(null);
+  
+
+  // const sendWindowUrl = () => {
+  //   let windowUrl = `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
+  //   const billing = ahllbillingService
+  //     .sendWindowurl(windowUrl)
+  //     .then((response: any) => {
+  //       console.log(response, "responseData");
+  //       saveAs(response.data,`${estimateData?.customerInfo?.fullName}_creditNote.pdf`);
+  //       if (response?.status === 201) {
+  //         window.close();
+  //       }
+  //       console.log(response, "this is the response");
+  //     })
+  //     .catch((err) => console.log(err.message));
+  // };
 
   const sendWindowUrl = () => {
-    let windowUrl = `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
-    const billing = ahllbillingService
-      .sendWindowurl(windowUrl)
-      .then((response: any) => {
-        console.log(response, "responseData");
-        saveAs(response.data);
-        if (response?.status === 201) {
-          window.close();
-        }
-        console.log(response, "this is the response");
-      })
-      .catch((err) => console.log(err.message));
+    setDownloadEstimate(true);
   };
 
   return (

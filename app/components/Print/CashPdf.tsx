@@ -57,7 +57,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       .then((response: any) => {
         console.log(response.data, "sendWindowUrl-pdf");
         // const paymentlist = invoiceData?.paymentlist;
-        saveAs(response.data);
+        saveAs(response.data, `${invoiceData?.customerInfo?.fullName}_cash.pdf`);
         if (response?.status === 201) {
           window.close();
         }
