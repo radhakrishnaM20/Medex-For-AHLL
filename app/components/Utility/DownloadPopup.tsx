@@ -12,13 +12,6 @@ export default function DownloadPopup({ open, setOpen }: any) {
 
   const sendWindowUrl = () => {
     setDownload(true);
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    // window.open(
-    //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );)
   };
 
   const cancelFun = () => {
