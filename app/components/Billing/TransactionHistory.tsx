@@ -9,6 +9,7 @@ function TransactionHistory({ apiSchemaData }: any) {
   const [paymentId, setPaymentId] = useState();
 
   const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
+  const [download, setDownload] = useState(false);
 
   console.log(
     apiSchemaData?.payments,
@@ -18,6 +19,7 @@ function TransactionHistory({ apiSchemaData }: any) {
   const { orderId } = useRouter().query;
 
   const transactionPopup = () => {
+    setDownload(false);
     setCashTransactionPopup(true);
     // router.push({
     //   pathname: "/print/cashPdf",
@@ -125,8 +127,8 @@ function TransactionHistory({ apiSchemaData }: any) {
                           <button
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             onClick={() => {
-                              transactionPopup();
                               setPaymentId(contest?.gatewayReferenceNo);
+                              transactionPopup();
                             }}
                           >
                             download
@@ -143,6 +145,8 @@ function TransactionHistory({ apiSchemaData }: any) {
         </div>
         <div>
           <CashTransactionPop
+            download={download}
+            setDownload={setDownload}
             open={cashTransactionPopup}
             setOpen={setCashTransactionPopup}
             paymentId={paymentId}

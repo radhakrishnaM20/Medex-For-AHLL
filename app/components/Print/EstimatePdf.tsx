@@ -28,32 +28,7 @@ const EstimatePdf = ({
 
   const [estimateData, setEstimateData] = useState<any>("");
   let createdDate;
-  //console.log(orderID, "this is orderid");
-  //console.log(orderId, "thisOrderId")
-  // useEffect(() => {
-  //   if (router.query?.orderID) {
-  //     const data = async () => {
-  //       const res = await ahllbillingService.getOrderByOrderIdwithToken(
-  //         orderId,
-  //         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //         authToken
-  //       );
-  //       setEstimateData(res?.data?.order);
-  //     };
-  //     data();
-  //   }else{
-  //     const data = async () => {
-  //       const res = await ahllbillingService.getOrderByOrderIdwithToken(
-  //         ID,
-  //         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //         authToken
-  //       );
-  //       console.log(res?.data, `getOrderByOrderIdwithToken`);
-  //       setEstimateData(res?.data?.order);
-  //     };
-  //     data();
-  //   }
-  // }, []);
+  
 
   useEffect(() => {
     if (router.query?.orderID) {
@@ -77,7 +52,23 @@ const EstimatePdf = ({
       };
       data();
     }
-  }, []);
+    {downloadEstimate===true ? sendWindowUrl() : null}
+  }, [downloadEstimate,open]);
+
+  const sendWindowUrl = () => {
+    let windowUrl = `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
+    const billing = ahllbillingService
+      .sendWindowurl(windowUrl)
+      .then((response: any) => {
+        console.log(response, "responseData");
+        saveAs(response.data,`${estimateData?.customerInfo?.fullName}_estimate.pdf`);
+        if (response?.status === 201) {
+          window.close();
+        }
+        console.log(response, "this is the response");
+      })
+      .catch((err) => console.log(err.message));
+  };
 
   return (
     <>
