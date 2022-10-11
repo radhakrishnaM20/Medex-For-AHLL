@@ -78,6 +78,7 @@ const BillCancelProgress = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalAmount, setApprovalAmount] = useState(-1);
 
 
@@ -263,6 +264,7 @@ const BillCancelProgress = () => {
             setOrderTableItems={setOrderTableItems}
             totalRefundableAmount={totalRefundableAmount}
             // setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
           />
@@ -357,6 +359,8 @@ const BillCancelProgress = () => {
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
             cancelledItems={cancelledItems}
           />
         </div>
