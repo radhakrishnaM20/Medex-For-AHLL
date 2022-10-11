@@ -217,7 +217,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
         //  apiSchemaFormat.maxCustomPrice = 0;
-        apiSchemaFormat.customPriceRemarks = "";
+        apiSchemaFormat.customPriceRemarks = medexOrder?.customPriceRemarks;
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -856,6 +856,7 @@ const ViewCustomPage = () => {
     // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
+  console.log("Custom Remarks111", apiSchemaData);
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;

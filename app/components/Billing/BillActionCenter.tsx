@@ -101,6 +101,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -685,7 +686,10 @@ const BillActionCenter = ({
               ) : null}
 
         {ApiData?.status === MedexOrderStatus.NEW ||
-              ApiData?.status === MedexOrderStatus.OPEN ? (       
+              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ) ||
+              (ApiData?.status !== MedexOrderStatus.OPEN  && ApiData?.orderType !== MedexOrderType?.CUSTOM) ||
+              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.RETAIL )
+              ? (       
               <div>
                   <button
                     onClick={updateHandler}
