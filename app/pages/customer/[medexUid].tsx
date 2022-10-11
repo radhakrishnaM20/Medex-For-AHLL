@@ -377,8 +377,10 @@ export default function MedexUid() {
         }
     }
 
+    console.log("customer info", medexUser?.appUserInfo)
+
     return (
-        <>
+        <div className="h-screen">
             <div className="bg-background h-full">
                 <div className="bg-surface border-b">
                     <div className="p-8 grid grid-cols-7 gap-4">
@@ -550,6 +552,6 @@ export default function MedexUid() {
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 }
