@@ -617,6 +617,10 @@ const RetailBill = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility]);
+  useEffect(()=>{
+    setMappedItems(apiSchemaData?.lineItems)
+    setTableItemData(apiSchemaData?.lineItems)
+  },[apiSchemaData])
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
