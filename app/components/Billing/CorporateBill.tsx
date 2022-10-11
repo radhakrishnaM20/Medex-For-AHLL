@@ -88,6 +88,7 @@ const CorporateBill = () => {
   const [showEstimatePopup, setShowEstimatePopup] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [orderId,setOrderId]=useState('')
 
   let estimateRoutingStatus = false;
@@ -916,6 +917,8 @@ const CorporateBill = () => {
                   setCheckoutHide={setCheckoutHide}
                   totalRefundableAmount={totalRefundableAmount}
                   setTotalRefundableAmount={setTotalRefundableAmount}
+                  totalRefundedAmount = {totalRefundedAmount}
+                  setTotalRefundedAmount = {setTotalRefundedAmount}
                   cancelledItems={cancelledItems}
 
                 />

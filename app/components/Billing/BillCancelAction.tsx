@@ -170,6 +170,7 @@ const BillCancelAction = ({
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: approvalAmount,
+      
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
