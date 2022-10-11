@@ -16,7 +16,7 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                     <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
                     <div className="sm:col-span-1">
                             <dt className="text-sm font-medium text-gray-500">
-                                Sponsor Name
+                                Sponsor Name 
                             </dt>
                             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                                 <p>{apiSchemaData?.sponsorInfo?.sponsorName}</p>
