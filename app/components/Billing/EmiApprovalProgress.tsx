@@ -70,119 +70,154 @@ const EmiApprovalProgress = () => {
   const [open, setOpen] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [mappedItems, setMappedItems] = useState<any>();
-    const [checkOutHide,setCheckoutHide] = useState()
-    const [totalRefundableAmount,setTotalRefundableAmount] = useState()
+  const [checkOutHide, setCheckoutHide] = useState();
+  const [totalRefundableAmount, setTotalRefundableAmount] = useState();
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
-  const getData = async () => {
+  const getDataforApproval = async () => {
     let amountPaid = 0;
     try {
       if (router.query.orderId) {
-        const medexOrder = await AHLLBilling.getOrderByOrderId(
+        // const medexOrder =
+         await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        ).then((res) => res.data?.order);
-        amountPaid = Number(medexOrder?.amountPaid);
-        localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder, "apiSchemaFormat123");
-        apiSchemaFormat.orderId = medexOrder?.orderId;
-        apiSchemaFormat.status = medexOrder?.status;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
-        apiSchemaFormat.customerInfo.appUserId =
-          medexOrder?.customerInfo?.appUserId;
-        apiSchemaFormat.customerInfo.appUserDisplayId =
-          medexOrder?.customerInfo?.appUserDisplayId;
-        apiSchemaFormat.customerInfo.fullName =
-          medexOrder?.customerInfo?.fullName;
-        apiSchemaFormat.customerInfo.phone = medexOrder?.customerInfo?.phone;
-        apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
-        apiSchemaFormat.customerInfo.age = medexOrder?.customerInfo?.age;
-        apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
-        apiSchemaFormat.customerInfo.address =
-          medexOrder?.customerInfo?.address;
-        apiSchemaFormat.sponsorInfo.sponsorName = medexOrder?.sponsorInfo?.sponsorName;
-        apiSchemaFormat.sponsorInfo.instructions = medexOrder?.sponsorInfo?.instructions;
-        apiSchemaFormat.sponsorInfo.raisedAt = medexOrder?.sponsorInfo?.raisedAt;
-        apiSchemaFormat.sponsorInfo.sponsorAmount = medexOrder?.sponsorInfo?.sponsorAmount;
+        ).then((res) => {
+          // alert('Hi');
+          amountPaid = Number(res.data?.order?.amountPaid);
+          localStorage.setItem("orderId", objOrderId);
+          console.log(res.data?.order, "apiSchemaFormat123");
+          apiSchemaFormat.orderId = res.data?.order?.orderId;
+          apiSchemaFormat.status = res.data?.order?.status;
 
-        apiSchemaFormat.rateCardInfo.rateCardId =
-          medexOrder?.rateCardInfo?.rateCardId;
-        apiSchemaFormat.rateCardInfo.rateCardName =
-          medexOrder?.rateCardInfo?.rateCardName;
+          apiSchemaFormat.customerInfo.medexUid =
+          res.data?.order?.customerInfo.medexUid;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+          apiSchemaFormat.customerInfo.appUserId =
+          res.data?.order?.customerInfo?.appUserId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+          apiSchemaFormat.customerInfo.appUserDisplayId =
+          res.data?.order?.customerInfo?.appUserDisplayId;
 
-        apiSchemaFormat.agreementInfo.agreementId =
-          medexOrder?.agreementInfo?.agreementId;
-        apiSchemaFormat.agreementInfo.agreementName =
-          medexOrder?.agreementInfo?.agreementName;
-        apiSchemaFormat.agreementInfo.sponsorshipPercent =
-          medexOrder?.agreementInfo?.sponsorshipPercent;
-        apiSchemaFormat.lineItems = medexOrder?.lineItems;
+          apiSchemaFormat.customerInfo.fullName =
+          res.data?.order?.customerInfo?.fullName;
 
-        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
-        apiSchemaFormat.amountPaid = amountPaid;
+          apiSchemaFormat.customerInfo.phone = res.data?.order?.customerInfo?.phone;
+          apiSchemaFormat.customerInfo.email = res.data?.order?.customerInfo?.email;
+          apiSchemaFormat.customerInfo.age = res.data?.order?.customerInfo?.age;
+          apiSchemaFormat.customerInfo.gender = res.data?.order?.customerInfo?.gender;
+          apiSchemaFormat.customerInfo.address =
+          res.data?.order?.customerInfo?.address;
 
-        apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
-        apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
-        apiSchemaFormat.openInfo.description =
-          medexOrder?.openInfo?.description;
+          apiSchemaFormat.sponsorInfo.sponsorName =
+          res.data?.order?.sponsorInfo?.sponsorName;
+          // alert('Hi-second');
+          apiSchemaFormat.sponsorInfo.instructions =
+          res.data?.order?.sponsorInfo?.instructions;
 
-        apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
-        apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
-        apiSchemaFormat.closedInfo.description =
-          medexOrder?.closedInfo?.description;
+          apiSchemaFormat.sponsorInfo.raisedAt =
+          res.data?.order?.sponsorInfo?.raisedAt;
+          apiSchemaFormat.sponsorInfo.sponsorAmount =
+          res.data?.order?.sponsorInfo?.sponsorAmount;
+  
+          apiSchemaFormat.rateCardInfo.rateCardId =
+          res.data?.order?.rateCardInfo?.rateCardId;
+          apiSchemaFormat.rateCardInfo.rateCardName =
+          res.data?.order?.rateCardInfo?.rateCardName;
+  
+          apiSchemaFormat.referralInfo.referrerId =
+          res.data?.order?.referralInfo?.referrerId;
+          apiSchemaFormat.referralInfo.referrerType =
+          res.data?.order?.referralInfo?.referrerType;
+          apiSchemaFormat.referralInfo.referrerName =
+          res.data?.order?.referralInfo?.referrerName;
+          apiSchemaFormat.referralInfo.referrerNameId =
+          res.data?.order?.referralInfo?.referrerNameId;
+          // alert('Hi-third');
+          
+          setTableItemData(res.data?.order?.lineItems);
 
-        apiSchemaFormat.cancelInfo.cancelledAt =
-          medexOrder?.cancelInfo?.cancelledAt;
-        apiSchemaFormat.cancelInfo.cancelledBy =
-          medexOrder?.cancelInfo?.cancelledBy;
-        apiSchemaFormat.cancelInfo.cancelReason =
-          medexOrder?.cancelInfo?.cancelReason;
-        apiSchemaFormat.cancelInfo.description =
-          medexOrder?.cancelInfo?.description;
+         
+  
+          apiSchemaFormat.agreementInfo.agreementId =
+          res.data?.order?.agreementInfo?.agreementId;
 
-        apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+          apiSchemaFormat.agreementInfo.agreementName =
+          res.data?.order?.agreementInfo?.agreementName;
 
-        apiSchemaFormat.payments = medexOrder?.payments;
-        apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
-        apiSchemaFormat.orderType = medexOrder?.orderType;
+          apiSchemaFormat.agreementInfo.sponsorshipPercent =
+          res.data?.order?.agreementInfo?.sponsorshipPercent;
+          
+          apiSchemaFormat.lineItems = res.data?.order?.lineItems;
+  
+          // alert('Hi-fourth');
+          apiSchemaFormat.totalAmount = res.data?.order?.totalAmount;
+          apiSchemaFormat.employerToPay = res.data?.order?.employerToPay;
+          apiSchemaFormat.customerToPay = res.data?.order?.customerToPay;
+          apiSchemaFormat.amountPaid = amountPaid;
+  
+          apiSchemaFormat.openInfo.openedAt = res.data?.order?.openInfo?.openedAt;
+          apiSchemaFormat.openInfo.openedBy = res.data?.order?.openInfo?.openedBy;
+          apiSchemaFormat.openInfo.description =
+          res.data?.order?.openInfo?.description;
+  
+          apiSchemaFormat.closedInfo.closedAt = res.data?.order?.closedInfo?.closedAt;
+          apiSchemaFormat.closedInfo.closedBy = res.data?.order?.closedInfo?.closedBy;
+          apiSchemaFormat.closedInfo.description =
+          res.data?.order?.closedInfo?.description;
+  
+          // alert('Hi-fifth');
+          apiSchemaFormat.cancelInfo.cancelledAt =
+          res.data?.order?.cancelInfo?.cancelledAt;
+          apiSchemaFormat.cancelInfo.cancelledBy =
+          res.data?.order?.cancelInfo?.cancelledBy;
+          apiSchemaFormat.cancelInfo.cancelReason =
+          res.data?.order?.cancelInfo?.cancelReason;
+          apiSchemaFormat.cancelInfo.description =
+          res.data?.order?.cancelInfo?.description;
+  
+          apiSchemaFormat.refundInfo = res.data?.order?.refundInfo;
+  
+          apiSchemaFormat.payments = res.data?.order?.payments;
+          apiSchemaFormat.supportedDocuments = res.data?.order?.supportedDocuments;
+          apiSchemaFormat.orderType = res.data?.order?.orderType;
 
-        setTableItemData(medexOrder?.lineItems);
-        setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
+          console.log(amountPaid, "amount paid variable");
+          let discountStatus;
+          if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
+            discountStatus = true;
+          } else {
+            discountStatus = false;
+          }
+          setGetDiscountStatus(discountStatus);
+       
+          // alert('Hi-sixth');
+         
+          apiSchemaFormat.employerInfo.employerId =
+          res.data?.order?.employerInfo?.employerId;
+
+          apiSchemaFormat.employerInfo.employerName =
+          res.data?.order?.employerInfo?.employerName;
+
+          alert(`${apiSchemaFormat.employerInfo.employerId}-${apiSchemaFormat.employerInfo.employerName}`);
+          apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          res.data?.order?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+          apiSchemaFormat.employerInfo.employerAddress =
+          res.data?.order?.employerInfo?.employerAddress;
+
+          setApiSchemaData(apiSchemaFormat);
+          
+          console.log(
+            apiSchemaFormat,
+            res.data?.order,tableItemData,
+            "apiSchemaFormat order in order id func"
+          );
+        });
+       
       }
-      console.log(amountPaid, "amount paid variable");
-      let discountStatus;
-      if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
-        discountStatus = true;
-      } else {
-        discountStatus = false;
-      }
-      setGetDiscountStatus(discountStatus);
+     
     } catch (error: any) {
       console.log(error.message);
     }
@@ -191,9 +226,11 @@ const EmiApprovalProgress = () => {
   console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
-    getData();
-   // setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+    getDataforApproval();
+   
+    // setApiSchemaData(apiSchemaFormat);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
 
   console.log("router", router);
 
@@ -216,7 +253,6 @@ const EmiApprovalProgress = () => {
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
-
 
       <div className="mb-24">
         <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
@@ -247,7 +283,10 @@ const EmiApprovalProgress = () => {
           hidecancel={false}
           isDiscountEnabled={getDiscountStatus}
           setCheckoutHide={setCheckoutHide}
+          totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          totalRefundedAmount={totalRefundedAmount}
+          setTotalRefundedAmount={setTotalRefundedAmount}
         />
       </div>
     </>
