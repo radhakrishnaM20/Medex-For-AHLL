@@ -17,7 +17,8 @@ export default function BillTotal({
   const [inc, setInc] = useState(inclAmt);
   console.log(tableItemData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
-  let totalBillAmount =  tableItemData?.totalAfterDiscount;
+  let totalBillAmount = 0;
+  //let totalBillAmount =  tableItemData?.totalAfterDiscount;
   let totalPaidAmount = 0;
   //  let totalDueAmount = 0;
   let totalRefundableAmount = 0;
@@ -43,7 +44,8 @@ export default function BillTotal({
         tableItemData,
         "item?.price ? item?.price: item?.netValue"
       );
-      return Number(accumulator) + Number(item?.totalAfterDiscount);
+     // return Number(accumulator) + Number(item?.totalAfterDiscount);
+      return Number(accumulator) + Number(item?.netValue);
     },
     0);
     console.log("totalBillAmount2", selectedOrderItems,totalBillAmount);
@@ -167,6 +169,14 @@ export default function BillTotal({
                   ? Math.round(totalBillAmount)
                   : apiSchemaData?.serviceAmount}
                   {/* {apiSchemaData?.[0]?.price} */}
+
+                  {/* {inclAmt > 0 
+                  ? Math.round(inclAmt)
+                  : totalBillAmount
+                  ? Math.round(totalBillAmount)
+                  : tableItemData?.[0]?.netValue} */}
+                  {console.log("for total amount", tableItemData?.[0]?.netValue)}
+
               </div>
             </dd>
           </div>

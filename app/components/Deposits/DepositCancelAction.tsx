@@ -74,6 +74,8 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 return;
             }
         }
+
+
         if (selectedApproval.title === ApprovalType.APPROVED) {
             if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
                 setTitleDatavalue("Please Enter Approval Amount");
@@ -152,6 +154,10 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 }
             });
         }
+
+
+
+        
         if(
             selectedApproval.title === ApprovalType.REJECTED
         ) {
@@ -203,7 +209,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                     }
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
-                        {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
+                        {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                             <div>
                                 <div>
                                     <input
