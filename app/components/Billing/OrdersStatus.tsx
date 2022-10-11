@@ -28,6 +28,7 @@ const OrderStatus = () => {
     const [availableCash, setAvailableCash] = useState();
     const [flag, setFlag] = useState(false);
     const [tableFalg, setTableFlag] = useState(false);
+    const [reamrks, setRemarks] = useState("");
     const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
 
     let OrderCash = 0;
@@ -83,7 +84,7 @@ const OrderStatus = () => {
                 OrderCash = filteredCashOrders?.reduce((accumulator: any, item: any) => {
                     return Number(accumulator) + Number(item?.paymentAmount / 100);
                 }, 0);
-                orderCashObservable.next(OrderCash);
+                setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: OrderCash });
             };
 
 
@@ -193,73 +194,26 @@ const OrderStatus = () => {
     console.log(orderCashPerDay, "orderscashhhh");
 
 
-    const lastWeekOrdersHandler = async (date = new Date()) => {
-        console.log(epochDate, "epochdata");
-        let testDate = new Date();
-        testDate.setDate(testDate.getTime());
-        let toDateUnix11 = moment(testDate, "DD/MM/YYYY").startOf('day').unix();
+    // const lastWeekOrdersHandler = async (date = new Date()) => {
+    //     console.log(epochDate, "epochdata");
+    //     let testDate = new Date();
+    //     testDate.setDate(testDate.getTime());
+    //     let toDateUnix11 = moment(testDate, "DD/MM/YYYY").startOf('day').unix();
 
-        const preDate = new Date(date.getTime());
-        preDate.setDate(date.getDate() - 1);
-        let toDateUnix = moment(preDate, "DD/MM/YYYY").startOf('day').unix();
-        let fromDateUnix = moment(preDate, "DD/MM/YYYY").subtract(7, 'days').startOf('day').unix();
+    //     const preDate = new Date(date.getTime());
+    //     preDate.setDate(date.getDate() - 1);
+    //     let toDateUnix = moment(preDate, "DD/MM/YYYY").startOf('day').unix();
+    //     let fromDateUnix = moment(preDate, "DD/MM/YYYY").subtract(7, 'days').startOf('day').unix();
 
-        //======= Last week Data Call ============//
+    //     //======= Last week Data Call ============//
 
-        const orderStatus = await AHLLBilling.getOrderList(
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromDateUnix,
-            toDateUnix
-        );
-        console.log(orderStatus?.data, "orderStatus");
-        // orderStatus?.data?.orders?.filter((res: any) => )
-
-
-
-
-
-    }
-
-    // const cardDataHandler = (event: any) => {
-
-    //     if (event === MedexOrderStatus?.OPEN) {
-    //         const openOrders: any = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.OPEN);
-    //         setOrdersFilter({ ...ordersFilter, filterData: openOrders });
-    //         setStus(MedexOrderStatus?.OPEN);
-    //     }
-    //     if (event === MedexOrderStatus?.CANCELLED) {
-    //         const cancelledOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLED);
-    //         setOrdersFilter({ ...ordersFilter, filterData: cancelledOrders });
-    //         setStus(MedexOrderStatus?.CANCELLED);
-    //     }
-    //     if (event === MedexOrderStatus?.PENDING) {
-    //         const pendingdOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.PENDING);
-    //         setOrdersFilter({ ...ordersFilter, filterData: pendingdOrders })
-    //         setStus(MedexOrderStatus?.PENDING);
-    //     }
-    //     if (event === MedexOrderStatus?.CANCELLATION_IN_PROGRESS) {
-    //         const cancellationProgressdOrers = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-    //         setOrdersFilter({ ...ordersFilter, filterData: cancellationProgressdOrers });
-    //         setStus(MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-    //     }
-    //     if (event === MedexOrderStatus?.CLOSED) {
-    //         const closedOrders = allOrders?.filter((orders: any) => orders?.status === MedexOrderStatus?.CLOSED);
-    //         closedOrders?.map((res: any) => {
-    //             res?.payments?.map((res1: any) => {
-    //                 if (res1?.paymentMethod === 'Cash') {
-    //                     // totalAmount = totalAmount + res1?.paymentAmount / 100;
-    //                     let amount = totalAmount + res1?.paymentAmount / 100;
-    //                     setTotalAmount(amount);
-    //                     console.log(amount, totalAmount, "amountsec")
-    //                 }
-    //             })
-    //         })
-    //         setOrdersFilter({ ...ordersFilter, filterData: closedOrders });
-    //         setStus(MedexOrderStatus?.CLOSED);
-
-    //     }
+    //     const orderStatus = await AHLLBilling.getOrderList(
+    //         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //         fromDateUnix,
+    //         toDateUnix
+    //     );
+    //     console.log(orderStatus?.data, "orderStatus");
     // }
-
 
     const ordersStatusChart = {
 
@@ -351,7 +305,7 @@ const OrderStatus = () => {
 
 
     };
-    const names: any = ["partially_cancelled ", "cancellation_in_progress", "custom_approval_in_progress", "emi_approval_in_progress"];
+    const names: any = { "PCO": "partially cancelled(PCO) ", "CIP": "cancellation in progress(CIP)", "CAIP": "custom approval in progress(CAIP)", "EAIP": "emi approval in progress(EAIP)" };
 
     const ordersStatusChart1 = {
 
@@ -362,14 +316,14 @@ const OrderStatus = () => {
             },
             formatter: (params: any) => {
                 console.log(params, "params")
-                return `${names[Number(params[0].axisValue) - 1]} <br/>
+                return `${names[params[0].axisValue]} <br/>
                     ${params[0].data}
                 `;
             },
         },
 
         xAxis: {
-            data: [`1`, `2`, '3', `4`]
+            data: [`PCO`, `CIP`, 'CAIP', `EAIP`]
         },
         yAxis: {},
         series: [
@@ -508,8 +462,8 @@ const OrderStatus = () => {
     const acknowledgeHandler = async () => {
 
         let acknowledgeDateAndTime = moment().unix();
-        if (Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) {
 
+        if (Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) {
             const acknowledgementSchema = {
                 "acknowledge": {
                     "clientId": loggedInUser?.clientId,
@@ -523,6 +477,7 @@ const OrderStatus = () => {
                     "totalCash": orderCashPerDay?.perDayOrdersAmountInCash,
                     "cashAcknowledgeTimeStamp": Number(acknowledgeDateAndTime),
                     "acknowledgeStatus": "acknowledged",
+                    "remarks": reamrks,
                     "acknowledgedBy": {
                         "resourceId": loggedInUser?.decodedTokenInfo?.sub,
                         "name": `${loggedInUser?.user_metadata?.fullName}`,
@@ -530,6 +485,7 @@ const OrderStatus = () => {
                     }
                 }
             }
+
             await ahllCashAcknowledgmentService.createCashAknowledgeDetails(acknowledgementSchema).then(async (res: any) => {
                 if (res?.data?.status === "Success") {
                     setFlag(false);
@@ -543,16 +499,15 @@ const OrderStatus = () => {
         }
     }
 
-
     useEffect(() => {
         setOrdersFilter([]);
         gettingTodayAknowledgementHandler();
         getData(fromDateFilter, toDateFilter);
-        lastWeekOrdersHandler();
-        orderCashObservable.subscribe((val: any) => {
-            console.log(val, "vsalusf")
-            setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: val });
-        })
+        // lastWeekOrdersHandler();
+        // orderCashObservable.subscribe((val: any) => {
+        //     console.log(val, "vsalusf")
+        //     setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: val });
+        // })
 
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.decodedTokenInfo?.facility?.facilityId : null, fromDateFilter, toDateFilter, tableFalg]);
 
@@ -603,16 +558,20 @@ const OrderStatus = () => {
                     <ReactEcharts option={amountByOrdersType} />
                 </div>
             </div>
+            <div className=' text-center'>
+                <h1 className='text-center mt-5'>ORDERS BY STATUS</h1>
+            </div>
             <div className='grid grid-cols-2 bg-gray-100 p-0 h-2/5 '>
                 <div >
                     <ReactEcharts option={ordersStatusChart} />
                 </div>
-                <div >
+                <div className='pl-10 grid grid-col-1 content-center' >
                     <ReactEcharts option={ordersStatusChart1} />
                 </div>
             </div>
-            <div className='py-2  grid grid-cols-3 gap-2 mx-1 '>
-                <div className=' border shadow-md h-56 p-5 rounded text-center'>
+
+            <div className=' grid grid-cols-3 gap-2 mx-1 pb-10 pt-2'>
+                <div className=' border shadow-md h-56 p-10 rounded text-center mb-5'>
                     <div>
                         <h1 className=' text-gray-600 text-base leading-tight font-medium mb-2'>Collected Cash</h1>
                         <p className='text-gray-700 text-4xl mb-4 pt-2 font-bold'>{`₹  ${orderCashPerDay?.perDayOrdersAmountInCash}`}</p>
@@ -625,11 +584,11 @@ const OrderStatus = () => {
                         >Acknowledge</button>
                     </div>
                 </div>
-                {flag && (<div className=' border h-56  p-5 shadow-md rounded '>
+                {flag && (<div className=' border h-56  p-5 shadow-md rounded'>
                     <div className='text-center pt-5'>
                         <h1 className=' text-gray-600 text-base leading-tight font-medium '>Please Enter Available Cash In Desk</h1>
                     </div>
-                    <div className='flex  items-center justify-center pt-5'>
+                    <div className='flex  items-center justify-center pt-5 pb-5'>
                         <input onChange={(e: any) => setAvailableCash(e.target.value)} type="text" className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none" />
                         <button
                             type="button"
@@ -642,59 +601,59 @@ const OrderStatus = () => {
                             className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
                         >Cancle </button>
                     </div>
-                    <div className='text-center mt-2'>
-                        <small>Note: Ensure Desk Cash with Paid Orders  Cash</small>
+                    <div className='text-center mt-2 '>
+                        <textarea onChange={(e: any) => setRemarks(e.target.value)} id="message" rows={2} className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Remarks..." />
                     </div>
                 </div>
                 )}
-                {tableFalg && getAcknowledgementsState?.length > 0 ? (<div className='col-span-2 border h-56  shadow-md rounded'>
-                    <div className="my-0">
-                        <div className="flex flex-col">
-                            <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
-                                <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                                    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                        <table className="min-w-full divide-y divide-gray-300">
-                                            <thead className="bg-gray-50">
-                                                <tr>
-                                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                        Name
-                                                    </th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                        Total
-                                                    </th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                        Time
-                                                    </th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                        Email
-                                                    </th>
-                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                        AvailableCash
-                                                    </th>
+                <AlertMesseages message={message} open={open} setOpen={setOpen} />
+            </div>
+            {tableFalg && getAcknowledgementsState?.length > 0 ? (<div className='col-span-2 border  shadow-md rounded min-h-full'>
+                <div className="my-0">
+                    <div className="flex flex-col">
+                        <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
+                            <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                                    <table className="min-w-full divide-y divide-gray-300">
+                                        <thead className="bg-gray-50">
+                                            <tr>
+                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                    Name
+                                                </th>
+                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                    Total
+                                                </th>
+                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                    Time
+                                                </th>
+                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                    Email
+                                                </th>
+                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                    AvailableCash
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-200 bg-white">
+                                            {getAcknowledgementsState?.map((content: any, idx: any) => (
+                                                <tr key={content.acknowledgedBy?.name}>
+                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                        {content.acknowledgedBy?.name}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.totalCash}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{convertTimeStampToDate(content?.cashAcknowledgeTimeStamp)}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.acknowledgedBy?.email}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.availableCash}</td>
                                                 </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-200 bg-white">
-                                                {getAcknowledgementsState?.map((content: any, idx: any) => (
-                                                    <tr key={content.acknowledgedBy?.name}>
-                                                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                            {content.acknowledgedBy?.name}
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.totalCash}</td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{convertTimeStampToDate(content?.cashAcknowledgeTimeStamp)}</td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.acknowledgedBy?.email}</td>
-                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.availableCash}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>) : ""}
-                <AlertMesseages message={message} open={open} setOpen={setOpen} />
-            </div>
+                </div>
+            </div>) : ""}
         </div >
     )
 }
