@@ -35,6 +35,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
+import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 
 const initialValues = {
   clientType: "",
@@ -69,7 +70,8 @@ const EmiApprovalProgress = () => {
   const [open, setOpen] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [mappedItems, setMappedItems] = useState<any>();
-
+    const [checkOutHide,setCheckoutHide] = useState()
+    const [totalRefundableAmount,setTotalRefundableAmount] = useState()
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
@@ -82,7 +84,7 @@ const EmiApprovalProgress = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder, "apiSchemaFormat1");
+        console.log(medexOrder, "apiSchemaFormat123");
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid =
@@ -99,6 +101,10 @@ const EmiApprovalProgress = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+        apiSchemaFormat.sponsorInfo.sponsorName = medexOrder?.sponsorInfo?.sponsorName;
+        apiSchemaFormat.sponsorInfo.instructions = medexOrder?.sponsorInfo?.instructions;
+        apiSchemaFormat.sponsorInfo.raisedAt = medexOrder?.sponsorInfo?.raisedAt;
+        apiSchemaFormat.sponsorInfo.sponsorAmount = medexOrder?.sponsorInfo?.sponsorAmount;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -186,7 +192,7 @@ const EmiApprovalProgress = () => {
 
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaFormat);
+   // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   console.log("router", router);
@@ -211,59 +217,14 @@ const EmiApprovalProgress = () => {
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
 
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
-
-      <div style={{ marginTop: "10%" }}>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
-          <BillRetail
-            apiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-          />
-        ) : null}
-      </div>
-
-      {router?.route ===
-      "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
-        MedexOrderType.CORPORATE_AGREEMENT ? (
-        <BillCoorporate
-          apiData={apiSchemaData}
-          setTableItemData={setTableItemData}
-          setApiSchemaData={setApiSchemaData}
-          disable={true}
-        />
-      ) : null}
-
-      <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
-        apiSchemaData?.rateCardInfo?.rateCardId ? (
-          <BillAddItem
-            apiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-          />
-        ) : null}
-      </div>
-      <div>
-        {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
-          <Message
-            apiSchemaData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
-          />
-        ) : null}
-      </div>
 
       <div className="mb-24">
-        <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData} />
+        <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
       </div>
+      {/* {apiSchemaData?.status ===
+            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
+            
+          ) : null} */}
 
       <div>
         <ItemsList
@@ -285,6 +246,8 @@ const EmiApprovalProgress = () => {
           setMappedItems={setMappedItems}
           hidecancel={false}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
+          setTotalRefundableAmount={setTotalRefundableAmount}
         />
       </div>
     </>
