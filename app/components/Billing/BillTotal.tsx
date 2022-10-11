@@ -652,21 +652,8 @@ const BillTotal = ({
             totalRefundableAmount > 0) ||
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-            <div>
-              <div className="px-4 py-5 sm:p-6">
-                <dt className="text-base font-normal text-gray-900">
-                  Refundable Amount
-                </dt>
-                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                  <div className="flex items-baseline text-2xl font-semibold">
-                    <span className="mr-2 text-sm font-medium text-gray-500">
-                      INR
-                    </span>
-
-                    {Math.round(totalRefundableAmount)}
-                  </div>
-                </dd>
-              </div>
+            <div className="flex justify-between"> 
+             
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded Amount
@@ -678,6 +665,20 @@ const BillTotal = ({
                     </span>
 
                     {Math.round(totalRefundedAmount)}
+                  </div>
+                </dd>
+              </div>
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                  Refundable Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+
+                    {Math.round(totalRefundableAmount)}
                   </div>
                 </dd>
               </div>
