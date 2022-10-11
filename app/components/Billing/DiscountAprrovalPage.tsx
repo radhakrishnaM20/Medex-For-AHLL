@@ -66,6 +66,8 @@ const RetailBill = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
 
 
 
@@ -963,6 +965,8 @@ const RetailBill = () => {
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             cancelledItems={cancelledItems}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
 
           />
         </div>
