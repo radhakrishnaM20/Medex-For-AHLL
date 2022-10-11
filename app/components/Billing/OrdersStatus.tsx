@@ -10,11 +10,11 @@ import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from '../../services/cashAknowledgement.service';
 import AlertMesseages from './AlertMesseages';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 const moment = require("moment");
 
 const OrderStatus = () => {
-
 
     const [orderTypeCount, setOrderTypeCount] = useState({ retail: 0, custom: 0, corporate: 0 })
     const [orderTypeCountTotalAmount, setOrderTypeCountTotalAmount] = useState({ retail: 0, custom: 0, corporate: 0 })
@@ -31,6 +31,7 @@ const OrderStatus = () => {
     const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
 
     let OrderCash = 0;
+    let orderCashObservable = new BehaviorSubject(0);
     let paidOrdersAmount = 0;
     let retailOrdersAllAmountTotal = 0;
     let customOrdersAllAmountTotal = 0;
@@ -71,23 +72,20 @@ const OrderStatus = () => {
 
             const ordersByDate = await ahllbillingService.getOrdersByDateAndFacility(loggedInUser?.decodedTokenInfo?.facility?.facilityId, toDateUnix);
 
-            ordersByDate?.data?.orders?.map((response: any) => {
-                response?.payments?.map((pay: any) => {
-                    if (pay?.paymentMethod === 'Cash') {
-                        console.log(pay, "allacashMethods")
-                        cashOrders.push(pay);
-                        setCashOrders(cashOrders);
-                    }
-                })
-            });
+            let filteredCashOrders = ordersByDate?.data?.orders?.map((order: any) => {
+                let pays = order?.payments?.filter((pay: any) => pay?.paymentGateway === 'Cash');
+                return pays
+            }).filter((pay: any) => pay !== undefined)
 
-            if (cashOrders?.length > 0) {
-                let objCash = cashOrders?.reduce((accumulator: any, item: any) => {
+            filteredCashOrders = Array.prototype.concat.apply([], filteredCashOrders);
+
+            if (filteredCashOrders?.length > 0) {
+                OrderCash = filteredCashOrders?.reduce((accumulator: any, item: any) => {
                     return Number(accumulator) + Number(item?.paymentAmount / 100);
                 }, 0);
-                OrderCash = Number(OrderCash) + Number(objCash);
+                orderCashObservable.next(OrderCash);
             };
-            setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: OrderCash });
+
 
             const orderStatus = await AHLLBilling.getOrderList(
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -353,16 +351,25 @@ const OrderStatus = () => {
 
 
     };
+    const names: any = ["partially_cancelled ", "cancellation_in_progress", "custom_approval_in_progress", "emi_approval_in_progress"];
+
     const ordersStatusChart1 = {
 
         tooltip: {
             trigger: 'axis',
             axisPointer: {
                 type: 'shadow'
-            }
+            },
+            formatter: (params: any) => {
+                console.log(params, "params")
+                return `${names[Number(params[0].axisValue) - 1]} <br/>
+                    ${params[0].data}
+                `;
+            },
         },
+
         xAxis: {
-            data: [`1`, `2`, '3', `4`, `5`]
+            data: [`1`, `2`, '3', `4`]
         },
         yAxis: {},
         series: [
@@ -528,9 +535,7 @@ const OrderStatus = () => {
                     setFlag(false);
                     setMessage("Submited Success !");
                     setOpen(true);
-                    if (getAcknowledgementsState?.length > 0) {
-                        gettingTodayAknowledgementHandler();
-                    }
+                    gettingTodayAknowledgementHandler();
                 }
             });
         } else {
@@ -544,6 +549,11 @@ const OrderStatus = () => {
         gettingTodayAknowledgementHandler();
         getData(fromDateFilter, toDateFilter);
         lastWeekOrdersHandler();
+        orderCashObservable.subscribe((val: any) => {
+            console.log(val, "vsalusf")
+            setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: val });
+        })
+
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.decodedTokenInfo?.facility?.facilityId : null, fromDateFilter, toDateFilter, tableFalg]);
 
     return (
@@ -560,7 +570,7 @@ const OrderStatus = () => {
                 />
             </div>
             {displayDatePicker && (
-                <div className="flex justify-center ">
+                <div className=" absolute z-10 shadow-lg flex ml-20 ">
                     <DateRangePicker
                         ranges={date}
                         onChange={(e: any) => handleSelect(e)}
