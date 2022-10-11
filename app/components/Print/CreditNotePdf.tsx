@@ -41,7 +41,7 @@ const CreditNotePdf = ({
     ahllbillingService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
-        saveAs(response.data);
+        saveAs(response.data,`${creditNote?.customerInfo?.fullName}_creditNote.pdf`);
         // if (response?.status === 201) {
         //   window.close();
         // }
