@@ -4,9 +4,12 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, MedexOrderType, RefundMode } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  RefundMode,
+} from "../../models/MedexOrder";
 import MedexDocuments from "../../utilities/documents";
-
 
 const Message = ({
   apiSchemaData,
@@ -50,16 +53,19 @@ const Message = ({
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
   };
- 
+
   if (
     apiSchemaData?.cancelInfo === undefined ||
     apiSchemaData?.cancelInfo === null
   ) {
   } else {
     apiSchemaData.cancelInfo.cancelReason = reason;
-  } 
+  }
 
-  if (apiSchemaData?.status == MedexOrderStatus.PENDING || apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+  if (
+    apiSchemaData?.status == MedexOrderStatus.PENDING ||
+    apiSchemaData?.status == MedexOrderStatus.CLOSED
+  ) {
     // apiSchemaData["refundInfo"] = refundInfo;
   }
 
@@ -135,20 +141,23 @@ const Message = ({
     console.log(result.data.data, `blobyrll`);
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName
-    })
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    });
     setBlobUrl(blobUrl);
-    result.data.data.blobUrl = blobUrl
+    result.data.data.blobUrl = blobUrl;
     setLoading(false);
-    console.log( result.data.data.blobUrl, "testetstest")
+    console.log(result.data.data.blobUrl, "testetstest");
   };
   // console.log("blobbb", blobUrl);
 
   // apiSchemaData.refundInfo.refundTo = "";
   // apiSchemaData.refundInfo.refundMode = refundMode === null ? "" : refundMode;
   if (refundMode === RefundMode.BANK_TRANSFER) {
-   
-    console.log(apiSchemaData.refundInfo, refundDetailsBank,"refundDetailsBank");
+    console.log(
+      apiSchemaData.refundInfo,
+      refundDetailsBank,
+      "refundDetailsBank"
+    );
     apiSchemaData.refundInfo.bankDetails = refundDetailsBank;
     apiSchemaData.refundInfo.bankDetails.supportingDocuments = blobUrl;
     // console.log(refundDetailsBank, blobUrl )
@@ -159,7 +168,7 @@ const Message = ({
   }
   console.log(apiSchemaData, "apischemadatadatadata");
   console.log(refundDetailsBank, "bank details for state");
-  console.log(apiSchemaData.refundInfo, "refund updated check")
+  console.log(apiSchemaData.refundInfo, "refund updated check");
 
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
@@ -181,8 +190,8 @@ const Message = ({
           {/* {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <option value="employer">Employer</option>
           ) : null} */}
-          {/* <option value="customer">Customer</option>
-        </select> */} 
+        {/* <option value="customer">Customer</option>
+        </select> */}
 
         <select
           id="refundMode"
@@ -267,19 +276,22 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {apiSchemaData.refundInfo.bankDetails.supportingDocuments? (
-            <div className="py-4 col-start-2 col-span-3">
-              <dt className="text-sm font-medium text-gray-500">
-                Selected Documents
-              </dt>
-              <MedexDocuments
-                array={apiSchemaData.refundInfo.bankDetails.supportingDocuments}
-                nameKey={'documentName'}
-                urlKey={'url'}
-              />
-            </div>)
-            : ""
-          }
+              {apiSchemaData.refundInfo.bankDetails.supportingDocuments ? (
+                <div className="py-4 col-start-2 col-span-3">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Selected Documents
+                  </dt>
+                  <MedexDocuments
+                    array={
+                      apiSchemaData.refundInfo.bankDetails.supportingDocuments
+                    }
+                    nameKey={"documentName"}
+                    urlKey={"url"}
+                  />
+                </div>
+              ) : (
+                ""
+              )}
             </div>
           </div>
         </div>
