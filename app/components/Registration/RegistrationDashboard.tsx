@@ -39,7 +39,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [sponsorsList, setSponsorsList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [editStatus] = useState(router.query?.editStatus);
-  const [isViewMode, setIsViewMode] = useState(false);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData, setSchemaData] = useState<any>({});
@@ -1112,7 +1111,7 @@ useEffect(()=>{
                         render={({ field }) => (
                           <input
                             {...field}
-                            type="text"
+                            type="number"
                             name="mobileNumber"
                             id="mobileNumber"
                             maxLength={10}
@@ -2255,7 +2254,7 @@ useEffect(()=>{
                         rules={{ required: false }}
                       /> */}
                     </div>
-{console.log(docsUrl,"docs url data")}
+                      {console.log(docsUrl,"docs url data")}
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
                           <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">

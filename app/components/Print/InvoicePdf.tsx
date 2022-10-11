@@ -44,7 +44,6 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
   console.log(invoiceData, "InvoiceDataaaaa")
 
   const sendWindowUrl =async () => {
-    //alert('hii');
     let windowUrl =
       //"https://ahll.play.medeintegra.app" +
       //"https://ahll.play.medeintegra.app/print/invoicePdf?" +
@@ -66,6 +65,8 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
           window.close();
         }
         setPayment({ ...response?.data?.order, paymentlist });
+
+        console.log(response?.data?.order,paymentlist,"response?.data?.order");
       })
       .catch((err) => console.log(err.message));
     // console.log(billing, windowUrl, "window and billing");
@@ -95,13 +96,14 @@ function inWords (num:any) {
 if (invoiceData?.payments) {
   localTotalPaidAmount = invoiceData?.payments?.reduce(
   (accumulator: any, item: any) => {
+    console.log(Number(accumulator) + Number(item?.paymentAmount / 100),"accumulator");
   return Number(accumulator) + Number(item?.paymentAmount / 100);
     },
     0
     );
     //setTempTotalPaidAmount(localTotalPaidAmount);
     }
-
+      
     console.log(localTotalPaidAmount, "tempTotalPaidAmount")
 
   // if(invoiceData?.payments){
@@ -223,24 +225,6 @@ if (invoiceData?.payments) {
               >
                 S.NO
               </th>
-              {/* <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Rate Card
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Group
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Sub Group
-            </th> */}
               <th
                 scope="col"
                 className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
@@ -452,14 +436,14 @@ if (invoiceData?.payments) {
             <p className="text-gray-500">{`(Authorised Person)`}</p>
           </div> */}
           <div className="text-gray-500">
-            <span>Bill amount : </span>
-            {invoiceData?.totalAmount}
+            <span>Bill amount : &nbsp; </span>
+             Rs.{invoiceData?.totalAmount}
             <br/>
-            <span>Total Discount : </span>
-            {invoiceData?.customerInfo.discountInfo}
+            <span>Total Discount : &nbsp; </span>
+             Rs.{invoiceData?.totalAmount-localTotalPaidAmount}
             <br/>
-            <span>Patient Payment : </span>
-            {invoiceData?.payments?.[0]?.paymentAmount/100}
+            <span>Patient Payment : &nbsp; </span>
+             Rs.{localTotalPaidAmount}
             <br/>
             <p className="pt-4 mb-16 text-gray-500">{`Authorized Signature`}</p>
           </div>
