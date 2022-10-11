@@ -247,6 +247,15 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
+
+    if(refundMode === "" || refundMode === null || reason  === "" || reason === null){
+      setTitleDatavalue("Please Select Refund Mode");
+        setOpen(true);
+        return;
+    }
+
+
+    
     if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
         reason === null ||
