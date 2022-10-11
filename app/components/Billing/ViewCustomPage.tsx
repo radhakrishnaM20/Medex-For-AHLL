@@ -98,6 +98,8 @@ const ViewCustomPage = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
   const [quantity, setQuantity] = useState()
   const [orderId, setOrderId] = useState("");
   const [qtyAlert, setQtyAlert] = useState(false);
@@ -1217,8 +1219,9 @@ const ViewCustomPage = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          totalRefundedAmount = {totalRefundedAmount}
+          setTotalRefundedAmount = {setTotalRefundedAmount}
           cancelledItems={cancelledItems}
-
         />
       </div>
 
