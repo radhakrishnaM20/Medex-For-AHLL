@@ -8,6 +8,7 @@ export default function DownloadPopup({ open, setOpen }: any) {
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [download, setDownload] = useState(false);
+  const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
@@ -25,7 +26,7 @@ export default function DownloadPopup({ open, setOpen }: any) {
         as="div"
         className="relative z-10"
         initialFocus={cancelButtonRef}
-        onClose={setOpen}
+        onClose={setIsBrowser}
       >
         <Transition.Child
           as={Fragment}

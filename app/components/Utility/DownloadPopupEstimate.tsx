@@ -9,6 +9,7 @@ import { saveAs } from "file-saver";
 export default function DownloadPopupEstimate({ open, setOpen, orderID }: any) {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [downloadEstimate, setDownloadEstimate] = useState(false);
+  const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
   
 
@@ -37,7 +38,7 @@ export default function DownloadPopupEstimate({ open, setOpen, orderID }: any) {
         as="div"
         className="relative z-10"
         initialFocus={cancelButtonRef}
-        onClose={setOpen}
+        onClose={setIsBrowser}
       >
         <Transition.Child
           as={Fragment}
