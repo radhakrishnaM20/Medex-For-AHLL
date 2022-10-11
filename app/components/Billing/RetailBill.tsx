@@ -1395,21 +1395,7 @@ const RetailBill = () => {
 
           <visitDetails />
 
-          {/* <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-            mappedItems={mappedItems}
-            setMappedItems={setMappedItems}
-            isDiscountEnabled={getDiscountStatus}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            cancelApproval={true}
-          /> */}
-          <RetailItemsList
+          <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
@@ -1423,7 +1409,6 @@ const RetailBill = () => {
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
           />
-
 
           {getDiscountStatus ? (
             <ApplyDiscount
