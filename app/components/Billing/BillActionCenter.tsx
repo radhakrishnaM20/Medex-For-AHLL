@@ -101,6 +101,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -247,6 +248,15 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
+
+    if(refundMode === "" || refundMode === null || reason  === "" || reason === null){
+      setTitleDatavalue("Please Select Refund Mode");
+        setOpen(true);
+        return;
+    }
+
+
+    
     if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
         reason === null ||
@@ -686,7 +696,10 @@ const BillActionCenter = ({
               ) : null}
 
         {ApiData?.status === MedexOrderStatus.NEW ||
-              ApiData?.status === MedexOrderStatus.OPEN ? (       
+              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ) ||
+              (ApiData?.status !== MedexOrderStatus.OPEN  && ApiData?.orderType !== MedexOrderType?.CUSTOM) ||
+              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS )
+              ? (       
               <div>
                   <button
                     onClick={updateHandler}

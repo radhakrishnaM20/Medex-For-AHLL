@@ -98,6 +98,8 @@ const ViewCustomPage = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
   const [quantity, setQuantity] = useState()
   const [orderId, setOrderId] = useState("");
   const [qtyAlert, setQtyAlert] = useState(false);
@@ -217,7 +219,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
         //  apiSchemaFormat.maxCustomPrice = 0;
-        apiSchemaFormat.customPriceRemarks = "";
+        apiSchemaFormat.customPriceRemarks = medexOrder?.customPriceRemarks;
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -856,6 +858,7 @@ const ViewCustomPage = () => {
     // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
+  console.log("Custom Remarks111", apiSchemaData);
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
@@ -1189,21 +1192,7 @@ const ViewCustomPage = () => {
       </div> */}
 
       <div>
-        {/* <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          updateHandler={updateHandler}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-        // isDiscountEnabled={getDiscountStatus}
-        /> */}
-        <CustomItemsList
+        <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
@@ -1230,8 +1219,9 @@ const ViewCustomPage = () => {
           setCheckoutHide={setCheckoutHide}
           totalRefundableAmount={totalRefundableAmount}
           setTotalRefundableAmount={setTotalRefundableAmount}
+          totalRefundedAmount = {totalRefundedAmount}
+          setTotalRefundedAmount = {setTotalRefundedAmount}
           cancelledItems={cancelledItems}
-
         />
       </div>
 

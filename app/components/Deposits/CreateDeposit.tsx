@@ -339,6 +339,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
       }
     });
   };
+  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11")
 
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);

@@ -82,6 +82,8 @@ const RetailBill = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
 
 
   let estimateRoutingStatus = false;
@@ -1393,21 +1395,7 @@ const RetailBill = () => {
 
           <visitDetails />
 
-          {/* <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-            mappedItems={mappedItems}
-            setMappedItems={setMappedItems}
-            isDiscountEnabled={getDiscountStatus}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            cancelApproval={true}
-          /> */}
-          <RetailItemsList
+          <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
@@ -1421,7 +1409,6 @@ const RetailBill = () => {
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
           />
-
 
           {getDiscountStatus ? (
             <ApplyDiscount
@@ -1448,6 +1435,8 @@ const RetailBill = () => {
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
             cancelledItems={cancelledItems}
 
           />

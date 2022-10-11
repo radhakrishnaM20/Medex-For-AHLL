@@ -87,6 +87,7 @@ const CustomApproval = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
 
 
   let estimateRoutingStatus = false;
@@ -176,14 +177,20 @@ const CustomApproval = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        setTableItemData(medexOrder?.lineItems);
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+        });
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -223,7 +230,15 @@ const CustomApproval = () => {
 
         apiSchemaFormat.customPriceRemarks = "";
 
-        setTableItemData(medexOrder?.lineItems);
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
+
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(
@@ -231,124 +246,113 @@ const CustomApproval = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
       }
       console.log(amountPaid, "amount paid variable");
-      if (queryId) {
-        vistId = queryId;
-        const medexOrder = await AHLLBilling.getPDetailsByVisit(
-          queryId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        );
-        //**************** Date Handler Function From reUsble Function Component starts  ******************/
-        const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
-        apiSchemaFormat.orderDisplayId = "";
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
-        apiSchemaFormat.customerInfo.appUserId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
-        apiSchemaFormat.customerInfo.appUserDisplayId =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
-        apiSchemaFormat.customerInfo.fullName =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
-        apiSchemaFormat.customerInfo.phone =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
-        apiSchemaFormat.customerInfo.email =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-        apiSchemaFormat.customerInfo.age =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.age;
-        apiSchemaFormat.customerInfo.gender =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-        apiSchemaFormat.customerInfo.address =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
 
-        apiSchemaFormat.rateCardInfo.rateCardId = "";
-        apiSchemaFormat.rateCardInfo.rateCardName = "";
+      // if (queryId) {
+      //   vistId = queryId;
+      //   const medexOrder = await AHLLBilling.getPDetailsByVisit(
+      //     queryId,
+      //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      //   );
+      //   //**************** Date Handler Function From reUsble Function Component starts  ******************/
+      //   const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
+      //   console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
+      //   apiSchemaFormat.orderDisplayId = "";
+      //   apiSchemaFormat.customerInfo.medexUid =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
+      //   apiSchemaFormat.customerInfo.appUserId =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
+      //   apiSchemaFormat.customerInfo.appUserDisplayId =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
+      //   apiSchemaFormat.customerInfo.fullName =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
+      //   apiSchemaFormat.customerInfo.phone =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
+      //   apiSchemaFormat.customerInfo.email =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
+      //   apiSchemaFormat.customerInfo.age =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.age;
+      //   apiSchemaFormat.customerInfo.gender =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
+      //   apiSchemaFormat.customerInfo.address =
+      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
 
-        apiSchemaFormat.referralInfo.referrerId = "";
-        apiSchemaFormat.referralInfo.referrerType = "";
-        apiSchemaFormat.referralInfo.referrerName = "";
-        apiSchemaFormat.referralInfo.referrerNameId = "";
+      //   apiSchemaFormat.rateCardInfo.rateCardId = "";
+      //   apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+      //   apiSchemaFormat.referralInfo.referrerId = "";
+      //   apiSchemaFormat.referralInfo.referrerType = "";
+      //   apiSchemaFormat.referralInfo.referrerName = "";
+      //   apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.agreementInfo.agreementId = "";
-        apiSchemaFormat.agreementInfo.agreementName = "";
-        apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
-        apiSchemaFormat.lineItems = [];
+      //   apiSchemaFormat.employerInfo.employerId =
+      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+      //   apiSchemaFormat.employerInfo.employerName =
+      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+      //   apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+      //     medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+      //   apiSchemaFormat.employerInfo.employerAddress =
+      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
-        apiSchemaFormat.totalAmount = 0;
-        apiSchemaFormat.employerToPay = 0;
-        apiSchemaFormat.customerToPay = 0;
-        apiSchemaFormat.amountPaid = 0;
+      //   apiSchemaFormat.agreementInfo.agreementId = "";
+      //   apiSchemaFormat.agreementInfo.agreementName = "";
+      //   apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
+      //   apiSchemaFormat.lineItems = [];
 
-        apiSchemaFormat.openInfo.openedAt = "";
-        apiSchemaFormat.openInfo.openedBy = "";
-        apiSchemaFormat.openInfo.description = "";
+      //   apiSchemaFormat.totalAmount = 0;
+      //   apiSchemaFormat.employerToPay = 0;
+      //   apiSchemaFormat.customerToPay = 0;
+      //   apiSchemaFormat.amountPaid = 0;
 
-        apiSchemaFormat.closedInfo.closedAt = "";
-        apiSchemaFormat.closedInfo.closedBy = "";
-        apiSchemaFormat.closedInfo.description = "";
+      //   apiSchemaFormat.openInfo.openedAt = "";
+      //   apiSchemaFormat.openInfo.openedBy = "";
+      //   apiSchemaFormat.openInfo.description = "";
 
-        apiSchemaFormat.cancelInfo.cancelledAt = "";
-        apiSchemaFormat.cancelInfo.cancelledBy = "";
-        apiSchemaFormat.cancelInfo.cancelReason = "";
-        apiSchemaFormat.cancelInfo.description = "";
+      //   apiSchemaFormat.closedInfo.closedAt = "";
+      //   apiSchemaFormat.closedInfo.closedBy = "";
+      //   apiSchemaFormat.closedInfo.description = "";
 
-        apiSchemaFormat.payments = [];
-        apiSchemaFormat.supportedDocuments = [];
-        apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
+      //   apiSchemaFormat.cancelInfo.cancelledAt = "";
+      //   apiSchemaFormat.cancelInfo.cancelledBy = "";
+      //   apiSchemaFormat.cancelInfo.cancelReason = "";
+      //   apiSchemaFormat.cancelInfo.description = "";
 
-        apiSchemaFormat.customPriceRemarks = "";
+      //   apiSchemaFormat.payments = [];
+      //   apiSchemaFormat.supportedDocuments = [];
+      //   apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
+      //   apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
 
-        setTableItemData([]);
-        //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          apiSchemaData,
-          "apiSchemaFormat-apiSchemaData"
-        );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-            console.log(
-              getDiscStatus,
-              res?.preferenceInfo?.isDiscountEnabled &&
-                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
-              "disc status"
-            );
-          }
-        });
-      }
+      //   apiSchemaFormat.customPriceRemarks = "";
+
+      //  // setTableItemData([]);
+      //   //apiSchemaData.push(apiSchemaFormat)
+      //   setApiSchemaData(apiSchemaFormat);
+      //   console.log(
+      //     apiSchemaFormat,
+      //     apiSchemaData,
+      //     "apiSchemaFormat-apiSchemaData"
+      //   );
+      //   const callingPreference =
+      //     await ahllbillingPrefernceService.getPreferences();
+      //   callingPreference?.data?.preferences?.map((res) => {
+      //     if (res?.preferenceType === "BILLING") {
+      //       let getDiscStatus =
+      //         res?.preferenceInfo?.isDiscountEnabled &&
+      //         medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+      //           ? true
+      //           : false;
+      //       setGetDiscountStatus(getDiscStatus ? true : false);
+      //       console.log(
+      //         getDiscStatus,
+      //         res?.preferenceInfo?.isDiscountEnabled &&
+      //           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
+      //         "disc status"
+      //       );
+      //     }
+      //   });
+      // }
+
       console.log("calling preference");
     } catch (error: any) {
       console.log(error.message);
@@ -710,6 +714,10 @@ const CustomApproval = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  useEffect(() => {
+    setMappedItems(apiSchemaData?.lineItems);
+    setTableItemData(apiSchemaData?.lineItems);
+  }, [apiSchemaData]);
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
@@ -851,56 +859,58 @@ const CustomApproval = () => {
     console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
-  console.log(apiSchemaData,"asdhakjhdkahsdhajksd")
+  console.log(apiSchemaData, "asdhakjhdkahsdhajksd");
 
   return (
     <>
-    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-
-       <div >
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
+      <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+        <div>
+          <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
           />
-        ) : null}
-      </div>
-      <div className="flex">
-        <CustomApprovalAction
-          ApiData={apiSchemaData}
-          updateHandler={updateHandler}
-          EstimateHandler={EstimateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          setApiSchemaData={setApiSchemaData}
-          approveCustomOrder={approveCustomOrder}
-          onClickRejectionHandler={onClickRejectionHandler}
-          rejectRemarks={rejectRemarks}
-          setRejectRemarks={setRejectRemarks}
-          showRejectModal={showRejectModal}
-          setShowRejectModal={setShowRejectModal}
-        />
-        {loading ? <Loader loading={loading} /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
-      {/* <div>
+        </div>
+        <div>
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+            />
+          ) : null}
+        </div>
+        <div className="flex">
+          <CustomApprovalAction
+            ApiData={apiSchemaData}
+            updateHandler={updateHandler}
+            EstimateHandler={EstimateHandler}
+            partialAmountChange={partialAmountChange}
+            canceRefund={canceRefund}
+            partialPayHandler={partialPayHandler}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            tableItemData={tableItemData}
+            setApiSchemaData={setApiSchemaData}
+            approveCustomOrder={approveCustomOrder}
+            onClickRejectionHandler={onClickRejectionHandler}
+            rejectRemarks={rejectRemarks}
+            setRejectRemarks={setRejectRemarks}
+            showRejectModal={showRejectModal}
+            setShowRejectModal={setShowRejectModal}
+          />
+          {loading ? <Loader loading={loading} /> : null}
+        </div>
+        <div>
+          <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
+        <div>
+          <Reffered
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+          />
+        </div>
+        {/* <div>
         {
           apiSchemaData?.rejectInfo?.rejectedReason ?
             <div style={{ marginTop: "10%" }}>
@@ -909,61 +919,61 @@ const CustomApproval = () => {
         }
       </div> */}
 
-     
-
-      {/* <div>
+        {/* <div>
         {
           ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
-      <div>
-        <CustomPriceRemarks
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-        />
-      </div>
-      <div>
-        <ItemsList
-           ApiData={apiSchemaData}
-           setApiSchemaData={setApiSchemaData}
-           setTableItemData={setTableItemData}
-           tableItemData={tableItemData}
-           setHideCancel={setHideCancel}
-           hidecancel={hidecancel}
-           mappedItems={mappedItems}
-           setMappedItems={setMappedItems}
-           updateHandler={updateHandler}
-           cancelledItems={cancelledItems}
-           setCancelledItems={setCancelledItems}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          ApiData={apiSchemaData}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-          totalRefundableAmount={totalRefundableAmount}
-          setTotalRefundableAmount={setTotalRefundableAmount}
-        />
-      </div>
-
-      <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
+        <div>
+          <CustomPriceRemarks
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
           />
-        ) : null}
-      </div>
-      </div>
+        </div>
+        <div>
+          {console.log(mappedItems, "mapped in custom approval")}
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            updateHandler={updateHandler}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+          />
+        </div>
+        <div>
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            hidecancel={hidecancel}
+            ApiData={apiSchemaData}
+            mappedItems={mappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
+          />
+        </div>
 
+        <div>
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+            />
+          ) : null}
+        </div>
+      </div>
     </>
   );
 };

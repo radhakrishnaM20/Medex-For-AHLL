@@ -88,6 +88,7 @@ const CorporateBill = () => {
   const [showEstimatePopup, setShowEstimatePopup] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [orderId,setOrderId]=useState('')
 
   let estimateRoutingStatus = false;
@@ -665,9 +666,9 @@ const CorporateBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
-          router.push(
-            `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`
-          );
+          // router.push(
+          //   `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`
+          // );
         }
       } else {
         updateOpenOrder();
@@ -916,6 +917,8 @@ const CorporateBill = () => {
                   setCheckoutHide={setCheckoutHide}
                   totalRefundableAmount={totalRefundableAmount}
                   setTotalRefundableAmount={setTotalRefundableAmount}
+                  totalRefundedAmount = {totalRefundedAmount}
+                  setTotalRefundedAmount = {setTotalRefundedAmount}
                   cancelledItems={cancelledItems}
 
                 />

@@ -74,9 +74,10 @@ const Message = ({
     setRefundMode(e.target.value);
   };
 
-  const handleRefundToChange = (e: any) => {
-    setRefundTo("");
-  };
+  console.log("refund mode selected value", refundMode)
+  // const handleRefundToChange = (e: any) => {
+  //   setRefundTo("");
+  // };
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;

@@ -66,6 +66,8 @@ const RetailBill = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
 
 
 
@@ -617,6 +619,10 @@ const RetailBill = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility]);
+  useEffect(()=>{
+    setMappedItems(apiSchemaData?.lineItems)
+    setTableItemData(apiSchemaData?.lineItems)
+  },[apiSchemaData])
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
@@ -959,6 +965,8 @@ const RetailBill = () => {
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             cancelledItems={cancelledItems}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
 
           />
         </div>
