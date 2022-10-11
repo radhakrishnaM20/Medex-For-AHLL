@@ -118,7 +118,7 @@ const BillTotal = ({
     console.log(apiSchemaData, tableItemData, "due amount");
     //  apiSchemaData.employerToPay = localSponshipAmount;
 
-    if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
+    if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
           ? apiSchemaData?.totalAmount

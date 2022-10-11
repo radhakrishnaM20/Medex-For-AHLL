@@ -9,9 +9,8 @@ import { useRouter } from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-import DailogBox from "../Billing/DailogBox";
+import DepositDailogBox from "./DepositDialogBox";
 import depositservice from "../../services/deposit.service";
-
 
 class ApprovalType {
     static APPROVED = "Approved"
@@ -76,13 +75,13 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         }
 
 
-        if (selectedApproval.title === ApprovalType.APPROVED) {
-            if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
-                setTitleDatavalue("Please Enter Approval Amount");
-                setOpen(true)
-                return;
-            }
-        }
+        // if (selectedApproval.title === ApprovalType.APPROVED) {
+        //     if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
+        //         setTitleDatavalue("Please Enter Approval Amount");
+        //         setOpen(true)
+        //         return;
+        //     }
+        // }
       
         if (selectedApproval.title === ApprovalType.APPROVED) {
             const creditNoteShema = {
@@ -147,6 +146,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                    // setTitleDatavalue("Updated Successfully");
                    // setOpen(true)
                     location.reload();
+
                 }
                 else {
                     setTitleDatavalue("Something went wrong....!");
@@ -157,7 +157,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
 
 
-        
+
         if(
             selectedApproval.title === ApprovalType.REJECTED
         ) {
@@ -174,6 +174,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 if (res?.data?.status == "Success") {
                     setTitleDatavalue("Updated Successfully");
                     setOpen(true)
+                
                 }
                 else {
                     setTitleDatavalue("Something went wrong....!");
@@ -187,7 +188,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
     }
     return (
         <>
-            <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+            <DepositDailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
             <div className="w-full">
@@ -209,7 +210,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                     }
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
-                        {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
+                        {/* {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                             <div>
                                 <div>
                                     <input
@@ -223,7 +224,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                                 </div>
                             </div>
                         )
-                        }
+                        } */}
                         {
                             (selectedApproval.title === ApprovalType.REJECTED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                                 <div>
@@ -313,7 +314,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 </div>
             </div>
             <div>
-                <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+                <DepositDailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
             </div>
         </>
     );
