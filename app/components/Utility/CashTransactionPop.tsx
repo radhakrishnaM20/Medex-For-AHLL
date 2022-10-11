@@ -8,7 +8,9 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   //const [download, setDownload] = useState(false);
+  const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
+  
 
   const sendWindowUrl = () => {
     setDownload(true);
@@ -32,7 +34,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
         as="div"
         className="relative z-10"
         initialFocus={cancelButtonRef}
-        onClose={setOpen}
+        onClose={setIsBrowser}
       >
         <Transition.Child
           as={Fragment}

@@ -7,6 +7,7 @@ import CreditNotePdf from "../Print/CreditNotePdf";
 export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [downloadCreditNote, setDownloadCreditNote] = useState(false);
+  const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
 
   const sendWindowUrl = () => {
@@ -27,7 +28,7 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
         as="div"
         className="relative z-10"
         initialFocus={cancelButtonRef}
-        onClose={setOpen}
+        onClose={setIsBrowser}
       >
         <Transition.Child
           as={Fragment}

@@ -87,6 +87,7 @@ const CustomApproval = () => {
   const [checkoutHide, setCheckoutHide] = useState(false);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
 
 
   let estimateRoutingStatus = false;
@@ -176,14 +177,20 @@ const CustomApproval = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        setTableItemData(medexOrder?.lineItems);
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+        });
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -223,7 +230,15 @@ const CustomApproval = () => {
 
         apiSchemaFormat.customPriceRemarks = "";
 
-        setTableItemData(medexOrder?.lineItems);
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
+
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(
@@ -231,19 +246,6 @@ const CustomApproval = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
       }
       console.log(amountPaid, "amount paid variable");
 
@@ -712,10 +714,10 @@ const CustomApproval = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  useEffect(()=>{
-    setMappedItems(apiSchemaData?.lineItems)
-    setTableItemData(apiSchemaData?.lineItems)
-  },[apiSchemaData])
+  useEffect(() => {
+    setMappedItems(apiSchemaData?.lineItems);
+    setTableItemData(apiSchemaData?.lineItems);
+  }, [apiSchemaData]);
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
@@ -857,56 +859,58 @@ const CustomApproval = () => {
     console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
-  console.log(apiSchemaData,"asdhakjhdkahsdhajksd")
+  console.log(apiSchemaData, "asdhakjhdkahsdhajksd");
 
   return (
     <>
-    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-
-       <div >
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
+      <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+        <div>
+          <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
           />
-        ) : null}
-      </div>
-      <div className="flex">
-        <CustomApprovalAction
-          ApiData={apiSchemaData}
-          updateHandler={updateHandler}
-          EstimateHandler={EstimateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          setApiSchemaData={setApiSchemaData}
-          approveCustomOrder={approveCustomOrder}
-          onClickRejectionHandler={onClickRejectionHandler}
-          rejectRemarks={rejectRemarks}
-          setRejectRemarks={setRejectRemarks}
-          showRejectModal={showRejectModal}
-          setShowRejectModal={setShowRejectModal}
-        />
-        {loading ? <Loader loading={loading} /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
-      {/* <div>
+        </div>
+        <div>
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+            />
+          ) : null}
+        </div>
+        <div className="flex">
+          <CustomApprovalAction
+            ApiData={apiSchemaData}
+            updateHandler={updateHandler}
+            EstimateHandler={EstimateHandler}
+            partialAmountChange={partialAmountChange}
+            canceRefund={canceRefund}
+            partialPayHandler={partialPayHandler}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            tableItemData={tableItemData}
+            setApiSchemaData={setApiSchemaData}
+            approveCustomOrder={approveCustomOrder}
+            onClickRejectionHandler={onClickRejectionHandler}
+            rejectRemarks={rejectRemarks}
+            setRejectRemarks={setRejectRemarks}
+            showRejectModal={showRejectModal}
+            setShowRejectModal={setShowRejectModal}
+          />
+          {loading ? <Loader loading={loading} /> : null}
+        </div>
+        <div>
+          <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
+        <div>
+          <Reffered
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+          />
+        </div>
+        {/* <div>
         {
           apiSchemaData?.rejectInfo?.rejectedReason ?
             <div style={{ marginTop: "10%" }}>
@@ -915,62 +919,61 @@ const CustomApproval = () => {
         }
       </div> */}
 
-     
-
-      {/* <div>
+        {/* <div>
         {
           ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
-      <div>
-        <CustomPriceRemarks
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-        />
-      </div>
-      <div>
-        {console.log(mappedItems,'mapped in custom approval')}
-        <ItemsList
-           ApiData={apiSchemaData}
-           setApiSchemaData={setApiSchemaData}
-           setTableItemData={setTableItemData}
-           tableItemData={tableItemData}
-           setHideCancel={setHideCancel}
-           hidecancel={hidecancel}
-           mappedItems={mappedItems}
-           setMappedItems={setMappedItems}
-           updateHandler={updateHandler}
-           cancelledItems={cancelledItems}
-           setCancelledItems={setCancelledItems}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          ApiData={apiSchemaData}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-          totalRefundableAmount={totalRefundableAmount}
-          setTotalRefundableAmount={setTotalRefundableAmount}
-        />
-      </div>
-
-      <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
+        <div>
+          <CustomPriceRemarks
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
           />
-        ) : null}
-      </div>
-      </div>
+        </div>
+        <div>
+          {console.log(mappedItems, "mapped in custom approval")}
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            updateHandler={updateHandler}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+          />
+        </div>
+        <div>
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            hidecancel={hidecancel}
+            ApiData={apiSchemaData}
+            mappedItems={mappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
+          />
+        </div>
 
+        <div>
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+            />
+          ) : null}
+        </div>
+      </div>
     </>
   );
 };
