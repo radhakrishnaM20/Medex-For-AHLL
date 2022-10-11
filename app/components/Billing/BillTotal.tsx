@@ -121,7 +121,7 @@ const BillTotal = ({
     console.log(apiSchemaData, tableItemData, "due amount");
     //  apiSchemaData.employerToPay = localSponshipAmount;
 
-    if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
+    if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
           ? apiSchemaData?.totalAmount
@@ -501,7 +501,17 @@ const BillTotal = ({
     apiSchemaData.customerToPay = localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
 
-    totalBillData();
+    setApiSchemaData(apiSchemaData);
+    setTotalBillAmount(Math.round(localTotalBillAmount));
+    setTotalPaidAmount(localTotalPaidAmount);
+    setSponsorshipTotalAmount(localSponshipAmount);
+    setTotalDueAmount(localTotalDueAmount);
+    // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
+    setTotalRefundableAmount(localTotalRefundableAmount);
+    setTotalRefundedAmount(localTotalRefundedAmount);
+    setTotalAfterDiscount(localTotalAfterDiscount);
+
+    // totalBillData();
     // setApiSchemaData((schema:any) =>{
     //   schema.customerToPay = localTotalDueAmount,
     //   schema.employerToPay = localSponshipAmount,
@@ -534,6 +544,7 @@ const BillTotal = ({
     setTotalPaidAmount(localTotalPaidAmount);
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);
+    // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
