@@ -199,7 +199,17 @@ function DepositDashboard() {
                                 // // contest?.skus?.itemType!=="package" && contest?.depositStatus === DepositStatus.CLOSED)
                                 //   )
                                 // }
-                    
+                                disabled={
+                                  //   contest?.skus?.[0]?.quantity <=
+                                  //     contest?.convertedInfo?.length ||
+                                     contest?.depositStatus ===
+                                      DepositStatus.CANCELLATION_IN_PROGRESS ||
+                                     contest?.depositStatus ===
+                                      DepositStatus.CANCELLED 
+                                  //     //||
+                                  //   // contest?.depositStatus ===
+                                  //   //   DepositStatus.CLOSED
+                                   }
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",
