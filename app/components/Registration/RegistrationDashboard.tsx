@@ -9,9 +9,6 @@ import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
-import { title } from "process";
-//import { sendData } from "../Home/SearchCommandPalette";
-import { quartersToYears } from "date-fns";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
@@ -819,20 +816,8 @@ useEffect(()=>{
                         type="text"
                         name="firstName"
                         disabled={disabled}
-                        //disabled={disableFunction()}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        // onChange={(e) => field.onChange((ee:any) => {
-                        //   return {...generalDetails, firstName: ee.target.value}
-                        // })}
-                        // onChange={(e) => {
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     firstName: e.target.value,
-                        //   });
-                        //   field.onChange(e.target.value);
-                        // }}
-                        // value={field.value}
                         placeholder="First Name"
                       />
                     )}
@@ -871,7 +856,6 @@ useEffect(()=>{
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         placeholder="Middle Name"
                         value={field?.value}
-                        //value={generalDetails?.middleName}
                       />
                     )}
                     name="middleName"
@@ -895,15 +879,7 @@ useEffect(()=>{
                         disabled={disabled}
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        // onChange={(e) => {
-                        //   setGeneralDetails({
-                        //     ...generalDetails,
-                        //     lastName: e.target.value,
-                        //   });
-                        //   field.onChange(e.target.value);
-                        // }}
                         placeholder="Last Name"
-                        // value={field?.value}
                       />
                     )}
                     name="lastName"
@@ -929,7 +905,6 @@ useEffect(()=>{
                               <input
                                 {...field}
                                 id={gender}
-                                //name="notification-method"
                                 type="radio"
                                 disabled={disabled}
                                 radioGroup="a"
@@ -1000,7 +975,6 @@ useEffect(()=>{
                               field.onChange(moment(e.target.value).unix());
                             }}
                             value={dateValue}
-                            //autoComplete="date-of-birth"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
                         )}
@@ -1039,7 +1013,6 @@ useEffect(()=>{
                               });
                               field.onChange(e.target.value);
                             }}
-                            // value={field?.value}
                           />
                         )}
                         name="age"
@@ -1074,13 +1047,6 @@ useEffect(()=>{
                             maxLength={10}
                             id="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setGeneralDetails({
-                            //     ...generalDetails,
-                            //     mobileNumber: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
                             value={
                               router?.query?.userPhoneNumber
                                 ? router?.query?.userPhoneNumber
@@ -1124,7 +1090,6 @@ useEffect(()=>{
                               });
                               field.onChange(e.target.value);
                             }}
-                            // value={field?.value}
                           />
                         )}
                         name="altMobileNumber"
@@ -1160,7 +1125,6 @@ useEffect(()=>{
                               });
                               field.onChange(e.target.value);
                             }}
-                            // value={field?.value}
                           />
                         )}
                         name="emailId"
@@ -1208,14 +1172,6 @@ useEffect(()=>{
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setIdentificationDetails({
-                            //     ...identificationDetails,
-                            //     addressProof: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="No ID Proof Available">
@@ -1262,15 +1218,6 @@ useEffect(()=>{
                             placeholder="Identification Number"
                             autoComplete="IdentificationNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setIdentificationDetails({
-                            //     ...identificationDetails,
-                            //     addressProofNumber: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            //value={identificationDetails?.addressProofNumber}
-                            // value={field?.value}
                           />
                         )}
                         name="IdentificationNumber"
@@ -1309,15 +1256,6 @@ useEffect(()=>{
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     maritalStatus: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            //value={personalInfo?.maritalStatus}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="Not applicable">
@@ -1351,15 +1289,6 @@ useEffect(()=>{
                             name="occupation"
                             autoComplete="occupation"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     occupation: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            //value={personalInfo?.occupation}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="Clerical/Shop Owner">
@@ -1403,15 +1332,6 @@ useEffect(()=>{
                             name="religion"
                             autoComplete="religion"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     religion: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={personalInfo?.religion}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="Hindu">Hindu</option>
@@ -1444,15 +1364,6 @@ useEffect(()=>{
                             name="incomeGroup"
                             autoComplete="incomeGroup"
                             className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     incomeGroup: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={generalDetails?.incomeGroup}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="HIGH">HIGH</option>
@@ -1481,15 +1392,6 @@ useEffect(()=>{
                             name="education"
                             autoComplete="education"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     education: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={personalInfo?.education}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="Graduate/Post Graduate">
@@ -1532,15 +1434,6 @@ useEffect(()=>{
                             name="bloodGroup"
                             autoComplete="bloodGroup"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     bloodGroup: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={generalDetails?.bloodGroup}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="Unknown">Unknown</option>
@@ -1590,15 +1483,6 @@ useEffect(()=>{
                             name="relationType"
                             autoComplete="relationType"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     relationType: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={personalInfo?.relationType}
-                            // value={field?.value}
                           >
                             <option>SELECT</option>
                             <option value="S/O">S/O</option>
@@ -1627,15 +1511,6 @@ useEffect(()=>{
                             name="relativeName"
                             autoComplete="relativeName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     relativeName: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            //value={personalInfo?.relativeName}
-                            // value={field?.value}
                           />
                         )}
                         name="relativeName"
@@ -1658,15 +1533,6 @@ useEffect(()=>{
                             name="mothersName"
                             autoComplete="mothersName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setPersonalInfo({
-                            //     ...personalInfo,
-                            //     mothersName: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={personalInfo?.mothersName}
-                            // value={field?.value}
                           />
                         )}
                         name="mothersName"
@@ -1704,14 +1570,6 @@ useEffect(()=>{
                             name="location"
                             autoComplete="location"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     location: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={field?.value}
                           />
                         )}
                         name="location"
@@ -1739,15 +1597,6 @@ useEffect(()=>{
                             name="area"
                             autoComplete="area"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     area: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={temporaryAddress?.area}
-                            // value={field?.value}
                           />
                         )}
                         name="area"
@@ -1770,14 +1619,6 @@ useEffect(()=>{
                             name="city"
                             autoComplete="city"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     city: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={field?.value}
                           />
                         )}
                         name="city"
@@ -1805,13 +1646,6 @@ useEffect(()=>{
                             name="state"
                             autoComplete="state"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     state: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
                             value={field?.value}
                           />
                         )}
@@ -1840,14 +1674,6 @@ useEffect(()=>{
                             name="country"
                             autoComplete="country"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     country: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={field?.value}
                           />
                         )}
                         name="country"
@@ -1871,15 +1697,6 @@ useEffect(()=>{
                             type="number"
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setTemporaryAddress({
-                            //     ...temporaryAddress,
-                            //     pincode: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={temporaryAddress?.pincode}
-                            // value={field?.value}
                           />
                         )}
                         name="pincode"
@@ -1924,14 +1741,6 @@ useEffect(()=>{
                               name="location"
                               autoComplete="location"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     location: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.location}
                               value={field?.value}
                             />
                           )}
@@ -1955,15 +1764,6 @@ useEffect(()=>{
                               name="area"
                               autoComplete="area"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     area: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.area}
-                              // value={field?.value}
                             />
                           )}
                           name="parmanentarea"
@@ -1986,15 +1786,6 @@ useEffect(()=>{
                               name="city"
                               autoComplete="city"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     city: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.city}
-                              // value={field?.value}
                             />
                           )}
                           name="parmanentcity"
@@ -2017,15 +1808,6 @@ useEffect(()=>{
                               name="state"
                               autoComplete="state"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     state: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.state}
-                              // value={field?.value}
                             />
                           )}
                           name="parmenentstate"
@@ -2048,15 +1830,6 @@ useEffect(()=>{
                               name="country"
                               autoComplete="country"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     country: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.country}
-                              // value={field?.value}
                             />
                           )}
                           name="permanentCountry"
@@ -2080,14 +1853,6 @@ useEffect(()=>{
                               name="pincode"
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              // onChange={(e) => {
-                              //   setPermanentAddress({
-                              //     ...permanentAddress,
-                              //     pincode: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              // value={permanentAddress?.pincode}
                             />
                           )}
                           name="permanentPincode"
@@ -2163,14 +1928,6 @@ useEffect(()=>{
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setEmployerInfo({
-                            //     ...employerInfo,
-                            //     employeeId: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            //value={employerInfo?.employeeId}
                           />
                         )}
                         name="EmployeeId"
@@ -2228,31 +1985,6 @@ useEffect(()=>{
                         ) : // ))
                         null}
                       </div>
-                      {/* <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="DocumentName"
-                            id="DocumentName"
-                            placeholder="Document Name"
-                            autoComplete="Document Name"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            // onChange={(e) => {
-                            //   setEmployerInfo({
-                            //     ...employerInfo,
-                            //     name: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            // value={employerInfo?.documents.name}
-                            // value={field?.value}
-                         /> 
-                        )}
-                        name="DocumentName"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
                     </div>
                       {console.log(docsUrl,"docs url data")}
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
@@ -2270,7 +2002,6 @@ useEffect(()=>{
                             <input
                               type="file"
                               className="hidden"
-                              // defaultFile={blobUrl}
                               onChange={(e) => uploadDocuments(e)}
                             />
                           </label>
@@ -2305,12 +2036,6 @@ useEffect(()=>{
                           ref={webcamRef}
                           className="w-40"
                           screenshotFormat="image/jpeg"
-                          // onChange={(e) => {
-                          //   setImgUrl({...imgUrl, data: e.target.value})
-                          //   field.onChange(e.target.value)
-                          // }}
-                          //value={field?.value}
-                          //videoConstraints={videoConstraints}
                         />
                       ) : (
                         <div>
