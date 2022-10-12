@@ -58,16 +58,21 @@ const VisitDetails = ({
         <div>
           <div >
             {/* <div>Reviews Used</div> */}
-            {visitData?.visitDetails?.map((visits: any) => (
-              <div className="flex mt-4 ">
+            {visitData?.visitDetails?.map((visits: any,count:number) => {
+              {count++}
+              return <div className="flex mt-4 ">
                 <CheckCircleIcon className="h-6 fill-lime-600" />
 
                 <div className="ml-3">
-                Visited  on{" "}
-                  <span className="font-bold">{visits?.displayDate}</span>
+                   Visited  on{" "}
+                  <span className="font-bold">{visits?.displayDate} </span> 
+                  <span className="text-sm font-semibold inline-block py-1 px-2  rounded text-zinc-900 bg-zinc-100 uppercase last:mr-0 mr-1">
+                  {count==1 ? "Consultation Visit":"Review Visit"}
+</span>
+                  {/* <span className="text-gray-800 ml-4"></span> */}
                 </div>
               </div>
-            ))}
+})}
           </div>
 
           <div className="overflow-hidden mt-4 bg-gray-50">
