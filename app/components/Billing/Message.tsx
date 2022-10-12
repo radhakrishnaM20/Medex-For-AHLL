@@ -60,6 +60,8 @@ const Message = ({
   ) {
   } else {
     apiSchemaData.cancelInfo.cancelReason = reason;
+    // apiSchemaData.closedInfo.cancelReason = reason;
+
   }
 
   if (
