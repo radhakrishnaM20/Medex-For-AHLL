@@ -103,7 +103,9 @@ const DepositCancelProgress = () => {
         apiSchemaFormat.cancelInfo.description = medexOrder?.cancelInfo?.description;
         apiSchemaFormat.cancelInfo.description = medexOrder?.cancelInfo?.description;
         apiSchemaData.serviceAmount= medexOrder?.serviceAmount,
-        apiSchemaData.amount = medexOrder?.amount
+        apiSchemaData.amount = medexOrder?.amount,
+
+        apiSchemaFormat.rejectInfo=medexOrder?.rejectInfo
        
 
         setTableItemData(medexOrder?.skus);

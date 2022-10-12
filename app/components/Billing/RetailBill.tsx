@@ -822,8 +822,9 @@ const RetailBill = () => {
   };
 
   const updateHandler = async () => {
-    console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
+    console.log(apiSchemaData, "apiSchemaData in update handler");
+
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""

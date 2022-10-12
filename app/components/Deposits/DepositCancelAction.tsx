@@ -134,6 +134,9 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 cancelReason: ApiData?.cancelInfo?.cancelReason,
                 description: "",
             };
+
+
+            ApiData.depositStatus = DepositStatus.CANCELLED;
             const orderSchema = {
                 deposit: ApiData,
                 creditNote: creditNoteShema,
@@ -161,10 +164,11 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         if(
             selectedApproval.title === ApprovalType.REJECTED
         ) {
-            ApiData.cancelInfo.cancelledAt = "";
-            ApiData.cancelInfo.description = rejectRemarks;
+            //ApiData.cancelInfo.cancelledAt = "";
+            ApiData.rejectInfo.rejectedReason = rejectRemarks;
+        
             
-
+            ApiData.depositStatus = DepositStatus.CLOSED;
             const depositSchema={
                 deposit:ApiData,
                
