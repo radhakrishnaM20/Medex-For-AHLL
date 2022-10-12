@@ -168,8 +168,8 @@ const ViewCustomPage = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo =
-          medexOrder?.data?.ahllVisit?.employerInfo;
+        // apiSchemaFormat.employerInfo =
+        //   medexOrder?.data?.ahllVisit?.employerInfo;
 
         // apiSchemaFormat.employerInfo.employerId =
         //   medexOrder?.employerInfo?.employerId;
@@ -372,14 +372,14 @@ const ViewCustomPage = () => {
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
-        // apiSchemaFormat.employerInfo.employerId =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        // apiSchemaFormat.employerInfo.employerName =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        // apiSchemaFormat.employerInfo.employerAddress =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
