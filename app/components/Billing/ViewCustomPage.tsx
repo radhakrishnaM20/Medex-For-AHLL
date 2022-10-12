@@ -170,14 +170,14 @@ const ViewCustomPage = () => {
         // apiSchemaFormat.employerInfo =
         //   medexOrder?.data?.ahllVisit?.employerInfo;
 
-        // apiSchemaFormat.employerInfo.employerId =
-        //   medexOrder?.employerInfo?.employerId;
-        // apiSchemaFormat.employerInfo.employerName =
-        //   medexOrder?.employerInfo?.employerName;
-        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-        //   medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        // apiSchemaFormat.employerInfo.employerAddress =
-        //   medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;

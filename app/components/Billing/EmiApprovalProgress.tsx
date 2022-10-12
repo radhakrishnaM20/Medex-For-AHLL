@@ -201,7 +201,7 @@ const EmiApprovalProgress = () => {
           apiSchemaFormat.employerInfo.employerName =
           res.data?.order?.employerInfo?.employerName;
 
-          alert(`${apiSchemaFormat.employerInfo.employerId}-${apiSchemaFormat.employerInfo.employerName}`);
+          // alert(`${apiSchemaFormat.employerInfo.employerId}-${apiSchemaFormat.employerInfo.employerName}`);
           apiSchemaFormat.employerInfo.employeeIdentityDocuments =
           res.data?.order?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
           apiSchemaFormat.employerInfo.employerAddress =
