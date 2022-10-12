@@ -164,8 +164,9 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         if(
             selectedApproval.title === ApprovalType.REJECTED
         ) {
-            //ApiData.cancelInfo.cancelledAt = "";
-            ApiData.rejectInfo.rejectedReason = rejectRemarks;
+            ApiData.cancelInfo.cancelledAt = "";
+            ApiData.cancelInfo.description = rejectRemarks;
+           // ApiData.rejectInfo.rejectedReason=rejectRemarks;
         
             
             ApiData.depositStatus = DepositStatus.CLOSED;

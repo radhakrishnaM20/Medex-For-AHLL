@@ -107,7 +107,7 @@ const BillActionCenter = ({
     setPrintInvoice(false);
   };
    if(ApiData.depositStatus === ""){
-    ApiData?.depositStatus === DepositStatus.NEW
+    ApiData?.depositStatus == DepositStatus.NEW
    }
 
   // const ReviewButtonHandler = () => {
