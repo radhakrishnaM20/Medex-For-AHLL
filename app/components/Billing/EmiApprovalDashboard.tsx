@@ -18,7 +18,7 @@ const EmiApprovalDashboard = () => {
 
   const routeHandler = (order: any) => {
     Router.push({
-      pathname: "../billing/BillCancelProgressPage",
+      pathname: "../billing/emiApproval",
       query: { orderId: order?.orderId },
     });
   };

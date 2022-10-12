@@ -50,7 +50,7 @@ const BillCancelAction = ({
   orderTableItems,
   setOrderTableItems,
   totalRefundableAmount,
-   setTotalRefundableAmount,
+  setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
 }: any) => {
@@ -75,26 +75,20 @@ const BillCancelAction = ({
     : 0;
 
   const approvalAmountChange = (e: any) => {
-   
-
     console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     // console.log("refund1234", refund);
     if (Number(e.target.value) > Math.round(totalRefundableAmount)) {
-      setTitleDatavalue(
-        "Refundable amount excedeed refund amount "
-      );
-      setOpen(true); 
+      setTitleDatavalue("Refundable amount excedeed refund amount ");
+      setOpen(true);
       return;
-    } else
-    if(Number(e.target.value) <= Math.round(totalRefundableAmount)) {
+    } else if (Number(e.target.value) <= Math.round(totalRefundableAmount)) {
       setApprovalAmount(e.target.value);
       // ApiData["refundAmount"] = e.target.value;
-      console.log(ApiData, "Api Data")
-
+      console.log(ApiData, "Api Data");
     }
   };
-  
+
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
@@ -110,12 +104,12 @@ const BillCancelAction = ({
         setTitleDatavalue("Please Enter Remarks While Rejecting");
         setOpen(true);
         return;
-      } else {
-        ApiData.rejectInfo.rejectedReason = rejectRemarks;
-        ApiData.rejectInfo.rejectedAt = moment(new Date()).unix();
-        ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
       }
-      
+      // else {
+      //   ApiData.rejectInfo.rejectedReason = rejectRemarks;
+      //   ApiData.rejectInfo.rejectedAt = moment(new Date()).unix();
+      //   ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
+      // }
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
@@ -127,7 +121,7 @@ const BillCancelAction = ({
         setOpen(true);
         return;
       }
-    console.log("approval amount validation", approvalAmount)
+      console.log("approval amount validation", approvalAmount);
     }
 
     const creditNoteShema = {
@@ -170,6 +164,7 @@ const BillCancelAction = ({
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: approvalAmount,
+
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
@@ -208,8 +203,8 @@ const BillCancelAction = ({
 
     if (lineItemsSum === totalPaymentSum) {
       ApiData.closedInfo.closedAt = moment(new Date()).unix();
-      ApiData.closedInfo.cancelledBy = "";
-      ApiData.closedInfo.cancelReason = rejectRemarks;
+      // ApiData.closedInfo.cancelledBy = "";
+      // ApiData.closedInfo.cancelReason = rejectRemarks;
       ApiData.closedInfo.description = "";
       ApiData.status = MedexOrderStatus.CLOSED;
     }
@@ -219,6 +214,14 @@ const BillCancelAction = ({
       ApiData.openInfo.description = rejectRemarks;
       ApiData.status = MedexOrderStatus.PENDING;
     }
+
+    ApiData.closedInfo.closedAt = moment(new Date()).unix();
+      ApiData.cancelInfo.cancelledAt = moment(new Date()).unix(),
+      ApiData.cancelInfo.cancelledBy = loggedInUser?.resourceId;
+      ApiData.cancelInfo.description = "";
+
+      // setApiSchemaData(ApiData);
+
 
     const orderSchema = {
       order: ApiData,
@@ -234,14 +237,15 @@ const BillCancelAction = ({
     // };
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
-
       cancelledItems?.map((item: any) => {
         if (item.status === LineItemStatus.CANCEL_REQUESTED) {
           item.status = LineItemStatus.CANCELLED;
           setCancelledItems(cancelledItems, { item });
         }
       });
-      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
+      creditNoteShema.lineItems = cancelledItems?.filter(
+        (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
+      );
 
       orderTableItems.map((order: any) => {
         cancelledItems.map((contest: any) => {
@@ -250,7 +254,6 @@ const BillCancelAction = ({
           }
         });
       });
-     
 
       let orderLineItem = {
         orderLineItem: cancelledItems.filter(
@@ -262,7 +265,8 @@ const BillCancelAction = ({
       orderSchema.order.lineItems = orderTableItems;
       console.log(
         approvalAmount,
-        orderSchema.order.refundInfo.refundAmount,ApiData,
+        orderSchema.order.refundInfo.refundAmount,
+        ApiData,
         "approval ammount"
       );
 
@@ -272,7 +276,16 @@ const BillCancelAction = ({
         ),
       };
 
-      console.log("api data while cancellation approval", orderSchema,creditNoteShema)
+      
+      
+
+
+      console.log(
+        "api data while cancellation approval",
+        orderSchema,
+        creditNoteShema
+      );
+
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
@@ -291,18 +304,15 @@ const BillCancelAction = ({
               );
             }
             AHLLBilling.deleteLineItem(deletedItemsSchema);
-            
+
             AHLLBilling.updateCancelledLineItems(orderLineItem);
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
           }
         }
-     );
-
-    } 
-    else {
-
+      );
+    } else {
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
         if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
           ApiData.lineItems[i].status = LineItemStatus.CREATED;
@@ -329,12 +339,17 @@ const BillCancelAction = ({
         totalPaymentSum
       );
 
-      creditNoteShema.lineItems=cancelledItems?.filter((cancelled:any)=>cancelled?.status===LineItemStatus.CANCELLED);
+      creditNoteShema.lineItems = cancelledItems?.filter(
+        (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
+      );
 
       if (lineItemsSum === totalPaymentSum) {
         ApiData.closedInfo.closedAt = moment(new Date()).unix();
         ApiData.closedInfo.cancelledBy = "";
-        ApiData.closedInfo.cancelReason = rejectRemarks;
+        // ApiData.closedInfo.cancelReason = rejectRemarks;
+        ApiData.rejectInfo.rejectedReason = rejectRemarks;
+        ApiData.rejectInfo.rejectedAt = moment(new Date()).unix();
+        ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId;
         ApiData.closedInfo.description = "";
         ApiData.status = MedexOrderStatus.CLOSED;
       }
@@ -344,8 +359,11 @@ const BillCancelAction = ({
         ApiData.openInfo.description = rejectRemarks;
         ApiData.status = MedexOrderStatus.PENDING;
       }
-      ApiData.cancelInfo.cancelledAt = "";
+      // ApiData.cancelInfo.cancelledAt = "";
       ApiData.amountPaid = paidAmount / 100;
+
+      // setApiSchemaData(ApiData);
+
 
       const orderSchema = {
         order: ApiData,
@@ -354,8 +372,8 @@ const BillCancelAction = ({
 
       let deletedItemsSchema = {
         orderLineItem: cancelledItems,
-
       };
+
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
@@ -386,15 +404,16 @@ const BillCancelAction = ({
 
     console.log(ApiData, "ApiData while cancelled");
   };
+  console.log("Api data1111", ApiData);
 
-  // const handleEmiButtonChange = (e: any) => {
-  //   if(e.target.value === "approveEmi"){
-  //     emiApprovalHandler();
-  //   }
-  //   if(e.target.value === "rejectEmi"){
-  //     emiRejectionHandler(e);
-  //   }
-  // }
+  const handleEmiButtonChange = (e: any) => {
+    if (e.target.value === "approveEmi") {
+      emiApprovalHandler();
+    }
+    if (e.target.value === "rejectEmi") {
+      emiRejectionHandler(e);
+    }
+  };
 
   const emiApprovalHandler = async () => {
     ApiData.status = MedexOrderStatus.CLOSED;
@@ -405,25 +424,25 @@ const BillCancelAction = ({
     Router.push("/billing/openBill");
   };
 
-  // const emiRejectionHandler = async (e: any) => {
-  //   if (
-  //     emiRejectRemarks === undefined ||
-  //     emiRejectRemarks === null ||
-  //     emiRejectRemarks.length <= 0
-  //   ) {
-  //     setTitleDatavalue("Please Enter Reject Remarks");
-  //     setOpen(true);
-  //     return;
-  //   } else {
-  //     setEmiRejectRemarks(e.target.value);
-  //     ApiData.rejectedEmiRemarks = emiRejectRemarks;
-  //     ApiData.status = MedexOrderStatus.REJECTED;
-  //   }
-  //   const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
-  //     ApiData.orderId,
-  //     ApiData
-  //   );
-  // };
+  const emiRejectionHandler = async (e: any) => {
+    if (
+      emiRejectRemarks === undefined ||
+      emiRejectRemarks === null ||
+      emiRejectRemarks.length <= 0
+    ) {
+      setTitleDatavalue("Please Enter Reject Remarks");
+      setOpen(true);
+      return;
+    } else {
+      setEmiRejectRemarks(e.target.value);
+      ApiData.rejectedEmiRemarks = emiRejectRemarks;
+      ApiData.status = MedexOrderStatus.CANCELLED;
+    }
+    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+      ApiData.orderId,
+      ApiData
+    );
+  };
 
   return (
     <>
@@ -531,31 +550,39 @@ const BillCancelAction = ({
               View Log
             </a>
           ) : null}
+
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
-              <div>
-                <button
-                  onClick={emiApprovalHandler}
-                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Approve EMI
-                </button>
-                {/* <input
-                  onChange={(e) => setEmiRejectRemarks(e.target.value)}
-                  type="text"
-                  name="remarks"
-                  placeholder="Remarks for rejection"
-                  className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                />
-                <button
-                  onClick={emiRejectionHandler}
-                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Reject EMI
-                </button> */}
+              <div className="flex flex-row  ">
+                <div className=" ">
+                  <button
+                    onClick={emiApprovalHandler}
+                    className=" mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Approve EMI
+                  </button>
+                </div>
+                <div className="mr-4 ">
+                  {" "}
+                  <input
+                    onChange={(e) => setEmiRejectRemarks(e.target.value)}
+                    type="text"
+                    name="remarks"
+                    placeholder="Remarks for rejection"
+                    className="flex max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+                <div className=" ">
+                  {" "}
+                  <button
+                    onClick={emiRejectionHandler}
+                    className="flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Reject EMI
+                  </button>
+                </div>
               </div>
             ) : null}
-
             {/* {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
               <select onChange={(e) => handleEmiButtonChange(e)}>
                 <option value="approveEmi"> Approve EMI </option>
@@ -572,7 +599,6 @@ const BillCancelAction = ({
                       // disabled={disable}
                       value={approvalAmount >= 0 ? approvalAmount : ""}
                       defaultValue={approvalAmount >= 0 ? approvalAmount : ""}
-
                       type="text"
                       name="RefundAmount"
                       placeholder="Refund Amount"

@@ -4,6 +4,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
+import { PaperClipIcon } from "@heroicons/react/outline";
 
 const EmiDialog = ({
     sponsorName,
@@ -111,7 +112,44 @@ const EmiDialog = ({
                             onChange={(e) => fileHandler(e)}
                         />
                     </label>
+                    
                 </dd>
+                {emiDocuments ? 
+                <div className="sm:col-span-1 -ml-9 w-48">
+                <div className="sm:col-span-2">
+                    <dt className="text-sm font-medium text-gray-500">
+                        uploaded Documents
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900">
+
+                        <ul
+                            role="list"
+                            className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                        >
+                            <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                <div className="w-0 flex-1 flex items-center">
+                                    <PaperClipIcon
+                                        className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                        aria-hidden="true"
+                                    />
+
+                                </div>
+                                <div className=" flex-shrink-0">
+                                    <a
+                                          href={emiDocuments}
+                                        target="_blank"
+                                        className="font-medium text-indigo-600 hover:text-indigo-500"
+                                    >
+                                        Open
+                                    </a>
+                                </div>
+                            </li>
+                        </ul>
+
+                    </dd>
+                </div>
+            </div> 
+            : null}
             </div>
 
 

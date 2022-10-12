@@ -116,6 +116,22 @@ export const dateNew = (handleDate: any)=>{
   // console.log(`${check}`, "DateFormat");
   return check;
 }
+export const dateNewc = (handleDate: any)=>{
+  console.log(handleDate ,"handleDatex")
+  const unixTimestamp = handleDate;
+  const date = new Date(unixTimestamp * 1000);
+  const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+  const year = date.getFullYear();
+  const month = months[date.getMonth()];
+  let dt = String(date.getDate());
+  if (Number(dt)< 10) {
+  dt = "0" + dt;
+  }
+  //const check = `${dt}/${month}/${year}`;
+   const check = `${year}-${month}-${dt}`;
+  // console.log(`${check}`, "DateFormat");
+  return check;
+}
 export const dateNewr = (handleDate: any)=>{
   if(handleDate==0)
   {

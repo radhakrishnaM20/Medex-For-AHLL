@@ -3,6 +3,7 @@ import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
 import DepositPackageSlider from "./DepositPackageSlider";
+import { DepositStatus } from "../../models/MedexOrder";
 
 const ItemsList = ({
   tableItemData,
@@ -12,8 +13,6 @@ const ItemsList = ({
   setHideCancel,
   hidecancel,
   depositId,
-
-
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
@@ -53,7 +52,7 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-        tableItemData[idx].netValue =
+      tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
@@ -64,7 +63,7 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-        tableItemData[idx].netValue =
+      tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
@@ -104,7 +103,7 @@ const ItemsList = ({
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
-        items.netValue = items.quantity * items.unitPrice
+        items.netValue = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
     });
@@ -221,18 +220,9 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData ? (
                     tableItemData.map((contest: any, idx: any) => {
-                      console.log(
-                        contest,
-                        ApiData?.orderType,
-                        "packageName"
-                      );
-                      console.log(
-                        
-                        ApiData,
-                        "apiiiiii"
-                        
-                      );
-                      console.log(contest, "for slider")
+                      console.log(contest, ApiData?.orderType, "packageName");
+                      console.log(ApiData, "apiiiiii");
+                      console.log(contest, "for slider");
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -301,8 +291,8 @@ const ItemsList = ({
                             <div>
                               {contest.inclusions.length > 0 ? (
                                 <a
-                                 // onClick={(e) => showSlider(contest)}
-                                 onClick={(e) => showSlider(contest)}
+                                  // onClick={(e) => showSlider(contest)}
+                                  onClick={(e) => showSlider(contest)}
                                   className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                 >
                                   {contest?.itemName}
@@ -312,7 +302,7 @@ const ItemsList = ({
                               )}
                             </div>
                           </td>
-                          
+
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
@@ -332,12 +322,23 @@ const ItemsList = ({
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             <input
                               type="number"
+                              disabled={
+                                contest?.depositStatus ===
+                                  DepositStatus.DEPOSITED ||
+                                contest?.depositStatus ===
+                                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                                contest?.depositStatus ===
+                                  DepositStatus.CANCELLED
+                                  ? // depositId
+                                    true
+                                  : !isEditable
+                              }
                               value={
                                 contest?.unitPrice > 0
                                   ? contest?.unitPrice
                                   : null
                               }
-                              // disabled={!isEditable}
+                              //disabled={!isEditable}
                               className="w-24 py-1 px-2 text-center rounded-lg"
                               onChange={(e) => {
                                 settingTotalAmount(e, contest, idx);
@@ -346,20 +347,28 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
-                            contest?.itemType === "package" ? null : (
+                            contest?.itemType === "package" ||
+                            ApiData?.depositStatus ===
+                              DepositStatus.CANCELLATION_IN_PROGRESS ||
+                            ApiData?.depositStatus ===
+                              DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
                                 className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                >
+                              >
                                 -
                               </button>
                             )}
 
-                            {tableItemData[idx].quantity}  
+                            {tableItemData[idx].quantity}
 
                             {depositId ||
-                            contest?.itemType == "package" ? null : (
+                            contest?.itemType == "package" ||
+                            ApiData?.depositStatus ===
+                              DepositStatus.CANCELLATION_IN_PROGRESS ||
+                            ApiData?.depositStatus ===
+                              DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -377,11 +386,11 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
 
-                          <td
+                          {/* <td
                             className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                             colSpan={3}
                           >
-                            {depositId ? null : (
+                            {!depositId ? null : (
                               <button
                                 onClick={(e) =>
                                   deleteItems(
@@ -395,6 +404,7 @@ const ItemsList = ({
                                   pointerEvents: "initial",
                                 }}
                               >
+                                
                                 <a href="#">
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -411,7 +421,7 @@ const ItemsList = ({
                                 </a>
                               </button>
                             )}
-                          </td>
+                          </td> */}
 
                           {/* {  ApiData?.lineItems?.filter(
                               (items: any) =>
@@ -464,8 +474,7 @@ const ItemsList = ({
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-       // depositId={depositId}
-      
+        // depositId={depositId}
       ></DepositPackageSlider>
       {/* <Slider
         show={show}

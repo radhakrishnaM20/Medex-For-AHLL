@@ -82,6 +82,8 @@ const RetailBill = () => {
   const [estimateOrderId, setEstimateOrderId] = useState("");
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+
 
 
   let estimateRoutingStatus = false;
@@ -137,17 +139,18 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo =
-          medexOrder?.data?.ahllVisit?.employerInfo;
+        // apiSchemaFormat.employerInfo =
+        //   medexOrder?.data?.ahllVisit?.employerInfo;
 
-        // apiSchemaFormat.employerInfo.employerId =
-        //   medexOrder?.employerInfo?.employerId;
-        // apiSchemaFormat.employerInfo.employerName =
-        //   medexOrder?.employerInfo?.employerName;
-        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-        //   medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        // apiSchemaFormat.employerInfo.employerAddress =
-        //   medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
+          
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -339,14 +342,14 @@ const RetailBill = () => {
           },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
-        // apiSchemaFormat.employerInfo.employerId =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        // apiSchemaFormat.employerInfo.employerName =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        // apiSchemaFormat.employerInfo.employerAddress =
-        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -820,8 +823,9 @@ const RetailBill = () => {
   };
 
   const updateHandler = async () => {
-    console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
+    console.log(apiSchemaData, "apiSchemaData in update handler");
+
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -1393,21 +1397,7 @@ const RetailBill = () => {
 
           <visitDetails />
 
-          {/* <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-            mappedItems={mappedItems}
-            setMappedItems={setMappedItems}
-            isDiscountEnabled={getDiscountStatus}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            cancelApproval={true}
-          /> */}
-          <RetailItemsList
+          <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
@@ -1421,7 +1411,6 @@ const RetailBill = () => {
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
           />
-
 
           {getDiscountStatus ? (
             <ApplyDiscount
@@ -1448,6 +1437,8 @@ const RetailBill = () => {
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
             cancelledItems={cancelledItems}
 
           />

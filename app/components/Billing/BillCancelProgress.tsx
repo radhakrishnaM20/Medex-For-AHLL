@@ -78,9 +78,8 @@ const BillCancelProgress = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [orderTableItems, setOrderTableItems] = useState([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
+  const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalAmount, setApprovalAmount] = useState(-1);
-
-
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -123,6 +122,8 @@ const BillCancelProgress = () => {
         apiSchemaFormat.rateCardInfo.rateCardName =
           medexOrder?.rateCardInfo?.rateCardName;
 
+        apiSchemaFormat.lineItems = medexOrder?.lineItems;
+
         apiSchemaFormat.referralInfo.referrerId =
           medexOrder?.referralInfo?.referrerId;
         apiSchemaFormat.referralInfo.referrerType =
@@ -132,14 +133,17 @@ const BillCancelProgress = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        setOrderTableItems(medexOrder?.lineItems);
+        setTableItemData(medexOrder?.lineItems);
+        getCancelledItemsData(medexOrder?.lineItems);
+
+        let discountStatus;
+        if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
+          discountStatus = true;
+        } else {
+          discountStatus = false;
+        }
+        setGetDiscountStatus(discountStatus);
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -147,9 +151,6 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
-
-        apiSchemaFormat.lineItems = medexOrder?.lineItems;
-
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -177,16 +178,22 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
-
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
-        setOrderTableItems(medexOrder?.lineItems);
-        setTableItemData(medexOrder?.lineItems);
+
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
 
         setApiSchemaData(apiSchemaFormat);
-        getCancelledItemsData(medexOrder?.lineItems);
+
         console.log(
           apiSchemaFormat,
           medexOrder,
@@ -194,32 +201,21 @@ const BillCancelProgress = () => {
         );
       }
       console.log(amountPaid, "amount paid variable");
-      let discountStatus;
-      if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
-        discountStatus = true;
-      } else {
-        discountStatus = false;
-      }
-      setGetDiscountStatus(discountStatus);
     } catch (error: any) {
       console.log(error.message);
     }
-    
   };
-
-
-
-
 
   console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
     getData();
-    
+
     // setApiSchemaData(apiSchemaFormat);
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    router?.query?.orderId,apiSchemaData
+    router?.query?.orderId,
+    apiSchemaData,
   ]);
 
   const getCancelledItemsData = useCallback((itemsData) => {
@@ -233,10 +229,9 @@ const BillCancelProgress = () => {
           console.log(cancelledItems, "cancelledItems1");
         }
       });
-      console.log(cancelledItems,itemsData,"123456");
+      console.log(cancelledItems, itemsData, "123456");
       setCancelledItems([...cancelledItems]);
     }
-    
   }, []);
 
   console.log("router", router);
@@ -263,6 +258,7 @@ const BillCancelProgress = () => {
             setOrderTableItems={setOrderTableItems}
             totalRefundableAmount={totalRefundableAmount}
             // setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount={totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
           />
@@ -310,22 +306,22 @@ const BillCancelProgress = () => {
       </div> */}
 
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-          // creditAt={creditAt}
-          // setCreditAt={setCreditAt}
+            // creditAt={creditAt}
+            // setCreditAt={setCreditAt}
           />
         ) : null}
 
         <div className="mb-40">
           {apiSchemaData?.status ===
-            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+          MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
             <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
           ) : null}
           {apiSchemaData?.status ===
-            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
+          MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
             <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
           ) : null}
         </div>
@@ -357,6 +353,8 @@ const BillCancelProgress = () => {
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount={totalRefundedAmount}
+            setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
           />
         </div>

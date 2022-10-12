@@ -48,6 +48,28 @@ export const depositsSchema = {
     openedBy: "",
     description: "",
   },
+
+  refundInfo: {
+    refundMode: "",
+    refundAmount: 0,
+    bankDetails:{
+      accountName: "",
+      accountNo: "",
+      ifsc: "",
+      supportingDocuments: [],
+    }, 
+    upiDetails: {
+      upiId: "",
+    },
+  },
+
+  rejectInfo: {
+    rejectedAt: "",
+    rejectedBy: "",
+    rejectedReason: "",
+    description: "",
+  },
+
 };
 
 

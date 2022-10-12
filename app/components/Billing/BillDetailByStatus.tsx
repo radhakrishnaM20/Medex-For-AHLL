@@ -76,13 +76,13 @@ function OpenBill() {
     let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
     let toUnix = passingToDate + 86399;
 
-  
+
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
       toUnix
     );
-    console.log(orderStatus,`orderStatusorderStatus`)
+    console.log(orderStatus, `orderStatusorderStatus`)
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
@@ -95,7 +95,7 @@ function OpenBill() {
     }
     setLoading(false);
   };
-  
+
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
@@ -117,13 +117,13 @@ function OpenBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
-  
+
   useEffect(() => {
-    if (fromDateFilter && toDateFilter && loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId) {
+    if (fromDateFilter && toDateFilter && loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.user_metadata?.facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId) {
       getData(fromDateFilter, toDateFilter);
     }
   }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId ? loggedInUser?.user_metadata?.facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     fromDateFilter,
     toDateFilter,
   ]);
@@ -199,8 +199,8 @@ function OpenBill() {
       result.length
         ? result
         : allDataFromStatus.length
-        ? allDataFromStatus
-        : storeAllData
+          ? allDataFromStatus
+          : storeAllData
     );
   };
 
@@ -240,45 +240,45 @@ function OpenBill() {
   return (
     <>
       <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-      {/* #f3f3f3 */}
+        {/* #f3f3f3 */}
         <div className="p-4 bg-[#d5dfd5]">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
               <label className="block text-gray-700 text-sm font-bold mb-2">
-                  Filter By Date
+                Filter By Date
               </label>
               <div className="datepicker relative form-floating mb-3 xl:w-64 flex">
                 <input
-                    type="text"
-                    onClick={() => setDisplayDatePicker(true)}
-                    value={fromDateFilter + " - " + toDateFilter}
-                    readOnly
-                    className=" form-control ml-2 px-4 py-1.5 w-60 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                    placeholder="Select a date"
+                  type="text"
+                  onClick={() => setDisplayDatePicker(true)}
+                  value={fromDateFilter + " - " + toDateFilter}
+                  readOnly
+                  className=" form-control ml-2 px-4 py-1.5 w-60 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                  placeholder="Select a date"
                 />
                 {displayDatePicker ? (
-                    <svg
-                        onClick={() => setDisplayDatePicker(false)}
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                      <path d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                  <svg
+                    onClick={() => setDisplayDatePicker(false)}
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path d="M6 18L18 6M6 6l12 12" />
+                  </svg>
                 ) : null}
               </div>
 
               {displayDatePicker ? (
                 <div className="absolute z-10 shadow-lg		">
                   <DateRangePicker
-                      onChange={(item) => getFromDate(item)}
-                      showSelectionPreview={true}
-                      moveRangeOnFirstSelection={false}
-                      months={2}
-                      ranges={state}
-                      direction="horizontal"
+                    onChange={(item) => getFromDate(item)}
+                    showSelectionPreview={true}
+                    moveRangeOnFirstSelection={false}
+                    months={2}
+                    ranges={state}
+                    direction="horizontal"
                   />
                 </div>
               ) : null}
@@ -288,21 +288,21 @@ function OpenBill() {
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
-                <select
-                    onChange={(e) => filterOrderByStatus(e)}
-                    className="max-w-sm ml-2 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    value={orderStatus}
-                >
-                  {" "}
-                  <option value="none">Select All</option>
-                  <option value="open">Open</option>
-                  <option value="pending">Pending</option>
-                  <option value="cancellation_in_progress">
-                    Cancel In Progress
-                  </option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="closed">Closed</option>
-                </select>
+              <select
+                onChange={(e) => filterOrderByStatus(e)}
+                className="max-w-sm ml-2 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value={orderStatus}
+              >
+                {" "}
+                <option value="none">Select All</option>
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="cancellation_in_progress">
+                  Cancel In Progress
+                </option>
+                <option value="cancelled">Cancelled</option>
+                <option value="closed">Closed</option>
+              </select>
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -310,22 +310,22 @@ function OpenBill() {
                 Filter By User
               </label>
               <input
-                  placeholder="Name/PhoneNo/Email"
-                  value={patientName}
-                  className="max-w-sm ml-2 w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => filterOrderByName(e)}
-                  type="text"
+                placeholder="Name/PhoneNo/Email"
+                value={patientName}
+                className="max-w-sm ml-2 w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                onChange={(e) => filterOrderByName(e)}
+                type="text"
               />
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
-                <button
-                    onClick={clearFilter}
-                    className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
-                >
-                  Reset Filters
-                </button>
+              {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+              <button
+                onClick={clearFilter}
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
+              >
+                Reset Filters
+              </button>
             </div>
           </div>
         </div>
@@ -333,21 +333,21 @@ function OpenBill() {
         <div className="mt-3 relative">
           {orderDataByFilter?.length >= 10 ? (
             // flex justify-end
-              <div className="items-end	">
-                <Pagination
-                    postPerPage={postPerPage}
-                    totalPosts={orderDataByFilter.length}
-                    paginate={paginate}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    disablePrevious={disablePrevious}
-                    setDisablePrevious={setDisablePrevious}
-                    disableNext={disableNext}
-                    setDisableNext={setDisableNext}
-                />
-              </div>
+            <div className="items-end	">
+              <Pagination
+                postPerPage={postPerPage}
+                totalPosts={orderDataByFilter.length}
+                paginate={paginate}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                disablePrevious={disablePrevious}
+                setDisablePrevious={setDisablePrevious}
+                disableNext={disableNext}
+                setDisableNext={setDisableNext}
+              />
+            </div>
           ) : (
-              ""
+            ""
           )}
         </div>
         <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1">
@@ -420,61 +420,61 @@ function OpenBill() {
                   {loading && <tr><td><Loader /></td></tr>}
                   {currentPostInPage.length
                     ? currentPostInPage.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.openInfo?.openedAt
-                              ? // mapOrderDate(contest?.openInfo?.openedAt)
-                                dateNew(contest?.openInfo?.openedAt)
-                              : ""}
-                          </td>
+                      <tr key={idx}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderDisplayId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.openInfo?.openedAt
+                            ? // mapOrderDate(contest?.openInfo?.openedAt)
+                            dateNew(contest?.openInfo?.openedAt)
+                            : ""}
+                        </td>
 
-                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.fullName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.phone}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
-                              ? contest?.totalAfterDiscount
-                              : contest?.totalAmount}
-                            
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                            {contest?.orderType === "corporate_agreement" ? "Corporate Agreement" : contest?.orderType}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.fullName}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.phone}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.totalAfterDiscount
+                            ? contest?.totalAfterDiscount
+                            : contest?.totalAmount}
+
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          {contest?.orderType === "corporate_agreement" ? "Corporate Agreement" : contest?.orderType}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                           {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                             Cancellation in progress
                           </span> */}
-                            <span
-                              className={
-                                contest?.status === MedexOrderStatus.OPEN
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : contest?.status === MedexOrderStatus.PENDING
+                          <span
+                            className={
+                              contest?.status === MedexOrderStatus.OPEN
+                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                : contest?.status === MedexOrderStatus.PENDING
                                   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                   : contest?.status === MedexOrderStatus.CLOSED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  : contest?.status ===
-                                    MedexOrderStatus.CANCELLED
-                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : contest?.status ===
-                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                              {contest?.status ? contest?.status?.split("_")?.join(" ") : `New Visit`}
-                            </span>
-                          </td>
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : contest?.status ===
+                                      MedexOrderStatus.CANCELLED
+                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : contest?.status ===
+                                        MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                            }
+                          >
+                            {contest?.status ? contest?.status?.split("_")?.join(" ") : `New Visit`}
+                          </span>
+                        </td>
 
-                          {/* {billStatus == "closed" ? (
+                        {/* {billStatus == "closed" ? (
                             <td
                               onClick={() => {
                                 Router.push({
@@ -492,30 +492,30 @@ function OpenBill() {
                               </a>
                             </td>
                           ) : ( */}
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                            onClick={() => {
-                              routeHandler(contest);
-                            }}
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                          onClick={() => {
+                            routeHandler(contest);
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-primary-600 hover:text-primary-900"
                           >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900"
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 hover:fill-slate-300	"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 hover:fill-slate-300	"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </a>
-                          </td>
-                          {/* )} */}
+                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </a>
+                        </td>
+                        {/* )} */}
 
-                          {/* <td
+                        {/* <td
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                             onClick={() => {
                               Router.push({
@@ -531,7 +531,7 @@ function OpenBill() {
                               View
                             </a>
                           </td> */}
-                          {/* {billStatus == "closed" ? (
+                        {/* {billStatus == "closed" ? (
                             <td
                               className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                               onClick={() => {
@@ -562,10 +562,10 @@ function OpenBill() {
                               </a>
                             </td>
                           ) : null} */}
-                        </tr>
-                      ))
+                      </tr>
+                    ))
                     : currentPost
-                    ? currentPost.map((contest: any, idx: any) => (
+                      ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -673,7 +673,7 @@ function OpenBill() {
                           <td></td>
                         </tr>
                       ))
-                    : null}
+                      : null}
                 </tbody>
               </table>
             </div>

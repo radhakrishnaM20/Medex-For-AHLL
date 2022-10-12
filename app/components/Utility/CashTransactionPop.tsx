@@ -4,11 +4,13 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from "../Print/CashPdf";
 
-export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
+export default function CashTransactionPop({ open, setOpen, paymentId, download, setDownload }: any) {
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
-  const [download, setDownload] = useState(false);
+  //const [download, setDownload] = useState(false);
+  const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
+  
 
   const sendWindowUrl = () => {
     setDownload(true);
@@ -21,13 +23,18 @@ export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
     // );
   };
 
+  const cancelFunc = () => {
+    setOpen(false)
+    setDownload(false)
+  }
+
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
         className="relative z-10"
         initialFocus={cancelButtonRef}
-        onClose={setOpen}
+        onClose={setIsBrowser}
       >
         <Transition.Child
           as={Fragment}
@@ -58,6 +65,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
                   download={download}
                   setDownload={setDownload}
                   paymentId={paymentId}
+                  open={open}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
@@ -73,7 +81,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId }: any) {
                   <button
                     type="button"
                     className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-1 md:mt-0 md:text-sm"
-                    onClick={() => setOpen(false)}
+                    onClick={() => cancelFunc()}
                     ref={cancelButtonRef}
                   >
                     Cancel
