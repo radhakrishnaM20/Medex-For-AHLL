@@ -1,7 +1,7 @@
 import React from "react";
 import { useState } from "react";
 import { useEffect } from "react";
- import { optionHandler } from "../Billing/ReUsableFunctions";
+import { optionHandler } from "../Billing/ReUsableFunctions";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
@@ -55,8 +55,8 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
 
   const getRefferdBy = (e: any) => {
     const optionsData = optionHandler(e);
-   // console.log(optionsData, "optionsData");
-   // referralSchema.referrerId = optionsData[1];
+    // console.log(optionsData, "optionsData");
+    // referralSchema.referrerId = optionsData[1];
     //referralSchema.referrerType = optionsData[0];
     setReferralBy({ referralId: optionsData[1], referralBy: optionsData[0] });
     setSearchedValue("");
@@ -109,8 +109,11 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
               }}
               disabled={
                 ApiData?.depositStatus === DepositStatus.CONVERTED ||
-                ApiData?.depositStatus === DepositStatus.CANCELLED
-                
+                ApiData?.depositStatus === DepositStatus.CANCELLED ||
+                ApiData?.depositStatus === DepositStatus.CLOSED ||
+                ApiData?.depositStatus ===
+                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                ApiData?.orderType
               }
               id="payment"
               name="payment"
@@ -137,16 +140,23 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           ? ApiData?.referralInfo?.referrerType
           : referralBy?.referralBy) === "Doctor" ? (
           <div className="sm:col-span-2">
-            <Combobox 
+            <Combobox
               as="div"
               value={ApiData?.referralInfo?.referrerName}
               onChange={() => setReferralBy}
+              disabled={
+                ApiData?.depositStatus === DepositStatus.CONVERTED ||
+                ApiData?.depositStatus === DepositStatus.CANCELLED ||
+                ApiData?.depositStatus === DepositStatus.CLOSED ||
+                ApiData?.depositStatus ===
+                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                ApiData?.orderType
+              }
             >
               <div className="relative mt-1">
                 <Combobox.Input
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
-
                 />
                 <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                   <SelectorIcon
