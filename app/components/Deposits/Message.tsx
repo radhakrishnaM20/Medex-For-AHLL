@@ -142,7 +142,7 @@ const Message = ({
     //   url: result?.data?.data?.blobUrl,
     //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
     // });
-    setBlobUrl(blobUrl);
+   // setBlobUrl(blobUrl);
     result.data.data.blobUrl = blobUrl;
     setLoading(false);
     console.log(result.data.data.blobUrl, "testetstest");
