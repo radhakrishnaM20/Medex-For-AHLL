@@ -70,7 +70,7 @@ function GetAllDiscountPlan() {
   };
   return (
     <div>
-      <div className="sm:flex sm:items-center justify-between">
+      <div className="sm:flex sm:items-center justify-between bg-gray-100">
         <div className="sm:flex-auto ml-2 flex justify-between">
           <h1 className="text-xl font-semibold mt-2 text-gray-900">
             Discount Plans
@@ -96,188 +96,188 @@ function GetAllDiscountPlan() {
         </div> */}
       </div>
 
-      <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3">
-        {discountPlans
-          ? discountPlans.map((contest: any, idx: any) => (
-              <div className="flex" key={idx}>
-                <div className="block p-3 rounded-lg  hover:shadow-lg bg-white w-full">
-                  <h5 className="text-gray-900 text-lg leading-tight font-medium mb-2 capitalize text-center">
-                    {contest?.planCatagory}
-                  </h5>
-                  <div className="relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                    <div className="mb-2 font-bold text-center ">
-                      {contest?.planName}
-                    </div>
+        <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3 h-screen flex-1 overflow-y-auto overflow-x-hidden">
+          {discountPlans
+            ? discountPlans.map((contest: any, idx: any) => (
+                <div className="flex" key={idx}>
+                  <div className="block p-3 rounded-lg  hover:shadow-lg bg-white w-full">
+                    <h5 className="text-gray-900 text-lg leading-tight font-medium mb-2 capitalize text-center">
+                      {contest?.planCatagory}
+                    </h5>
+                    <div className="relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                      <div className="mb-2 font-bold text-center ">
+                        {contest?.planName}
+                      </div>
 
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        From Date
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        {getDate(contest?.startDate)}
-                      </span>
-                    </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          From Date
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          {getDate(contest?.startDate)}
+                        </span>
+                      </div>
 
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        To Date
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        {getDate(contest?.endDate)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Discount
-                      </p>
-                      <span className="px-2 py-1 text-black text-xs font-bold  rounded-full">
-                        {contest?.discountInfo?.discountValue}
-                        {contest?.discountInfo?.discountType ===
-                        DiscountType.percentage
-                          ? "%"
-                          : "₹"}
-                      </span>
-                    </div>
-                    <div
-                      className={
-                        contest?.isActive
-                          ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
-                          : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
-                      }
-                    >
-                      <input
-                        id="Active"
-                        name="Approval"
-                        type="checkbox"
-                        disabled={true}
-                        defaultChecked={contest?.isActive}
-                        className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                      />
-
-                      <label
-                        htmlFor="Active"
-                        className="ml-2 block text-sm text-gray-900"
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          To Date
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          {getDate(contest?.endDate)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Discount
+                        </p>
+                        <span className="px-2 py-1 text-black text-xs font-bold  rounded-full">
+                          {contest?.discountInfo?.discountValue}
+                          {contest?.discountInfo?.discountType ===
+                          DiscountType.percentage
+                            ? "%"
+                            : "₹"}
+                        </span>
+                      </div>
+                      <div
+                        className={
+                          contest?.isActive
+                            ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
+                            : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
+                        }
                       >
-                        Active
-                      </label>
-                    </div>
-                    {console.log(
-                      contest,
-                      contest?.approvalRequiered,
-                      "data in render"
-                    )}
-                    <div
-                      className={
-                        contest?.approvalRequiered
-                          ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
-                          : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
-                      }
-                    >
-                      <input
-                        id="Active"
-                        name="Approval"
-                        type="checkbox"
-                        disabled={true}
-                        defaultChecked={contest?.approvalRequiered}
-                        className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                      />
+                        <input
+                          id="Active"
+                          name="Approval"
+                          type="checkbox"
+                          disabled={true}
+                          defaultChecked={contest?.isActive}
+                          className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                        />
 
-                      <label
-                        htmlFor="Active"
-                        className="ml-2 block text-sm text-gray-900"
-                      >
-                        Approval
-                      </label>
-                    </div>
-
-                    <div
-                      className={
-                        contest?.documentsRequired === true
-                          ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
-                          : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
-                      }
-                    >
-                      <input
-                        id="Active"
-                        name="Approval"
-                        type="checkbox"
-                        disabled={true}
-                        defaultChecked={contest?.documentsRequired}
-                        className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                      />
-
-                      <label
-                        htmlFor="Active"
-                        className="ml-2 block text-sm text-gray-900"
-                      >
-                        Documents Proof
-                      </label>
-                    </div>
-
-                    <div className="flex justify-start mt-3">
-                      <button
-                        type="button"
-                        className="mr-3 bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
-                        onClick={() => {
-                          Router.push({
-                            pathname: "createDiscountPlan",
-                            query: {
-                              planId: contest?.planId,
-                              editStatus: true,
-                            },
-                          });
-                        }}
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth="2"
+                        <label
+                          htmlFor="Active"
+                          className="ml-2 block text-sm text-gray-900"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
-                        onClick={() => {
-                          Router.push({
-                            pathname: "createDiscountPlan",
-                            query: {
-                              planId: contest?.planId,
-                              view: true,
-                            },
-                          });
-                        }}
+                          Active
+                        </label>
+                      </div>
+                      {console.log(
+                        contest,
+                        contest?.approvalRequiered,
+                        "data in render"
+                      )}
+                      <div
+                        className={
+                          contest?.approvalRequiered
+                            ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
+                            : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
+                        }
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                          />
-                        </svg>
-                      </button>
+                        <input
+                          id="Active"
+                          name="Approval"
+                          type="checkbox"
+                          disabled={true}
+                          defaultChecked={contest?.approvalRequiered}
+                          className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                        />
 
-                      {/* <button
+                        <label
+                          htmlFor="Active"
+                          className="ml-2 block text-sm text-gray-900"
+                        >
+                          Approval
+                        </label>
+                      </div>
+
+                      <div
+                        className={
+                          contest?.documentsRequired === true
+                            ? "flex mt-2  items-center px-4 py-2 text-indigo-800  font-medium bg-indigo-100 rounded-full"
+                            : "flex mt-2  items-center px-4 py-2 text-indigo-100  font-medium bg-indigo-50 rounded-full"
+                        }
+                      >
+                        <input
+                          id="Active"
+                          name="Approval"
+                          type="checkbox"
+                          disabled={true}
+                          defaultChecked={contest?.documentsRequired}
+                          className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                        />
+
+                        <label
+                          htmlFor="Active"
+                          className="ml-2 block text-sm text-gray-900"
+                        >
+                          Documents Proof
+                        </label>
+                      </div>
+
+                      <div className="flex justify-start mt-3">
+                        <button
+                          type="button"
+                          className="mr-3 bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "createDiscountPlan",
+                              query: {
+                                planId: contest?.planId,
+                                editStatus: true,
+                              },
+                            });
+                          }}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "createDiscountPlan",
+                              query: {
+                                planId: contest?.planId,
+                                view: true,
+                              },
+                            });
+                          }}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                        </button>
+
+                        {/* <button
                         type="button"
                         className="ml-3 bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
                         onClick={() => {
@@ -308,13 +308,14 @@ function GetAllDiscountPlan() {
                           <span>clone</span>
                         </div>
                       </button> */}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
-          : null}
-      </div>
+              ))
+            : null}
+        </div>
+
     </div>
   );
 }
