@@ -51,23 +51,34 @@ const VisitDetails = ({
     setOpen(false);
   };
 
-  {console.log(!visitData?.visitDetails?.length,"varification")}
+  {
+    console.log(!visitData?.visitDetails?.length, "varification");
+  }
   return (
     <div>
       {visitData?.visitDetails?.length ? (
         <div>
-          <div >
+          <div>
             {/* <div>Reviews Used</div> */}
-            {visitData?.visitDetails?.map((visits: any) => (
-              <div className="flex mt-4 ">
-                <CheckCircleIcon className="h-6 fill-lime-600" />
+            {visitData?.visitDetails?.map((visits: any, count: number) => {
+              {
+                count++;
+              }
+              return (
+                <div className="flex mt-4 ">
+                  <CheckCircleIcon className="h-6 fill-lime-600" />
 
-                <div className="ml-3">
-                Visited  on{" "}
-                  <span className="font-bold">{visits?.displayDate}</span>
+                  <div className="ml-3">
+                    Visited on{" "}
+                    <span className="font-bold">{visits?.displayDate} </span>
+                    <span className="text-sm font-semibold inline-block py-1 px-2  rounded text-zinc-900 bg-zinc-100 uppercase last:mr-0 mr-1">
+                      {count == 1 ? "Consultation Visit" : "Review Visit"}
+                    </span>
+                    {/* <span className="text-gray-800 ml-4"></span> */}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="overflow-hidden mt-4 bg-gray-50">
@@ -110,10 +121,10 @@ const VisitDetails = ({
                     {visitData.reviewsLeft}
                   </td>
                   <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                     {visitData?.reviewDaysLeft} 
+                    {visitData?.reviewDaysLeft}
                   </td>
                   <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                  ₹{selectedDoctorDetails?.reviewVisitTariff}
+                    ₹{selectedDoctorDetails?.reviewVisitTariff}
                   </td>
                 </tr>
               </tbody>
@@ -131,11 +142,7 @@ const VisitDetails = ({
       ) : null}
 
       <div>
-{visitData?.visitDetails?.length ?  <div>
-    New Visit
- </div>:null}
-
-
+        {visitData?.visitDetails?.length ? <div>New Visit</div> : null}
 
         <div className="flex flex-col">
           <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -161,13 +168,13 @@ const VisitDetails = ({
                         scope="col"
                         className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
                       >
-                         Review     Tariff
+                        Review Tariff
                       </th>
                       <th
                         scope="col"
                         className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
                       >
-                        New     Tariff 
+                        New Tariff
                       </th>
                     </tr>
                   </thead>
@@ -180,10 +187,10 @@ const VisitDetails = ({
                         {selectedDoctorDetails?.numberOfReviewsAllowed}
                       </td>
                       <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                      ₹{selectedDoctorDetails?.reviewVisitTariff}
+                        ₹{selectedDoctorDetails?.reviewVisitTariff}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                      ₹{selectedDoctorDetails?.newVisitTariff}
+                        ₹{selectedDoctorDetails?.newVisitTariff}
                       </td>
                     </tr>
                   </tbody>
