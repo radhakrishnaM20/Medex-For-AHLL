@@ -84,7 +84,7 @@ export const ordersSchema = {
   checkoutId:"",
   rejectInfo: {
     rejectedAt: 0,
-    rejectedBy: "",
+   rejectedBy: "",
     rejectedReason: "",
     description: "",
   },
