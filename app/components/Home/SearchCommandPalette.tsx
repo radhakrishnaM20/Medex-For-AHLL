@@ -327,8 +327,7 @@ export const SearchCommandPalette = ({
                                         moment(activeOption?.dob).format("X")
                                       )
                                       .format("ll")} */}
-                                    {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
-                                    
+                                       {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
                                   </dd>
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     Phone
