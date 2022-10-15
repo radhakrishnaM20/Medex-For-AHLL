@@ -55,6 +55,14 @@ class DiscountService {
       data: discountData,
     });
   }
+
+  deleteDiscountPlan(planId:any,dscountData:any){
+    return axios({
+      method:HTTP_METHODS.DELETE,
+      url:`${this.discountConfig.url}/${this.discountConfig.path.ahllEmployer.deleteDisccountPlan}/${planId}`,
+      data:dscountData
+    })
+  }
 }
 
 const discountsService = new DiscountService();
