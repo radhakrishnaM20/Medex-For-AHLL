@@ -170,7 +170,8 @@ const CorporateItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM
+      ApiData?.orderType === MedexOrderType.CUSTOM || 
+      ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
     ) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
