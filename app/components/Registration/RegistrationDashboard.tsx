@@ -60,6 +60,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
+  const [medexUIDFroRouting,setMedexUIDFroRouting]=useState('')
+  const [route,setRoute]=useState('')
   let personalInfo;
   let identificationDetails
   let schemaEmployerInfo
@@ -172,14 +174,28 @@ useEffect(()=>{
     if (
       prismPreference &&
       prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber &&
-      router?.query?.userPhoneNumber
+      router?.query?.userPhoneNumber 
     ) {
-      await iamService.pushPatientToPrism(schemaPassing);
+    await iamService.pushPatientToPrism(schemaPassing);
     }
 
-    await iamService.addUser(schemaPassing);
+   const addUser= await iamService.addUser(schemaPassing);
+   setMedexUIDFroRouting(addUser?.medexUID)
+
   };
+
+  const settingRoutesAfterRegistration=()=>{
+    if (router?.query?.prismUHId) {
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUIDFroRouting}`)
+    }
+     else {
+      setTitleDatavalue("Created Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUIDFroRouting}`)
+    }
+  }
 
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
@@ -310,22 +326,14 @@ useEffect(()=>{
     }
 
     setSchemaData(schemaPassing);
-    // console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
+    
     //post api call
     postApiCallForRegistration(schemaPassing)
+
+    //calling routing function
+    settingRoutesAfterRegistration()
     
-    if (router.query?.prismUHId) {
-      console.log(titleDataValue,"titleDataValue");
-      setTitleDatavalue("Updated Successfully");
-      setOpen(true);
-     // router.push(`/customer/${schemaData?.medexUID}`);
-    }
-     else {
-      console.log(titleDataValue,"titleDataValue");
-      setTitleDatavalue("Created Successfully");
-      setOpen(true);
-      // router.push(`/home`)
-    }
+   
 
   }
   // const test = () => {
@@ -529,9 +537,12 @@ useEffect(()=>{
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
+    setMedexUIDFroRouting(patient?.medexUID)
+    console.log(patient?.medexUID,medexUIDFroRouting,'medex id in calling function')
     console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
+
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
@@ -735,7 +746,7 @@ useEffect(()=>{
     return age;
 }
 
-console.log(schemaData?.medexUID, "welcome");
+
 
 
   return (
@@ -745,7 +756,7 @@ console.log(schemaData?.medexUID, "welcome");
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
-          Id= {router?.query?.medexUID}
+          routingPath={route}
         />
       </div>
       <div className="flex flex-col h-screen">
