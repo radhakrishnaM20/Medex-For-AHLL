@@ -177,7 +177,7 @@ function Discount() {
         console.log(passValues, router.query?.planId, "passing values");
       } else {
         discountsService.createDiscountPlan(passValues).then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
+          if (res.data.status === "Success" && res.data.message === "OK") {
             setTitleDatavalue("Created Successfully");
             setOpen(true);
             setTimeout(() => {
