@@ -694,7 +694,8 @@ const BillActionCenter = ({
                 </form>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.NEW ||
+              {ApiData?.status === MedexOrderStatus.NEW || 
+              ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
               (ApiData?.status === MedexOrderStatus.OPEN &&
                 (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
                   ApiData?.orderType === MedexOrderType?.RETAIL)) ||
@@ -703,6 +704,18 @@ const BillActionCenter = ({
                 ApiData?.status !==
                   MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ? (
                 <div>
+                  {console.log("condition check for save as draft",
+                  ApiData?.status === MedexOrderStatus.NEW || 
+                  ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                  (ApiData?.status === MedexOrderStatus.OPEN &&
+                    (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                      ApiData?.orderType === MedexOrderType?.RETAIL)) ||
+                  ((ApiData?.status !== MedexOrderStatus.OPEN &&
+                    ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
+                    ApiData?.status !==
+                      MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS)
+                  )}
+                  
                   <button
                     onClick={updateHandler}
                     style={{
