@@ -60,7 +60,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
-  const [medexUIDFroRouting,setMedexUIDFroRouting]=useState('')
   const [route,setRoute]=useState('')
   let personalInfo;
   let identificationDetails
@@ -180,20 +179,22 @@ useEffect(()=>{
     }
 
    const addUser= await iamService.addUser(schemaPassing);
-   setMedexUIDFroRouting(addUser?.medexUID)
+   const medexUID=addUser?.medexUID
+   settingRoutesAfterRegistration(medexUID)
 
   };
 
-  const settingRoutesAfterRegistration=()=>{
+  const settingRoutesAfterRegistration=(medexUID:any)=>{
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUIDFroRouting}`)
+      setRoute(`/customer/${medexUID}`)
     }
      else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUIDFroRouting}`)
+      setRoute(`/customer/${medexUID}`)
+      alert(medexUID)
     }
   }
 
@@ -331,7 +332,7 @@ useEffect(()=>{
     postApiCallForRegistration(schemaPassing)
 
     //calling routing function
-    settingRoutesAfterRegistration()
+  
     
    
 
@@ -537,8 +538,6 @@ useEffect(()=>{
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
-    setMedexUIDFroRouting(patient?.medexUID)
-    console.log(patient?.medexUID,medexUIDFroRouting,'medex id in calling function')
     console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
@@ -1040,7 +1039,7 @@ useEffect(()=>{
                               });
                               field.onChange(e.target.value);
                             }}
-                            value= {patientAge}
+                            // value= {patientAge}
                           />
                         )}
                         name="age"
