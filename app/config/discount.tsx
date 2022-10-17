@@ -17,8 +17,8 @@ class CONFIG {
     const configObj = {
       // url:"https://orders.play.medeintegra.dev",
       //   url:"https://a513-183-82-123-63.in.ngrok.io",
-      url: "https://orders.play.medeintegra.dev",
-      // url: "http://localhost:3002",
+      // url: "https://orders.play.medeintegra.dev",
+      url: "http://localhost:3002",
 
       path: {
         exchangeToken: "ahll/token/exchange",
@@ -28,6 +28,7 @@ class CONFIG {
           discountPlanByPlanId: "discounts/discountPlanId",
           updateDiscountPlanByPlanId: "discounts/updateDiscountPlan",
           getActiveDiscountPlans: "discounts/activeDiscountPlans",
+          deleteDisccountPlan:"discounts/deleteDiscountPlan"
         },
       },
     };
