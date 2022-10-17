@@ -20,7 +20,7 @@ const DailogBox = ({ open, setOpen, titleDataValue, Id}: any) => {
     ) {
       if (router?.query?.prismUHId) {
         setMedexUid(Id)
-       router.push(`/customer/${medexUid}`);
+       router.push(`/customer/${Id}`);
       }
        else {
          router.push(`/home`);
