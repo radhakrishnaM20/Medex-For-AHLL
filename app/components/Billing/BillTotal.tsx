@@ -646,12 +646,12 @@ const BillTotal = ({
               </div>
             </dd>
           </div>
-          {hidecancel ||
+          {/* {hidecancel ||
           apiSchemaData?.status === MedexOrderStatus.CANCELLED ||
           (apiSchemaData?.status === MedexOrderStatus.CLOSED &&
             totalRefundableAmount > 0) ||
           apiSchemaData?.status ===
-            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
             <div className="flex justify-between"> 
              
               <div className="px-4 py-5 sm:p-6">
@@ -683,7 +683,7 @@ const BillTotal = ({
                 </dd>
               </div>
             </div>
-          ) : null}
+          {/* ) : null} */}
         </dl>
       </div>
 
