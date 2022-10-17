@@ -15,9 +15,7 @@ class CONFIG {
 
   discountService() {
     const configObj = {
-      // url:"https://orders.play.medeintegra.dev",
-      //   url:"https://a513-183-82-123-63.in.ngrok.io",
-      url: "https://orders.play.medeintegra.dev",
+       url:"https://orders.play.medeintegra.dev",
       // url: "http://localhost:3002",
 
       path: {
