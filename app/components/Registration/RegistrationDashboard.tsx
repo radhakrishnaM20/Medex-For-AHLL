@@ -174,14 +174,28 @@ useEffect(()=>{
     if (
       prismPreference &&
       prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber &&
-      router?.query?.userPhoneNumber
+      router?.query?.userPhoneNumber 
     ) {
-      await iamService.pushPatientToPrism(schemaPassing);
+    await iamService.pushPatientToPrism(schemaPassing);
     }
 
-    await iamService.addUser(schemaPassing);
+   const addUser= await iamService.addUser(schemaPassing);
+   setMedexUIDFroRouting(addUser?.medexUID)
+
   };
+
+  const settingRoutesAfterRegistration=()=>{
+    if (router?.query?.prismUHId) {
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUIDFroRouting}`)
+    }
+     else {
+      setTitleDatavalue("Created Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUIDFroRouting}`)
+    }
+  }
 
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
@@ -312,23 +326,14 @@ useEffect(()=>{
     }
 
     setSchemaData(schemaPassing);
-    // console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
+    
     //post api call
     postApiCallForRegistration(schemaPassing)
-    
-    if (router?.query?.prismUHId) {
-      setTitleDatavalue("Updated Successfully");
-      setOpen(true);
-      setRoute(`/customer/${medexUIDFroRouting}`)
 
-     // router.push(`/customer/${schemaData?.medexUID}`);
-    }
-     else {
-      setTitleDatavalue("Created Successfully");
-      setOpen(true);
-      setRoute(`/home`)
-      // router.push(`/home`)
-    }
+    //calling routing function
+    settingRoutesAfterRegistration()
+    
+   
 
   }
   // const test = () => {
