@@ -106,6 +106,9 @@ const BillActionCenter = ({
     setHideCancel(true);
     setPrintInvoice(false);
   };
+   if(ApiData.depositStatus === ""){
+    ApiData?.depositStatus === DepositStatus.NEW
+   }
 
   // const ReviewButtonHandler = () => {
   //   // MedexOrderStatus.HIDDEN = true;
@@ -348,7 +351,7 @@ console.log(ApiData,`ApiDataApiData`)
                 ApiData?.depositStatus === DepositStatus.DEPOSITED
                   ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CONVERTED
-                  ? "flex-shrink-0 px-3 py-2 text-red-800 text-md text-base bg-red-200 rounded-full"
+                  ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
                   : ApiData?.depositStatus ===
                     DepositStatus.CANCELLATION_IN_PROGRESS
                   ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
@@ -356,10 +359,12 @@ console.log(ApiData,`ApiDataApiData`)
                   ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CLOSED
                   ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
+                  : ApiData?.depositStatus === DepositStatus.NEW
+                  ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
                   : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
               }
             >
-              {ApiData?.depositStatus
+              {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW
                 }
             </div>
           </div>
@@ -394,7 +399,10 @@ console.log(ApiData,`ApiDataApiData`)
             ) : null}
 
             <div>
-              {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
+
+              {console.log(DepositStatus.CONVERTED, "status")}
+              {
+              (ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.depositStatus === DepositStatus.CONVERTED) &&
               !hidecancel ? (
                 <button

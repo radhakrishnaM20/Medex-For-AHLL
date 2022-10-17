@@ -137,7 +137,6 @@ const BillActionCenter = ({
     setPrintInvoice(false);
   };
 
-
   const ReviewButtonHandler = () => {
     let validation: any = [];
     tableItemData?.map((items: any) => {
@@ -149,14 +148,15 @@ const BillActionCenter = ({
       ApiData?.lineItems?.map((items: any) => {
         items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length,
-      cancelledItems.filter((items: any) => 
-        items.status === LineItemStatus.CANCEL_REQUESTED
-      ).length,cancelledItems,
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length,
+      cancelledItems,
       "Review Handler"
     );
     if (
-      cancelledItems.filter((items: any) => 
-        items.status === LineItemStatus.CANCEL_REQUESTED
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
       ).length > 0
     ) {
       MedexOrderStatus.HIDDEN = true;
@@ -251,15 +251,17 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-
-    if(refundMode === "" || refundMode === null || reason  === "" || reason === null){
+    if (
+      refundMode === "" ||
+      refundMode === null ||
+      reason === "" ||
+      reason === null
+    ) {
       setTitleDatavalue("Please Select Refund Mode");
-        setOpen(true);
-        return;
+      setOpen(true);
+      return;
     }
 
-
-    
     if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
         reason === null ||
@@ -684,8 +686,7 @@ const BillActionCenter = ({
 
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-
-          {ApiData?.orderType === MedexOrderType.CUSTOM &&
+              {ApiData?.orderType === MedexOrderType.CUSTOM &&
               ApiData?.status === MedexOrderStatus.NEW ? (
                 <form className=" sm:flex">
                   {/* <label htmlFor="email-address" className="sr-only">
@@ -704,17 +705,18 @@ const BillActionCenter = ({
                     //onChange={event => setCustomPriceRemarks(event.target.value)}
                     //onChange={event=> customPriceMessage(event.target.value)}
                   />
-           
-           
                 </form>
               ) : null}
 
-        {ApiData?.status === MedexOrderStatus.NEW ||
-              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ) ||
-              (ApiData?.status !== MedexOrderStatus.OPEN  && ApiData?.orderType !== MedexOrderType?.CUSTOM) ||
-              (ApiData?.status === MedexOrderStatus.OPEN && ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS )
-              ? (       
-              <div>
+              {ApiData?.status === MedexOrderStatus.NEW ||
+              (ApiData?.status === MedexOrderStatus.OPEN &&
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                  ApiData?.orderType === MedexOrderType?.RETAIL)) ||
+              ((ApiData?.status !== MedexOrderStatus.OPEN &&
+                ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
+                ApiData?.status !==
+                  MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ? (
+                <div>
                   <button
                     onClick={updateHandler}
                     style={{
@@ -726,8 +728,8 @@ const BillActionCenter = ({
                     Save as draft
                   </button>
                 </div>
-                   ) : null}
-                  
+              ) : null}
+
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
               ApiData?.status === MedexOrderStatus.NEW ? (
                 <div>
@@ -739,12 +741,10 @@ const BillActionCenter = ({
                     type="submit"
                     className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                   >
-                   proceed for approval
+                    proceed for approval
                   </button>
                 </div>
               ) : null}
-
-           
 
               {console.log(
                 totalAmount,

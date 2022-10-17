@@ -350,7 +350,7 @@ function OpenBill() {
             ""
           )}
         </div>
-        <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1">
+        <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1 pb-12">
           <div className="py-2 align-middle sm:px-6 lg:px-8">
             <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200">

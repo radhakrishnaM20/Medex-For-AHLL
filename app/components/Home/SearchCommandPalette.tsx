@@ -44,6 +44,7 @@ export const SearchCommandPalette = ({
     console.log(event.target.value, "event.target.value");
     setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
+
     if (event.target.value.length === 10) {
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
@@ -60,8 +61,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
     }
     if (event.target.value.length < 10 || event.target.value.length > 10) {
@@ -197,8 +198,8 @@ export const SearchCommandPalette = ({
                                           <span className="ml-3 flex-auto truncate">
                                             {person?.fullName ||
                                               person?.firstName +
-                                                " " +
-                                                person?.lastName}
+                                              " " +
+                                              person?.lastName}
                                           </span>
                                           {active && (
                                             <ChevronRightIcon
@@ -249,8 +250,8 @@ export const SearchCommandPalette = ({
                             )}
 
                             {dataFound === "No" &&
-                            usersData.length == 0 &&
-                            searchedValue.length == 10 ? (
+                              usersData.length == 0 &&
+                              searchedValue.length == 10 ? (
                               <div>
                                 <div className="bg-white px-2 rounded-lg mb-5 ">
                                   <div className="text-center">
@@ -299,8 +300,8 @@ export const SearchCommandPalette = ({
                                 <h2 className="mt-3 font-semibold text-gray-900">
                                   {activeOption?.fullName ||
                                     activeOption?.firstName +
-                                      " " +
-                                      activeOption?.lastName}
+                                    " " +
+                                    activeOption?.lastName}
                                 </h2>
                                 <p className="text-sm leading-6 text-gray-500">
                                   {activeOption.role}

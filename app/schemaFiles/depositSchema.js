@@ -63,6 +63,13 @@ export const depositsSchema = {
     },
   },
 
+  rejectInfo: {
+    rejectedAt: "",
+   rejectedBy: "",
+    rejectedReason: "",
+    description: "",
+  },
+
 };
 
 

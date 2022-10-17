@@ -42,25 +42,27 @@ const BillAddItem = ({
   //   setSkuFilterList(list?.data?.skus);
   // };
 
+  console.log(apiData, "apiii dataa");
 
+  const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
-
-  const [rateCardIdList , setRateCardIdList ] = useState<any>([]);
-
-  const preferenceList = async(e:any) => {
+  const preferenceList = async (e: any) => {
     const prefList = await skuservice.getRateCardFromPreference();
-    prefList.data?.preference?.preferenceInfo?.rateCards?.map((rateCardres:any)=>{
-      rateCardIdList.push(rateCardres?.rateCardId);
-      setRateCardIdList(rateCardIdList);
-    });
-    const rateCardListDataHandler:any = await skuservice.rateCardSkuByText(rateCardIdList ,"","" ,e.target.value);
+    prefList.data?.preference?.preferenceInfo?.rateCards?.map(
+      (rateCardres: any) => {
+        rateCardIdList.push(rateCardres?.rateCardId);
+        setRateCardIdList(rateCardIdList);
+      }
+    );
+    const rateCardListDataHandler: any = await skuservice.rateCardSkuByText(
+      rateCardIdList,
+      "",
+      "",
+      e.target.value
+    );
     setSkuFilterList(rateCardListDataHandler?.data?.skus);
-  }
-console.log(skuFilterList,"skuFilterList")
-
-
-
-
+  };
+  console.log(skuFilterList, "skuFilterList");
 
   const addFilteredItems = async (items: any) => {
     console.log(items, `items123`);
@@ -130,13 +132,21 @@ console.log(skuFilterList,"skuFilterList")
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
         let lineItem = {
-          itemId: items?.sku?.skuId ? items?.sku?.skuId : items?.itemInfo?.itemId,
-          itemName: items?.sku?.skuName ? items?.sku?.skuName : items?.itemInfo?.itemName,
-          itemCode: items?.sku?.skuCode ? items?.sku?.skuCode : items?.itemInfo?.itemCode,
+          itemId: items?.sku?.skuId
+            ? items?.sku?.skuId
+            : items?.itemInfo?.itemId,
+          itemName: items?.sku?.skuName
+            ? items?.sku?.skuName
+            : items?.itemInfo?.itemName,
+          itemCode: items?.sku?.skuCode
+            ? items?.sku?.skuCode
+            : items?.itemInfo?.itemCode,
           itemDescription: items?.sku?.skuDescription
             ? items?.sku?.skuDescription
             : items?.sku?.itemInfo?.itemDescription,
-          itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.itemInfo?.itemType,
+          itemType: items?.sku?.skuType
+            ? items?.sku?.skuType
+            : items?.itemInfo?.itemType,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
           unitPrice:
             // items?.skuPrice === 0 || items?.skuPrice
@@ -145,9 +155,13 @@ console.log(skuFilterList,"skuFilterList")
 
             items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
           //  quantity: items?.sku?.skuQuantity ? 1 : items?.sku?.skuQuantity,
-          quantity: items?.sku?.skuQuantity ?  items?.sku?.skuQuantity : 1,
-          price: items?.sku?.skuPrice * (items?.sku?.quantity ? items?.sku?.quantity : 1),
-          netValue: items?.sku?.skuPrice * (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1),
+          quantity: items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1,
+          price:
+            items?.sku?.skuPrice *
+            (items?.sku?.quantity ? items?.sku?.quantity : 1),
+          netValue:
+            items?.sku?.skuPrice *
+            (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1),
           group: group,
           subGroup: subGroup,
           discountInfo: discountInfo,
@@ -190,6 +204,14 @@ console.log(skuFilterList,"skuFilterList")
         <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
           <Combobox
             as="div"
+            disabled={
+              apiData?.depositStatus === DepositStatus.DEPOSITED ||
+              apiData?.depositStatus === DepositStatus.CONVERTED ||
+              apiData?.depositStatus === DepositStatus.CLOSED ||
+              apiData?.depositStatus ===
+                DepositStatus.CANCELLATION_IN_PROGRESS ||
+              apiData?.depositStatus === DepositStatus.CANCELLED
+            }
             value={selectedItem}
             onChange={(item: any) => {
               addFilteredItems(item);
@@ -200,17 +222,19 @@ console.log(skuFilterList,"skuFilterList")
             <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               {isEditable ? null : (
                 <Combobox.Input
-                  disabled={isEditable}
+                  // disabled={apiData?.depositStatus ===
+                  //                     DepositStatus.CONVERTED}
                   placeholder="Search Item......"
                   className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
-                   // SkuList(e);
-                   preferenceList(e);
+                    // SkuList(e);
+                    preferenceList(e);
                   }}
                 />
               )}
               <Combobox.Button
-                disabled={isEditable}
+                // disabled={isEditable}
+                disabled={apiData?.depositStatus === DepositStatus.CONVERTED}
                 className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"
               >
                 {/* <SelectorIcon
@@ -218,15 +242,16 @@ console.log(skuFilterList,"skuFilterList")
                     aria-hidden="true"
                   /> */}
               </Combobox.Button>
-              {console.log(skuFilterList,"asdhaksjdflkjafs")}
+              {console.log(skuFilterList, "asdhaksjdflkjafs")}
               <ul>
                 {skuFilterList.length > 0 && (
                   <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                    
                     {skuFilterList.map((item: any, idx) => (
                       <Combobox.Option
                         key={item?.sku?.skuId}
                         value={item}
+                        // disabled={apiData?.depositStatus ===
+                        //   DepositStatus.CONVERTED}
                         className={({ active }) =>
                           classNames(
                             "relative cursor-default select-none py-2 pl-3 pr-9",

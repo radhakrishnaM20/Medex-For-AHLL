@@ -164,10 +164,9 @@ export default function MedexUid() {
             medexUser?.appUserInfo?.dp ||
             medexUser?.appUserInfo?.capturePicture
         );
-        const patage = medexUser?.appUserInfo?.age
-            .toString()
-            .split(",");
-        SetAge(patage[0]);
+        console.log(medexUser,'validating date')
+        const patage = medexUser?.appUserInfo?.age?.toString().split(",");
+        SetAge(patage?.[0]);
         console.log("age:" + Age);
         SetMonths("Years" || patage[1]);
         SetPrisamuhid(medexUser?.prismUHID);
