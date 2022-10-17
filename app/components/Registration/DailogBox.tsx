@@ -6,9 +6,8 @@ import { useRouter } from "next/router";
 
 
 
-const DailogBox = ({ open, setOpen, titleDataValue, Id}: any) => {
+const DailogBox = ({ open, setOpen, titleDataValue, routingPath}: any) => {
 
-  const [medexUid , setMedexUid] = useState("");
 
     // console.log(schemaData, "qwerty")
   const router = useRouter();
@@ -18,17 +17,10 @@ const DailogBox = ({ open, setOpen, titleDataValue, Id}: any) => {
       titleDataValue === "Updated Successfully" ||
       titleDataValue === "Created Successfully" 
     ) {
-      if (router?.query?.prismUHId) {
-        setMedexUid(Id)
-       router.push(`/customer/${Id}`);
-      }
-       else {
-         router.push(`/home`);
-      }
+      router.push(routingPath);
     }
   };
   //console.log(titleDataValue, "title data value");
-  console.log(Id, "MedexUID in dailog box")
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>

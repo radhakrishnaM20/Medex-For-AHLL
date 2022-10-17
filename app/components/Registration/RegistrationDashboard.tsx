@@ -61,6 +61,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [patientAge, setPatientAge] = useState(0);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
   const [medexUIDFroRouting,setMedexUIDFroRouting]=useState('')
+  const [route,setRoute]=useState('')
   let personalInfo;
   let identificationDetails
   let schemaEmployerInfo
@@ -318,11 +319,14 @@ useEffect(()=>{
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
+      setRoute(`/customer/${medexUIDFroRouting}`)
+
      // router.push(`/customer/${schemaData?.medexUID}`);
     }
      else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
+      setRoute(`/home`)
       // router.push(`/home`)
     }
 
@@ -747,7 +751,7 @@ useEffect(()=>{
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
-          Id= {medexUIDFroRouting}
+          routingPath={route}
         />
       </div>
       <div className="flex flex-col h-screen">
