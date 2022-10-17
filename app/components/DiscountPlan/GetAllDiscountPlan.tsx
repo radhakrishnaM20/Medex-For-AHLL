@@ -69,7 +69,7 @@ function GetAllDiscountPlan() {
     a.remove();
   };
   return (
-    <div>
+    <div className="flex flex-col h-screen">
       <div className="sm:flex sm:items-center justify-between">
         <div className="sm:flex-auto ml-2 flex justify-between">
           <h1 className="text-xl font-semibold mt-2 text-gray-900">
@@ -96,7 +96,7 @@ function GetAllDiscountPlan() {
         </div> */}
       </div>
 
-      <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3">
+      <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3 pb-12">
         {discountPlans
           ? discountPlans.map((contest: any, idx: any) => (
               <div className="flex" key={idx}>

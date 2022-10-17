@@ -7,23 +7,19 @@ import { SearchIcon } from "@heroicons/react/solid";
 //import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import iamService from "../../services/iam.service";
-import { dateNew } from "../Billing/ReUsableFunctions";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import { Users } from "heroicons-react";
 import * as moment from "moment";
 import configService from "../../config/index.tsx";
-
 
 // const router = useRouter();
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
-export const sendData = ( {
-  usersData,
-  setUsersData
-}:any) => {
+export const sendData = ({ usersData, setUsersData }: any) => {
   const [phnNumber, setPhnNumber] = useState();
-}
+};
 export const SearchCommandPalette = ({
   show,
   setShow,
@@ -45,8 +41,8 @@ export const SearchCommandPalette = ({
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
-    console.log(event.target.value,"event.target.value")
-    setPhnNumber(event.target.value)
+    console.log(event.target.value, "event.target.value");
+    setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
     if (event.target.value.length === 10) {
       const users = await iamService.searchUserByPhoneNumber(
@@ -68,7 +64,7 @@ export const SearchCommandPalette = ({
           "../images/df.png"
       );
     }
-    if (event.target.value.length < 10 || event.target.value.length >10 ) {
+    if (event.target.value.length < 10 || event.target.value.length > 10) {
       setUsersData([]);
     }
   };
@@ -82,7 +78,7 @@ export const SearchCommandPalette = ({
       Router.push(`/customer/${medexUser.medexUID}`);
     } else {
       setSelectedUhid(uhid);
-      setNoUserDialog(true)
+      setNoUserDialog(true);
     }
   };
 
@@ -94,12 +90,11 @@ export const SearchCommandPalette = ({
     setUsersData([]);
     //Router.push(configService.getUsersRegisterAppUrl());
     Router.push({
-      pathname:'/Registrations/registrationDashboard',
-      query:{userPhoneNumber : phnNumber}
+      pathname: "/Registrations/registrationDashboard",
+      query: { userPhoneNumber: phnNumber },
     });
-    
   };
-  console.log(usersData, "configService.getUsersRegisterAppUrl()")
+  console.log(usersData, "configService.getUsersRegisterAppUrl()");
 
   const keyPressHandler = (e) => {
     e.preventDefault();
@@ -107,7 +102,7 @@ export const SearchCommandPalette = ({
     // if(event.key === 'Enter'){
 
     // }
-   // alert(e);
+    // alert(e);
   };
 
   return (
@@ -164,7 +159,6 @@ export const SearchCommandPalette = ({
                           static
                           hold
                           className="flex divide-x divide-gray-100 justify-center"
-                          
                         >
                           <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                             <div
@@ -183,7 +177,6 @@ export const SearchCommandPalette = ({
                                       as="div"
                                       key={person.uhid}
                                       onKeyPress={(e) => keyPressHandler(e)}
-                                     
                                       value={person}
                                       className={({ active }) =>
                                         classNames(
@@ -321,11 +314,16 @@ export const SearchCommandPalette = ({
                                   <dd className="truncate">
                                     {/* {activeOption.appUserInfo?.age} */}
                                     {/* {new Date(activeOption.appUserInfo?.dobInEpoch).toLocaleString().split(',')[0]} */}
-                                    {moment
+                                    {/* {moment
                                       .unix(
                                         moment(activeOption?.dob).format("X")
                                       )
-                                      .format("ll")}
+                                      .format("ll")} */}
+                                      {activeOption?.dob}
+                                      {console.log(activeOption, "activeOption?.dob")}
+                                    {console.log((activeOption?.dob) ,
+                                      "momoent.dob"
+                                    )}
                                   </dd>
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     Phone
@@ -429,9 +427,12 @@ export const SearchCommandPalette = ({
                       className="inline-flex justify-center w-full-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
-                        Router.push({pathname: configService.getUsersRegisterAppUrl(), query: {
-                          uhid: selectedUhid
-                        }});
+                        Router.push({
+                          pathname: configService.getUsersRegisterAppUrl(),
+                          query: {
+                            uhid: selectedUhid,
+                          },
+                        });
                       }}
                     >
                       Register New Customer

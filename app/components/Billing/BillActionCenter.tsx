@@ -231,14 +231,17 @@ const BillActionCenter = ({
   const PrintEstimatePdf = () => {
     EstimateHandler();
     //updateHandler()
-
-    //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
-    //router.push({
-    //pathname: "/print/estimatePdf",
-    //query: { orderId: orderId },
-    //});
+    // router.push({
+    // pathname: "/print/estimatePdf",
+    // query: { orderId: orderId },
+    // });
   };
+
+  const PrintEstimateFun = () => {
+    //window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`)
+    window.print();
+  }
 
   // const popupEstimate = () => {
   //   setShowPopupEstimate(true)
@@ -458,9 +461,14 @@ const BillActionCenter = ({
       (ApiData?.discountInfo?.documentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
+      alert(alertMessageStatus);
+      console.log(alertMessageStatus,"alertMessageStatus")
       setAlertMessageStatus(true);
+      console.log(alertMessageStatus,"alertMessageStatus1")
+
       setAlertMessage("Please Upload The Documents");
     } else {
+      alert(alertMessageStatus);
       updateHandler();
     }
   };
@@ -535,6 +543,12 @@ const BillActionCenter = ({
     console.log("Popup window");
     setShowPopup(true);
   };
+
+  const printInvoiceFun = () => {
+  
+    var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
+    windowUrl?.print();
+  }
 
   return (
     <>
@@ -774,6 +788,12 @@ const BillActionCenter = ({
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
+                        className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Download Estimate
+                      </button>
+                      <button
+                        onClick={PrintEstimateFun}
                         className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Print Estimate
@@ -998,9 +1018,18 @@ const BillActionCenter = ({
                     <button
                       onClick={() => popupModel()}
                       type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Download Invoice
+                    </button>
+                  ) : null}
+                  {showPrintInvoice ? (
+                    <button
+                      onClick={() => printInvoiceFun()}
+                      type="submit"
+                      className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Print Invoice
                     </button>
                   ) : null}
                 </div>

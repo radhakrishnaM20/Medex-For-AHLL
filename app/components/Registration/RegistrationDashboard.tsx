@@ -13,6 +13,9 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import AlertMesseages from "../Billing/AlertMesseages";
+import DailogBox from "./DailogBox";
+
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -51,6 +54,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.userPhoneNumber
   );
   const [url, setUrl] = useState<string | null>(null);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
+  const [patientAge, setPatientAge] = useState(0);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
   let personalInfo;
   let identificationDetails
@@ -158,10 +166,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 useEffect(()=>{
   declaringSchema()
 },[])
-
-
-
-  console.log(schemaData, "welcome");
+  
 
   const postApiCallForRegistration = async (schemaPassing: any) => {
     if (
@@ -305,15 +310,35 @@ useEffect(()=>{
     }
 
     setSchemaData(schemaPassing);
-    console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
- //   post api call
+    // console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
+    //post api call
     postApiCallForRegistration(schemaPassing)
+    
+    if (router.query?.prismUHId) {
+      console.log(titleDataValue,"titleDataValue");
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+     // router.push(`/customer/${schemaData?.medexUID}`);
+    }
+     else {
+      console.log(titleDataValue,"titleDataValue");
+      setTitleDatavalue("Created Successfully");
+      setOpen(true);
+      // router.push(`/home`)
+    }
 
-       router.push({
-        pathname: `/home`,
-    })
   }
-  console.log();
+  // const test = () => {
+  //   console.log("fun called");
+  //   if (router.query?.prismUHId) {
+      
+  //     router.push(`/customer/${schemaData?.medexUID}`);
+  //   }
+  //    else {
+     
+  //      router.push(`/home`)
+  //   }
+  // }
 
   function addressHide(e:any) {
     if(e.target.checked){
@@ -328,7 +353,6 @@ useEffect(()=>{
       setHideParmanentAddress(!hideParmanentAddress);
     }
    console.log(permanentAddressAsTemporaryAddress,'permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress')
-    //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phoneNumber, "phoneNumber")
 
@@ -505,7 +529,7 @@ useEffect(()=>{
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
-    console.log("get patient detaiuls by uhid", uhid, patient);
+    console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
 
@@ -514,46 +538,13 @@ useEffect(()=>{
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
     const patient = await iamService.getUserByUHID(uhid);
 
-    //console.log("get patient detaiuls by uhid", uhid, patient);
-
     if (!patient) {
       setPrismUHID(uhid);
       return;
     }
     return generateUHID();
-  };
 
-  async function savePatient() {
-    // const appUserInfo = {
-    //   ...generalDetails,
-    //   personalInfo,
-    //   identificationDetails,
-    //   temporaryAddress,
-    //   permanentAddress,
-    // }
-    // const body = {
-    //   uhid: prismUHID,
-    //   appUserDisplayId: prismUHID,
-    //   appUserInfo,
-    //   employerInfo,
-    //   registrationInfo: {
-    //     registrationFeeStatus: paymentPreference?.preferenceInfo
-    //       ?.isRegistrationFeeRequired
-    //       ? "PENDING_PAYMENT"
-    //       : "NOT_REQUIRED",
-    //     registrationFeeRequired: true,
-    //     registrationFee: paymentPreference?.preferenceInfo
-    //       ?.isRegistrationFeeRequired
-    //       ? paymentPreference?.preferenceInfo?.registrationFee
-    //       : 0,
-    //   },
-    // };
-    // console.log("bodyyy", body);
-    // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-    //   await iamService.pushPatientToPrism(body);
-    // }
-    //  await iamService.addUser(body);
-  }
+  };
 
   var dateValue: any;
 
@@ -720,18 +711,43 @@ useEffect(()=>{
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
-    //alert("date in epoch form")
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
-  //  if(editStatus === "true"){
-  //    setDisabled(true)
-  //  }
-
   console.log(schemaData,"schema data after change")
+
+  var age: any ;
+  function getAge(dob:any) 
+{
+  console.log(age,"qwertyDate")
+
+    var today = new Date();
+    var birthDate = new Date(dob);
+    age= today.getFullYear() - birthDate.getFullYear();
+    var m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) 
+    {
+        age--;
+    }
+    age=Number(age);
+    setPatientAge(age)
+    console.log(age, "ageeeeeeeeeeeeeee")
+    return age;
+}
+
+console.log(schemaData?.medexUID, "welcome");
+
 
   return (
     <>
+    <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+          Id= {router?.query?.medexUID}
+        />
+      </div>
       <div className="flex flex-col h-screen">
         <div>
           <h1 className="p-6 text-2xl text-cyan-600">
@@ -1013,6 +1029,7 @@ useEffect(()=>{
                               });
                               field.onChange(e.target.value);
                             }}
+                            value= {patientAge}
                           />
                         )}
                         name="age"
@@ -2066,7 +2083,6 @@ useEffect(()=>{
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
             <button className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Cancel
@@ -2076,6 +2092,7 @@ useEffect(()=>{
             </button>
           </div>
         </form>
+        
       </div>
     </>
   );
