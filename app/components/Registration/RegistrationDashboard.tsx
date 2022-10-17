@@ -194,7 +194,6 @@ useEffect(()=>{
       setTitleDatavalue("Created Successfully");
       setOpen(true);
       setRoute(`/customer/${medexUID}`)
-      alert(medexUID)
     }
   }
 
