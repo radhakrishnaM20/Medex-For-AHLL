@@ -405,6 +405,18 @@ const BillActionCenter = ({
 
     // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
 
+    if (ApiData?.orderType === MedexOrderType.RETAIL) {
+      router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+    } else if (
+      ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+    ) {
+      router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+    } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+      router.push(
+        `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
+      );
+    }
+
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -431,6 +443,8 @@ const BillActionCenter = ({
         setOpenCancelRemarks(false);
       }
     });
+
+   
   };
 
   const handleChange = (e: any) => {
@@ -576,6 +590,10 @@ const BillActionCenter = ({
                               <h3 className="text-sm font-medium">
                                 {log?.status}
                               </h3>
+                              {log?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? 
+                              <p className="text-sm text-gray-500"> Reason: {ApiData?.cancelInfo?.cancelReason} </p>
+                              : null
+                              }
                               <p className="text-sm text-gray-500">
                                 {dateNew(log.updatedAt)}{" "}
                                 <span>
@@ -694,28 +712,17 @@ const BillActionCenter = ({
                 </form>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.NEW || 
-              ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+              {ApiData?.status === MedexOrderStatus.NEW ||
               (ApiData?.status === MedexOrderStatus.OPEN &&
                 (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
                   ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-              ((ApiData?.status !== MedexOrderStatus.OPEN &&
-                ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
-                ApiData?.status !==
-                  MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ? (
+              (ApiData?.status !== MedexOrderStatus.OPEN &&
+                ApiData?.orderType !== MedexOrderType?.CUSTOM &&
+                ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
+                ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
+                ApiData?.status !== MedexOrderStatus.CANCELLED
+                  ) ? (
                 <div>
-                  {console.log("condition check for save as draft",
-                  ApiData?.status === MedexOrderStatus.NEW || 
-                  ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                  (ApiData?.status === MedexOrderStatus.OPEN &&
-                    (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                      ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-                  ((ApiData?.status !== MedexOrderStatus.OPEN &&
-                    ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
-                    ApiData?.status !==
-                      MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS)
-                  )}
-                  
                   <button
                     onClick={updateHandler}
                     style={{
