@@ -12,6 +12,7 @@ import TaxModal from "../TaxModal";
 import taxGroupService from "../../../services/tax.service";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
+import { Sku_Type } from "../../../models/MedexSku";
 
 let corpTaxAmountSum = 0;
 
@@ -50,8 +51,6 @@ const RetailItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-
-
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -60,13 +59,13 @@ const RetailItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
-          console.log(data, "data from table")
+          console.log(data, "data from table");
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
             data.inclusions.map((inc: any) => {
-              console.log(inc, "inc data for inclusion")
+              console.log(inc, "inc data for inclusion");
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
@@ -80,11 +79,11 @@ const RetailItemsList = ({
               );
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
                 ? (Number(data?.sponsorshipInfo?.sponsorship) *
-                  totalPackageNetAmount) /
-                100
+                    totalPackageNetAmount) /
+                  100
                 : data?.employerToPay
-                  ? data?.employerToPay
-                  : 0;
+                ? data?.employerToPay
+                : 0;
 
               data.sponsorshipAmount = Math.round(localSponshipAmount);
               //setCorporateTaxAmount(localSponshipAmount)
@@ -92,18 +91,28 @@ const RetailItemsList = ({
             });
 
             data.taxAmount = totalPackageTaxAmount;
-            if (ApiData?.orderType === MedexOrderType.RETAIL || ApiData?.orderType === MedexOrderType.CUSTOM) {
-              data.netValue = totalPackageNetAmount ? totalPackageNetAmount : (data?.price)
+            if (
+              ApiData?.orderType === MedexOrderType.RETAIL ||
+              ApiData?.orderType === MedexOrderType.CUSTOM
+            ) {
+              data.netValue = totalPackageNetAmount
+                ? totalPackageNetAmount
+                : data?.price;
             }
             if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-              data.netValue = totalPackageNetAmount ? totalPackageNetAmount : data?.price
-              data.totalAfterDiscount = data?.netValue - data?.sponsorshipAmount;
-              console.log("corporate totals ",
+              data.netValue = totalPackageNetAmount
+                ? totalPackageNetAmount
+                : data?.price;
+              data.totalAfterDiscount =
+                data?.netValue - data?.sponsorshipAmount;
+              console.log(
+                "corporate totals ",
                 totalPackageNetAmount,
                 data?.price,
                 data?.sponsorshipAmount,
-                data.netValue)
-              console.log("checkcheckcheck", data)
+                data.netValue
+              );
+              console.log("checkcheckcheck", data);
             }
           } else {
             const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
@@ -119,8 +128,8 @@ const RetailItemsList = ({
               (data?.priceAfterDiscount
                 ? data?.priceAfterDiscount
                 : data?.price
-                  ? data?.price
-                  : 0);
+                ? data?.price
+                : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
             data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
@@ -170,8 +179,7 @@ const RetailItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM
-    ) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -212,11 +220,11 @@ const RetailItemsList = ({
           } else {
             tempTableItemData[idx].priceAfterDiscount =
               tempTableItemData[idx].unitPrice *
-              tempTableItemData[idx].quantity -
+                tempTableItemData[idx].quantity -
               (tempTableItemData[idx].unitPrice *
                 tempTableItemData[idx].quantity *
                 e.target.value) /
-              100;
+                100;
             setTableItemData(tempTableItemData);
           }
         }
@@ -269,7 +277,7 @@ const RetailItemsList = ({
           (tableItemData[idx].unitPrice *
             tableItemData[idx].quantity *
             tableItemData[idx].discount) /
-          100;
+            100;
 
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
@@ -298,7 +306,7 @@ const RetailItemsList = ({
           (tableData[idx].unitPrice *
             tableData[idx].quantity *
             tableData[idx].discount) /
-          100;
+            100;
 
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
@@ -338,9 +346,9 @@ const RetailItemsList = ({
       // const objcount = cancelledItems?.some((items: any) => {
       //   items.itemId === context?.itemId;
       // });
-      if (cancelledItems?.some(
-        (value: any) => value.itemId === context?.itemId
-      )) {
+      if (
+        cancelledItems?.some((value: any) => value.itemId === context?.itemId)
+      ) {
         cancelledItems.map((cancelItem: any) => {
           if (cancelItem?.itemId === context?.itemId) {
             context.status = LineItemStatus.CANCEL_REQUESTED;
@@ -364,7 +372,6 @@ const RetailItemsList = ({
       // });
       // setCancelledItems([...cancelledItems]);
     } else {
-
       cancelledItems.map((cancelItem: any) => {
         if (cancelItem?.itemId === context?.itemId) {
           context.status = LineItemStatus.CREATED;
@@ -382,7 +389,6 @@ const RetailItemsList = ({
       //     cancelleditem.status = LineItemStatus.CREATED;
       //   }
       // });
-
     }
     setCancelledItems([...cancelledItems]);
 
@@ -469,7 +475,7 @@ const RetailItemsList = ({
                     </th>
 
                     {ApiData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -488,7 +494,7 @@ const RetailItemsList = ({
                     ) : null} */}
 
                     {ApiData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -496,8 +502,6 @@ const RetailItemsList = ({
                         ITEM Details
                       </th>
                     )}
-
-
 
                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
@@ -565,7 +569,7 @@ const RetailItemsList = ({
                       TAX AMOUNT
                     </th>
                     {ApiData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -583,8 +587,9 @@ const RetailItemsList = ({
                     {(ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT &&
                       ApiData?.status === MedexOrderStatus.OPEN) ||
-                      (ApiData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.NEW) ? (
+                    (ApiData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT &&
+                      ApiData?.status === MedexOrderStatus.NEW) ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -608,7 +613,7 @@ const RetailItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("eeeeeeeee", contest)
+                      console.log("eeeeeeeee", contest);
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -619,7 +624,7 @@ const RetailItemsList = ({
                           ? true
                           : false,
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT,
+                          MedexOrderType?.CORPORATE_AGREEMENT,
                         "bgcolor"
                       );
                       return (
@@ -628,32 +633,31 @@ const RetailItemsList = ({
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
-                              ApiData?.orderType !==
+                            ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
                               : (
-                                ApiData?.orderType ===
-                                  MedexOrderType?.CORPORATE_AGREEMENT ||
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.status ===
-                                      LineItemStatus.CANCEL_REQUESTED
+                                        LineItemStatus.CANCEL_REQUESTED
                                   )
-                                  ? true
-                                  : false
-                              )
-                                ? "bg-gray-100"
-                                : ""
+                                    ? true
+                                    : false
+                                )
+                              ? "bg-gray-100"
+                              : ""
                           }
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
 
-
                           {MedexOrderType.CORPORATE_AGREEMENT ===
-                            ApiData?.orderType ? (
+                          ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions ? (
@@ -669,24 +673,23 @@ const RetailItemsList = ({
                               </div>
                             </td>
                           ) : null}
-                          {
-                            MedexOrderType.CUSTOM === ApiData?.orderType ? (
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <div>
-
-                                  {contest.inclusions && contest?.customAttributes ? (
-                                    <a
-                                      onClick={(e) => showCustomSlider(contest)}
-                                      className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
-                                    >
-                                      {contest?.itemName}
-                                    </a>
-                                  ) : (
-                                    contest?.itemName
-                                  )}
-                                </div>
-                              </td>
-                            ) : null}
+                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest.inclusions &&
+                                contest?.customAttributes ? (
+                                  <a
+                                    onClick={(e) => showCustomSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
+                              </div>
+                            </td>
+                          ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.itemName}
@@ -711,21 +714,21 @@ const RetailItemsList = ({
                           ) : null}
 
                           {ApiData?.status != MedexOrderStatus.NEW &&
-                            ApiData?.status != MedexOrderStatus.OPEN ? (
+                          ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
                                 contest?.status === LineItemStatus.CREATED &&
-                                  contest?.cancelRequestRaised === true
+                                contest?.cancelRequestRaised === true
                                   ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
                                   : contest?.status === LineItemStatus.CANCELLED
-                                    ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
-                                    : contest?.status === LineItemStatus.CREATED
-                                      ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
-                                      : contest?.status === LineItemStatus.FULFILLED
-                                        ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
-                                        : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
+                                  : contest?.status === LineItemStatus.CREATED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                                  : contest?.status === LineItemStatus.FULFILLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                                  : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                               }
-                            // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                              // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
                             >
                               {contest?.status}
                             </td>
@@ -748,7 +751,7 @@ const RetailItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                  ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : !isEditable
                                 }
@@ -770,16 +773,17 @@ const RetailItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                  ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "Registration_Fee"
-                                  ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                  : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                  }`}
+                                className={`${
+                                  contest?.itemName !== "Registration_Fee"
+                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                }`}
                               >
                                 -
                               </button>
@@ -793,7 +797,7 @@ const RetailItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                  ApiData?.status == MedexOrderStatus.OPEN
                                     ? true
                                     : false
                                 }
@@ -801,10 +805,11 @@ const RetailItemsList = ({
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                className={`${contest?.itemName !== "Registration_Fee"
-                                  ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                  : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                  }`}
+                                className={`${
+                                  contest?.itemName !== "Registration_Fee"
+                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                }`}
                               >
                                 +
                               </button>
@@ -819,13 +824,13 @@ const RetailItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                        DiscountType.percentage
+                                      DiscountType.percentage
                                         ? "%"
                                         : contest?.discountInfo
-                                          ?.discountType ===
+                                            ?.discountType ===
                                           DiscountType.rupee
-                                          ? "₹"
-                                          : "--"}
+                                        ? "₹"
+                                        : "--"}
                                     </p>
                                   </div>
                                 </div>
@@ -851,12 +856,12 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                  contest?.priceAfterDiscount
-                                    ? Math.round(contest?.priceAfterDiscount)
-                                    : contest?.price
+                                    contest?.priceAfterDiscount
+                                      ? Math.round(contest?.priceAfterDiscount)
+                                      : contest?.price
                                       ? Math.round(contest?.price)
                                       : 0
-                                )
+                                  )
                                 : "Not Aplicable"}
                             </td>
                           )}
@@ -865,8 +870,8 @@ const RetailItemsList = ({
                             {contest.taxAfterDiscount
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
-                                ? Math.round(contest.taxAmount)
-                                : "--"}
+                              ? Math.round(contest.taxAmount)
+                              : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -887,7 +892,7 @@ const RetailItemsList = ({
                             </svg>
                           </td>
                           {ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                          MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -899,29 +904,29 @@ const RetailItemsList = ({
                             </td>
                           ) : null}
 
-                          {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue
-                              ? Math.round(contest?.netValue)
-                              : "---"}
-                          </td>
-                            :
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.netValue
+                                ? Math.round(contest?.netValue)
+                                : "---"}
+                            </td>
+                          ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount
                                 ? Math.round(contest.totalAfterDiscount)
                                 : contest?.netValue
-                                  ? Math.round(contest?.netValue)
-                                  : "---"}
+                                ? Math.round(contest?.netValue)
+                                : "---"}
                             </td>
-
-                          }
-
-
+                          )}
 
                           {(ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
                             ApiData?.status === MedexOrderStatus.OPEN) ||
-                            (ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.NEW) ? (
+                          (ApiData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT &&
+                            ApiData?.status === MedexOrderStatus.NEW) ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
                                 contest?.netValue
@@ -942,12 +947,12 @@ const RetailItemsList = ({
                               colSpan={3}
                             >
                               {ApiData?.orderType === MedexOrderType?.CUSTOM &&
-                                ApiData?.status ==
+                              ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
-                                  MedexOrderStatus.OPEN && contest?.itemName !== 'Registration_Fee') ||
-                                  (ApiData?.status === MedexOrderStatus.NEW &&
-                                    contest?.itemName !==
-                                    "Registration_Fee") ? (
+                                  MedexOrderStatus.OPEN &&
+                                  contest?.itemName !== "Registration_Fee") ||
+                                (ApiData?.status === MedexOrderStatus.NEW &&
+                                  contest?.itemName !== "Registration_Fee") ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -981,29 +986,31 @@ const RetailItemsList = ({
                             </td>
                           )}
 
-                          {
-                            hidecancel === true ? (ApiData?.status === MedexOrderStatus.PENDING ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||
-                              ApiData?.status ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                          {contest?.itemType === Sku_Type.REGISTRATION ? null :
+                           hidecancel === true ? (
+                            ApiData?.status === MedexOrderStatus.PENDING ||
+                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status ===
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS 
+                              ? (
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
-                                // &&
-                                // items.status === LineItemStatus.CANCEL_REQUESTED
-                              ) &&
-                                // hidecancel === false &&
-                                contest?.cancelRequestRaised === true ? (
+                              ) && contest?.cancelRequestRaised === true ? (
                                 <td>
                                   <input
                                     type="checkbox"
                                     disabled={
-                                      contest?.cancelRequestRaised
-                                      &&
+                                      contest?.cancelRequestRaised &&
                                       (ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
-                                        MedexOrderStatus?.CLOSED || ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
+                                        MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                                        ApiData?.status ===
+                                          MedexOrderStatus?.CLOSED ||
+                                        ApiData?.status ===
+                                          MedexOrderStatus?.CANCELLED) &&
+                                      (contest?.status ===
+                                        LineItemStatus.CANCELLED ||
+                                        contest?.status ===
+                                          LineItemStatus.CREATED)
                                     }
                                     checked={
                                       contest?.status !== LineItemStatus.CREATED
@@ -1032,46 +1039,44 @@ const RetailItemsList = ({
                                 </td>
                               )
                             ) : null
-                            ) : (ApiData?.status === MedexOrderStatus.PENDING ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||
-                              ApiData?.status ===
+                          ) : ApiData?.status === MedexOrderStatus.PENDING ||
+                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                              ApiData?.lineItems?.some(
-                                (items: any) => items.itemId === contest?.itemId
-                                // &&
-                                // items.status === LineItemStatus.CANCEL_REQUESTED
-                              ) &&
-                                // hidecancel === false &&
-                                contest?.cancelRequestRaised === true ? (
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    disabled={
-                                      contest?.cancelRequestRaised
-                                      &&
-                                      (ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
-                                        MedexOrderStatus?.CLOSED || ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
-                                    }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                </td>
-                              ) : (
-                                null
-                              )
-                            ) : null)
-
-
+                            ApiData?.lineItems?.some(
+                              (items: any) => items.itemId === contest?.itemId
+                            ) && contest?.cancelRequestRaised === true ? (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  disabled={
+                                    contest?.cancelRequestRaised &&
+                                    (ApiData?.status ===
+                                      MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+                                      ApiData?.status ===
+                                        MedexOrderStatus?.CLOSED ||
+                                      ApiData?.status ===
+                                        MedexOrderStatus?.CANCELLED) &&
+                                    (contest?.status ===
+                                      LineItemStatus.CANCELLED ||
+                                      contest?.status ===
+                                        LineItemStatus.CREATED)
+                                  }
+                                  checked={
+                                    contest?.status !== LineItemStatus.CREATED
+                                      ? true
+                                      : false
+                                  }
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            ) : null
+                          ) : null
+                          
                           }
+                          
                         </tr>
                       );
                     })
@@ -1096,24 +1101,20 @@ const RetailItemsList = ({
         apiData={ApiData}
       ></Slider>
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
-      {
-        alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        ) : null
-      }
-      {
-        customShow ? (
-          <CustomAttributes
-            show={customShow}
-            setShow={setCustomShow}
-            customAttributes={customAttributes}
-          />
-        ) : null
-      }
+      {alertMessageStatus ? (
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
+      ) : null}
+      {customShow ? (
+        <CustomAttributes
+          show={customShow}
+          setShow={setCustomShow}
+          customAttributes={customAttributes}
+        />
+      ) : null}
     </>
   );
 };
