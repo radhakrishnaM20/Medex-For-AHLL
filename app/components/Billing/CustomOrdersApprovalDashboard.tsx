@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
+import Loader from "./Loader";
 
 const CustomOrdersApproval = () => {
   const [customOrdersData, setCustomOrdersData] = useState([]);
@@ -11,6 +12,8 @@ const CustomOrdersApproval = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     getOrdersData();
@@ -24,11 +27,22 @@ const CustomOrdersApproval = () => {
   };
 
   const getOrdersData = async () => {
+    setLoading(true);
+
+    // try {
+    //   setLoading(true);
+    //   setLoading(false);
+    // } catch (error: any) {
+    //   console.log(error.message);
+    // }
+    // setLoading(false);
+
     const customOrdersToBeApproved: any = await AHLLBilling.getOrderByStatus(
       MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setCustomOrdersData(customOrdersToBeApproved.data.ahllOrder);
+    setLoading(false);
   };
 
   console.log("customorderstobeapproved", customOrdersData);
@@ -101,6 +115,14 @@ const CustomOrdersApproval = () => {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
+                {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
                 {customOrdersData.map((order: any, idx: any) => (
                   <tr>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -132,7 +154,7 @@ const CustomOrdersApproval = () => {
                         className={
                           order?.status ===
                           MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
                       >

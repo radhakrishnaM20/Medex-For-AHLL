@@ -695,13 +695,13 @@ const BillActionCenter = ({
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.NEW &&
-              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
                   ApiData?.orderType === MedexOrderType?.RETAIL)) ||
               (ApiData?.status === MedexOrderStatus.OPEN &&
                 (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
                   ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-              ((ApiData?.status !== MedexOrderStatus.OPEN &&
-                ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
+              (ApiData?.status !== MedexOrderStatus.OPEN &&
+                ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                 ApiData?.status !==
                   MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ? (
                 <div>
