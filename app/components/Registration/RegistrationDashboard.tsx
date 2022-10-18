@@ -745,6 +745,28 @@ useEffect(()=>{
 }
 
 
+const getBirthDate=(e:any)=>{
+  console.log(e.target.value,"selected birth details")
+  const birthDate=e.target.value
+  const passingDateToAge=new Date(birthDate)
+  console.log(passingDateToAge,"passing date to age")
+  setGeneralDetails({
+    ...generalDetails,
+    dob: e.target.value,
+    dobInEpoch: moment(e.target.value).unix(),
+  });
+  
+}
+
+function gettingAge(date:any) { 
+  var diff = Date.now() - date.getTime();
+  console.log(diff,"diff data for age")
+  var age = new Date(diff); 
+  console.log(age,"age data in age")
+  return Math.abs(age.getUTCFullYear() - 1970);
+}
+console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
+
 
 
   return (
@@ -992,12 +1014,7 @@ useEffect(()=>{
                             id="dobInEpoch"
                             disabled={disabled}
                             onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                dob: e.target.value,
-                                dobInEpoch: moment(e.target.value).unix(),
-                              });
-                              field.onChange(moment(e.target.value).unix());
+                              getBirthDate(e),field.onChange(moment(e.target.value).unix());
                             }}
                             value={dateValue}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
