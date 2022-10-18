@@ -34,7 +34,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen, printInvoicePdf,se
 
         console.log(err);
       });
-      {printInvoicePdf === true ? window.print() : null}
+      //{printInvoicePdf === true ? window.print() : null}
       {download===true ? sendWindowUrl() : null} 
   }, [download,open]);
 
