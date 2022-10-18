@@ -256,7 +256,7 @@ useEffect(()=>{
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
-      age: e.age,
+      age: patientAge,
       dobInEpoch: e.dobInEpoch,
       gender: e.gender,
       dob: e.dob,
@@ -1028,7 +1028,7 @@ useEffect(()=>{
                             {...field}
                             type="text"
                             name="age"
-                            disabled={disabled}
+                            disabled
                             id="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             // onChange={(e) => {
