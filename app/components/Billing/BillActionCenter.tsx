@@ -247,7 +247,7 @@ const BillActionCenter = ({
     //EstimateHandler();
     //setPrintEstimate(true)
     window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`)
-    window.print();
+    //window.print();
   }
 
   // const popupEstimate = () => {
@@ -1128,11 +1128,11 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <DownloadPopup 
+        {/* <DownloadPopup 
         open={showPopup}
         setOpen={setShowPopup} 
         printInvoicePdf={printInvoicePdf}
-        />
+        /> */}
       </div>
       <div>
         <CancelRemarksDialogBox
