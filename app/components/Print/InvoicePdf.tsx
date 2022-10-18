@@ -5,9 +5,10 @@ import { saveAs } from "file-saver";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
+const Invoicepdf = ({ download, setDownload , open , setOpen, printInvoicePdf,setPrintInvoicePdf }: any) => {
   const { orderId, paymentId, authToken }: any = useRouter().query;
   console.log(download, "downloadPFFFF");
+  //alert(printInvoicePdf)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -33,6 +34,7 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
 
         console.log(err);
       });
+      {printInvoicePdf === true ? window.print() : null}
       {download===true ? sendWindowUrl() : null} 
   }, [download,open]);
 

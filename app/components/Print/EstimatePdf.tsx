@@ -11,6 +11,7 @@ const EstimatePdf = ({
   downloadEstimate,
   setDownloadEstimate,
   orderID,
+ 
 }: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
@@ -53,6 +54,7 @@ const EstimatePdf = ({
       data();
     }
     {downloadEstimate===true ? sendWindowUrl() : null}
+    //{printEstimate===true ? window.print() : null}
   }, [downloadEstimate,open]);
 
   const sendWindowUrl = () => {

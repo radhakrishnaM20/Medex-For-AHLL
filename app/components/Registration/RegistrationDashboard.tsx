@@ -123,7 +123,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
      firstName: '',
      lastName: '',
      middleName: '',
-     age: '',
+     age: patientAge,
      dobInEpoch: '',
      gender: '',
      dob: '',
@@ -371,7 +371,7 @@ useEffect(()=>{
     firstName: "",
     lastName: "",
     middleName: "",
-    age: "",
+    age: patientAge,
     dobInEpoch: "",
     gender: "",
     dob: "",
@@ -564,6 +564,7 @@ useEffect(()=>{
     if (router?.query?.prismUHId) {
       console.log(schemaData, "schema data in func");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
+      setPatientAge(schemaData?.appUserInfo?.age)
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
@@ -726,10 +727,7 @@ useEffect(()=>{
   console.log(schemaData,"schema data after change")
 
   var age: any ;
-  function getAge(dob:any) 
-{
-  console.log(age,"qwertyDate")
-
+  function getAge(dob:any) {
     var today = new Date();
     var birthDate = new Date(dob);
     age= today.getFullYear() - birthDate.getFullYear();
@@ -742,7 +740,8 @@ useEffect(()=>{
     setPatientAge(age)
     console.log(age, "ageeeeeeeeeeeeeee")
     return age;
-}
+  }
+  console.log(patientAge,"qwertyDate")
 
 
 
@@ -992,6 +991,7 @@ useEffect(()=>{
                             id="dobInEpoch"
                             disabled={disabled}
                             onChange={(e) => {
+                              getAge(e.target.value),
                               setGeneralDetails({
                                 ...generalDetails,
                                 dob: e.target.value,
@@ -1028,22 +1028,24 @@ useEffect(()=>{
                             {...field}
                             type="text"
                             name="age"
+                            disabled={disabled}
                             id="age"
-                            autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                age: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
-                            // value= {patientAge}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     age: patientAge,
+                            //   });
+                            //   field.onChange(patientAge);
+                            // }}
+                            value= {patientAge
+                              ? patientAge
+                              : schemaData?.appUserInfo?.patientAge}
                           />
                         )}
                         name="age"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
                       {errors.age && errors.age.type === "required" && (
                         <p role="alert" className="text-red-500">

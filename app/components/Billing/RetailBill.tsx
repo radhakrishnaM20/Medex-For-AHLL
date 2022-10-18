@@ -83,6 +83,7 @@ const RetailBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [printEstimate, setPrintEstimate] = useState(false);
 
 
 
@@ -427,6 +428,7 @@ const RetailBill = () => {
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
+          //setPrintEstimate(true)
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
@@ -1325,6 +1327,8 @@ const RetailBill = () => {
           orderID={estimateOrderId}
           open={showPopupEstimate}
           setOpen={setShowPopupEstimate}
+          printEstimate={printEstimate}
+          setPrintEstimate={setPrintEstimate}
         />
       </div>
       <div>

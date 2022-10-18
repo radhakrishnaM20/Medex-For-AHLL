@@ -320,7 +320,7 @@ export const SearchCommandPalette = ({
                                         moment(activeOption?.dob).format("X")
                                       )
                                       .format("ll")} */}
-                                      {activeOption?.dob}
+                                      {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
                                       {console.log(activeOption, "activeOption?.dob")}
                                     {console.log((activeOption?.dob) ,
                                       "momoent.dob"

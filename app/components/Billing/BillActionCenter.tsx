@@ -25,6 +25,8 @@ import CustomPriceRemarks from "./CustomPriceRemarks";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
 import ahllbillingPrefernceService from "../../services/preferenceService";
+import EstimatePdf from "../Print/EstimatePdf";
+import Invoicepdf from "../Print/InvoicePdf";
 // import ahllbillingService from "../../services/ahllbilling.service";
 
 class CheckoutType {
@@ -82,6 +84,7 @@ const BillActionCenter = ({
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
+  const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false)
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -107,6 +110,8 @@ const BillActionCenter = ({
     ApiData.customPriceRemarks = e.target.value;
     setApiSchemaData(ApiData);
   };
+
+  var windowUrl:any;
 
   // console.log( Api ,"Value Target");
 
@@ -239,7 +244,9 @@ const BillActionCenter = ({
   };
 
   const PrintEstimateFun = () => {
-    //window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`)
+    //EstimateHandler();
+    //setPrintEstimate(true)
+    window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`)
     window.print();
   }
 
@@ -546,11 +553,19 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
+  // useEffect(()=> {
+  //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
+  // },[])
+
   const printInvoiceFun = () => {
-  
-    var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
-    windowUrl?.print();
-  }
+     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
+     setPrintInvoicePdf(true)
+    // window.print()
+    //windowUrl?.print();
+  };
+  // useEffect(() => {
+  //   windowUrl?.print();
+  // },printInvoicePdf)
 
   return (
     <>
@@ -559,6 +574,15 @@ const BillActionCenter = ({
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
+      {/* <DownloadPopupEstimate
+      printEstimate={printEstimate}
+      setPrintEstimate={setPrintEstimate}
+      /> */}
+      
+      {/* <Invoicepdf
+      printInvoicePdf={printInvoicePdf}
+      setPrintInvoicePdf={setPrintInvoicePdf}
+      /> */}
 
       <AlertMesseages
         open={alertMessageStatus}
@@ -1104,7 +1128,11 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+        <DownloadPopup 
+        open={showPopup}
+        setOpen={setShowPopup} 
+        printInvoicePdf={printInvoicePdf}
+        />
       </div>
       <div>
         <CancelRemarksDialogBox
