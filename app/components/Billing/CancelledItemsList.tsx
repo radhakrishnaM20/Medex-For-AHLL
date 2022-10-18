@@ -142,13 +142,13 @@ const CancelledItemsList = ({
         updateMappedItems();
       }
     })();
-  }, [tableItemData,cancelledItems]);
+  }, [tableItemData, cancelledItems]);
 
   const updateMappedItems = useCallback(() => {
     setMappedItems([...tableItemData]);
-  }, [tableItemData,cancelledItems]);
-  
-  console.log(cancelledItems,"cancelledItemsaaaaa");
+  }, [tableItemData, cancelledItems]);
+
+  console.log(cancelledItems, "cancelledItemsaaaaa");
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
@@ -556,17 +556,7 @@ const CancelledItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {cancelledItems?.length ? (
                     cancelledItems?.map((contest: any, idx: any) => {
-                      {
-                        console.log(cancelledItems, "contest in Page123 ");
-                      }
-                      // (contest.status === LineItemStatus.CANCEL_REQUESTED ?
-                      // (
-
-                      // )
-                      // :null
-
                       return (
-                        //(contest.cancelRequestRaised===false  || contest.cancelRequestRaised===true) && (contest?.status===LineItemStatus.CREATED || contest?.status===LineItemStatus.CANCEL_REQUESTED)? (
                         <tr
                           key={idx}
                           className={
@@ -878,10 +868,6 @@ const CancelledItemsList = ({
                           )}
 
                           {
-                            // ApiData?.status ===
-                            //   MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                            // ApiData?.status === MedexOrderStatus.PENDING ||
-                            // ApiData?.status === MedexOrderStatus.CLOSED ? (
                             <td>
                               <input
                                 type="checkbox"
@@ -890,394 +876,273 @@ const CancelledItemsList = ({
                                   LineItemStatus.CANCEL_REQUESTED
                                     ? true
                                     : false
-                                  // contest?.status !== LineItemStatus.CREATED
-                                  //   ? true
-                                  //   : false
+                                }
+                                disabled={
+                                  contest?.cancelRequestRaised === "" ||
+                                  contest?.cancelRequestRaised === false ||
+                                  contest?.cancelRequestRaised === null ||
+                                  (contest?.status ===
+                                    LineItemStatus.CANCELLED &&
+                                    contest?.cancelRequestRaised === true)
+                                  // || (contest?.status === LineItemStatus.CREATED && contest?.cancelRequestRaised === true)
                                 }
                                 onClick={(e) =>
                                   checkBoxHandler(e, contest, idx)
                                 }
                               />
                             </td>
-                            // ) : (
-                            //   <td>
-                            //     <input
-                            //       type="checkbox"
-
-                            //       checked={
-                            //         cancelledItems?.filter(
-                            //           (cancelled: any) =>
-                            //             cancelled?.itemId === contest?.itemId
-                            //         )?.cancelRequestRaised
-                            //           ? false
-                            //           : cancelledItems?.filter(
-                            //               (cancelled: any) =>
-                            //                 cancelled?.itemId === contest?.itemId
-                            //             )?.cancelRequestRaised
-                            //       }
-                            //       onClick={(e) =>
-                            //         checkBoxHandler(e, contest, idx)
-                            //       }
-                            //     />
-                            //   </td>
-                            // )
                           }
                         </tr>
                       );
-                      //: null;
+                    })
+                  ) : (
+                    <tr>
+                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                        No Items Added
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
 
-                      // return (
+                <h3 className="m-4"> Order Line Items: </h3>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {tableItemData?.length ? (
+                    tableItemData?.map((contest: any, idx: any) => {
+                      return (
+                        <tr
+                          key={idx}
+                          className={
+                            (ApiData?.status === MedexOrderStatus.OPEN ||
+                              ApiData?.status === MedexOrderStatus.NEW) &&
+                            ApiData?.orderType !==
+                              MedexOrderType?.CORPORATE_AGREEMENT
+                              ? ""
+                              : (
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CORPORATE_AGREEMENT ||
+                                  ApiData?.lineItems?.filter(
+                                    (items: any) =>
+                                      items.itemId === contest?.itemId &&
+                                      items.status ===
+                                        LineItemStatus.CANCEL_REQUESTED
+                                  )
+                                    ? true
+                                    : false
+                                )
+                              ? "bg-gray-100"
+                              : ""
+                          }
+                        >
+                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {idx + 1}
+                          </td>
 
-                      // <tr
-                      //   key={idx}
-                      //   className={
-                      //     (ApiData?.status === MedexOrderStatus.OPEN ||
-                      //       ApiData?.status === MedexOrderStatus.NEW) &&
-                      //     ApiData?.orderType !==
-                      //       MedexOrderType?.CORPORATE_AGREEMENT
-                      //       ? ""
-                      //       : (
-                      //           ApiData?.orderType ===
-                      //             MedexOrderType?.CORPORATE_AGREEMENT ||
-                      //           ApiData?.lineItems?.filter(
-                      //             (items: any) =>
-                      //               items.itemId === contest?.itemId &&
-                      //               items.status ===
-                      //                 LineItemStatus.CANCEL_REQUESTED
-                      //           )
-                      //             ? true
-                      //             : false
-                      //         )
-                      //       ? "bg-gray-100"
-                      //       : ""
-                      //   }
-                      // >
-                      //   <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //     {idx + 1}
-                      //   </td>
+                          {MedexOrderType.CORPORATE_AGREEMENT ===
+                          ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest.inclusions ? (
+                                  <a
+                                    onClick={(e) => showSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
+                              </div>
+                            </td>
+                          ) : null}
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest?.item?.itemName
+                                  ? contest?.item?.itemName
+                                  : contest?.itemName}
+                              </div>
+                              <div>{contest?.group?.groupName}(Group )</div>
 
-                      //   {MedexOrderType.CORPORATE_AGREEMENT ===
-                      //   ApiData?.orderType ? (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       <div>
-                      //         {contest.inclusions ? (
-                      //           <a
-                      //             onClick={(e) => showSlider(contest)}
-                      //             className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
-                      //           >
-                      //             {contest?.itemName}
-                      //           </a>
-                      //         ) : (
-                      //           contest?.itemName
-                      //         )}
-                      //       </div>
-                      //     </td>
-                      //   ) : null}
-                      //   {ApiData?.orderType ===
-                      //   MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       <div>
-                      //         {contest?.item?.itemName
-                      //           ? contest?.item?.itemName
-                      //           : contest?.itemName}
-                      //       </div>
-                      //       <div>{contest?.group?.groupName}(Group )</div>
+                              <div>
+                                {contest?.subGroup?.subGroupName}(Sub-Group )
+                              </div>
+                            </td>
+                          )}
+                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          ApiData?.status != MedexOrderStatus.OPEN ? (
+                            <td
+                              className={
+                                contest?.status === LineItemStatus.CREATED &&
+                                contest?.cancelRequestRaised === true
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
+                                  : contest?.status === LineItemStatus.CANCELLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
+                                  : contest?.status === LineItemStatus.CREATED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
+                                  : contest?.status === LineItemStatus.FULFILLED
+                                  ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
+                                  : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
+                              }
+                              // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                            >
+                              {contest?.status}
+                            </td>
+                          ) : (
+                            "--"
+                          )}
 
-                      //       <div>
-                      //         {contest?.subGroup?.subGroupName}(Sub-Group )
-                      //       </div>
-                      //     </td>
-                      //   )}
-                      //   {ApiData?.status != MedexOrderStatus.NEW && ApiData?.status != MedexOrderStatus.OPEN ? <td
-                      //   className={
-                      //     contest?.status === LineItemStatus.CREATED &&
-                      //     contest?.cancelRequestRaised === true
-                      //       ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
-                      //       : contest?.status === LineItemStatus.CANCELLED
-                      //       ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
-                      //       : contest?.status === LineItemStatus.CREATED
-                      //       ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
-                      //       : contest?.status === LineItemStatus.FULFILLED
-                      //       ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
-                      //       : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
-                      //   }
-                      //   // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
-                      // >
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardInfo?.rateCardName}
+                            </td>
+                          ) : null}
 
-                      //   {contest?.status}
-                      // </td> : "--" }
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                              <input
+                                type="text"
+                                defaultValue={0}
+                                value={contest?.unitPrice}
+                                disabled={
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CUSTOM &&
+                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ? true
+                                    : !isEditable
+                                }
+                                className="w-24 py-1 px-2 rounded-lg"
+                                onChange={(e) => {
+                                  settingTotalAmount(e, contest, idx);
+                                }}
+                              />
+                            ) : contest?.item?.itemPrice ? (
+                              contest?.item?.itemPrice
+                            ) : (
+                              contest?.unitPrice
+                            )}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {tableItemData?.[idx]?.quantity}
+                          </td>
+                          {isDiscountEnabled ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.discountInfo?.isDiscountApplicable ? (
+                                <div className="flex">
+                                  <p>{contest?.discountInfo?.discount}</p>
 
-                      //   {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       {contest?.rateCardInfo?.rateCardName}
-                      //     </td>
-                      //   ) : null}
+                                  <div>
+                                    <p>
+                                      {contest?.discountInfo?.discountType ===
+                                      DiscountType.percentage
+                                        ? "%"
+                                        : contest?.discountInfo
+                                            ?.discountType ===
+                                          DiscountType.rupee
+                                        ? "₹"
+                                        : "--"}
+                                    </p>
+                                  </div>
+                                </div>
+                              ) : (
+                                "Not Applicable"
+                              )}
+                            </td>
+                          ) : null}
 
-                      //   <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //     {MedexOrderType.CUSTOM === ApiData?.orderType ? (
-                      //       <input
-                      //         type="text"
-                      //         defaultValue={0}
-                      //         value={contest?.unitPrice}
-                      //         disabled={
-                      //           ApiData?.orderType ===
-                      //             MedexOrderType?.CUSTOM &&
-                      //           ApiData?.status == MedexOrderStatus.OPEN
-                      //             ? true
-                      //             : !isEditable
-                      //         }
-                      //         className="w-24 py-1 px-2 rounded-lg"
-                      //         onChange={(e) => {
-                      //           settingTotalAmount(e, contest, idx);
-                      //         }}
-                      //       />
-                      //     ) : contest?.item?.itemPrice ? (
-                      //       contest?.item?.itemPrice
-                      //     ) : (
-                      //       contest?.unitPrice
-                      //     )}
-                      //   </td>
-                      //   <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //     {isEditable && (
-                      //       <button
-                      //         type="button"
-                      //         disabled={
-                      //           ApiData?.orderType ===
-                      //             MedexOrderType?.CUSTOM &&
-                      //           ApiData?.status == MedexOrderStatus.OPEN
-                      //             ? true
-                      //             : false
-                      //         }
-                      //         onClick={() => quantityDecrementhanler(idx)}
-                      //         className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      //       >
-                      //         -
-                      //       </button>
-                      //     )}
-                      //     {tableItemData?.[idx]?.quantity}
-                      //     {isEditable && (
-                      //       <button
-                      //         type="button"
-                      //         disabled={
-                      //           ApiData?.orderType ===
-                      //             MedexOrderType?.CUSTOM &&
-                      //           ApiData?.status == MedexOrderStatus.OPEN
-                      //             ? true
-                      //             : false
-                      //         }
-                      //         onClick={() =>
-                      //           quantityIncrementhanler(
-                      //             idx,
-                      //             contest?.itemId
-                      //           )
-                      //         }
-                      //         className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      //       >
-                      //         +
-                      //       </button>
-                      //     )}
-                      //   </td>
-                      //   {isDiscountEnabled ? (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       {contest?.discountInfo?.isDiscountApplicable ? (
-                      //         <div className="flex">
-                      //           <p>{contest?.discountInfo?.discount}</p>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {Number(contest?.unitPrice) *
+                              Number(tableItemData?.[idx]?.quantity)}
+                            {/* {Number(contest?.price)} */}
+                          </td>
+                          {console.log(
+                            ApiData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT,
+                            isDiscountEnabled,
+                            "getting validation"
+                          )}
+                          {!isDiscountEnabled ? null : ApiData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.discountInfo?.isDiscountApplicable
+                                ? Number(
+                                    contest?.priceAfterDiscount
+                                      ? Math.round(contest?.priceAfterDiscount)
+                                      : contest?.price
+                                      ? Math.round(contest?.price)
+                                      : 0
+                                  )
+                                : "Not Aplicable"}
+                            </td>
+                          )}
+                          {ApiData.orderType ===
+                          MedexOrderType.CUSTOM ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                              {contest.taxAfterDiscount
+                                ? Math.round(contest.taxAfterDiscount)
+                                : contest.taxAmount
+                                ? Math.round(contest.taxAmount)
+                                : "--"}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-3.5 w-3.5 ml-1"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                onClick={() => {
+                                  openTaxModal();
+                                  setSelectedTaxGroup(contest?.taxGroup);
+                                }}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </td>
+                          )}
 
-                      //           <div>
-                      //             <p>
-                      //               {contest?.discountInfo?.discountType ===
-                      //               DiscountType.percentage
-                      //                 ? "%"
-                      //                 : contest?.discountInfo
-                      //                     ?.discountType ===
-                      //                   DiscountType.rupee
-                      //                 ? "₹"
-                      //                 : "--"}
-                      //             </p>
-                      //           </div>
-                      //         </div>
-                      //       ) : (
-                      //         "Not Applicable"
-                      //       )}
-                      //     </td>
-                      //   ) : null}
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? (
+                            <td
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                            >
+                              {Math.round(contest?.sponsorshipAmount)}
+                              <span>
+                                ({contest?.sponsorshipInfo?.sponsorship}%)
+                              </span>
+                            </td>
+                          ) : null}
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.totalAfterDiscount
+                              ? Math.round(contest.totalAfterDiscount)
+                              : contest?.netValue
+                              ? Math.round(contest?.netValue)
+                              : "---"}
+                          </td>
 
-                      //   <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //     {Number(contest?.unitPrice) *
-                      //       Number(tableItemData?.[idx]?.quantity)}
-                      //     {/* {Number(contest?.price)} */}
-                      //   </td>
-                      //   {console.log(
-                      //     ApiData?.orderType ===
-                      //       MedexOrderType.CORPORATE_AGREEMENT,
-                      //     isDiscountEnabled,
-                      //     "getting validation"
-                      //   )}
-                      //   {!isDiscountEnabled ? null : ApiData?.orderType ===
-                      //     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       {contest?.discountInfo?.isDiscountApplicable
-                      //         ? Number(
-                      //             contest?.priceAfterDiscount
-                      //               ? Math.round(
-                      //                   contest?.priceAfterDiscount
-                      //                 )
-                      //               : contest?.price
-                      //               ? Math.round(contest?.price)
-                      //               : 0
-                      //           )
-                      //         : "Not Aplicable"}
-                      //     </td>
-                      //   )}
-
-                      //   <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                      //     {contest.taxAfterDiscount
-                      //       ? Math.round(contest.taxAfterDiscount)
-                      //       : contest.taxAmount
-                      //       ? Math.round(contest.taxAmount)
-                      //       : "--"}
-                      //     <svg
-                      //       xmlns="http://www.w3.org/2000/svg"
-                      //       className="h-3.5 w-3.5 ml-1"
-                      //       fill="none"
-                      //       viewBox="0 0 24 24"
-                      //       stroke="currentColor"
-                      //       strokeWidth="2"
-                      //       onClick={() => {
-                      //         openTaxModal();
-                      //         setSelectedTaxGroup(contest?.taxGroup);
-                      //       }}
-                      //     >
-                      //       <path
-                      //         strokeLinecap="round"
-                      //         strokeLinejoin="round"
-                      //         d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      //       />
-                      //     </svg>
-                      //   </td>
-                      //   {ApiData?.orderType ===
-                      //   MedexOrderType.CORPORATE_AGREEMENT ? (
-                      //     <td
-                      //       scope="col"
-                      //       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      //     >
-                      //       {Math.round(contest?.sponsorshipAmount)}
-                      //       <span>
-                      //         ({contest?.sponsorshipInfo?.sponsorship}%)
-                      //       </span>
-                      //     </td>
-                      //   ) : null}
-                      //   <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //     {contest?.totalAfterDiscount
-                      //       ? Math.round(contest.totalAfterDiscount)
-                      //       : contest?.netValue
-                      //       ? Math.round(contest?.netValue)
-                      //       : "---"}
-                      //   </td>
-                      //   {(ApiData?.orderType ===
-                      //     MedexOrderType.CORPORATE_AGREEMENT &&
-                      //     ApiData?.status === MedexOrderStatus.OPEN) ||
-                      //   ApiData?.status === MedexOrderStatus.NEW ? (
-                      //     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      //       {Math.round(
-                      //         contest?.netValue
-                      //           ? contest?.netValue
-                      //           : contest.totalAfterDiscount
-                      //       ) -
-                      //         Math.round(
-                      //           contest?.sponsorshipAmount
-                      //             ? contest?.sponsorshipAmount
-                      //             : 0
-                      //         )}
-                      //     </td>
-                      //   ) : null}
-
-                      //   {isEditable && (
-                      //     <td
-                      //       className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
-                      //       colSpan={3}
-                      //     >
-                      //       {ApiData?.orderType ===
-                      //         MedexOrderType?.CUSTOM &&
-                      //       ApiData?.status ==
-                      //         MedexOrderStatus.OPEN ? null : ApiData?.status ===
-                      //           MedexOrderStatus.OPEN ||
-                      //         ApiData?.status === MedexOrderStatus.NEW ? (
-                      //         <button
-                      //           onClick={(e) =>
-                      //             deleteItems(
-                      //               contest?.item?.itemId
-                      //                 ? contest?.item?.itemId
-                      //                 : contest?.itemId,
-                      //               e
-                      //             )
-                      //           }
-                      //           style={{
-                      //             pointerEvents: "initial",
-                      //           }}
-                      //         >
-                      //           <a href="#">
-                      //             <svg
-                      //               xmlns="http://www.w3.org/2000/svg"
-                      //               className="h-6 w-6 fill-error"
-                      //               viewBox="0 0 20 20"
-                      //             >
-                      //               <path
-                      //                 fillRule="evenodd"
-                      //                 d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                      //                 clipRule="evenodd"
-                      //               />
-                      //             </svg>
-                      //           </a>
-                      //         </button>
-                      //       ) : (
-                      //         ""
-                      //       )}
-                      //     </td>
-                      //   )}
-
-                      //   {ApiData?.status ===
-                      //     MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                      //   ApiData?.status === MedexOrderStatus.PENDING ||
-                      //   ApiData?.status === MedexOrderStatus.CLOSED ? (
-                      //     <td>
-                      //       <input
-                      //         type="checkbox"
-                      //         checked={
-                      //           contest?.status !== LineItemStatus.CREATED
-                      //             ? true
-                      //             : false
-                      //         }
-                      //         onClick={(e) =>
-                      //           checkBoxHandler(e, contest, idx)
-                      //         }
-                      //       />
-                      //     </td>
-                      //   ) : (
-                      //     <td>
-                      //       <input
-                      //         type="checkbox"
-                      //         disabled={true}
-                      //         checked={
-                      //           cancelledItems?.filter(
-                      //             (cancelled: any) =>
-                      //               cancelled?.itemId === contest?.itemId
-                      //           )?.cancelRequestRaised
-                      //             ? false
-                      //             : cancelledItems?.filter(
-                      //                 (cancelled: any) =>
-                      //                   cancelled?.itemId ===
-                      //                   contest?.itemId
-                      //               )?.cancelRequestRaised
-                      //         }
-                      //         onClick={(e) =>
-                      //           checkBoxHandler(e, contest, idx)
-                      //         }
-                      //       />
-                      //     </td>
-                      //   )}
-                      // </tr>
-                      // );
+                          {ApiData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT &&
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {Math.round(
+                                contest?.netValue
+                                  ? contest?.netValue
+                                  : contest.totalAfterDiscount
+                              ) -
+                                Math.round(
+                                  contest?.sponsorshipAmount
+                                    ? contest?.sponsorshipAmount
+                                    : 0
+                                )}
+                            </td>
+                          ) : null}  
+                        </tr>
+                      );
                     })
                   ) : (
                     <tr>
