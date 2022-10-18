@@ -40,6 +40,10 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
 import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
+import CorporateItemsList from "./ItemLists/CorporateItemsList";
+import RetailItemsList from "./ItemLists/RetailItemsList";
+import CustomItemsList from "./ItemLists/CustomItemsList";
+
 
 const initialValues = {
   clientType: "",
@@ -80,6 +84,8 @@ const BillCancelProgress = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalAmount, setApprovalAmount] = useState(-1);
+  const [hidecancel, setHideCancel] = useState(false);
+
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -200,13 +206,13 @@ const BillCancelProgress = () => {
           "apiSchemaFormat order in order id func"
         );
       }
+
       console.log(amountPaid, "amount paid variable");
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
     getData();
@@ -327,6 +333,10 @@ const BillCancelProgress = () => {
         </div>
 
         <div>
+          <h2 className= "m-4">Cancellation Requested Items: </h2>
+        </div>
+
+        <div>
           <CancelledItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -358,6 +368,7 @@ const BillCancelProgress = () => {
             cancelledItems={cancelledItems}
           />
         </div>
+        
       </div>
     </>
   );

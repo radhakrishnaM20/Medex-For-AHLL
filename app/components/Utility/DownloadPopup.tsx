@@ -4,7 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import Invoicepdf from "../Print/InvoicePdf";
 
-export default function DownloadPopup({ open, setOpen }: any) {
+export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [download, setDownload] = useState(false);
@@ -58,6 +58,7 @@ export default function DownloadPopup({ open, setOpen }: any) {
                   open={open}
                   setOpen={setOpen}
                   setDownload={setDownload}
+                  printInvoicePdf={printInvoicePdf}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">

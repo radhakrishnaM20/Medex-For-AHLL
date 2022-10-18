@@ -4,6 +4,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  RefundMode
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -17,8 +18,8 @@ import DailogBox from "./DailogBox";
 import { checkIsManualRevalidate } from "next/dist/server/api-utils";
 
 class ApprovalType {
-  static APPROVED = "Approved";
-  static REJECTED = "Rejected";
+  static APPROVED = "Approve";
+  static REJECTED = "Reject";
 }
 
 const ApprovalOptions = [
@@ -112,17 +113,17 @@ const BillCancelAction = ({
       // }
     }
 
-    if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (
-        approvalAmount < 0 ||
-        approvalAmount > Math.round(totalRefundableAmount)
-      ) {
-        setTitleDatavalue("Please Enter Approval Amount");
-        setOpen(true);
-        return;
-      }
-      console.log("approval amount validation", approvalAmount);
-    }
+    // if (selectedApproval.title === ApprovalType.APPROVED) {
+    //   if (
+    //     approvalAmount < 0 ||
+    //     approvalAmount > Math.round(totalRefundableAmount)
+    //   ) {
+    //     setTitleDatavalue("Please Enter Approval Amount");
+    //     setOpen(true);
+    //     return;
+    //   }
+    //   console.log("approval amount validation", approvalAmount);
+    // }
 
     const creditNoteShema = {
       invoiceId: "",
@@ -163,17 +164,22 @@ const BillCancelAction = ({
           items?.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
-      creditAmount: approvalAmount,
+      // creditAmount: approvalAmount,
+      creditAmount: totalRefundableAmount,
 
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
         clientType: "", // creditAt?.clientType,
-        refundMode: "", // creditAt?.refundMode,
+        refundMode: ApiData?.refundInfo?.refundMode, // creditAt?.refundMode,
+        // ApiData?.refundInfo?.refundMode === RefundMode?.
+        upiDetails: {
+          upiId: ApiData?.refundInfo?.upiDetails?.upiId,
+        },
         bankDetails: {
-          accountName: "", //creditAt?.accountName,
-          accountNo: "", //creditAt?.accountNo,
-          ifsc: "", //creditAt?.ifsc
+          accountName: ApiData?.refundInfo?.bankDetails?.accountName, //creditAt?.accountName,
+          accountNo:  ApiData?.refundInfo?.bankDetails?.accountNo, //creditAt?.accountNo,
+          ifsc: ApiData?.refundInfo?.bankDetails?.ifsc //creditAt?.ifsc
         },
       },
       templateInfo: { templateId: "", templateName: "" },
@@ -261,10 +267,10 @@ const BillCancelAction = ({
         ),
       };
 
-      orderSchema.order.refundInfo.refundAmount = approvalAmount;
+      // orderSchema.order.refundInfo.refundAmount = approvalAmount;
+      orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
       orderSchema.order.lineItems = orderTableItems;
       console.log(
-        approvalAmount,
         orderSchema.order.refundInfo.refundAmount,
         ApiData,
         "approval ammount"
@@ -275,11 +281,6 @@ const BillCancelAction = ({
           (item: any) => item.status === LineItemStatus.CREATED
         ),
       };
-
-      
-      
-
-
       console.log(
         "api data while cancellation approval",
         orderSchema,
@@ -293,15 +294,19 @@ const BillCancelAction = ({
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+              // Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+              Router.push(`/cancellation/cancellationDashboard`);
             } else if (
               ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
             ) {
-              Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+              // Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+              Router.push(`/cancellation/cancellationDashboard`);
             } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              Router.push(
-                `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-              );
+              // Router.push(
+              //   `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
+              // );
+              Router.push(`/cancellation/cancellationDashboard`);
+
             }
             AHLLBilling.deleteLineItem(deletedItemsSchema);
 
@@ -421,7 +426,7 @@ const BillCancelAction = ({
       ApiData.orderId,
       ApiData
     );
-    Router.push("/billing/openBill");
+    Router.push("/cancellation/cancellationDashboard");
   };
 
   const emiRejectionHandler = async (e: any) => {
@@ -561,7 +566,7 @@ const BillCancelAction = ({
                   >
                     Approve EMI
                   </button>
-                </div>
+                </div> 
                 <div className="mr-4 ">
                   {" "}
                   <input
@@ -590,7 +595,7 @@ const BillCancelAction = ({
               </select>
             ) : null} */}
 
-            {selectedApproval.title === ApprovalType.APPROVED &&
+            {/* {selectedApproval.title === ApprovalType.APPROVED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
                   <div>
@@ -606,7 +611,7 @@ const BillCancelAction = ({
                     />
                   </div>
                 </div>
-              )}
+              )} */}
             {selectedApproval.title === ApprovalType.REJECTED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
