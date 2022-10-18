@@ -15,10 +15,11 @@ const DepositDailogBox = ({ open, setOpen, titleDataValue }: any) => {
     ) {
       if (!router?.query?.orderId) {
         
-            router.push("./depositDashboard")
-         //  router.push("/cancellation/cancellationDashboard");
+           // router.push("./depositDashboard")
+          router.push("/cancellation/cancellationDashboard");
          
       }
+      router.push("/cancellation/cancellationDashboard");
       //  else {
       //   location.reload();
       // }
