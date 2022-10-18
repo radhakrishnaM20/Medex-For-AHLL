@@ -6,6 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 
 function classNames(...classes: (string | boolean)[]) {
@@ -35,7 +36,7 @@ export class SearchItemFrom {
  * @param setTableItemData
  * @constructor
  */
-const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
+const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected,orderType }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
@@ -49,6 +50,8 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
   const [allSkuFromRateCards,setAllSkuFromRateCards]=useState([])
   const [itemsFromRateCard,setItemsFromRateCard]=useState([])
+
+
 
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
@@ -98,8 +101,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
-    gettingRateCardList();
-  }, []);
+    if(orderType===MedexOrderType.RETAIL){
+      gettingRateCardList();
+    }
+  }, [orderType]);
   useEffect(() => {
     groupService(rateCardId);
   }, [rateCardId, getRateCardIds]);
@@ -256,11 +261,9 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     console.log(rateCardSku, "calling after sub group");
     setFilterData(rateCardSku?.data?.skus);
   };
-  //api call for serviceGroup dropdown
+
   // filter based on input search
   const searchItems = async (e: any) => {
-
-
     if(e.length){
       const usingFuse = new Fuse(
         itemsFromRateCard ,
