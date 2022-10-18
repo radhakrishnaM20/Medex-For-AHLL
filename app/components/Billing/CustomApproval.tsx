@@ -103,7 +103,8 @@ const CustomApproval = () => {
     setTimeout(() => {
       getData();
     }, 2000);
-    router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
+    //router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
+    router.push("/cancellation/cancellationDashboard");
   };
 
   const onClickRejectionHandler = () => {
@@ -122,8 +123,10 @@ const CustomApproval = () => {
       };
       apiSchemaData.status = MedexOrderStatus.CANCELLED;
       // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
+      
       apiSchemaData.rejectInfo = rejectSchema;
       setShowRejectModal(false);
+      router.push("/cancellation/cancellationDashboard");
     }
 
     console.log(apiSchemaData, "api data in reject custom");
