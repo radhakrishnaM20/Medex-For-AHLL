@@ -557,11 +557,11 @@ const BillActionCenter = ({
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
   // },[])
 
-  const printInvoiceFun = () => {
+  const printInvoiceFun = async() => {
      windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
      setPrintInvoicePdf(true)
     // window.print()
-    //windowUrl?.print();
+    windowUrl?.print();
   };
   // useEffect(() => {
   //   windowUrl?.print();
@@ -1128,11 +1128,10 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        {/* <DownloadPopup 
+        <DownloadPopup 
         open={showPopup}
-        setOpen={setShowPopup} 
-        printInvoicePdf={printInvoicePdf}
-        /> */}
+        setOpen={setShowPopup}
+        />
       </div>
       <div>
         <CancelRemarksDialogBox
