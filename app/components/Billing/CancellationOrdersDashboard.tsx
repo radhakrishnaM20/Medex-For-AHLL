@@ -11,6 +11,7 @@ import Fuse from "fuse.js";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { addDays } from "date-fns";
+import Loader from "./Loader";
 // import * as moment from "moment";
 
 function CancellationOrdersDashboard() {
@@ -86,6 +87,7 @@ function CancellationOrdersDashboard() {
     setDisplayDatePicker(false);
     console.log(fromDate, toDate, item, "setting to-date");
   };
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     getOrdersData();
@@ -123,13 +125,17 @@ function CancellationOrdersDashboard() {
   // })
   // console.log(getFilteredByDate,"getFilterd")
 
+
+  
   const getOrdersData = async () => {
+    setLoading(true);
     const ordersToBeCancelled: any = await AHLLBilling.getOrderByStatus(
       MedexOrderStatus.CANCELLATION_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
     setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
+    setLoading(false);
   };
 
   console.log("cancellation in progress", cancellationInProgress);
@@ -312,6 +318,14 @@ function CancellationOrdersDashboard() {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
+              {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
                 {currentPostInPage.length > 0
                   ? currentPostInPage.map((order: any, idx: any) => (
                     <tr>

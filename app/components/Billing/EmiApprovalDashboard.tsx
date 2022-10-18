@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
+import Loader from "./Loader";
 
 const EmiApprovalDashboard = () => {
   const [emiData, setEmiData] = useState([]);
@@ -11,6 +12,7 @@ const EmiApprovalDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     getOrdersData();
@@ -24,14 +26,16 @@ const EmiApprovalDashboard = () => {
   };
 
   const getOrdersData = async () => {
+    setLoading(true);
     const emiToBeApproved: any = await AHLLBilling.getOrderByStatus(
       MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setEmiData(emiToBeApproved.data.ahllOrder);
+    setLoading(false);
   };
 
-//   console.log("customorderstobeapproved", customOrdersData);
+  //   console.log("customorderstobeapproved", customOrdersData);
 
   return (
     <div className="flex flex-col max-h-[51rem] overflow-y-auto">
@@ -101,6 +105,14 @@ const EmiApprovalDashboard = () => {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
+              {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
                 {emiData.map((order: any, idx: any) => (
                   <tr>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -132,7 +144,7 @@ const EmiApprovalDashboard = () => {
                         className={
                           order?.status ===
                           MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS
-                          ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                            ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
                       >
