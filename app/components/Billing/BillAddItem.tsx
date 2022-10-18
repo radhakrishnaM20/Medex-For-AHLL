@@ -52,21 +52,33 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected,orderType }: a
   const [itemsFromRateCard,setItemsFromRateCard]=useState([])
 
 
-
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
-    setServiceSubGroups1([]);
-    console.log("subgroup", serviceSubGroup);
-    if (searchItemFrom === SearchItemFrom.SKU) {
-      const res = await skuservice.getSkuSeriveSubGroupdata(
-      );
 
-      console.log(res, `getSkuSeriveSubGroupdata`);
-      setServiceSubGroups1(res?.data?.skuSubGroups);
-    }
+    setServiceSubGroups1([]);
+    // console.log("subgroup", serviceSubGroup);
+    // if (searchItemFrom === SearchItemFrom.SKU) {
+    //   const res = await skuservice.getSkuSeriveSubGroupdata(
+    //   );
+
+    //   console.log(res, `getSkuSeriveSubGroupdata`);
+    //   setServiceSubGroups1(res?.data?.skuSubGroups);
+    // }
+
+    const tempItemsFromRateCard:any=[]
+    itemsFromRateCard?.map((item:any)=>{
+      if(cardTypeText==item?.sku?.skuGroup?.skuGroupName){
+        tempItemsFromRateCard.push(item)
+      }
+    })
+    console.log(tempItemsFromRateCard,"itemsFromRateCard")
+    setFilterData(tempItemsFromRateCard)
+
+
+
   };
 
   const skuList = async (e: any) => {
@@ -245,6 +257,15 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected,orderType }: a
     let cardTypeText = e.target.options[e.target.options.selectedIndex].value;
     setServiceSubGroup(cardTypeText);
     serviceFilter(serviceGroup, "", cardTypeText);
+
+    const tempItemsFromRateCard:any=[]
+    itemsFromRateCard?.map((item:any)=>{
+      if(serviceGroup==item?.sku?.skuGroup?.skuGroupName && cardTypeText==item?.sku?.skuSubGroup?.skuSubGroupName){
+        tempItemsFromRateCard.push(item)
+      }
+    })
+    setFilterData(tempItemsFromRateCard)
+
   };
   //filter based on servicegroup and sub group selection
   const serviceFilter = async (
