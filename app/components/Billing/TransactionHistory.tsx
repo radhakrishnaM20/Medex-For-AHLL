@@ -4,6 +4,8 @@ import { CashReceipt } from "../InvoiceTemplates/CashReceiptPdf";
 import router, { useRouter } from "next/router";
 import ahllbillingService from "../../services/ahllbilling.service";
 import CashTransactionPop from "../Utility/CashTransactionPop";
+import cashPdf from "../../pages/print/cashPdf";
+import { Printer } from "heroicons-react";
 
 function TransactionHistory({ apiSchemaData }: any) {
   const [paymentId, setPaymentId] = useState();
@@ -16,7 +18,11 @@ function TransactionHistory({ apiSchemaData }: any) {
     "transaction info in transaction history"
   );
 
-  const { orderId } = useRouter().query;
+  const { orderId,paymentIdDup } = useRouter().query;
+
+  const compareWithPaymentId = paymentId || paymentIdDup;
+
+  console.log(paymentId, "compareWithPaymentId")
 
   const transactionPopup = () => {
     setDownload(false);
@@ -62,7 +68,10 @@ function TransactionHistory({ apiSchemaData }: any) {
   };
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-  console.log(paymentId, "thisIsThePaymentId");
+  const print=()=>{
+    //let windowUrl = window.open(`https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`);
+    //windowUrl?.print()
+  }
 
   return (
     <div>
@@ -133,6 +142,19 @@ function TransactionHistory({ apiSchemaData }: any) {
                           >
                             download
                           </button>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <a
+                          onClick={() => {
+                            setPaymentId(contest?.gatewayReferenceNo);
+                            print()}}
+                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
+                            target="_blank"
+                            className="inline-flex items-center px-8 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            rel="noreferrer"
+                          >
+                            Print
+                          </a>
                         </td>
                       </tr>
                     ))
