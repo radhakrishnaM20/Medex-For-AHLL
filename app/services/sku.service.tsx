@@ -56,6 +56,15 @@ class IGetsku {
     });
   }
 
+  allRateCardSkus(
+    rateCardIds: any,
+  ) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.allRateCardSkus}?ratecardIds=${rateCardIds}`,
+    });
+  }
+
   rateCardSkuGroup(rateCardIds: any) {
     return axios({
       method: HTTP_METHODS.GET,
