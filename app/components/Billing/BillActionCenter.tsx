@@ -694,7 +694,9 @@ const BillActionCenter = ({
                 </form>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.NEW ||
+              {(ApiData?.status === MedexOrderStatus.NEW &&
+              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                  ApiData?.orderType === MedexOrderType?.RETAIL)) ||
               (ApiData?.status === MedexOrderStatus.OPEN &&
                 (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
                   ApiData?.orderType === MedexOrderType?.RETAIL)) ||
