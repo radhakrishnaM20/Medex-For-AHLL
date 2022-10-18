@@ -13,6 +13,9 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import AlertMesseages from "../Billing/AlertMesseages";
+import DailogBox from "./DailogBox";
+
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -51,7 +54,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.userPhoneNumber
   );
   const [url, setUrl] = useState<string | null>(null);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
+  const [patientAge, setPatientAge] = useState(0);
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
+  const [route,setRoute]=useState('')
   let personalInfo;
   let identificationDetails
   let schemaEmployerInfo
@@ -114,7 +123,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
      firstName: '',
      lastName: '',
      middleName: '',
-     age: '',
+     age: patientAge,
      dobInEpoch: '',
      gender: '',
      dob: '',
@@ -158,23 +167,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 useEffect(()=>{
   declaringSchema()
 },[])
-
-
-
-  console.log(schemaData, "welcome");
+  
 
   const postApiCallForRegistration = async (schemaPassing: any) => {
     if (
       prismPreference &&
       prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber &&
-      router?.query?.userPhoneNumber
+      router?.query?.userPhoneNumber 
     ) {
-      await iamService.pushPatientToPrism(schemaPassing);
+    await iamService.pushPatientToPrism(schemaPassing);
     }
 
-    await iamService.addUser(schemaPassing);
+   const addUser= await iamService.addUser(schemaPassing);
+   const medexUID=addUser?.medexUID
+   settingRoutesAfterRegistration(medexUID)
+
   };
+
+  const settingRoutesAfterRegistration=(medexUID:any)=>{
+    if (router?.query?.prismUHId) {
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUID}`)
+    }
+     else {
+      setTitleDatavalue("Created Successfully");
+      setOpen(true);
+      setRoute(`/customer/${medexUID}`)
+    }
+  }
 
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
@@ -235,7 +256,7 @@ useEffect(()=>{
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
-      age: e.age,
+      age: patientAge,
       dobInEpoch: e.dobInEpoch,
       gender: e.gender,
       dob: e.dob,
@@ -305,15 +326,27 @@ useEffect(()=>{
     }
 
     setSchemaData(schemaPassing);
-    console.log(schemaPassing,permanentAddressAsTemporaryAddress,'1111')
- //   post api call
+    
+    //post api call
     postApiCallForRegistration(schemaPassing)
 
-       router.push({
-        pathname: `/home`,
-    })
+    //calling routing function
+  
+    
+   
+
   }
-  console.log();
+  // const test = () => {
+  //   console.log("fun called");
+  //   if (router.query?.prismUHId) {
+      
+  //     router.push(`/customer/${schemaData?.medexUID}`);
+  //   }
+  //    else {
+     
+  //      router.push(`/home`)
+  //   }
+  // }
 
   function addressHide(e:any) {
     if(e.target.checked){
@@ -328,7 +361,6 @@ useEffect(()=>{
       setHideParmanentAddress(!hideParmanentAddress);
     }
    console.log(permanentAddressAsTemporaryAddress,'permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress')
-    //console.log(setHideParmanentAddress,"ji");
   }
   //console.log(phoneNumber, "phoneNumber")
 
@@ -339,7 +371,7 @@ useEffect(()=>{
     firstName: "",
     lastName: "",
     middleName: "",
-    age: "",
+    age: patientAge,
     dobInEpoch: "",
     gender: "",
     dob: "",
@@ -505,55 +537,23 @@ useEffect(()=>{
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
-    console.log("get patient detaiuls by uhid", uhid, patient);
+    console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
+
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
     const patient = await iamService.getUserByUHID(uhid);
 
-    //console.log("get patient detaiuls by uhid", uhid, patient);
-
     if (!patient) {
       setPrismUHID(uhid);
       return;
     }
     return generateUHID();
-  };
 
-  async function savePatient() {
-    // const appUserInfo = {
-    //   ...generalDetails,
-    //   personalInfo,
-    //   identificationDetails,
-    //   temporaryAddress,
-    //   permanentAddress,
-    // }
-    // const body = {
-    //   uhid: prismUHID,
-    //   appUserDisplayId: prismUHID,
-    //   appUserInfo,
-    //   employerInfo,
-    //   registrationInfo: {
-    //     registrationFeeStatus: paymentPreference?.preferenceInfo
-    //       ?.isRegistrationFeeRequired
-    //       ? "PENDING_PAYMENT"
-    //       : "NOT_REQUIRED",
-    //     registrationFeeRequired: true,
-    //     registrationFee: paymentPreference?.preferenceInfo
-    //       ?.isRegistrationFeeRequired
-    //       ? paymentPreference?.preferenceInfo?.registrationFee
-    //       : 0,
-    //   },
-    // };
-    // console.log("bodyyy", body);
-    // if (prismPreference && prismPreference?.preferenceInfo?.isRequired) {
-    //   await iamService.pushPatientToPrism(body);
-    // }
-    //  await iamService.addUser(body);
-  }
+  };
 
   var dateValue: any;
 
@@ -564,6 +564,7 @@ useEffect(()=>{
     if (router?.query?.prismUHId) {
       console.log(schemaData, "schema data in func");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
+      setPatientAge(schemaData?.appUserInfo?.age)
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
@@ -720,18 +721,63 @@ useEffect(()=>{
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
-    //alert("date in epoch form")
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
-  //  if(editStatus === "true"){
-  //    setDisabled(true)
-  //  }
-
   console.log(schemaData,"schema data after change")
+
+  var age: any ;
+  function getAge(dob:any) {
+    var today = new Date();
+    var birthDate = new Date(dob);
+    age= today.getFullYear() - birthDate.getFullYear();
+    var m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) 
+    {
+        age--;
+    }
+    age=Number(age);
+    setPatientAge(age)
+    console.log(age, "ageeeeeeeeeeeeeee")
+    return age;
+  }
+  console.log(patientAge,"qwertyDate")
+
+
+const getBirthDate=(e:any)=>{
+  console.log(e.target.value,"selected birth details")
+  const birthDate=e.target.value
+  const passingDateToAge=new Date(birthDate)
+  console.log(passingDateToAge,"passing date to age")
+  setGeneralDetails({
+    ...generalDetails,
+    dob: e.target.value,
+    dobInEpoch: moment(e.target.value).unix(),
+  });
+  
+}
+
+function gettingAge(date:any) { 
+  var diff = Date.now() - date.getTime();
+  console.log(diff,"diff data for age")
+  var age = new Date(diff); 
+  console.log(age,"age data in age")
+  return Math.abs(age.getUTCFullYear() - 1970);
+}
+console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
+
+
 
   return (
     <>
+    <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+          routingPath={route}
+        />
+      </div>
       <div className="flex flex-col h-screen">
         <div>
           <h1 className="p-6 text-2xl text-cyan-600">
@@ -967,6 +1013,7 @@ useEffect(()=>{
                             id="dobInEpoch"
                             disabled={disabled}
                             onChange={(e) => {
+                              getAge(e.target.value),
                               setGeneralDetails({
                                 ...generalDetails,
                                 dob: e.target.value,
@@ -1003,21 +1050,24 @@ useEffect(()=>{
                             {...field}
                             type="text"
                             name="age"
+                            disabled
                             id="age"
-                            autoComplete="age"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                age: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     age: patientAge,
+                            //   });
+                            //   field.onChange(patientAge);
+                            // }}
+                            value= {patientAge
+                              ? patientAge
+                              : schemaData?.appUserInfo?.patientAge}
                           />
                         )}
                         name="age"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
                       {errors.age && errors.age.type === "required" && (
                         <p role="alert" className="text-red-500">
@@ -2066,7 +2116,6 @@ useEffect(()=>{
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
             <button className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Cancel
@@ -2076,6 +2125,7 @@ useEffect(()=>{
             </button>
           </div>
         </form>
+        
       </div>
     </>
   );

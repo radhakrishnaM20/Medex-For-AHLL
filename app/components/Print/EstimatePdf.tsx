@@ -11,6 +11,7 @@ const EstimatePdf = ({
   downloadEstimate,
   setDownloadEstimate,
   orderID,
+ 
 }: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
@@ -53,6 +54,7 @@ const EstimatePdf = ({
       data();
     }
     {downloadEstimate===true ? sendWindowUrl() : null}
+    //{printEstimate===true ? window.print() : null}
   }, [downloadEstimate,open]);
 
   const sendWindowUrl = () => {
@@ -72,6 +74,7 @@ const EstimatePdf = ({
 
   return (
     <>
+    {console.log(estimateData, "qwerty")}
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">
           <div className="col ml-4 ">
@@ -364,10 +367,9 @@ const EstimatePdf = ({
           </div>
         </div>
         <div className="flex justify-between my-4 mx-1">
-          <div className="mb-2 mt-4">
+          {estimateData?.orderType === "corporate_agreement" ?  <div className="mb-2 mt-4">
             <p className="text-gray-500">{`Sponser Amount : ${estimateData?.sponsorInfo?.sponsorAmount}`}</p>
-            {/* <p>{`Sponser Amount : ${createdDate.}`}</p> */}
-          </div>
+          </div> : null}
           <div className="mb-2 mt-4">
             <p className="mb-16 text-gray-500">{`Signature`}</p>
             <p className="text-gray-500">{`(Authorised Person)`}</p>
