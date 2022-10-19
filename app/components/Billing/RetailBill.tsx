@@ -1394,6 +1394,7 @@ const RetailBill = () => {
                 searchItemFrom={SearchItemFrom.RATE_CARD}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
+                orderType={apiSchemaData?.orderType}
               />
             ) : null}
           </div>

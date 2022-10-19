@@ -3,14 +3,21 @@ import AhllbillingService from "../../services/ahllbilling.service";
 import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
+import Loader from "./Loader";
+
+
 function PendingDiscountOrders() {
   const [getOrders, setGetOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
   const getOrdersData = async () => {
+    setLoading(true);
     const getPendingDiscountOrders =
       await AhllbillingService.getOrderByDiscountStatus();
     setGetOrders(getPendingDiscountOrders?.data?.order);
     console.log(getPendingDiscountOrders);
+    setLoading(false);
   };
+  
 
   const routeHandler = (contest: any) => {
     if (MedexOrderType.RETAIL === contest.orderType) {
@@ -26,6 +33,7 @@ function PendingDiscountOrders() {
     //   });
     // }
   };
+ 
   useEffect(() => {
     getOrdersData();
   }, []);
@@ -102,6 +110,14 @@ function PendingDiscountOrders() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
+              {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
                 {getOrders?.map((contest: any, idx) => (
                   <tr key={idx}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
