@@ -234,6 +234,7 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
+
     EstimateHandler();
     //updateHandler()
     console.log(ApiData, "ApidataInCorporate");
@@ -558,14 +559,19 @@ const BillActionCenter = ({
   // },[])
 
   const printInvoiceFun = async() => {
-     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
-     setPrintInvoicePdf(true)
+
+     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`,'height=500', 'width=500');
+     //setPrintInvoicePdf(true)
     // window.print()
-    windowUrl?.print();
+   //windowUrl?.print();
   };
   // useEffect(() => {
   //   windowUrl?.print();
   // },printInvoicePdf)
+
+  const printCreditNote = () => {
+    window.open(`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`)
+  }
 
   return (
     <>
@@ -1105,6 +1111,20 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus.CANCELLED ? (
                 <button
                   onClick={canceRefund}
+                  style={{
+                    // backgroundColor: disable ? "#6B7AA1" : "",
+                    pointerEvents: "initial", // disable ? "none" : "initial",
+                    // color: disable ? "lightgrey" : "",
+                  }}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                Download Credit Note
+                </button>
+              ) : null}
+              {ApiData?.status === MedexOrderStatus.CANCELLED ? (
+                <button
+                  onClick={printCreditNote}
                   style={{
                     // backgroundColor: disable ? "#6B7AA1" : "",
                     pointerEvents: "initial", // disable ? "none" : "initial",
