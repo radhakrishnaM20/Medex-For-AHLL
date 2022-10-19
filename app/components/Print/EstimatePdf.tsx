@@ -6,6 +6,7 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from "file-saver";
 import moment from "moment";
 import { async } from "rxjs";
+import Loader from "../Billing/Loader";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -26,7 +27,7 @@ const EstimatePdf = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  const [loading, setLoading] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   let createdDate;
   
@@ -58,6 +59,7 @@ const EstimatePdf = ({
   }, [downloadEstimate,open]);
 
   const sendWindowUrl = () => {
+    setLoading(true)
     let windowUrl = `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
     const billing = ahllbillingService
       .sendWindowurl(windowUrl)
@@ -66,6 +68,7 @@ const EstimatePdf = ({
         saveAs(response.data,`${estimateData?.customerInfo?.fullName}_estimate.pdf`);
         if (response?.status === 201) {
           window.close();
+          setLoading(false)
         }
         console.log(response, "this is the response");
       })
@@ -368,8 +371,13 @@ const EstimatePdf = ({
         </div>
         <div className="flex justify-between my-4 mx-1">
           {estimateData?.orderType === "corporate_agreement" ?  <div className="mb-2 mt-4">
-            <p className="text-gray-500">{`Sponser Amount : ${estimateData?.sponsorInfo?.sponsorAmount}`}</p>
+            <p className="text-gray-500">{`Sponser Amount : ${estimateData?.employerToPay}`}</p>
           </div> : null}
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
           <div className="mb-2 mt-4">
             <p className="mb-16 text-gray-500">{`Signature`}</p>
             <p className="text-gray-500">{`(Authorised Person)`}</p>

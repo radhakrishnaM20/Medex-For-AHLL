@@ -4,13 +4,16 @@ import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
 import { saveAs } from "file-saver";
+import Loader from "../Billing/Loader";
+
 
 const CreditNotePdf = ({
   downloadCreditNote,
   setDownloadCreditNote,
   creditNoteID,
 }: any) => {
-  const [creditNote, setCreditNote] = useState<any>();
+  const [creditNote, setCreditNote] = useState<any>()
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
   //const creditNoteId  = router.query?.creditNoteId;
   const { orderId, authToken }: any = useRouter().query;
@@ -35,6 +38,7 @@ const CreditNotePdf = ({
   console.log(creditNote, "ccccccc")
 
   const sendWindowUrl = () => {
+    setLoading(true)
     let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
     //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
     //+ window.location.pathname + window.location.search;
@@ -42,6 +46,7 @@ const CreditNotePdf = ({
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         saveAs(response.data,`${creditNote?.customerInfo?.fullName}_creditNote.pdf`);
+        setLoading(false)
         // if (response?.status === 201) {
         //   window.close();
         // }
@@ -303,6 +308,11 @@ const CreditNotePdf = ({
               </div>
             </dd>
           </div>
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
         </div>
           <div className="flex justify-between my-4 mx-1">
             <div className="mb-2 mt-4">
