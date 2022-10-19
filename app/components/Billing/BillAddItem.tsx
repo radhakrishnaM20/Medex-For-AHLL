@@ -71,10 +71,12 @@ const BillAddItem = ({
     //   setServiceSubGroups1(res?.data?.skuSubGroups);
     // }
 
-    const tempItemsFromRateCard: any = [];
+    let tempItemsFromRateCard: any = [];
     itemsFromRateCard?.map((item: any) => {
       if (cardTypeText == item?.sku?.skuGroup?.skuGroupName) {
         tempItemsFromRateCard.push(item);
+      }else if(cardTypeText=="Select All"){
+        tempItemsFromRateCard=itemsFromRateCard
       }
     });
     console.log(tempItemsFromRateCard, "itemsFromRateCard");
@@ -499,6 +501,7 @@ const BillAddItem = ({
                 <option selected defaultValue="" hidden>
                   Select Group
                 </option>
+                <option>Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
                     serviceGroups1?.map((res: any, idx: any) => {
