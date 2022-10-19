@@ -528,7 +528,7 @@ const BillAddItem = ({
             //     </select>
           }
 
-          {serviceGroup ? (
+          {serviceGroup && serviceGroup!=="Select All" ? (
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}
