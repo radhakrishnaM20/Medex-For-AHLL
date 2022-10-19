@@ -41,13 +41,13 @@ function ViewRateCardItems({ retailRateCard }: any) {
               return (
                 <tr key={idx}>
                   <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                    {item?.itemInfo?.skuGroup?.skuGroupName}
+                    {item?.sku?.skuGroup?.skuGroupName}
                   </td>
                   <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                    {item?.itemInfo?.skuSubGroup?.skuSubGroupName}
+                    {item?.sku?.skuSubGroup?.skuSubGroupName}
                   </td>
                   <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                    {item?.itemInfo?.skuName}
+                    {item?.sku?.skuName}
                   </td>
                   <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                     {item?.rateCardName}
