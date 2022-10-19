@@ -7,7 +7,6 @@ import { SearchIcon } from "@heroicons/react/solid";
 //import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import iamService from "../../services/iam.service";
-import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import { Users } from "heroicons-react";
 import * as moment from "moment";
 import configService from "../../config/index.tsx";

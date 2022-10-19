@@ -927,7 +927,6 @@ const RetailBill = () => {
 
   const canceRefund = () => {
     setCreditNotePopup(true);
-    //window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
   };
 
   console.log(regLineItemsData, "RegLineItemSData");
