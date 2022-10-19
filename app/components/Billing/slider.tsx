@@ -25,7 +25,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return a.itemInfo.skuName.localeCompare(b.itemInfo.skuName); //using String.prototype.localCompare()
+        return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByAscendingOrder]);
     }
@@ -34,7 +34,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return b.itemInfo.skuName.localeCompare(a.itemInfo.skuName); //using String.prototype.localCompare()
+        return b.sku.skuName.localeCompare(a.sku.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByDescendingOrder]);
     }
