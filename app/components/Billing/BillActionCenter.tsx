@@ -485,7 +485,7 @@ const BillActionCenter = ({
       (ApiData?.discountInfo?.documentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
-      alert(alertMessageStatus);
+      // alert(alertMessageStatus);
       console.log(alertMessageStatus,"alertMessageStatus")
       setAlertMessageStatus(true);
       console.log(alertMessageStatus,"alertMessageStatus1")
@@ -756,18 +756,16 @@ const BillActionCenter = ({
                 </form>
               ) : null}
 
-              {(ApiData?.status === MedexOrderStatus.NEW &&
-                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                  ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-              (ApiData?.status === MedexOrderStatus.OPEN &&
-                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                  ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-              (ApiData?.status !== MedexOrderStatus.OPEN &&
-                ApiData?.orderType !== MedexOrderType?.CUSTOM &&
-                ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
-                ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
-                ApiData?.status !== MedexOrderStatus.CANCELLED
-                  ) ? (
+              {(ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN) &&
+              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                ApiData?.orderType === MedexOrderType?.RETAIL) && discountAdmin!==true
+              // (ApiData?.status !== MedexOrderStatus.OPEN &&
+              //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
+              //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
+              //   ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
+              //   ApiData?.status !== MedexOrderStatus.CANCELLED
+              //     )
+                   ? (
                 <div>
                   <button
                     onClick={updateHandler}
