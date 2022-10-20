@@ -465,7 +465,7 @@ const BillTotal = ({
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCELLED 
+                return item?.status === LineItemStatus.CANCELLED
                   ? Number(accumulator) + Number(item?.totalAfterDiscount)
                   : Number(accumulator) + Number(0);
               }, 0)
@@ -652,8 +652,8 @@ const BillTotal = ({
             totalRefundableAmount > 0) ||
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
-            <div className="flex justify-between"> 
-             
+          <div className="flex justify-between">
+            {totalRefundedAmount > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded Amount
@@ -668,6 +668,8 @@ const BillTotal = ({
                   </div>
                 </dd>
               </div>
+            ) : null}
+            {totalRefundableAmount > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount
@@ -682,7 +684,8 @@ const BillTotal = ({
                   </div>
                 </dd>
               </div>
-            </div>
+            ) : null}
+          </div>
           {/* ) : null} */}
         </dl>
       </div>

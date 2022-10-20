@@ -4,7 +4,9 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from "file-saver";
-import { dateNew } from "../Billing/ReUsableFunctions";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import Loader from "../Billing/Loader";
+
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -16,6 +18,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
+  const [loading, setLoading] = useState(false);
+
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
 
@@ -50,6 +54,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }, [download, open]);
 
   const sendWindowUrl = () => {
+    setLoading(true)
     let windowUrl = `https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
     //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService
@@ -60,6 +65,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         saveAs(response.data, `${invoiceData?.customerInfo?.fullName}_cash.pdf`);
         if (response?.status === 201) {
           window.close();
+          setLoading(false)
         }
         // setPayment({ ...response?.data?.order, paymentlist });
       })
@@ -83,11 +89,12 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           </div>
           <div className="self-center">
             <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${
-              new Date().getDate() +
-              "-" +
-              new Date().getDay() +
-              "-" +
-              new Date().getFullYear()
+              // new Date().getDate() +
+              // "-" +
+              // new Date().getMonth() +
+              // "-" +
+              // new Date().getFullYear()
+              new Date().toLocaleDateString()
             }`}</p>
           </div>
           {/* <div className="col pr-6">
@@ -196,7 +203,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </td>
             </tr>
           </tbody>
+          
         </table>
+        {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
         <div className=" flex justify-between mt-4">
           <div className="flex divide-x mt-4">
             <div className="col my-4 mr-1 self-center">

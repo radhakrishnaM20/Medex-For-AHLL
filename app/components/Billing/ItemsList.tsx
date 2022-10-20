@@ -12,8 +12,8 @@ import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
 import { useAppSelector } from "../../redux/hooks";
 import CustomAttributes from "./customAtrributesSlider";
-import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailBill from "./DiscountAprrovalPage";
+import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import CustomItemsList from "./ItemLists/CustomItemsList";
 

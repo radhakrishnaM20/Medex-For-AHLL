@@ -16,6 +16,8 @@ import moment from "moment";
 import DepositDailogBox from "./DepositDialogBox";
 import depositservice from "../../services/deposit.service";
 
+
+
 class ApprovalType {
   static APPROVED = "Approved";
   static REJECTED = "Rejected";
@@ -64,6 +66,8 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       return;
     }
   };
+
+  const router = useRouter();
 
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
@@ -150,9 +154,10 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
       depositservice.update(ApiData?.depositId, orderSchema).then((res) => {
         if (res?.data?.status == "Success") {
-          // setTitleDatavalue("Updated Successfully");
-          // setOpen(true)
-          location.reload();
+          setTitleDatavalue("Updated Successfully");
+        //   setOpen(true)
+        //   location.reload();
+        router.push("/cancellation/cancellationDashboard");
         } else {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);

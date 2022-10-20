@@ -66,7 +66,7 @@ function GetAllDiscountPlan() {
       cancelable: true,
     });
     a.dispatchEvent(clickEvt);
-    a.remove();
+    a.remove(); 
   };
 
 const deleteDiscount=async(discountBody)=>{

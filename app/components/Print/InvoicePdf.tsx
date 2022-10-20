@@ -4,10 +4,20 @@ import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import Loader from "../Billing/Loader";
 
-const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
+const Invoicepdf = ({
+  download,
+  setDownload,
+  open,
+  setOpen,
+  printInvoicePdf,
+  setPrintInvoicePdf,
+}: any) => {
+  const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken }: any = useRouter().query;
   console.log(download, "downloadPFFFF");
+  //alert(printInvoicePdf)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -30,23 +40,25 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
         setInvoiceData({ ...response?.data?.order });
       })
       .catch((err) => {
-
         console.log(err);
       });
-      {download===true ? sendWindowUrl() : null} 
-  }, [download,open]);
-
-  
+    //{printInvoicePdf === true ? window.print() : null}
+    {
+      download === true ? sendWindowUrl() : null;
+    }
+  }, [download, open]);
 
   console.log(orderId, "invoice data");
 
-  console.log(invoiceData, "InvoiceDataaaaa")
+  console.log(invoiceData, "InvoiceDataaaaa");
 
-  const sendWindowUrl =async () => {
-    let windowUrl =
-      `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+  const sendWindowUrl = async () => {
+    setLoading(true);
 
-    let billing = ahllbillingService.sendWindowurl(windowUrl)
+    let windowUrl = `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+
+    let billing = ahllbillingService
+      .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response, "this is the response");
 
@@ -55,55 +67,110 @@ const Invoicepdf = ({ download, setDownload , open , setOpen }: any) => {
         //   (paymentlist: any) => paymentlist?.paymentId === paymentId
         // );
 
-        saveAs(response.data,`${invoiceData?.customerInfo?.fullName}_invoice.pdf`);
+        saveAs(
+          response.data,
+          `${invoiceData?.customerInfo?.fullName}_invoice.pdf`
+        );
         if (response?.status === 201) {
           window.close();
+          setLoading(false);
         }
         setPayment({ ...response?.data?.order, paymentlist });
 
-        console.log(response?.data?.order,paymentlist,"response?.data?.order");
+        console.log(
+          response?.data?.order,
+          paymentlist,
+          "response?.data?.order"
+        );
       })
       .catch((err) => console.log(err.message));
     //setOpen(false)
-
   };
 
+  var a = [
+    "",
+    "one ",
+    "two ",
+    "three ",
+    "four ",
+    "five ",
+    "six ",
+    "seven ",
+    "eight ",
+    "nine ",
+    "ten ",
+    "eleven ",
+    "twelve ",
+    "thirteen ",
+    "fourteen ",
+    "fifteen ",
+    "sixteen ",
+    "seventeen ",
+    "eighteen ",
+    "nineteen ",
+  ];
+  var b = [
+    "",
+    "",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+  ];
 
-var a = ['','one ','two ','three ','four ', 'five ','six ','seven ','eight ','nine ','ten ','eleven ','twelve ','thirteen ','fourteen ','fifteen ','sixteen ','seventeen ','eighteen ','nineteen '];
-var b = ['', '', 'twenty','thirty','forty','fifty', 'sixty','seventy','eighty','ninety'];
-
-function inWords (num:any) {
-    if ((num = num?.toString())?.length > 9) return 'overflow';
-    let n:any = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
-    if (!n) return; var str = '';
-    str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'crore ' : '';
-    str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'lakh ' : '';
-    str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'thousand ' : '';
-    str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'hundred ' : '';
-    str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) + 'only ' : '';
+  function inWords(num: any) {
+    if ((num = num?.toString())?.length > 9) return "overflow";
+    let n: any = ("000000000" + num)
+      .substr(-9)
+      .match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+    if (!n) return;
+    var str = "";
+    str +=
+      n[1] != 0
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        : "";
+    str +=
+      n[2] != 0
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        : "";
+    str +=
+      n[3] != 0
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        : "";
+    str +=
+      n[4] != 0
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        : "";
+    str +=
+      n[5] != 0
+        ? (str != "" ? "and " : "") +
+          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+          "only "
+        : "";
     return str;
-}
+  }
 
-if (invoiceData?.payments) {
-  localTotalPaidAmount = invoiceData?.payments?.reduce(
-  (accumulator: any, item: any) => {
-    console.log(Number(accumulator) + Number(item?.paymentAmount / 100),"accumulator");
-  return Number(accumulator) + Number(item?.paymentAmount / 100);
-    },
-    0
+  if (invoiceData?.payments) {
+    localTotalPaidAmount = invoiceData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        console.log(
+          Number(accumulator) + Number(item?.paymentAmount / 100),
+          "accumulator"
+        );
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
     );
-    }
-      
-    console.log(localTotalPaidAmount, "tempTotalPaidAmount")
+  }
 
-  // if(invoiceData?.payments){
-  //   for(var i=0; i<=)
-  // }
+  console.log(localTotalPaidAmount, "tempTotalPaidAmount");
 
   return (
     <>
-      {/* {download ? sendWindowUrl() : null} */}
-
       <div className="divide-y-2 pb-10 m-6">
         <div className="row flex justify-between mb-4">
           <div className="col">
@@ -273,12 +340,12 @@ if (invoiceData?.payments) {
             </tr>
           </thead>
           <tbody>
-          {invoiceData?.lineItems?.map((item: any, index: number) => (
-            <tr key={index}>
-              <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                {index + 1}
-              </td>
-              {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+            {invoiceData?.lineItems?.map((item: any, index: number) => (
+              <tr key={index}>
+                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                  {index + 1}
+                </td>
+                {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
               {item?.rateCardName}
             </td>
             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -287,42 +354,48 @@ if (invoiceData?.payments) {
             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
               {item?.subGroup?.subGroupName}
             </td> */}
-              <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                {item?.itemName}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4 text-sm pl-10 text-gray-500">
-                {item?.unitPrice}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4 text-sm pl-14 text-gray-500">
-                {item?.quantity}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                {item?.unitPrice * item?.quantity}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                {item?.taxAmount}
-              </td>
-              {item?.taxGroup?.taxes[0].taxPercentage ? (
-                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                  {(item?.taxGroup?.taxes[0].taxPercentage /100 )*item?.unitPrice * item?.quantity}
+                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                  {item?.itemName}
                 </td>
-              ) : null}
-              {item?.taxGroup?.taxes[1].taxPercentage ? (
-                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                  {(item?.taxGroup?.taxes[1].taxPercentage /100)*item?.unitPrice * item?.quantity}
+                <td className="whitespace-nowrap px-3 py-4 text-sm pl-10 text-gray-500">
+                  {item?.unitPrice}
                 </td>
-              ) : null}
-              {item?.taxGroup?.taxes[2].taxPercentage ? (
-                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                  {(item?.taxGroup?.taxes[2].taxPercentage/100) *item?.unitPrice * item?.quantity}
+                <td className="whitespace-nowrap px-3 py-4 text-sm pl-14 text-gray-500">
+                  {item?.quantity}
                 </td>
-              ) : null}
-              <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-                {item?.netValue}
-              </td>
-            </tr>
-          ))}
-        </tbody>
+                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                  {item?.unitPrice * item?.quantity}
+                </td>
+                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                  {item?.taxAmount}
+                </td>
+                {item?.taxGroup?.taxes[0].taxPercentage ? (
+                  <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                    {(item?.taxGroup?.taxes[0].taxPercentage / 100) *
+                      item?.unitPrice *
+                      item?.quantity}
+                  </td>
+                ) : null}
+                {item?.taxGroup?.taxes[1].taxPercentage ? (
+                  <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                    {(item?.taxGroup?.taxes[1].taxPercentage / 100) *
+                      item?.unitPrice *
+                      item?.quantity}
+                  </td>
+                ) : null}
+                {item?.taxGroup?.taxes[2].taxPercentage ? (
+                  <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                    {(item?.taxGroup?.taxes[2].taxPercentage / 100) *
+                      item?.unitPrice *
+                      item?.quantity}
+                  </td>
+                ) : null}
+                <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+                  {item?.netValue}
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
         <div className="border-t border-b">
           <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 lg:grid-cols-2 md:divide-y-0 md:divide-x">
@@ -360,63 +433,64 @@ if (invoiceData?.payments) {
         </div>
         <div>
           <div className="">
-          <table>
-            <thead className="bg-gray-50">
-              <tr className="pl-3">
-                <th
-                  scope="col"
-                  className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                >
-                  Payments Settlements
-                </th>
-                <th
-                  scope="col"
-                  className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                >
-                  Receipt No
-                </th>
-                <th
-                  scope="col"
-                  className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                >
-                  Mode
-                </th>
-                <th
-                  scope="col"
-                  className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                >
-                  Amount Paid
-                </th>
-              </tr>
-            </thead>
-            {invoiceData?.payments?.map((data:any)=>(
-                    <tr>
-           
-               <td className="whitespace-nowrap px-3 py-4 pl-6 text-sm text-gray-500">
-              {dateNew(data?.paymentDate)}  
-              </td>
-              <td className="whitespace-nowrap px-3 py-4 text-sm pl-6 text-gray-500">
-              {data?.gatewayReferenceNo}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4 text-sm pl-6 text-gray-500">
-              {data?.paymentMethod}
-              </td>
-              <td className="whitespace-nowrap px-3 py-4  text-sm pl-6 text-gray-500">
-              {data?.paymentAmount/100}
-              </td>
-            </tr>
-                  ))
-              }
-
-          </table>
-          <div>
-   
-          Amount in Rupees:
+            <table>
+              <thead className="bg-gray-50">
+                <tr className="pl-3">
+                  <th
+                    scope="col"
+                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                  >
+                    Payments Settlements
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                  >
+                    Receipt No
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                  >
+                    Mode
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                  >
+                    Amount Paid
+                  </th>
+                </tr>
+              </thead>
+              {invoiceData?.payments?.map((data: any) => (
+                <tr>
+                  <td className="whitespace-nowrap px-3 py-4 pl-6 text-sm text-gray-500">
+                    {dateNew(data?.paymentDate)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm pl-6 text-gray-500">
+                    {data?.gatewayReferenceNo}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm pl-6 text-gray-500">
+                    {data?.paymentMethod}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4  text-sm pl-6 text-gray-500">
+                    {data?.paymentAmount / 100}
+                  </td>
+                </tr>
+              ))}
+            </table>
+            <div>Amount in Rupees:</div>
+            <div className="text-sm text-gray-500">
+              {inWords(localTotalPaidAmount)}
+            </div>
           </div>
-          <div className="text-sm text-gray-500">{inWords(localTotalPaidAmount)}</div>
-          </div>
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
         </div>
-         
+
         <div className="flex justify-between my-4 mx-1">
           <div className="mb-2 mt-4">
             {/* <p className="text-gray-500">{`Sponser Amount :`}</p> */}
@@ -427,18 +501,17 @@ if (invoiceData?.payments) {
           </div> */}
           <div className="text-gray-500">
             <span>Bill amount : &nbsp; </span>
-             Rs.{invoiceData?.totalAmount}
-            <br/>
+            Rs.{invoiceData?.totalAmount}
+            <br />
             <span>Total Discount : &nbsp; </span>
-             Rs.{invoiceData?.totalAmount-localTotalPaidAmount}
-            <br/>
+            Rs.{invoiceData?.totalAmount - localTotalPaidAmount}
+            <br />
             <span>Patient Payment : &nbsp; </span>
-             Rs.{localTotalPaidAmount}
-            <br/>
+            Rs.{localTotalPaidAmount}
+            <br />
             <p className="pt-4 mb-16 text-gray-500">{`Authorized Signature`}</p>
           </div>
         </div>
-  
 
         <div className="flex justify-between ">
           <div className="flex divide-x mt-4">

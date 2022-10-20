@@ -4,6 +4,7 @@ import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import Router from "next/router";
+import Loader from "./Loader";
 
 export const CancellationDepositsDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -18,16 +19,22 @@ export const CancellationDepositsDashboard = () => {
       query: { depositId: deposit?.depositId },
     });
   }
+
+
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     getDepositsData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const getDepositsData = async () => {
+    setLoading(true);
     const depositsToBeCancelled = await depositservice.getDepositsByStatus(
       DepositStatus.CANCELLATION_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setDepositData(depositsToBeCancelled?.data?.depositData);
+    setLoading(false);
   };
   console.log("deposistsdataa", depositData);
 
@@ -122,6 +129,14 @@ export const CancellationDepositsDashboard = () => {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
+              {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
                 {/* {depositsToBeCancelled?.data?.depositData?.map((deposists : any, idx : any)) => ( */}
                 {depositData.map((deposit: any, idx: any) => (
                   <tr>

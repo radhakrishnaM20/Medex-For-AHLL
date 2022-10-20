@@ -3,8 +3,9 @@ import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import Invoicepdf from "../Print/InvoicePdf";
+import Loader from "../Billing/Loader";
 
-export default function DownloadPopup({ open, setOpen }: any) {
+export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
   let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [download, setDownload] = useState(false);
@@ -65,6 +66,7 @@ export default function DownloadPopup({ open, setOpen }: any) {
                     type="button"
                     className="inline-flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:col-start-2 md:text-sm"
                     onClick={sendWindowUrl}
+                    
                   >
                     Download
                   </button>

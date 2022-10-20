@@ -25,6 +25,8 @@ import CustomPriceRemarks from "./CustomPriceRemarks";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
 import ahllbillingPrefernceService from "../../services/preferenceService";
+import EstimatePdf from "../Print/EstimatePdf";
+import Invoicepdf from "../Print/InvoicePdf";
 // import ahllbillingService from "../../services/ahllbilling.service";
 
 class CheckoutType {
@@ -82,6 +84,7 @@ const BillActionCenter = ({
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
+  const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false)
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -107,6 +110,8 @@ const BillActionCenter = ({
     ApiData.customPriceRemarks = e.target.value;
     setApiSchemaData(ApiData);
   };
+
+  var windowUrl:any;
 
   // console.log( Api ,"Value Target");
 
@@ -229,16 +234,22 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
+
     EstimateHandler();
     //updateHandler()
-
-    //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
-    //router.push({
-    //pathname: "/print/estimatePdf",
-    //query: { orderId: orderId },
-    //});
+    // router.push({
+    // pathname: "/print/estimatePdf",
+    // query: { orderId: orderId },
+    // });
   };
+
+  const PrintEstimateFun = () => {
+    //EstimateHandler();
+    //setPrintEstimate(true)
+    window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`)
+    //window.print();
+  }
 
   // const popupEstimate = () => {
   //   setShowPopupEstimate(true)
@@ -405,6 +416,18 @@ const BillActionCenter = ({
 
     // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
 
+    if (ApiData?.orderType === MedexOrderType.RETAIL) {
+      router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+    } else if (
+      ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+    ) {
+      router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+    } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+      router.push(
+        `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
+      );
+    }
+
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -431,6 +454,8 @@ const BillActionCenter = ({
         setOpenCancelRemarks(false);
       }
     });
+
+   
   };
 
   const handleChange = (e: any) => {
@@ -460,9 +485,14 @@ const BillActionCenter = ({
       (ApiData?.discountInfo?.documentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
+      // alert(alertMessageStatus);
+      console.log(alertMessageStatus,"alertMessageStatus")
       setAlertMessageStatus(true);
+      console.log(alertMessageStatus,"alertMessageStatus1")
+
       setAlertMessage("Please Upload The Documents");
     } else {
+      alert(alertMessageStatus);
       updateHandler();
     }
   };
@@ -538,6 +568,25 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
+  // useEffect(()=> {
+  //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
+  // },[])
+
+  const printInvoiceFun = async() => {
+
+     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`,'height=500', 'width=500');
+     //setPrintInvoicePdf(true)
+    // window.print()
+   //windowUrl?.print();
+  };
+  // useEffect(() => {
+  //   windowUrl?.print();
+  // },printInvoicePdf)
+
+  const printCreditNote = () => {
+    window.open(`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`)
+  }
+
   return (
     <>
       <DailogBox
@@ -545,6 +594,15 @@ const BillActionCenter = ({
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
+      {/* <DownloadPopupEstimate
+      printEstimate={printEstimate}
+      setPrintEstimate={setPrintEstimate}
+      /> */}
+      
+      {/* <Invoicepdf
+      printInvoicePdf={printInvoicePdf}
+      setPrintInvoicePdf={setPrintInvoicePdf}
+      /> */}
 
       <AlertMesseages
         open={alertMessageStatus}
@@ -695,14 +753,16 @@ const BillActionCenter = ({
                 </form>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.NEW ||
-              (ApiData?.status === MedexOrderStatus.OPEN &&
-                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                  ApiData?.orderType === MedexOrderType?.RETAIL)) ||
-              ((ApiData?.status !== MedexOrderStatus.OPEN &&
-                ApiData?.orderType !== MedexOrderType?.CUSTOM)  &&
-                ApiData?.status !==
-                  MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS) ? (
+              {(ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN) &&
+              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                ApiData?.orderType === MedexOrderType?.RETAIL) && discountAdmin!==true
+              // (ApiData?.status !== MedexOrderStatus.OPEN &&
+              //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
+              //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
+              //   ApiData?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS &&
+              //   ApiData?.status !== MedexOrderStatus.CANCELLED
+              //     )
+                   ? (
                 <div>
                   <button
                     onClick={updateHandler}
@@ -775,6 +835,12 @@ const BillActionCenter = ({
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
+                        className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Download Estimate
+                      </button>
+                      <button
+                        onClick={PrintEstimateFun}
                         className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Print Estimate
@@ -999,9 +1065,18 @@ const BillActionCenter = ({
                     <button
                       onClick={() => popupModel()}
                       type="submit"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Download Invoice
+                    </button>
+                  ) : null}
+                  {showPrintInvoice ? (
+                    <button
+                      onClick={() => printInvoiceFun()}
+                      type="submit"
+                      className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Print Invoice
                     </button>
                   ) : null}
                 </div>
@@ -1061,6 +1136,20 @@ const BillActionCenter = ({
                   type="submit"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
+                Download Credit Note
+                </button>
+              ) : null}
+              {ApiData?.status === MedexOrderStatus.CANCELLED ? (
+                <button
+                  onClick={printCreditNote}
+                  style={{
+                    // backgroundColor: disable ? "#6B7AA1" : "",
+                    pointerEvents: "initial", // disable ? "none" : "initial",
+                    // color: disable ? "lightgrey" : "",
+                  }}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
                   Print Credit Note
                 </button>
               ) : null}
@@ -1076,7 +1165,10 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+        <DownloadPopup 
+        open={showPopup}
+        setOpen={setShowPopup}
+        />
       </div>
       <div>
         <CancelRemarksDialogBox

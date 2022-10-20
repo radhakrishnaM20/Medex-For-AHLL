@@ -7,23 +7,18 @@ import { SearchIcon } from "@heroicons/react/solid";
 //import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import iamService from "../../services/iam.service";
-import { dateNew } from "../Billing/ReUsableFunctions";
 import { Users } from "heroicons-react";
 import * as moment from "moment";
 import configService from "../../config/index.tsx";
-
 
 // const router = useRouter();
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
-export const sendData = ({
-  usersData,
-  setUsersData
-}: any) => {
+export const sendData = ({ usersData, setUsersData }: any) => {
   const [phnNumber, setPhnNumber] = useState();
-}
+};
 export const SearchCommandPalette = ({
   show,
   setShow,
@@ -45,8 +40,8 @@ export const SearchCommandPalette = ({
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
-    console.log(event.target.value, "event.target.value")
-    setPhnNumber(event.target.value)
+    console.log(event.target.value, "event.target.value");
+    setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
 
     if (event.target.value.length === 10) {
@@ -83,7 +78,7 @@ export const SearchCommandPalette = ({
       Router.push(`/customer/${medexUser.medexUID}`);
     } else {
       setSelectedUhid(uhid);
-      setNoUserDialog(true)
+      setNoUserDialog(true);
     }
   };
 
@@ -95,12 +90,11 @@ export const SearchCommandPalette = ({
     setUsersData([]);
     //Router.push(configService.getUsersRegisterAppUrl());
     Router.push({
-      pathname: '/Registrations/registrationDashboard',
-      query: { userPhoneNumber: phnNumber }
+      pathname: "/Registrations/registrationDashboard",
+      query: { userPhoneNumber: phnNumber },
     });
-
   };
-  console.log(usersData, "configService.getUsersRegisterAppUrl()")
+  console.log(usersData, "configService.getUsersRegisterAppUrl()");
 
   const keyPressHandler = (e) => {
     e.preventDefault();
@@ -165,7 +159,6 @@ export const SearchCommandPalette = ({
                           static
                           hold
                           className="flex divide-x divide-gray-100 justify-center"
-
                         >
                           <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                             <div
@@ -184,7 +177,6 @@ export const SearchCommandPalette = ({
                                       as="div"
                                       key={person.uhid}
                                       onKeyPress={(e) => keyPressHandler(e)}
-
                                       value={person}
                                       className={({ active }) =>
                                         classNames(
@@ -327,7 +319,11 @@ export const SearchCommandPalette = ({
                                         moment(activeOption?.dob).format("X")
                                       )
                                       .format("ll")} */}
-                                       {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
+                                      {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
+                                      {console.log(activeOption, "activeOption?.dob")}
+                                    {console.log((activeOption?.dob) ,
+                                      "momoent.dob"
+                                    )}
                                   </dd>
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     Phone
@@ -432,9 +428,10 @@ export const SearchCommandPalette = ({
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
-                          pathname: configService.getUsersRegisterAppUrl(), query: {
-                            uhid: selectedUhid
-                          }
+                          pathname: configService.getUsersRegisterAppUrl(),
+                          query: {
+                            uhid: selectedUhid,
+                          },
                         });
                       }}
                     >
