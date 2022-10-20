@@ -171,7 +171,7 @@ const FulfillmentDetails = () => {
                                 <span>{fulfillment?.status ? fulfillment?.status : "--"}</span>
                             </div>
                         </div>
-                    </div> : null}
+                    </div> : null}  
                 {fulfillment?.orderInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="flex justify-between pt-4 mr-4">

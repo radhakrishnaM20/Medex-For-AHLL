@@ -1015,7 +1015,9 @@ const RetailItemsList = ({
                                     }
                                   />
                                 </td>
-                              ) : (
+                              ) :
+                             
+                              (
                                 <td>
                                   <input
                                     type="checkbox"

@@ -265,7 +265,13 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
               );
             }
           });
-        } else {
+        }if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
+          console.log(apiSchemaData, "workingg :)" );
+          setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
+          setOpen(true);
+          return
+         }
+         else {
           if (!apiSchemaData?.checkoutId) {
             AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
               if (res?.data?.status === "Success") {
@@ -293,7 +299,9 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
                   });
               }
             });
-          } else {
+          }
+          
+          else {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               apiSchemaData?.checkoutId,
               apiSchemaData?.customerInfo?.phone,
@@ -309,11 +317,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         setOpen(true);
       }
       
-       if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
-        console.log(apiSchemaData, "workingg :)" );
-        setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
-        setOpen(true);
-       }
+      
    }
     
     else{

@@ -576,6 +576,7 @@ const BillActionCenter = ({
                               <h3 className="text-sm font-medium">
                                 {log?.status}
                               </h3>
+                              <p className="text-sm font-medium">{log?.emailId}</p>
                               <p className="text-sm text-gray-500">
                                 {dateNew(log.updatedAt)}{" "}
                                 <span>

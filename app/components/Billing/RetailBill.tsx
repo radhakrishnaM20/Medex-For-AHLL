@@ -730,6 +730,7 @@ const RetailBill = () => {
       }
       else {
         AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+          let checkout = paymentOrderCreate
           if (!apiSchemaData?.checkoutId) {
             paymentOrderCreate.checkoutAmount =
               partialAmount > 0
@@ -763,18 +764,20 @@ const RetailBill = () => {
                   });
               }
             });
-          }
-
-          else {
-            // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              apiSchemaData?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            router.push(razorpayLink);
-          }
+          }else
+          
+          AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, { checkout }).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
         });
       }
   };
@@ -898,7 +901,7 @@ const RetailBill = () => {
       e.target.value = apiSchemaData?.totalAfterDiscount;
       setpartialAmount(apiSchemaData?.totalAfterDiscount);
     } else {
-      setpartialAmount(e.target.value);
+      setpartialAmount(apiSchemaData?.totalAfterDiscount);
     }
   };
 
