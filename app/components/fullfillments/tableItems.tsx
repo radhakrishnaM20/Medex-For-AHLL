@@ -64,13 +64,13 @@ const TableList = ({
        setOpen(false)
         location.reload()
     }
-    const openItemDetails = () => { 
-        if (viewPackage == false) {
-            setViewPackage(true)
-            // scrollToBottom();
-        }
-        else setViewPackage(false)
-    }
+    // const openItemDetails = () => { 
+    //     if (viewPackage == false) {
+    //         setViewPackage(true)
+    //         // scrollToBottom();
+    //     }
+    //     else setViewPackage(false)
+    // }
     const openDailog = (items: any) => {
         setOpen(true)
         console.log(items)
