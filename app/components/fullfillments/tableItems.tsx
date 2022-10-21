@@ -62,7 +62,7 @@ const TableList = ({
                 toast.error(message);
             })
        setOpen(false)
-        location.reload()
+       // location.reload()
     }
     // const openItemDetails = () => { 
     //     if (viewPackage == false) {
