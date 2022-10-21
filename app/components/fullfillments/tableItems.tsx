@@ -56,6 +56,7 @@ const TableList = ({
                 console.log('next response', response)
                 toast.success(response?.data?.message);
                 ViewOrder();
+                location.reload()
             }).catch(err => {
                 const message = `Error Updating fulfillment status`;
                 console.log(message, err);
