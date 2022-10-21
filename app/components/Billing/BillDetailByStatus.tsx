@@ -332,7 +332,6 @@ function OpenBill() {
 
         <div className="mt-3 relative">
           {orderDataByFilter?.length >= 10 ? (
-            // flex justify-end
             <div className="items-end	">
               <Pagination
                 postPerPage={postPerPage}

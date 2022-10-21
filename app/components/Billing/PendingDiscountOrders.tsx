@@ -4,11 +4,15 @@ import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
-
+import Pagination from "./Pagination";
 
 function PendingDiscountOrders() {
   const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [postPerPage, setPostPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
   const getOrdersData = async () => {
     setLoading(true);
     const getPendingDiscountOrders =
@@ -17,7 +21,19 @@ function PendingDiscountOrders() {
     console.log(getPendingDiscountOrders);
     setLoading(false);
   };
-  
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= getOrders.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPostInPage = getOrders.slice(indexOfFirstPost, indexOfLastPost);
 
   const routeHandler = (contest: any) => {
     if (MedexOrderType.RETAIL === contest.orderType) {
@@ -26,22 +42,31 @@ function PendingDiscountOrders() {
         query: { orderId: contest?.orderId },
       });
     }
-    // if (MedexOrderType.CUSTOM === contest.orderType) {
-    //   Router.push({
-    //     pathname: "../billing/viewCustomPage",
-    //     query: { orderId: contest?.orderId },
-    //   });
-    // }
   };
- 
+
   useEffect(() => {
     getOrdersData();
   }, []);
   return (
-    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+    <div>
+      {getOrders?.length >= 10 ? (
+      <div className="">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={getOrders.length}
+          paginate={paginate}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          disablePrevious={disablePrevious}
+          setDisablePrevious={setDisablePrevious}
+          disableNext={disableNext}
+          setDisableNext={setDisableNext}
+        />
+      </div>): null }
+      <div className="flex flex-col max-h-[51rem] overflow-y-auto">    
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1 pb-12">
+          <div className="py-2 align-middle sm:px-6 lg:px-8">
+            <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -118,10 +143,10 @@ function PendingDiscountOrders() {
                     </td>
                   </tr>
                 )}
-                {getOrders?.map((contest: any, idx) => (
+                {currentPostInPage.length ? currentPostInPage?.map((contest: any, idx) => (
                   <tr key={idx}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
+                    {(currentPage - 1) * postPerPage + (idx + 1)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {contest?.orderDisplayId}
@@ -194,12 +219,13 @@ function PendingDiscountOrders() {
                       </a>
                     </td>
                   </tr>
-                ))}
+                )):null}
               </tbody>
             </table>
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
