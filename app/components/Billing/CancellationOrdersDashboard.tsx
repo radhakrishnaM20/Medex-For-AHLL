@@ -218,13 +218,15 @@ function CancellationOrdersDashboard() {
       ) : null} */}
 
       <div className="flex justify-between m-4">
+
+        <div className="flex justify-start">
+
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
           Filter By
           <input
             placeholder="Name/PhoneNo/Email"
             value={patientName}
-            className="
-        max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            className="w-48 ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             onChange={(e) => filterOrderByName(e)}
             type="text"
           />
@@ -236,6 +238,7 @@ function CancellationOrdersDashboard() {
           >
             Clear
           </button>
+        </div>
         </div>
         <div className="flex ">
           <Pagination
