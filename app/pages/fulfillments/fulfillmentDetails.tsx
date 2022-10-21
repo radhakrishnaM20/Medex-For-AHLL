@@ -8,6 +8,7 @@ import { Status } from '../../constants/orders.constants';
 import { NoStyleItemContext } from "antd/lib/form/context";
 import { AnyObject } from "immer/dist/internal";
 import TrackingDialogModal from "../../components/dailogModals/trackingDialogModal";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const FulfillmentDetails = () => {
     const [open, setOpen] = useState<boolean>(false)
@@ -124,10 +125,30 @@ const FulfillmentDetails = () => {
     }
 
     const openBill = () => {
-        router.push({
-            pathname: '/billing/viewBills',
-            query: { orderId: fulfillment.orderInfo?.orderId }
-        })
+        // router.push({
+        //     pathname: '/billing/viewBills',
+        //     query: { orderId: fulfillment.orderInfo?.orderId }
+        // })
+        console.log(fulfillment,`fulfillmentfulfillment`)
+        if (MedexOrderType.CORPORATE_AGREEMENT === fulfillment?.orderInfo?.orderType) {
+            router.push({
+                pathname: "../billing/corporatebill",
+                query: { orderId: fulfillment?.orderInfo?.orderId },
+            });
+        }
+
+        if (MedexOrderType.RETAIL === fulfillment?.orderInfo?.orderType) {
+            router.push({
+                pathname: "/billing/retailBill",
+                query: { orderId: fulfillment?.orderInfo?.orderId },
+            });
+        }
+        if (MedexOrderType.CUSTOM === fulfillment?.orderInfo?.orderType) {
+            router.push({
+                pathname: "../billing/viewCustomPage",
+                query: { orderId: fulfillment?.orderInfo?.orderId },
+            });
+        }
     }
 
     const openProfile = () => {
@@ -171,7 +192,7 @@ const FulfillmentDetails = () => {
                                 <span>{fulfillment?.status ? fulfillment?.status : "--"}</span>
                             </div>
                         </div>
-                    </div> : null}
+                    </div> : null}  
                 {fulfillment?.orderInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="flex justify-between pt-4 mr-4">
