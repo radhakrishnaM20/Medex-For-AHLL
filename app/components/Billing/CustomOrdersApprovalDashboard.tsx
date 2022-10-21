@@ -90,12 +90,9 @@ const CustomOrdersApproval = () => {
   };
 
 
-
-  console.log("customorderstobeapproved", getOrders);
-
   return (
     <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-          <div className="flex justify-between  p-4">
+      <div className="flex justify-between  p-4">
         <div className="flex justify-start">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
             Filter By
@@ -208,66 +205,66 @@ const CustomOrdersApproval = () => {
                 )}
                 {currentPostInPage.length
                   ? currentPostInPage.map((order: any, idx: any) => (
-                  <tr>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.orderDisplayId}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.openInfo?.openedAt
-                        ? // mapOrderDate(contest?.openInfo?.openedAt)
+                    <tr>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.openInfo?.openedAt
+                          ? // mapOrderDate(contest?.openInfo?.openedAt)
                           dateNew(order?.openInfo?.openedAt)
-                        : ""}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.customerInfo?.fullName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.customerInfo?.phone}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.totalAmount}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {order?.orderType}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <p
-                        className={
-                          order?.status ===
-                          MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
-                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                        }
-                      >
-                        {order?.status ? order?.status : `New Visit`}
-                      </p>{" "}
-                    </td>
-                    <td
-                      className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                      onClick={() => {
-                        routeHandler(order);
-                      }}
-                    >
-                      <a
-                        href="#"
-                        className="text-indigo-600 hover:text-indigo-900"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
+                          : ""}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.fullName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.phone}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.totalAmount}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderType}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <p
+                          className={
+                            order?.status ===
+                              MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                          }
                         >
-                          <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </a>{" "}
-                    </td>
-                  </tr>
-                )):null}
+                          {order?.status ? order?.status : `New Visit`}
+                        </p>{" "}
+                      </td>
+                      <td
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                        onClick={() => {
+                          routeHandler(order);
+                        }}
+                      >
+                        <a
+                          href="#"
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </a>{" "}
+                      </td>
+                    </tr>
+                  )) : null}
               </tbody>
             </table>
           </div>
