@@ -103,7 +103,7 @@ function PendingDiscountOrders() {
             </button>
           </div>
         </div>
-        {orderDataByFilter?.length >= 10 ? (
+        {orderDataByFilter?.length >= 11 ? (
           <div className="">
             <Pagination
               postPerPage={postPerPage}

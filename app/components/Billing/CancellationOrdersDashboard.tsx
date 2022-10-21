@@ -240,6 +240,7 @@ function CancellationOrdersDashboard() {
           </button>
         </div>
         </div>
+        {orderDataByFilter?.length >= 11 ? (
         <div className="flex ">
           <Pagination
             postPerPage={postPerPage}
@@ -252,7 +253,7 @@ function CancellationOrdersDashboard() {
             disableNext={disableNext}
             setDisableNext={setDisableNext}
           />
-        </div>
+        </div>):null}
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
