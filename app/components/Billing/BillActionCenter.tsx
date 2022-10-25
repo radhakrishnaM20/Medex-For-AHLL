@@ -25,8 +25,8 @@ import CustomPriceRemarks from "./CustomPriceRemarks";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import EstimatePdf from "../Print/EstimatePdf";
-import Invoicepdf from "../Print/InvoicePdf";
+import ahllbillingService from "../../services/ahllbilling.service";
+import { useAppSelector } from "../../redux/hooks";
 // import ahllbillingService from "../../services/ahllbilling.service";
 
 class CheckoutType {
@@ -91,8 +91,11 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
+  const [printEstimateStatus,setPrintEstimateStatus]=useState(false)
+  const [printEstimateRoutingStatus,setPrintEstimateRoutingStatus]=useState(false)
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [blobUrl, setBlobUrl] = useState([]);
+  const [estimateData, setEstimateData] = useState<any>("");
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: "",
     accountNo: "",
@@ -104,6 +107,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+  const { authToken }: any = useRouter().query;
 
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
@@ -120,6 +124,9 @@ const BillActionCenter = ({
   //const orderID=ApiData?.orderId
   console.log(orderID, "PleaseGetThisOrderId");
   console.log(orderID, "myorder");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   // ordersSchema.refundInfo = {
   //   refundTo:{
   //     refundTo:"",
@@ -244,11 +251,21 @@ const BillActionCenter = ({
     // });
   };
 
+  useEffect(()=>{
+    if(printEstimateRoutingStatus){
+      window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`)
+    }
+  },[router?.query?.orderId])
+
+  
+
   const PrintEstimateFun = () => {
-    //EstimateHandler();
-    //setPrintEstimate(true)
-    window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`)
-    //window.print();
+    if(router?.query?.orderId){
+      window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`)
+    }else{
+      setPrintEstimateRoutingStatus(true)
+      updateHandler()
+    }
   }
 
   // const popupEstimate = () => {

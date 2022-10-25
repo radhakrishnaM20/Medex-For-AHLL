@@ -33,6 +33,8 @@ function TransactionHistory({ apiSchemaData }: any) {
     // });
   };
 
+
+
   const invoiceGenerator = (contest: any) => {
     // console.log(tableItemData, `itemData`)
 
@@ -119,6 +121,7 @@ function TransactionHistory({ apiSchemaData }: any) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {apiSchemaData?.payments
                   ? apiSchemaData?.payments?.map((contest: any, idx: any) => (
+                    
                       <tr key={idx}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {idx + 1}
@@ -148,7 +151,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                           onClick={() => {
                             setPaymentId(contest?.gatewayReferenceNo);
                             print()}}
-                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
+                            href={`https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
                             target="_blank"
                             className="inline-flex items-center px-8 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             rel="noreferrer"
