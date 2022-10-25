@@ -29,7 +29,12 @@ const EstimatePdf = ({
   );
   const [loading, setLoading] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
-  let createdDate;
+  
+  let date, month, year;
+
+date = new Date().getDate();
+month = new Date().getMonth() + 1;
+year = new Date().getFullYear();
   
 
   useEffect(() => {
@@ -91,7 +96,9 @@ const EstimatePdf = ({
             <p className="text-sm text-gray-500 text-center mt-4">{`Facility : ${estimateData?.facilityInfo?.facilityName}`}</p>
           </div>
           <div className="self-center">
-            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${new Date().toLocaleDateString()}`}</p>
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : 
+            ${date + "/" + month + "/" +year}
+            `}</p>
           </div>
         </div>
         <div>
