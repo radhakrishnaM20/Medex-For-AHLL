@@ -509,7 +509,7 @@ const BillActionCenter = ({
 
       setAlertMessage("Please Upload The Documents");
     } else {
-      alert(alertMessageStatus);
+      //alert(alertMessageStatus);
       updateHandler();
     }
   };

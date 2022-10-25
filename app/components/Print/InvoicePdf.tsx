@@ -87,6 +87,12 @@ const Invoicepdf = ({
     //setOpen(false)
   };
 
+  let date, month, year;
+
+date = new Date().getDate();
+month = new Date().getMonth() + 1; 
+year = new Date().getFullYear();
+
   var a = [
     "",
     "one ",
@@ -185,7 +191,10 @@ const Invoicepdf = ({
             <p className="text-sm text-gray-500 text-center mt-4">{`Facility : ${invoiceData?.facilityInfo?.facilityName}`}</p>
           </div>
           <div className="self-center">
-            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${new Date().toLocaleDateString()}`}</p>
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : 
+            ${date + "/" + month + "/" +year}
+            `}
+            </p>
           </div>
           {/* <div className="col pr-6">
         </div> */}
