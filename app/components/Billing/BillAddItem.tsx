@@ -193,6 +193,7 @@ const BillAddItem = ({
     console.log(sortDataByAscendingOrder, "sorting items from a to z");
     setFilterData(sortDataByAscendingOrder);
     setItemsFromRateCard(sortDataByAscendingOrder);
+    setViewAllItems(sortDataByAscendingOrder)
   };
 
   //================================getting group and subGroup====================================
@@ -338,15 +339,15 @@ const BillAddItem = ({
         getRateCardSku?.data?.skus?.[r]?.rateCardName;
       objRateCardSchema.itemInfo = getRateCardSku?.data?.skus?.[r]?.sku;
 
-      viewAllItems.forEach((items: any) => {
-        if (items?.sku?.skuId === getRateCardSku?.data?.skus?.[r]?.sku?.skuId) {
-          items.rateCardName = `${items.rateCardName} , ${getRateCardSku?.data?.skus?.[r]?.rateCardName}`;
-          objexist = true;
-        }
-      });
-      if (objexist === false) viewAllItems.push(objRateCardSchema);
+      // viewAllItems.forEach((items: any) => {
+      //   if (items?.sku?.skuId === getRateCardSku?.data?.skus?.[r]?.sku?.skuId) {
+      //     items.rateCardName = `${items.rateCardName} , ${getRateCardSku?.data?.skus?.[r]?.rateCardName}`;
+      //     objexist = true;
+      //   }
+      // });
+      // if (objexist === false) viewAllItems.push(objRateCardSchema);
     }
-    setViewAllItems([...viewAllItems]);
+    // setViewAllItems([...viewAllItems]);
   };
 
   const showSlider = (e: any) => {
@@ -527,7 +528,7 @@ const BillAddItem = ({
             //     </select>
           }
 
-          {serviceGroup ? (
+          {serviceGroup && serviceGroup!=="Select All" ? (
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}

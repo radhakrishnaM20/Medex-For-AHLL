@@ -26,12 +26,12 @@ const BillInfo = ({
   disable,
   documentsRequired,
   setDocumentsRequired,
+  setBillInstructions,
+  billInstructions
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
-  const [billInstructions, setBillInstructions] = useState("");
   const [corporateAgreements, setCorporateAgreements] = useState();
-
   const [blobUrl, setBlobUrl] = useState([]);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
@@ -141,6 +141,7 @@ const BillInfo = ({
     setApiSchemaData(apiData);
     setLoading(false);
   };
+  console.log(apiData,`supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {

@@ -67,7 +67,7 @@ class FulfillmentService {
   addDoctorInfoToFulfillment(fulfillmentId:string,data:any){
     return axios({
       method: HTTP_METHODS.PATCH,
-      url: `${this.ordersConfig.url}/${this.config.addDoctorToFulfillment}/${fulfillmentId}`,
+      url: `${this.ordersConfig.url}/${this.config.addDoctorToFulfillment}/${fulfillmentId}/add/doctor/to/consultation/item`,
       data
   });
   }
