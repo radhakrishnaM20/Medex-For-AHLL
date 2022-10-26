@@ -59,6 +59,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
+  const [cancelButton, setCancelButton] = useState(false);
+  const [medexUid, setMedexUid] = useState();
   const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
   const [route,setRoute]=useState('')
   let personalInfo;
@@ -73,7 +75,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
-
 
 
   const declaringSchema=()=>{
@@ -180,9 +181,16 @@ useEffect(()=>{
 
    const addUser= await iamService.addUser(schemaPassing);
    const medexUID=addUser?.medexUID
+   setMedexUid(medexUID)
    settingRoutesAfterRegistration(medexUID)
-
   };
+
+  
+
+  const cancelButtonFun = () => {
+    //setRoute(`/customer/${medexUid}`)
+    router.push(`/customer/${schemaData.medexUID}`)
+  }
 
   const settingRoutesAfterRegistration=(medexUID:any)=>{
     if (router?.query?.prismUHId) {
@@ -336,17 +344,6 @@ useEffect(()=>{
    
 
   }
-  // const test = () => {
-  //   console.log("fun called");
-  //   if (router.query?.prismUHId) {
-      
-  //     router.push(`/customer/${schemaData?.medexUID}`);
-  //   }
-  //    else {
-     
-  //      router.push(`/home`)
-  //   }
-  // }
 
   function addressHide(e:any) {
     if(e.target.checked){
@@ -725,6 +722,9 @@ useEffect(()=>{
   }
 
   console.log(schemaData,"schema data after change")
+  console.log(schemaData.medexUID,"medexUID after change")
+  ;
+
 
   var age: any ;
   function getAge(dob:any) {
@@ -2117,7 +2117,10 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
             </div>
           </div>
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
-            <button className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <button 
+            type= "button"
+            onClick={cancelButtonFun}
+            className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Cancel
             </button>
             <button className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
@@ -2125,7 +2128,6 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
             </button>
           </div>
         </form>
-        
       </div>
     </>
   );
