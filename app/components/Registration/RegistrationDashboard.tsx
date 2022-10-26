@@ -188,8 +188,12 @@ useEffect(()=>{
   
 
   const cancelButtonFun = () => {
-    //setRoute(`/customer/${medexUid}`)
-    router.push(`/customer/${schemaData.medexUID}`)
+    if (router?.query?.prismUHId) {
+      router.push(`/customer/${schemaData.medexUID}`)
+    }
+     else {
+      router.push(`/home`)
+    }
   }
 
   const settingRoutesAfterRegistration=(medexUID:any)=>{
