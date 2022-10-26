@@ -3,6 +3,7 @@ import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from "../Print/CashPdf";
+import PrintPage from "../Print/PrintPage";
 
 export default function CashTransactionPop({ open, setOpen, paymentId, download, setDownload }: any) {
   let orderId: any = router.query.orderId;
@@ -61,7 +62,13 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
-                  <CashPdf
+                  {/* <CashPdf
+                  download={download}
+                  setDownload={setDownload}
+                  paymentId={paymentId}
+                  open={open}
+                  /> */}
+                  <PrintPage
                   download={download}
                   setDownload={setDownload}
                   paymentId={paymentId}
