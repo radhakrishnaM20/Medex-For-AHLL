@@ -152,6 +152,9 @@ const ViewCustomPage = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.rejectInfo.rejectedAt =  medexOrder?.rejectInfo?.rejectedAt;
+          apiSchemaFormat.rejectInfo.rejectedReason =  medexOrder?.rejectInfo?.rejectedReason;
+          apiSchemaFormat.rejectInfo.rejectedBy =  medexOrder?.rejectInfo?.rejectedBy;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -898,13 +901,12 @@ const ViewCustomPage = () => {
   console.log(apiSchemaData, "SchemaData hakshkda");
 
   const getCreditNoteByPatientId = async () => {
-    console.log(loggedInUser, "loggedinUser in po");
-    console.log("first");
+  
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       apiSchemaData?.customerInfo?.appUserId
     );
-    console.log(creditnote, "credite note first");
+  
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
@@ -913,13 +915,11 @@ const ViewCustomPage = () => {
       }
       creditNoteID = creditNoteData?.creditNoteId;
 
-      console.log("1cn", creditNoteID);
-      console.log("cn", creditNoteData);
     });
     //setCreditNotePopup(true);
-    console.log("2cn", creditNoteID);
+   
   };
-  console.log("3cn", creditNoteID);
+ 
 
   const canceRefund = () => {
     //let orderId = apiSchemaData?.orderId;
@@ -1179,10 +1179,10 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
       {apiSchemaData?.rejectInfo?.rejectedReason ? (
-        <div style={{ marginTop: "10%" }}>
+        <div style={{ marginTop: "0%" }}>
           <CustomCancelApprovalInfo
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
+            apiSchemaData={apiSchemaData}
+           // setApiSchemaData={setApiSchemaData}
           />
         </div>
       ) : null}
