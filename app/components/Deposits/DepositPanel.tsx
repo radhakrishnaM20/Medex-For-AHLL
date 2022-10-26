@@ -3,14 +3,21 @@ import React, { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
+import Loader from "../Billing/Loader";
+
 
 function DepositPanel(Mnumber: any) {
   console.log(Mnumber.Mnumber, `mobileNumberMnumber123`);
   const [depositPanel, setDepositPanel] = useState([]);
+  const [loading, setLoading] = useState(false);
+
   const DepositsByPhoneNumber = async () => {
+    setLoading(true);
     const getDepositsByPhoneNumber: any =
       await depositservice.getDepositsByPhoneNumber(Mnumber.Mnumber);
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
+    setLoading(false);
+
     console.log(
       getDepositsByPhoneNumber?.data?.depositData,
       "getting deposit data by phone number"
@@ -26,6 +33,9 @@ function DepositPanel(Mnumber: any) {
 
   return (
     <>
+    {loading ? (
+        <Loader open={loading} setOpen={setLoading} />
+      ) : (
       <div className="overflow-hidden">
         <div className="px-2 py-5 sm:px-3">
           <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
@@ -205,6 +215,19 @@ function DepositPanel(Mnumber: any) {
                           </tr>
                         ))
                       : ""}
+                      {depositPanel.length === 0 ? (
+                  <tr>
+                    {" "}
+                    <td
+                        className="px-6 py-4 text-sm font-medium text-500 text-center"
+                        colSpan={10}
+                    >
+                      No Deposits Found
+                    </td>{" "}
+                  </tr>
+              ) : (
+                  ""
+              )}
                   </tbody>
                 </table>
               </div>
@@ -212,6 +235,7 @@ function DepositPanel(Mnumber: any) {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }

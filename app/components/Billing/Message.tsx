@@ -49,7 +49,7 @@ const Message = ({
     );
   }
 
-  const handler = (e: any) => {
+  const reasonHandler = (e: any) => {
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
   };
@@ -140,7 +140,7 @@ const Message = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
+    console.log(result.data.data, `blob url`);
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
@@ -148,7 +148,7 @@ const Message = ({
     setBlobUrl(blobUrl);
     result.data.data.blobUrl = blobUrl;
     setLoading(false);
-    console.log(result.data.data.blobUrl, "testetstest");
+    console.log(result.data.data.blobUrl, "bloburl bank details");
   };
   // console.log("blobbb", blobUrl);
 
@@ -324,7 +324,7 @@ const Message = ({
           rows={2}
           value={reason}
           placeholder="Enter reason for cancellation"
-          onChange={(e) => handler(e)}
+          onChange={(e) => reasonHandler(e)}
           className="rounded-md w-full"
         />
       </div>
