@@ -1146,7 +1146,7 @@ const BillActionCenter = ({
               //   Review & Submitg
               // </button>
               null}
-              {ApiData?.status === MedexOrderStatus.CANCELLED ? (
+              {ApiData?.status === MedexOrderStatus.CANCELLED &&ApiData.payments? (
                 <button
                   onClick={canceRefund}
                   style={{
@@ -1160,7 +1160,7 @@ const BillActionCenter = ({
                 Download Credit Note
                 </button>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CANCELLED ? (
+              {ApiData?.status === MedexOrderStatus.CANCELLED &&ApiData.payments? (
                 <button
                   onClick={printCreditNote}
                   style={{
