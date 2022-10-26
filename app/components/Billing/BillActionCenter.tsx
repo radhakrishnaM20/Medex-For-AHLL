@@ -653,8 +653,8 @@ const BillActionCenter = ({
                               </h3>
                               <p className="text-sm font-medium">{log?.emailId}</p>
                               {log?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ?
-                              <p className="text-sm font-medium">{ApiData?.cancelInfo?.cancelReason}</p>
-
+                              <p className="text-sm font-medium">
+                                {ApiData?.cancelInfo?.cancelReason}</p>
                               : null}
                               <p className="text-sm text-gray-500">
                                 {dateNew(log.updatedAt)}{" "}
