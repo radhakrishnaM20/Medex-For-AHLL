@@ -1,7 +1,7 @@
 // import emiApproval from "../pages/billing/emiApproval";
 
 class CONFIG {
-  constructor() { }
+  constructor() {}
 
   ahllbilling() {
     const configObj: any = {
@@ -50,13 +50,12 @@ class CONFIG {
             "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
 
-          createLineItemsForCancellation: 'LineItems-Cancellation/create',
-          updateCancelledLineItems: 'LineItems-Cancellation/updateLineItem',
-          getCancelledLineItem: 'LineItems-Cancellation/getLineItem',
-          deleteLineItem: 'LineItems-Cancellation/deleteLineItem',
+          createLineItemsForCancellation: "LineItems-Cancellation/create",
+          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          getCancelledLineItem: "LineItems-Cancellation/getLineItem",
+          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
-          getOrdersByDateAndFacility: "orders/todayList"
-
+          getOrdersByDateAndFacility: "orders/todayList",
         },
       },
     };
@@ -97,7 +96,7 @@ class CONFIG {
           //checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
-          updateCheckout: 'checkout/updateCheckout'
+          updateCheckout: "checkout/updateCheckout",
         },
       },
     };
