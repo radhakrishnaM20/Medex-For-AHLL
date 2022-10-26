@@ -372,7 +372,7 @@ export default function MedexUid() {
             case TabNames.Wallet:
                 return <CustomerWalletHistory medexUser={medexUser} patientNumber={patientNumber} />
             case TabNames.Appointments:
-                return <div></div>
+                return <div className="divide-y divide-gray-200 bg-white px-6 py-4 text-sm font-medium text-500 text-center">No Data Available</div>
         }
     }
 
