@@ -72,6 +72,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       .catch((err) => console.log(err.message));
   };
   console.log(invoiceData, "invoiceData");
+
+  let date, month, year;
+
+  date = new Date().getDate();
+  month = new Date().getMonth() + 1; 
+  year = new Date().getFullYear();
+
   return (
     <>
       <div className="divide-y-2 pb-10 m-6">
@@ -88,14 +95,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <p className="text-sm text-gray-500 text-center mt-4">{`Facility : ${invoiceData?.facilityInfo?.facilityName}`}</p>
           </div>
           <div className="self-center">
-            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${
-              // new Date().getDate() +
-              // "-" +
-              // new Date().getMonth() +
-              // "-" +
-              // new Date().getFullYear()
-              new Date().toLocaleDateString()
-            }`}</p>
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : 
+           ${date + "/" + month + "/" +year}
+              `}</p>
           </div>
           {/* <div className="col pr-6">
         </div> */}
