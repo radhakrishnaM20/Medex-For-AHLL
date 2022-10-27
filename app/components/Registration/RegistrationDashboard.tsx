@@ -789,7 +789,7 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
           
           </h1>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2">
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1">
@@ -2120,14 +2120,14 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
               </div>
             </div>
           </div>
-          <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
+          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
             <button 
             type= "button"
             onClick={cancelButtonFun}
             className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Cancel
             </button>
-            <button className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Submit
             </button>
           </div>

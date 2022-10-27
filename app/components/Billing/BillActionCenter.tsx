@@ -591,7 +591,7 @@ const BillActionCenter = ({
 
   const printInvoiceFun = async() => {
 
-     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`,'height=500', 'width=500');
+     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
      //setPrintInvoicePdf(true)
     // window.print()
    //windowUrl?.print();
