@@ -585,13 +585,10 @@ const BillActionCenter = ({
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
   // },[])
 
-  const printInvoiceFun = async () => {
-    windowUrl = window.open(
-      `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`,
-      "height=500",
-      "width=500"
-    );
-    //setPrintInvoicePdf(true)
+  const printInvoiceFun = async() => {
+
+     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+     //setPrintInvoicePdf(true)
     // window.print()
     //windowUrl?.print();
   };
