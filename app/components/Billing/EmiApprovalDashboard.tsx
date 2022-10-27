@@ -134,7 +134,7 @@ const EmiApprovalDashboard = () => {
                   ? currentPostInPage.map((order: any, idx: any) => (
                   <tr>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
+                    {(currentPage - 1) * postPerPage + (idx + 1)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {order?.orderDisplayId}
