@@ -3,7 +3,6 @@ import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from "../Print/CashPdf";
-import PrintPage from "../Print/PrintPage";
 
 export default function CashTransactionPop({ open, setOpen, paymentId, download, setDownload }: any) {
   let orderId: any = router.query.orderId;
@@ -12,7 +11,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
   const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
   
-
+ 
   const sendWindowUrl = () => {
     setDownload(true);
     // router.push({
@@ -62,13 +61,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-9/12 h-3/4">
                 <div>
-                  {/* <CashPdf
-                  download={download}
-                  setDownload={setDownload}
-                  paymentId={paymentId}
-                  open={open}
-                  /> */}
-                  <PrintPage
+                  <CashPdf
                   download={download}
                   setDownload={setDownload}
                   paymentId={paymentId}
@@ -83,7 +76,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
                       sendWindowUrl();
                     }}
                   >
-                    Download
+                  <a href="/api/pdf" download="cash.pdf" className="downloadBtn"> Download </a>
                   </button>
                   <button
                     type="button"
