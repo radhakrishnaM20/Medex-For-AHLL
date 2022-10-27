@@ -122,11 +122,14 @@ const CustomApproval = () => {
         description: "",
       };
       apiSchemaData.status = MedexOrderStatus.CANCELLED;
+      apiSchemaData.lineItems.map((items:any)=>(
+        items.status = LineItemStatus.CANCELLED
+      ))
       // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
       
       apiSchemaData.rejectInfo = rejectSchema;
-      setShowRejectModal(false);
-      router.push("/cancellation/cancellationDashboard");
+        setShowRejectModal(false);
+        router.push("/cancellation/cancellationDashboard");
     }
 
     console.log(apiSchemaData, "api data in reject custom");
