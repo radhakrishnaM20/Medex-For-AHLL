@@ -31,20 +31,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     // : "Self",
   });
 
-  // let referralSchema = {
-  //   referrerId:referralBy?
-  //   referralBy.referralId
-  //     :
-  //     ApiData?.referralInfo?.referrerId
-  //     ,
-  //   referrerType: referralBy?
-  //   referralBy?.referralBy
-  //     :
-  //     ApiData?.referralInfo?.referrerType
-  //     ,
-  //   referrerName: ApiData?.referralInfo?.referrerName,
-  //   referrerNameId: ApiData?.referralInfo?.referrerNameId,
-  // };
+ 
   async function callItemMasterAPI() {
     const getRefferalsData: any = await refferalsservice.listReferrals();
     setData(getRefferalsData?.data?.referral);
@@ -89,9 +76,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   return (
     <div className="grid grid-cols-4 py-6 px-4 border-b">
-      <p className="col-span-1 text-lg">
-        Referral Details:
-      </p>
+      <p className="col-span-1 text-lg">Referral Details:</p>
       <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
         <label
           htmlFor="country"
@@ -137,19 +122,17 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           : referralBy?.referralBy) === "Doctor" ? (
           <div className="sm:col-span-2">
             <Combobox
-              
-disabled={
-  ApiData?.depositStatus === DepositStatus.CONVERTED ||
-  ApiData?.depositStatus === DepositStatus.CANCELLED ||
-  ApiData?.depositStatus === DepositStatus.CLOSED ||
-  ApiData?.depositStatus ===
-    DepositStatus.CANCELLATION_IN_PROGRESS ||
-  ApiData?.orderType
-}
-
+              disabled={
+                ApiData?.depositStatus === DepositStatus.CONVERTED ||
+                ApiData?.depositStatus === DepositStatus.CANCELLED ||
+                ApiData?.depositStatus === DepositStatus.CLOSED ||
+                ApiData?.depositStatus ===
+                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                ApiData?.orderType
+              }
               as="div"
               value={ApiData?.referralInfo?.referrerName}
-              onChange={(context:any) => doctorResulthandler(context)}
+              onChange={(context: any) => doctorResulthandler(context)}
             >
               <div className="relative">
                 <Combobox.Input
@@ -162,7 +145,7 @@ disabled={
                     aria-hidden="true"
                   />
                 </Combobox.Button>
-                {filteredData  && (
+                {filteredData && (
                   <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                     {filteredData.map((context: any, idx: any) => (
                       <Combobox.Option
@@ -187,20 +170,23 @@ disabled={
                                   selected && "font-semibold"
                                 )}
                                 // onClick={(e) => doctorResulthandler(context)}
-                              //
+                                //
                               >
                                 {context?.referralName}
                               </span>
-                              </li>
+                            </li>
                             {selected && (
                               <span
                                 className={classNames(
                                   "absolute inset-y-0 right-0 flex items-center pr-4",
                                   active ? "text-white" : "text-indigo-600"
                                 )}
-                              // onClick={(e) => doctorResulthandler(context)}
+                                // onClick={(e) => doctorResulthandler(context)}
                               >
-                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                <CheckIcon
+                                  className="h-5 w-5"
+                                  aria-hidden="true"
+                                />
                               </span>
                             )}
                           </>
@@ -211,35 +197,6 @@ disabled={
                 )}
               </div>
             </Combobox>
-
-            {/* <div className="relative">
-              <input
-                type="text"
-                value={searchedValue}
-                onChange={(e: any) => doctroSearchHandler(e)}
-                className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left  focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                aria-haspopup="listbox"
-                aria-expanded="true"
-                aria-labelledby="listbox-label"
-                placeholder="Name of the Doctor"
-              />
-              {filteredData.length > 0 && (
-                <ul className="divide-y divide-gray-200 absolute bg-slate-50 z-0 px-4 py-4 w-52 overflow-y-scroll  h-40 ">
-                  {filteredData.map((context: any, idx: any) => {
-                    return (
-                      <li
-                        key={idx}
-                        className="cursor-pointer px-4 py-4 sm:px-0"
-                        value={context?.itemDetails?.itemDetailsId}
-                        onClick={(e) => doctorResulthandler(context)}
-                      >
-                        {context?.itemDetails?.itemDetailsName}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div> */}
           </div>
         ) : null}
       </div>
