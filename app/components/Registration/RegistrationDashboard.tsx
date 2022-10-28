@@ -127,7 +127,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       bloodGroup: "",
       citizenship: "",
       incomeGroup: "",
-      isCurrentAddressPermanent: permanentAddressAsTemporaryAddress,
+      isCurrentAddressPermanent: true,
       communication: {
         emailId: "",
       },
