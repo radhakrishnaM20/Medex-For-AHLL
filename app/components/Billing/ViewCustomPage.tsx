@@ -1167,6 +1167,8 @@ const ViewCustomPage = () => {
           checkoutHide={checkoutHide}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          totalRefundedAmount = {totalRefundedAmount}
+          setTotalRefundedAmount = {setTotalRefundedAmount}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>

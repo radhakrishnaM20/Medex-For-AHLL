@@ -889,6 +889,8 @@ console.log(
             documentsRequired={documentsRequired}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
           />
           {loading ? <Loader /> : null}
         </div>

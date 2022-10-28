@@ -1374,6 +1374,8 @@ const RetailBill = () => {
             orderID={apiSchemaData.orderId}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
           />
           {loading ? <Loader /> : null}
         </div>
