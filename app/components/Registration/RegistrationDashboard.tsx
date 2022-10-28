@@ -16,7 +16,6 @@ import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import AlertMesseages from "../Billing/AlertMesseages";
 import DailogBox from "./DailogBox";
 
-
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
   const {
@@ -48,7 +47,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
-  const [employerId, setEmployerId] = useState<any>("");
+  const [employerNone, setEmployerNone] = useState<any>("");
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
@@ -61,162 +60,154 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [patientAge, setPatientAge] = useState(0);
   const [cancelButton, setCancelButton] = useState(false);
   const [medexUid, setMedexUid] = useState();
-  const [permanentAddressAsTemporaryAddress,setPermanentAddressAsTemporaryAddress]=useState(false)
-  const [route,setRoute]=useState('')
+  const [
+    permanentAddressAsTemporaryAddress,
+    setPermanentAddressAsTemporaryAddress,
+  ] = useState(false);
+  const [route, setRoute] = useState("");
   let personalInfo;
-  let identificationDetails
-  let schemaEmployerInfo
-  let temporaryAddress 
-  let schemaGeneralDetails
-  let permanentAddress
-  let tempSchemaData
+  let identificationDetails;
+  let schemaEmployerInfo;
+  let temporaryAddress;
+  let schemaGeneralDetails;
+  let permanentAddress;
+  let tempSchemaData;
 
   // const [patientDetails, setPatientDetails] = useState([]);
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
+  const declaringSchema = () => {
+    personalInfo = {
+      relationType: "",
+      relativeName: "",
+      mothersName: "",
+      religion: "",
+      caste: "",
+      maritalStatus: "",
+      occupation: "",
+      education: "",
+    };
 
-  const declaringSchema=()=>{
-
-     personalInfo = {
-     relationType: "",
-     relativeName: '',
-     mothersName: '',
-     religion: '',
-     caste: "",
-     maritalStatus: '',
-     occupation: '',
-     education: '',
-   };
-  
-  
     identificationDetails = {
-     aadharNumber:
-      '',
-     addressProof: '',
-     addressProofNumber: '',
-   };
-  
-  
+      aadharNumber: "",
+      addressProof: "",
+      addressProofNumber: "",
+    };
+
     schemaEmployerInfo = {
-     employerName: employerNameId.name,
-     employeeId: '',
-     employerId: employerNameId.id,
-     documents: docsUrl,
-   };
-  
+      employerName: employerNameId.name,
+      employeeId: "",
+      employerId: employerNameId.id,
+      documents: docsUrl,
+    };
+
     temporaryAddress = {
-     address:
-      '',
-     location:'',
-     area: '',
-     city: '',
-     state: '',
-     country: '',
-     pincode: '',
-   };
-  
+      address: "",
+      location: "",
+      area: "",
+      city: "",
+      state: "",
+      country: "",
+      pincode: "",
+    };
+
     schemaGeneralDetails = {
-     title: '',
-     mobileNumber: phoneNumber,
-     altMobileNumber: '',
-     firstName: '',
-     lastName: '',
-     middleName: '',
-     age: patientAge,
-     dobInEpoch: '',
-     gender: '',
-     dob: '',
-     bloodGroup:'',
-     citizenship: '',
-     incomeGroup: '',
-     isCurrentAddressPermanent: true,
-     communication: {
-       emailId: '',
-     },
-     dp: url,
-   };
-  
-  
+      title: "",
+      mobileNumber: phoneNumber,
+      altMobileNumber: "",
+      firstName: "",
+      lastName: "",
+      middleName: "",
+      age: patientAge,
+      dobInEpoch: "",
+      gender: "",
+      dob: "",
+      bloodGroup: "",
+      citizenship: "",
+      incomeGroup: "",
+      isCurrentAddressPermanent: permanentAddressAsTemporaryAddress,
+      communication: {
+        emailId: "",
+      },
+      dp: url,
+    };
+
     permanentAddress = {
-     address:
-    '',
-     location:'',
-     area: '',
-     city: '',
-     state: '',
-     country: '',
-     pincode: '',
-   };
-  
-  
-    tempSchemaData={
-     appUserInfo: {
-       ...schemaGeneralDetails,
-       personalInfo: personalInfo,
-       identificationDetails: identificationDetails,
-       temporaryAddress: temporaryAddress,
-       permanentAddress: permanentAddress,
-     },
-     employerInfo: schemaEmployerInfo,
-   }
+      address: "",
+      location: "",
+      area: "",
+      city: "",
+      state: "",
+      country: "",
+      pincode: "",
+    };
 
-   setSchemaData(tempSchemaData)
-  }
+    tempSchemaData = {
+      appUserInfo: {
+        ...schemaGeneralDetails,
+        personalInfo: personalInfo,
+        identificationDetails: identificationDetails,
+        temporaryAddress: temporaryAddress,
+        permanentAddress: permanentAddress,
+      },
+      employerInfo: schemaEmployerInfo,
+    };
 
-useEffect(()=>{
-  declaringSchema()
-},[])
-  
+    setSchemaData(tempSchemaData);
+  };
+
+  useEffect(() => {
+    declaringSchema();
+  }, []);
 
   const postApiCallForRegistration = async (schemaPassing: any) => {
     if (
       prismPreference &&
       prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber 
+      router?.query?.userPhoneNumber
     ) {
-    await iamService.pushPatientToPrism(schemaPassing);
+      await iamService.pushPatientToPrism(schemaPassing);
     }
 
-   const addUser= await iamService.addUser(schemaPassing);
-   const medexUID=addUser?.medexUID
-   setMedexUid(medexUID)
-   settingRoutesAfterRegistration(medexUID)
+    const addUser = await iamService.addUser(schemaPassing);
+    const medexUID = addUser?.medexUID;
+    setMedexUid(medexUID);
+    settingRoutesAfterRegistration(medexUID);
   };
-
-  
 
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/customer/${schemaData.medexUID}`)
+      router.push(`/customer/${schemaData.medexUID}`);
+    } else {
+      router.push(`/home`);
     }
-     else {
-      router.push(`/home`)
-    }
-  }
+  };
 
-  const settingRoutesAfterRegistration=(medexUID:any)=>{
+  const settingRoutesAfterRegistration = (medexUID: any) => {
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID}`)
-    }
-     else {
+      setRoute(`/customer/${medexUID}`);
+    } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID}`)
+      setRoute(`/customer/${medexUID}`);
     }
-  }
+  };
 
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
   };
-  console.log(permanentAddressAsTemporaryAddress,"permanentAddressAsTemporaryAddress")
+  console.log(
+    permanentAddressAsTemporaryAddress,
+    "permanentAddressAsTemporaryAddress"
+  );
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
-     personalInfo = {
+    personalInfo = {
       relationType: e.relationType,
       relativeName: e.relativeName,
       mothersName: e.mothersName,
@@ -227,7 +218,7 @@ useEffect(()=>{
       education: e.education,
     };
 
-     identificationDetails = {
+    identificationDetails = {
       aadharNumber:
         e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
       addressProof: e?.addressProof,
@@ -240,7 +231,7 @@ useEffect(()=>{
       documents: docsUrl,
     };
 
-     temporaryAddress = {
+    temporaryAddress = {
       address:
         e.location +
         " " +
@@ -282,8 +273,7 @@ useEffect(()=>{
       dp: url,
     };
 
- 
-     permanentAddress = {
+    permanentAddress = {
       address:
         e.permanentlocation +
         " " +
@@ -304,8 +294,8 @@ useEffect(()=>{
       pincode: e.permanentPincode,
     };
 
-    if(permanentAddressAsTemporaryAddress){
-      permanentAddress=temporaryAddress
+    if (permanentAddressAsTemporaryAddress) {
+      permanentAddress = temporaryAddress;
     }
 
     const schemaPassing: any = {
@@ -338,30 +328,30 @@ useEffect(()=>{
     }
 
     setSchemaData(schemaPassing);
-    
+
     //post api call
-    postApiCallForRegistration(schemaPassing)
+    postApiCallForRegistration(schemaPassing);
 
     //calling routing function
-  
-    
-   
-
   }
 
-  function addressHide(e:any) {
-    if(e.target.checked){
-      setPermanentAddressAsTemporaryAddress(true)
+  function addressHide(e: any) {
+    if (e.target.checked) {
+      setPermanentAddressAsTemporaryAddress(true);
       setHideParmanentAddress(!hideParmanentAddress);
-      let tempSchemaData={...schemaData}
-      tempSchemaData.appUserInfo.permanentAddress=tempSchemaData?.appUserInfo?.temporaryAddress;
-      setSchemaData(tempSchemaData)
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.appUserInfo.permanentAddress =
+        tempSchemaData?.appUserInfo?.temporaryAddress;
+      setSchemaData(tempSchemaData);
     }
-    if(!e.target.checked){
-      setPermanentAddressAsTemporaryAddress(false)
+    if (!e.target.checked) {
+      setPermanentAddressAsTemporaryAddress(false);
       setHideParmanentAddress(!hideParmanentAddress);
     }
-   console.log(permanentAddressAsTemporaryAddress,'permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress')
+    console.log(
+      permanentAddressAsTemporaryAddress,
+      "permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress"
+    );
   }
   //console.log(phoneNumber, "phoneNumber")
 
@@ -430,14 +420,14 @@ useEffect(()=>{
       name: result?.data?.data?.extraInfo?.fileOriginalName,
       url: result?.data?.data?.blobUrl,
     };
-   
+
     // setEmployerInfo(employerInfo);
     console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
-    const tempDocsData:any=[passUrlToMedex]
-    employerInfo.documents=tempDocsData
-    setDocsUrl(tempDocsData)
+    const tempDocsData: any = [passUrlToMedex];
+    employerInfo.documents = tempDocsData;
+    setDocsUrl(tempDocsData);
 
     let tempSchemaData = { ...schemaData };
     tempSchemaData.employerInfo = employerInfo;
@@ -446,7 +436,6 @@ useEffect(()=>{
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
-
 
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
@@ -466,13 +455,11 @@ useEffect(()=>{
   };
 
   const deleteDoc = (uploadedFile: any) => {
-
     let tempSchemaData = { ...schemaData };
     employerInfo.documents = [];
     setEmployerInfo(employerInfo);
     tempSchemaData.employerInfo = employerInfo;
     setSchemaData(tempSchemaData);
-
   };
   // useEffect(()=> {
   //   getRegisteredData()
@@ -526,12 +513,16 @@ useEffect(()=>{
   console.log(sponsorsList, "sponsorsList");
 
   const employerIdInfo = (e: any) => {
-    employerNameId.name = e.target.options[e.target.options.selectedIndex].text;
-    employerNameId.id = e.target.value;
-    let tempSchemaData={...schemaData}
-    tempSchemaData.employerInfo.employerName=e.target.options[e.target.options.selectedIndex].text;
-    tempSchemaData.employerInfo.employerId=e.target.value
-    setSchemaData(tempSchemaData)
+    if(e.target.value == "none"){
+      employerNameId.name = "";
+      employerNameId.id = "";
+    }else{employerNameId.name = e.target.options[e.target.options.selectedIndex].text;
+      employerNameId.id = e.target.value;
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.employerInfo.employerName =
+        e.target.options[e.target.options.selectedIndex].text;
+      tempSchemaData.employerInfo.employerId = e.target.value;
+      setSchemaData(tempSchemaData);}
   };
 
   const getDetailsByUhid = async (uhid: any) => {
@@ -541,7 +532,6 @@ useEffect(()=>{
     console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
-
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
@@ -553,7 +543,6 @@ useEffect(()=>{
       return;
     }
     return generateUHID();
-
   };
 
   var dateValue: any;
@@ -565,7 +554,7 @@ useEffect(()=>{
     if (router?.query?.prismUHId) {
       console.log(schemaData, "schema data in func");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
-      setPatientAge(schemaData?.appUserInfo?.age)
+      setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
@@ -725,56 +714,49 @@ useEffect(()=>{
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
-  console.log(schemaData,"schema data after change")
-  console.log(schemaData.medexUID,"medexUID after change")
-  ;
+  console.log(schemaData, "schema data after change");
+  console.log(schemaData.medexUID, "medexUID after change");
 
-
-  var age: any ;
-  function getAge(dob:any) {
+  var age: any;
+  function getAge(dob: any) {
     var today = new Date();
     var birthDate = new Date(dob);
-    age= today.getFullYear() - birthDate.getFullYear();
+    age = today.getFullYear() - birthDate.getFullYear();
     var m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) 
-    {
-        age--;
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
     }
-    age=Number(age);
-    setPatientAge(age)
-    console.log(age, "ageeeeeeeeeeeeeee")
+    age = Number(age);
+    setPatientAge(age);
+    console.log(age, "ageeeeeeeeeeeeeee");
     return age;
   }
-  console.log(patientAge,"qwertyDate")
+  console.log(patientAge, "qwertyDate");
 
+  const getBirthDate = (e: any) => {
+    console.log(e.target.value, "selected birth details");
+    const birthDate = e.target.value;
+    const passingDateToAge = new Date(birthDate);
+    console.log(passingDateToAge, "passing date to age");
+    setGeneralDetails({
+      ...generalDetails,
+      dob: e.target.value,
+      dobInEpoch: moment(e.target.value).unix(),
+    });
+  };
 
-const getBirthDate=(e:any)=>{
-  console.log(e.target.value,"selected birth details")
-  const birthDate=e.target.value
-  const passingDateToAge=new Date(birthDate)
-  console.log(passingDateToAge,"passing date to age")
-  setGeneralDetails({
-    ...generalDetails,
-    dob: e.target.value,
-    dobInEpoch: moment(e.target.value).unix(),
-  });
-  
-}
-
-function gettingAge(date:any) { 
-  var diff = Date.now() - date.getTime();
-  console.log(diff,"diff data for age")
-  var age = new Date(diff); 
-  console.log(age,"age data in age")
-  return Math.abs(age.getUTCFullYear() - 1970);
-}
-console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
-
-
+  function gettingAge(date: any) {
+    var diff = Date.now() - date.getTime();
+    console.log(diff, "diff data for age");
+    var age = new Date(diff);
+    console.log(age, "age data in age");
+    return Math.abs(age.getUTCFullYear() - 1970);
+  }
+  console.log(gettingAge(new Date(2000, 9, 13)), "final result of age");
 
   return (
     <>
-    <div>
+      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
@@ -785,8 +767,7 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
       <div className="flex flex-col h-screen">
         <div>
           <h1 className="p-6 text-2xl text-cyan-600">
-            {disabled ? "Patient Registration":"  New Patient Registration" }
-          
+            {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2">
@@ -1018,11 +999,11 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                             disabled={disabled}
                             onChange={(e) => {
                               getAge(e.target.value),
-                              setGeneralDetails({
-                                ...generalDetails,
-                                dob: e.target.value,
-                                dobInEpoch: moment(e.target.value).unix(),
-                              });
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  dob: e.target.value,
+                                  dobInEpoch: moment(e.target.value).unix(),
+                                });
                               field.onChange(moment(e.target.value).unix());
                             }}
                             value={dateValue}
@@ -1064,9 +1045,11 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                             //   });
                             //   field.onChange(patientAge);
                             // }}
-                            value= {patientAge
-                              ? patientAge
-                              : schemaData?.appUserInfo?.patientAge}
+                            value={
+                              patientAge
+                                ? patientAge
+                                : schemaData?.appUserInfo?.patientAge
+                            }
                           />
                         )}
                         name="age"
@@ -1787,21 +1770,44 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                         >
                           Location
                         </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="location"
-                              name="location"
-                              autoComplete="location"
-                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              value={field?.value}
-                            />
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="location"
+                                name="location"
+                                autoComplete="location"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                value={field?.value}
+                              />
+                            )}
+                            name="permanentlocation"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="location"
+                                name="location"
+                                autoComplete="location"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm "
+                                value={field?.value}
+                              />
+                            )}
+                            name="permanentlocation"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                        )} {errors.permanentlocation &&
+                          errors.permanentlocation.type === "required" && (
+                            <p role="alert" className="text-red-500">
+                              Permanent location is required
+                            </p>
                           )}
-                          name="permanentlocation"
-                          control={control}
-                          rules={{ required: false }}
-                        />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1832,20 +1838,43 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                         >
                           City/Village
                         </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="city"
-                              name="city"
-                              autoComplete="city"
-                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            />
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="city"
+                                name="city"
+                                autoComplete="city"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="city"
+                                name="city"
+                                autoComplete="city"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                        )}
+                        {errors.parmanentcity &&
+                          errors.parmanentcity.type === "required" && (
+                            <p role="alert" className="text-red-500">
+                              Parmanent City is required
+                            </p>
                           )}
-                          name="parmanentcity"
-                          control={control}
-                          rules={{ required: false }}
-                        />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1854,20 +1883,43 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                         >
                           State/Province
                         </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="state"
-                              name="state"
-                              autoComplete="state"
-                              className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            />
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                name="state"
+                                autoComplete="state"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                name="state"
+                                autoComplete="state"
+                                className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                        )}
+                        {errors.parmenentstate &&
+                          errors.parmenentstate.type === "required" && (
+                            <p role="alert" className="text-red-500">
+                              Parmanent State is required
+                            </p>
                           )}
-                          name="parmenentstate"
-                          control={control}
-                          rules={{ required: false }}
-                        />
                       </div>
                       <div className="col-span-6 sm:col-span-3">
                         <label
@@ -1953,11 +2005,12 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                                 ? schemaData?.employerInfo?.employerName
                                 : "Select"}
                             </option>
-                            {sponsorsList?.map((list: any) => (
-                              <option value={list.employerId}>
-                                {list.employerName}
-                              </option>
-                            ))}
+                            <option value="none">None</option>
+                              {sponsorsList?.map((list: any) => (
+                                <option value={list.employerId}>
+                                  {list.employerName}
+                                </option>
+                              ))}
                           </select>
                         )}
                         name="employerName"
@@ -1996,7 +2049,10 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                       >
                         Document Name
                       </label>
-                          {console.log(schemaData?.employerInfo,'schema data in emp')}
+                      {console.log(
+                        schemaData?.employerInfo,
+                        "schema data in emp"
+                      )}
                       <div>
                         {schemaData?.employerInfo?.documents?.[0]?.url ? (
                           // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
@@ -2010,7 +2066,9 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                                 }
                               />
                               <a
-                                href={schemaData?.employerInfo.documents?.[0]?.url}
+                                href={
+                                  schemaData?.employerInfo.documents?.[0]?.url
+                                }
                                 target="_blank"
                               >
                                 {schemaData?.employerInfo.documents?.[0]?.name}
@@ -2040,25 +2098,25 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
                         null}
                       </div>
                     </div>
-                      {console.log(docsUrl,"docs url data")}
+                    {console.log(docsUrl, "docs url data")}
                     <div className="col-span-6 sm:col-span-3 mt-5 ">
                       {
-                          <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                            <svg
-                              className=" h-6"
-                              fill="currentColor"
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 20 20"
-                            >
-                              <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                            </svg>
-                            <span className="px-4 text-sm">Add Documents</span>
-                            <input
-                              type="file"
-                              className="hidden"
-                              onChange={(e) => uploadDocuments(e)}
-                            />
-                          </label>
+                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                          <svg
+                            className=" h-6"
+                            fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                          >
+                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                          </svg>
+                          <span className="px-4 text-sm">Add Documents</span>
+                          <input
+                            type="file"
+                            className="hidden"
+                            onChange={(e) => uploadDocuments(e)}
+                          />
+                        </label>
                       }
                     </div>
                     {loading ? (
@@ -2121,10 +2179,11 @@ console.log(gettingAge(new Date(2000, 9, 13)),"final result of age")
             </div>
           </div>
           <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
-            <button 
-            type= "button"
-            onClick={cancelButtonFun}
-            className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <button
+              type="button"
+              onClick={cancelButtonFun}
+              className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            >
               Cancel
             </button>
             <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
