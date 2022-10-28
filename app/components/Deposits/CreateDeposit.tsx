@@ -16,6 +16,8 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import DailogBox from "../Billing/TaxModal";
+import BillSponsorInfo from "../Billing/BillSponsorInfo";
+import { DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -28,7 +30,7 @@ export default function CreateDeposit() {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
-  const [depositTotal, setDepositTotal] = useState(0)
+  const [depositTotal, setDepositTotal] = useState(0);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -40,16 +42,15 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  depositSchemaFormat.clientId = loggedInUser?.appId
+  depositSchemaFormat.clientId = loggedInUser?.appId;
   const getDeposit = async () => {
     if (visitId) {
       const medexDeposit = await ahllbillingService.getPDetailsByVisit(
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-console.log(medexDeposit,`medexDepositmedexDeposit`),
-      (depositSchemaFormat.depositId = ""),
-      
+      console.log(medexDeposit, `medexDepositmedexDeposit`),
+        (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.customerInfo.medexUid =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUid),
         (depositSchemaFormat.customerInfo.appUserId =
@@ -84,6 +85,13 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
+
+        (depositSchemaFormat.employerInfo.employerId = medexDeposit?.data?.ahllVisit?.employerInfo?.employerId);
+        (depositSchemaFormat.employerInfo.employerName = medexDeposit?.data?.ahllVisit?.employerInfo?.employerName);
+        (depositSchemaFormat.employerInfo.documents = medexDeposit?.data?.ahllVisit?.employerInfo?.documents);
+        // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
+        (depositSchemaFormat.employerInfo.employeeId = medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId)
+
       // (depositSchemaFormat.convertedInfo = []);
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -156,13 +164,13 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
           };
           depositSchemaFormat.amount = res?.data?.depositData?.amount;
 
-          console.log(res?.data?.depositData, "depositschema format");
+          console.log(res, "deposits response from api");
           setTableItemData(res?.data?.depositData?.skus);
           setApiSchemaData(depositSchemaFormat);
         });
     }
   };
-  console.log(apiSchemaData,`depositschema format123`)
+  console.log(apiSchemaData, `depositschema format123`);
 
   const canceRefund = () => {
     Router.push({
@@ -219,8 +227,8 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
   console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const createPaymentOrder = async () => {
-    if(partialAmount>0){
-      if (partialAmount> 0 && partialAmount <= apiSchemaData?.totalAmount) {
+    if (partialAmount > 0) {
+      if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
         if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
@@ -228,7 +236,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
             let depositId = res?.data?.depositId;
             paymentOrderCreate.orderRefId = depositId;
             apiSchemaData.depositId = res?.data?.depositId;
-  
+
             paymentOrderCreate.checkoutAmount = partialAmount
               ? Math.round(partialAmount * 100)
               : 0;
@@ -237,7 +245,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
               AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then(
                 (res) => {
                   if (res?.data?.status === "Success") {
-                    
                     apiSchemaData.checkoutId = res?.data?.checkoutId;
                     setApiSchemaData(apiSchemaData);
                     AHLLBilling.updateCheckoutIdByOrderId(
@@ -246,7 +253,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
                     )
                       .then((res) => {
                         if (res?.data?.status === "Success") {
-                          console.log(res,`updateCheckoutIdByOrderId`)
+                          console.log(res, `updateCheckoutIdByOrderId`);
                           //apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                           let razorpayLink = AHLLBilling.connectRazorpaygateway(
                             apiSchemaData?.checkoutId,
@@ -254,7 +261,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
                             apiSchemaData?.customerInfo?.email,
                             apiSchemaData?.customerInfo?.appUserId
                           );
-                         router.push(razorpayLink);
+                          router.push(razorpayLink);
                         }
                       })
                       .catch((err) => {
@@ -265,43 +272,49 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
               );
             }
           });
-        }if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
-          console.log(apiSchemaData, "workingg :)" );
-          setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
+        }
+        if (
+          depositId &&
+          partialAmount > apiSchemaData?.amountPaid - apiSchemaData?.amount
+        ) {
+          console.log(apiSchemaData, "workingg :)");
+          setAlertMessage(
+            "You cannot deposit more than " +
+              (apiSchemaData?.amountPaid - apiSchemaData?.amount)
+          );
           setOpen(true);
-          return
-         }
-         else {
+          return;
+        } else {
           if (!apiSchemaData?.checkoutId) {
-            AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-              if (res?.data?.status === "Success") {
-                console.log(res, "OrderCreate res");
-                apiSchemaData.checkoutId = res?.data?.checkoutId;
-  
-                AHLLBilling.updateCheckoutIdByOrderId(
-                  apiSchemaData?.orderId,
-                  apiSchemaData?.checkoutId
-                )
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
-                      //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                      let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                        apiSchemaData?.checkoutId,
-                        apiSchemaData?.customerInfo?.phone,
-                        apiSchemaData?.customerInfo?.email,
-                        apiSchemaData?.customerInfo?.appUserId
-                      );
-                      router.push(razorpayLink);
-                    }
-                  })
-                  .catch((err) => {
-                    console.log(err);
-                  });
+            AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then(
+              (res) => {
+                if (res?.data?.status === "Success") {
+                  console.log(res, "OrderCreate res");
+                  apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+                  AHLLBilling.updateCheckoutIdByOrderId(
+                    apiSchemaData?.orderId,
+                    apiSchemaData?.checkoutId
+                  )
+                    .then((res) => {
+                      if (res?.data?.status === "Success") {
+                        //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                          apiSchemaData?.checkoutId,
+                          apiSchemaData?.customerInfo?.phone,
+                          apiSchemaData?.customerInfo?.email,
+                          apiSchemaData?.customerInfo?.appUserId
+                        );
+                        router.push(razorpayLink);
+                      }
+                    })
+                    .catch((err) => {
+                      console.log(err);
+                    });
+                }
               }
-            });
-          }
-          
-          else {
+            );
+          } else {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               apiSchemaData?.checkoutId,
               apiSchemaData?.customerInfo?.phone,
@@ -312,15 +325,13 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
           }
         }
       } else {
-        console.log(apiSchemaData?.totalAmount, "workingg :)" );
-        setAlertMessage("You cannot deposit more than " + apiSchemaData?.totalAmount);
+        console.log(apiSchemaData?.totalAmount, "workingg :)");
+        setAlertMessage(
+          "You cannot deposit more than " + apiSchemaData?.totalAmount
+        );
         setOpen(true);
       }
-      
-      
-   }
-    
-    else{
+    } else {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
@@ -343,7 +354,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
       }
     });
   };
-  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11")
+  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11");
 
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
@@ -357,7 +368,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
-
       <BillActionCenter
         // ApiData={apiSchemaData}
         // partialAmountChange={partialAmountChange}
@@ -367,7 +377,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
 
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
-
         updateHandler={updateHandler}
         //EstimateHandler={EstimateHandler}
         partialAmountChange={partialAmountChange}
@@ -379,16 +388,22 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         createPaymentOrder={createPaymentOrder}
 
         //ReviewButtonHandler={ReviewButtonHandler}
-      />  
-        <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
+      />
+      <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
+      {apiSchemaData?.employerInfo?.employerId === null ||
+      apiSchemaData?.employerInfo?.employerId === undefined ||
+      apiSchemaData?.employerInfo?.employerId === "" ? null : (
+        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+      )}
+
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
       <BillAddItem
         apiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
       />
-
       <ItemsList
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
@@ -398,7 +413,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         hidecancel={hidecancel}
         depositId={depositId}
       />
-
       <DepositBillTotal
         apiSchemaData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
@@ -408,7 +422,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
       />
-
       {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
       <button

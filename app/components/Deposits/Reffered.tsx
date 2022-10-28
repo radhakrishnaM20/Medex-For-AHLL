@@ -95,10 +95,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 getRefferdBy(e);
               }}
               disabled={
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||
-                disabled
+                ApiData?.depositStatus === DepositStatus.CONVERTED ||
+                ApiData?.depositStatus === DepositStatus.CANCELLED ||
+                ApiData?.depositStatus === DepositStatus.CLOSED ||
+                ApiData?.depositStatus ===
+                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                ApiData?.depositStatus === DepositStatus.DEPOSITED
               }
               id="payment"
               name="payment"
@@ -132,7 +134,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.depositStatus === DepositStatus.CLOSED ||
                 ApiData?.depositStatus ===
                   DepositStatus.CANCELLATION_IN_PROGRESS ||
-                ApiData?.orderType
+                ApiData?.depositStatus === DepositStatus.DEPOSITED
               }
               as="div"
               value={ApiData?.referralInfo?.referrerName}

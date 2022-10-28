@@ -80,6 +80,8 @@ const BillActionCenter = ({
   orderID,
   cancelledItems,
   setCancelledItems,
+  totalRefundedAmount,
+  setTotalRefundedAmount,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -1204,30 +1206,31 @@ const BillActionCenter = ({
               //   Review & Submitg
               // </button>
               null}
-              {ApiData?.status === MedexOrderStatus.CANCELLED &&ApiData.payments? (
+              
+              {totalRefundedAmount > 0  ? (
                 <button
                   onClick={canceRefund}
-                  style={{
-                    // backgroundColor: disable ? "#6B7AA1" : "",
-                    pointerEvents: "initial", // disable ? "none" : "initial",
-                    // color: disable ? "lightgrey" : "",
-                  }}
+                  // style={{
+                  //   // backgroundColor: disable ? "#6B7AA1" : "",
+                  //   pointerEvents: "initial", // disable ? "none" : "initial",
+                  //   // color: disable ? "lightgrey" : "",
+                  // }}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Download Credit Note
                 </button>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CANCELLED &&ApiData.payments? (
+              {totalRefundedAmount > 0 ? (
                 <button
                   onClick={printCreditNote}
-                  style={{
-                    // backgroundColor: disable ? "#6B7AA1" : "",
-                    pointerEvents: "initial", // disable ? "none" : "initial",
-                    // color: disable ? "lightgrey" : "",
-                  }}
+                  // style={{
+                  //   // backgroundColor: disable ? "#6B7AA1" : "",
+                  //   pointerEvents: "initial", // disable ? "none" : "initial",
+                  //   // color: disable ? "lightgrey" : "",
+                  // }}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Print Credit Note
                 </button>
