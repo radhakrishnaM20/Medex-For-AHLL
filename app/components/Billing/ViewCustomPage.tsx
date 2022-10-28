@@ -177,10 +177,12 @@ const ViewCustomPage = () => {
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        apiSchemaFormat.employerInfo.documents =
           medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.employerInfo?.employerAddress;
+          apiSchemaFormat.employerInfo.employeeId = medexOrder?.employerInfo?.employeeId
+
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -374,6 +376,7 @@ const ViewCustomPage = () => {
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
+          // refundedAmount: 0,
           bankDetails: {
             accountName: "",
             accountNo: "",
@@ -390,10 +393,11 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employeeId = medexOrder?.data?.ahllVisit?.employerInfo?.employeeId
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";

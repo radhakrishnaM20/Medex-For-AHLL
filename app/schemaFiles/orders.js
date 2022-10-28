@@ -26,9 +26,10 @@ export const ordersSchema = {
   },
 
   employerInfo: {
+    employeeId: "",
     employerId: "",
     employerName: "",
-    employeeIdentityDocuments: "", //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+    documents: [], //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
     employerAddress: "",
   },
   rateCardInfo: {
@@ -67,6 +68,7 @@ export const ordersSchema = {
   refundInfo: {
     refundMode: "",
     refundAmount: 0,
+    refundedAmount: 0,
     bankDetails:{
       accountName: "",
       accountNo: "",

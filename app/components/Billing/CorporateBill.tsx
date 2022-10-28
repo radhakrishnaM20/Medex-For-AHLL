@@ -239,6 +239,7 @@ const CorporateBill = () => {
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
+          refundedAmount: 0,
           bankDetails: {
             accountName: "",
             accountNo: "",

@@ -113,7 +113,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
                 ApiData?.depositStatus === DepositStatus.CLOSED ||
                 ApiData?.depositStatus ===
                   DepositStatus.CANCELLATION_IN_PROGRESS ||
-                ApiData?.orderType
+                ApiData?.depositStatus === DepositStatus.DEPOSITED
               }
               id="payment"
               name="payment"
@@ -150,7 +150,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
                 ApiData?.depositStatus === DepositStatus.CLOSED ||
                 ApiData?.depositStatus ===
                   DepositStatus.CANCELLATION_IN_PROGRESS ||
-                ApiData?.orderType
+                ApiData?.depositStatus === DepositStatus.DEPOSITED
               }
             >
               <div className="relative mt-1">

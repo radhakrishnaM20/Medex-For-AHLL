@@ -1204,7 +1204,8 @@ const BillActionCenter = ({
               //   Review & Submitg
               // </button>
               null}
-              {ApiData?.status === MedexOrderStatus.CANCELLED &&ApiData.payments? (
+              
+              {ApiData?.status === MedexOrderStatus.CANCELLED && ApiData.payments ? (
                 <button
                   onClick={canceRefund}
                   style={{
