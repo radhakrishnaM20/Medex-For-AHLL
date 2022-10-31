@@ -139,8 +139,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="sm:col-span-2">
             <Combobox
               disabled={
-                ApiData?.status == MedexOrderStatus.OPEN ||
-                  ApiData?.status == MedexOrderStatus.NEW
+                (ApiData?.status === MedexOrderStatus.OPEN && 
+                  ApiData?.orderType !== MedexOrderType.CUSTOM ) ||
+                  ApiData?.status === MedexOrderStatus.NEW 
                   ? false
                   : true || disabled
               }
