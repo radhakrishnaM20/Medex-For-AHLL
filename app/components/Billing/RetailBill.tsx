@@ -147,11 +147,11 @@ const RetailBill = () => {
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        apiSchemaFormat.employerInfo.documents =
           medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.employerInfo?.employerAddress;
-          
+          apiSchemaFormat.employerInfo.employeeId = medexOrder?.employerInfo?.employeeId;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -201,7 +201,6 @@ const RetailBill = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
-
 
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
@@ -332,6 +331,7 @@ const RetailBill = () => {
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
+          // refundedAmount: 0,
           bankDetails: {
             accountName: "",
             accountNo: "",
@@ -343,14 +343,16 @@ const RetailBill = () => {
           },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
+        
         apiSchemaFormat.employerInfo.employerId =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employeeId = medexOrder?.data?.ahllVisit?.employerInfo?.employeeId;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -384,6 +386,7 @@ const RetailBill = () => {
         console.log(
           apiSchemaFormat,
           apiSchemaData,
+          medexOrder,
           "apiSchemaFormat-apiSchemaData"
         );
         const callingPreference =
@@ -1371,6 +1374,8 @@ const RetailBill = () => {
             orderID={apiSchemaData.orderId}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
+            totalRefundedAmount = {totalRefundedAmount}
+            setTotalRefundedAmount = {setTotalRefundedAmount}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1383,6 +1388,7 @@ const RetailBill = () => {
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
 
+        
           <Reffered
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}

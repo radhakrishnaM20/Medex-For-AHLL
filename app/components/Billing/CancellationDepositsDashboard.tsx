@@ -5,8 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
-import Pagination from "./Pagination";
-import Fuse from "fuse.js";
+import PaginationAndFilter from "./PaginationAndFilter";
 
 export const CancellationDepositsDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -16,10 +15,7 @@ export const CancellationDepositsDashboard = () => {
   console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [disablePrevious, setDisablePrevious] = useState(false);
-  const [disableNext, setDisableNext] = useState(false);
   const postPerPage = 10;
-  const [patientName, setPatientName] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -45,15 +41,7 @@ export const CancellationDepositsDashboard = () => {
     getDepositsData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber),
-      setDisablePrevious(false),
-      setDisableNext(false),
-      pageNumber * postPerPage >= getOrders.length
-        ? setDisableNext(true)
-        : setDisableNext(false),
-      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-  };
+
 
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -63,70 +51,19 @@ export const CancellationDepositsDashboard = () => {
     indexOfLastPost
   );
 
-  const filterOrderByName = (e: any) => {
-    setPatientName(e.target.value);
-    const usingFuse = new Fuse(getOrders, {
-      keys: [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-      ],
-      includeScore: false,
-    });
-    let result: any = usingFuse
-      .search(e.target.value)
-      .map((search) => search.item);
-    setOrderDataByFilter(
-      result.length ? result : getOrders.length ? getOrders : null
-    );
-  };
-
-  const clearFilter = () => {
-    setOrderDataByFilter(getOrders);
-    setPatientName("");
-    setCurrentPage(1);
-  };
+ 
 
 
   return (
-    <div>
-           <div className="flex justify-between  p-4">
-        <div className="flex justify-start">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
-            Filter By
-            <input
-              placeholder="Name/PhoneNo/Email"
-              value={patientName}
-              className="w-48 ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e)}
-              type="text"
-            />
-          </div>
-          <div>
-            <button
-              onClick={clearFilter}
-              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-        {orderDataByFilter?.length >= 11 ? (
-          <div className="">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={getOrders.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-        ) : null}
-      </div>
+    <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+       
+       <PaginationAndFilter 
+        getOrders={getOrders}
+        orderDataByFilter={orderDataByFilter} 
+        setOrderDataByFilter={setOrderDataByFilter} 
+        currentPage={currentPage} 
+        setCurrentPage={setCurrentPage} 
+        postPerPage={postPerPage} />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -195,7 +132,7 @@ export const CancellationDepositsDashboard = () => {
                   ? currentPostInPage.map((deposit: any, idx: any) => (
                   <tr>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
+                    {(currentPage - 1) * postPerPage + (idx + 1)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {deposit?.customerInfo?.fullName}

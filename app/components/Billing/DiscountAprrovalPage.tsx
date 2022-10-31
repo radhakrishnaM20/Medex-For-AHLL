@@ -28,6 +28,7 @@ import SkeletonInput from "antd/lib/skeleton/Input";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -68,16 +69,12 @@ const RetailBill = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
 
-
-
-
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
 
     try {
-
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
@@ -192,9 +189,6 @@ const RetailBill = () => {
           }
         });
       }
-
-
-    
     } catch (error: any) {
       console.log(error.message);
     }
@@ -539,7 +533,10 @@ const RetailBill = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     apiSchemaData.lineItems = tableItemData;
-    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED && cancelReason == "") {
+    if (
+      apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
+      cancelReason == ""
+    ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
       return;
@@ -619,10 +616,10 @@ const RetailBill = () => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility]);
-  useEffect(()=>{
-    setMappedItems(apiSchemaData?.lineItems)
-    setTableItemData(apiSchemaData?.lineItems)
-  },[apiSchemaData])
+  useEffect(() => {
+    setMappedItems(apiSchemaData?.lineItems);
+    setTableItemData(apiSchemaData?.lineItems);
+  }, [apiSchemaData]);
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
@@ -928,6 +925,12 @@ const RetailBill = () => {
             disabled={discountAdmin}
           />
 
+          {apiSchemaData?.employerInfo?.employerId === null ||
+          apiSchemaData?.employerInfo?.employerId === undefined ||
+          apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+          )}
+          
           <ApplyDiscount
             applyDiscount={applyDiscount}
             discountInfo={discountInfo}
@@ -965,9 +968,8 @@ const RetailBill = () => {
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             cancelledItems={cancelledItems}
-            totalRefundedAmount = {totalRefundedAmount}
-            setTotalRefundedAmount = {setTotalRefundedAmount}
-
+            totalRefundedAmount={totalRefundedAmount}
+            setTotalRefundedAmount={setTotalRefundedAmount}
           />
         </div>
       </div>
@@ -984,6 +986,3 @@ const RetailBill = () => {
   );
 };
 export default RetailBill;
-
-
-

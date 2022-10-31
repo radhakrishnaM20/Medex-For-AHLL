@@ -903,8 +903,9 @@ const CancelledItemsList = ({
                     </tr>
                   )}
                 </tbody>
-
-                <h3 className="m-4"> Order Line Items: </h3>
+                    <div className="m-2 h-8 w-36">
+                    <h3 className="overflow-hidden"> Order Line Items: </h3>
+                    </div>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData?.length ? (
                     tableItemData?.map((contest: any, idx: any) => {

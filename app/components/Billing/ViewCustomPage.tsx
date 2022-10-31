@@ -152,6 +152,9 @@ const ViewCustomPage = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.rejectInfo.rejectedAt =  medexOrder?.rejectInfo?.rejectedAt;
+          apiSchemaFormat.rejectInfo.rejectedReason =  medexOrder?.rejectInfo?.rejectedReason;
+          apiSchemaFormat.rejectInfo.rejectedBy =  medexOrder?.rejectInfo?.rejectedBy;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -174,10 +177,12 @@ const ViewCustomPage = () => {
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        apiSchemaFormat.employerInfo.documents =
           medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.employerInfo?.employerAddress;
+          apiSchemaFormat.employerInfo.employeeId = medexOrder?.employerInfo?.employeeId
+
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -371,6 +376,7 @@ const ViewCustomPage = () => {
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
+          // refundedAmount: 0,
           bankDetails: {
             accountName: "",
             accountNo: "",
@@ -387,10 +393,11 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employeeId = medexOrder?.data?.ahllVisit?.employerInfo?.employeeId
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -898,13 +905,12 @@ const ViewCustomPage = () => {
   console.log(apiSchemaData, "SchemaData hakshkda");
 
   const getCreditNoteByPatientId = async () => {
-    console.log(loggedInUser, "loggedinUser in po");
-    console.log("first");
+  
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       apiSchemaData?.customerInfo?.appUserId
     );
-    console.log(creditnote, "credite note first");
+  
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
@@ -913,13 +919,11 @@ const ViewCustomPage = () => {
       }
       creditNoteID = creditNoteData?.creditNoteId;
 
-      console.log("1cn", creditNoteID);
-      console.log("cn", creditNoteData);
     });
     //setCreditNotePopup(true);
-    console.log("2cn", creditNoteID);
+   
   };
-  console.log("3cn", creditNoteID);
+ 
 
   const canceRefund = () => {
     //let orderId = apiSchemaData?.orderId;
@@ -1163,6 +1167,8 @@ const ViewCustomPage = () => {
           checkoutHide={checkoutHide}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          totalRefundedAmount = {totalRefundedAmount}
+          setTotalRefundedAmount = {setTotalRefundedAmount}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -1179,10 +1185,10 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
       {apiSchemaData?.rejectInfo?.rejectedReason ? (
-        <div style={{ marginTop: "10%" }}>
+        <div style={{ marginTop: "0%" }}>
           <CustomCancelApprovalInfo
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
+            apiSchemaData={apiSchemaData}
+           // setApiSchemaData={setApiSchemaData}
           />
         </div>
       ) : null}

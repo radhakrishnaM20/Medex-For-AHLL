@@ -42,6 +42,7 @@ import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const initialValues = {
   clientType: "",
@@ -122,11 +123,14 @@ const CustomApproval = () => {
         description: "",
       };
       apiSchemaData.status = MedexOrderStatus.CANCELLED;
+      apiSchemaData.lineItems.map((items:any)=>(
+        items.status = LineItemStatus.CANCELLED
+      ))
       // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
       
       apiSchemaData.rejectInfo = rejectSchema;
-      setShowRejectModal(false);
-      router.push("/cancellation/cancellationDashboard");
+        setShowRejectModal(false);
+        router.push("/cancellation/cancellationDashboard");
     }
 
     console.log(apiSchemaData, "api data in reject custom");
@@ -913,21 +917,11 @@ const CustomApproval = () => {
             setApiSchemaData={setApiSchemaData}
           />
         </div>
-        {/* <div>
-        {
-          apiSchemaData?.rejectInfo?.rejectedReason ?
-            <div style={{ marginTop: "10%" }}>
-              <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-            </div> : null
-        }
-      </div> */}
-
-        {/* <div>
-        {
-          ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
+        {apiSchemaData?.employerInfo?.employerId === null ||
+            apiSchemaData?.employerInfo?.employerId === undefined ||
+            apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+          )}
         <div>
           <CustomPriceRemarks
             ApiData={apiSchemaData}

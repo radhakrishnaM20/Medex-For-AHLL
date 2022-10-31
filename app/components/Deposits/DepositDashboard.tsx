@@ -3,19 +3,33 @@ import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
+import PaginationAndFilter from "../Billing/PaginationAndFilter";
 
 function DepositDashboard() {
-  const [depositDashboardData, setDepositDashboardData] = useState([]);
+  const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const postPerPage = 10;
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const AllDeposits = async () => {
     setLoading(true);
     const getAllDeposits: any = await depositservice.getAllDeposits();
-    setDepositDashboardData(getAllDeposits?.data?.depositData);
+    setGetOrders(getAllDeposits?.data?.depositData);
+    setOrderDataByFilter(getAllDeposits?.data?.depositData)
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
   const router = useRouter();
-  //console.log(depositDashboardData, "Deposit data");
+
+
+
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPostInPage = orderDataByFilter.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
 
   useEffect(() => {
     AllDeposits();
@@ -24,6 +38,16 @@ function DepositDashboard() {
   return (
     <>
       <div className="h-full w-full px-4 sm:px-8 lg:px-8">
+
+
+        <PaginationAndFilter
+          getOrders={getOrders}
+          orderDataByFilter={orderDataByFilter}
+          setOrderDataByFilter={setOrderDataByFilter}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          postPerPage={postPerPage} />
+
         <div className="sm:flex sm:items-center">
           <div className="sm:flex-auto">
             <h1 className="text-xl m-4 font-semibold text-gray-900">
@@ -123,37 +147,37 @@ function DepositDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
-                      {depositDashboardData
-                        ? depositDashboardData.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
-                                {idx + 1}
-                              </td>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.depositId}
-                              </td>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.customerInfo?.fullName}
-                              </td>
-                              {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                      {currentPostInPage?.length
+                        ? currentPostInPage.map((contest: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositId}
+                            </td>
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.customerInfo?.fullName}
+                            </td>
+                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.serviceAmount}
-                              </td>
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.amount}
-                              </td>
-                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                                {contest?.skus?.[0]?.quantity}
-                              </td>
-                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                                {contest?.convertedInfo?.length
-                                  ? contest?.convertedInfo?.length
-                                  : "0"}
-                              </td>
-                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                                {/* className={
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.serviceAmount}
+                            </td>
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.amount}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.quantity}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.convertedInfo?.length
+                                ? contest?.convertedInfo?.length
+                                : "0"}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {/* className={
                             (contest?.depositStatus === DepositStatus.DEPOSITED )
                             ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs  shadow-sm text-black "
                             : ( contest?.depositStatus === DepositStatus.CONVERTED) 
@@ -163,68 +187,68 @@ function DepositDashboard() {
                             : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-blue-200 hover:bg-blue-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
                             } */}
 
-                                {contest?.depositStatus}
-                              </td>
+                              {contest?.depositStatus}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                                <a
-                                  href="#"
-                                  className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
-                                  onClick={() =>
-                                    router.push({
-                                      pathname: "/Deposits/createDeposit",
-                                      query: {
-                                        depositId: contest?.depositId,
-                                      },
-                                    })
-                                  }
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              <a
+                                href="#"
+                                className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
+                                onClick={() =>
+                                  router.push({
+                                    pathname: "/Deposits/createDeposit",
+                                    query: {
+                                      depositId: contest?.depositId,
+                                    },
+                                  })
+                                }
+                              >
+                                <svg
+                                  className="h-6 w-6"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="currentColor"
+                                  viewBox="0 0 24 24"
                                 >
-                                  <svg
-                                    className="h-6 w-6"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                  </svg>
-                                </a>
-                              </td>
+                                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                </svg>
+                              </a>
+                            </td>
 
-                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                                <button
-                                  className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                  type="button"
-                                  // disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length ||
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              <button
+                                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                type="button"
+                                // disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length ||
 
-                                  //   (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ||
-                                  //   contest?.depositStatus === DepositStatus.CANCELLED
-                                  // //   ||
-                                  // // contest?.skus?.itemType!=="package" && contest?.depositStatus === DepositStatus.CLOSED)
-                                  //   )
-                                  // }
-                                  disabled={
-                                    //   contest?.skus?.[0]?.quantity <=
-                                    //     contest?.convertedInfo?.length ||
-                                    contest?.depositStatus ===
-                                      DepositStatus.CANCELLATION_IN_PROGRESS ||
-                                    contest?.depositStatus ===
-                                      DepositStatus.CANCELLED
-                                    //     //||
-                                    //   // contest?.depositStatus ===
-                                    //   //   DepositStatus.CLOSED
-                                  }
-                                  onClick={() =>
-                                    router.push({
-                                      pathname: "/Deposits/depositToOrder",
-                                      query: { depositId: contest?.depositId },
-                                    })
-                                  }
-                                >
-                                  Create Order
-                                </button>
-                              </td>
-                            </tr>
-                          ))
+                                //   (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ||
+                                //   contest?.depositStatus === DepositStatus.CANCELLED
+                                // //   ||
+                                // // contest?.skus?.itemType!=="package" && contest?.depositStatus === DepositStatus.CLOSED)
+                                //   )
+                                // }
+                                disabled={
+                                  //   contest?.skus?.[0]?.quantity <=
+                                  //     contest?.convertedInfo?.length ||
+                                  contest?.depositStatus ===
+                                  DepositStatus.CANCELLATION_IN_PROGRESS ||
+                                  contest?.depositStatus ===
+                                  DepositStatus.CANCELLED
+                                  //     //||
+                                  //   // contest?.depositStatus ===
+                                  //   //   DepositStatus.CLOSED
+                                }
+                                onClick={() =>
+                                  router.push({
+                                    pathname: "/Deposits/depositToOrder",
+                                    query: { depositId: contest?.depositId },
+                                  })
+                                }
+                              >
+                                Create Order
+                              </button>
+                            </td>
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>

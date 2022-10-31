@@ -43,7 +43,7 @@ import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import CustomItemsList from "./ItemLists/CustomItemsList";
-
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const initialValues = {
   clientType: "",
@@ -86,7 +86,6 @@ const BillCancelProgress = () => {
   const [approvalAmount, setApprovalAmount] = useState(-1);
   const [hidecancel, setHideCancel] = useState(false);
 
-
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
@@ -100,8 +99,6 @@ const BillCancelProgress = () => {
         const getCancelledItems = await AHLLBilling.getCancelledLineItem(
           objOrderId
         );
-
-        console.log("get cancelled line items", getCancelledItems);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
@@ -193,10 +190,12 @@ const BillCancelProgress = () => {
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employeeId =
+          medexOrder?.employerInfo?.employeeId;
 
         setApiSchemaData(apiSchemaFormat);
 
@@ -212,7 +211,6 @@ const BillCancelProgress = () => {
       console.log(error.message);
     }
   };
-
 
   useEffect(() => {
     getData();
@@ -272,45 +270,11 @@ const BillCancelProgress = () => {
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
-
-        {/* <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div> */}
-
-        {/* <div style={{ marginTop: "10%" }}>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status !== MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-          <BillRetail
-            apiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-          />
-        ) : null}
-      </div> */}
-
-        {/* {router?.route ===
-        "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
-          MedexOrderType.CORPORATE_AGREEMENT ? (
-        <BillCoorporate
-          apiData={apiSchemaData}
-          setTableItemData={setTableItemData}
-          setApiSchemaData={setApiSchemaData}
-          disable={true}
-        />
-      ) : null} */}
-
-        {/* <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
-        apiSchemaData?.rateCardInfo?.rateCardId ? (
-          <BillAddItem
-            apiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-          />
-        ) : null}
-      </div> */}
-
+        {apiSchemaData?.employerInfo?.employerId === null ||
+            apiSchemaData?.employerInfo?.employerId === undefined ||
+            apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+          )}
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
         apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
@@ -333,7 +297,7 @@ const BillCancelProgress = () => {
         </div>
 
         <div>
-          <h2 className= "m-4">Cancellation Requested Items: </h2>
+          <h2 className="m-4">Cancellation Requested Items: </h2>
         </div>
 
         <div>
@@ -368,7 +332,6 @@ const BillCancelProgress = () => {
             cancelledItems={cancelledItems}
           />
         </div>
-        
       </div>
     </>
   );
