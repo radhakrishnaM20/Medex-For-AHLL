@@ -190,7 +190,14 @@ console.log("hhhhhhhh", currentPostInPage)
                       </a>{" "}
                     </td>
                   </tr>
-                )):null}
+                )):
+                <div className="items-center justify-between">
+                  <div className="w-full">
+         <h2 className="justify-center p-8 text-m font-bold leading-7 text-gray-900 sm:truncate sm:text-xl sm:tracking-tight">
+          No Data Found
+        </h2>
+      </div>
+                  </div>}
               </tbody>
             </table>
           </div>
