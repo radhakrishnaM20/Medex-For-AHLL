@@ -86,11 +86,15 @@ export default function CreateDeposit() {
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
 
-        (depositSchemaFormat.employerInfo.employerId = medexDeposit?.data?.ahllVisit?.employerInfo?.employerId);
-        (depositSchemaFormat.employerInfo.employerName = medexDeposit?.data?.ahllVisit?.employerInfo?.employerName);
-        (depositSchemaFormat.employerInfo.documents = medexDeposit?.data?.ahllVisit?.employerInfo?.documents);
-        // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
-        (depositSchemaFormat.employerInfo.employeeId = medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId)
+      depositSchemaFormat.employerInfo.employerId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerId;
+      depositSchemaFormat.employerInfo.employerName =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerName;
+      depositSchemaFormat.employerInfo.documents =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.documents;
+      // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
+      depositSchemaFormat.employerInfo.employeeId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
 
       // (depositSchemaFormat.convertedInfo = []);
       depositSchemaFormat.facilityInfo = {
@@ -108,8 +112,7 @@ export default function CreateDeposit() {
         .then((res) => {
           localStorage.setItem("depositId", depositId);
           //   setDepositId1(depositId)
-          console.log(res?.data?.depositData?.depositId, `medexDeposit`);
-          console.log(res?.data?.depositData, `medexDepositStatus`);
+          console.log(res?.data?.depositData, `Deposit data api call`);
 
           (depositSchemaFormat.depositId = depositId),
             (depositSchemaFormat.clientId = ""),
@@ -144,6 +147,15 @@ export default function CreateDeposit() {
             (depositSchemaFormat.referralInfo.referrerName =
               res?.data?.depositData?.referralInfo?.referrerName),
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
+
+            (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),
+            (depositSchemaFormat.employerInfo.employerId = res?.data?.depositData?.employerInfo?.employerId),
+            (depositSchemaFormat.employerInfo.employeeId = res?.data?.depositData?.employerInfo?.employeeId),
+            (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
+            (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
+
+
+
             (depositSchemaFormat.serviceAmount =
               res?.data?.depositData?.serviceAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
@@ -389,7 +401,8 @@ export default function CreateDeposit() {
 
         //ReviewButtonHandler={ReviewButtonHandler}
       />
-      <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
+      <BillCustomerInfo customerDetails={apiSchemaData} />
+
       {apiSchemaData?.employerInfo?.employerId === null ||
       apiSchemaData?.employerInfo?.employerId === undefined ||
       apiSchemaData?.employerInfo?.employerId === "" ? null : (
