@@ -19,14 +19,18 @@ const RecentOrders = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.user_metadata?.facilityId, "loggedInUser");
+  console.log( loggedInUser?.facilites?.facilityId
+    ? loggedInUser?.facilites?.facilityId
+    : loggedInUser?.decodedTokenInfo?.facility?.facilityId, "loggedInUser");
   const callAPI = async () => {
     let dt: any = [];
     // const res = await axios.get(
     //   `https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`
     // );
     const res = await AHLLBilling.getOrderList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      loggedInUser?.facilites?.facilityId
+      ? loggedInUser?.facilites?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       startTimeStamp,
       currentTimeStamp
     );
@@ -52,9 +56,9 @@ const RecentOrders = () => {
   useEffect(() => {
     callAPI();
   }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      ? loggedInUser?.user_metadata?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    loggedInUser?.facilites?.facilityId
+        ? loggedInUser?.facilites?.facilityId
+        : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
   ]);
 
   const routeHandler = (contest) => {
