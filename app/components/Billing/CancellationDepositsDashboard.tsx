@@ -26,9 +26,14 @@ export const CancellationDepositsDashboard = () => {
       DepositStatus.CANCELLATION_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    setGetOrders(depositsToBeCancelled?.data?.getOrders);
+    
+    setGetOrders(depositsToBeCancelled?.data?.depositData);
+    setOrderDataByFilter(depositsToBeCancelled.data.depositData)
     setLoading(false);
+    console.log("order deposit", depositsToBeCancelled)
   };
+
+  console.log("get orders", getOrders)
 
   const routeHandler = (deposit: any) => {
     Router.push({
@@ -39,6 +44,7 @@ export const CancellationDepositsDashboard = () => {
 
   useEffect(() => {
     getDepositsData();
+   
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
 
@@ -52,7 +58,7 @@ export const CancellationDepositsDashboard = () => {
   );
 
  
-
+console.log("hhhhhhhh", currentPostInPage)
 
   return (
     <div className="flex flex-col max-h-[51rem] overflow-y-auto">
@@ -130,7 +136,9 @@ export const CancellationDepositsDashboard = () => {
                 {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
                 {currentPostInPage.length
                   ? currentPostInPage.map((deposit: any, idx: any) => (
+                    
                   <tr>
+                    {console.log("aaaa", currentPostInPage)}
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {(currentPage - 1) * postPerPage + (idx + 1)}
                     </td>
