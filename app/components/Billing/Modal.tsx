@@ -7,6 +7,8 @@ const Modal = ({ show, onClose, children, title }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
 
+  // console.log(children,"children for view logs")
+
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
