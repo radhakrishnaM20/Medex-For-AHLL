@@ -19,30 +19,30 @@ export const CancellationDepositsDashboard = () => {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
 
-
   const getDepositsData = async () => {
     setLoading(true);
     const depositsToBeCancelled = await depositservice.getDepositsByStatus(
       DepositStatus.CANCELLATION_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    setGetOrders(depositsToBeCancelled?.data?.getOrders);
+
+    setGetOrders(depositsToBeCancelled?.data?.depositData);
+    setOrderDataByFilter(depositsToBeCancelled.data.depositData);
     setLoading(false);
   };
+
+  console.log("get orders", getOrders);
 
   const routeHandler = (deposit: any) => {
     Router.push({
       pathname: "../Deposits/depositCancelProgress/",
       query: { depositId: deposit?.depositId },
     });
-  }
+  };
 
   useEffect(() => {
     getDepositsData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-
-
-
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
@@ -51,19 +51,18 @@ export const CancellationDepositsDashboard = () => {
     indexOfLastPost
   );
 
- 
-
+  console.log("hhhhhhhh", currentPostInPage);
 
   return (
     <div className="flex flex-col max-h-[51rem] overflow-y-auto">
-       
-       <PaginationAndFilter 
+      <PaginationAndFilter
         getOrders={getOrders}
-        orderDataByFilter={orderDataByFilter} 
-        setOrderDataByFilter={setOrderDataByFilter} 
-        currentPage={currentPage} 
-        setCurrentPage={setCurrentPage} 
-        postPerPage={postPerPage} />
+        orderDataByFilter={orderDataByFilter}
+        setOrderDataByFilter={setOrderDataByFilter}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        postPerPage={postPerPage}
+      />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -119,7 +118,7 @@ export const CancellationDepositsDashboard = () => {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
-              {loading && (
+                {loading && (
                   <tr>
                     <h1 className="m-4"> Loading...</h1>
                     <td>
@@ -128,61 +127,69 @@ export const CancellationDepositsDashboard = () => {
                   </tr>
                 )}
                 {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
-                {currentPostInPage.length
-                  ? currentPostInPage.map((deposit: any, idx: any) => (
-                  <tr>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {(currentPage - 1) * postPerPage + (idx + 1)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {deposit?.customerInfo?.fullName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {deposit?.customerInfo?.phone}
-                    </td>
+                {currentPostInPage.length ? (
+                  currentPostInPage.map((deposit: any, idx: any) => (
+                    <tr>
+                      {console.log("aaaa", currentPostInPage)}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {(currentPage - 1) * postPerPage + (idx + 1)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.customerInfo?.fullName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.customerInfo?.phone}
+                      </td>
 
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {deposit?.serviceAmount}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {deposit?.amount}
-                    </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.serviceAmount}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.amount}
+                      </td>
 
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <p
-                        className={
-                          deposit?.depositStatus ===
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <p
+                          className={
+                            deposit?.depositStatus ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                        }
-                      >
-                        {deposit?.depositStatus}
-                      </p>{" "}
-                    </td>
-                    <td
-                      className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                      onClick={() => {
-                        routeHandler(deposit)
-                      }}
-                    >
-                      <a
-                        href="#"
-                        className="text-indigo-600 hover:text-indigo-900"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                          }
                         >
-                          <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </a>{" "}
-                    </td>
-                  </tr>
-                )):null}
+                          {deposit?.depositStatus}
+                        </p>{" "}
+                      </td>
+                      <td
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                        onClick={() => {
+                          routeHandler(deposit);
+                        }}
+                      >
+                        <a
+                          href="#"
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </a>{" "}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <div className="items-center justify-between">
+                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                        No Data Found
+                      </h2>
+                  </div>
+                )}
               </tbody>
             </table>
           </div>
