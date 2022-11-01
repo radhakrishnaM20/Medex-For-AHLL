@@ -66,7 +66,7 @@ class CONFIG {
 
         break;
       case "play":
-        // configObj.url = "http://localhost:3002";
+         //configObj.url = "http://localhost:3002";
         configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
@@ -106,7 +106,7 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-        // configObj.url = "http://localhost:3001";
+         //configObj.url = "http://localhost:3001";
         configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "test":

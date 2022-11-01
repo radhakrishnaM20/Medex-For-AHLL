@@ -69,6 +69,7 @@ export const depositsSchema = {
     rejectedReason: "",
     description: "",
   },
+  checkoutId:""
 
 };
 
