@@ -21,6 +21,14 @@ export const depositsSchema = {
     referrerName: "",
   },
 
+  employerInfo: {
+    employeeId: "",
+    employerId: "",
+    employerName: "",
+    documents: [], //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+    employerAddress: "",
+  },
+
   skus: [],
   serviceAmount: 0,
   amount: 0,     // amount

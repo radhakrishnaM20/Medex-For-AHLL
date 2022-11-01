@@ -106,6 +106,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               }}
               disabled={
                 ApiData?.status === MedexOrderStatus.PENDING ||
+                ApiData.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                ( ApiData.orderType === MedexOrderType.CUSTOM && ApiData.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.CANCELLED ||
                 disabled
@@ -137,8 +139,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="sm:col-span-2">
             <Combobox
               disabled={
-                ApiData?.status == MedexOrderStatus.OPEN ||
-                  ApiData?.status == MedexOrderStatus.NEW
+                (ApiData?.status === MedexOrderStatus.OPEN && 
+                  ApiData?.orderType !== MedexOrderType.CUSTOM ) ||
+                  ApiData?.status === MedexOrderStatus.NEW 
                   ? false
                   : true || disabled
               }
@@ -243,3 +246,18 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 }
 
 export default Reffered;
+
+
+{/* 
+  prevous code for referred fot deposit
+   <div className="grid grid-cols-4 py-6 px-4 border-b">
+      <p className="col-span-1 text-lg">
+        Referral Details:
+      </p>
+      <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
+        <label
+          htmlFor="country"
+          className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 sm:col-span-1"
+        
+
+*/}

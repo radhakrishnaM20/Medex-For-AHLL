@@ -16,6 +16,8 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import DailogBox from "../Billing/TaxModal";
+import BillSponsorInfo from "../Billing/BillSponsorInfo";
+import { DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -28,7 +30,7 @@ export default function CreateDeposit() {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
-  const [depositTotal, setDepositTotal] = useState(0)
+  const [depositTotal, setDepositTotal] = useState(0);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -40,16 +42,15 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  depositSchemaFormat.clientId = loggedInUser?.appId
+  depositSchemaFormat.clientId = loggedInUser?.appId;
   const getDeposit = async () => {
     if (visitId) {
       const medexDeposit = await ahllbillingService.getPDetailsByVisit(
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-console.log(medexDeposit,`medexDepositmedexDeposit`),
-      (depositSchemaFormat.depositId = ""),
-      
+      console.log(medexDeposit, `medexDepositmedexDeposit`),
+        (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.customerInfo.medexUid =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUid),
         (depositSchemaFormat.customerInfo.appUserId =
@@ -85,6 +86,17 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
         depositSchemaFormat.checkoutId =null
+
+      depositSchemaFormat.employerInfo.employerId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerId;
+      depositSchemaFormat.employerInfo.employerName =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerName;
+      depositSchemaFormat.employerInfo.documents =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.documents;
+      // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
+      depositSchemaFormat.employerInfo.employeeId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
+
       // (depositSchemaFormat.convertedInfo = []);
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -101,8 +113,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         .then((res) => {
           localStorage.setItem("depositId", depositId);
           //   setDepositId1(depositId)
-          console.log(res?.data?.depositData?.depositId, `medexDeposit`);
-          console.log(res?.data?.depositData, `medexDepositStatus`);
+          console.log(res?.data?.depositData, `Deposit data api call`);
 
           (depositSchemaFormat.depositId = depositId),
             (depositSchemaFormat.clientId = ""),
@@ -137,6 +148,15 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
             (depositSchemaFormat.referralInfo.referrerName =
               res?.data?.depositData?.referralInfo?.referrerName),
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
+
+            (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),
+            (depositSchemaFormat.employerInfo.employerId = res?.data?.depositData?.employerInfo?.employerId),
+            (depositSchemaFormat.employerInfo.employeeId = res?.data?.depositData?.employerInfo?.employeeId),
+            (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
+            (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
+
+
+
             (depositSchemaFormat.serviceAmount =
               res?.data?.depositData?.serviceAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
@@ -163,7 +183,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         });
     }
   };
-  console.log(apiSchemaData,`depositschema format123`)
+  console.log(apiSchemaData, `depositschema format123`);
 
   const canceRefund = () => {
     Router.push({
@@ -220,12 +240,12 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
   console.log(paymentOrderCreate, `paymentOrderCreate`);
 
   const createPaymentOrder = async () => {
-    if(partialAmount>0){
-      if (partialAmount> 0 && partialAmount <= apiSchemaData?.totalAmount) {
+    if (partialAmount > 0) {
+      if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
         if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
-           alert("hiii")
+          
             // let depositId = res?.data?.depositId;
             paymentOrderCreate.orderRefId = res?.data?.depositId;
             //apiSchemaData.depositId = res?.data?.depositId;
@@ -307,7 +327,7 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
       }
     });
   };
-  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11")
+  console.log(apiSchemaData, "apiSchemaDataapiSchemaData11");
 
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
@@ -321,7 +341,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
-
       <BillActionCenter
         // ApiData={apiSchemaData}
         // partialAmountChange={partialAmountChange}
@@ -331,7 +350,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
 
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
-
         updateHandler={updateHandler}
         //EstimateHandler={EstimateHandler}
         partialAmountChange={partialAmountChange}
@@ -343,16 +361,23 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         createPaymentOrder={createPaymentOrder}
 
         //ReviewButtonHandler={ReviewButtonHandler}
-      />  
-        <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
+      />
+      <BillCustomerInfo customerDetails={apiSchemaData} />
+
+      {apiSchemaData?.employerInfo?.employerId === null ||
+      apiSchemaData?.employerInfo?.employerId === undefined ||
+      apiSchemaData?.employerInfo?.employerId === "" ? null : (
+        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+      )}
+
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
       <BillAddItem
         apiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
       />
-
       <ItemsList
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
@@ -362,7 +387,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         hidecancel={hidecancel}
         depositId={depositId}
       />
-
       <DepositBillTotal
         apiSchemaData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
@@ -372,7 +396,6 @@ console.log(medexDeposit,`medexDepositmedexDeposit`),
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
       />
-
       {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
       <button
