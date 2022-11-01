@@ -549,68 +549,61 @@ console.log(
 
     let openDate = moment(new Date()).unix();
     if (queryId) {
-      if(h
-        ){
-            alert("wrong")
-      // apiSchemaData.openInfo.openedAt = openDate;
-      // apiSchemaData.status = MedexOrderStatus.OPEN;
-      // apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-      // apiSchemaData.lineItems = tableItemData;
-      // apiSchemaData.customerToPay =
-      //   Math.round(apiSchemaData?.totalAmount) -
-      //   Math.round(apiSchemaData?.employerToPay);
-      // setApiSchemaData(apiSchemaData);
+      apiSchemaData.openInfo.openedAt = openDate;
+      apiSchemaData.status = MedexOrderStatus.OPEN;
+      apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+      apiSchemaData.lineItems = tableItemData;
+      apiSchemaData.customerToPay =
+        Math.round(apiSchemaData?.totalAmount) -
+        Math.round(apiSchemaData?.employerToPay);
+      setApiSchemaData(apiSchemaData);
 
-      // AHLLBilling.createOrdersData(apiSchemaData).then((res:any) => {
-      //   let orderId = res?.data?.orderId;
+      AHLLBilling.createOrdersData(apiSchemaData).then((res:any) => {
+        let orderId = res?.data?.orderId;
 
-      //   paymentOrderCreate.orderRefId = orderId;
-      //   paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-      //   paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-      //   paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay*100,
+        paymentOrderCreate.orderRefId = orderId;
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay*100,
          
-      //     console.log(
-      //       paymentOrderCreate.checkoutAmount,
-      //       dueAmount,
-      //       partialAmount,
-      //       `paymentOrderCreate11`
-      //     );
+          console.log(
+            paymentOrderCreate.checkoutAmount,
+            dueAmount,
+            partialAmount,
+            `paymentOrderCreate11`
+          );
 
-      //   if (!apiSchemaData?.checkoutId) {
-      //     console.log(paymentOrderCreate, "paymentOrderCreate1");
-      //     AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((rescheck:any) => {
-      //       if (rescheck?.data?.status === "Success") {
-      //         console.log(rescheck, "OrderCreate res");
-      //         apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
+        if (!apiSchemaData?.checkoutId) {
+          console.log(paymentOrderCreate, "paymentOrderCreate1");
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((rescheck:any) => {
+            if (rescheck?.data?.status === "Success") {
+              console.log(rescheck, "OrderCreate res");
+              apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
 
-      //         AHLLBilling.updateCheckoutIdByOrderId(
-      //           orderId,
-      //           apiSchemaData.checkoutId
-      //         )
-      //           .then((resOrder:any) => {
-      //             if (resOrder?.data?.status === "Success") {
-      //               //apiSchemaData.checkoutId = res?.data?.checkoutId;
-      //               let razorpayLink = AHLLBilling.connectRazorpaygateway(
-      //                 apiSchemaData?.checkoutId,
-      //                 apiSchemaData?.customerInfo?.phone,
-      //                 apiSchemaData?.customerInfo?.email,
-      //                 apiSchemaData?.customerInfo?.appUserId
-      //               );
-      //                router.push(razorpayLink);
-      //             }
-      //           })
-      //           .catch((err) => {
-      //             console.log(err);
-      //           });
-      //       }
-      //     });
-      //   }
-      // });
-    }else{
-      alert("upload")
-    }
-  
-  } else {
+              AHLLBilling.updateCheckoutIdByOrderId(
+                orderId,
+                apiSchemaData.checkoutId
+              )
+                .then((resOrder:any) => {
+                  if (resOrder?.data?.status === "Success") {
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                      apiSchemaData?.checkoutId,
+                      apiSchemaData?.customerInfo?.phone,
+                      apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId
+                    );
+                     router.push(razorpayLink);
+                  }
+                })
+                .catch((err) => {
+                  console.log(err);
+                });
+            }
+          });
+        }
+      });
+    } else {
       if (!apiSchemaData?.checkoutId) {
         console.log(
           paymentOrderCreate, apiSchemaData,
