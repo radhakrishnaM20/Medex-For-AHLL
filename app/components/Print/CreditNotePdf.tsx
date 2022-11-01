@@ -15,44 +15,56 @@ const CreditNotePdf = ({
   const [creditNote, setCreditNote] = useState<any>()
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  
   //const creditNoteId  = router.query?.creditNoteId;
-  const { orderId, authToken }: any = useRouter().query;
+   const { creditNoteId, authToken,orderId }: any = useRouter().query;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(loggedInUser,creditNoteId?creditNoteId:creditNoteID,"creditNoteId?creditNoteId:creditNoteID")
+
+
   useEffect(() => {
     creditNoteService
       .getCreditNoteByCrditNoteId(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        creditNoteID
+        loggedInUser?.facilites?.facilityId
+        ? loggedInUser?.facilites?.facilityId
+        : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        creditNoteId?creditNoteId:creditNoteID,
       )
       .then((response) => {
+        console.log(response,"response for credit not id")
         setCreditNote({ ...response?.data?.CreditNote });
 
         //sendWindowUrl()
       });
-      {downloadCreditNote == true? sendWindowUrl() : null}
+      //sendWindowUrl();
+       {downloadCreditNote === true? sendWindowUrl() : null}
   }, [downloadCreditNote,open,loggedInUser]);
   console.log(creditNote, "ccccccc")
 
-  const sendWindowUrl = () => {
+  const sendWindowUrl = async() => {
     setLoading(true)
     let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
-    //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
-    //+ window.location.pathname + window.location.search;
-    ahllbillingService
+    let crNote= await ahllbillingService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         saveAs(response.data,`${creditNote?.customerInfo?.fullName}_creditNote.pdf`);
-        setLoading(false)
-        // if (response?.status === 201) {
-        //   window.close();
-        // }
+        if (response?.status === 201) {
+          window.close();
+          setLoading(false)
+        }
       })
       .catch((err) => console.log(err.message));
   };
+
+  let date, month, year;
+
+date = new Date().getDate();
+month = new Date().getMonth() + 1; 
+year = new Date().getFullYear();
 
   return (
     <>
@@ -69,7 +81,7 @@ const CreditNotePdf = ({
 
           </div>
           <div className="self-center">
-            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${new Date().toLocaleDateString()}`}</p>
+            <p className="text-sm text-gray-500 text-center mt-4 mr-4">{`Date : ${date + "/" + month + "/" +year}`}</p>
           </div>
           {/* <div className="flex col pr-6">
           </div> */}
@@ -304,7 +316,7 @@ const CreditNotePdf = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {creditNote?.creditAmount}
+                {Math.round(creditNote?.creditAmount)}
               </div>
             </dd>
           </div>
