@@ -85,12 +85,17 @@ export default function CreateDeposit() {
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
+        depositSchemaFormat.checkoutId =null
 
-        (depositSchemaFormat.employerInfo.employerId = medexDeposit?.data?.ahllVisit?.employerInfo?.employerId);
-        (depositSchemaFormat.employerInfo.employerName = medexDeposit?.data?.ahllVisit?.employerInfo?.employerName);
-        (depositSchemaFormat.employerInfo.documents = medexDeposit?.data?.ahllVisit?.employerInfo?.documents);
-        // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
-        (depositSchemaFormat.employerInfo.employeeId = medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId)
+      depositSchemaFormat.employerInfo.employerId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerId;
+      depositSchemaFormat.employerInfo.employerName =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employerName;
+      depositSchemaFormat.employerInfo.documents =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.documents;
+      // (depositSchemaFormat.employerInfo.employerAddress = medexDeposit?.data?.ahllVisit?.employerInfo?.employerAddress)
+      depositSchemaFormat.employerInfo.employeeId =
+        medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
 
       // (depositSchemaFormat.convertedInfo = []);
       depositSchemaFormat.facilityInfo = {
@@ -108,8 +113,7 @@ export default function CreateDeposit() {
         .then((res) => {
           localStorage.setItem("depositId", depositId);
           //   setDepositId1(depositId)
-          console.log(res?.data?.depositData?.depositId, `medexDeposit`);
-          console.log(res?.data?.depositData, `medexDepositStatus`);
+          console.log(res?.data?.depositData, `Deposit data api call`);
 
           (depositSchemaFormat.depositId = depositId),
             (depositSchemaFormat.clientId = ""),
@@ -144,6 +148,15 @@ export default function CreateDeposit() {
             (depositSchemaFormat.referralInfo.referrerName =
               res?.data?.depositData?.referralInfo?.referrerName),
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
+
+            (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),
+            (depositSchemaFormat.employerInfo.employerId = res?.data?.depositData?.employerInfo?.employerId),
+            (depositSchemaFormat.employerInfo.employeeId = res?.data?.depositData?.employerInfo?.employeeId),
+            (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
+            (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
+
+
+
             (depositSchemaFormat.serviceAmount =
               res?.data?.depositData?.serviceAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
@@ -163,8 +176,8 @@ export default function CreateDeposit() {
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
           depositSchemaFormat.amount = res?.data?.depositData?.amount;
-
-          console.log(res, "deposits response from api");
+          depositSchemaFormat.checkoutId =null
+          console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(res?.data?.depositData?.skus);
           setApiSchemaData(depositSchemaFormat);
         });
@@ -199,8 +212,8 @@ export default function CreateDeposit() {
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
     webhookUrl: depositservice.successCallback(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
@@ -232,106 +245,66 @@ export default function CreateDeposit() {
         if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
-            console.log(res, "OrderCreate res");
-            let depositId = res?.data?.depositId;
-            paymentOrderCreate.orderRefId = depositId;
-            apiSchemaData.depositId = res?.data?.depositId;
-
+          
+            // let depositId = res?.data?.depositId;
+            paymentOrderCreate.orderRefId = res?.data?.depositId;
+            //apiSchemaData.depositId = res?.data?.depositId;
+            paymentOrderCreate.successCallback= `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`
+            paymentOrderCreate.failureCallback= `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`
             paymentOrderCreate.checkoutAmount = partialAmount
               ? Math.round(partialAmount * 100)
               : 0;
-            console.log(apiSchemaData?.checkoutId, "checkoutId ");
-            if (!apiSchemaData?.checkoutId) {
+              
+            console.log(paymentOrderCreate, "checkoutId 111");
               AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then(
                 (res) => {
                   if (res?.data?.status === "Success") {
-                    apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    setApiSchemaData(apiSchemaData);
-                    AHLLBilling.updateCheckoutIdByOrderId(
-                      depositId,
-                      apiSchemaData.checkoutId
-                    )
-                      .then((res) => {
-                        if (res?.data?.status === "Success") {
-                          console.log(res, `updateCheckoutIdByOrderId`);
-                          //apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                    console.log(res?.data, "paymentcheckout")
+                      apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                            apiSchemaData?.checkoutId,
+                            res?.data?.checkoutId,
                             apiSchemaData?.customerInfo?.phone,
                             apiSchemaData?.customerInfo?.email,
                             apiSchemaData?.customerInfo?.appUserId
                           );
-                          router.push(razorpayLink);
-                        }
-                      })
-                      .catch((err) => {
-                        console.log(err);
-                      });
+                        router.push(razorpayLink);
+                        
+                   
                   }
                 }
               );
-            }
+            return
           });
         }
-        if (
-          depositId &&
-          partialAmount > apiSchemaData?.amountPaid - apiSchemaData?.amount
-        ) {
-          console.log(apiSchemaData, "workingg :)");
-          setAlertMessage(
-            "You cannot deposit more than " +
-              (apiSchemaData?.amountPaid - apiSchemaData?.amount)
-          );
+        if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
+          console.log(apiSchemaData, "workingg :)" );
+          setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
           setOpen(true);
-          return;
-        } else {
-          if (!apiSchemaData?.checkoutId) {
+          return
+         }
+         else {
+          if (!apiSchemaData?.checkoutId) {          
             AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then(
               (res) => {
                 if (res?.data?.status === "Success") {
-                  console.log(res, "OrderCreate res");
-                  apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-                  AHLLBilling.updateCheckoutIdByOrderId(
-                    apiSchemaData?.orderId,
-                    apiSchemaData?.checkoutId
-                  )
-                    .then((res) => {
-                      if (res?.data?.status === "Success") {
-                        //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                         let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                          apiSchemaData?.checkoutId,
+                          res?.data?.checkoutId,
                           apiSchemaData?.customerInfo?.phone,
                           apiSchemaData?.customerInfo?.email,
                           apiSchemaData?.customerInfo?.appUserId
                         );
-                        router.push(razorpayLink);
-                      }
-                    })
-                    .catch((err) => {
-                      console.log(err);
-                    });
+                      router.push(razorpayLink);             
                 }
-              }
-            );
-          } else {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              apiSchemaData?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            router.push(razorpayLink);
+              })
           }
         }
       } else {
-        console.log(apiSchemaData?.totalAmount, "workingg :)");
-        setAlertMessage(
-          "You cannot deposit more than " + apiSchemaData?.totalAmount
-        );
+        setAlertMessage("You cannot deposit more than " + apiSchemaData?.totalAmount);
         setOpen(true);
-      }
-    } else {
+      }     
+   }    
+    else{
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
@@ -389,7 +362,8 @@ export default function CreateDeposit() {
 
         //ReviewButtonHandler={ReviewButtonHandler}
       />
-      <BillCustomerInfo customerDetails={apiSchemaData} />{" "}
+      <BillCustomerInfo customerDetails={apiSchemaData} />
+
       {apiSchemaData?.employerInfo?.employerId === null ||
       apiSchemaData?.employerInfo?.employerId === undefined ||
       apiSchemaData?.employerInfo?.employerId === "" ? null : (

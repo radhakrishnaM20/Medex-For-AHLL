@@ -742,6 +742,7 @@ const RetailBill = () => {
                 ? Math.round(partialAmount * 100)
                 : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
             console.log(paymentOrderCreate, "schema passing in !checkoutId");
+            
             AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
               if (res?.data?.status === "Success") {
                 console.log(res, "OrderCreate res");
