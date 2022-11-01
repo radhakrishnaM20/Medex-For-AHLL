@@ -58,7 +58,7 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
               ))}
             </dd> :
             <p className="mt-1 text-sm text-gray-900"> No Documents Available </p> }
-            <dd className="mt-1 text-sm text-gray-900">
+            {/* <dd className="mt-1 text-sm text-gray-900">
               {sponsorInfo?.documents?.map((doc: any) => (
                 <ul
                   role="list"
@@ -86,7 +86,7 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
                   </li>
                 </ul>
               ))}
-            </dd>
+            </dd> */}
           </div>
         </dl>
       </div>
