@@ -62,6 +62,7 @@ const BillActionCenter = ({
   ApiData,
   updateHandler,
   EstimateHandler,
+  creditNoteID,
   setShowEstimateModal,
   partialAmountChange,
   canceRefund,
@@ -600,7 +601,7 @@ const BillActionCenter = ({
 
   const printCreditNote = () => {
     window.open(
-      `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
+      `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
     );
   };
 
@@ -1224,11 +1225,6 @@ const BillActionCenter = ({
               {totalRefundedAmount > 0 ? (
                 <button
                   onClick={printCreditNote}
-                  // style={{
-                  //   // backgroundColor: disable ? "#6B7AA1" : "",
-                  //   pointerEvents: "initial", // disable ? "none" : "initial",
-                  //   // color: disable ? "lightgrey" : "",
-                  // }}
                   type="submit"
                   className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
