@@ -175,8 +175,10 @@ export default function FullfillmentSlider({ show,
 
                                                                                                                 <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                                                                                                     <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10  text-gray-500 capitalize"}>
-                                                                                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
+                                                                                                                        {event?.subStatus + ", " }
                                                                                                                     </p>
+                                                                                                                    {" "}
+                                                                                                                    <p className='text-sm text-gray-500 capitalize ml-1.5 font-bold'>{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                                 </div>
 
                                                                                                             </div>

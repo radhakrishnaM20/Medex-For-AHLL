@@ -18,7 +18,7 @@ class CONFIG {
 
        url: "https://orders.play.medeintegra.dev",
 
-      // url: "http://localhost:3002",
+       //url: "http://localhost:3002",
 
       path: {
         exchangeToken: "ahll/token/exchange",
@@ -38,8 +38,27 @@ class CONFIG {
         },
       },
     };
-    this.getAudience();
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "http://localhost:3002";
+
+        break;
+      case "play":
+         //configObj.url = "http://localhost:3002";
+        configObj.url = "https://orders.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://orders.play.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://orders.play.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://orders.play.medeintegra.dev";
+        break;
+    }
     return configObj;
+  
   }
 }
 
