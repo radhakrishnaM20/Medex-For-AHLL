@@ -37,7 +37,7 @@ export default function Deposits() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(tableItemData, "table item data schema for tax")
+  console.log(tableItemData, "table item data schema for tax");
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
@@ -47,7 +47,7 @@ console.log(tableItemData, "table item data schema for tax")
 
     const medexDeposit: any = await depositservice
       .getDepositsByDepositId(depositId)
-      .then((res:any) => {
+      .then((res: any) => {
         setApiData(res?.data?.depositData);
         console.log(res?.data?.depositData, `medexDeposit`);
         (depositSchemaFormat.orderId = null),
@@ -93,8 +93,18 @@ console.log(tableItemData, "table item data schema for tax")
         depositSchemaFormat.openInfo.description = "";
         // res?.data?.depositData?.openInfo?.description;
 
-        depositSchemaFormat.closedInfo.closedAt =
-          res?.data?.depositData?.closedInfo?.closedAt;
+        (depositSchemaFormat.employerInfo.documents =
+          res?.data?.depositData?.employerInfo?.documents),
+          (depositSchemaFormat.employerInfo.employerId =
+            res?.data?.depositData?.employerInfo?.employerId),
+          (depositSchemaFormat.employerInfo.employeeId =
+            res?.data?.depositData?.employerInfo?.employeeId),
+          (depositSchemaFormat.employerInfo.employerName =
+            res?.data?.depositData?.employerInfo?.employerName),
+          (depositSchemaFormat.employerInfo.employerAddress =
+            res?.data?.depositData?.employerInfo?.employerAddress),
+          (depositSchemaFormat.closedInfo.closedAt =
+            res?.data?.depositData?.closedInfo?.closedAt);
         depositSchemaFormat.closedInfo.closedBy =
           res?.data?.depositData?.closedInfo?.closedBy;
         depositSchemaFormat.closedInfo.description =
@@ -117,10 +127,7 @@ console.log(tableItemData, "table item data schema for tax")
         setDefaultCheck(res?.data?.depositData);
 
         res?.data?.depositData?.skus.map((contest: any) => {
-          console.log(
-            contest,
-            "tableItemData?.[0]?.itemType"
-          );
+          console.log(contest, "tableItemData?.[0]?.itemType");
 
           let lineItems = {
             checked: contest?.checked,
@@ -174,7 +181,7 @@ console.log(tableItemData, "table item data schema for tax")
         setListItems(res?.data?.depositData?.skus);
         setTableItemData(depositSku);
       });
-      console.log(tableItemData, "hhhhhhhh")
+    console.log(tableItemData, "hhhhhhhh");
 
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
@@ -229,16 +236,15 @@ console.log(tableItemData, "table item data schema for tax")
               ),
               group: selectedOrderItems[j].skuGroup.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
-            //  taxGroupInfo: selectedOrderItems[j].taxInfo,
+              //  taxGroupInfo: selectedOrderItems[j].taxInfo,
 
               taxGroupInfo: {
-                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId ? 
-                selectedOrderItems[j].taxGroup.taxGroupId:
-                selectedOrderItems[j].taxGroupId,
-                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName ?
-                selectedOrderItems[j].taxGroup.taxGroupName :
-                selectedOrderItems[j].taxGroupName
-                ,
+                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId
+                  ? selectedOrderItems[j].taxGroup.taxGroupId
+                  : selectedOrderItems[j].taxGroupId,
+                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName
+                  ? selectedOrderItems[j].taxGroup.taxGroupName
+                  : selectedOrderItems[j].taxGroupName,
               },
               // taxGroupInfo: {
               //   taxGroupId: selectedOrderItems[j].sku?.taxGroup?.taxGroupId
@@ -248,7 +254,7 @@ console.log(tableItemData, "table item data schema for tax")
               //     ? contest?.sku?.taxGroup?.taxGroupName
               //     : contest?.taxGroup?.taxGroupName,
               // },
-              
+
               discountInfo: selectedOrderItems[j].discountInfo,
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(
@@ -329,72 +335,70 @@ console.log(tableItemData, "table item data schema for tax")
 
   return (
     <>
-    <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
-      <div>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div className="float-right md:flex md:items-center md:justify-end">
-        <div className=" mt-12 flex md:mt-0 md:ml-8">
-          {tableItemData?.[0]?.inclusions.length > 0 ||
-          selectedOrderItems.length ? (
-            <button
-              type="button"
-              onClick={createOrder}
-              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Create Order
-            </button>
-          ) : null}
+      <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
+        <div>
+          <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
+          />
         </div>
-      </div>
+        <div className="float-right md:flex md:items-center md:justify-end">
+          <div className=" mt-12 flex md:mt-0 md:ml-8">
+            {tableItemData?.[0]?.inclusions.length > 0 ||
+            selectedOrderItems.length ? (
+              <button
+                type="button"
+                onClick={createOrder}
+                className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              >
+                Create Order
+              </button>
+            ) : null}
+          </div>
+        </div>
 
-      {/* <BillActionCenter
+        {/* <BillActionCenter
          proceedToCheckOut={proceedToCheckOut}
          createOrder={createOrder}
         /> */}
         <BillCustomerInfo customerDetails={apiSchemaData} />
-      <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
-      <DepositItemsList
-        ApiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        setTableItemData={setTableItemData}
-        tableItemData={tableItemData}
-        setHideCancel={setHideCancel}
-        hidecancel={hidecancel}
-        mappedItems={mappedItems}
-        setMappedItems={setMappedItems}
-        isDiscountEnabled={getDiscountStatus}
-        getInclusionsAmount={getInclusionsAmount}
-        getLineItems={getLineItems}
-        defaultCheck={defaultCheck}
-        incLineitems={incLineitems}
-        setIncLineitems={setIncLineitems}
-        selectedOrderItems={selectedOrderItems}
-        setSelectedOrderItems={setSelectedOrderItems}
-        // ordersList={ordersList}
-        setOrdersListFromChild={setOrdersListFromChild}
-        ordersListFromChild={ordersListFromChild}
-        setDepositTotal={setDepositTotal}
-      />
+        <DepositItemsList
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
+          isDiscountEnabled={getDiscountStatus}
+          getInclusionsAmount={getInclusionsAmount}
+          getLineItems={getLineItems}
+          defaultCheck={defaultCheck}
+          incLineitems={incLineitems}
+          setIncLineitems={setIncLineitems}
+          selectedOrderItems={selectedOrderItems}
+          setSelectedOrderItems={setSelectedOrderItems}
+          // ordersList={ordersList}
+          setOrdersListFromChild={setOrdersListFromChild}
+          ordersListFromChild={ordersListFromChild}
+          setDepositTotal={setDepositTotal}
+        />
 
-      <DepositBillTotal
-        inclAmt={incAmt}
-        apiSchemaData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
-        hidecancel={hidecancel}
-        ApiData={apiSchemaData}
-        mappedItems={mappedItems}
-        selectedOrderItems={selectedOrderItems}
-        depositTotal={depositTotal}
-      />
-      
-     
+        <DepositBillTotal
+          inclAmt={incAmt}
+          apiSchemaData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          tableItemData={tableItemData}
+          hidecancel={hidecancel}
+          ApiData={apiSchemaData}
+          mappedItems={mappedItems}
+          selectedOrderItems={selectedOrderItems}
+          depositTotal={depositTotal}
+        />
       </div>
     </>
   );
