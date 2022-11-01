@@ -624,6 +624,7 @@ const ViewCustomPage = () => {
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
           window.close();
         }
+        getData()
       } else {
         // alert("something went wrong");
         setTitleDatavalue("Something went wrong");

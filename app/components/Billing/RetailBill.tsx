@@ -563,11 +563,13 @@ const RetailBill = () => {
           // });
           // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
+        getData()
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
     });
+
   };
 
   const UpdateOrdersData = () => {

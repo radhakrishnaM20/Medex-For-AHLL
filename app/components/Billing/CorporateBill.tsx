@@ -498,6 +498,7 @@ const CorporateBill = () => {
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
         }
+        getData()
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
