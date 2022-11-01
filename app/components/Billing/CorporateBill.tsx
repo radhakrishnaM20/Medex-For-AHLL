@@ -529,21 +529,7 @@ const CorporateBill = () => {
   };
 
  
-const validation = () =>{
-  
-}
-console.log(
-  billInstructions?.length >0 ?
-  billInstructions?.map((docs:any)=>(
-  apiSchemaData?.supportedDocuments.map((res:any)=>{
-   if(docs?.title === res?.documentFor && docs?.isDocumentRequired ==="true" &&  res.url?.length >0 ){
-   "heelo"
-  }
-  else{
-  "hi"
-  }
-  })      
-  )) : "nu  ", "schema passing");
+
 
   const createPaymentOrder = async () => {
 
@@ -605,11 +591,7 @@ console.log(
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        console.log(
-          paymentOrderCreate, apiSchemaData,
-          apiSchemaData.customerToPay,
-          `paymentOrderCreate123`
-        );
+        
         paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
