@@ -428,10 +428,8 @@ export const SearchCommandPalette = ({
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
-                          pathname: configService.getUsersRegisterAppUrl(),
-                          query: {
-                            uhid: selectedUhid,
-                          },
+                          pathname: "/Registrations/registrationDashboard",
+                          query: { userPhoneNumber: phnNumber },
                         });
                       }}
                     >

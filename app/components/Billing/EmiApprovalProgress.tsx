@@ -241,7 +241,8 @@ const EmiApprovalProgress = () => {
 
   return (
     <>
-      <div>
+    <div className="flex flex-col max-h-[47rem] overflow-y-auto">
+      <div >
         <DailogBox
           open={open}
           setOpen={setOpen}
@@ -258,6 +259,7 @@ const EmiApprovalProgress = () => {
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
+
 
       {apiSchemaData?.employerInfo?.employerId === null ||
       apiSchemaData?.employerInfo?.employerId === undefined ||
@@ -299,6 +301,7 @@ const EmiApprovalProgress = () => {
           setTotalRefundedAmount={setTotalRefundedAmount}
         />
       </div>
+    </div>
     </>
   );
 };
