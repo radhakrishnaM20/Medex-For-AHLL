@@ -28,7 +28,7 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
             <dt className="text-sm font-medium text-gray-500">
               Supporting Documents
             </dt>
-            {sponsorInfo.documents.length > 0 ? <dd className="mt-1 text-sm text-gray-900">
+            {sponsorInfo?.documents?.length > 0 ? <dd className="mt-1 text-sm text-gray-900">
               {sponsorInfo?.documents?.map((doc: any) => (
                 <ul
                   role="list"
