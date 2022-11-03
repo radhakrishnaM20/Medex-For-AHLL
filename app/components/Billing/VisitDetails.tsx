@@ -1,8 +1,5 @@
-import { Dialog, Transition } from "@headlessui/react";
-import { ExclamationIcon } from "@heroicons/react/outline";
-import { Fragment, useEffect, useState } from "react";
-import iamService from "../../services/iam.service";
-import { useRouter } from "next/router";
+
+import {  useState } from "react";
 import { CheckCircleIcon } from "@heroicons/react/solid";
 const VisitDetails = ({
   open,
@@ -17,6 +14,7 @@ const VisitDetails = ({
   const [rateCardIds, setRateCardIds] = useState();
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
+  const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
 
   const selectReview = () => {
     let tempItem: any = { ...selectedDoctorDetails };
@@ -52,7 +50,7 @@ const VisitDetails = ({
   };
 
   {
-    console.log(!visitData?.visitDetails?.length, "varification");
+    console.log(visitData, "varification");
   }
   return (
     <div>
@@ -130,14 +128,15 @@ const VisitDetails = ({
               </tbody>
             </table>
           </div>
-          <div className="mt-3 flex justify-end">
+          {visitData?.visitType==VisitType.REVIEW_VISIT ?   <div className="mt-3 flex justify-end">
             <button
               onClick={() => selectReview()}
               className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
             >
               Review visit
             </button>
-          </div>
+          </div>:null }
+        
         </div>
       ) : null}
 
