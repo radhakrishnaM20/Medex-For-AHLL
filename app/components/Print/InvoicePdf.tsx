@@ -11,13 +11,10 @@ const Invoicepdf = ({
   setDownload,
   open,
   setOpen,
-  printInvoicePdf,
-  setPrintInvoicePdf,
 }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken }: any = useRouter().query;
   console.log(download, "downloadPFFFF");
-  //alert(printInvoicePdf)
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );

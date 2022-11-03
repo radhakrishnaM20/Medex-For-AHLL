@@ -48,7 +48,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(selectedAgreement, "corporateAgreements");
+  console.log(selectedAgreement,billInstructions, "corporateAgreements");
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
