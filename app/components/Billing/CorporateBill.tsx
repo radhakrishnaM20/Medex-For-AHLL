@@ -89,7 +89,7 @@ const CorporateBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
-  const [orderId,setOrderId]=useState('')
+  const [orderId, setOrderId] = useState('')
   const [billInstructions, setBillInstructions] = useState("");
 
   let estimateRoutingStatus = false;
@@ -279,7 +279,7 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
-        apiSchemaData.checkoutId=null;
+        apiSchemaData.checkoutId = null;
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -425,7 +425,7 @@ const CorporateBill = () => {
     sponshipAmount,
     dueAmount,
     Number(paidAmount),
-    partialAmount,apiSchemaData.customerToPay,
+    partialAmount, apiSchemaData.customerToPay,
     "sponshipAmount-partialAmount"
   );
   //console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
@@ -474,9 +474,9 @@ const CorporateBill = () => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } 
+        }
         else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-        } 
+        }
         else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -498,6 +498,7 @@ const CorporateBill = () => {
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
         }
+        getData()
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
@@ -528,7 +529,7 @@ const CorporateBill = () => {
     );
   };
 
- 
+
 
 
   const createPaymentOrder = async () => {
@@ -544,14 +545,14 @@ const CorporateBill = () => {
         Math.round(apiSchemaData?.employerToPay);
       setApiSchemaData(apiSchemaData);
 
-      AHLLBilling.createOrdersData(apiSchemaData).then((res:any) => {
+      AHLLBilling.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
 
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay*100,
-         
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100,
+
           console.log(
             paymentOrderCreate.checkoutAmount,
             dueAmount,
@@ -561,7 +562,7 @@ const CorporateBill = () => {
 
         if (!apiSchemaData?.checkoutId) {
           console.log(paymentOrderCreate, "paymentOrderCreate1");
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((rescheck:any) => {
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((rescheck: any) => {
             if (rescheck?.data?.status === "Success") {
               console.log(rescheck, "OrderCreate res");
               apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
@@ -570,7 +571,7 @@ const CorporateBill = () => {
                 orderId,
                 apiSchemaData.checkoutId
               )
-                .then((resOrder:any) => {
+                .then((resOrder: any) => {
                   if (resOrder?.data?.status === "Success") {
                     //apiSchemaData.checkoutId = res?.data?.checkoutId;
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -579,7 +580,7 @@ const CorporateBill = () => {
                       apiSchemaData?.customerInfo?.email,
                       apiSchemaData?.customerInfo?.appUserId
                     );
-                     router.push(razorpayLink);
+                    router.push(razorpayLink);
                   }
                 })
                 .catch((err) => {
@@ -591,7 +592,7 @@ const CorporateBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        
+
         paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
@@ -602,7 +603,7 @@ const CorporateBill = () => {
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
             )
-              .then((res:any) => {
+              .then((res: any) => {
                 if (res?.data?.status === "Success") {
                   //apiSchemaData.checkoutId = res?.data?.checkoutId;
                   let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -720,6 +721,26 @@ const CorporateBill = () => {
 
       return;
     }
+    const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+
+    console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
+
+    // validating corporate mandatory supported documents
+    if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage('Please upload the supported documents....!');
+      return;
+    }
+    else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
+      const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
+      if (validate.length === 0) {
+        setAlertMessageStatus(true);
+        setAlertMessage('Please upload the supported documents....!');
+        return;
+      }
+    }
+    // upto here
+
     updateOrderDetails();
   };
 
@@ -761,6 +782,26 @@ const CorporateBill = () => {
       setAlertMessage("Please add services against the order ...!");
     } else {
       setLoading(true);
+      // validating corporate mandatory supported documents
+      const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+
+      console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
+
+      if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
+        setAlertMessageStatus(true);
+        setAlertMessage('Please upload the supported documents....!');
+        return;
+      }
+      else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
+        const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
+        if (validate.length === 0) {
+          setAlertMessageStatus(true);
+          setAlertMessage('Please upload the supported documents....!');
+          setLoading(false);
+          return;
+        }
+      }
+      // upto here
       createPaymentOrder();
     }
   };
@@ -801,19 +842,19 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  useEffect(()=>{
-    if(router?.query?.visitId && orderId){
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
       console.log('calling condition')
 
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
       );
-      router.query.orderId=orderId
-      router.query.visitId=null
+      router.query.orderId = orderId
+      router.query.visitId = null
     }
-  },[orderId])
+  }, [orderId])
 
   return (
     <>
@@ -864,8 +905,8 @@ const CorporateBill = () => {
             documentsRequired={documentsRequired}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
-            totalRefundedAmount = {totalRefundedAmount}
-            setTotalRefundedAmount = {setTotalRefundedAmount}
+            totalRefundedAmount={totalRefundedAmount}
+            setTotalRefundedAmount={setTotalRefundedAmount}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -920,8 +961,8 @@ const CorporateBill = () => {
                   setCheckoutHide={setCheckoutHide}
                   totalRefundableAmount={totalRefundableAmount}
                   setTotalRefundableAmount={setTotalRefundableAmount}
-                  totalRefundedAmount = {totalRefundedAmount}
-                  setTotalRefundedAmount = {setTotalRefundedAmount}
+                  totalRefundedAmount={totalRefundedAmount}
+                  setTotalRefundedAmount={setTotalRefundedAmount}
                   cancelledItems={cancelledItems}
 
                 />
