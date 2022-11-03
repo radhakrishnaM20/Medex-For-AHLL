@@ -294,21 +294,7 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              // Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-              Router.push(`/cancellation/cancellationDashboard`);
-            } else if (
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-            ) {
-              // Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-              Router.push(`/cancellation/cancellationDashboard`);
-            } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              // Router.push(
-              //   `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-              // );
-              Router.push(`/cancellation/cancellationDashboard`);
-
-            }
+            Router.push(`/cancellation/cancellationDashboard`);
             AHLLBilling.deleteLineItem(deletedItemsSchema);
 
             AHLLBilling.updateCancelledLineItems(orderLineItem);
@@ -386,17 +372,18 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-            } else if (
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-            ) {
-              Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-            } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              Router.push(
-                `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-              );
-            }
+            // if (ApiData?.orderType === MedexOrderType.RETAIL) {
+            //   Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+            // } else if (
+            //   ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+            // ) {
+            //   Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+            // } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+            //   Router.push(
+            //     `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
+            //   );
+            // }
+            Router.push(`/cancellation/cancellationDashboard`);
             // AHLLBilling.updateCancelledLineItems(cancelSchema);
 
             AHLLBilling.deleteLineItem(deletedItemsSchema);
