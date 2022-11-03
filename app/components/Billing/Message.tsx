@@ -310,6 +310,7 @@ const Message = ({
               type="text"
               name="upiId"
               id="upiId"
+              maxLength={50}
               onChange={(e) => getUpiDetails(e)}
               value={refundDetailsUpi?.upiId}
               // {creditAt.details.upiId}
@@ -323,6 +324,7 @@ const Message = ({
       {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
       <div className="w-full">
         <textarea
+          maxLength={200}
           cols={50}
           rows={2}
           value={reason}
