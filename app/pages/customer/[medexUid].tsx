@@ -172,9 +172,7 @@ export default function MedexUid() {
         SetPrisamuhid(medexUser?.prismUHID);
         setRegistrationInfo({ registrationFeeRequired: medexUser?.registrationInfo?.registrationFeeRequired, registrationFee: Number(medexUser?.registrationInfo?.registrationFee), registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus });
 
-
     };
-    console.log(registrationInfo, "RegFeeHandler")
 
     useEffect(() => {
         displayuserDetails();
@@ -329,36 +327,41 @@ export default function MedexUid() {
                                         <dt className="text-sm font-medium text-gray-500">
                                             Supporting Documents
                                         </dt>
+                                        {/* {medexUser?.employerInfo?.documents?.length > 0 ?  */}
                                         <dd className="mt-1 text-sm text-gray-900">
-                                            {medexUser?.employerInfo?.documents?.map((doc: any, idx: any) => (
-                                                <ul
-                                                    key={idx}
-                                                    role="list"
-                                                    className="border border-gray-200 rounded-md divide-y divide-gray-200"
-                                                >
-                                                    <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                                                        <div className="w-0 flex-1 flex items-center">
-                                                            <PaperClipIcon
-                                                                className="flex-shrink-0 h-5 w-5 text-gray-400"
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span className="ml-2 flex-1 w-0 truncate">
-                                                                {doc.name}
-                                                            </span>
-                                                        </div>
-                                                        <div className="ml-4 flex-shrink-0">
-                                                            <a
-                                                                href={doc.url}
-                                                                target="_blank"
-                                                                className="font-medium text-primary-600 hover:text-primary-500" rel="noreferrer"
-                                                            >
-                                                                Open
-                                                            </a>
-                                                        </div>
-                                                    </li>
-                                                </ul>
-                                            ))}
-                                        </dd>
+                                        {medexUser?.employerInfo?.documents?.map((doc: any, idx: any) => (
+                                            <ul
+                                                key={idx}
+                                                role="list"
+                                                className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                                            >
+                                                <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                                    <div className="w-0 flex-1 flex items-center">
+                                                        <PaperClipIcon
+                                                            className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <span className="ml-2 flex-1 w-0 truncate">
+                                                            {doc.name}
+                                                        </span>
+                                                    </div>
+                                                    <div className="ml-4 flex-shrink-0">
+                                                        <a
+                                                            href={doc.url}
+                                                            target="_blank"
+                                                            className="font-medium text-primary-600 hover:text-primary-500" rel="noreferrer"
+                                                        >
+                                                            Open
+                                                        </a>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                        ))}
+                                    </dd> 
+                                    {/* :
+                                    <p className="mt-1 text-sm text-gray-900">No Documents avialable. </p>
+                                    } */}
+                                        
                                     </div>
                                 </dl>
                             </div>
