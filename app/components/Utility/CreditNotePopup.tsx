@@ -12,15 +12,9 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
 
   const sendWindowUrl = () => {
     setDownloadCreditNote(true);
-    //alert("Hello")
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    // window.open(
-    //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
   };
+
+ //alert(creditNoteID)
 
   return (
     <Transition.Root show={open} as={Fragment}>
