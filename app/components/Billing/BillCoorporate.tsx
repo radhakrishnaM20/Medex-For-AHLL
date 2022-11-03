@@ -379,7 +379,7 @@ const BillInfo = ({
             ) : (
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
               >
                 {apiData?.agreementInfo.agreementName}
               </label>
