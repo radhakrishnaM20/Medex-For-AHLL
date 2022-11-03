@@ -723,7 +723,7 @@ const CorporateBill = () => {
     }
     const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
 
-    console.log(billInstructionsRequired,apiSchemaData.supportedDocuments,"validate1");
+    console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
 
     // validating corporate mandatory supported documents
     if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
@@ -731,17 +731,17 @@ const CorporateBill = () => {
       setAlertMessage('Please upload the supported documents....!');
       return;
     }
-    else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0){
+    else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
       const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
-     if(validate.length===0){
-      setAlertMessageStatus(true);
-      setAlertMessage('Please upload the supported documents....!');
-      return;
-     }
+      if (validate.length === 0) {
+        setAlertMessageStatus(true);
+        setAlertMessage('Please upload the supported documents....!');
+        return;
+      }
     }
     // upto here
-    
-     updateOrderDetails();
+
+    updateOrderDetails();
   };
 
   const EstimateHandler = () => {
@@ -782,6 +782,26 @@ const CorporateBill = () => {
       setAlertMessage("Please add services against the order ...!");
     } else {
       setLoading(true);
+      // validating corporate mandatory supported documents
+      const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+
+      console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
+
+      if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
+        setAlertMessageStatus(true);
+        setAlertMessage('Please upload the supported documents....!');
+        return;
+      }
+      else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
+        const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
+        if (validate.length === 0) {
+          setAlertMessageStatus(true);
+          setAlertMessage('Please upload the supported documents....!');
+          setLoading(false);
+          return;
+        }
+      }
+      // upto here
       createPaymentOrder();
     }
   };
