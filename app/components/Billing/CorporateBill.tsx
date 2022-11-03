@@ -783,6 +783,10 @@ const CorporateBill = () => {
     } else {
       setLoading(true);
       // validating corporate mandatory supported documents
+      const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+
+      console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
+
       if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage('Please upload the supported documents....!');
