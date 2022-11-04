@@ -58,6 +58,7 @@ export const SearchCommandPalette = ({
         setDataFound("No");
       }
 
+
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
         users?.data?.user?.appUserInfo?.capturePicture ||
@@ -428,10 +429,8 @@ export const SearchCommandPalette = ({
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
-                          pathname: configService.getUsersRegisterAppUrl(),
-                          query: {
-                            uhid: selectedUhid,
-                          },
+                          pathname: "/Registrations/registrationDashboard",
+                          query: { userPhoneNumber: phnNumber },
                         });
                       }}
                     >

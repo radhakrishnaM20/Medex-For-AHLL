@@ -563,11 +563,13 @@ const RetailBill = () => {
           // });
           // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
+        getData()
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
     });
+
   };
 
   const UpdateOrdersData = () => {
@@ -912,7 +914,6 @@ const RetailBill = () => {
   };
 
   const [creditNoteId, setCreditNoteId] = useState<any>();
-
   const getCreditNoteByPatientId = async () => {
     console.log(loggedInUser, "loggedinUser");
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
@@ -922,7 +923,7 @@ const RetailBill = () => {
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
-        console.log(creditNoteData, "creditNoteData");
+        console.log(creditNoteData?.creditNoteId, "creditNoteData");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
@@ -934,6 +935,7 @@ const RetailBill = () => {
 
   const canceRefund = () => {
     setCreditNotePopup(true);
+    
   };
 
   console.log(regLineItemsData, "RegLineItemSData");
@@ -1359,6 +1361,7 @@ const RetailBill = () => {
         <div className="border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
+            creditNoteID={creditNoteId}
             EstimateHandler={EstimateHandler}
             updateHandler={updateHandler}
             partialAmountChange={partialAmountChange}

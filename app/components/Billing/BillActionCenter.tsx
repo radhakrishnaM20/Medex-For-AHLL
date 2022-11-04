@@ -62,6 +62,7 @@ const BillActionCenter = ({
   ApiData,
   updateHandler,
   EstimateHandler,
+  creditNoteID,
   setShowEstimateModal,
   partialAmountChange,
   canceRefund,
@@ -600,7 +601,10 @@ const BillActionCenter = ({
 
   const printCreditNote = () => {
     window.open(
-      `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
+      //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
+      `https://ahll.play.medeintegra.app/print/creditNotePdf?facilityId=${loggedInUser?.facilites?.facilityId
+      ? loggedInUser?.facilites?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
     );
   };
 
@@ -633,17 +637,17 @@ const BillActionCenter = ({
         show={showModal}
       >
         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
-          <div className="px-4 py-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              View Log Details
-            </h3>
+          <div className="px-4 py-4">
+            <h5 className="text-md leading-6 font-medium text-gray-900">
+              View Log Details 
+            </h5>
           </div>
 
           {/* <div className="px-4 sm:px-6 lg:px-8"> */}
 
-          <div className="mt-8 flex flex-col">
+          <div className="flex flex-col">
             <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+              <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">
                     <thead className="bg-gray-50">
@@ -1224,11 +1228,6 @@ const BillActionCenter = ({
               {totalRefundedAmount > 0 ? (
                 <button
                   onClick={printCreditNote}
-                  // style={{
-                  //   // backgroundColor: disable ? "#6B7AA1" : "",
-                  //   pointerEvents: "initial", // disable ? "none" : "initial",
-                  //   // color: disable ? "lightgrey" : "",
-                  // }}
                   type="submit"
                   className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >

@@ -21,7 +21,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <dt className="text-sm font-medium text-gray-500">
             Customer Identifier
           </dt>
-          <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+          <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex underline">
             <button
               onClick={() => Router.push(`/customer/${customerDetails?.customerInfo?.medexUid}`)}
             >

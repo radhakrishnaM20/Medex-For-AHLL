@@ -28,9 +28,9 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
             <dt className="text-sm font-medium text-gray-500">
               Supporting Documents
             </dt>
-            {sponsorInfo.documents.length > 0 ? <dd className="mt-1 text-sm text-gray-900">
+            {sponsorInfo?.documents?.length > 0 ? <dd className="mt-1 text-sm text-gray-900">
               {sponsorInfo?.documents?.map((doc: any) => (
-                <ul
+                <ul key={doc?.name}
                   role="list"
                   className="border border-gray-200 rounded-md divide-y divide-gray-200"
                 >
@@ -41,12 +41,12 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
                         aria-hidden="true"
                       />
                       <span className="ml-2 flex-1 w-0 truncate">
-                        {doc.name}
+                        {doc?.name}
                       </span>
                     </div>
                     <div className="ml-4 flex-shrink-0">
                       <a
-                        href={doc.url}
+                        href={doc?.url}
                         target="_blank"
                         className="font-medium text-primary-600 hover:text-primary-500"
                       >
@@ -58,7 +58,7 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
               ))}
             </dd> :
             <p className="mt-1 text-sm text-gray-900"> No Documents Available </p> }
-            <dd className="mt-1 text-sm text-gray-900">
+            {/* <dd className="mt-1 text-sm text-gray-900">
               {sponsorInfo?.documents?.map((doc: any) => (
                 <ul
                   role="list"
@@ -86,7 +86,7 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
                   </li>
                 </ul>
               ))}
-            </dd>
+            </dd> */}
           </div>
         </dl>
       </div>

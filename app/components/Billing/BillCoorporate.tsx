@@ -48,7 +48,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(selectedAgreement, "corporateAgreements");
+  console.log(selectedAgreement,billInstructions, "corporateAgreements");
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -111,9 +111,9 @@ const BillInfo = ({
 
   const fileHandler = async (event: any, info: any) => {
     console.log(info, "info data passing blob");
-    setLoading(true);
     const file = event.target.files;
-    let reader = new FileReader();
+      setLoading(true);
+      let reader = new FileReader();
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
@@ -139,7 +139,7 @@ const BillInfo = ({
     setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
     setApiSchemaData(apiData);
-    setLoading(false);
+    setLoading(false);    
   };
   console.log(apiData,`supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
@@ -379,7 +379,7 @@ const BillInfo = ({
             ) : (
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
               >
                 {apiData?.agreementInfo.agreementName}
               </label>

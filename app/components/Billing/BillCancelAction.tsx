@@ -294,21 +294,7 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              // Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-              Router.push(`/cancellation/cancellationDashboard`);
-            } else if (
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-            ) {
-              // Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-              Router.push(`/cancellation/cancellationDashboard`);
-            } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              // Router.push(
-              //   `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-              // );
-              Router.push(`/cancellation/cancellationDashboard`);
-
-            }
+            Router.push(`/cancellation/cancellationDashboard`);
             AHLLBilling.deleteLineItem(deletedItemsSchema);
 
             AHLLBilling.updateCancelledLineItems(orderLineItem);
@@ -386,17 +372,18 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-            } else if (
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-            ) {
-              Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-            } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              Router.push(
-                `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-              );
-            }
+            // if (ApiData?.orderType === MedexOrderType.RETAIL) {
+            //   Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+            // } else if (
+            //   ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+            // ) {
+            //   Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+            // } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+            //   Router.push(
+            //     `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
+            //   );
+            // }
+            Router.push(`/cancellation/cancellationDashboard`);
             // AHLLBilling.updateCancelledLineItems(cancelSchema);
 
             AHLLBilling.deleteLineItem(deletedItemsSchema);
@@ -462,13 +449,87 @@ const BillCancelAction = ({
         onClose={() => setShowModal(false)}
         show={showModal}
       >
-        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
-          <div className="px-4 py-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              View Log Details
-            </h3>
+         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          <div className="px-4 py-4">
+            <h5 className="text-md leading-6 font-medium text-gray-900">
+              View Log Details 
+            </h5>
           </div>
-          <div className="border-t">
+
+          {/* <div className="px-4 sm:px-6 lg:px-8"> */}
+
+          <div className="flex flex-col">
+            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-300">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
+                          Order Status
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Updated By
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Comments
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Updated At
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {ApiData?.changelog?.map((log: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
+                          {log?.status}
+                          </td>
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          {log?.emailId}
+                          </td>
+                          {log?.status !==
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  --
+                          </td>
+                           ) : (
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    {ApiData?.cancelInfo?.cancelReason}
+                            </td>
+                             ) }
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          {dateNew(log.updatedAt)}{" "}
+                                <span>
+                                  {" "}
+                                  {moment(new Date(log.updatedAt * 1000))
+                                    .utc(true)
+                                    .format("hh:mm:ss A")}
+                                </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            {/* </div> */}
+          </div>
+
+          {/* <div className="border-t">
             <dl>
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
                 <div>
@@ -481,6 +542,15 @@ const BillCancelAction = ({
                               <h3 className="text-sm font-medium">
                                 {log?.status}
                               </h3>
+                              <p className="text-sm font-medium">
+                                {log?.emailId}
+                              </p>
+                              {log?.status ===
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                                <p className="text-sm font-medium">
+                                  {ApiData?.cancelInfo?.cancelReason}
+                                </p>
+                              ) : null}
                               <p className="text-sm text-gray-500">
                                 {dateNew(log.updatedAt)}{" "}
                                 <span>
@@ -491,37 +561,18 @@ const BillCancelAction = ({
                                 </span>
                               </p>
                             </div>
-                            {/* <p className="text-sm text-gray-500">
-                      Deployed {activityItem.project} ({activityItem.commit} in master) to {activityItem.environment}
-                    </p> */}
+                           
                           </div>
                         </div>
                       </li>
                     ))}
                   </ul>
                 </div>
-
-                {/* {ApiData?.changelog.map((log:any)=>(
-                    <div>
-                    <dt className="text-sm font-medium text-gray-500">
-                   <p >{log.status} : <span className="text-sm font-bold text-gray-900">{dateNew(log.updatedAt)}<br/>{""}{moment(new Date(log.updatedAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}</span></p>
-                  </dt>
-    
-                  <dd className="mt-1  text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
-                    {" "}
-                    
-                   
-                    
-                  </dd>
-                  
-                  </div>
-                  )
-                  )} */}
               </div>
             </dl>
-          </div>
+          </div> */}
+
+          
         </div>
       </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}

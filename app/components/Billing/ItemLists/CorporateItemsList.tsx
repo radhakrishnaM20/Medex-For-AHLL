@@ -770,8 +770,7 @@ const CorporateItemsList = ({
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
-                                    MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                    MedexOrderType?.CORPORATE_AGREEMENT
                                     ? true
                                     : false
                                 }
@@ -793,8 +792,7 @@ const CorporateItemsList = ({
                                 type="button"
                                 disabled={
                                   ApiData?.orderType ===
-                                    MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                    MedexOrderType?.CORPORATE_AGREEMENT
                                     ? true
                                     : false
                                 }
