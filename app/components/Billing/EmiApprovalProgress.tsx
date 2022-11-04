@@ -125,6 +125,7 @@ const EmiApprovalProgress = () => {
             res.data?.order?.sponsorInfo?.raisedAt;
           apiSchemaFormat.sponsorInfo.sponsorAmount =
             res.data?.order?.sponsorInfo?.sponsorAmount;
+            apiSchemaFormat.sponsorInfo.emiDocuments =  res.data?.order?.sponsorInfo?.emiDocuments
 
           apiSchemaFormat.rateCardInfo.rateCardId =
             res.data?.order?.rateCardInfo?.rateCardId;

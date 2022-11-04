@@ -3,7 +3,7 @@ import moment from "moment";
 
 export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
     console.log("AdditionalEMIInProgressInfo", apiSchemaData)
-    console.log(apiSchemaData?.sponsorInfo,"thisIsTheSponsorInfo" )
+    console.log(apiSchemaData?.sponsorInfo, "thisIsTheSponsorInfo")
 
     return (
         <div>
@@ -13,10 +13,10 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                         Additional Info:
                     </p>
 
-                    <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
-                    <div className="sm:col-span-1">
+                    <dl className="grid grid-cols-2  gap-x-4 gap-y-4 sm:grid-cols-6">
+                        <div className="sm:col-span-1">
                             <dt className="text-sm font-medium text-gray-500">
-                                Sponsor Name 
+                                Sponsor Name
                             </dt>
                             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                                 <p>{apiSchemaData?.sponsorInfo?.sponsorName}</p>
@@ -38,52 +38,59 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                                 <p>
                                     {moment(
-                                        apiSchemaData?.sponsorInfo?.raisedAt *1000
+                                        apiSchemaData?.sponsorInfo?.raisedAt * 1000
                                     ).format("lll")
                                         ? moment(
-                                            apiSchemaData?.sponsorInfo?.raisedAt *1000
+                                            apiSchemaData?.sponsorInfo?.raisedAt * 1000
                                         ).format("lll")
                                         : "---"}
                                 </p>
                             </dd>
                         </div>
                         <div className="sm:col-span-1">
-                            {apiSchemaData?.sponsorInfo?.emiDocuments ? (
+
+
+
+                            {apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ?
                                 <div className="sm:col-span-1 -ml-9 w-48">
-                                    <div className="sm:col-span-2">
+                                    <div className="sm:col-span-3">
                                         <dt className="text-sm font-medium text-gray-500">
                                             uploaded Documents
                                         </dt>
-                                        <dd className="mt-1 text-sm text-gray-900">
+                                        <div className="p ">
+                                            <table className="">
+                                                <tbody className="divide-y divide-gray-200 bg-white">
+                                                    {apiSchemaData?.sponsorInfo?.emiDocuments?.map((uploadedFile: any) => (
+                                                        <tr key={uploadedFile?.documentName}>
+                                                            {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                        {uploadedFile?.documentFor}
+                      </td> */}
+                                                            <td className="w-8 px-3 py-4 text-sm text-gray-500">
+                                                                <div className="flex">
+                                                                    <PaperClipIcon
+                                                                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    <a href={uploadedFile?.url} target="_blank">
+                                                                        {uploadedFile?.documentName}
+                                                                    </a>
 
-                                            <ul
-                                                role="list"
-                                                className="border border-gray-200 rounded-md divide-y divide-gray-200"
-                                            >
-                                                <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                                                    <div className="w-0 flex-1 flex items-center">
-                                                        <PaperClipIcon
-                                                            className="flex-shrink-0 h-5 w-5 text-gray-400"
-                                                            aria-hidden="true"
-                                                        />
-                                                       
-                                                    </div>
-                                                    <div className=" flex-shrink-0">
-                                                        <a
-                                                            href={apiSchemaData?.sponsorInfo?.emiDocuments}
-                                                            target="_blank"
-                                                            className="font-medium text-indigo-600 hover:text-indigo-500"
-                                                        >
-                                                            Open
-                                                        </a>
-                                                    </div>
-                                                </li>
-                                            </ul>
+                                                                </div>
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
 
-                                        </dd>
+
+
+
+
                                     </div>
-                                </div>)
-                                : ""}
+                                </div>
+                                : null}
                         </div>
 
 

@@ -513,19 +513,27 @@ const BillActionCenter = ({
     }
   };
   const sponsorApprove = () => {
-    ApiData.lineItems = tableItemData;
-    ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-    console.log(ApiData, `ApiDataApiData`);
-    AHLLBilling.createOrdersData(ApiData).then((res) => {
-      if (res?.data?.status === "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-        setOpenEmiDialog(false);
-      }
-    });
+   
+     console.log(ApiData, `sponsorApprove1212`);
+    if(!ApiData?.sponsorInfo?.sponsorName || ApiData?.sponsorInfo?.emiDocuments?.length===0 ||!ApiData?.sponsorInfo?.instructions){
+      setAlertMessageStatus(true);
+      setAlertMessage("Please Submit all the details");
+      
+    }else{
+      ApiData.lineItems = tableItemData;
+      ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
+      AHLLBilling.createOrdersData(ApiData).then((res) => {
+        if (res?.data?.status === "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          setOpenCancelRemarks(false);
+          setOpenEmiDialog(false);
+        }
+      });
+    }
+    
   };
-  console.log(ApiData, "ApiDatainBillAction");
+ 
   const customApproveHandler = () => {
     // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
     // setApiSchemaData(ApiData);
