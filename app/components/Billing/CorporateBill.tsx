@@ -640,6 +640,7 @@ const CorporateBill = () => {
 
         }
         else {
+          alert(Hi);
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             apiSchemaData?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
@@ -721,17 +722,17 @@ const CorporateBill = () => {
 
       return;
     }
-    const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+    const billInstructionsRequired = billInstructions?.filter((instruction: any) => instruction.isDocumentRequired === true);
 
     console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
 
     // validating corporate mandatory supported documents
-    if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
+    if (billInstructionsRequired?.length > 0 && apiSchemaData?.supportedDocuments?.length === 0) {
       setAlertMessageStatus(true);
       setAlertMessage('Please upload the supported documents....!');
       return;
     }
-    else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
+    else if (billInstructionsRequired?.length > 0 && apiSchemaData?.supportedDocuments?.length > 0) {
       const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
       if (validate.length === 0) {
         setAlertMessageStatus(true);
@@ -783,17 +784,17 @@ const CorporateBill = () => {
     } else {
       setLoading(true);
       // validating corporate mandatory supported documents
-      const billInstructionsRequired = billInstructions.filter((instruction: any) => instruction.isDocumentRequired === true);
+      const billInstructionsRequired = billInstructions?.filter((instruction: any) => instruction.isDocumentRequired === true);
 
       console.log(billInstructionsRequired, apiSchemaData.supportedDocuments, "validate1");
 
-      if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length === 0) {
+      if (billInstructionsRequired?.length > 0 && apiSchemaData?.supportedDocuments?.length === 0) {
         setAlertMessageStatus(true);
         setAlertMessage('Please upload the supported documents....!');
         return;
       }
-      else if (billInstructionsRequired.length > 0 && apiSchemaData.supportedDocuments.length > 0) {
-        const validate = billInstructionsRequired.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
+      else if (billInstructionsRequired?.length > 0 && apiSchemaData?.supportedDocuments?.length > 0) {
+        const validate = billInstructionsRequired?.filter((intructions) => (apiSchemaData?.supportedDocuments?.some((docs: any) => docs?.documentFor === intructions?.title)));
         if (validate.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage('Please upload the supported documents....!');
