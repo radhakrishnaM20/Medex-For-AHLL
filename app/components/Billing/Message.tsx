@@ -230,6 +230,7 @@ const Message = ({
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
+              maxLength={60}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
@@ -237,6 +238,7 @@ const Message = ({
             <input
               type="text"
               name="accountNo"
+              maxLength={34}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
               // {creditAt?.accountNo}
@@ -247,6 +249,7 @@ const Message = ({
             <input
               type="text"
               name="ifsc"
+              maxLength={11}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.ifsc}
               //{creditAt?.ifsc}
