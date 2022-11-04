@@ -98,7 +98,7 @@ const EmiDialog = ({
                     placeholder="Sponsor Amount"
                     // onChange={(e) => setSponsorAmount(ApiData?.customerToPay)}
                     value={ApiData?.customerToPay}
-                    defaultValue={ApiData?.customerToPay}
+                    defaultValue={Math.round(ApiData?.customerToPay)}
                     className="block focus:ring-indigo-500 p-3 focus:border-indigo-500 pl-2  w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
 
                 >
