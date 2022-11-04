@@ -334,7 +334,8 @@ const getPlanDetails = async () => {
                     </div>
                   </div>
 
-                  {selectedDoctorDetails?.doctorId? <VisitDetails
+                  {selectedDoctorDetails?.doctorId? 
+                  <VisitDetails
                     open={openVisit}
                     setOpen={setOpenVisit}
                     visitData={visitData}
