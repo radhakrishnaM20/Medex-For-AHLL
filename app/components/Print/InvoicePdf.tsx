@@ -205,7 +205,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="">
               :{" "}
               {invoiceData?.referralInfo?.referrerType == "Doctor"
-                ? estimateData?.referralInfo?.referrerName
+                ? invoiceData?.referralInfo?.referrerName
                 : "--"}
             </div>
           </div>
