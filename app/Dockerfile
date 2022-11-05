@@ -23,6 +23,11 @@ FROM node:16-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV NEXT_PUBLIC_MEDE_ENV=play
+ENV NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app
+ENV NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev
+ENV NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI
+ENV NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8
 
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
