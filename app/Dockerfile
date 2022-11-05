@@ -16,13 +16,22 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+RUN rm -f .env
+RUN touch .env
+
+ENV NODE_ENV=production
+
+RUN echo NEXT_PUBLIC_MEDE_ENV=play >> .env
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app >> .env
+RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev >> .env
+RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI >> .env
+RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env
+
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
 FROM node:16-alpine AS runner
 WORKDIR /app
-
-ENV NODE_ENV=production
 
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
