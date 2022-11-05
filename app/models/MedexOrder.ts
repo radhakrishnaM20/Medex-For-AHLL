@@ -13,11 +13,11 @@ export class MedexOrderStatus {
   static CANCELLED = "cancelled";
   static HIDDEN = false;
   static PENDING = "pending";
-  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
+  static CANCELLATION_IN_PROGRESS = "Cancellation In Progress";
   static CUSTOM_APPROVAL_IN_PROGRESS = "custom_approval_in_progress";
   static EMI_APPROVAL_IN_PROGRESS = "emi_approval_in_progress";
   static REJECTED = "rejected";
-  // static CUSTOM_APPROVED = 'custom_approved';
+  static CANCEL_REQUEST_REJECTED = "Cancellation Request Rejected"
 }
 export class MedexFulfillmentStatus {
   static CREATED = "created";
@@ -30,7 +30,6 @@ export class MedexFulfillmentStatus {
 export enum LineItemStatus {
   CREATED = "created",
   CANCEL_REQUESTED = "cancel_requested",
-  // cancel_requested = "cancel_requested",
   CANCELLED = "cancelled",
   FULFILLED = "fulfilled",
 }
