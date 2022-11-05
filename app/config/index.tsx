@@ -184,6 +184,7 @@ class CONFIG {
           crditNoteList: "credit-notes/list",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
+          creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
           createDeposit: "deposits/createDeposit",
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
