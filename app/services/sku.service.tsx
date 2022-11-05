@@ -2,15 +2,15 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IGetsku {
-  skuConfig = configService.GetSku();
-  rateCardSkuConfig = configService.GetSkuByRateCard();
+  // skuConfig = configService.GetSku();
+  rateCardSkuConfig = configService.iam();
 
   constructor() {}
 
   getExchangeToken(auth0IdToken: string) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.exchangeToken}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.exchangeToken}`,
       data: {
         auth0IdToken,
       },
@@ -23,7 +23,7 @@ class IGetsku {
   getSkudata() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skulist}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skulist}`,
     });
   }
 
@@ -32,7 +32,7 @@ class IGetsku {
     // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuview}/${skuId}`,
     });
   }
   skuDataByTextOrCode(text: any) {
@@ -40,7 +40,7 @@ class IGetsku {
     // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?searchText=${text}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByText}?searchText=${text}`,
     });
   }
 
@@ -52,7 +52,7 @@ class IGetsku {
   ) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByText}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}&skuSubGroupId=${skuSubGroup}&searchText=${text}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByTextWithRateCard}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}&skuSubGroupId=${skuSubGroup}&searchText=${text}`,
     });
   }
 
@@ -85,20 +85,20 @@ class IGetsku {
     //alert(utl1)
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skucreate}`,
       data: skudata,
     });
   }
   getSkuSeriveGroupdata() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceGroupFilter}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getSkuServiceGroupFilter}`,
     });
   }
   getSkuSeriveSubGroupdata() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getSkuServiceSubGroupFilter}`,
     });
   }
   getRateCardFromPreference() {
@@ -112,7 +112,7 @@ class IGetsku {
     // alert(utl1)
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByGroupAndSubGroup}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByGroupAndSubGroup}`,
       data,
     });
   }

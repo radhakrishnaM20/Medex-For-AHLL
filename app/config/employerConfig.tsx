@@ -13,33 +13,33 @@ class CONFIG {
     }
   }
 
-  employerService() {
-    const configObj = {
-      //url:"http://localhost:3002",
-       url:"https://iam.play.medeintegra.dev",
-      //url: "https://orders.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        ahllEmployer: {
-          sponsorAgreements:"sponsor/agreements",
-          PackagesByAgreementId:"sponsor/agreements",
-          createEmployer: "employer-agreements/create",
-          getEmployers: "employer-agreements/list",
-          getEmployerByAgrementid: "employer-agreements/agreement",
-          updateEmployerByAgrementId: "employer-agreements/update",
-          deleteEmployerAgrementById: "employer-agreements/delete",
-          getEmployerSettings: "employer-agreements/employer",
-          getEmployerByEmployerId: "employer-agreements/employer",
-          createPackage: "employer-agreements/create/package",
-          getPackages: "employer-agreements/getpackages",
-          getPackageById: "employer-agreements/getpackageByPackageId",
-          packageByText: "employer-agreements/package",
-        },
-      },
-    };
-    this.getAudience();
-    return configObj;
-  }
+  // employerService() {
+  //   const configObj = {
+  //     //url:"http://localhost:3002",
+  //      url:"https://iam.play.medeintegra.dev",
+  //     //url: "https://orders.play.medeintegra.dev",
+  //     path: {
+  //       exchangeToken: "ahll/token/exchange",
+  //       ahllEmployer: {
+  //         sponsorAgreements:"sponsor/agreements",
+  //         PackagesByAgreementId:"sponsor/agreements",
+  //         createEmployer: "employer-agreements/create",
+  //         getEmployers: "employer-agreements/list",
+  //         getEmployerByAgrementid: "employer-agreements/agreement",
+  //         updateEmployerByAgrementId: "employer-agreements/update",
+  //         deleteEmployerAgrementById: "employer-agreements/delete",
+  //         getEmployerSettings: "employer-agreements/employer",
+  //         getEmployerByEmployerId: "employer-agreements/employer",
+  //         createPackage: "employer-agreements/create/package",
+  //         getPackages: "employer-agreements/getpackages",
+  //         getPackageById: "employer-agreements/getpackageByPackageId",
+  //         packageByText: "employer-agreements/package",
+  //       },
+  //     },
+  //   };
+  //   this.getAudience();
+  //   return configObj;
+  // }
 }
 
 

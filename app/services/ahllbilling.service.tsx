@@ -1,26 +1,26 @@
 import axios from "axios";
-import configService from "../config/ahllbill";
+import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
-  ahllbillingConfig = configService.ahllbilling();
+  ahllbillingConfig = configService.orders();
   paymentsConfig = configService.payments();
   razorpayGatewayConfig = configService.razorPayGateway();
 
   constructor() { }
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   getOrdersData(faciliTyID: any) {
     return axios({

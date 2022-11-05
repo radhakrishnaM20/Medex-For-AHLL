@@ -1,24 +1,24 @@
 import axios from "axios";
-import configService from "../config/creditNote";
+import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class CreditNoteService {
-  employerConfig = configService.creditNoteService();
+  employerConfig = configService.orders();
 
   constructor() { }
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   createCreditNote(data: any) {
     return axios({

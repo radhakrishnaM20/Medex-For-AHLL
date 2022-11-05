@@ -1,9 +1,9 @@
 import axios from "axios";
-import taxGroupService from "../config/taxConfig";
+import taxGroupService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class TaxGroupsService {
-    taxGroupService = taxGroupService.taxGroupService();
+    taxGroupService = taxGroupService.iam();
 
   constructor() {}
 
