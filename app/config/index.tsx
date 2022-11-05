@@ -78,6 +78,33 @@ class CONFIG {
           listGroups: "taxGroups/list",
           getTaxDetailsByTaxGroupId: "taxGroups/list",
         },
+        searchloc: {
+          searchlocName: "masters/postal_locations/search",
+        },
+        getMedexUser: "users/get",
+        getuserid: {
+          getappuserid: "users/get/appuser",
+        },
+        sku: {
+          skuByTextWithRateCard: "ratecards/skus/search",
+          allRateCardSkus: "ratecards",
+          skuGroup: "ratecards/skuGroups",
+          skuSubGroup: "ratecards/skuSubGroups",
+          getAllRateCard: "preferences/preferenceType/RATE_CARDS",
+          skulist: "skus",
+          skucreate: "skus/create",
+          skuview: "skus/sku",
+          skuByText: "skus/search",
+          skuByGroupAndSubGroup: "skus/searchSkuByFilters",
+          getSkuServiceGroupFilter: "sku/groups",
+          getSkuServiceSubGroupFilter: "sku/subGroups",
+        },
+        consultation: {
+          rateCardByPreference:
+            "preferences/preferenceType/CONSULTATION_RATE_CARDS",
+          searchDoctorByText: "consultation/ratecards/doctors/search",
+        },
+        
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -97,6 +124,7 @@ class CONFIG {
     return configObj;
   }
 
+  
   orders() {
     const configObj = {
       url: "http://localhost:3002",
@@ -379,60 +407,7 @@ class CONFIG {
     
   // }
 
-  searchbylocation() {
-    const configObj = {
-      url: "https://iam.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        searchloc: {
-          searchlocName: "masters/postal_locations/search",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://iam.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://iam.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://iam.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
-
-  getAppUserInfo() {
-    const configObj = {
-      url: "https://iam.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        getMedexUser: "users/get",
-        getuserid: {
-          getappuserid: "users/get/appuser",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://iam.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://iam.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://iam.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
+  
 
   sendSmsToUser() {
     const configObj = {
@@ -488,100 +463,7 @@ class CONFIG {
     return configObj;
   }
 
-  GetSkuByRateCard() {
-    const configObj = {
-      url: "https://iam.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        sku: {
-          skuByText: "ratecards/skus/search",
-          allRateCardSkus: "ratecards",
-          skuGroup: "ratecards/skuGroups",
-          skuSubGroup: "ratecards/skuSubGroups",
-          getAllRateCard: "preferences/preferenceType/RATE_CARDS",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://iam.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://iam.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://iam.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
-
-  GetConsultationData() {
-    const configObj = {
-      url: "https://iam.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        consultation: {
-          rateCardByPreference:
-            "preferences/preferenceType/CONSULTATION_RATE_CARDS",
-          searchDoctorByText: "consultation/ratecards/doctors/search",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://iam.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://iam.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://iam.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
-
-  GetSku() {
-    const configObj = {
-      url: "https://iam.play.medeintegra.devv",
-      // url:"http://localhost:3002",
-
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        sku: {
-          skulist: "skus",
-          skucreate: "skus/create",
-          skuview: "skus/sku",
-          skuByText: "skus/search",
-          skuByGroupAndSubGroup: "skus/searchSkuByFilters",
-          getSkuServiceGroupFilter: "sku/groups",
-          getSkuServiceSubGroupFilter: "sku/subGroups",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://orders.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://orders.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://orders.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
+  
 
   SearchmobilenumByPrisam() {
     const configObj = {
