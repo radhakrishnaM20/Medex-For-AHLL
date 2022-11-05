@@ -6,6 +6,7 @@ import creditNoteService from "../../services/creditNote.service";
 import { saveAs } from "file-saver";
 import Loader from "../Billing/Loader";
 import configService from "../../config/ahllbill";
+
 const CreditNotePdf = ({
   downloadCreditNote,
   setDownloadCreditNote,
@@ -13,67 +14,44 @@ const CreditNotePdf = ({
 }: any) => {
   const [creditNote, setCreditNote] = useState<any>();
   const [loading, setLoading] = useState(false);
+  const { orderId, authToken }: any = useRouter().query;
   const router = useRouter();
 const[crNoteId,setCrNoteId]=useState(creditNoteID);
   //const creditNoteId  = router.query?.creditNoteId;
-  const { creditNoteId, authToken, facilityId }: any = useRouter().query;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(
-    loggedInUser,
-    creditNoteId ? creditNoteId : creditNoteID,
-    "creditNoteId?creditNoteId:creditNoteID"
-  );
 
-  // useEffect(() => {
-  //  const data = creditNoteService
-  //     .getCreditNoteByCrditNoteId(
-  //       facilityId?facilityId: loggedInUser?.facilites?.facilityId
-  //         ? loggedInUser?.facilites?.facilityId
-  //         : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //        creditNoteID
-  //     )
-  //     .then((response) => {
-  //       console.log(response?.data?.CreditNote, "response for credit not id");
-  //       setCreditNote({...response?.data?.CreditNote});
-        
-  //     })
-
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-
-  //   {
-  //     downloadCreditNote === true ? sendWindowUrl() : null;
-  //   }
-  // }, [downloadCreditNote, open]);
 
   useEffect(() => {
-    const data = async () => {
-      const res = await creditNoteService.getCreditNoteByCrditNoteId(
-              facilityId?facilityId: loggedInUser?.facilites?.facilityId
-                ? loggedInUser?.facilites?.facilityId
-                : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-               creditNoteID
-            );
-            setCreditNote({...res?.data?.CreditNote});
-    };
-    data();
+   const data = creditNoteService.creditnoteByOrderId(
+              orderId,
+              // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              authToken
+      )
+      .then((response) => {
+        console.log(response?.data?.CreditNote, "response for credit not id");
+        setCreditNote({...response?.data?.CreditNote});
+        
+      })
+
+      .catch((err) => {
+        console.log(err);
+      });
+
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  },[downloadCreditNote, open])
+  }, [downloadCreditNote, open]);
+
 
   console.log(creditNote, "isThisCreditNoteComing");
 
   const sendWindowUrl = async () => {
     setLoading(true);
-    let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?facilityId=${loggedInUser?.facilites?.facilityId
-    ? loggedInUser?.facilites?.facilityId
-    : loggedInUser?.decodedTokenInfo?.facility?.facilityId}&authToken=${exchangeToken}&creditNoteId=${crNoteId}`;
+    let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
     let crNote = await ahllbillingService
       .sendWindowurl(windowUrl)
       
@@ -100,7 +78,6 @@ const[crNoteId,setCrNoteId]=useState(creditNoteID);
 
   return (
     <>
-      {/* {downloadCreditNote == true? sendWindowUrl() : null} */}
       <div>
         <div className="divide-y-2 pb-10 m-6">
           <div className="row flex justify-between mb-4">
@@ -271,30 +248,37 @@ const[crNoteId,setCrNoteId]=useState(creditNoteID);
                   ? creditNote?.creditTo?.address
                   : "--"}
               </div>
+              {creditNote?.creditTo?.refundMode ==="upi"?
               <div className="text-md text-gray-700">
                 <span className="text-lg text-gray-500">Refund Mode: </span>
                 {creditNote?.creditTo?.refundMode
                   ? creditNote?.creditTo?.refundMode
                   : "--"}
-              </div>
+              </div> : " "
+              }
               <div className="text-md text-gray-700">
                 <span className="text-lg text-gray-500">ClientType: </span>
                 {creditNote?.creditTo?.clientType
                   ? creditNote?.creditTo?.clientType
                   : "--"}
               </div>
-              <div className="text-md text-gray-700">
+              {creditNote?.creditTo?.bankDetails?.accountName ?
+              <div>
+                <span className="text-lg text-gray-500">Refund Details: </span>
+                <div className="text-md text-gray-700">
                 <span className="text-lg text-gray-500">Account Name: </span>
                 {creditNote?.creditTo?.bankDetails?.accountName
                   ? creditNote?.creditTo?.bankDetails?.accountName
                   : "--"}
-              </div>
-              <div className="text-md text-gray-700">
+                </div>
+                <div className="text-md text-gray-700">
                 <span className="text-lg text-gray-500">Account No: </span>
                 {creditNote?.creditTo?.bankDetails?.accountName
                   ? creditNote?.creditTo?.bankDetails?.accountNo
                   : "--"}
-              </div>
+                </div>
+              </div> : " "
+              }
             </div>
             {/* <div className="border-t border-b">
             <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-2 md:divide-y-0 md:divide-x">

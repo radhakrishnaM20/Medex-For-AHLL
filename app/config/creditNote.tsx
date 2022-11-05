@@ -23,7 +23,8 @@ class CONFIG {
           createCreditNote: "credit-notes/create",
           crditNoteList: "credit-notes/list",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
-          getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId"
+          getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
+          creditnoteByOrderId: "credit-notes/creditnoteByOrderId"
         },
       },
     };
