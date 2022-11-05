@@ -1004,11 +1004,12 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLED)
                                       && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
+                                    // checked={
+                                    //   contest?.status !== LineItemStatus.CREATED
+                                    //     ? true
+                                    //     : false
+                                    // }
+                                    className="diabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
@@ -1030,7 +1031,8 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : null
+                            ) : 
+                            <div className="bg-gray-100"></div>
                             ) : (ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
@@ -1054,20 +1056,23 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLED)
                                       && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
+                                    // checked={
+                                    //   contest?.status !== LineItemStatus.CREATED
+                                    //     ? true
+                                    //     : false
+                                    //}
+                                    className="diabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
                                   />
                                 </td>
                               ) : (
-                                null
-                              )
-                            ) : null)
+                                <div className="bg-gray-100"></div>
+                                )
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            )
 
 
                           }

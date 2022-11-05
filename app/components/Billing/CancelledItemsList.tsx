@@ -1142,6 +1142,7 @@ const CancelledItemsList = ({
                                 )}
                             </td>
                           ) : null}  
+                          <td> </td>
                         </tr>
                       );
                     })
