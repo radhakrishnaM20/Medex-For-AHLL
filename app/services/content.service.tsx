@@ -1,12 +1,12 @@
 import axios from "axios";
-import configService from "../config/content";
+import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class Content {
-  itemMasterConfig = configService.itemmaster();
-  itemServiceConfig = configService.itemservice();
-  rateCardConfig = configService.ratecard();
-  serviceTypeConfig = configService.serviceType();
+  itemMasterConfig = configService.content();
+  // itemServiceConfig = configService.itemservice();
+  rateCardConfig = configService.orders();
+  // serviceTypeConfig = configService.serviceType();
 
   constructor() {}
 
@@ -49,7 +49,7 @@ class Content {
   getServiceType() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getServiceType}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getServiceType}`,
     });
   }
 
@@ -62,14 +62,14 @@ class Content {
   getDoctors() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getDoctors}`,
     });
   }
 
   getDiagnostics() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDiagnostics}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getDiagnostics}`,
     });
   }
 
@@ -125,20 +125,20 @@ class Content {
   getItemService() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemService}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemService}`,
     });
   }
   createItemService(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.createItemService}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItemService}`,
       data,
     });
   }
   getItemServiceById(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}`,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemServiceById}`,
       data,
     });
   }
