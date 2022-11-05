@@ -125,7 +125,6 @@ class CONFIG {
   }
 
   
-  
   orders() {
     const configObj = {
       url: "http://localhost:3002",
