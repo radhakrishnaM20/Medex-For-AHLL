@@ -610,9 +610,7 @@ const BillActionCenter = ({
   const printCreditNote = () => {
     window.open(
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `https://ahll.play.medeintegra.app/print/creditNotePdf?facilityId=${loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
+      `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
   };
 

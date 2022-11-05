@@ -870,7 +870,7 @@ const CustomApproval = () => {
 
   return (
     <>
-      <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
         <div>
           <DailogBox
             open={open}
