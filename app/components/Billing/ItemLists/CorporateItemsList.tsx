@@ -1030,7 +1030,8 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : null
+                            ) : 
+                            <div className="bg-gray-100"></div>
                             ) : (ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
@@ -1065,9 +1066,11 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                null
-                              )
-                            ) : null)
+                                <div className="bg-gray-100"></div>
+                                )
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            )
 
 
                           }

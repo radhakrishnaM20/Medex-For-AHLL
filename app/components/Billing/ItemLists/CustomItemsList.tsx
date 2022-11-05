@@ -622,48 +622,38 @@ const CustomItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-100 divide-y divide-gray-200">
                   
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("mmm", contest);
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.isCancelled === true
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
+                     
                       return (
                         <tr
                           key={idx}
-                          className={
-                            (ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType !==
-                              MedexOrderType?.CORPORATE_AGREEMENT
-                              ? ""
-                              : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
-                                  ApiData?.lineItems?.filter(
-                                    (items: any) =>
-                                      items.itemId === contest?.itemId &&
-                                      items.status ===
-                                        LineItemStatus.CANCEL_REQUESTED
-                                  )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
-                          }
+                          className="bg-gray-100"
+                          // {
+                          //   (ApiData?.status === MedexOrderStatus.OPEN ||
+                          //     ApiData?.status === MedexOrderStatus.NEW) &&
+                          //   ApiData?.orderType !==
+                          //     MedexOrderType?.CORPORATE_AGREEMENT
+                          //     ? ""
+                          //     : (
+                          //         ApiData?.orderType ===
+                          //           MedexOrderType?.CORPORATE_AGREEMENT ||
+                          //         ApiData?.lineItems?.filter(
+                          //           (items: any) =>
+                          //             items.itemId === contest?.itemId &&
+                          //             items.status ===
+                          //               LineItemStatus.CANCEL_REQUESTED
+                          //         )
+                          //           ? true
+                          //           : false
+                          //       )
+                          //     ? "bg-gray-100"
+                          //     : ""
+                          //}
+                          
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -1055,8 +1045,9 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : null
-                          ) : ApiData?.status === MedexOrderStatus.PENDING ||
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1093,8 +1084,11 @@ const CustomItemsList = ({
                                   }
                                 />
                               </td>
-                            ) : null
-                          ) : null}
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                          }
                         </tr>
                       );
                     })

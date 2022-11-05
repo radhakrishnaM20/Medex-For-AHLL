@@ -610,47 +610,34 @@ const RetailItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("eeeeeeeee", contest);
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.isCancelled === true
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
                       return (
                         <tr
                           key={idx}
-                          className={
-                            (ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType !==
-                              MedexOrderType?.CORPORATE_AGREEMENT
-                              ? ""
-                              : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
-                                  ApiData?.lineItems?.filter(
-                                    (items: any) =>
-                                      items.itemId === contest?.itemId &&
-                                      items.status ===
-                                        LineItemStatus.CANCEL_REQUESTED
-                                  )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
-                          }
+                          // className={
+                          //   (ApiData?.status === MedexOrderStatus.OPEN ||
+                          //     ApiData?.status === MedexOrderStatus.NEW) &&
+                          //   ApiData?.orderType !==
+                          //     MedexOrderType?.CORPORATE_AGREEMENT
+                          //     ? ""
+                          //     : (
+                          //         ApiData?.orderType ===
+                          //           MedexOrderType?.CORPORATE_AGREEMENT ||
+                          //         ApiData?.lineItems?.filter(
+                          //           (items: any) =>
+                          //             items.itemId === contest?.itemId &&
+                          //             items.status ===
+                          //               LineItemStatus.CANCEL_REQUESTED
+                          //         )
+                          //           ? true
+                          //           : false
+                          //       )
+                          //     ? "bg-gray-100"
+                          //     : ""
+                          // }
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -986,13 +973,13 @@ const RetailItemsList = ({
                             </td>
                           )}
 
-                          {contest?.itemType === Sku_Type.REGISTRATION ? null :
-                           hidecancel === true ? (
+                          {contest?.itemType === Sku_Type.REGISTRATION ? (
+                            <div className="bg-gray-100"></div>
+                          ) : hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS 
-                              ? (
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
                               ) && contest?.cancelRequestRaised === true ? (
@@ -1022,9 +1009,7 @@ const RetailItemsList = ({
                                     }
                                   />
                                 </td>
-                              ) :
-                             
-                              (
+                              ) : (
                                 <td>
                                   <input
                                     type="checkbox"
@@ -1040,7 +1025,9 @@ const RetailItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : null
+                            ) : (
+                              <div className="bg-gray-100"></div>
+                            )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
@@ -1074,11 +1061,12 @@ const RetailItemsList = ({
                                   }
                                 />
                               </td>
-                            ) : null
-                          ) : null
-                          
-                          }
-                          
+                            ) : (
+                              <div className="bg-gray-100"></div>
+                            )
+                          ) : 
+                          <div className="bg-gray-100"></div>
+                        }
                         </tr>
                       );
                     })
