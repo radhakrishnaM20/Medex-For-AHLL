@@ -727,17 +727,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(schemaData.medexUID, "medexUID after change");
 
   var age: any;
-  var today = new Date();
+ 
   function getAge(dob: any) {
     var birthDate = new Date(dob);
+    var today = new Date();
     age = today.getFullYear() - birthDate.getFullYear();
     var m = today.getMonth() - birthDate.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
       age--;
     }
-    // if(dob > ){
-      
-    // }
     age = Number(age);
     setPatientAge(age);
     console.log(age, "ageeeeeeeeeeeeeee");
@@ -1003,45 +1001,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                          <DatePicker
-                          {...field}
-                             name="startDate"
-                             id="dobInEpoch"
-                             selected={startDate}
-                             disabled={disabled}
-                             onChange={(e: any) => {
-                               getAge(e?.target?.value),
-                                 setGeneralDetails({
-                                   ...generalDetails,
-                                   dob: e?.target?.value,
-                                   dobInEpoch: moment(e?.target?.value).unix(),
-                                 });
-                               field.onChange(moment(e?.target?.value).unix());
-                             }}
-                             //value={dateValue}
-                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                          >
-
-                          </DatePicker>
-
-                          // <input
-                          //   {...field}
-                          //   type="date"
-                          //   name="dobInEpoch"
-                          //   id="dobInEpoch"
-                          //   disabled={disabled}
-                          //   onChange={(e) => {
-                          //     getAge(e.target.value),
-                          //       setGeneralDetails({
-                          //         ...generalDetails,
-                          //         dob: e.target.value,
-                          //         dobInEpoch: moment(e.target.value).unix(),
-                          //       });
-                          //     field.onChange(moment(e.target.value).unix());
-                          //   }}
-                          //   value={dateValue}
-                          //   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                          // />
+                          <input
+                            {...field}
+                            type="date"
+                            name="dobInEpoch"
+                            id="dobInEpoch"
+                            disabled={disabled}
+                            onChange={(e) => {
+                              getAge(e.target.value),
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  dob: e.target.value,
+                                  dobInEpoch: moment(e.target.value).unix(),
+                                });
+                              field.onChange(moment(e.target.value).unix());
+                            }}
+                            value={dateValue}
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
                         )}
                         name="dobInEpoch"
                         control={control}

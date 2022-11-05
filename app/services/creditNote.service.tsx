@@ -45,6 +45,37 @@ class CreditNoteService {
       url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getCreditNoteByPatientId}/${facilityId}?patientId=${patientId}`
     })
   }
+  creditnoteByOrderId(orderId: any,  authToken?: string)
+    {
+         let headers: any = {
+           "Content-Type": "application/json",
+         };
+         if (authToken) {
+               headers.Authorization = `Bearer ${authToken}`;
+             }
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.creditnoteByOrderId}/${orderId}`,
+        headers,
+      });
+  }
+  // getOrderByOrderIdwithToken(
+  //   orderID: any,
+  //   facilityId: string,
+  //   authToken?: string
+  // ) {
+  //   let headers: any = {
+  //     "Content-Type": "application/json",
+  //   };
+  //   if (authToken) {
+  //     headers.Authorization = `Bearer ${authToken}`;
+  //   }
+  //   return axios({
+  //     method: HTTP_METHODS.GET,
+  //     url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
+  //     headers,
+  //   });
+  // }
 }
 const creditNoteService = new CreditNoteService();
 export default creditNoteService;

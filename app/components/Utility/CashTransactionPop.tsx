@@ -14,13 +14,6 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
 
   const sendWindowUrl = () => {
     setDownload(true);
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    // window.open(
-    //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
   };
 
   const cancelFunc = () => {
