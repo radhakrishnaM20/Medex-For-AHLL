@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+  import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import {
   DiscountType,
@@ -12,6 +12,8 @@ import TaxModal from "../TaxModal";
 import taxGroupService from "../../../services/tax.service";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
+import { Sku_Type } from "../../../models/MedexSku";
+
 
 let corpTaxAmountSum = 0;
 
@@ -622,48 +624,38 @@ const CustomItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-100 divide-y divide-gray-200">
                   
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      console.log("mmm", contest);
                       const message = "No items Added";
-                      console.log(
-                        ApiData?.lineItems?.filter(
-                          (items: any) =>
-                            items.itemId === contest?.itemId &&
-                            items.isCancelled === true
-                        )
-                          ? true
-                          : false,
-                        ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
-                        "bgcolor"
-                      );
+                     
                       return (
                         <tr
                           key={idx}
-                          className={
-                            (ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType !==
-                              MedexOrderType?.CORPORATE_AGREEMENT
-                              ? ""
-                              : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
-                                  ApiData?.lineItems?.filter(
-                                    (items: any) =>
-                                      items.itemId === contest?.itemId &&
-                                      items.status ===
-                                        LineItemStatus.CANCEL_REQUESTED
-                                  )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
-                          }
+                          className="bg-gray-100"
+                          // {
+                          //   (ApiData?.status === MedexOrderStatus.OPEN ||
+                          //     ApiData?.status === MedexOrderStatus.NEW) &&
+                          //   ApiData?.orderType !==
+                          //     MedexOrderType?.CORPORATE_AGREEMENT
+                          //     ? ""
+                          //     : (
+                          //         ApiData?.orderType ===
+                          //           MedexOrderType?.CORPORATE_AGREEMENT ||
+                          //         ApiData?.lineItems?.filter(
+                          //           (items: any) =>
+                          //             items.itemId === contest?.itemId &&
+                          //             items.status ===
+                          //               LineItemStatus.CANCEL_REQUESTED
+                          //         )
+                          //           ? true
+                          //           : false
+                          //       )
+                          //     ? "bg-gray-100"
+                          //     : ""
+                          //}
+                          
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -1001,7 +993,8 @@ const CustomItemsList = ({
                             </td>
                           )}
 
-                          {hidecancel === true ? (
+                          {contest?.itemType === Sku_Type.REGISTRATION ? <td></td> :
+                           hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
@@ -1029,11 +1022,12 @@ const CustomItemsList = ({
                                         contest?.status ===
                                           LineItemStatus.CREATED)
                                     }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
+                                    // checked={
+                                    //   contest?.status !== LineItemStatus.CREATED
+                                    //     ? true
+                                    //     : false
+                                    // }
+                                    className="diabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
@@ -1055,8 +1049,9 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : null
-                          ) : ApiData?.status === MedexOrderStatus.PENDING ||
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1083,18 +1078,22 @@ const CustomItemsList = ({
                                       contest?.status ===
                                         LineItemStatus.CREATED)
                                   }
-                                  checked={
-                                    contest?.status !== LineItemStatus.CREATED
-                                      ? true
-                                      : false
-                                  }
+                                  // checked={
+                                  //   contest?.status !== LineItemStatus.CREATED
+                                  //     ? true
+                                  //     : false
+                                  // }
+                                  className="diabled: bg-gray-100 border-gray-100"
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }
                                 />
                               </td>
-                            ) : null
-                          ) : null}
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                            ) : 
+                            <div className="bg-gray-100"></div>
+                          }
                         </tr>
                       );
                     })
