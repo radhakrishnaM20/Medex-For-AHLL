@@ -4,7 +4,7 @@ import configService from "../config/preferences";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBILLINGPREFERENCE {
-  ahllbillingPreferenceConfig = preferences.orders();
+  ahllbillingPreferenceConfig = preferences.iam();
   constructor() { }
   
   // getExchangeToken(auth0IdToken: string) {
@@ -23,14 +23,14 @@ class AHLLBILLINGPREFERENCE {
   getPreferences() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preference}`,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.preferences.getPreferences}`,
     });
   }
 
   getRegestrationHandler() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preferenceRegestrationFee}`,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.preferences.preferenceRegestrationFee}`,
     });
   }
 }

@@ -58,8 +58,13 @@ class CONFIG {
         },
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType/"
+          getPreferenceByPreferenceType: "preferences/preferenceType/",
+          preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
+        // callPreferences: {
+        //   preference: "preferences",
+        //   preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
+        // },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -194,10 +199,7 @@ class CONFIG {
           createFacilityRatecards: "facility/create",
           updateFacilityRatecards: "facility/update",
         },
-        callPreferences: {
-          preference: "preferences",
-          preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
-        },
+       
         walletApi: {
           createWallet: 'wallet/create',
           getAllWallets: 'wallet/allwallets',
