@@ -11,16 +11,9 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
   const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
   
-
+ 
   const sendWindowUrl = () => {
     setDownload(true);
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    // window.open(
-    //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
   };
 
   const cancelFunc = () => {
@@ -77,6 +70,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
                     }}
                   >
                     Download
+                  {/* <a href="/api/pdf" download="cash.pdf" className="downloadBtn"> Download </a> */}
                   </button>
                   <button
                     type="button"

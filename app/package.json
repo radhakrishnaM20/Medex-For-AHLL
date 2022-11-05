@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.134",
+  "version": "1.1.140",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -9,8 +9,8 @@
     "lint": "next lint",
     "version:patch": "npm version patch",
     "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version",
-    "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version .; docker tag medex-for-ahll-play:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version",
-    "publish:ghcr:test": "docker build -t medex-for-ahll-test:$npm_package_version .; docker tag medex-for-ahll-test:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-test:$npm_package_version"
+    "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version -f Dockerfile.play .; docker tag medex-for-ahll-play:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-play:$npm_package_version",
+    "publish:ghcr:demo": "docker build -t medex-for-ahll-demo:$npm_package_version -f Dockerfile.demo .; docker tag medex-for-ahll-demo:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-demo:$npm_package_version"
   },
   "dependencies": {
     "@auth0/auth0-react": "^1.9.0",
@@ -46,6 +46,7 @@
     "nanoid": "^3.3.4",
     "next": "^12.1.6",
     "nprogress": "^0.2.0",
+    "puppeteer": "^19.2.0",
     "query-string": "^7.1.1",
     "react": "^17.0.2",
     "react-chartjs-2": "^4.0.1",
@@ -90,5 +91,12 @@
     "sass": "^1.49.11",
     "tailwindcss": "^3.0.8",
     "typescript": "4.5.4"
+  },
+  "browser": {
+    "fs": false,
+    "path": false,
+    "os": false,
+    "net": false,
+    "tls": false
   }
 }
