@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class DOCTOR {
-    doctorConfig = configService.searchbydoctor();
+    doctorConfig = configService.content();
     constructor(){}
 
     getExchangeToken(auth0IdToken: string){
@@ -33,8 +33,6 @@ class DOCTOR {
         );
       
     }
-
-   
     
 }
 

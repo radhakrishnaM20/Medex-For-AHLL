@@ -82,7 +82,7 @@ class AHLLBillingWallet {
     refundWalletHandler(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.refundWallet}`, data
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.refundwallet}`, data
         })
     }
     creditWalletWebhookHandler(data: any) {
