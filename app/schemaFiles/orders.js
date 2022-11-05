@@ -93,7 +93,7 @@ export const ordersSchema = {
   sponsorInfo: {
     sponsorName: "",
     sponsorAmount: 0,
-    emiDocuments: "",
+    emiDocuments: [],
     instructions: ""
   },
   
