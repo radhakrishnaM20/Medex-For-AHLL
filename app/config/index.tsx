@@ -61,10 +61,21 @@ class CONFIG {
           getPreferenceByPreferenceType: "preferences/preferenceType/",
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
-        // callPreferences: {
-        //   preference: "preferences",
-        //   preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
-        // },
+        ahllEmployer: {
+          sponsorAgreements: "sponsor/agreements",
+          PackagesByAgreementId: "sponsor/agreements",
+          createEmployer: "employer-agreements/create",
+          getEmployers: "employer-agreements/list",
+          getEmployerByAgrementid: "employer-agreements/agreement",
+          updateEmployerByAgrementId: "employer-agreements/update",
+          deleteEmployerAgrementById: "employer-agreements/delete",
+          getEmployerSettings: "employer-agreements/employer",
+          getEmployerByEmployerId: "employer-agreements/employer",
+          createPackage: "employer-agreements/create/package",
+          getPackages: "employer-agreements/getpackages",
+          getPackageById: "employer-agreements/getpackageByPackageId",
+          packageByText: "employer-agreements/package",
+        },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -169,19 +180,8 @@ class CONFIG {
             "doctorTariffs/updateDoctorTariffByDoctorTariffId",
           deleteDoctorTariffByDoctorTariffId:
             "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
-          sponsorAgreements: "sponsor/agreements",
-          PackagesByAgreementId: "sponsor/agreements",
-          createEmployer: "employer-agreements/create",
-          getEmployers: "employer-agreements/list",
-          getEmployerByAgrementid: "employer-agreements/agreement",
-          updateEmployerByAgrementId: "employer-agreements/update",
-          deleteEmployerAgrementById: "employer-agreements/delete",
-          getEmployerSettings: "employer-agreements/employer",
-          getEmployerByEmployerId: "employer-agreements/employer",
-          createPackage: "employer-agreements/create/package",
-          getPackages: "employer-agreements/getpackages",
-          getPackageById: "employer-agreements/getpackageByPackageId",
-          packageByText: "employer-agreements/package",
+         
+         
           createDoctorTariffPlan: "doctorTariffPlan/createDoctorTariffPlan",
           getAllDoctorTariffPlan: "doctorTariffPlan/getAllDoctorTariffPlan",
           getDoctorTariffPlanById: "doctorTariffPlan/doctorTariffPlanById",

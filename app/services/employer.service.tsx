@@ -3,7 +3,7 @@ import configService from '../config/index';
 import { HTTP_METHODS } from '../constants';
 
 class EmployerSettings {
-    employerConfig = configService.orders();
+    employerConfig = configService.iam();
 
     constructor() { }
 
