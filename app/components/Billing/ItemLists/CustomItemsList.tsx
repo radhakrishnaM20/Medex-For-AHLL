@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+  import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import {
   DiscountType,
@@ -12,6 +12,8 @@ import TaxModal from "../TaxModal";
 import taxGroupService from "../../../services/tax.service";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
+import { Sku_Type } from "../../../models/MedexSku";
+
 
 let corpTaxAmountSum = 0;
 
@@ -1001,7 +1003,8 @@ const CustomItemsList = ({
                             </td>
                           )}
 
-                          {hidecancel === true ? (
+                          {contest?.itemType === Sku_Type.REGISTRATION ? <td></td> :
+                           hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===

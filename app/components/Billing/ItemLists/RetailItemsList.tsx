@@ -986,7 +986,7 @@ const RetailItemsList = ({
                             </td>
                           )}
 
-                          {contest?.itemType === Sku_Type.REGISTRATION ? null :
+                          {contest?.itemType === Sku_Type.REGISTRATION ? <td></td> :
                            hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
