@@ -230,6 +230,7 @@ const Message = ({
               name="accountName"
               id="accountName"
               value={refundDetailsBank?.accountName}
+              maxLength={60}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
@@ -237,6 +238,7 @@ const Message = ({
             <input
               type="text"
               name="accountNo"
+              maxLength={34}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
               // {creditAt?.accountNo}
@@ -247,6 +249,7 @@ const Message = ({
             <input
               type="text"
               name="ifsc"
+              maxLength={11}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.ifsc}
               //{creditAt?.ifsc}
@@ -310,6 +313,7 @@ const Message = ({
               type="text"
               name="upiId"
               id="upiId"
+              maxLength={50}
               onChange={(e) => getUpiDetails(e)}
               value={refundDetailsUpi?.upiId}
               // {creditAt.details.upiId}
@@ -323,6 +327,7 @@ const Message = ({
       {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
       <div className="w-full">
         <textarea
+          maxLength={200}
           cols={50}
           rows={2}
           value={reason}

@@ -159,7 +159,6 @@ export default function MedexUid() {
                 : medexUser?.appUserInfo?.email
         );
 
-
         SetDpPhoto(
             medexUser?.appUserInfo?.dp ||
             medexUser?.appUserInfo?.capturePicture
