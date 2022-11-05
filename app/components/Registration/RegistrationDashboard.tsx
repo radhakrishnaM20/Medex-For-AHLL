@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
-import { MedexOrderStatus } from "../../models/MedexOrder";
-import MedexDocuments from "../../utilities/documents";
 import { useRef, useCallback } from "react";
 import Webcam from "react-webcam";
 import { useForm, Controller } from "react-hook-form";
@@ -13,8 +11,9 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
-import AlertMesseages from "../Billing/AlertMesseages";
 import DailogBox from "./DailogBox";
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -42,6 +41,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData, setSchemaData] = useState<any>({});
   const [userGender, setGender] = useState("");
+  const [startDate, setStartDate] = useState(new Date());
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
   const [disabled, setDisabled] = useState(
@@ -205,6 +205,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     "permanentAddressAsTemporaryAddress"
   );
 
+
   function onSubmit(e: any) {
     console.log(e, "value of e");
     personalInfo = {
@@ -231,25 +232,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       documents: docsUrl,
     };
 
+    let addressLocation=e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address:
-        e.location +
-        " " +
-        e.area +
-        " " +
-        e.city +
-        " " +
-        e.state +
-        " " +
-        e.country +
-        " " +
-        e.pincode,
+      // address:
+      //   e.location +
+      //   " " +
+      //   e.area !==undefined ?e.area:" " +
+      //   " " +
+      //   e.city +
+      //   " " +
+      //   e.state +
+      //   " " +
+      //   e.country !==undefined ? e.country : " "+
+      //   " " +
+      //   e.pincode !==undefined? e.pincode : "A n",
+      
       location: e.location,
-      area: e.area,
+      area: e.area?e.area:"",
       city: e.city,
       state: e.state,
-      country: e.country,
-      pincode: e.pincode,
+      country: e.country?e.country:"",
+      pincode: e.pincode?e.pincode:"",
+      address: addressLocation
+       `${e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
+      // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
 
     schemaGeneralDetails = {
@@ -328,11 +334,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
+    console.log(schemaPassing,"passing schema to api")
 
     //post api call
     postApiCallForRegistration(schemaPassing);
 
     //calling routing function
+
+
   }
 
   function addressHide(e: any) {
@@ -718,14 +727,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(schemaData.medexUID, "medexUID after change");
 
   var age: any;
+  var today = new Date();
   function getAge(dob: any) {
-    var today = new Date();
     var birthDate = new Date(dob);
     age = today.getFullYear() - birthDate.getFullYear();
     var m = today.getMonth() - birthDate.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
       age--;
     }
+    // if(dob > ){
+      
+    // }
     age = Number(age);
     setPatientAge(age);
     console.log(age, "ageeeeeeeeeeeeeee");
@@ -733,17 +745,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(patientAge, "qwertyDate");
 
-  const getBirthDate = (e: any) => {
-    console.log(e.target.value, "selected birth details");
-    const birthDate = e.target.value;
-    const passingDateToAge = new Date(birthDate);
-    console.log(passingDateToAge, "passing date to age");
-    setGeneralDetails({
-      ...generalDetails,
-      dob: e.target.value,
-      dobInEpoch: moment(e.target.value).unix(),
-    });
-  };
+  // const getBirthDate = (e: any) => {
+  //   console.log(e.target.value, "selected birth details");
+  //   const birthDate = e.target.value;
+  //   const passingDateToAge = new Date(birthDate);
+  //   console.log(passingDateToAge, "passing date to age");
+  //   setGeneralDetails({
+  //     ...generalDetails,
+  //     dob: e.target.value,
+  //     dobInEpoch: moment(e.target.value).unix(),
+  //   });
+  // };
 
   function gettingAge(date: any) {
     var diff = Date.now() - date.getTime();
@@ -991,24 +1003,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Controller
                         render={({ field }) => (
-                          <input
-                            {...field}
-                            type="date"
-                            name="dobInEpoch"
-                            id="dobInEpoch"
-                            disabled={disabled}
-                            onChange={(e) => {
-                              getAge(e.target.value),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  dob: e.target.value,
-                                  dobInEpoch: moment(e.target.value).unix(),
-                                });
-                              field.onChange(moment(e.target.value).unix());
-                            }}
-                            value={dateValue}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                          />
+                          <DatePicker
+                          {...field}
+                             name="startDate"
+                             id="dobInEpoch"
+                             selected={startDate}
+                             disabled={disabled}
+                             onChange={(e: any) => {
+                               getAge(e?.target?.value),
+                                 setGeneralDetails({
+                                   ...generalDetails,
+                                   dob: e?.target?.value,
+                                   dobInEpoch: moment(e?.target?.value).unix(),
+                                 });
+                               field.onChange(moment(e?.target?.value).unix());
+                             }}
+                             //value={dateValue}
+                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          >
+
+                          </DatePicker>
+
+                          // <input
+                          //   {...field}
+                          //   type="date"
+                          //   name="dobInEpoch"
+                          //   id="dobInEpoch"
+                          //   disabled={disabled}
+                          //   onChange={(e) => {
+                          //     getAge(e.target.value),
+                          //       setGeneralDetails({
+                          //         ...generalDetails,
+                          //         dob: e.target.value,
+                          //         dobInEpoch: moment(e.target.value).unix(),
+                          //       });
+                          //     field.onChange(moment(e.target.value).unix());
+                          //   }}
+                          //   value={dateValue}
+                          //   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          // />
                         )}
                         name="dobInEpoch"
                         control={control}
@@ -1277,7 +1310,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
               <div className="mt-5 space-y-6 md:col-span-1 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-20">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
                     <div className="col-span-6 sm:col-span-3">
                       <label
                         htmlFor="MaritalStatus"
@@ -1400,7 +1433,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="incomeGroup"
                             name="incomeGroup"
                             autoComplete="incomeGroup"
-                            className="mt-1 block  w-56  rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="mt-1 block  w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="HIGH">HIGH</option>
@@ -1591,7 +1624,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
               <div className="mt-5 space-y-6 md:col-span-1 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-20">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
                     <div className="col-span-6 sm:col-span-3">
                       <label
                         htmlFor="location"
@@ -1762,7 +1795,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 </div>
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   {hideParmanentAddress ? null : (
-                    <div className="grid grid-cols-9 gap-20">
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-8">
                       <div className="col-span-6 sm:col-span-3">
                         <label
                           htmlFor="location"
@@ -2061,9 +2094,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <PaperClipIcon
                                 className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                                 aria-hidden="true"
-                                onClick={() =>
-                                  deleteDoc(schemaData?.employerInfo.documents)
-                                }
                               />
                               <a
                                 href={
