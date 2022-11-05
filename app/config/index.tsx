@@ -100,6 +100,134 @@ class CONFIG {
           viewReferral: "referrals/referral",
           deleteReferral: "referrals/delete",
         },
+        ahllOrders: {
+          createOrder: "orders/create",
+          updateOrder: "orders/update",
+          getOrder: "orders/list",
+          getOrderByorderId: "orders/order",
+          getOrderByStatus: "orders/getOrdersByStatus",
+          getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
+          getPDetailsByVisitId: "orders/getVisitsByVisitId",
+          comOrderCreate: "com/orders/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          createPaymentsOrder: "orders/createPayment",
+          updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
+          getSpecificOrderByMedexOrderId: "orders/medexorder",
+          updateTransactionInfoByOrderId:
+            "orders/updateTransactionInfoByOrderId",
+          updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
+          updateTransactionInfoBycheckoutId:
+            "orders/updateTransactionInfoByCheckoutId",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId",
+          createLineItemsForCancellation: "LineItems-Cancellation/create",
+          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          getCancelledLineItem: "LineItems-Cancellation/getLineItem",
+          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
+          updateConsultion: "orders/updateOrderConsultation",
+          getOrdersByDateAndFacility: "orders/todayList",
+        },
+        ahllCash: {
+          createCashAcknowledgements: 'cashacknowledgement/createAcknowledgements',
+          getCashAcknowledgements: 'cashacknowledgement/getAcknowledgements',
+          getAcknowledgementsBydayTocurrent: 'cashacknowledgement/getAcknowledgementsBydayTocurrent'
+        },
+        ahllEmployer: {
+          createCreditNote: "credit-notes/create",
+          crditNoteList: "credit-notes/list",
+          getCreditNoteByCrditNoteId: "credit-notes/creditnote",
+          getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
+          createDeposit: "deposits/createDeposit",
+          allDeposits: "deposits/allDeposits",
+          depositsByDepositId: "deposits/depositId",
+          depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
+          updateTransactionInfoByDepositId:
+            "deposits/updateTransactionInfoByDepositId",
+          depositToOrder: "deposits/depositToOrder",
+          depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
+          update: "deposits/update",
+          getDepositsByStatus: "deposits/getDepositByStatus",
+          successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
+          createDiscountPlan: "discounts/createDiscountPlan",
+          getAllDiscountPlans: "discounts/allDiscountsPlan",
+          discountPlanByPlanId: "discounts/discountPlanId",
+          updateDiscountPlanByPlanId: "discounts/updateDiscountPlan",
+          getActiveDiscountPlans: "discounts/activeDiscountPlans",
+          deleteDisccountPlan: "discounts/deleteDiscountPlan",
+          createDoctorTariff: "doctorTariffs/createDoctorTariff",
+          getAllDoctorTariff: "doctorTariffs/getAllDoctorTariff",
+          doctorTariffByDoctorTariffId: "doctorTariffs/doctorTariffId",
+          getDoctorTariffBySearchText:
+            "doctorTariffs/getDoctorTariffBySearchText",
+          updateDoctorTariffByDoctorTariffId:
+            "doctorTariffs/updateDoctorTariffByDoctorTariffId",
+          deleteDoctorTariffByDoctorTariffId:
+            "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
+          sponsorAgreements: "sponsor/agreements",
+          PackagesByAgreementId: "sponsor/agreements",
+          createEmployer: "employer-agreements/create",
+          getEmployers: "employer-agreements/list",
+          getEmployerByAgrementid: "employer-agreements/agreement",
+          updateEmployerByAgrementId: "employer-agreements/update",
+          deleteEmployerAgrementById: "employer-agreements/delete",
+          getEmployerSettings: "employer-agreements/employer",
+          getEmployerByEmployerId: "employer-agreements/employer",
+          createPackage: "employer-agreements/create/package",
+          getPackages: "employer-agreements/getpackages",
+          getPackageById: "employer-agreements/getpackageByPackageId",
+          packageByText: "employer-agreements/package",
+          createDoctorTariffPlan: "doctorTariffPlan/createDoctorTariffPlan",
+          getAllDoctorTariffPlan: "doctorTariffPlan/getAllDoctorTariffPlan",
+          getDoctorTariffPlanById: "doctorTariffPlan/doctorTariffPlanById",
+          getActiveTariffPlan: "doctorTariffPlan/getActiveDoctorTariffPlan",
+          updateDoctorTariffPlanById:
+            "doctorTariffPlan/updateDoctorTariffPlanById",
+          deleteDoctorTariffPlanById:
+            "doctorTariffPlan/deleteDoctorTariffPlanById",
+          getVisitType: "doctorTariffPlan/visitType",
+          listGroups: "taxGroups/list",
+          getTaxDetailsByTaxGroupId: "taxGroups/list",
+        },
+        ahllfacility: {
+          getFacilityRateCardList: "facility/list",
+          createFacilityRatecards: "facility/create",
+          updateFacilityRatecards: "facility/update",
+        },
+        callPreferences: {
+          preference: "preferences",
+          preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
+        },
+        walletApi: {
+          createWallet: 'wallet/create',
+          getAllWallets: 'wallet/allwallets',
+          getWalletByOrderId: 'wallet',
+          getWalletByWalletId: 'wallet',
+          updatewalletByOrderId: 'wallet',
+          createWalletHistory: 'wallet-history',
+          getAllWalletHistory: 'wallet-history/history',
+          refundwallet: 'refundwallet/refundwalletnew',
+          getWalletByPhone: 'wallet/getWalletByPhoneNumber',
+          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber',
+          walletCreditWebhook: 'webhook/wallet-credit/create',
+          successCallBackWebHook: 'webhook/wallet-credit/successCallBackByCheckoutId'
+        },
+        ahllItems: {
+          getRateCard: "rateCard/list",
+          createRateCard: "rateCard/create",
+          getRateCardByFilter: "rateCard/getRateCardByFilter",
+          updateRateCard: "rateCard/update",
+          searchRateCardItemByText: "ratecard/searchRateCardItemsByText",
+          getRateCardList: "rateCard/list",
+
+          getSku: "skus/list",
+          getSkuServiceGroup: "skus/getServiceGroupFilter",
+          getSkuServiceSubGroup: "skus/serviceGroup",
+          getRateCardServiceGroupFilter:
+            "rateCard/getRateCardServiceGroupFilter",
+          getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
+           
+        },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -204,13 +332,18 @@ class CONFIG {
     return configObj;
   }
 
-  searchbydoctor() {
+  content() {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         searchdoc: {
           searchdocName: "Item/ahll/itemSearch",
+        },
+        ahllItems: {
+          getItemService: "Item/ahll/getItemService",
+          createItemService: "Item/ahll/createItemService",
+          getItemServiceById: "Item/ahll/getItemServiceByItemId",
         },
       },
     };
@@ -230,6 +363,10 @@ class CONFIG {
     }
     return configObj;
   }
+
+  // searchbydoctor() {
+    
+  // }
 
   searchbylocation() {
     const configObj = {
@@ -347,7 +484,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         sku: {
           skuByText: "ratecards/skus/search",
-          allRateCardSkus:"ratecards",
+          allRateCardSkus: "ratecards",
           skuGroup: "ratecards/skuGroups",
           skuSubGroup: "ratecards/skuSubGroups",
           getAllRateCard: "preferences/preferenceType/RATE_CARDS",
@@ -445,20 +582,7 @@ class CONFIG {
         },
       },
     };
-    // switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-    //   case "play":
-    //     configObj.url = "https://content.play.medeintegra.dev";
-    //     break;
-    //   case "test":
-    //     configObj.url = "https://content.test.medeintegra.dev";
-    //     break;
-    //   case "demo":
-    //     configObj.url = "https://content.demo.medeintegra.dev";
-    //     break;
-    //   case "prod":
-    //     configObj.url = "https://content.play.medeintegra.dev";
-    //     break;
-    // }
+    
     return configObj;
   }
 
@@ -473,6 +597,70 @@ class CONFIG {
       case "prod":
         return "https://users.medeintegra.app/user/new";
     }
+  }
+
+  payments() {
+    const configObj: any = {
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        payments: {
+          paymentCheckoutCreate: "checkout/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          // createPaymentsOrder: "orders/create",
+          updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
+          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          //checkoutByOrderId",
+          updateTransactionInfoByOrderId:
+            "orders/updateTransactionInfoByOrderId",
+          updateCheckout: "checkout/updateCheckout",
+        },
+      },
+    };
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "http://localhost:3001";
+        break;
+      case "play":
+         //configObj.url = "http://localhost:3001";
+        configObj.url = "https://checkout.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://checkout.play.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://checkout.play.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://checkout.play.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
+
+  razorPayGateway() {
+    const configObj: any = {};
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "http://localhost:4200";
+        break;
+      case "play":
+        // configObj.url = "http://localhost:4200";
+        configObj.url = "https://checkout.play.medeintegra.app";
+        break;
+      case "test":
+        configObj.url = "https://checkout.play.medeintegra.app";
+        break;
+      case "demo":
+        configObj.url = "https://checkout.play.medeintegra.app";
+        break;
+      case "prod":
+        configObj.url = "https://checkout.play.medeintegra.app";
+        break;
+    }
+    return configObj;
   }
 }
 

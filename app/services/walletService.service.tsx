@@ -1,24 +1,25 @@
 import axios from "axios";
-import configService from "../config/walletConfig";
+import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBillingWallet {
     ahllWalletConfig;
     constructor() {
-        this.ahllWalletConfig = configService.wallet();
+        this.ahllWalletConfig = configService.orders();
     }
-    getExchangeToken(auth0IdToken: string) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.exchangeToken}`,
-            data: {
-                auth0IdToken,
-            },
-            headers: {
-                Authorization: `None`,
-            },
-        });
-    }
+    
+    // getExchangeToken(auth0IdToken: string) {
+    //     return axios({
+    //         method: HTTP_METHODS.POST,
+    //         url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.exchangeToken}`,
+    //         data: {
+    //             auth0IdToken,
+    //         },
+    //         headers: {
+    //             Authorization: `None`,
+    //         },
+    //     });
+    // }
 
     createWallet(data: any) {
         return axios({

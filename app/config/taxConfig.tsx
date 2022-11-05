@@ -13,22 +13,22 @@ class CONFIG {
       }
     }
   
-    taxGroupService() {
-      const configObj = {
-        // url:"https://orders.play.medeintegra.dev",
-        //url: "https://orders.play.medeintegra.dev",
-        url:"https://iam.play.medeintegra.dev",
-        path: {
-          exchangeToken: "ahll/token/exchange",
-          ahllEmployer: {
-            listGroups: "taxGroups/list",
+    // taxGroupService() {
+    //   const configObj = {
+    //     // url:"https://orders.play.medeintegra.dev",
+    //     //url: "https://orders.play.medeintegra.dev",
+    //     url:"https://iam.play.medeintegra.dev",
+    //     path: {
+    //       exchangeToken: "ahll/token/exchange",
+    //       ahllEmployer: {
+    //         listGroups: "taxGroups/list",
      
-          },
-        },
-      };
-      this.getAudience();
-      return configObj;
-    }
+    //       },
+    //     },
+    //   };
+    //   this.getAudience();
+    //   return configObj;
+    // }
   }
   const taxGroupService = new CONFIG();
   export default taxGroupService;

@@ -29,33 +29,33 @@ class CONFIG {
     return configObj;
   }
 
-  ratecard() {
-    const configObj = {
-      // url: "https://content.play.medeintegra.dev",
-      url: "https://orders.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        ahllItems: {
-          getRateCard: "rateCard/list",
-          createRateCard: "rateCard/create",
-          getRateCardByFilter: "rateCard/getRateCardByFilter",
-          updateRateCard: "rateCard/update",
-          searchRateCardItemByText: "ratecard/searchRateCardItemsByText",
-          getRateCardList: "rateCard/list",
+  // ratecard() {
+  //   const configObj = {
+  //     // url: "https://content.play.medeintegra.dev",
+  //     url: "https://orders.play.medeintegra.dev",
+  //     path: {
+  //       exchangeToken: "ahll/token/exchange",
+  //       ahllItems: {
+  //         getRateCard: "rateCard/list",
+  //         createRateCard: "rateCard/create",
+  //         getRateCardByFilter: "rateCard/getRateCardByFilter",
+  //         updateRateCard: "rateCard/update",
+  //         searchRateCardItemByText: "ratecard/searchRateCardItemsByText",
+  //         getRateCardList: "rateCard/list",
 
-          getSku: "skus/list",
-          getSkuServiceGroup: "skus/getServiceGroupFilter",
-          getSkuServiceSubGroup: "skus/serviceGroup",
-          getRateCardServiceGroupFilter:
-            "rateCard/getRateCardServiceGroupFilter",
-          getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
+  //         getSku: "skus/list",
+  //         getSkuServiceGroup: "skus/getServiceGroupFilter",
+  //         getSkuServiceSubGroup: "skus/serviceGroup",
+  //         getRateCardServiceGroupFilter:
+  //           "rateCard/getRateCardServiceGroupFilter",
+  //         getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
            
-        },
-      },
-    };
-    this.getAudience();
-    return configObj;
-  }
+  //       },
+  //     },
+  //   };
+  //   this.getAudience();
+  //   return configObj;
+  // }
 
   itemmaster() {
     const configObj = {
