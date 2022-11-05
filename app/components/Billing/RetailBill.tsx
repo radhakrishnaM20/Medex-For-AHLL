@@ -923,7 +923,7 @@ const RetailBill = () => {
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
-        console.log(creditNoteData?.creditNoteId, "creditNoteData");
+        console.log(creditNoteData, "creditNoteData");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
