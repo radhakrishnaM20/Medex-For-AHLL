@@ -11,7 +11,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
   const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
   
-
+ 
   const sendWindowUrl = () => {
     setDownload(true);
   };
@@ -70,6 +70,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
                     }}
                   >
                     Download
+                  {/* <a href="/api/pdf" download="cash.pdf" className="downloadBtn"> Download </a> */}
                   </button>
                   <button
                     type="button"
