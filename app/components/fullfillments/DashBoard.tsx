@@ -44,7 +44,7 @@ const OrdersDashBoard = () => {
                 <CustomerInfo fulfillmentData={fulfillmentData} />
             </div>
             <div>
-                <TableList fulfillmentData={fulfillmentData} />
+                <TableList fulfillmentData={fulfillmentData} orderData={orderData} orderId={orderId}/>
             </div>
 
 

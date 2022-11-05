@@ -16,7 +16,7 @@ const EmiSupportDialogBox = ({
 }: any) => {
     const [sponsorName, setSponsorName] = useState()
     const [sponsorAmount, setSponsorAmount] = useState()
-    const [emiDocuments, setEmiDocuments] = useState();
+    const [emiDocuments, setEmiDocuments] = useState([]);
     const [instructions, setInstructions] = useState()
     let date = moment(new Date()).unix()
 
