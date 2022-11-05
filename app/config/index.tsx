@@ -75,6 +75,8 @@ class CONFIG {
           getPackages: "employer-agreements/getpackages",
           getPackageById: "employer-agreements/getpackageByPackageId",
           packageByText: "employer-agreements/package",
+          listGroups: "taxGroups/list",
+          getTaxDetailsByTaxGroupId: "taxGroups/list",
         },
       },
     };
@@ -191,8 +193,7 @@ class CONFIG {
           deleteDoctorTariffPlanById:
             "doctorTariffPlan/deleteDoctorTariffPlanById",
           getVisitType: "doctorTariffPlan/visitType",
-          listGroups: "taxGroups/list",
-          getTaxDetailsByTaxGroupId: "taxGroups/list",
+          
         },
         ahllfacility: {
           getFacilityRateCardList: "facility/list",
