@@ -15,7 +15,7 @@ import { toast } from "react-toastify";
 
 
 const TableList = ({
-    fulfillmentData
+    fulfillmentData,orderData,orderId
 }: any) => {
     // const [showTrackingModal, setShowTrackingModal] = useState(false);
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -56,7 +56,8 @@ const TableList = ({
                 console.log('next response', response)
                 toast.success(response?.data?.message);
                 ViewOrder();
-                location.reload()
+                orderData(orderId)
+                // location.reload()
             }).catch(err => {
                 const message = `Error Updating fulfillment status`;
                 console.log(message, err);
