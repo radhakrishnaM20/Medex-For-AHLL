@@ -1004,11 +1004,12 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLED)
                                       && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
+                                    // checked={
+                                    //   contest?.status !== LineItemStatus.CREATED
+                                    //     ? true
+                                    //     : false
+                                    // }
+                                    className="diabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
@@ -1055,11 +1056,12 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLED)
                                       && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
                                     }
-                                    checked={
-                                      contest?.status !== LineItemStatus.CREATED
-                                        ? true
-                                        : false
-                                    }
+                                    // checked={
+                                    //   contest?.status !== LineItemStatus.CREATED
+                                    //     ? true
+                                    //     : false
+                                    //}
+                                    className="diabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
