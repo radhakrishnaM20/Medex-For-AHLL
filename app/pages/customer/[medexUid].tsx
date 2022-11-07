@@ -1,4 +1,4 @@
-import { PaperClipIcon, } from "@heroicons/react/outline";
+import { PaperClipIcon } from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -17,542 +17,585 @@ import iamService from "../../services/iam.service";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 
 class TabNames {
-    static CUSTOMER_DETAILS = "Customer Details";
-    static ORDERS = "Orders";
-    static DEPOSITS = "Deposits";
-    static Wallet = "Wallet";
-    static Appointments = "Appointments";
+  static CUSTOMER_DETAILS = "Customer Details";
+  static ORDERS = "Orders";
+  static DEPOSITS = "Deposits";
+  static Wallet = "Wallet";
+  static Appointments = "Appointments";
 }
 
 export default function MedexUid() {
-    const [Otype, SetOtype] = useState("");
-    const [AppUserId, SetAppUserId] = useState<string>();
-    const [MedexUid, SetMedexUid] = useState<string>();
-    const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
-    const [PTitle, SetPTitle] = useState<string>();
-    const [FName, SetFname] = useState<string>();
-    const [MName, SetMname] = useState<string>();
-    const [LName, SetLname] = useState<string>();
-    const [Dob, SetDob] = useState<any>();
-    const [Age, SetAge] = useState<any>();
-    const [Months, SetMonths] = useState<string>();
-    const [Gender, SetGender] = useState<string>();
-    const [Mnumber, SetMnumber] = useState<string>();
-    const [Altnumber, SetAltnumber] = useState<string>();
-    const [Kinname, SetKinname] = useState<string>();
-    const [Kinrelation, SetKinrelation] = useState<string>();
-    const [kinaddress, SetKinadd] = useState<string>("");
-    const [kinphno, SetKinpno] = useState<string>("");
-    const [Address, SetAddress] = useState<string>();
-    const [Area, SetArea] = useState<string>();
-    const [Pincode, SetPincode] = useState<string>("");
-    const [City, SetCity] = useState<string>();
-    const [State, SetState] = useState<string>();
-    const [Country, SetCountry] = useState<string>();
-    const [Bloodgroup, SetBloodgroup] = useState<string>();
-    const [Mstatus, SetMstatus] = useState<string>();
-    const [Religion, SetReligion] = useState<string>();
-    const [attcheddoc, SetDocattach] = useState<string>("");
-    const [membertype, SetMembershiptype] = useState<string>("");
-    const [DpPhoto, SetDpPhoto] = useState<string>("");
-    const [Lang, SetLanguage] = useState<string>();
-    const [Emailid, SetEmailid] = useState<string>();
-    const [LocationData, setLocationData] = useState([]);
-    const [PincodeData, setPincodeData] = useState([]);
-    const [Prisamuhid, SetPrisamuhid] = useState("");
-    const [getFlowType, setGetFlowType] = useState("");
-    const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
+  const [Otype, SetOtype] = useState("");
+  const [AppUserId, SetAppUserId] = useState<string>();
+  const [MedexUid, SetMedexUid] = useState<string>();
+  const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
+  const [PTitle, SetPTitle] = useState<string>();
+  const [FName, SetFname] = useState<string>();
+  const [MName, SetMname] = useState<string>();
+  const [LName, SetLname] = useState<string>();
+  const [Dob, SetDob] = useState<any>();
+  const [Age, SetAge] = useState<any>();
+  const [Months, SetMonths] = useState<string>();
+  const [Gender, SetGender] = useState<string>();
+  const [Mnumber, SetMnumber] = useState<string>();
+  const [Altnumber, SetAltnumber] = useState<string>();
+  const [Kinname, SetKinname] = useState<string>();
+  const [Kinrelation, SetKinrelation] = useState<string>();
+  const [kinaddress, SetKinadd] = useState<string>("");
+  const [kinphno, SetKinpno] = useState<string>("");
+  const [Address, SetAddress] = useState<string>();
+  const [Area, SetArea] = useState<string>();
+  const [Pincode, SetPincode] = useState<string>("");
+  const [City, SetCity] = useState<string>();
+  const [State, SetState] = useState<string>();
+  const [Country, SetCountry] = useState<string>();
+  const [Bloodgroup, SetBloodgroup] = useState<string>();
+  const [Mstatus, SetMstatus] = useState<string>();
+  const [Religion, SetReligion] = useState<string>();
+  const [attcheddoc, SetDocattach] = useState<string>("");
+  const [membertype, SetMembershiptype] = useState<string>("");
+  const [DpPhoto, SetDpPhoto] = useState<string>("");
+  const [Lang, SetLanguage] = useState<string>();
+  const [Emailid, SetEmailid] = useState<string>();
+  const [LocationData, setLocationData] = useState([]);
+  const [PincodeData, setPincodeData] = useState([]);
+  const [Prisamuhid, SetPrisamuhid] = useState("");
+  const [getFlowType, setGetFlowType] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  //router check
+  const routerNew = useRouter();
+  routerNew.query?.showPackage;
+
+  // Tabs
+  const [tabs, setTabs] = useState<any>([
+    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true },
+    { name: TabNames.ORDERS, href: "#", current: false },
+    { name: TabNames.DEPOSITS, href: "#", current: false },
+    // { name: TabNames.Wallet, href: '#', current: false },
+    { name: TabNames.Appointments, href: "#", current: false },
+  ]);
+
+  const [medexUser, setMedexUser] = useState<MedexUser | null>(null);
+  const patientNumber = medexUser?.appUserInfo?.mobileNumber;
+
+  // corporate
+
+  const [Corpempname, SetCorpempname] = useState<any>("");
+  const [Corpempid, SetCorpempid] = useState<any>("");
+  const [Corpemptype, SetCorpemptype] = useState<any>("");
+  const [CorpempFile, setcorpempFile] = useState<any>("");
+  const [isFilePicked1, setIsSelected1] = useState<any>("false");
+  const [corporateInfo, SetCorporateInfo] = useState([]);
+  const [Corpempupload, setCorpempupload] = useState<any>([]);
+  const [patientData, setPatientData] = useState([]);
+  const [registrationInfo, setRegistrationInfo] = useState<any>();
+  //******Get Corporate Data API**********//
+
+  const getCorporateInfo = async () => {
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
+  };
+  const handleChangeFiles1 = (event: any) => {
+    setcorpempFile(event.target.files[0]);
+    setIsSelected1(true);
+  };
+  const router = useRouter();
+  console.log(router, "router");
+
+  const displayuserDetails = async () => {
+    const { medexUid } = router.query;
+    const medexUser = await userinfo.getMedexUser(medexUid);
+    console.log(medexUser, "mdexUserData");
+    setMedexUser(medexUser);
+
+    const registrationInfoHandler: any =
+      await ahllbillingPrefernceService?.getRegestrationHandler();
+    console.log(registrationInfoHandler, "testPreffff");
+
+    if (medexUser?.employerInfo?.employerId) {
+      SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
+    } else {
+      SetOtype(MedexOrderType.RETAIL);
+    }
+
+    console.log(medexUser, "medexUser?.appUserId");
+    SetAppUserId(medexUser?.appUserId);
+    SetAppUserDisplayId(medexUser?.appUserDisplayId);
+    SetMedexUid(medexUser?.medexUID);
+    SetPTitle(medexUser?.appUserInfo?.title);
+    SetFname(medexUser?.appUserInfo?.firstName);
+    SetMname(medexUser?.appUserInfo?.middleName);
+    SetLname(medexUser?.appUserInfo?.lastName);
+    SetDob(medexUser?.appUserInfo?.dobInEpoch);
+    SetGender(medexUser?.appUserInfo?.gender);
+    SetMnumber(medexUser?.appUserInfo?.mobileNumber);
+    console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`);
+    SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
+    SetKinname(medexUser?.appUserInfo?.personalInfo?.relativeName);
+    SetKinrelation(medexUser?.appUserInfo?.personalInfo?.relationType);
+    SetAddress(medexUser?.appUserInfo?.permanentAddress?.address);
+    SetArea(medexUser?.appUserInfo?.permanentAddress?.address1);
+    SetPincode(medexUser?.appUserInfo?.permanentAddress?.pincode);
+    SetCity(medexUser?.appUserInfo?.city);
+    SetState(medexUser?.appUserInfo?.permanentAddress?.state);
+    SetCountry(medexUser?.appUserInfo?.permanentAddress?.country);
+    SetBloodgroup(medexUser?.appUserInfo?.bloodGroup);
+    SetMstatus(medexUser?.appUserInfo?.personalInfo?.maritalStatus);
+    SetReligion(medexUser?.appUserInfo?.personalInfo?.religion);
+    SetLanguage(medexUser?.appUserInfo?.communication);
+    SetEmailid(
+      medexUser?.appUserInfo?.communication?.emailId
+        ? medexUser?.appUserInfo?.communication?.emailId
+        : medexUser?.appUserInfo?.email
     );
 
-    //router check
-    const routerNew = useRouter();
-    routerNew.query?.showPackage;
+    SetDpPhoto(
+      medexUser?.appUserInfo?.dp || medexUser?.appUserInfo?.capturePicture
+    );
+    console.log(medexUser, "validating date");
+    const patage = medexUser?.appUserInfo?.age?.toString().split(",");
+    SetAge(patage?.[0]);
+    console.log("age:" + Age);
+    SetMonths("Years" || patage[1]);
+    SetPrisamuhid(medexUser?.prismUHID);
+    setRegistrationInfo({
+      registrationFeeRequired:
+        medexUser?.registrationInfo?.registrationFeeRequired,
+      registrationFee: Number(medexUser?.registrationInfo?.registrationFee),
+      registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus,
+    });
+  };
 
-    // Tabs
-    const [tabs, setTabs] = useState<any>([
-        { name: TabNames.CUSTOMER_DETAILS, href: '#', current: true },
-        { name: TabNames.ORDERS, href: '#', current: false },
-        { name: TabNames.DEPOSITS, href: '#', current: false },
-        // { name: TabNames.Wallet, href: '#', current: false },
-        { name: TabNames.Appointments, href: '#', current: false },
-    ]);
+  useEffect(() => {
+    displayuserDetails();
+  }, [router]);
 
-    const [medexUser, setMedexUser] = useState<MedexUser | null>(null);
-    const patientNumber = medexUser?.appUserInfo?.mobileNumber;
+  const Placeorder = async (e: any) => {
+    console.log(e, "E in custom button click");
+    let flowName = e.value;
+    console.log(flowName, "values of flow");
+    let employerInfo: any = null;
+    if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+      employerInfo = medexUser?.employerInfo;
+    }
+    // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
+    medexUser?.employerInfo?.employerId !== null ||
+    medexUser?.employerInfo?.employerId !== undefined ||
+    medexUser?.employerInfo?.employerId !== ""
+      ? (employerInfo = medexUser?.employerInfo)
+      : null;
+    let billingObject = {
+      patientId: AppUserId,
+      patientDetails: [
+        {
+          patientName: FName + " " + LName,
+          mobileNo: Mnumber,
+          emailId: Emailid,
+          age: Age + "," + Months,
+          gender: Gender,
+          address: Address,
+          medexUid: MedexUid,
+          appUserId: AppUserId,
+          appUserDisplayId: AppUserDisplayId,
 
-    // corporate
-
-    const [Corpempname, SetCorpempname] = useState<any>("");
-    const [Corpempid, SetCorpempid] = useState<any>("");
-    const [Corpemptype, SetCorpemptype] = useState<any>("");
-    const [CorpempFile, setcorpempFile] = useState<any>("");
-    const [isFilePicked1, setIsSelected1] = useState<any>("false");
-    const [corporateInfo, SetCorporateInfo] = useState([]);
-    const [Corpempupload, setCorpempupload] = useState<any>([]);
-    const [patientData, setPatientData] = useState([]);
-    const [registrationInfo, setRegistrationInfo] = useState<any>();
-    //******Get Corporate Data API**********//
-
-    const getCorporateInfo = async () => {
-        const corpInfo = await iamService.getCorporates();
-        const result = JSON.parse(JSON.stringify(corpInfo));
-        SetCorporateInfo(result.data.employers);
-        console.log("result :: ", result);
+          //prisamuhid: Prisamuhid,
+        },
+      ],
+      orderType: flowName,
+      employerInfo: employerInfo,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      registrationInfo: {
+        registrationFee: registrationInfo?.registrationFee,
+        registrationFeeRequired: registrationInfo?.registrationFeeRequired,
+        registrationFeeStatus: registrationInfo?.registrationFeeStatus,
+      },
     };
-    const handleChangeFiles1 = (event: any) => {
-        setcorpempFile(event.target.files[0]);
-        setIsSelected1(true);
-    };
-    const router = useRouter();
-    console.log(router, "router");
-
-    const displayuserDetails = async () => {
-        const { medexUid } = router.query;
-        const medexUser = await userinfo.getMedexUser(medexUid);
-        console.log(medexUser, "mdexUserData")
-        setMedexUser(medexUser);
-
-        const registrationInfoHandler: any = await ahllbillingPrefernceService?.getRegestrationHandler();
-        console.log(registrationInfoHandler, "testPreffff");
-
-        if (medexUser?.employerInfo?.employerId) {
-            SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
-        } else {
-            SetOtype(MedexOrderType.RETAIL);
-        }
-
-        console.log(medexUser, "medexUser?.appUserId")
-        SetAppUserId(medexUser?.appUserId);
-        SetAppUserDisplayId(medexUser?.appUserDisplayId);
-        SetMedexUid(medexUser?.medexUID);
-        SetPTitle(medexUser?.appUserInfo?.title);
-        SetFname(medexUser?.appUserInfo?.firstName);
-        SetMname(medexUser?.appUserInfo?.middleName);
-        SetLname(medexUser?.appUserInfo?.lastName);
-        SetDob(medexUser?.appUserInfo?.dobInEpoch);
-        SetGender(medexUser?.appUserInfo?.gender);
-        SetMnumber(medexUser?.appUserInfo?.mobileNumber);
-        console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`)
-        SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
-        SetKinname(
-            medexUser?.appUserInfo?.personalInfo?.relativeName
-        );
-        SetKinrelation(
-            medexUser?.appUserInfo?.personalInfo?.relationType
-        );
-        SetAddress(medexUser?.appUserInfo?.permanentAddress?.address);
-        SetArea(medexUser?.appUserInfo?.permanentAddress?.address1);
-        SetPincode(medexUser?.appUserInfo?.permanentAddress?.pincode);
-        SetCity(medexUser?.appUserInfo?.city);
-        SetState(medexUser?.appUserInfo?.permanentAddress?.state);
-        SetCountry(medexUser?.appUserInfo?.permanentAddress?.country);
-        SetBloodgroup(medexUser?.appUserInfo?.bloodGroup);
-        SetMstatus(
-            medexUser?.appUserInfo?.personalInfo?.maritalStatus
-        );
-        SetReligion(medexUser?.appUserInfo?.personalInfo?.religion);
-        SetLanguage(medexUser?.appUserInfo?.communication);
-        SetEmailid(
-            medexUser?.appUserInfo?.communication?.emailId
-                ? medexUser?.appUserInfo?.communication?.emailId
-                : medexUser?.appUserInfo?.email
-        );
-
-        SetDpPhoto(
-            medexUser?.appUserInfo?.dp ||
-            medexUser?.appUserInfo?.capturePicture
-        );
-        console.log(medexUser,'validating date')
-        const patage = medexUser?.appUserInfo?.age?.toString().split(",");
-        SetAge(patage?.[0]);
-        console.log("age:" + Age);
-        SetMonths("Years" || patage[1]);
-        SetPrisamuhid(medexUser?.prismUHID);
-        setRegistrationInfo({ registrationFeeRequired: medexUser?.registrationInfo?.registrationFeeRequired, registrationFee: Number(medexUser?.registrationInfo?.registrationFee), registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus });
-
-    };
-
-    useEffect(() => {
-        displayuserDetails();
-
-    }, [router]);
-
-    const Placeorder = async (e: any) => {
-        console.log(e, "E in custom button click")
-        let flowName = e.value;
-        console.log(flowName, "values of flow");
-        let employerInfo: any = null;
-        if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-            employerInfo = medexUser?.employerInfo;
-        }
-        // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
-        medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" ? employerInfo = medexUser?.employerInfo : null;
-        let billingObject = {
-            patientId: AppUserId,
-            patientDetails: [
-                {
-                    patientName: FName + " " + LName,
-                    mobileNo: Mnumber,
-                    emailId: Emailid,
-                    age: Age + "," + Months,
-                    gender: Gender,
-                    address:
-                        Address,
-                    medexUid: MedexUid,
-                    appUserId: AppUserId,
-                    appUserDisplayId: AppUserDisplayId,
-
-                    //prisamuhid: Prisamuhid,
-                },
-            ],
-            orderType: flowName,
-            employerInfo: employerInfo,
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            registrationInfo: {
-                registrationFee: registrationInfo?.registrationFee,
-                registrationFeeRequired: registrationInfo?.registrationFeeRequired,
-                registrationFeeStatus: registrationInfo?.registrationFeeStatus
-            }
-        };
-        console.log(billingObject, "billingObject")
-        const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-        console.log(visitdetails, "VisitDetailssss")
-        if (flowName === MedexOrderType.DEPOSIT) {
-            Router.push({
-                pathname: "/Deposits/createDeposit",
-                query: { visitId: visitdetails.data.ahllVisitId },
-
-            });
-        }
-
-        if (flowName === MedexOrderType.RETAIL) {
-            Router.push(
-                "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
-            );
-        }
-        // alert("AHLL Visit Id : " + flowName);
-
-        if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-            Router.push(
-                "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-            );
-        }
-
-        if (flowName === MedexOrderType.CUSTOM) {
-            Router.push(
-                "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-            );
-        }
-    };
-
-
-    function classNames(...classes: any) {
-        return classes.filter(Boolean).join(" ");
+    console.log(billingObject, "billingObject");
+    const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+    console.log(visitdetails, "VisitDetailssss");
+    if (flowName === MedexOrderType.DEPOSIT) {
+      Router.push({
+        pathname: "/Deposits/createDeposit",
+        query: { visitId: visitdetails.data.ahllVisitId },
+      });
     }
 
-    function onTabSelected(tab: any) {
-        setTabs(tabs.map((t: any) => {
-            t.current = t.name === tab.name
-            return t;
-        }))
+    if (flowName === MedexOrderType.RETAIL) {
+      Router.push(
+        "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
+      );
+    }
+    // alert("AHLL Visit Id : " + flowName);
+
+    if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+      Router.push(
+        "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
+      );
     }
 
-    const renderSelectedTab = () => {
-        const selectedTab = tabs.find((t: any) => t.current)
-        switch (selectedTab.name) {
-            case TabNames.CUSTOMER_DETAILS:
-                return <div className="p-4 grid grid-cols-4 h-full">
-                    <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4">
-                        <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-                            <dl className="sm:divide-y sm:divide-gray-200">
-                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
-                                    <dt className="text-sm font-medium text-gray-500">Full name</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{FName + ' ' + LName}</dd>
-                                </div>
-                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
-                                    <dt className="text-sm font-medium text-gray-500">UHID</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{Prisamuhid}</dd>
-                                </div>
-                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
-                                    <dt className="text-sm font-medium text-gray-500">Contact Details</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{Mnumber} | {Emailid}</dd>
-                                </div>
-                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
-                                    <dt className="text-sm font-medium text-gray-500">Gender & Age</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                                        {Gender} | {dobInEpochToAge(Dob)} yrs
-                                    </dd>
-                                </div>
-                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
-                                    <dt className="text-sm font-medium text-gray-500">Address</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                                        {Address}
-                                    </dd>
-                                </div>
-                            </dl>
-                        </div>
+    if (flowName === MedexOrderType.CUSTOM) {
+      Router.push(
+        "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
+      );
+    }
+  };
+
+  function classNames(...classes: any) {
+    return classes.filter(Boolean).join(" ");
+  }
+
+  function onTabSelected(tab: any) {
+    setTabs(
+      tabs.map((t: any) => {
+        t.current = t.name === tab.name;
+        return t;
+      })
+    );
+  }
+
+  const renderSelectedTab = () => {
+    const selectedTab = tabs.find((t: any) => t.current);
+    switch (selectedTab.name) {
+      case TabNames.CUSTOMER_DETAILS:
+        return (
+          <div className="p-4 grid grid-cols-4 h-full">
+            <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4">
+              <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+                <dl className="sm:divide-y sm:divide-gray-200">
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Full name
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {FName + " " + LName}
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">UHID</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {Prisamuhid}
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Contact Details
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {Mnumber} | {Emailid}
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Gender & Age
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
+                      {Gender} | {dobInEpochToAge(Dob)} yrs
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Address
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {Address}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
+              <div className="bg-white shadow overflow-hidden sm:rounded-lg col-span-4">
+                <div className="px-4 py-5 sm:px-6">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    Sponsor Information
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                    Customer can avail packages sponsored by the Employer.
+                  </p>
+                </div>
+                <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+                  <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Sponsor Name
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {medexUser?.employerInfo?.employerName}
+                      </dd>
                     </div>
-
-                    {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="bg-white shadow overflow-hidden sm:rounded-lg col-span-4">
-                            <div className="px-4 py-5 sm:px-6">
-                                <h3 className="text-lg leading-6 font-medium text-gray-900">
-                                    Sponsor Information
-                                </h3>
-                                <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                                    Customer can avail packages sponsored by the Employer.
-                                </p>
-                            </div>
-                            <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-                                <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
-                                    <div className="sm:col-span-1">
-                                        <dt className="text-sm font-medium text-gray-500">
-                                            Sponsor Name
-                                        </dt>
-                                        <dd className="mt-1 text-sm text-gray-900">
-                                            {medexUser?.employerInfo?.employerName}
-                                        </dd>
-                                    </div>
-                                    <div className="sm:col-span-1">
-                                        <dt className="text-sm font-medium text-gray-500">
-                                            Employee ID
-                                        </dt>
-                                        <dd className="mt-1 text-sm text-gray-900">
-                                            {medexUser?.employerInfo?.employeeId}
-                                        </dd>
-                                    </div>
-                                    <div className="sm:col-span-2">
-                                        <dt className="text-sm font-medium text-gray-500">
-                                            Supporting Documents
-                                        </dt>
-                                        {/* {medexUser?.employerInfo?.documents?.length > 0 ?  */}
-                                        <dd className="mt-1 text-sm text-gray-900">
-                                        {medexUser?.employerInfo?.documents?.map((doc: any, idx: any) => (
-                                            <ul
-                                                key={idx}
-                                                role="list"
-                                                className="border border-gray-200 rounded-md divide-y divide-gray-200"
-                                            >
-                                                <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                                                    <div className="w-0 flex-1 flex items-center">
-                                                        <PaperClipIcon
-                                                            className="flex-shrink-0 h-5 w-5 text-gray-400"
-                                                            aria-hidden="true"
-                                                        />
-                                                        <span className="ml-2 flex-1 w-0 truncate">
-                                                            {doc.name}
-                                                        </span>
-                                                    </div>
-                                                    <div className="ml-4 flex-shrink-0">
-                                                        <a
-                                                            href={doc.url}
-                                                            target="_blank"
-                                                            className="font-medium text-primary-600 hover:text-primary-500" rel="noreferrer"
-                                                        >
-                                                            Open
-                                                        </a>
-                                                    </div>
-                                                </li>
-                                            </ul>
-                                        ))}
-                                    </dd> 
-                                    {/* :
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Employee ID
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {medexUser?.employerInfo?.employeeId}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Supporting Documents
+                      </dt>
+                      {/* {medexUser?.employerInfo?.documents?.length > 0 ?  */}
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {medexUser?.employerInfo?.documents?.map(
+                          (doc: any, idx: any) => (
+                            <ul
+                              key={idx}
+                              role="list"
+                              className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                            >
+                              <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                <div className="w-0 flex-1 flex items-center">
+                                  <PaperClipIcon
+                                    className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="ml-2 flex-1 w-0 truncate">
+                                    {doc.name}
+                                  </span>
+                                </div>
+                                <div className="ml-4 flex-shrink-0">
+                                  <a
+                                    href={doc.url}
+                                    target="_blank"
+                                    className="font-medium text-primary-600 hover:text-primary-500"
+                                    rel="noreferrer"
+                                  >
+                                    Open
+                                  </a>
+                                </div>
+                              </li>
+                            </ul>
+                          )
+                        )}
+                      </dd>
+                      {/* :
                                     <p className="mt-1 text-sm text-gray-900">No Documents avialable. </p>
                                     } */}
-                                        
-                                    </div>
-                                </dl>
-                            </div>
-                        </div>
-                    ) : null}
+                    </div>
+                  </dl>
                 </div>
-            case TabNames.ORDERS:
-                return <Openorders medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
-            case TabNames.DEPOSITS:
-                return <DepositPanel Mnumber={Mnumber} />
-            case TabNames.Wallet:
-                return <CustomerWalletHistory medexUser={medexUser} patientNumber={patientNumber} />
-            case TabNames.Appointments:
-                return <div className="divide-y divide-gray-200 bg-white px-6 py-4 text-sm font-medium text-500 text-center">No Data Available</div>
-        }
+              </div>
+            ) : null}
+          </div>
+        );
+      case TabNames.ORDERS:
+        return (
+          <Openorders
+            medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""}
+          />
+        );
+      case TabNames.DEPOSITS:
+        return <DepositPanel Mnumber={Mnumber} />;
+      case TabNames.Wallet:
+        return (
+          <CustomerWalletHistory
+            medexUser={medexUser}
+            patientNumber={patientNumber}
+          />
+        );
+      case TabNames.Appointments:
+        return (
+          <div className="divide-y divide-gray-200 bg-white px-6 py-4 text-sm font-medium text-500 text-center">
+            No Data Available
+          </div>
+        );
     }
+  };
 
-    console.log("customer info", medexUser?.appUserInfo)
+  console.log("customer info", medexUser?.appUserInfo);
 
-    return (
-        <div className="h-screen">
-            <div className="bg-background h-full">
-                <div className="bg-surface border-b">
-                    <div className="p-8 grid grid-cols-7 gap-4">
-                        <div className="sm:col-span-2">
-                            <dt className="text-sm font-medium text-onSurface">
-                                Customer Name
-                            </dt>
-                            <dd className="mt-1 text-2xl text-onSurface">
-                                {FName + " " + LName}
-                            </dd>
-                        </div>
-                        <div className="sm:col-span-2">
-                            <dt className="text-sm font-medium text-onSurface">
-                                UHID
-                            </dt>
-                            <dd className="mt-1 text-sm text-onSurface">
-                                {Prisamuhid}
-                                {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
-                            </dd>
-                        </div>
-                        <div className="sm:col-span-2">
-                            <dt className="text-sm font-medium text-onSurface">
-                                Gender | Age
-                            </dt>
-                            <dd className="mt-1 text-sm text-onSurface capitalize">
-                                {" "}
-                                {Gender} | {dobInEpochToAge(Dob)} yrs
-                            </dd>
-                        </div>
-                        <div className="sm:col-span-1 flex justify-items-end ml-20">
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    router.push({
-                                        pathname: `/Registrations/registrationDashboard`,
-                                        query: {
-                                            prismUHId: Prisamuhid,
-                                            editStatus: true,
-                                        }
-
-                                    })
-                                }
-                                className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    strokeWidth={2}
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                                    />
-                                </svg>
-                                <span className="px-4">Edit</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-                    <h3 className="text-lg font-medium leading-6 text-gray-900">Customer Dashboard</h3>
-                    <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
-                        <button
-                            value={MedexOrderType.DEPOSIT}
-                            onClick={(e) => {
-                                Placeorder(e.target);
-                            }}
-                            className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        >
-                            Create Deposit
-                        </button>
-                        <button
-                            value={MedexOrderType.CUSTOM}
-                            onClick={(e) => {
-                                Placeorder(e.target);
-                            }}
-                            type="button"
-                            className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        >
-                            Custom Bill
-                        </button>
-                        {
-                            Otype === MedexOrderType.CORPORATE_AGREEMENT ? <button
-                                value={MedexOrderType.CORPORATE_AGREEMENT}
-                                onClick={(e) => {
-                                    Placeorder(e.target);
-                                }}
-                                type="button"
-                                className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                            >
-                                Corporate Bill
-                            </button> : ""
-                        }
-                        <button
-                            value={MedexOrderType.RETAIL}
-                            onClick={(e) => {
-                                Placeorder(e.target);
-                            }}
-                            type="button"
-                            className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        >
-                            Retail Bill
-                        </button>
-                    </div>
-                </div>
-
-                <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
-                    <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-                        <div className="text-left" style={{ minHeight: "350px" }}>
-                            <div>
-                                <div className="sm:hidden">
-                                    <label htmlFor="tabs" className="sr-only">
-                                        Select a tab
-                                    </label>
-                                    {/* Use an "onChange" listener to redirect the user to the selected tab URL. */}
-                                    <select
-                                        id="tabs"
-                                        name="tabs"
-                                        className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                                        defaultValue={tabs.find((tab: any) => tab.current).name}
-                                    >
-                                        {tabs.map((tab: any) => (
-                                            <option key={tab.name}>{tab.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="hidden sm:block">
-                                    <nav
-                                        className="relative z-0 flex divide-x divide-gray-200 shadow"
-                                        aria-label="Tabs">
-                                        {tabs.map((tab: any, tabIdx: any) => (
-                                            <a
-                                                key={tab.name}
-                                                onClick={() => onTabSelected(tab)}
-                                                className={classNames(
-                                                    tab.current ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700',
-                                                    'group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10'
-                                                )}
-                                                aria-current={tab.current ? 'page' : undefined}
-                                            >
-                                                <span>{tab.name}</span>
-                                                <span
-                                                    aria-hidden="true"
-                                                    className={classNames(
-                                                        tab.current ? 'bg-primary-500' : 'bg-transparent',
-                                                        'absolute inset-x-0 bottom-0 h-0.5'
-                                                    )}
-                                                />
-                                            </a>
-                                        ))}
-                                    </nav>
-                                </div>
-                            </div>
-
-                            <div className="h-full">
-                                {renderSelectedTab()}
-                            </div>
-                        </div>
-                    </div>
-                    <div className="h-full col-span-12 sm:col-span-12 lg:col-span-3">
-                        <div className="bg-white shadow rounded-md">
-                            {routerNew.query?.showPackage === "hide" ? <div /> : null}
-                        </div>
-                    </div>
-                </div>
+  return (
+    <div className="h-screen">
+      <div className="bg-background h-full">
+        <div className="bg-surface border-b">
+          <div className="p-8 grid grid-cols-8 gap-2">
+            <div className="sm:col-span-1">
+              <img
+                src={DpPhoto ? DpPhoto : "../images/df.png"}
+                width="40px"
+                height="40px"
+                alt=""
+                className="mx-auto h-16 w-16 rounded-full"
+              />
             </div>
+
+            <div className="sm:col-span-2">
+              <dt className="text-sm font-medium text-onSurface">
+                Customer Name
+              </dt>
+              <dd className="mt-1 text-2xl text-onSurface">
+                {FName + " " + LName}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-sm font-medium text-onSurface">UHID</dt>
+              <dd className="mt-1 text-sm text-onSurface">
+                {Prisamuhid}
+                {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-sm font-medium text-onSurface">
+                Gender | Age
+              </dt>
+              <dd className="mt-1 text-sm text-onSurface capitalize">
+                {" "}
+                {Gender} | {dobInEpochToAge(Dob)} yrs
+              </dd>
+            </div>
+            <div className="sm:col-span-1 flex justify-items-end ml-20">
+              <button
+                type="button"
+                onClick={() =>
+                  router.push({
+                    pathname: `/Registrations/registrationDashboard`,
+                    query: {
+                      prismUHId: Prisamuhid,
+                      editStatus: true,
+                    },
+                  })
+                }
+                className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+                <span className="px-4">Edit</span>
+              </button>
+            </div>
+          </div>
         </div>
-    );
+
+        <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
+          <h3 className="text-lg font-medium leading-6 text-gray-900">
+            Customer Dashboard
+          </h3>
+          <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
+            <button
+              value={MedexOrderType.DEPOSIT}
+              onClick={(e) => {
+                Placeorder(e.target);
+              }}
+              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            >
+              Create Deposit
+            </button>
+            <button
+              value={MedexOrderType.CUSTOM}
+              onClick={(e) => {
+                Placeorder(e.target);
+              }}
+              type="button"
+              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            >
+              Custom Bill
+            </button>
+            {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
+              <button
+                value={MedexOrderType.CORPORATE_AGREEMENT}
+                onClick={(e) => {
+                  Placeorder(e.target);
+                }}
+                type="button"
+                className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              >
+                Corporate Bill
+              </button>
+            ) : (
+              ""
+            )}
+            <button
+              value={MedexOrderType.RETAIL}
+              onClick={(e) => {
+                Placeorder(e.target);
+              }}
+              type="button"
+              className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            >
+              Retail Bill
+            </button>
+          </div>
+        </div>
+
+        <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+          <div className="col-span-8 sm:col-span-8 lg:col-span-8">
+            <div className="text-left" style={{ minHeight: "350px" }}>
+              <div>
+                <div className="sm:hidden">
+                  <label htmlFor="tabs" className="sr-only">
+                    Select a tab
+                  </label>
+                  {/* Use an "onChange" listener to redirect the user to the selected tab URL. */}
+                  <select
+                    id="tabs"
+                    name="tabs"
+                    className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                    defaultValue={tabs.find((tab: any) => tab.current).name}
+                  >
+                    {tabs.map((tab: any) => (
+                      <option key={tab.name}>{tab.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="hidden sm:block">
+                  <nav
+                    className="relative z-0 flex divide-x divide-gray-200 shadow"
+                    aria-label="Tabs"
+                  >
+                    {tabs.map((tab: any, tabIdx: any) => (
+                      <a
+                        key={tab.name}
+                        onClick={() => onTabSelected(tab)}
+                        className={classNames(
+                          tab.current
+                            ? "text-gray-900"
+                            : "text-gray-500 hover:text-gray-700",
+                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                        )}
+                        aria-current={tab.current ? "page" : undefined}
+                      >
+                        <span>{tab.name}</span>
+                        <span
+                          aria-hidden="true"
+                          className={classNames(
+                            tab.current ? "bg-primary-500" : "bg-transparent",
+                            "absolute inset-x-0 bottom-0 h-0.5"
+                          )}
+                        />
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              </div>
+
+              <div className="h-full">{renderSelectedTab()}</div>
+            </div>
+          </div>
+          <div className="h-full col-span-12 sm:col-span-12 lg:col-span-3">
+            <div className="bg-white shadow rounded-md">
+              {routerNew.query?.showPackage === "hide" ? <div /> : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

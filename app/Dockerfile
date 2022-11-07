@@ -6,7 +6,7 @@ RUN apk add git
 
 WORKDIR /app
 COPY package.json ./
-RUN npm install --only=production --force
+RUN npm install --omit=dev
 
 RUN npm install typescript
 
@@ -16,14 +16,14 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN rm -f .env
-RUN touch .env
+RUN rm -f .env.local
+RUN touch .env.local
 
-RUN echo NEXT_PUBLIC_MEDE_ENV=play >> .env
-RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app >> .env
-RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev >> .env
-RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI >> .env
-RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env
+RUN echo NEXT_PUBLIC_MEDE_ENV=play >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI >> .env.local
+RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 
 RUN npm run-script build
 

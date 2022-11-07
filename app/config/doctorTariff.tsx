@@ -13,29 +13,29 @@ class CONFIG {
     }
   }
 
-  doctorTariffService() {
-    const configObj = {
-      url: "https://orders.play.medeintegra.dev",
-      // url: "http://localhost:3002",
+  // doctorTariffService() {
+  //   const configObj = {
+  //     url: "https://orders.play.medeintegra.dev",
+  //     // url: "http://localhost:3002",
 
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        ahllEmployer: {
-          createDoctorTariff: "doctorTariffs/createDoctorTariff",
-          getAllDoctorTariff: "doctorTariffs/getAllDoctorTariff",
-          doctorTariffByDoctorTariffId: "doctorTariffs/doctorTariffId",
-          getDoctorTariffBySearchText:
-            "doctorTariffs/getDoctorTariffBySearchText",
-          updateDoctorTariffByDoctorTariffId:
-            "doctorTariffs/updateDoctorTariffByDoctorTariffId",
-          deleteDoctorTariffByDoctorTariffId:
-            "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
-        },
-      },
-    };
-    this.getAudience();
-    return configObj;
-  }
+  //     path: {
+  //       exchangeToken: "ahll/token/exchange",
+  //       ahllEmployer: {
+  //         createDoctorTariff: "doctorTariffs/createDoctorTariff",
+  //         getAllDoctorTariff: "doctorTariffs/getAllDoctorTariff",
+  //         doctorTariffByDoctorTariffId: "doctorTariffs/doctorTariffId",
+  //         getDoctorTariffBySearchText:
+  //           "doctorTariffs/getDoctorTariffBySearchText",
+  //         updateDoctorTariffByDoctorTariffId:
+  //           "doctorTariffs/updateDoctorTariffByDoctorTariffId",
+  //         deleteDoctorTariffByDoctorTariffId:
+  //           "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
+  //       },
+  //     },
+  //   };
+  //   this.getAudience();
+  //   return configObj;
+  // }
 }
 const doctorTariffService = new CONFIG();
 export default doctorTariffService;

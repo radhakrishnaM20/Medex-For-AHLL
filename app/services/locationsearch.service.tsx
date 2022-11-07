@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class Location {
-  locationConfig = configService.searchbylocation();
+  locationConfig = configService.iam();
   
   constructor() {}
 

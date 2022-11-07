@@ -189,7 +189,7 @@ export const SearchCommandPalette = ({
                                       {({ active }) => (
                                         <>
                                           <img
-                                            src={DpPhoto}
+                                            src={person?.dp ? person?.dp : "../images/df.png"}
                                             width="20px"
                                             height="20px"
                                             alt="22"
@@ -291,7 +291,7 @@ export const SearchCommandPalette = ({
                             <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
-                                  src={DpPhoto}
+                                  src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
                                   width="40px"
                                   height="40px"
                                   alt=""

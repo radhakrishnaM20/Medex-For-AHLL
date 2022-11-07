@@ -1,23 +1,23 @@
 import axios from "axios";
-import doctorTariffService from "../config/doctorTariff";
+import doctorTariffService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class DoctorTariffService {
-  doctorTarrif = doctorTariffService.doctorTariffService();
+  doctorTarrif = doctorTariffService.orders();
   constructor() {}
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.doctorTarrif.url}/${this.doctorTarrif.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.doctorTarrif.url}/${this.doctorTarrif.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   createDoctorTariff(doctorTariffData: any) {
     return axios({

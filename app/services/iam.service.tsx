@@ -4,7 +4,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IAM {
   iamConfig = configService.iam();
-  consultationData = configService.GetConsultationData();
+  // consultationData = configService.GetConsultationData();
   constructor() {}
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
@@ -138,14 +138,14 @@ class IAM {
   getConsultationRateCards() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.consultationData.url}/${this.consultationData.path.consultation.rateCardByPreference}`,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.consultation.rateCardByPreference}`,
     });
   }
 
   getDoctorByText(rateCardIds: any, text: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.consultationData.url}/${this.consultationData.path.consultation.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}`,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.consultation.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}`,
     });
   }
 

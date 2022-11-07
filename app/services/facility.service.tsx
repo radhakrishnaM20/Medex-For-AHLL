@@ -1,24 +1,24 @@
 import axios from 'axios';
-import configService from '../config/facilityConfig';
+import configService from '../config/index';
 import { HTTP_METHODS } from '../constants';
 
 class Conetnt {
-    employerConfig = configService.facilitySettings();
+    employerConfig = configService.orders();
 
     constructor() { }
 
-    getExchangeToken(auth0IdToken: string) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
-            data: {
-                auth0IdToken,
-            },
-            headers: {
-                Authorization: `None`,
-            },
-        });
-    }
+    // getExchangeToken(auth0IdToken: string) {
+    //     return axios({
+    //         method: HTTP_METHODS.POST,
+    //         url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
+    //         data: {
+    //             auth0IdToken,
+    //         },
+    //         headers: {
+    //             Authorization: `None`,
+    //         },
+    //     });
+    // }
 
     getFacilityRateCardList(facilityId:any) {
         return axios({

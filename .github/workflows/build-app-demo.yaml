@@ -1,0 +1,45 @@
+name: 'DEMO: Build & Push Image'
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Title for the release'
+        required: false
+      description:
+        description: 'Description for the release'
+        required: false
+
+jobs:
+  build:
+    name: 'Build Container'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Build:checkout"
+        uses: actions/checkout@v2
+
+      - name: Setup GIT
+        run: |
+          git config --global user.email "rahulvinod.u@apollohospitals.com"
+          git config --global user.name "Rahul Vinod"
+
+      - name: Bump version
+        run: |
+          cd ./app
+          npm version patch
+          curr_version="$(node -p "require('./package.json').version")"
+          cd ..
+          git add -A
+          git commit -m "play version : $curr_version"
+          git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
+
+      - name: Login to ghcr
+        uses: docker/login-action@v1
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_PASSWORD }}
+
+      - name: "Publish to GHCR"
+        run: |
+          cd app
+          npm run-script publish:ghcr:demo

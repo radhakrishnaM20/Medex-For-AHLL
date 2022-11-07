@@ -1,23 +1,23 @@
 import axios from "axios";
-import discountService from "../config/discount";
+import discountService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class DiscountService {
-  discountConfig = discountService.discountService();
+  discountConfig = discountService.orders();
   constructor() {}
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.discountConfig.url}/${this.discountConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.discountConfig.url}/${this.discountConfig.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   createDiscountPlan(discountData: any) {
     return axios({
