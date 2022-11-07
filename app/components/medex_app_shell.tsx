@@ -92,7 +92,7 @@ const navigation = [
   },
   {
     name: "Masters",
-    href: "http://localhost:1337/admin",
+    href: "https://medex-play-iam.web.app",
     icon: AcademicCapIcon,
     current: false,
   },
