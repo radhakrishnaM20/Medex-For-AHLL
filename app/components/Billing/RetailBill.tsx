@@ -84,6 +84,8 @@ const RetailBill = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [printEstimate, setPrintEstimate] = useState(false);
+  const [alertMessageForDiscount,setAlertMessageForDisocunt]=useState(false)
+  const [alertMessageStatusForDisocunt,setAlertMessageStatusForDisocunt]=useState(false)
 
 
 
@@ -958,6 +960,24 @@ const RetailBill = () => {
 
 
   const applyDiscount = (item: any) => {
+
+    let isAvailableDiscountItems=false
+
+    tableItemData?.map((item)=>{
+      if(item?.sku?.isDiscountApplicable){
+        isAvailableDiscountItems=true
+      }
+    })
+
+
+
+    if(isAvailableDiscountItems===false){
+      setAlertMessageForDisocunt('None of the items is applicable for discounts')
+      setAlertMessageStatus(true)
+        return
+      }
+    
+
     setDiscountInfo(item);
     console.log("selected discount", item);
     let tempTableItemData = [...tableItemData];
@@ -1318,6 +1338,9 @@ const RetailBill = () => {
         />
       </div>
       <div>
+     
+      </div>
+      <div>
         {alertMessageStatus && (
 
           <QantityPopup
@@ -1330,6 +1353,18 @@ const RetailBill = () => {
           />
         )}
       </div>
+          <div>
+            {
+              alertMessageForDiscount && (
+                <AlertMesseages
+                open={alertMessageStatusForDisocunt}
+                setOpen={setAlertMessageStatusForDisocunt}
+                message={alertMessageForDiscount}
+                /> 
+              )
+            }
+          </div>
+
       <div>
         <DownloadPopupEstimate
           orderID={estimateOrderId}
