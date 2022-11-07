@@ -1,3 +1,4 @@
+//@ts-nocheck
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
@@ -5,6 +6,8 @@ import { XIcon } from "@heroicons/react/outline";
 import ViewRateCardItems from "./ViewRateCardItems";
 import ViewCustomItems from "./viewCustomItems";
 import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
+import { Sku_Type } from "../../models/MedexSku";
+import skuservice from "../../services/sku.service";
 
 export default function Slider({
   show,
@@ -18,8 +21,13 @@ export default function Slider({
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard);
-  console.log(inclusions, title, "sortBlogPostsByDate");
+  const [filteredSku, setFilteredSku] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const onChangeSortingDataHandler = async (e: any) => {
+    if(searchItemFrom  == "sku"){
+      return filterFunction(e)
+    }
     if (e.target.value === "A") {
       const sortDataByAscendingOrder = retailRateCard.sort(function (
         a: any,
@@ -39,6 +47,43 @@ export default function Slider({
       setSortingData([...sortDataByDescendingOrder]);
     }
   };
+
+
+  const skuList = async () => {
+    const skuData = await skuservice.getSkudata();
+
+    console.log(skuData?.data, `skuData`);
+
+    skuData?.data?.sku.filter((items:any) => {
+      if (items.skuType === Sku_Type.ITEM) filteredSku.push(items);
+    });
+    setFilteredSku([...filteredSku]);
+    setSortingData([...filteredSku])
+    setLoading(false);
+  };
+
+
+  const filterFunction = (e: any) => {
+    if (e.target.value === "A") {
+      const sortedData = filteredSku.sort(function (a: any, b: any) {
+        return a.skuName.localeCompare(b.skuName);
+      });
+      setSortingData([...sortedData])
+    }
+    if (e.target.value === "Z" || e.target.value === "") {
+      const sortedData = filteredSku.sort(function (a: any, b: any) {
+        return b.skuName.localeCompare(a.skuName);
+      });
+      setSortingData([...sortedData])
+    }
+  };
+
+
+  useEffect(() => {
+    if(searchItemFrom == "sku"){
+      skuList();
+    }
+  }, [searchItemFrom]);
 
   return (
     <Transition.Root
@@ -121,7 +166,7 @@ export default function Slider({
                           }
                         />
                       ) : null}
-                      {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
+                      {searchItemFrom == "sku" ? <ViewCustomItems filteredSku={sortingData} loading={loading} setLoading={setLoading} /> : null}
 
                       {inclusions ? (
                         <ViewCoorporatePackageItems
