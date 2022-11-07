@@ -275,16 +275,15 @@ const BillAddItem = ({
                                     selected && "font-semibold"
                                   )}
                                 >
-                                  {item?.sku?.skuName}
+                                  {item?.sku?.skuName + " " +item?.rateCardName}
                                 </span>
-                                <span
+                                {/* <span
                                   className={classNames(
                                     "truncate",
                                     selected && "font-semibold"
                                   )}
                                 >
-                                  {item?.rateCardName}
-                                </span>
+                                </span> */}
                               </div>
                             </li>
 
