@@ -1,35 +1,36 @@
 import axios from "axios";
-import preferences from "../config/preferences";
+import preferences from "../config/index";
 import configService from "../config/preferences";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBILLINGPREFERENCE {
-  ahllbillingPreferenceConfig = preferences.preferences();
+  ahllbillingPreferenceConfig = preferences.iam();
   constructor() { }
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   getPreferences() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preference}`,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.preferences.getPreferences}`,
     });
   }
 
   getRegestrationHandler() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preferenceRegestrationFee}`,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.preferences.preferenceRegestrationFee}`,
     });
   }
 }

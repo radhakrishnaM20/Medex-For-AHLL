@@ -1,24 +1,24 @@
 import axios from "axios";
-import configService from "../config/creditNote";
+import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class CreditNoteService {
-  employerConfig = configService.creditNoteService();
+  employerConfig = configService.orders();
 
   constructor() { }
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
+  // getExchangeToken(auth0IdToken: string) {
+  //   return axios({
+  //     method: HTTP_METHODS.POST,
+  //     url: `${this.employerConfig.url}/${this.employerConfig.path.exchangeToken}`,
+  //     data: {
+  //       auth0IdToken,
+  //     },
+  //     headers: {
+  //       Authorization: `None`,
+  //     },
+  //   });
+  // }
 
   createCreditNote(data: any) {
     return axios({
@@ -45,6 +45,37 @@ class CreditNoteService {
       url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getCreditNoteByPatientId}/${facilityId}?patientId=${patientId}`
     })
   }
+  creditnoteByOrderId(orderId: any,  authToken?: string)
+    {
+         let headers: any = {
+           "Content-Type": "application/json",
+         };
+         if (authToken) {
+               headers.Authorization = `Bearer ${authToken}`;
+             }
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.creditnoteByOrderId}/${orderId}`,
+        headers,
+      });
+  }
+  // getOrderByOrderIdwithToken(
+  //   orderID: any,
+  //   facilityId: string,
+  //   authToken?: string
+  // ) {
+  //   let headers: any = {
+  //     "Content-Type": "application/json",
+  //   };
+  //   if (authToken) {
+  //     headers.Authorization = `Bearer ${authToken}`;
+  //   }
+  //   return axios({
+  //     method: HTTP_METHODS.GET,
+  //     url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
+  //     headers,
+  //   });
+  // }
 }
 const creditNoteService = new CreditNoteService();
 export default creditNoteService;

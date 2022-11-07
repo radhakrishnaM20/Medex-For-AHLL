@@ -13,26 +13,26 @@ class CONFIG {
     }
   }
 
-  discountService() {
-    const configObj = {
-       url:"https://orders.play.medeintegra.dev",
-      // url: "http://localhost:3002",
+  // discountService() {
+  //   const configObj = {
+  //      url:"https://orders.play.medeintegra.dev",
+  //     // url: "http://localhost:3002",
 
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        ahllEmployer: {
-          createDiscountPlan: "discounts/createDiscountPlan",
-          getAllDiscountPlans: "discounts/allDiscountsPlan",
-          discountPlanByPlanId: "discounts/discountPlanId",
-          updateDiscountPlanByPlanId: "discounts/updateDiscountPlan",
-          getActiveDiscountPlans: "discounts/activeDiscountPlans",
-          deleteDisccountPlan:"discounts/deleteDiscountPlan"
-        },
-      },
-    };
-    this.getAudience();
-    return configObj;
-  }
+  //     path: {
+  //       exchangeToken: "ahll/token/exchange",
+  //       ahllEmployer: {
+  //         createDiscountPlan: "discounts/createDiscountPlan",
+  //         getAllDiscountPlans: "discounts/allDiscountsPlan",
+  //         discountPlanByPlanId: "discounts/discountPlanId",
+  //         updateDiscountPlanByPlanId: "discounts/updateDiscountPlan",
+  //         getActiveDiscountPlans: "discounts/activeDiscountPlans",
+  //         deleteDisccountPlan:"discounts/deleteDiscountPlan"
+  //       },
+  //     },
+  //   };
+  //   this.getAudience();
+  //   return configObj;
+  // }
 }
 const discountService = new CONFIG();
 export default discountService;

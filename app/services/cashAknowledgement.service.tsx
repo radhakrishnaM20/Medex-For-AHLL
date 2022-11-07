@@ -1,11 +1,11 @@
 import axios from "axios";
-import acknowledgementService from "../config/cashAknowledgement";
+import acknowledgementService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 
 class AHLLCASHACKNOWLEDGEMENT {
 
-    ahllCashAcknowledgeConfig = acknowledgementService.ahllCashAcknowledgment();
+    ahllCashAcknowledgeConfig = acknowledgementService.orders();
     constructor() { }
 
     getCashAknowledgeDetails() {

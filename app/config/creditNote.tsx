@@ -13,23 +13,23 @@ class CONFIG {
     }
   }
 
-  creditNoteService() {
-    const configObj = {
-      // url:"https://orders.play.medeintegra.dev",
-      url: "https://orders.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        ahllEmployer: {
-          createCreditNote: "credit-notes/create",
-          crditNoteList: "credit-notes/list",
-          getCreditNoteByCrditNoteId: "credit-notes/creditnote",
-          getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId"
-        },
-      },
-    };
-    this.getAudience();
-    return configObj;
-  }
+  // creditNoteService() {
+  //   const configObj = {
+  //     // url:"https://orders.play.medeintegra.dev",
+  //     url: "https://orders.play.medeintegra.dev",
+  //     path: {
+  //       exchangeToken: "ahll/token/exchange",
+  //       ahllEmployer: {
+  //         createCreditNote: "credit-notes/create",
+  //         crditNoteList: "credit-notes/list",
+  //         getCreditNoteByCrditNoteId: "credit-notes/creditnote",
+  //         getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId"
+  //       },
+  //     },
+  //   };
+  //   this.getAudience();
+  //   return configObj;
+  // }
 }
 const configService = new CONFIG();
 export default configService;
