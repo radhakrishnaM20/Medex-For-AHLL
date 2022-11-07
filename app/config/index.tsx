@@ -8,7 +8,7 @@ class CONFIG {
       case "test":
         return "https://test.medeintegra.dev";
       case "demo":
-        return "https://demo.medeintegra.dev";
+        return "https://play.medeintegra.dev";
       case "prod":
         return "https://medeintegra.dev";
     }
