@@ -22,6 +22,11 @@ class AHLLBilling {
   //   });
   // }
 
+  getUrl(){
+    return  `${this.ahllbillingConfig.url}`;
+  }
+
+  
   getOrdersData(faciliTyID: any) {
     return axios({
       method: HTTP_METHODS.GET,

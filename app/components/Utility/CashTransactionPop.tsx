@@ -70,7 +70,7 @@ export default function CashTransactionPop({ open, setOpen, paymentId, download,
                     }}
                   >
                     Download
-                  {/* <a href="/api/pdf" download="cash.pdf" className="downloadBtn"> Download </a> */}
+                  <a href="/api/pdf" download="cash.pdf" className="downloadBtn"> Download cashPdf</a>
                   </button>
                   <button
                     type="button"
