@@ -126,16 +126,16 @@ const RetailItemsList = ({
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount
-                ? data?.priceAfterDiscount
+                ? data?.priceAfterDiscount<0?0:data?.priceAfterDiscount
                 : data?.price
                   ? data?.price
                   : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
-            data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
-            data.netValue = netValue;
+            data.taxAmount = taxAfterDiscount<0?0: taxAmount;
+            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount < 0 ? 0:taxAfterDiscount : 0;
+            data.netValue = taxAfterDiscount<0?0: netValue;
             data.taxGroup = taxGroup;
-            data.totalAfterDiscount = netValueAfterDiscount;
+            data.totalAfterDiscount = netValueAfterDiscount<0?0:netValueAfterDiscount
           }
         });
         updateMappedItems();
@@ -167,10 +167,11 @@ const RetailItemsList = ({
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount
+       ( (contest?.priceAfterDiscount
           ? contest?.priceAfterDiscount
           : contest?.price) *
-        (totalTaxPer / 100),
+        (totalTaxPer / 100)),
+          
       taxAmount: contest?.price * (totalTaxPer / 100),
 
       taxGroup,

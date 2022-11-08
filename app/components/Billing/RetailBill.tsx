@@ -1006,8 +1006,27 @@ const RetailBill = () => {
           console.log(tempTableItemData, "temp table item data");
           setTableItemData(tempTableItemData);
         } else {
-          res.priceAfterDiscount =
-            res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+
+         let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+          // res.priceAfterDiscount =
+          //   res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+
+          if(tempPriceAfterDiscount<0){
+            res.priceAfterDiscount=0
+            res.netValue=0
+            res.price=0
+          }else{
+            res.priceAfterDiscount=tempPriceAfterDiscount
+          }
+
+
+            // if(tempPriceAfterDiscount<0){
+            //   res.priceAfterDiscount=0
+            // }else{
+            //   res.priceAfterDiscount=tempPriceAfterDiscount
+            // }
+
+
           setTableItemData(tempTableItemData);
         }
       }
@@ -1290,10 +1309,18 @@ const RetailBill = () => {
               lineItemsSchema.quantity *
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
               100;
+              // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
         } else {
-          lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          if(tempPriceAfterDiscount<0){
+            lineItemsSchema.priceAfterDiscount=0
+            lineItemsSchema.price=0
+            lineItemsSchema.netValue=0
+          }else{
+            lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
+          }
+           
         }
       }
 
