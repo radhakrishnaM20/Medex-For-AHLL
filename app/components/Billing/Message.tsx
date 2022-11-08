@@ -284,18 +284,20 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {apiSchemaData.refundInfo.bankDetails.supportingDocuments ? (
+              {apiSchemaData.refundInfo.bankDetails.supportingDocuments.length>0 ? (
                 <div className="py-4 col-start-2 col-span-3">
                   <dt className="text-sm font-medium text-gray-500">
                     Selected Documents
                   </dt>
-                  <MedexDocuments
+                  <dd > <MedexDocuments
                     array={
                       apiSchemaData.refundInfo.bankDetails.supportingDocuments
                     }
                     nameKey={"documentName"}
                     urlKey={"url"}
-                  />
+                  /></dd>
+                 
+                  
                 </div>
               ) : (
                 ""

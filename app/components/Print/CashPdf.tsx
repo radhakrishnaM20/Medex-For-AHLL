@@ -25,7 +25,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
-    console.log( paymentIdDup );
+    console.log( paymentIdDup,`paymentIdDup` );
     (async () => {
       await ahllbillingService
         .getOrderByOrderIdwithToken(
@@ -37,7 +37,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           console.log(response, `paymentlist`);
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
-              return paymentlist?.gatewayReferenceNo === compareWithPaymentId || paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
+              
+              return paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
             }
           );
           console.log(paymentlist, response, "response")
