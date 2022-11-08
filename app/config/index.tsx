@@ -305,6 +305,32 @@ class CONFIG {
     }
     return configObj;
   }
+  print(){
+    const configObj = {
+      url: "https:ahll.play.medeintegra.app",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        print: {
+          cashPdf: "print", 
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https:ahll.play.medeintegra.app";
+        break;
+      case "test":
+        configObj.url = "https:ahll.play.medeintegra.app";
+        break;
+      case "demo":
+        configObj.url = "https:ahll.play.medeintegra.app";
+        break;
+      case "prod":
+        configObj.url = "https:ahll.play.medeintegra.app";
+        break;
+    }
+    return configObj;
+  }
 
   doctorapp() {
     const configObj = {
