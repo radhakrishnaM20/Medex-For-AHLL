@@ -125,6 +125,7 @@ const BillCancelAction = ({
     //   console.log("approval amount validation", approvalAmount);
     // }
 
+    console.log(ApiData, "check api data in approval page")
     
     const creditNoteShema = {
       invoiceId: "",
@@ -168,6 +169,8 @@ const BillCancelAction = ({
       // creditAmount: approvalAmount,
       creditAmount: totalRefundableAmount,
 
+      totalAfterDiscount : ApiData?.totalAfterDiscount,
+
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
@@ -187,6 +190,8 @@ const BillCancelAction = ({
       notes: ApiData?.cancelInfo?.cancelReason,
       metaInfo: ApiData?.metaInfo,
     };
+
+    console.log("credit note chema check", creditNoteShema);
     const lineItemsSum = ApiData?.lineItems?.reduce(function (
       accumulator: any,
       item: any
