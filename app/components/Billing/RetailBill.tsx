@@ -1013,8 +1013,9 @@ const RetailBill = () => {
 
           if(tempPriceAfterDiscount<0){
             res.priceAfterDiscount=0
-            res.netValue=0
-            res.price=0
+            res.totalAfterDiscount=0
+            // res.netValue=0
+            // res.price=0
           }else{
             res.priceAfterDiscount=tempPriceAfterDiscount
           }
@@ -1315,8 +1316,8 @@ const RetailBill = () => {
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           if(tempPriceAfterDiscount<0){
             lineItemsSchema.priceAfterDiscount=0
-            lineItemsSchema.price=0
-            lineItemsSchema.netValue=0
+            // lineItemsSchema.price=0
+            // lineItemsSchema.netValue=0
           }else{
             lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
           }
