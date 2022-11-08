@@ -186,6 +186,7 @@ const BillCancelAction = ({
       templateInfo: { templateId: "", templateName: "" },
       notes: ApiData?.cancelInfo?.cancelReason,
       metaInfo: ApiData?.metaInfo,
+      
     };
     const lineItemsSum = ApiData?.lineItems?.reduce(function (
       accumulator: any,

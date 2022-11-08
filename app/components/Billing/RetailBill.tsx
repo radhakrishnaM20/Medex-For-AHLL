@@ -517,7 +517,7 @@ const RetailBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
+      ? Math.round(apiSchemaData?.customerToPay * 100)
       : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
@@ -683,6 +683,7 @@ const RetailBill = () => {
           });
         }
         else {
+          console.log(paymentOrderCreate, "link from visit id");
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
@@ -713,12 +714,13 @@ const RetailBill = () => {
       });
     } else
       if (apiSchemaData?.status === MedexOrderStatus.OPEN && apiSchemaData?.checkoutId) {
-        updateOpenOrder()
+     //   updateOpenOrder()
         paymentOrderCreate.checkoutAmount =
           partialAmount > 0
-            ? Math.round(partialAmount * 100)
+            ? Math.round(apiSchemaData?.customerToPay * 100)
             : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
         let checkout = paymentOrderCreate
+        console.log(paymentOrderCreate,`12312`)
         AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, { checkout }).then((res) => {
           if (res?.data?.status === "Success") {
             //apiSchemaData.checkoutId = res?.data?.checkoutId;
@@ -741,8 +743,8 @@ const RetailBill = () => {
           if (!apiSchemaData?.checkoutId) {
             paymentOrderCreate.checkoutAmount =
               partialAmount > 0
-                ? Math.round(partialAmount * 100)
-                : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+                ? Math.round(apiSchemaData?.customerToPay * 100)
+                : Math.round(apiSchemaData?.customerToPay) * 100;
             console.log(paymentOrderCreate, "schema passing in !checkoutId");
             
             AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
