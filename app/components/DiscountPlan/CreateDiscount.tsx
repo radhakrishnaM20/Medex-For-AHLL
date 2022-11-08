@@ -7,6 +7,8 @@ import discountsService from "../../services/discount.service";
 import { DiscountApplyingAs } from "../../models/MedexOrder";
 import DailogBox from "../Billing/DailogBox";
 import Router from "next/router";
+import { DiscountType } from "../../models/MedexOrder";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function Discount() {
   const router = useRouter();
@@ -26,6 +28,9 @@ function Discount() {
   const [open, setOpen] = useState(false);
   const [isApprovalRequired, setIsApprovalRequiered] = useState(false);
   const [isDocumentsRequiered, setIsDocumentsRequired] = useState(false);
+  const [getDiscountType,setGetDiscountType]=useState('')
+  const [alertMessage,setAlertMessage]=useState('')
+  const [alertMessageStatus,setAlertMessageStatus]=useState(false)
 
   let planId = router.query?.planId;
   console.log(router.query?.planId, "edit status");
@@ -49,6 +54,8 @@ function Discount() {
       const getDisocuntPlan = await discountsService.getDiscountPlanByPlanId(
         planId
       );
+      console.log(getDisocuntPlan,"discount info")
+      setGetDiscountType(getDisocuntPlan?.data?.getDiscountByPlanId?.discountInfo?.discountType)
       setDiscountPlan(getDisocuntPlan?.data?.rateCard);
       setEffectiveDateFrom(
         editStatus === "true"
@@ -192,6 +199,16 @@ function Discount() {
     }
   };
 
+  console.log(getDiscountType,"discount type value in state")
+
+  const checkMaxCap=(e)=>{
+    if(getDiscountType===DiscountType.percentage && e.target.value>100){
+      setAlertMessage('Discount cannot be more than 100%')
+      setAlertMessageStatus(true)
+      e.target.value=0
+    }
+  }
+
   const discountPlanCatagories = [
     { value: "", label: "Select-One", hidden: true },
     { value: DiscountApplyingAs.Promotional, label: "Promotionl Discount" },
@@ -313,6 +330,7 @@ function Discount() {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             value={field.value}
                             disabled={isViewMode}
+                            onChangeCapture={(e)=>setGetDiscountType(e.target.value)}
                           >
                             {discountType.map((types: any) => (
                               <option
@@ -357,6 +375,7 @@ function Discount() {
                             value={field.value}
                             disabled={isViewMode}
                             type="number"
+                            onChangeCapture={(e)=>checkMaxCap(e)}
                           />
                         )}
                         name="discValue"
@@ -528,6 +547,11 @@ function Discount() {
           </form>
         )}
       </div>
+      <AlertMesseages 
+      open={alertMessageStatus}
+      setOpen={setAlertMessageStatus}
+      message={alertMessage}
+      />
       {/* <DailogBox
         open={open}
         setOpen={setOpen}

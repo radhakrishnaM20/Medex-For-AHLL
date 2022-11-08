@@ -55,11 +55,15 @@ const BillAddItem = ({
   const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
 
+
+  console.log(serviceGroup,serviceSubGroup,"group detaisl")
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
+
+    
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -290,6 +294,49 @@ const BillAddItem = ({
   // filter based on input search
   const searchItems = async (e: any) => {
     if (e.length) {
+
+      if(serviceGroup){
+        if(serviceGroup=="Select All"){
+          const usingFuse = new Fuse(itemsFromRateCard, {
+            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            includeScore: false,
+          });
+          const result: any = usingFuse.search(e).map((search) => search.item);
+    
+          setFilterData(result);
+          return;
+        }
+        const tempItems=itemsFromRateCard.map((item:any)=>{
+          if(item.sku.skuGroup.skuGroupName==serviceGroup){
+            return item
+          }
+        })
+        const usingFuse = new Fuse(tempItems, {
+          keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+          includeScore: false,
+        });
+        const result: any = usingFuse.search(e).map((search) => search.item);
+
+        setFilterData(result)
+        return;
+      }
+
+      if(serviceGroup && serviceSubGroup ){
+        const tempItems=itemsFromRateCard.map((item:any)=>{
+          if(item?.sku?.skuGroup?.skuGroupName==serviceGroup && item?.sku?.skuSubGroup?.skuSubGroupName==serviceSubGroup){
+            return item
+          }
+        })
+        const usingFuse = new Fuse(tempItems, {
+          keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+          includeScore: false,
+        });
+        const result: any = usingFuse.search(e).map((search) => search.item);
+
+        setFilterData(result)
+        return;
+      }
+
       const usingFuse = new Fuse(itemsFromRateCard, {
         keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
         includeScore: false,
