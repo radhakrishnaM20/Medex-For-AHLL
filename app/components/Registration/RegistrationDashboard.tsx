@@ -40,10 +40,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData, setSchemaData] = useState<any>({});
+  const [aadharProofValidation, setAadharProofValidation] = useState("0");
+  const [drivingLicense, setDrivingLicense] = useState("0");
+  const [panCardValidation, setPanCardValidation] = useState("0");
+  const [passportValidation, setPassportValidation] = useState("0");
+  const [rationCardValidation, setRationCardValidation] = useState("0");
+  const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
   const [startDate, setStartDate] = useState(new Date());
   const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
+  const [aadharValidationMessage, setAadharValidationMessage] = useState('')
+  const [addressValue, setAddressValue] = useState();
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -53,8 +61,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.userPhoneNumber
   );
   const [url, setUrl] = useState<string | null>(null);
-  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");
+  const [panCardValidationMessage, setPanCardValidationMessage] = useState("")
+  const [dLValidationMessage, setDLValidationMessage] = useState("")
+  const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
@@ -737,7 +746,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(patientAge, "qwertyDate");
 
-  
+
 
  const setGenderRadioButton=(e:any)=>{
     if(e?.target?.value == "Mr" || e?.target?.value == "Master"){
@@ -752,6 +761,147 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGender('female');
     }
   }
+  let isValid ;
+  let aadharArray:any;
+
+function validateAadharNumber(e: any) {
+  setAadharProofValidation(`${e.target.value.length}/12`)
+    if (e.target.value.length != 12 || e.target.value.startsWith('0') || e.target.value.startsWith('1')) {
+      //isValidAadhar=false;
+      console.log("int length",)
+    }
+    else {
+      // return this.validate(aadharNumber);
+      let myFunc = (num:any) => Number(num);
+      aadharArray = Array.from(String(e.target.value), myFunc);
+      var toCheckChecksum = aadharArray.pop();
+      console.log("thisiselsecondition")
+      if (validate(aadharArray) == toCheckChecksum) {
+        let isValidAadhar=true;
+        isValid = true;
+        setAadharValidationMessage('Valid Aadhar Number')
+        console.log("thisiselsecondition",isValid)
+        return 
+      } else {
+        let isValidAadhar=false;
+        isValid = false;
+        setAadharValidationMessage('Invalid Aadhar Number')
+        console.log("thisiselsecondition222",isValid)
+        return 
+      }
+      
+    }
+  }
+
+  function invAadharArray(array: any) {
+    return array.reverse();
+  }
+
+  function validate(number: any) {
+    var d = [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+      [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+      [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+      [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+      [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+      [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+      [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+      [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+      [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+    ];
+    var p = [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+      [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+      [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+      [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+      [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+      [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+      [7, 0, 4, 6, 9, 1, 3, 2, 5, 8]
+    ];
+    var inv = [0, 4, 3, 2, 1, 5, 6, 7, 8, 9];
+    var c = 0;
+
+    let invArray = invAadharArray(aadharArray);
+    var has_only_numbers = !invArray.some(isNaN);
+    if (has_only_numbers == false) {
+      return false;
+    } else {
+      for (var i = 0; i < invArray.length; i++) {
+        c = d[c][p[((i + 1) % 8)][invArray[i]]];
+      }
+      return inv[c];
+    }
+  }
+  
+  
+
+  const addressValidation = (e: any) => {
+    setAddressValue(e.target.value);
+    
+  }
+  console.log(addressValue, "addressValidation")
+
+  const addressCheck = (e: any) => {
+    validateAadharNumber(e);
+
+
+    if(addressValue == 'Driving License'){
+      
+      setDrivingLicense(`${e.target.value.length}/15`)
+      ValidateDL(e);
+    }
+    if(addressValue == 'Pan Card'){
+      setPanCardValidation(`${e.target.value.length}/10`);
+      ValidatePAN(e);
+    }
+    if(addressValue == 'Passport'){
+      setPassportValidation(`${e.target.value.length}/8`)
+      ValidatePassport(e);
+    }
+    if(addressValue == 'Ration Card'){
+      setRationCardValidation(`${e.target.value.length}/15`)
+    }
+    if(addressValue == 'Voter ID'){
+      setVoterIdValidation(`${e.target.value.length}/15`)
+    }
+
+  }
+  function ValidatePAN(e:any) {
+    var txtPANCard = e.target.value;
+   // var lblPANCard = document.getElementById("lblPANCard")
+    var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+    if (regex.test(txtPANCard.toUpperCase())) {
+      setPanCardValidationMessage("Valid Pan Card Formate");
+        return;
+    } else {
+      setPanCardValidationMessage("Invalid Pan Card Formate");
+        return;     
+      }
+}
+function ValidateDL(e:any) {
+  var txtPANCard = e.target.value;
+  var regex = /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
+  if (regex.test(txtPANCard.toUpperCase())) {
+    setDLValidationMessage("Valid Driving Licence Formate");
+      return;
+  } else {
+    setDLValidationMessage("Invalid Driving Licence Formate");
+      return;     
+    }
+}
+function ValidatePassport(e:any) {
+  var txtPANCard = e.target.value;
+  var regex = /[A-Z]{1}[0-9]{7}/;
+  if (regex.test(txtPANCard.toUpperCase())) {
+    setPasspostVlidationmessage("Valid Passport Format");
+      return;
+  } else {
+    setPasspostVlidationmessage("Invalid Passport Format");
+      return;     
+    }
+}
   
 
   return (
@@ -1209,6 +1359,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="AddressProof"
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
+                            onChangeCapture={ (e) => addressValidation(e)}
                             className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           >
                             <option>SELECT</option>
@@ -1222,9 +1373,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option value="Pan Card">Pan Card</option>
                             <option value="Passport">Passport</option>
                             <option value="Ration Card">Ration Card</option>
-                            <option value="Social Security">
-                              Social Security
-                            </option>
                             <option value="Voter ID">Voter ID</option>
                           </select>
                         )}
@@ -1254,6 +1402,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="IdentificationNumber"
                             id="IdentificationNumber"
                             placeholder="Identification Number"
+                            onChangeCapture={(e) =>addressCheck(e)}
                             autoComplete="IdentificationNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           />
@@ -1262,6 +1411,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      
+                          {addressValue == 'Aadhar Number'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{aadharProofValidation}</div>
+                            <div className="text-red-400 text-sm text">{aadharValidationMessage}</div>
+                          </div>
+                         : null                 
+                        }
+                        {addressValue == 'Driving License'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{drivingLicense}</div>
+                            <div className="text-red-400 text-sm text">{dLValidationMessage}</div>
+                          </div>
+                         : null                 
+                        }
+                        {addressValue == 'Pan Card'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{panCardValidation}</div>
+                            <div className="text-red-400 text-sm text">{panCardValidationMessage}</div>
+                          </div>
+                         : null                 
+                        }
+                         {addressValue == 'Passport'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{passportValidation}</div>
+                            <div className="text-red-400 text-sm text">{passportValidationMessage}</div>
+                          </div>
+                         : null                 
+                        }
+                         {addressValue == 'Ration Card'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{rationCardValidation}</div>
+                          </div>
+                         : null                 
+                        }
+                         {addressValue == 'Voter ID'? 
+                          <div>
+                            <div className="text-slate-400 text-sm text-right">{voterIdValidation}</div>
+                          </div>
+                         : null                 
+                        }
                     </div>
                   </div>
                 </div>
