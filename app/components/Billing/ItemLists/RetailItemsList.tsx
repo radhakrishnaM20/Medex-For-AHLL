@@ -845,7 +845,7 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                  contest?.priceAfterDiscount
+                                  contest?.priceAfterDiscount>=0
                                     ? Math.round(contest?.priceAfterDiscount)
                                     : contest?.price
                                       ? Math.round(contest?.price)
@@ -856,7 +856,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
-                            {contest.taxAfterDiscount
+                            {contest.taxAfterDiscount>=0
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
                                 ? Math.round(contest.taxAmount)
@@ -902,7 +902,7 @@ const RetailItemsList = ({
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.totalAfterDiscount
+                              {contest?.totalAfterDiscount>=0
                                 ? Math.round(contest.totalAfterDiscount)
                                 : contest?.netValue
                                   ? Math.round(contest?.netValue)
