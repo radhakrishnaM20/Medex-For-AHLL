@@ -38,7 +38,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               
-              return paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
+              return paymentlist?.gatewayReferenceNo === (compareWithPaymentId) || paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
             }
           );
           console.log(paymentlist, response, "response")
