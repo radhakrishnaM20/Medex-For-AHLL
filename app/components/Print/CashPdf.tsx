@@ -15,6 +15,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
+  console.log(compareWithPaymentId, "compareWithPaymentId")
+
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
   const [loading, setLoading] = useState(false);
@@ -39,6 +41,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               return paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
             }
           );
+          console.log(paymentlist, response, "response")
           setInvoiceData(response?.data?.order);
           setPayment(paymentlist);
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
