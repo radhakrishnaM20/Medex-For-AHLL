@@ -43,6 +43,7 @@ import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 import BillSponsorInfo from "./BillSponsorInfo";
+import CustomItemsList from "./ItemLists/CustomItemsList";
 
 const initialValues = {
   clientType: "",
@@ -241,10 +242,12 @@ const CustomApproval = () => {
           medexOrder?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName =
           medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+          apiSchemaFormat.employerInfo.employeeId =
+          medexOrder?.employerInfo?.employeeId;
+          // apiSchemaFormat.employerInfo.employerAddress =
+          // medexOrder?.employerInfo?.employerAddress;
 
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -360,13 +363,12 @@ const CustomApproval = () => {
       //   });
       // }
 
-      console.log("calling preference");
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
+  console.log(apiSchemaData, "api schema data first in custom approval");
   console.log(getDiscountStatus, "is discount enabled");
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -929,7 +931,19 @@ const CustomApproval = () => {
           />
         </div>
         <div>
-          {console.log(mappedItems, "mapped in custom approval")}
+          {/* <CustomItemsList
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
+          updateHandler={updateHandler}
+          cancelledItems={cancelledItems}
+          setCancelledItems={setCancelledItems}
+          /> */}
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
