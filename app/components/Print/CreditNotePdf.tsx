@@ -50,7 +50,7 @@ const CreditNotePdf = ({
 
   const sendWindowUrl = async () => {
     setLoading(true);
-    let windowUrl = `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${ahllbillingService.getUrl()}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
     let crNote = await ahllbillingService
       .sendWindowurl(windowUrl)
 

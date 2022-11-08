@@ -47,7 +47,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const sendWindowUrl = async () => {
     setLoading(true);
 
-    let windowUrl = `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${ahllbillingService.getUrl()}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
     let billing = ahllbillingService
       .sendWindowurl(windowUrl)

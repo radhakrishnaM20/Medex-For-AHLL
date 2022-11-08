@@ -73,7 +73,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let permanentAddress;
   let tempSchemaData;
 
-  // const [patientDetails, setPatientDetails] = useState([]);
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
@@ -232,20 +231,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       documents: docsUrl,
     };
 
-    let addressLocation=e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
+    //let addressLocation= e.location + "" + e.area !==undefined ? e.area:"" + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      // address:
-      //   e.location +
-      //   " " +
-      //   e.area !==undefined ?e.area:" " +
-      //   " " +
-      //   e.city +
-      //   " " +
-      //   e.state +
-      //   " " +
-      //   e.country !==undefined ? e.country : " "+
-      //   " " +
-      //   e.pincode !==undefined? e.pincode : "A n",
+      address:
+        e.location +
+        " " +
+        e.area +
+        " " +
+        e.city +
+        " " +
+        e.state +
+        " " +
+        e.country +
+        " " +
+        e.pincode,
       
       location: e.location,
       area: e.area?e.area:"",
@@ -253,8 +252,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       state: e.state,
       country: e.country?e.country:"",
       pincode: e.pincode?e.pincode:"",
-      address: addressLocation
-       `${e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
+      //address: addressLocation
+      //  `${e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
       // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
 
@@ -463,19 +462,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     capture();
   };
 
-  const deleteDoc = (uploadedFile: any) => {
+  const deleteDoc = (e: any) => {
     let tempSchemaData = { ...schemaData };
     employerInfo.documents = [];
     setEmployerInfo(employerInfo);
     tempSchemaData.employerInfo = employerInfo;
     setSchemaData(tempSchemaData);
   };
-  // useEffect(()=> {
-  //   getRegisteredData()
-  // },[])
-  //console.log(new Date(1636309800*1000), "1636309800jdcbsjdhcbjds")
 
-  console.log();
 
   useEffect(() => {
     (async () => {
@@ -743,26 +737,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(patientAge, "qwertyDate");
 
-  // const getBirthDate = (e: any) => {
-  //   console.log(e.target.value, "selected birth details");
-  //   const birthDate = e.target.value;
-  //   const passingDateToAge = new Date(birthDate);
-  //   console.log(passingDateToAge, "passing date to age");
-  //   setGeneralDetails({
-  //     ...generalDetails,
-  //     dob: e.target.value,
-  //     dobInEpoch: moment(e.target.value).unix(),
-  //   });
-  // };
+  
 
-  function gettingAge(date: any) {
-    var diff = Date.now() - date.getTime();
-    console.log(diff, "diff data for age");
-    var age = new Date(diff);
-    console.log(age, "age data in age");
-    return Math.abs(age.getUTCFullYear() - 1970);
+ const setGenderRadioButton=(e:any)=>{
+    if(e?.target?.value == "Mr" || e?.target?.value == "Master"){
+       generalDetails.gender = 'male'
+       schemaData.appUserInfo.gender =  generalDetails.gender
+      setGender('male');
+
+    }
+    if(e?.target?.value == "Ms" || e?.target?.value ==  "Mrs"){
+       generalDetails.gender = 'female'
+       schemaData.appUserInfo.gender =  generalDetails.gender
+      setGender('female');
+    }
   }
-  console.log(gettingAge(new Date(2000, 9, 13)), "final result of age");
+  
 
   return (
     <>
@@ -818,17 +808,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <select
                         {...field}
                         id="title"
-                        // autoComplete="title"
-                        //checked= {title === schemaData?.appUserInfo?.title}
                         className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                         disabled={disabled}
+                        //onChangeCapture={() => setGenderRadioButton(field)}
+                        onChangeCapture= {(e) =>  setGenderRadioButton(e)}
                         // value={schemaData?.appUserInfo?.title}
                       >
                         <option>Select</option>
-                        <option value="Mr.">Mr.</option>
-                        <option value="Ms.">Ms.</option>
-                        <option value="Mrs.">Mrs.</option>
-                        <option value="Dr.">Dr.</option>
+                        <option value="Mr">Mr.</option>
+                        <option value="Ms">Ms.</option>
+                        <option value="Mrs">Mrs.</option>
+                        <option value="Dr">Dr.</option>
                         <option value="Master">Master</option>
                         <option value="Baby">Baby</option>
                       </select>
@@ -856,6 +846,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
+                        //required pattern="[a-z\.]
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -977,7 +968,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     )}
                     name="gender"
                     control={control}
-                    rules={{ required: true }}
+                    rules={{ required: false }}
                   />
                   {(generalDetails?.gender === null ||
                     generalDetails?.gender === "" ||

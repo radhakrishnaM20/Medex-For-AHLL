@@ -53,7 +53,7 @@ const secondaryActions = [
   {
     icon: AcademicCapIcon,
     name: "Masters",
-    href: "http://localhost:1337/admin",
+    href: "https://medex-play-iam.web.app",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
   },
