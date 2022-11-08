@@ -6,6 +6,7 @@ class AHLLBilling {
   ahllbillingConfig = configService.orders();
   paymentsConfig = configService.payments();
   razorpayGatewayConfig = configService.razorPayGateway();
+  printConfig = configService.print()
 
   constructor() { }
 
@@ -23,7 +24,7 @@ class AHLLBilling {
   // }
 
   getUrl(){
-    return  `${this.ahllbillingConfig.url}`;
+    return  `${this.printConfig.url}`;
   }
 
   
