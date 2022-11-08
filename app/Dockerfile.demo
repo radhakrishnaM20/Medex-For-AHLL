@@ -20,7 +20,7 @@ RUN rm -f .env.local
 RUN touch .env.local
 
 RUN echo NEXT_PUBLIC_MEDE_ENV=demo >> .env.local
-RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.demo.hng.one/ahll-app >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.demo.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI >> .env.local
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local

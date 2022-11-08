@@ -8,7 +8,7 @@ class CONFIG {
       case "test":
         return "https://test.medeintegra.dev";
       case "demo":
-        return "https://demo.medeintegra.dev";
+        return "https://play.medeintegra.dev";
       case "prod":
         return "https://medeintegra.dev";
     }
@@ -270,7 +270,7 @@ class CONFIG {
         configObj.url = "https://orders.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://orders.demo.medeintegra.dev";
+        configObj.url = "https://ahll.demo.hng.one/api/orders";
         break;
       case "prod":
         configObj.url = "https://orders.medeintegra.dev";
@@ -297,7 +297,7 @@ class CONFIG {
         configObj.url = "https://blob.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://blob.demo.medeintegra.dev";
+        configObj.url = "https://ahll.demo.hng.one/api/blob";
         break;
       case "prod":
         configObj.url = "https://blob.medeintegra.dev";
@@ -524,7 +524,7 @@ class CONFIG {
         configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://checkout.play.medeintegra.dev";
+        configObj.url = "https://ahll.demo.hng.one/api/checkout";
         break;
       case "prod":
         configObj.url = "https://checkout.play.medeintegra.dev";
@@ -548,7 +548,7 @@ class CONFIG {
         configObj.url = "https://checkout.play.medeintegra.app";
         break;
       case "demo":
-        configObj.url = "https://checkout.play.medeintegra.app";
+        configObj.url = "https://ahll.demo.hng.one/app/checkout";
         break;
       case "prod":
         configObj.url = "https://checkout.play.medeintegra.app";
