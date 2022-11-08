@@ -52,6 +52,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [usersData, setUsersData] = useState([]);
   const [aadharValidationMessage, setAadharValidationMessage] = useState('')
   const [addressValue, setAddressValue] = useState();
+  const [deleteDocStatus,setDeleteDocStatus]=useState(false)
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -233,12 +234,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressProof: e?.addressProof,
       addressProofNumber: e.IdentificationNumber,
     };
-    schemaEmployerInfo = {
-      employerName: employerNameId.name,
-      employeeId: e.EmployeeId,
-      employerId: employerNameId.id,
-      documents: docsUrl,
-    };
+    if(deleteDocStatus){
+      schemaEmployerInfo={}
+    }else{
+
+  schemaEmployerInfo = {
+    employerName: employerNameId.name,
+    employeeId: e.EmployeeId,
+    employerId: employerNameId.id,
+    documents: docsUrl,
+  };
+}
 
     //let addressLocation= e.location + "" + e.area !==undefined ? e.area:"" + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
@@ -472,6 +478,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const deleteDoc = (e: any) => {
+    setDeleteDocStatus(true)
     let tempSchemaData = { ...schemaData };
     employerInfo.documents = [];
     setEmployerInfo(employerInfo);
@@ -525,6 +532,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(sponsorsList, "sponsorsList");
 
   const employerIdInfo = (e: any) => {
+    setDeleteDocStatus(false)
     if(e.target.value == "none"){
       employerNameId.name = "";
       employerNameId.id = "";
@@ -541,6 +549,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const patient = await iamService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
+    if(patient?.appUserInfo?.title== "Mr" || patient?.appUserInfo?.title == "Master"){
+      generalDetails.gender = 'male'
+     setGender('male');
+
+   }
+   if(patient?.appUserInfo?.title== "Ms" ||patient?.appUserInfo?.title ==  "Mrs"){
+      generalDetails.gender = 'female'
+     setGender('female');
+   }
     console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
@@ -574,7 +591,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(tempSchemaData, "temp schema data");
       setSchemaData(tempSchemaData);
       setUrl(schemaData?.appUserInfo?.dp);
-      setGender(schemaData?.appUserInfo?.gender);
+      //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
@@ -903,6 +920,7 @@ function ValidatePassport(e:any) {
     }
 }
   
+console.log(userGender, "thisisusergender")
 
   return (
     <>
