@@ -283,11 +283,16 @@ const RetailItemsList = ({
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       } else if (tableItemData[idx].discountInfo.discountType === "RUPEE") {
-        tableItemData[idx].priceAfterDiscount =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          tableItemData[idx].discountInfo.discount;
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        if(tableItemData[idx].discountInfo.discount>tableItemData[idx].unitPrice * tableItemData[idx].quantity){
+          tableItemData[idx].priceAfterDiscount =0
+        }else{
+
+          tableItemData[idx].priceAfterDiscount =
+            tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+            tableItemData[idx].discountInfo.discount;
+          tableItemData[idx].price =
+            tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        }
 
       } else {
         tableItemData[idx].price =
@@ -318,11 +323,16 @@ const RetailItemsList = ({
         //   tableData[idx].unitPrice * tableData[idx].quantity -
         //   tableData[idx].unitPrice * tableData[idx].quantity;
       } else if (tableData[idx].discountInfo.discountType === "RUPEE") {
-        tableData[idx].priceAfterDiscount =
-          tableData[idx].unitPrice * tableData[idx].quantity -
-          tableData[idx].discountInfo.discount;
-        tableData[idx].price =
-          tableData[idx].unitPrice * tableData[idx].quantity;
+        if(tableData[idx].discountInfo.discount>tableData[idx].unitPrice * tableData[idx].quantity){
+          tableData[idx].priceAfterDiscount =0   
+        }else{
+          tableData[idx].priceAfterDiscount =
+            tableData[idx].unitPrice * tableData[idx].quantity -
+            tableData[idx].discountInfo.discount;
+          tableData[idx].price =
+            tableData[idx].unitPrice * tableData[idx].quantity;
+
+        }
         //   tableData[idx].price =
         //     tableData[idx].unitPrice * tableData[idx].quantity;
       } else {
