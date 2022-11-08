@@ -48,7 +48,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(selectedAgreement,billInstructions, "corporateAgreements");
+  console.log(selectedAgreement, billInstructions, "corporateAgreements");
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -112,8 +112,8 @@ const BillInfo = ({
   const fileHandler = async (event: any, info: any) => {
     console.log(info, "info data passing blob");
     const file = event.target.files;
-      setLoading(true);
-      let reader = new FileReader();
+    setLoading(true);
+    let reader = new FileReader();
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
@@ -139,9 +139,9 @@ const BillInfo = ({
     setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
     setApiSchemaData(apiData);
-    setLoading(false);    
+    setLoading(false);
   };
-  console.log(apiData,`supportedDocuments`)
+  console.log(apiData, `supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
@@ -442,7 +442,7 @@ const BillInfo = ({
                                                   aria-hidden="true"
                                                 />
                                                 <a href={uploadedFile?.url}>
-                                                  {uploadedFile?.documentName}
+                                                  <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
                                                 </a>
                                                 <button
                                                   onClick={(e) =>
@@ -523,34 +523,7 @@ const BillInfo = ({
               ) : null}
             </div>
           ) : null}
-          {apiData?.status === MedexOrderStatus.NEW ||
-            apiData?.status === MedexOrderStatus.OPEN ? null : (
-            <div className="py-4 col-start-2">
-              <table className="min-w-full divide-y divide-gray-300">
-                <tbody className="divide-y divide-gray-200 bg-white">
-                  {apiData?.supportedDocuments?.map((uploadedFile: any) => (
-                    <tr key={uploadedFile?.documentName}>
-                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                        {uploadedFile?.documentFor}
-                      </td>
-                      <td className="w-4 px-3 py-4 text-sm text-gray-500">
-                        <div className="flex">
-                          <PaperClipIcon
-                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                            aria-hidden="true"
-                          />
-                          <a href={uploadedFile?.url} target="_blank">
-                            {uploadedFile?.documentName}
-                          </a>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          
           {/* {apiData.supportedDocuments?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
@@ -566,7 +539,33 @@ const BillInfo = ({
             ""
           )} */}
         </div>
-
+        {apiData?.status === MedexOrderStatus.NEW ||
+            apiData?.status === MedexOrderStatus.OPEN ? null : (
+            <div className="py-4 col-start-1">
+              <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
+                {apiData?.supportedDocuments?.map((uploadedFile: any) => (
+                  <div
+                    key={uploadedFile?.documentName}
+                    className="relative space-x-4 items-center  bg-white px-3 py-3  focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400"
+                  >
+                    <div className="flex flex-shrink-0">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="min-w-5 flex-1">
+                      <a href={uploadedFile?.url} target="_blank" className="focus:outline-none">
+                        <span className="absolute inset-0" aria-hidden="true" />
+                        <p className="text-sm break-normal font-medium text-indigo-900">{uploadedFile?.documentName}</p>
+                        {/* <p className="truncate text-sm text-gray-500">{person.role}</p> */}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
