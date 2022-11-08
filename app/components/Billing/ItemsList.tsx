@@ -125,7 +125,7 @@ const ItemsList = ({
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount
+              (data?.priceAfterDiscount>=0
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price
@@ -172,7 +172,7 @@ const ItemsList = ({
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount
+        (contest?.priceAfterDiscount>=0
           ? contest?.priceAfterDiscount
           : contest?.price) *
         (totalTaxPer / 100),
