@@ -1011,7 +1011,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
-                        //required pattern="[a-z\.]
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
