@@ -1204,6 +1204,14 @@ const RetailBill = () => {
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
         serviceType:items?.sku?.serviceType?items?.sku?.serviceType:items?.serviceType,
+        sampleTypeInfo: {
+          sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId?items?.sku?.sampleTypeInfo?.sampleTypeId:items?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName?items?.sku?.sampleTypeInfo?.sampleTypeName:items?.sampleTypeInfo?.sampleTypeName
+        } ,
+        departmentInfo: {
+          departmentId: items?.sku?.departmentInfo?.departmentId?items?.sku?.departmentInfo?.departmentId:items?.departmentInfo?.departmentId,
+          departmentName: items?.sku?.departmentInfo?.departmentName?items?.sku?.departmentInfo?.departmentName:items?.departmentInfo?.departmentName
+        }, 
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
