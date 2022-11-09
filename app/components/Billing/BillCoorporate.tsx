@@ -179,6 +179,7 @@ const BillInfo = ({
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
+        objInclusionsSchema.serviceType =skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.cancelRequestRaised = false,
         objInclusionsSchema.statusLog = [];
@@ -215,6 +216,7 @@ const BillInfo = ({
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
+      serviceType:skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },
