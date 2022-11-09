@@ -1176,8 +1176,8 @@ const RetailBill = () => {
         doctorId: items?.doctorId,
         doctorName: items?.doctorName,
         specialityInfo: {
-          specialityId: items?.specialityId,
-          specialityName: items?.speciality,
+          specialityId: items?.specialityInfo?.specialityId,
+          specialityName: items?.specialityInfo?.specialityName?items?.specialityInfo?.specialityName:items?.speciality,
         },
         visitType: items?.typeOfVisit,
       };
