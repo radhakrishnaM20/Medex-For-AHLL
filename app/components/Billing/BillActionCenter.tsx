@@ -257,7 +257,7 @@ const BillActionCenter = ({
   useEffect(() => {
     if (printEstimateRoutingStatus) {
       window.open(
-        `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
       );
     }
   }, [router?.query?.orderId]);
@@ -265,7 +265,7 @@ const BillActionCenter = ({
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
       window.open(
-        `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
+        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
     } else {
       setPrintEstimateRoutingStatus(true);
@@ -300,7 +300,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl.length===0 ||
+        blobUrl?.length===0 ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""
@@ -598,7 +598,7 @@ const BillActionCenter = ({
 
   const printInvoiceFun = async() => {
 
-     windowUrl = window.open(`https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+     windowUrl = window.open(`${ahllbillingService.getUrl()}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
      //setPrintInvoicePdf(true)
     // window.print()
     //windowUrl?.print();
@@ -610,8 +610,7 @@ const BillActionCenter = ({
   const printCreditNote = () => {
     window.open(
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    );
+      `${ahllbillingService.getUrl()}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
   };
 
   return (

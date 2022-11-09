@@ -179,30 +179,30 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <img className="h-20 w-60" src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM=" />
           </div>
           <div className="flex-col ml-60 mt-5">
-            <div className="font-black text-xl font-serif">Bill Of Supply</div>
+            <div className="font-black text-lg font-serif">Bill Of Supply</div>
           </div>
         </div>
         <div className="pt-4">
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
-            <div className="font-bold text-md font-serif">Name</div>
-            <div className="text-sm">: {invoiceData?.customerInfo?.fullName}</div>
-            <div className="font-serif font-bold text-md">Email</div>
-            <div className="text-sm">: {invoiceData?.customerInfo?.email}</div>
+            <div className="font-semibold text-xs font-serif">Name</div>
+            <div className="text-xs">: {invoiceData?.customerInfo?.fullName}</div>
+            <div className="font-serif font-semibold text-xs">Email</div>
+            <div className="text-xs">: {invoiceData?.customerInfo?.email}</div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
-            <div className="font-bold text-md font-serif">Age/Gender</div>
-            <div className="text-sm">
+            <div className="font-semibold text-xs font-serif">Age/Gender</div>
+            <div className="text-xs">
               : {invoiceData?.customerInfo?.age} /{" "}
               {invoiceData?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-bold text-md font-serif">Date</div>
-            <div className="text-sm">: {date + "/" + month + "/" + year}</div>
+            <div className="font-semibold text-xs font-serif">Date</div>
+            <div className="text-xs">: {date + "/" + month + "/" + year}</div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
-            <div className="font-bold text-md font-serif">Contact No</div>
-            <div className="text-sm">: {invoiceData?.customerInfo?.phone}</div>
-            <div className="font-bold text-md font-serif">Referred by</div>
-            <div className="text-sm">
+            <div className="font-semibold text-xs font-serif">Contact No</div>
+            <div className="text-xs">: {invoiceData?.customerInfo?.phone}</div>
+            <div className="font-semibold text-xs font-serif">Referred by</div>
+            <div className="text-xs">
               :{" "}
               {invoiceData?.referralInfo?.referrerType == "Doctor"
                 ? invoiceData?.referralInfo?.referrerName
@@ -210,16 +210,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-1 mb-1">
-            <div className="font-bold text-md font-serif">Address</div>
-            <div className="text-sm">: {invoiceData?.customerInfo?.address}</div>
-            <div className="font-bold text-md font-serif">Center</div>
-            <div className="text-sm">: {invoiceData?.facilityInfo?.facilityName}</div>
+            <div className="font-semibold text-xs font-serif">Address</div>
+            <div className="text-xs">: {invoiceData?.customerInfo?.address}</div>
+            <div className="font-semibold text-xs font-serif">Center</div>
+            <div className="text-xs">: {invoiceData?.facilityInfo?.facilityName}</div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-1 mb-1 pb-4">
-            <div className="font-bold text-md font-serif">UHID</div>
-            <div className="text-sm">: {invoiceData?.customerInfo?.medexUid} </div>
-            <div className="font-bold text-md font-serif">Referral Type</div>
-            <div className="text-sm">
+            <div className="font-semibold text-xs font-serif">UHID</div>
+            <div className="text-xs">: {invoiceData?.customerInfo?.medexUid} </div>
+            <div className="font-semibold text-xs font-serif">Referral Type</div>
+            <div className="text-xs">
               :{" "}
               {invoiceData?.referralInfo?.referrerType == "Doctor"
                 ? invoiceData?.referralInfo?.referrerType
@@ -229,37 +229,37 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           <div>
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <th className="font-serif font-bold">S.NO</th>
-                <th className="pl-5 font-semibold text-md font-serif">Item Details</th>
-                <th className="pl-5 font-semibold text-md font-serif">Unit Price</th>
-                <th className="pl-5 font-semibold text-md font-serif">Quantity</th>
-                <th className="pl-5 font-semibold text-md font-serif">Gross Value</th>
-                <th className="pl-5 font-semibold text-md font-serif">Tax Amount</th>
-                <th className="pl-5 font-semibold text-md font-serif">CGST Rate</th>
-                <th className="pl-5 font-semibold text-md font-serif">SGST Rate</th>
-                <th className="pl-5 font-semibold text-md font-serif">GIST Rate</th>
-                <th className="pl-5 font-semibold text-md font-serif">Net Value</th>
+                <th className="font-serif font-semibold text-xs pt-1 pb-1 text-xs">S.NO</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Item Details</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Unit Price</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Quantity</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Gross Value</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Tax Amount</th>
+                <th className="pl-5 font-semibold text-xs font-serif">CGST Rate</th>
+                <th className="pl-5 font-semibold text-xs font-serif">SGST Rate</th>
+                <th className="pl-5 font-semibold text-xs font-serif">GIST Rate</th>
+                <th className="pl-5 font-semibold text-xs font-serif">Net Value</th>
               </thead>
               <tbody>
                 {invoiceData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3">{index + 1}</td>
-                    <td className="pl-5 pt-3 text-sm">{item?.itemName}</td>
-                    <td className="pl-5 text-sm"> {item?.unitPrice}</td>
-                    <td className="pl-5 text-sm">{item?.quantity}</td>
-                    <td className="pl-5 text-sm">
+                    <td className="pt-3 text-xs">{index + 1}</td>
+                    <td className="pl-5 pt-3 text-xs">{item?.itemName}</td>
+                    <td className="pl-5 text-xs"> {item?.unitPrice}</td>
+                    <td className="pl-5 text-xs">{item?.quantity}</td>
+                    <td className="pl-5 text-xs">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="pl-5 text-sm"> {item?.taxAmount}</td>
+                    <td className="pl-5 text-xs"> {item?.taxAmount}</td>
                     {item?.taxGroup?.taxes[0].taxPercentage ? (
-                      <td className="pl-5 text-sm">
+                      <td className="pl-5 text-xs">
                         {(item?.taxGroup?.taxes[0].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>
                     ) : null}
                     {item?.taxGroup?.taxes[1].taxPercentage ? (
-                      <td className="pl-5 text-sm">
+                      <td className="pl-5 text-xs">
                         {" "}
                         {(item?.taxGroup?.taxes[1].taxPercentage / 100) *
                           item?.unitPrice *
@@ -267,14 +267,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       </td>
                     ) : null}
                     {item?.taxGroup?.taxes[2].taxPercentage ? (
-                      <td className="pl-5 text-sm">
+                      <td className="pl-5 text-xs">
                         {" "}
                         {(item?.taxGroup?.taxes[2].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>
                     ) : null}
-                    <td className="pl-5 text-sm">{item?.netValue}</td>
+                    <td className="pl-5 text-xs">{item?.netValue}</td>
                   </tr>
                 ))}
               </tbody>
@@ -283,78 +283,78 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           <div className="flex justify-between mt-10">
             <div>
               <div className="flex">
-                <div className="border-t-2 pt-2 font-bold text-md border-b-2 ml-3 pr-16 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-xs border-b-2 ml-3 lg:pr-16 sm:pr-8 border-gray-800">
                   Payments
                 </div>
-                <div className="border-t-2 pt-2 font-bold text-md border-b-2 ml-3 pr-28 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-xs border-b-2 ml-3 lg:pr-28 sm:pr-20 border-gray-800">
                    Receipt No
                 </div>
-                <div className="border-t-2 pt-2 font-bold text-md border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-xs border-b-2 ml-3 lg:pr-20 sm:pr-10 border-gray-800">
                   Mode
                 </div>
-                <div className="border-t-2 pt-2 font-bold text-md border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-xs border-b-2 ml-3 lg:pr-20 sm:pr-10 border-gray-800">
                    Amount Paid
                 </div>
               </div>
               {invoiceData?.payments?.map((data: any) => (
               <div className="flex mt-2">
-                <div className="ml-3 w-36 text-sm">
+                <div className="ml-3 lg:w-28 sm:w-20 text-xs">
                   {dateNew(data?.paymentDate)}
                 </div>
-                <div className="ml-3 w-52 text-sm">{data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--" }</div>
-                <div className="ml-6 w-36 text-sm">
+                <div className="ml-3 lg:w-56 sm:w-36 text-xs">{data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--" }</div>
+                <div className="ml-6 lg:w-36 sm:w-24 text-xs">
                   {data?.paymentMethod}
                 </div>
-                <div className="ml-3 text-sm">{data?.paymentAmount / 100}</div>
+                <div className="ml-3 text-xs">{data?.paymentAmount / 100}</div>
               </div>
               ))}
             </div>
             <div className="lg:mr-10">
               <div className="flex m-2">
-                <div className="text-md font-bold text-gray-800 font-serif">
+                <div className="text-xs font-bold text-gray-800 font-serif">
                   Total Amount:
                 </div>
-                <div className="text-md text-gray-600 ml-10">
+                <div className="text-xs text-gray-600 ml-10">
                   {invoiceData?.totalAmount ? invoiceData?.totalAmount : "--"}
                 </div>
               </div>
               <div className="flex m-2">
-                <div className="text-md font-bold text-gray-800 font-serif">
+                <div className="text-xs font-bold text-gray-800 font-serif">
                   Amount Paid:
                 </div>
-                <div className="text-md text-gray-600 ml-10">
+                <div className="text-xs text-gray-600 ml-10">
                   {invoiceData?.amountPaid}
                 </div>
               </div>
               <div className="flex m-2">
-                <div className="text-md font-bold text-gray-800 font-serif">
+                <div className="text-xs font-bold text-gray-800 font-serif">
                   Bill Amount :
                 </div>
-                <div className="text-md text-gray-600 ml-10">{invoiceData?.totalAmount}</div>
+                <div className="text-xs text-gray-600 ml-10">{invoiceData?.totalAmount}</div>
               </div>
               <div className="flex m-2">
-                <div className="text-md font-bold text-gray-800 font-serif">
+                <div className="text-xs font-bold text-gray-800 font-serif">
                  Total Discount :
                 </div>
-                <div className="text-md text-gray-600 ml-10">{invoiceData?.totalAmount - localTotalPaidAmount}</div>
+                <div className="text-xs text-gray-600 ml-10">{invoiceData?.totalAmount - localTotalPaidAmount}</div>
               </div>
               <div className="flex m-2">
-                <div className="text-md font-bold text-gray-800 font-serif">
+                <div className="text-xs font-bold text-gray-800 font-serif">
                   Patient Payment :
                 </div>
-                <div className="text-md text-gray-600 ml-10">{localTotalPaidAmount}</div>
+                <div className="text-xs text-gray-600 ml-10">{localTotalPaidAmount}</div>
               </div>
             </div>
           </div>
           <div className="flex justify-between mt-6">
             <div>
-              <span className="font-bold text-gray-800 font-serif">
+              <span className="font-semibold text-xs text-gray-800 font-serif">
                 Amount in Rupees:
               </span>
-              <span className="pl-3">{inWords(localTotalPaidAmount)}</span>
+              <span className="pl-3 text-xs">{inWords(localTotalPaidAmount)}</span>
             </div>
-            <div className="mr-4">
-              <span className="font-bold text-gray-800 font-serif">
+            <div className="mr-4 text-xs">
+              <span className="font-semibold text-xs text-gray-800 font-serif">
                 Authorized Signature :
               </span>
               (Anjali Singh)
@@ -368,10 +368,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
         </div>
       </div>
       <div className="mt-4 border-t-2 border-gray-800 mt-16">
-        <div className="font-semibold text-md text-gray-900 font-serif pt-4">
-          Please log on to <a href="https://www.apollo247.com/">www.apollo247.com</a> for booking Appointments
+        <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
+          Please log on to <a className="text-blue-600 underline" href="https://www.apollo247.com/">www.apollo247.com</a> for booking Appointments
         </div>
-        <div className="font-semibold text-md text-gray-900 font-serif pt-4">
+        <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
           Consultation validity is only 7 days from the Date of Bill Generation
         </div>
       </div>
@@ -379,14 +379,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
         <div className="flex divide-x mt-4 m-4">
           <div className="grid grid-cols-1 my-4 ">
             <p className="text-lg font-extrabold text-gray-800">APOLLO SPECIALTY HOSPITALS PRIVATE LIMITED</p>
-            <p className="text-sm text-gray-600">{`Address : 1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
-            <p className="text-sm text-gray-600">{`Regd.Office : 1-10-162/2 , Kondapur , Hyderabad , 500090, Telangana`}</p>
-            <p className="text-sm text-gray-600 mb-1">{`Visit Us:www.apollocradle.com || Write to us :Kondapur@apollocradle.com`}</p>
+            <p className="text-xs text-gray-600">{`Address : 1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
+            <p className="text-xs text-gray-600">{`Regd.Office : 1-10-162/2 , Kondapur , Hyderabad , 500090, Telangana`}</p>
+            <p className="text-xs text-gray-600 mb-1">{`Visit Us:www.apollocradle.com || Write to us :Kondapur@apollocradle.com`}</p>
           </div>
         </div>
         <div className="mt-8 border-l-4 mr-20 border-green-900 mb-4">
           <h1 className="text-lg font-extrabold text-gray-800 ml-20">{`GSTIN:36AADCN1803G1ZU`}</h1>
-          <p className="text-sm text-gray-600 ml-20">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
+          <p className="text-xs text-gray-600 ml-20">{`Address:  1-1-2A, Kondapur , Hyderabad , 500090 , Telangana`}</p>
         </div>
       </div> */}
     </>
