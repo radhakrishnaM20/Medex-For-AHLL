@@ -65,7 +65,7 @@ const EstimatePdf = ({
 
   const sendWindowUrl = () => {
     setLoading(true);
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
+    let windowUrl = `/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
     const billing = ahllbillingService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
