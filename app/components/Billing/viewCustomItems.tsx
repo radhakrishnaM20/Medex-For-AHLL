@@ -5,41 +5,12 @@ import { Sku_Type } from "../../models/MedexSku";
 import skuservice from "../../services/sku.service";
 import Loader from "./Loader";
 
-function ViewCustomItems({}: any) {
-  const [filteredSku, setFilteredSku] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [sortSku, setSortSku] = useState([]);
-  const skuList = async () => {
-    const skuData = await skuservice.getSkudata();
+function ViewCustomItems({filteredSku,loading,setLoading}: any) {
 
-    console.log(skuData?.data, `skuData`);
+ 
 
-    skuData?.data?.sku.filter((items: any) => {
-      if (items.skuType === Sku_Type.ITEM) filteredSku.push(items);
-    });
-    setFilteredSku([...filteredSku]);
-    setSortSku([...filteredSku]);
-    setLoading(false);
-  };
-  console.log(filteredSku, `filtered Items`);
-  useEffect(() => {
-    skuList();
-  }, []);
 
-  const filterFunction = (e: any) => {
-    if (e.target.value === "A") {
-      const sortedData = filteredSku.sort(function (a: any, b: any) {
-        return a.skuName.localeCompare(b.skuName);
-      });
-      setSortSku([...sortedData]);
-    }
-    if (e.target.value === "Z" || e.target.value === "") {
-      const sortedData = filteredSku.sort(function (a: any, b: any) {
-        return b.skuName.localeCompare(a.skuName);
-      });
-      setSortSku([...sortedData]);
-    }
-  };
+
 
   return (
     <div>
