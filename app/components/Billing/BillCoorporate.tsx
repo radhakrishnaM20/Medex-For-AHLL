@@ -539,9 +539,10 @@ const BillInfo = ({
             ""
           )} */}
         </div>
+        <div className="flex-col col-start-2 col-span-3">
         {apiData?.status === MedexOrderStatus.NEW ||
             apiData?.status === MedexOrderStatus.OPEN ? null : (
-            <div className="py-4 col-start-1">
+            <div className="ml-24 col-start-2 col-span-3">
               <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
                 {apiData?.supportedDocuments?.map((uploadedFile: any) => (
                   <div
@@ -565,7 +566,7 @@ const BillInfo = ({
                 ))}
               </div>
             </div>
-          )}
+          )}</div>
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>

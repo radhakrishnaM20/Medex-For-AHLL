@@ -202,7 +202,7 @@ const BillTotal = ({
             }, 0)
           : 0;
 
-      console.log(localTotalDueAmount, "totalRefundableAmount1");
+      console.log(localTotalDueAmount, "totalRefundableAmount109");
     }
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
