@@ -38,7 +38,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               
-              return paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
+              return paymentlist?.gatewayReferenceNo === (compareWithPaymentId) || paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId);
             }
           );
           console.log(paymentlist, response, "response")
@@ -123,7 +123,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }
   const sendWindowUrl = () => {
     setLoading(true);
-    let windowUrl = `${ahllbillingService.getUrl()}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
     // let windowUrl = 'localhost:3000' + window.location.pathname + window.location.search
     
     ahllbillingService

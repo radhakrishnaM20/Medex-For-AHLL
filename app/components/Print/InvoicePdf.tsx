@@ -47,7 +47,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const sendWindowUrl = async () => {
     setLoading(true);
 
-    let windowUrl = `${ahllbillingService.getUrl()}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
     let billing = ahllbillingService
       .sendWindowurl(windowUrl)

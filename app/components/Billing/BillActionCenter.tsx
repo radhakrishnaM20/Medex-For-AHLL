@@ -300,7 +300,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl === [] ||
+        blobUrl?.length===0 ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""
@@ -610,8 +610,7 @@ const BillActionCenter = ({
   const printCreditNote = () => {
     window.open(
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `${ahllbillingService.getUrl()}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    );
+      `${ahllbillingService.getUrl()}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
   };
 
   return (

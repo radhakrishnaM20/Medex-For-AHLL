@@ -271,25 +271,33 @@ const RetailItemsList = ({
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if (tableItemData[idx].discountType === "%") {
+      if (tableItemData[idx].discountInfo.discountType === "PERCENTAGE") {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           (tableItemData[idx].unitPrice *
             tableItemData[idx].quantity *
-            tableItemData[idx].discount) /
+            tableItemData[idx].discountInfo.discount) /
           100;
+
 
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else if (tableItemData[idx].discountType === "₹") {
-        tableItemData[idx].priceAfterDiscount =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          tableItemData[idx].discount;
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      } else if (tableItemData[idx].discountInfo.discountType === "RUPEE") {
+        if(tableItemData[idx].discountInfo.discount>tableItemData[idx].unitPrice * tableItemData[idx].quantity){
+          tableItemData[idx].priceAfterDiscount =0
+        }else{
+
+          tableItemData[idx].priceAfterDiscount =
+            tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+            tableItemData[idx].discountInfo.discount;
+          tableItemData[idx].price =
+            tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        }
+
       } else {
         tableItemData[idx].price =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+
       }
     }
     // setMappedItems([...mappedItems])
@@ -300,12 +308,12 @@ const RetailItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountType === "%") {
+      if (tableData[idx].discountInfo.discountType === "PERCENTAGE") {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
             tableData[idx].quantity *
-            tableData[idx].discount) /
+            tableData[idx].discountInfo.discount) /
           100;
 
         tableData[idx].price =
@@ -314,12 +322,17 @@ const RetailItemsList = ({
         // tableData[idx].price =
         //   tableData[idx].unitPrice * tableData[idx].quantity -
         //   tableData[idx].unitPrice * tableData[idx].quantity;
-      } else if (tableData[idx].discountType === "₹") {
-        tableData[idx].priceAfterDiscount =
-          tableData[idx].unitPrice * tableData[idx].quantity -
-          tableData[idx].discount;
-        tableData[idx].price =
-          tableData[idx].unitPrice * tableData[idx].quantity;
+      } else if (tableData[idx].discountInfo.discountType === "RUPEE") {
+        if(tableData[idx].discountInfo.discount>tableData[idx].unitPrice * tableData[idx].quantity){
+          tableData[idx].priceAfterDiscount =0   
+        }else{
+          tableData[idx].priceAfterDiscount =
+            tableData[idx].unitPrice * tableData[idx].quantity -
+            tableData[idx].discountInfo.discount;
+          tableData[idx].price =
+            tableData[idx].unitPrice * tableData[idx].quantity;
+
+        }
         //   tableData[idx].price =
         //     tableData[idx].unitPrice * tableData[idx].quantity;
       } else {
@@ -842,7 +855,7 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                  contest?.priceAfterDiscount
+                                  contest?.priceAfterDiscount>=0
                                     ? Math.round(contest?.priceAfterDiscount)
                                     : contest?.price
                                       ? Math.round(contest?.price)
@@ -853,7 +866,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
-                            {contest.taxAfterDiscount
+                            {contest.taxAfterDiscount>=0
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
                                 ? Math.round(contest.taxAmount)
@@ -899,7 +912,7 @@ const RetailItemsList = ({
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.totalAfterDiscount
+                              {contest?.totalAfterDiscount>=0
                                 ? Math.round(contest.totalAfterDiscount)
                                 : contest?.netValue
                                   ? Math.round(contest?.netValue)

@@ -955,6 +955,7 @@ const ViewCustomPage = () => {
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
+    console.log(items,"items123")
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
@@ -1046,6 +1047,7 @@ const ViewCustomPage = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        serviceType:items?.serviceType,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],
@@ -1104,7 +1106,7 @@ const ViewCustomPage = () => {
   };
 
   return (
-    <>
+    <> <div className="flex flex-col max-h-[49rem] overflow-y-auto">
       <div>
         <DailogBox
           open={open}
@@ -1256,6 +1258,7 @@ const ViewCustomPage = () => {
           />
         ) : null}
       </div> */}
+      </div>
     </>
   );
 };
