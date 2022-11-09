@@ -189,6 +189,7 @@ const BillCancelAction = ({
       templateInfo: { templateId: "", templateName: "" },
       notes: ApiData?.cancelInfo?.cancelReason,
       metaInfo: ApiData?.metaInfo,
+      
     };
 
     console.log("credit note chema check", creditNoteShema);
