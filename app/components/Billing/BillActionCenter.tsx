@@ -300,7 +300,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl === [] ||
+        blobUrl.length===0 ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""
