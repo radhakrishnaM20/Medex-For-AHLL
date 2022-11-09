@@ -22,6 +22,14 @@ const VisitDetails = ({
     tempItem.typeOfVisit = "reviewVisit";
     tempItem.visitCharge = tempItem?.reviewVisitTariff;
     tempItem.serviceType=consultationData.sku.serviceType
+    tempItem.sampleTypeInfo= {
+      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
+      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+    }
+    tempItem.departmentInfo= {
+      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
+      departmentName: consultationData?.sku?.departmentInfo?.departmentName
+    }
     setSelectedDoctorDetails(tempItem);
     onItemSelected(tempItem);
     console.log(
@@ -35,7 +43,15 @@ const VisitDetails = ({
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.serviceType=consultationData.sku.serviceType
+    tempItem.serviceType=consultationData.sku.serviceType;
+    tempItem.sampleTypeInfo= {
+      sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
+      sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
+    }
+    tempItem.departmentInfo= {
+      departmentId: consultationData?.sku?.departmentInfo?.departmentId,
+      departmentName: consultationData?.sku?.departmentInfo?.departmentName
+    }
     setSelectedDoctorDetails(tempItem);
     console.log(
       tempItem,
