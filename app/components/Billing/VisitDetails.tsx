@@ -6,6 +6,7 @@ const VisitDetails = ({
   setOpen,
   onItemSelected,
   visitData,
+  consultationData,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
 }: any) => {
@@ -20,6 +21,7 @@ const VisitDetails = ({
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "reviewVisit";
     tempItem.visitCharge = tempItem?.reviewVisitTariff;
+    tempItem.serviceType=consultationData.sku.serviceType
     setSelectedDoctorDetails(tempItem);
     onItemSelected(tempItem);
     console.log(
@@ -33,9 +35,10 @@ const VisitDetails = ({
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
+    tempItem.serviceType=consultationData.sku.serviceType
     setSelectedDoctorDetails(tempItem);
     console.log(
-      selectedDoctorDetails,
+      tempItem,
       "  onItemSelected(selectedDoctorDetails);"
     );
     onItemSelected(tempItem);
