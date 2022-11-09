@@ -47,17 +47,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
-  const [startDate, setStartDate] = useState(new Date());
-  const [isCaptureEnable, setCaptureEnable] = useState<boolean>(false);
   const [usersData, setUsersData] = useState([]);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
-  const [dissableIdentificationField, setDissableIdentificationField] = useState(false)
+  const [dissableIdentificationField, setDissableIdentificationField] =
+    useState(false);
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
-  const [employerNone, setEmployerNone] = useState<any>("");
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
@@ -66,10 +64,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
   const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
+  const [rationCardMessage, setRationCardMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
-  const [cancelButton, setCancelButton] = useState(false);
   const [medexUid, setMedexUid] = useState();
   const [
     permanentAddressAsTemporaryAddress,
@@ -876,6 +874,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (addressValue == "Ration Card") {
       setRationCardValidation(`${e.target.value.length}/15`);
+      ValidateRationCard(e);
     }
     if (addressValue == "Voter ID") {
       setVoterIdValidation(`${e.target.value.length}/15`);
@@ -913,6 +912,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     } else {
       setPasspostVlidationmessage("Invalid Passport Format");
+      return;
+    }
+  }
+  function ValidateRationCard(e: any) {
+    var txtPANCard = e.target.value;
+    var regex = /^([a-zA-Z0-9]){5,15}\s*$/;
+    if (regex.test(txtPANCard.toUpperCase())) {
+      setRationCardMessage("Valid Ration Card Format");
+      return;
+    } else {
+      setRationCardMessage("Invalid Ration Card Format");
       return;
     }
   }
@@ -1011,6 +1021,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
+                        pattern="[A-Za-z]{5}"
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1314,8 +1325,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
-                            type="email"
+                            type="text"
                             name="email-address"
+                            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                             disabled={disabled}
                             id="email-address"
                             autoComplete="email"
@@ -1498,6 +1510,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <div>
                           <div className="text-slate-400 text-sm text-right">
                             {rationCardValidation}
+                          </div>
+                          <div
+                            className={
+                              rationCardMessage == "Valid Ration Card Format"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {rationCardMessage}
                           </div>
                         </div>
                       ) : null}
