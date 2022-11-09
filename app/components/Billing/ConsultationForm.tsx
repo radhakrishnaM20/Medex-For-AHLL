@@ -342,6 +342,7 @@ const getPlanDetails = async () => {
                     selectedDoctorDetails={selectedDoctorDetails}
                     setSelectedDoctorDetails={setSelectedDoctorDetails}
                     setOpen={setOpen}
+                    consultationData={consultationData}
                     onItemSelected={onItemSelected}
                   />:
                   <div className="flex justify-center mt-36">
