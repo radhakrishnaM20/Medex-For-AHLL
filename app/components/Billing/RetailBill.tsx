@@ -1207,6 +1207,7 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        serviceType:items?.sku?.serviceType,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
