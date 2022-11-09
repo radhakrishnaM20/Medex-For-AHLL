@@ -151,7 +151,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                           onClick={() => {
                             setPaymentId(contest?.gatewayReferenceNo);
                             print()}}
-                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
+                            href={`print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
                             target="_blank"
                             className="inline-flex items-center px-8 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             rel="noreferrer"
