@@ -343,7 +343,7 @@ export default function MedexUid() {
                       </dt>
                       {/* {medexUser?.employerInfo?.documents?.length > 0 ?  */}
                       <dd className="mt-1 text-sm text-gray-900">
-                        {medexUser?.employerInfo?.documents?.map(
+                        {medexUser?.employerInfo?.documents?.length && medexUser?.employerInfo?.documents?.map(
                           (doc: any, idx: any) => (
                             <ul
                               key={idx}
