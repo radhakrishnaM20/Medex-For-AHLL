@@ -598,7 +598,7 @@ const BillActionCenter = ({
 
   const printInvoiceFun = async() => {
 
-     windowUrl = window.open(`print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+     windowUrl = window.open(`/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
      //setPrintInvoicePdf(true)
     // window.print()
     //windowUrl?.print();
@@ -610,7 +610,7 @@ const BillActionCenter = ({
   const printCreditNote = () => {
     window.open(
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+      `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
   };
 
   return (
