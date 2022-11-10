@@ -1048,6 +1048,14 @@ const ViewCustomPage = () => {
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
         serviceType:items?.serviceType,
+        sampleTypeInfo: {
+          sampleTypeId: items?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName:items?.sampleTypeInfo?.sampleTypeName
+        } ,
+        departmentInfo: {
+          departmentId: items?.departmentInfo?.departmentId,
+          departmentName:items?.departmentInfo?.departmentName
+        }, 
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],
