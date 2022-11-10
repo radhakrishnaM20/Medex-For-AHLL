@@ -1128,7 +1128,7 @@ const RetailBill = () => {
             apiSchemaData?.orderType === MedexOrderType.CUSTOM
           ) {
             itemStatus = true;
-            itemStatus = true;
+            // itemStatus = true;
             setAlertMessageStatus(true);
             setAlertMessage("Are you sure want to Add Another Item");
             setQuantity(res);
@@ -1176,11 +1176,13 @@ const RetailBill = () => {
         doctorId: items?.doctorId,
         doctorName: items?.doctorName,
         specialityInfo: {
-          specialityId: items?.specialityId,
-          specialityName: items?.speciality,
+          specialityId: items?.specialityInfo?.specialityId,
+          specialityName: items?.specialityInfo?.specialityName?items?.specialityInfo?.specialityName:items?.speciality,
         },
         visitType: items?.typeOfVisit,
       };
+
+      console.log(items,"items?.inclusions");
 
       let lineItemsSchema = {
         rateCardInfo: {
@@ -1203,11 +1205,21 @@ const RetailBill = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
-        serviceType:items?.sku?.serviceType,
+        serviceType:items?.sku?.serviceType?items?.sku?.serviceType:items?.serviceType,
+        sampleTypeInfo: {
+          sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId?items?.sku?.sampleTypeInfo?.sampleTypeId:items?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName?items?.sku?.sampleTypeInfo?.sampleTypeName:items?.sampleTypeInfo?.sampleTypeName
+        } ,
+        departmentInfo: {
+          departmentId: items?.sku?.departmentInfo?.departmentId?items?.sku?.departmentInfo?.departmentId:items?.departmentInfo?.departmentId,
+          departmentName: items?.sku?.departmentInfo?.departmentName?items?.sku?.departmentInfo?.departmentName:items?.departmentInfo?.departmentName
+        }, 
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
-        inclusions: items?.inclusions ? items?.inclusions : [],
+    
+        inclusions: items?.sku?.inclusions ? items?.sku?.inclusions :items?.inclusions?items?.inclusions: [],
+
         unitPrice:
           items?.sku?.skuPrice ||
           (items?.newVisitTariff &&

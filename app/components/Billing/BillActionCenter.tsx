@@ -257,7 +257,7 @@ const BillActionCenter = ({
   useEffect(() => {
     if (printEstimateRoutingStatus) {
       window.open(
-        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
       );
     }
   }, [router?.query?.orderId]);
@@ -265,7 +265,7 @@ const BillActionCenter = ({
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
       window.open(
-        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
+        `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
     } else {
       setPrintEstimateRoutingStatus(true);
