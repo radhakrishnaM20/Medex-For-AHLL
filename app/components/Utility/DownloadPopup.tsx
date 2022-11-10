@@ -75,7 +75,7 @@ export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
                     onClick={sendWindowUrl}
                   >
                     Download
-                    <a href={`/api/pdf/invoicePrintPdf?orderId=${orderId}&exchangeToken=${exchangeToken}&facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`} download="invoice.pdf" className="downloadBtn"> Download Invoice</a>
+                    {/* <a href={`/api/pdf/invoicePrintPdf?orderId=${orderId}&exchangeToken=${exchangeToken}&facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`} download="invoice.pdf" className="downloadBtn"> Download Invoice</a> */}
                   </button>
                   <button
                     type="button"
