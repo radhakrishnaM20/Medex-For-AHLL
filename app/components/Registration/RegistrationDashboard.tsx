@@ -242,18 +242,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      // address:
-      //   e.location +
-      //   " " +
-      //   e.area +
-      //   " " +
-      //   e.city +
-      //   " " +
-      //   e.state +
-      //   " " +
-      //   e.country +
-      //   " " +
-      //   e.pincode,
+      address:
+        e.location +
+        " " +
+        e.area +
+        " " +
+        e.city +
+        " " +
+        e.state +
+        " " +
+        e.country +
+        " " +
+        e.pincode,
 
       location: e.location,
       area: e.area ? e.area : "",
@@ -261,8 +261,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       state: e.state,
       country: e.country ? e.country : "",
       pincode: e.pincode ? e.pincode : "",
-      address: 
-      `${e.location + "" +  e.area? e.area !=="":""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
+      // address: 
+      // `${e.location + "" +  e.area? e.area !=="":""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
       // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
 
@@ -591,6 +591,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(tempSchemaData, "temp schema data");
       setSchemaData(tempSchemaData);
       setUrl(schemaData?.appUserInfo?.dp);
+      if (
+        patient?.appUserInfo?.title == "Mr" ||
+        patient?.appUserInfo?.title == "Master"
+      ) {
+        generalDetails.gender = "male";
+        setGender("male");
+      }
+      if (
+        patient?.appUserInfo?.title == "Ms" ||
+        patient?.appUserInfo?.title == "Mrs"
+      ) {
+        generalDetails.gender = "female";
+        setGender("female");
+      }
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
