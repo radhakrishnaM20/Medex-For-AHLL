@@ -253,8 +253,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 <div className="text-sm font-semibold text-gray-800 font-serif">
                   Tax After Discount:
                 </div>
+                {console.log(invoiceData,'invoiceDatainvoiceData')
+                }
                 <div className="text-sm text-gray-600 ml-6">
-                  {Math.round(invoiceData?.taxAfterDiscount)}
+                  {Math.round((invoiceData?.taxAfterDiscount)? invoiceData?.taxAfterDiscount : "0")}
                 </div>
               </div>
               <div className="flex m-2">
