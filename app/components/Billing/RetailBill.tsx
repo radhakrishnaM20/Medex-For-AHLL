@@ -754,7 +754,7 @@ const RetailBill = () => {
           paymentOrderCreate.checkoutAmount =
             partialAmount > 0
               ? Math.round(apiSchemaData?.customerToPay * 100)
-              : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+              : Math.round(apiSchemaData?.customerToPay) * 100;
           console.log(paymentOrderCreate, "schema passing in !checkoutId");
 
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
@@ -942,14 +942,12 @@ const RetailBill = () => {
       //setCreditNotePopup(true);
     });
   };
-  console.log(creditNoteID, "CreditNoteId");
-  console.log(creditNoteId, "NoteIdcredit");
+  
 
   const canceRefund = () => {
     setCreditNotePopup(true);
   };
 
-  console.log(regLineItemsData, "RegLineItemSData");
 
   useEffect(() => {
     getData();
@@ -1099,6 +1097,7 @@ const RetailBill = () => {
       setConsultationData(items);
       return;
     }
+    
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
@@ -1240,8 +1239,53 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
+      if(items?.sku?.skuType===Sku_Type.PACKAGE){
+        let inclusions: any = [];
+    for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
+      let objInclusionsSchema = {};
 
-      console.log("line item updated schema", lineItemsSchema);
+      objInclusionsSchema.itemId =
+        items?.sku?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName =
+        items?.sku?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode =
+        items?.sku?.inclusions?.[j]?.skuCode;
+      objInclusionsSchema.itemDescription =
+        items?.sku?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType =
+        items?.sku?.inclusions?.[j]?.skuType;
+      objInclusionsSchema.status = LineItemStatus.CREATED;
+      objInclusionsSchema.cancelRequestRaised = false,
+        objInclusionsSchema.statusLog = [];
+      objInclusionsSchema.unitPrice =
+        items?.sku?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]
+        ?.quantity
+        ? items?.sku?.inclusions?.[j]?.quantity
+        : 1;
+      objInclusionsSchema.price =
+        items?.sku?.inclusions?.[j]?.skuPrice * 1;
+      objInclusionsSchema.group = {
+        groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName:
+          items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
+      };
+      objInclusionsSchema.subGroup = {
+        subGroupId:
+          items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+        subGroupName:
+          items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+      };
+
+      objInclusionsSchema.taxGroupInfo =
+        items?.sku?.inclusions?.[j].taxGroup ? items?.sku?.inclusions?.[j].taxGroup : "";
+      inclusions.push(objInclusionsSchema);
+    }
+    console.log("line item updated schema", inclusions);
+    lineItemsSchema.inclusions = inclusions
+      }
+
+     
       // let lineItem = {
       //   rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
       //   rateCardName: items?.rateCardName
@@ -1291,6 +1335,7 @@ const RetailBill = () => {
       //   isCancelled: false,
       // };
 
+      
       if (apiSchemaData?.discountInfo?.planId) {
         lineItemsSchema.discountInfo.discountType =
           apiSchemaData?.discountInfo?.discountInfo?.discountType;
