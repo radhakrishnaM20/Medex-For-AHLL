@@ -163,13 +163,13 @@ const getPlanDetails = async () => {
         if (docId?.doctorId === item?.doctorId) {
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
-          item.skuType = docId?.speciality;
+          item.skuType = docId?.speciality?docId?.speciality:docId?.specialityInfo?.specialityName;
           console.log(doc, "getting doc details");
         }
       });
     });
 
-    setSpecialityName(item?.speciality);
+    setSpecialityName(item?.speciality?item?.speciality:item?.specialityInfo?.specialityName);
     setSelectedDoctorDetails(item);
     checkVisitType(item);
   };
@@ -234,7 +234,7 @@ const getPlanDetails = async () => {
                         as="div"
                         value={
                           selectedDoctorDetails
-                            ? `${selectedDoctorDetails?.doctorName} -${selectedDoctorDetails?.speciality}`
+                            ? `${selectedDoctorDetails?.doctorName} -${selectedDoctorDetails?.speciality?selectedDoctorDetails?.speciality:selectedDoctorDetails?.specialityInfo?.specialityName}`
                             : ""
                         }
                         onChange={(item: any) => {
@@ -296,9 +296,10 @@ const getPlanDetails = async () => {
                                                   selected && "font-semibold"
                                                 )}
                                               >
+                                                {console.log(item,"doc info in dropdown")}
                                                 <div className="text-sm">
                                                   {item?.doctorName} -{" "}
-                                                  {item?.speciality}
+                                                  {item?.speciality?item?.speciality:item?.specialityInfo?.specialityName}
                                                   {/* <p className="text-xs">
                                                 {item?.skuCode}
                                               </p> */}
@@ -342,6 +343,7 @@ const getPlanDetails = async () => {
                     selectedDoctorDetails={selectedDoctorDetails}
                     setSelectedDoctorDetails={setSelectedDoctorDetails}
                     setOpen={setOpen}
+                    consultationData={consultationData}
                     onItemSelected={onItemSelected}
                   />:
                   <div className="flex justify-center mt-36">

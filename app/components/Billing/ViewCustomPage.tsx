@@ -955,6 +955,7 @@ const ViewCustomPage = () => {
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
+    console.log(items,"items123")
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
@@ -1046,6 +1047,15 @@ const ViewCustomPage = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        serviceType:items?.serviceType,
+        sampleTypeInfo: {
+          sampleTypeId: items?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName:items?.sampleTypeInfo?.sampleTypeName
+        } ,
+        departmentInfo: {
+          departmentId: items?.departmentInfo?.departmentId,
+          departmentName:items?.departmentInfo?.departmentName
+        }, 
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],

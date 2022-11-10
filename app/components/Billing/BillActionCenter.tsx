@@ -257,7 +257,7 @@ const BillActionCenter = ({
   useEffect(() => {
     if (printEstimateRoutingStatus) {
       window.open(
-        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
       );
     }
   }, [router?.query?.orderId]);
@@ -265,7 +265,7 @@ const BillActionCenter = ({
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
       window.open(
-        `${ahllbillingService.getUrl()}/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
+        `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
     } else {
       setPrintEstimateRoutingStatus(true);
@@ -598,7 +598,7 @@ const BillActionCenter = ({
 
   const printInvoiceFun = async() => {
 
-     windowUrl = window.open(`${ahllbillingService.getUrl()}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+     windowUrl = window.open(`/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
      //setPrintInvoicePdf(true)
     // window.print()
     //windowUrl?.print();
@@ -610,7 +610,7 @@ const BillActionCenter = ({
   const printCreditNote = () => {
     window.open(
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
-      `${ahllbillingService.getUrl()}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+      `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
   };
 
   return (

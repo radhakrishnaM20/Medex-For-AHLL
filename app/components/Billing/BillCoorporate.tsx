@@ -168,17 +168,22 @@ const BillInfo = ({
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-
+      console.log(objInclusionsSchema,"items1223")
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
         skuInclusion?.package?.inclusions?.[j]?.skuName;
       objInclusionsSchema.itemCode =
         skuInclusion?.package?.inclusions?.[j]?.skuCode;
+        objInclusionsSchema.departmentInfo={departmentId:skuInclusion?.package?.inclusions?.[j]?.departmentInfo?.departmentId,
+          departmentName:skuInclusion?.package?.inclusions?.[j]?.departmentInfo?.departmentName};
+          objInclusionsSchema.sampleTypeInfo={sampleTypeId:skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName:skuInclusion?.package?.inclusions?.[j]?.sampleTypeName}
       objInclusionsSchema.itemDescription =
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
+        objInclusionsSchema.serviceType =skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.cancelRequestRaised = false,
         objInclusionsSchema.statusLog = [];
@@ -215,6 +220,7 @@ const BillInfo = ({
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
+      serviceType:skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },

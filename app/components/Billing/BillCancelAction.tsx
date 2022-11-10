@@ -300,17 +300,19 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            Router.push(`/cancellation/cancellationDashboard`);
             AHLLBilling.deleteLineItem(deletedItemsSchema);
-
             AHLLBilling.updateCancelledLineItems(orderLineItem);
+
+            Router.push(`/cancellation/cancellationDashboard`);
+          
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
           }
         }
       );
-    } else {
+    } 
+    else {
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
         if (ApiData.lineItems[i].status === LineItemStatus.CANCEL_REQUESTED) {
           ApiData.lineItems[i].status = LineItemStatus.CREATED;
@@ -378,21 +380,9 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            // if (ApiData?.orderType === MedexOrderType.RETAIL) {
-            //   Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-            // } else if (
-            //   ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-            // ) {
-            //   Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-            // } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-            //   Router.push(
-            //     `/billing/viewCustomPage?orderId=${ApiData?.orderId}`
-            //   );
-            // }
-            Router.push(`/cancellation/cancellationDashboard`);
-            // AHLLBilling.updateCancelledLineItems(cancelSchema);
-
             AHLLBilling.deleteLineItem(deletedItemsSchema);
+
+            Router.push(`/cancellation/cancellationDashboard`);
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
