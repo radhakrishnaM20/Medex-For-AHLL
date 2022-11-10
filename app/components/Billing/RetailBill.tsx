@@ -1128,7 +1128,7 @@ const RetailBill = () => {
             apiSchemaData?.orderType === MedexOrderType.CUSTOM
           ) {
             itemStatus = true;
-            itemStatus = true;
+            // itemStatus = true;
             setAlertMessageStatus(true);
             setAlertMessage("Are you sure want to Add Another Item");
             setQuantity(res);
@@ -1182,6 +1182,8 @@ const RetailBill = () => {
         visitType: items?.typeOfVisit,
       };
 
+      console.log(items,"items?.inclusions");
+
       let lineItemsSchema = {
         rateCardInfo: {
           rateCardId: items?.rateCardId,
@@ -1215,7 +1217,9 @@ const RetailBill = () => {
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
-        inclusions: items?.inclusions ? items?.inclusions : [],
+    
+        inclusions: items?.sku?.inclusions ? items?.sku?.inclusions :items?.inclusions?items?.inclusions: [],
+
         unitPrice:
           items?.sku?.skuPrice ||
           (items?.newVisitTariff &&
