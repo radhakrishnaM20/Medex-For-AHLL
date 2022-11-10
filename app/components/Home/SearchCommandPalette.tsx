@@ -314,7 +314,6 @@ export const SearchCommandPalette = ({
                                   </dt>
                                   <dd className="truncate">
                                     {/* {activeOption.appUserInfo?.age} */}
-                                    {/* {new Date(activeOption.appUserInfo?.dobInEpoch).toLocaleString().split(',')[0]} */}
                                     {/* {moment
                                       .unix(
                                         moment(activeOption?.dob).format("X")

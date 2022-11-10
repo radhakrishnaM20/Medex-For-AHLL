@@ -169,7 +169,7 @@ export default function FullfillmentSlider({ show,
                                                                                                     {event?.subStatus ?
                                                                                                         <div>
                                                                                                             <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
-                                                                                                            <div className="absolute flex space-x-3  items-center justify-center">
+                                                                                                            <div className="flex space-x-3  items-center justify-center">
 
                                                                                                                 {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
