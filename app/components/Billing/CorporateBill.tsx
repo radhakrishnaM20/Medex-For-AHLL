@@ -739,6 +739,11 @@ const CorporateBill = () => {
         setAlertMessage('Please upload the supported documents....!');
         return;
       }
+      if(billInstructionsRequired?.length!==validate.length){
+        setAlertMessageStatus(true);
+        setAlertMessage('Please upload the supported documents....!');
+        return;
+    }
     }
     // upto here
 
@@ -801,6 +806,11 @@ const CorporateBill = () => {
           setLoading(false);
           return;
         }
+        if(billInstructionsRequired?.length!==validate.length){
+          setAlertMessageStatus(true);
+          setAlertMessage('Please upload the supported documents....!');
+          return;
+      }
       }
       // upto here
       createPaymentOrder();
