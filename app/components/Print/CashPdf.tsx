@@ -123,7 +123,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }
   const sendWindowUrl = () => {
     setLoading(true);
-    let windowUrl = `/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
     // let windowUrl = 'localhost:3000' + window.location.pathname + window.location.search
     
     ahllbillingService
@@ -253,8 +253,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 <div className="text-sm font-semibold text-gray-800 font-serif">
                   Tax After Discount:
                 </div>
+                {console.log(invoiceData,'invoiceDatainvoiceData')
+                }
                 <div className="text-sm text-gray-600 ml-6">
-                  {Math.round(invoiceData?.taxAfterDiscount)}
+                  {Math.round((invoiceData?.taxAfterDiscount)? invoiceData?.taxAfterDiscount : "0")}
                 </div>
               </div>
               <div className="flex m-2">

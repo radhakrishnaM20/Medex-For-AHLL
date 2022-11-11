@@ -51,8 +51,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
-  const [dissableIdentificationField, setDissableIdentificationField] =
-    useState(false);
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -242,7 +240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
-    //let addressLocation= e.location + "" + e.area !==undefined ? e.area:"" + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
+    //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
       address:
         e.location +
@@ -258,13 +256,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.pincode,
 
       location: e.location,
-      area: e.area ? e.area : "",
+      area: e.area ? e.area : " ",
       city: e.city,
       state: e.state,
-      country: e.country ? e.country : "",
-      pincode: e.pincode ? e.pincode : "",
-      //address: addressLocation
-      //  `${e.location + "" +e.area !==undefined ?e.area:""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
+      country: e.country ? e.country : " ",
+      pincode: e.pincode ? e.pincode : " ",
+      // address:
+      // `${e.location + "" +  e.area? e.area !=="":""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
       // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
 
@@ -303,12 +301,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.permanentCountry +
         " " +
         e.permanentPincode,
+
       location: e.permanentlocation,
-      area: e.parmanentarea,
+      area: e.parmanentarea ? e.parmanentarea : " ",
       city: e.parmanentcity,
       state: e.parmenentstate,
-      country: e.permanentCountry,
-      pincode: e.permanentPincode,
+      country: e.permanentCountry ? e.permanentCountry : " ",
+      pincode: e.permanentPincode ? e.permanentPincode : " ",
     };
 
     if (permanentAddressAsTemporaryAddress) {
@@ -593,6 +592,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(tempSchemaData, "temp schema data");
       setSchemaData(tempSchemaData);
       setUrl(schemaData?.appUserInfo?.dp);
+      if (
+        patient?.appUserInfo?.title == "Mr" ||
+        patient?.appUserInfo?.title == "Master"
+      ) {
+        generalDetails.gender = "male";
+        setGender("male");
+      }
+      if (
+        patient?.appUserInfo?.title == "Ms" ||
+        patient?.appUserInfo?.title == "Mrs"
+      ) {
+        generalDetails.gender = "female";
+        setGender("female");
+      }
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
@@ -1022,6 +1035,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="firstName"
+                        pattern="^[a-zA-Z]+$"
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1051,6 +1065,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {...field}
                         type="text"
                         name="middleName"
+                        pattern="^[a-zA-Z]+$"
                         id="middleName"
                         disabled={disabled}
                         onChange={(e) => {
@@ -1082,6 +1097,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <input
                         {...field}
                         type="text"
+                        pattern="^[a-zA-Z]+$"
                         name="lastName"
                         disabled={disabled}
                         id="lastName"
@@ -1256,6 +1272,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="text"
                             name="mobileNumber"
+                            pattern="^[0-9]+$"
                             disabled={disabled}
                             maxLength={10}
                             id="mobileNumber"
@@ -1290,8 +1307,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
-                            type="number"
+                            type="text"
                             name="mobileNumber"
+                            pattern="^[0-9]+$"
                             id="mobileNumber"
                             maxLength={10}
                             autoComplete="mobileNumber"
@@ -1348,14 +1366,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="mt-5 md:col-span-2 md:mt-0">
-                <div className="grid grid-cols-6 gap-6"></div>
               </div>
             </div>
           </div>
@@ -1427,7 +1437,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="IdentificationNumber"
                             id="IdentificationNumber"
-                            //disabled={dissableIdentificationField}
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"

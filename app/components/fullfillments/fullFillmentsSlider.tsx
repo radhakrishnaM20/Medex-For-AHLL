@@ -136,7 +136,7 @@ export default function FullfillmentSlider({ show,
                                                                                     <>
                                                                                         {statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
                                                                                             <li key={eventIdx} className='relative'>
-                                                                                                <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
+                                                                                                <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-3 " : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
                                                                                                     {/* <div className={statusesArray?.created?.length == 1 ? "relative pb-3" : event.subStatus ? "relative pb-10" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}></div> */}
                                                                                                     {/* lines */}
                                                                                                     <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
@@ -169,16 +169,16 @@ export default function FullfillmentSlider({ show,
                                                                                                     {event?.subStatus ?
                                                                                                         <div>
                                                                                                             <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
-                                                                                                            <div className="absolute flex space-x-3  items-center justify-center">
+                                                                                                            <div className="flex space-x-3  items-center justify-center">
 
                                                                                                                 {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                                                                                                 <div className="min-w-0 flex-1 justify-between flex-col">
                                                                                                                     <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-900 capitalize ml-1.5 font-bold" : "text-sm  ml-10  text-gray-900 capitalize"}>
-                                                                                                                        {event?.subStatus + ", " }
+                                                                                                                        {event?.subStatus + ", " } <p >{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                                     </p>
                                                                                                                    
-                                                                                                                    <p className="text-sm ml-10 mb-1 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                                                                                   
                                                                                                                 </div>
 
                                                                                                             </div>
@@ -248,8 +248,8 @@ export default function FullfillmentSlider({ show,
                                                                                                                 {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                                                                                                 <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                                                    <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                                                        {event?.subStatus + ","}
+                                                                                                                    <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-2 text-gray-500 capitalize"}>
+                                                                                                                        {event?.subStatus + ","}    
                                                                                                                     </p>
                                                                                                                     <p>{ moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                                 </div>
