@@ -275,7 +275,7 @@ export default function CreateDeposit() {
               );
             return
           });
-        }
+        }else
         if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
           console.log(apiSchemaData, "workingg :)" );
           setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
