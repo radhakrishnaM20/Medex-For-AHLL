@@ -256,12 +256,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.pincode,
 
       location: e.location,
-      area: e.area ? e.area : "",
+      area: e.area ? e.area : " ",
       city: e.city,
       state: e.state,
-      country: e.country ? e.country : "",
-      pincode: e.pincode ? e.pincode : "",
-      // address: 
+      country: e.country ? e.country : " ",
+      pincode: e.pincode ? e.pincode : " ",
+      // address:
       // `${e.location + "" +  e.area? e.area !=="":""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
       // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
@@ -301,12 +301,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.permanentCountry +
         " " +
         e.permanentPincode,
+
       location: e.permanentlocation,
-      area: e.parmanentarea,
+      area: e.parmanentarea ? e.parmanentarea : " ",
       city: e.parmanentcity,
       state: e.parmenentstate,
-      country: e.permanentCountry,
-      pincode: e.permanentPincode,
+      country: e.permanentCountry ? e.permanentCountry : " ",
+      pincode: e.permanentPincode ? e.permanentPincode : " ",
     };
 
     if (permanentAddressAsTemporaryAddress) {
@@ -1365,14 +1366,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="mt-5 md:col-span-2 md:mt-0">
-                <div className="grid grid-cols-6 gap-6"></div>
               </div>
             </div>
           </div>
