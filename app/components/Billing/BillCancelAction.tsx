@@ -169,7 +169,7 @@ const BillCancelAction = ({
       // creditAmount: approvalAmount,
       creditAmount: totalRefundableAmount,
 
-      totalAfterDiscount : ApiData?.totalAfterDiscount,
+      totalAmount : ApiData?.totalAfterDiscount,
 
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
@@ -290,7 +290,7 @@ const BillCancelAction = ({
       };
       console.log(
         "api data while cancellation approval",
-        orderSchema,
+        // orderSchema,
         creditNoteShema
       );
 
