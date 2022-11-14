@@ -576,7 +576,7 @@ const BillCancelAction = ({
       <div className="w-full">
         <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            #AKJ2014671
+            {/* #AKJ2014671 */}
           </h3>
           <div
             className={
