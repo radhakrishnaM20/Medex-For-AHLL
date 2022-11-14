@@ -295,6 +295,46 @@ const OrderStatus = () => {
       console.log(error.message);
     }
   };
+  console.log(totalOrdersAmount, "tooooooooooo");
+  const paymentModes = {
+    dataset: {
+      source: [
+        ["score", "amount", "product"],
+        [89.3, orderCashPerDay?.perDayOrdersAmountInCash, "Cash"],
+        [57.1, gPayAmount, "G Pay"],
+        [74.4, phonePayAmount, "Phone Pay"],
+        [50.1, razoPayAmount, "Razor Pay"],
+        [89.7, 200, "Pain Labs"],
+      ],
+    },
+    grid: { containLabel: true },
+    xAxis: { name: "amount" },
+    yAxis: { type: "category" },
+    visualMap: {
+      orient: "horizontal",
+      left: "center",
+      min: 10,
+      max: 100,
+      text: ["High Score", "Low Score"],
+      // Map the score column to color
+      dimension: 0,
+      inRange: {
+        color: ["#65B581", "#FFCE34", "#FD665F"],
+      },
+    },
+    series: [
+      {
+        type: "bar",
+        encode: {
+          // Map the "amount" column to X axis.
+          x: "amount",
+          // Map the "product" column to Y axis
+          y: "product",
+        },
+      },
+    ],
+  };
+
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -668,7 +708,10 @@ const OrderStatus = () => {
           <ReactEcharts option={ordersStatusChart1} />
         </div>
       </div>
-
+      <div className="pl-10 grid grid-col-1 content-center">
+        <h1 className="text-center mt-5">PAYMENT MODE COLLECTION</h1>
+        <ReactEcharts option={paymentModes} />
+      </div>
       <div className=" grid grid-cols-3 gap-2 mx-1 pb-10 pt-2">
         <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
           <div>
