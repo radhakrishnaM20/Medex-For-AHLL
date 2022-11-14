@@ -25,7 +25,8 @@ function PatientDetailsFloatBox({routerDetails,patientDetails}:any) {
 
   return (
 
-        <div className='border  justify-between text-xl flex ml-4  flex-col-3  bg-indigo-400 text-white  md:w-auto  fixed px-4 py-5 shadow sm:rounded-lg sm:p-6' style={{'width':'80%'}} >
+        <div className='border h-10  justify-between text-xl flex ml-4  flex-col-3  bg-indigo-400 text-white  md:w-auto py-1 px-2  fixed  shadow sm:rounded-lg ' style={{'width':'80%'}} >
+         
 
                 <div className='font-bold'>
 
@@ -39,6 +40,7 @@ function PatientDetailsFloatBox({routerDetails,patientDetails}:any) {
                   <div className='ml-8'>
                     {patientDetails?.appUserInfo?.mobileNumber?`91+${patientDetails?.appUserInfo?.mobileNumber}`:null }
                 </div>
+
 
             
             </div>
