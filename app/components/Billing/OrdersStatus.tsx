@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
-import { BehaviorSubject, Subject } from "rxjs";
 
 const moment = require("moment");
 
@@ -47,7 +46,6 @@ const OrderStatus = () => {
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
-  const [cashOrders, setCashOrders] = useState<any>([]);
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
   });
@@ -59,7 +57,6 @@ const OrderStatus = () => {
   const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
 
   let OrderCash = 0;
-  let orderCashObservable = new BehaviorSubject(0);
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
@@ -111,10 +108,8 @@ const OrderStatus = () => {
         OrderCash = filteredCashOrders?.reduce((accumulator: any, item: any) => {
           return Number(accumulator) + Number(item?.paymentAmount / 100);
         }, 0);
-        setOrderCashPerDay({
-          ...orderCashPerDay,
-          perDayOrdersAmountInCash: OrderCash,
-        });
+        orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
+        setOrderCashPerDay(orderCashPerDay);
       }
 
       const orderStatus = await AHLLBilling.getOrderList(
@@ -122,49 +117,50 @@ const OrderStatus = () => {
         fromUnix,
         toUnix
       );
+      console.log(orderStatus, "order data");
       setOrdersFilter(orderStatus);
-
-      let phonePayData: any = [];
-      let gPayData: any = [];
-      let razopayData: any = [];
-
       //=============Toatl Orders Paid Amount Starts=============//
       orderStatus?.data?.orders?.map((orders: any) => {
         orders?.payments?.map((payMode: any) => {
-          if (payMode?.paymentGateway === "Phone pe") {
-            phonePayData.push(payMode?.paymentAmount);
-            let phonePatToatalAmount = phonePayData?.reduce((accumulator: any, item: any) => {
-              return Number(accumulator) + Number(item / 100);
-            }, 0);
-            phonePayAmount = Number(phonePayAmount) + Number(phonePatToatalAmount);
-          }
-          if (payMode?.paymentGateway === "G pay") {
-            gPayData.push(payMode?.paymentAmount);
+          //======== Orders Phone Pe  Total Amount=========//
 
-            let gPayTotalAmount = gPayData?.reduce((accumulator: any, item: any) => {
-              return Number(accumulator) + Number(item / 100);
-            }, 0);
-            gPayAmount = Number(gPayAmount) + Number(gPayTotalAmount);
+          if (payMode?.paymentGateway === "Phone pe") {
+            phonePayAmount = Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
           }
+          //========Orders GPay Total Amount=========//
+
+          if (payMode?.paymentGateway === "G pay") {
+            gPayAmount = Number(gPayAmount) + Number(payMode.paymentAmount / 100);
+          }
+          //========Razo Pay  Total Amount=========//
 
           if (payMode?.paymentGateway === "razorpay") {
-            razopayData.push(payMode?.paymentAmount);
-            let razopayTotalAmount = razopayData?.reduce((accumulator: any, item: any) => {
-              return Number(accumulator) + Number(item);
-            }, 0);
-            razoPayAmount = Number(razoPayAmount) + Number(razopayTotalAmount / 100);
+            razoPayAmount = Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
           }
         });
+
+        //========All Orders Total Amount=========//
+
         if (orders?.payments?.length > 0) {
           let objCash = orders?.payments?.reduce((accumulator: any, items: any) => {
             return Number(accumulator) + Number(items?.paymentAmount / 100);
           }, 0);
-          //Total Orders Amountt
           paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
           setTotalOrdersAmount(paidOrdersAmount);
         }
         //=============Toatl Orders Paid Amount Ends=============//
       });
+
+      //=============Orders Payment Modes  Starts=============//
+
+      ordersTransationMode.cash = orderCashPerDay?.perDayOrdersAmountInCash;
+      ordersTransationMode.phonePe = phonePayAmount;
+      ordersTransationMode.gPay = gPayAmount;
+      ordersTransationMode.razoPay = razoPayAmount;
+      ordersTransationMode.pineLabs = 0;
+      setOrdersTransationMode(ordersTransationMode);
+
+      //=============Orders Payment Modes  StarEndsts=============//
 
       //==============This variables  Returns every Orders Data ===============//
       const retailOrderTypeCount = orderStatus?.data?.orders?.filter(
@@ -276,14 +272,8 @@ const OrderStatus = () => {
           }
         });
       }
-      setOrdersTransationMode({
-        ...ordersTransationMode,
-        phonePe: phonePayAmount,
-        gPay: gPayAmount,
-        cash: orderCashPerDay?.perDayOrdersAmountInCash,
-        razoPay: razoPayAmount,
-        pineLabs: 0,
-      });
+      console.log(phonePayAmount, "phonePayAmountphonePayAmount");
+
       //=============Toatl Corporate  Orders Paid Amount Ends=============//
       setOrderTypeCountTotalAmount({
         ...orderTypeCountTotalAmount,
@@ -295,16 +285,15 @@ const OrderStatus = () => {
       console.log(error.message);
     }
   };
-  console.log(totalOrdersAmount, "tooooooooooo");
   const paymentModes = {
     dataset: {
       source: [
         ["score", "amount", "product"],
-        [89.3, orderCashPerDay?.perDayOrdersAmountInCash, "Cash"],
-        [57.1, gPayAmount, "G Pay"],
-        [74.4, phonePayAmount, "Phone Pay"],
-        [50.1, razoPayAmount, "Razor Pay"],
-        [89.7, 200, "Pain Labs"],
+        [89.3, Number(orderCashPerDay?.perDayOrdersAmountInCash), "Cash"],
+        [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
+        [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
+        [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
+        [89.7, 200, "Pine Labs"],
       ],
     },
     grid: { containLabel: true },
@@ -315,7 +304,7 @@ const OrderStatus = () => {
       left: "center",
       min: 10,
       max: 100,
-      text: ["High Score", "Low Score"],
+      text: ["High Amount", "Low Amount"],
       // Map the score column to color
       dimension: 0,
       inRange: {
@@ -334,7 +323,6 @@ const OrderStatus = () => {
       },
     ],
   };
-
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -709,7 +697,7 @@ const OrderStatus = () => {
         </div>
       </div>
       <div className="pl-10 grid grid-col-1 content-center">
-        <h1 className="text-center mt-5">PAYMENT MODE COLLECTION</h1>
+        <h1 className="text-center mt-8 ">PAYMENT MODE COLLECTION</h1>
         <ReactEcharts option={paymentModes} />
       </div>
       <div className=" grid grid-cols-3 gap-2 mx-1 pb-10 pt-2">
