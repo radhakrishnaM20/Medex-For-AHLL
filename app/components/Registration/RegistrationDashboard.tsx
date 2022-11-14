@@ -280,7 +280,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       middleName: e.middleName,
       age: patientAge,
       dobInEpoch: e.dobInEpoch,
-      gender: e.gender,
+      gender: userGender,
       email: e.emailId,
       dob: e.dob,
       bloodGroup: e.bloodGroup,
