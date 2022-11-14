@@ -57,6 +57,7 @@ const OrderStatus = () => {
   const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>([]);
 
   let OrderCash = 0;
+  let pinelabsAmount = 0;
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
@@ -137,6 +138,9 @@ const OrderStatus = () => {
           if (payMode?.paymentGateway === "razorpay") {
             razoPayAmount = Number(razoPayAmount) + Number(payMode.paymentAmount / 100);
           }
+          if (payMode?.paymentGateway === "pinelabs") {
+            pinelabsAmount = Number(pinelabsAmount) + Number(payMode.paymentAmount / 100);
+          }
         });
 
         //========All Orders Total Amount=========//
@@ -157,7 +161,7 @@ const OrderStatus = () => {
       ordersTransationMode.phonePe = phonePayAmount;
       ordersTransationMode.gPay = gPayAmount;
       ordersTransationMode.razoPay = razoPayAmount;
-      ordersTransationMode.pineLabs = 0;
+      ordersTransationMode.pineLabs = pinelabsAmount;
       setOrdersTransationMode(ordersTransationMode);
 
       //=============Orders Payment Modes  StarEndsts=============//
@@ -293,7 +297,7 @@ const OrderStatus = () => {
         [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
         [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
         [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
-        [89.7, 200, "Pine Labs"],
+        [89.7, Number(ordersTransationMode?.pineLabs), "Pine Labs"],
       ],
     },
     grid: { containLabel: true },
