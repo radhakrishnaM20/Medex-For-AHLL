@@ -16,6 +16,8 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 
+
+
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
   const {
@@ -69,6 +71,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
+  const [scrollY, setScrollY] = useState(0);
   const [
     permanentAddressAsTemporaryAddress,
     setPermanentAddressAsTemporaryAddress,
@@ -524,7 +527,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     })();
   }, [router.query?.prismUHId]);
 
-  console.log(sponsorsList, "sponsorsList");
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  console.log(scrollY, "scroll y value");
+
 
   const employerIdInfo = (e: any) => {
     setDeleteDocStatus(false);
@@ -1000,7 +1021,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2" onScroll={disaplayPatientDetais}>
+        <form  onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2 container">
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1">
@@ -2516,3 +2537,5 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 };
 
 export default RegistrationDashboard;
+
+
