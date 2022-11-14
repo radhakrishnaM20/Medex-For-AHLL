@@ -14,6 +14,7 @@ import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -58,6 +59,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
   );
+  const [displayPatientDetails,setDisplayPatientDetails]=useState(false)
   const [url, setUrl] = useState<string | null>(null);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
@@ -779,6 +781,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(patientAge, "qwertyDate");
 
   const setGenderRadioButton = (e: any) => {
+
+    let tempSchemaData={...schemaData}
+    tempSchemaData.appUserInfo.title=e.target.value
+    setSchemaData(tempSchemaData)
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
       generalDetails.gender = "male";
       schemaData.appUserInfo.gender = generalDetails.gender;
@@ -942,6 +948,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   console.log(userGender, "thisisusergender");
+  console.log(schemaData,"schema data ")
+
+  const getpatientName=(e:any)=>{
+    let tempSchemaData={...schemaData}
+    let firstName=e.target.value
+    tempSchemaData.appUserInfo.firstName=e.target.value
+    setSchemaData(tempSchemaData)
+
+  }
+
+
+  const getLastName=(e:any)=>{
+    let tempSchemaData={...schemaData}
+    tempSchemaData.appUserInfo.lastName=e.target.value
+    setSchemaData(tempSchemaData)
+  }
+
+  const disaplayPatientDetais=()=>{
+    alert('callings')
+    setDisplayPatientDetails(true)
+  }
 
   return (
     <>
@@ -953,13 +980,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           routingPath={route}
         />
       </div>
+    {console.log(displayPatientDetails,"displayPatientDetails")
+    }
+    {/* {displayPatientDetails &&  */}
+        <div>
+        <PatientDetailsFloatBox 
+          routerDetails={router}
+          patientDetails={schemaData}
+
+        />
+      </div>
+    {/* } */}
+    
+    
+      
       <div className="flex flex-col h-screen">
         <div>
           <h1 className="p-6 text-2xl text-cyan-600">
             {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2" onScroll={disaplayPatientDetais}>
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1">
@@ -1036,6 +1077,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="firstName"
                         pattern="^[a-zA-Z]+$"
+                        onChangeCapture={(e)=>getpatientName(e)}
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1103,6 +1145,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         placeholder="Last Name"
+                        onChangeCapture={(e)=>getLastName(e)}
                       />
                     )}
                     name="lastName"
@@ -2467,6 +2510,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
         </form>
       </div>
+ 
     </>
   );
 };
