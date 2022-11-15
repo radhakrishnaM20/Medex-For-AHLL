@@ -17,6 +17,8 @@ import MedexCombobox from "../../utilities/combobox";
 import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
 import loggedInUser from "../../redux/slices/loggedInUser";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 function ApplyDiscount({
   discountInfo,
@@ -46,10 +48,11 @@ function ApplyDiscount({
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-    const discountPlans = await discountsService.getActiveDiscountPlans();
-    console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
-    setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
-    setFilterDiscountPlans(discountPlans?.data?.getActiveDiscounts);
+
+    const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
+    console.log(discountPlans, "discount plans");
+    setGetAllDiscountPlans(discountPlans);
+    setFilterDiscountPlans(discountPlans);
   };
 
   const filterDiscount = (e: any) => {
