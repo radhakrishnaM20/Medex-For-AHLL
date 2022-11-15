@@ -217,9 +217,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
+    // personalInfo = {
+    //   relationType: e.relationType,
+    //   relativeName: e.relativeName,
+    //   mothersName: e.mothersName,
+    //   religion: e.religion,
+    //   caste: "",
+    //   maritalStatus: e.MaritalStatus,
+    //   occupation: e.occupation,
+    //   education: e.education,
+    // };
+
+
     personalInfo = {
-      relationType: e.relationType,
-      relativeName: e.relativeName,
+      nextToKinName: e.nextToKinName,
+      nextToKinRelation: e.nextToKinRelation,
+      nextToKinPhoneNo:e.nextToKinPhoneNo,
+      nextToKinAddress:e.nextToKinAddress,
       mothersName: e.mothersName,
       religion: e.religion,
       caste: "",
@@ -227,7 +241,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       occupation: e.occupation,
       education: e.education,
     };
-
     identificationDetails = {
       aadharNumber:
         e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
@@ -352,7 +365,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaPassing, "passing schema to api");
 
     //post api call
-    postApiCallForRegistration(schemaPassing);
+    // postApiCallForRegistration(schemaPassing);
 
     //calling routing function
   }
@@ -1846,7 +1859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-5 space-y-6 md:col-span-1 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-12 gap-20">
-                    <div className="col-span-6 sm:col-span-3 ">
+                    {/* <div className="col-span-6 sm:col-span-3 ">
                       <label
                         htmlFor="relationType"
                         className="block text-sm font-medium text-gray-700"
@@ -1892,6 +1905,94 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                         )}
                         name="relativeName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div> */}
+                      <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinName"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Next To Kin Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinName"
+                            name="nextToKinName"
+                            autoComplete="nextToKinName"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinRelation"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                       Next To Kin Relation
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinRelation"
+                            name="nextToKinRelation"
+                            autoComplete="nextToKinRelation"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinRelation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinPhoneNo"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                       Next To Kin Phone No
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinPhoneNo"
+                            name="nextToKinPhoneNo"
+                            autoComplete="nextToKinPhoneNo"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinPhoneNo"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-6">
+                      <label
+                        htmlFor="nextToKinAddress"
+                        className="block text-sm font-medium text-gray-700 flex"
+                      >
+                        Next To Kin Address
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinAddress"
+                            name="nextToKinAddress"
+                            autoComplete="nextToKinAddress"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinAddress"
                         control={control}
                         rules={{ required: false }}
                       />
