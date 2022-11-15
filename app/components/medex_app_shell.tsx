@@ -114,12 +114,12 @@ const navigation = [
     icon: ReceiptRefundIcon,
     current: false,
   },
-  {
-    name: "Registration",
-    href: "/Registrations/registrationDashboard",
-    icon: PlusIcon,
-    current: false,
-  },
+  // {
+  //   name: "Registration",
+  //   href: "/Registrations/registrationDashboard",
+  //   icon: PlusIcon,
+  //   current: false,
+  // },
   ,
   {
     name: "Deposits",
