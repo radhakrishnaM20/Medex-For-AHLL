@@ -988,44 +988,61 @@ const RetailBill = () => {
     setDiscountInfo(item);
     console.log("selected discount", item);
     let tempTableItemData = [...tableItemData];
-    tempTableItemData = tableItemData?.map((res) => {
-      if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountInfo.discountType = item?.discountInfo?.discountType;
-        res.discountInfo.discount = item?.discountInfo?.discountValue;
-        if (item?.discountInfo?.discountType === DiscountType.percentage) {
-          res.priceAfterDiscount =
-            res.unitPrice * res.quantity -
-            (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
-              100;
-          console.log(tempTableItemData, "temp table item data");
-          setTableItemData(tempTableItemData);
-        } else {
 
-         let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
-          // res.priceAfterDiscount =
-          //   res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
-
-          if(tempPriceAfterDiscount<0){
-            res.priceAfterDiscount=0
-            res.totalAfterDiscount=0
-            // res.netValue=0
-            // res.price=0
-          }else{
-            res.priceAfterDiscount=tempPriceAfterDiscount
-          }
-
-
-            // if(tempPriceAfterDiscount<0){
-            //   res.priceAfterDiscount=0
-            // }else{
-            //   res.priceAfterDiscount=tempPriceAfterDiscount
-            // }
-
-
-          setTableItemData(tempTableItemData);
-        }
+    tempTableItemData?.map((res)=>{
+      console.log(res,'response for disocunt');
+      
+      if(res?.discountInfo?.isDiscountApplicable && res?.discountInfo?.discountPercent){
+        res.priceAfterDiscount=res.unitPrice
+        res.discountInfo.discountPercent=0
       }
-    });
+    })
+
+
+    console.log(tempTableItemData,'tempTable itemd data')
+
+
+
+    setTableItemData(tempTableItemData)
+
+    // tempTableItemData = tableItemData?.map((res) => {
+    //   if (res?.discountInfo?.isDiscountApplicable) {
+    //     res.discountInfo.discountType = item?.discountInfo?.discountType;
+    //     res.discountInfo.discount = item?.discountInfo?.discountValue;
+    //     if (item?.discountInfo?.discountType === DiscountType.percentage) {
+    //       res.priceAfterDiscount =
+    //         res.unitPrice * res.quantity -
+    //         (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
+    //           100;
+    //       console.log(tempTableItemData, "temp table item data");
+    //       setTableItemData(tempTableItemData);
+    //     } else {
+
+    //      let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+    //       // res.priceAfterDiscount =
+    //       //   res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+
+    //       if(tempPriceAfterDiscount<0){
+    //         res.priceAfterDiscount=0
+    //         res.totalAfterDiscount=0
+    //         // res.netValue=0
+    //         // res.price=0
+    //       }else{
+    //         res.priceAfterDiscount=tempPriceAfterDiscount
+    //       }
+
+
+    //         // if(tempPriceAfterDiscount<0){
+    //         //   res.priceAfterDiscount=0
+    //         // }else{
+    //         //   res.priceAfterDiscount=tempPriceAfterDiscount
+    //         // }
+
+
+    //       setTableItemData(tempTableItemData);
+    //     }
+    //   }
+    // });
     apiSchemaData.discountInfo = {
       planId: item?.planId,
       planCategory: item?.planCatagory,
@@ -1048,16 +1065,10 @@ const RetailBill = () => {
     setDiscountInfo(item);
     setApiSchemaData(apiSchemaData);
 
-    let currentDate = new Date();
-    let toDate = new Date(item.endDate);
-    console.log(
-      currentDate,
-      toDate,
-      currentDate < toDate,
-      item.endDate,
-      "date comparing"
-    );
+  
   };
+
+
   console.log(apiSchemaData, "SchemaDataApi");
   const approveDiscount = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
