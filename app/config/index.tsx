@@ -61,6 +61,9 @@ class CONFIG {
           getPreferenceByPreferenceType: "preferences/preferenceType/",
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
+        discount:{
+          getDiscountPlanInfo:'discount/plans/'
+        },
         ahllEmployer: {
           sponsorAgreements: "sponsor/agreements",
           PackagesByAgreementId: "sponsor/agreements",
