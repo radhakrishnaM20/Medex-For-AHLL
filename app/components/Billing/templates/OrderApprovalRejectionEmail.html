@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html>
 <script>
-    function accept() {
-        window.open("http://localhost:3000/approval/orderApproval.html");
+    function approve(url) {
+        window.open(url);
     }
-    function reject() {
-        window.open("http://localhost:3000/approval/orderReject.html");
+    function reject(url) {
+        window.open(url);
     }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,6 +44,7 @@
     .buttons {
         display: flex;
         justify-content: right;
+        margin-right:10px
     }
 
     .approveButton {
@@ -58,6 +59,9 @@
         font-size: 16px;
         margin: 4px 2px;
         cursor: pointer;
+    }
+    body{
+        padding: 10px;
     }
 
     /* //{background-color: #f44336;} */
@@ -113,6 +117,7 @@
         padding-left: 4px;
         padding-bottom:24px;
         text-align: right;
+        justify-content: space-between;
     }
     dd.billTotal{
         margin-left: 10px;
@@ -129,18 +134,17 @@
         border-right: 1px solid;
         padding-top : 4px
     }
+    p.subject{
+        font-size: 20px;
+    }
+   
     
 </style>
 
 <body >
-
-    <p>Dear Authorisor, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+    <p class="subject">Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
     <br />
     <div class="customerInfo">
-        <div class="buttons">
-            <button onclick="return accept()" text="Approve" class="approveButton">Approve</button>
-            <button onclick="return reject()" text="Reject" class="rejectButton">Reject</button>
-        </div>
         <h5>Customer Details:</h5>
         <dl class="info">
             <dt>Customer Info: </dt>
@@ -158,7 +162,7 @@
             <dt>Reason For Cancellation: </dt>
             <dd>Service unavailable at facility</dd>
             <dt>Cancel Request Raised At: </dt>
-            <dd>Service unavailable at facility</dd>
+            <dd>14-11-2022, 12:46 P.M</dd>
         </dl>
         <hr>
         <h5>Refund Details:</h5>
@@ -181,8 +185,8 @@
                 <tr>
                     <th>S.No</th>
                     <th>Item Details</th>
-                    <th>Item Status</th>
                     <th>Rate Card</th>
+                    <th>Item Status</th>
                     <th>Unit Price</th>
                     <th>Quantity</th>
                     <th>Discount</th>
@@ -198,8 +202,8 @@
                     <td>DOPPLER CAROTIDS AND VERTEBRAL
                         Cardiology(Group )
                         Cardiology Others(Sub-Group )</td>
-                    <td>cancel_requested </td>
                     <td>Madhapur clinic ratecard </td>
+                    <td>cancel_requested </td>
                     <td>1000</td>
                     <td>1</td>
                     <td>Not Applicable </td>
@@ -217,8 +221,8 @@
                 <tr>
                     <th>S.No</th>
                     <th>Item Details</th>
-                    <th>Item Status</th>
                     <th>Rate Card</th>
+                    <th>Item Status</th>
                     <th>Unit Price</th>
                     <th>Quantity</th>
                     <th>Discount</th>
@@ -234,8 +238,9 @@
                     <td>DOPPLER CAROTIDS AND VERTEBRAL
                         Cardiology(Group )
                         Cardiology Others(Sub-Group )</td>
-                    <td>cancel_requested </td>
                     <td>Madhapur clinic ratecard </td>
+                    <td>cancel_requested </td>
+
                     <td>1000</td>
                     <td>1</td>
                     <td>Not Applicable </td>
@@ -249,8 +254,8 @@
                     <td>ZINC
                         Biochemistry(Group )
                         Laboratory(Sub-Group )</td>
-                    <td>cancel_requested </td>
                     <td>Madhapur clinic ratecard </td>
+                    <td>cancel_requested </td>
                     <td>1000</td>
                     <td>1</td>
                     <td>Not Applicable </td>
@@ -282,12 +287,14 @@
                 <dd class="billTotal">Refundable Amount</dd>
                 <dt class="billTotal"><span class="billTotal">INR</span>1180</dt>
             </div>
+            <div class="buttons">
+                <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" class="approveButton">Approve</button>
+                <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" class="rejectButton">Reject</button>
+            </div>
         </div>
+        
 
     </div>
-
-
-
 </body>
 
 </html>
