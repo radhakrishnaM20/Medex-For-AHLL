@@ -818,10 +818,10 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discountInfo?.discount}</p>
+                                  <p>{contest?.discountInfo?.discountPercent}%</p>
 
                                   <div>
-                                    <p>
+                                    {/* <p>
                                       {contest?.discountInfo?.discountType ===
                                         DiscountType.percentage
                                         ? "%"
@@ -830,7 +830,7 @@ const RetailItemsList = ({
                                           DiscountType.rupee
                                           ? "₹"
                                           : "--"}
-                                    </p>
+                                    </p> */}
                                   </div>
                                 </div>
                               ) : (
