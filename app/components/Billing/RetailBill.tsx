@@ -1161,7 +1161,8 @@ const RetailBill = () => {
       console.log(items,"items for discount")
 
       const discountApplicableInfo = {
-        isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
+        isDiscountApplicable: items?.sku?.isDiscountApplicable,
+        discountPercent:items?.sku?.discountPercent
         // discountType: items?.sku?.discountInfo?.discountType,
         // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
@@ -1182,7 +1183,7 @@ const RetailBill = () => {
       };
 
       console.log(items,"items?.inclusions");
-
+      console.log(items?.sku,'calculation on item add')
       let lineItemsSchema = {
         rateCardInfo: {
           rateCardId: items?.rateCardId,
@@ -1247,11 +1248,13 @@ const RetailBill = () => {
             ? items?.sku?.taxGroup?.taxGroupName
             : items?.taxGroup?.taxGroupName,
         },
-
+        priceAfterDiscount: items?.sku?.isDiscountApplicable && items?.sku?.discountPercent ? 
+        (items?.sku?.skuPrice * items?.sku?.skuQuantity -(items?.sku?.skuPrice * items?.sku?.skuQuantity * items?.sku?.discountPercent)/100) :items?.sku?.skuPrice,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
+      
       if(items?.sku?.skuType===Sku_Type.PACKAGE){
         let inclusions: any = [];
     for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
@@ -1297,6 +1300,8 @@ const RetailBill = () => {
     console.log("line item updated schema", inclusions);
     lineItemsSchema.inclusions = inclusions
       }
+
+    
 
      
       // let lineItem = {
