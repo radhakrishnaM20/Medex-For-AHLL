@@ -19,6 +19,7 @@ import MedexDocuments from "../../utilities/documents";
 import loggedInUser from "../../redux/slices/loggedInUser";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 
 function ApplyDiscount({
   discountInfo,
@@ -54,6 +55,8 @@ function ApplyDiscount({
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
   };
+
+
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -150,6 +153,14 @@ function ApplyDiscount({
     setOpen(true);
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
+  const getDiscountPlan=async(item:any)=>{
+    console.log(item,"on select of disocunt")
+    const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(item?.planId)
+    console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
+    applyDiscount(getPlan?.data?.discountPlan)
+
+
+  }
   console.log(discountInfo, "employe documents");
 
   return (
@@ -178,7 +189,7 @@ function ApplyDiscount({
                 array={getAllDiscountPlans}
                 idKey="planId"
                 nameKey="planName"
-                onSelect={applyDiscount}
+                onSelect={getDiscountPlan}
               />
             ) : null}
 
