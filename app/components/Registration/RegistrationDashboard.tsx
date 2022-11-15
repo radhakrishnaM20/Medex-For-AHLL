@@ -304,6 +304,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         emailId: e.emailId,
       },
       dp: url,
+      preferredLanguage:e.preferredLanguage
     };
 
     permanentAddress = {
@@ -365,7 +366,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaPassing, "passing schema to api");
 
     //post api call
-    // postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
 
     //calling routing function
   }
@@ -684,6 +685,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         mothersName:
           editStatus === "true"
             ? schemaData?.appUserInfo?.personalInfo?.mothersName
+            : null,
+        nextToKinAddress:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinAddress
+            : null,
+        nextToKinName:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinName
+            : null,
+        nextToKinPhoneNo:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinPhoneNo
+            : null,
+        nextToKinRelation:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinRelation
+            : null,
+        preferredLanguage:editStatus === "true"
+            ? schemaData?.appUserInfo?.preferredLanguage
             : null,
         religion:
           editStatus === "true"
@@ -1441,7 +1457,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
+                    <div className="col-span-6 sm:col-span-4">
+                      <label
+                        htmlFor="preferredLanguage"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Preferred Language
+                      </label>
+                      <Controller
+                    render={({ field }) => (
+                      <select
+                        {...field}
+                        id="preferredLanguage"
+                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                        disabled={disabled}
+                      >
+                        <option hidden>Select Language</option>
+                        <option value='English'>English</option>
+                        <option value='Hindi'>Hindi</option>
+                        <option value='Telugu'>Telugu</option>
+                     
+                      </select>
+                    )}
+                    name="preferredLanguage"
+                    control={control}
+                    rules={{ required: true }}
+                  />
+                     
+                    </div>
                   </div>
+
                 </div>
               </div>
             </div>
