@@ -354,9 +354,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     {item?.taxGroup?.taxes[1].taxPercentage ? (
                       <td className="pl-5 text-s font-serif">
                         {" "}
-                        {(item?.taxGroup?.taxes[1].taxPercentage / 100) *
+                        {Math.round((item?.taxGroup?.taxes[1].taxPercentage / 100) *
                           item?.unitPrice *
-                          item?.quantity}
+                          item?.quantity) }
                       </td>
                     ) : null}
                     {item?.taxGroup?.taxes[2].taxPercentage ? (
@@ -397,16 +397,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
               {invoiceData?.payments?.map((data: any) => (
                 <div className="flex mt-2">
-                  <div className="ml-3 lg:w-28 sm:w-20 text-s font-serif">
+                  <div className=" lg:w-28 sm:w-20 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)}
                   </div>
-                  <div className="ml-3 lg:w-44 sm:w-32 text-s font-serif">
+                  <div className=" lg:w-44 sm:w-32 text-s font-serif text-right">
                     {data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--"}
                   </div>
-                  <div className="ml-3 lg:w-28 sm:w-20 text-s font-serif">
+                  <div className=" lg:w-28 sm:w-20 text-s font-serif text-right">
                     {data?.paymentMethod}
                   </div>
-                  <div className="ml-4 text-s font-serif">
+                  <div className="ml-28 text-s font-serif text-right">
                     {data?.paymentAmount / 100}
                   </div>
                 </div>

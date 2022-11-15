@@ -268,7 +268,7 @@ console.log(estimateData, "thisistheestimatedta")
           <div>
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <th className="font-semibold font-serif text-xs pt-1">S.NO</th>
+                <th className="font-semibold font-serif text-s pt-1">S.NO</th>
                 <th className="pl-5 font-semibold text-s font-serif">
                   Rate Card
                 </th>
@@ -322,16 +322,16 @@ console.log(estimateData, "thisistheestimatedta")
             <div className="flex justify-between mt-10">
               <div>
                 <div className="flex">
-                  <div className="border-t-2 pt-2 font-bold text-lg border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
                     S.NO
                   </div>
-                  <div className="border-t-2 pt-2 font-bold text-lg border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
                     Bill Paid
                   </div>
-                  <div className="border-t-2 pt-2 font-bold text-lg border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Mode
                   </div>
-                  <div className="border-t-2 pt-2 font-bold text-lg border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Status
                   </div>
                 </div>
@@ -360,10 +360,10 @@ console.log(estimateData, "thisistheestimatedta")
                   </div>
                 </div>
                 <div className="flex m-2">
-                  <div className="text-xs font-bold text-gray-800 font-serif">
+                  <div className="text-s font-bold text-gray-800 font-serif">
                     Amount Paid:
                   </div>
-                  <div className="text-xs text-gray-600 ml-10">
+                  <div className="text-s text-gray-600 ml-10 font-serif">
                     {estimateData?.amountPaid}
                   </div>
                 </div>
