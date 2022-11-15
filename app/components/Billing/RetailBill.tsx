@@ -1171,12 +1171,14 @@ const RetailBill = () => {
 
       console.log(items,"items for discount")
 
-      const discountApplicableInfo = {
-        isDiscountApplicable: items?.sku?.isDiscountApplicable,
-        discountPercent:items?.sku?.discountPercent
-        // discountType: items?.sku?.discountInfo?.discountType,
-        // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
-      };
+if(!apiSchemaData?.discountInfo?.planId){
+
+}
+const discountApplicableInfo = {
+  isDiscountApplicable:  items?.sku?.isDiscountApplicable,
+  discountPercent:!apiSchemaData?.discountInfo?.planId? items?.sku?.discountPercent:0
+};
+
 
       const targetFacilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -1259,7 +1261,7 @@ const RetailBill = () => {
             ? items?.sku?.taxGroup?.taxGroupName
             : items?.taxGroup?.taxGroupName,
         },
-        priceAfterDiscount: items?.sku?.isDiscountApplicable && items?.sku?.discountPercent ? 
+        priceAfterDiscount: items?.sku?.isDiscountApplicable && items?.sku?.discountPercent && !apiSchemaData?.discountInfo?.planId? 
         (items?.sku?.skuPrice * items?.sku?.skuQuantity -(items?.sku?.skuPrice * items?.sku?.skuQuantity * items?.sku?.discountPercent)/100) :items?.sku?.skuPrice,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
@@ -1365,35 +1367,35 @@ const RetailBill = () => {
       // };
 
       
-      if (apiSchemaData?.discountInfo?.planId) {
-        lineItemsSchema.discountInfo.discountType =
-          apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItemsSchema.discountInfo.discount =
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        if (
-          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.percentage
-        ) {
-          lineItemsSchema.priceAfterDiscount =
-            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-            (lineItemsSchema.unitPrice *
-              lineItemsSchema.quantity *
-              apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-              100;
-              // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
-        } else {
-          const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-          if(tempPriceAfterDiscount<0){
-            lineItemsSchema.priceAfterDiscount=0
-            // lineItemsSchema.price=0
-            // lineItemsSchema.netValue=0
-          }else{
-            lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
-          }
+      // if (apiSchemaData?.discountInfo?.planId) {
+      //   lineItemsSchema.discountInfo.discountType =
+      //     apiSchemaData?.discountInfo?.discountInfo?.discountType;
+      //   lineItemsSchema.discountInfo.discount =
+      //     apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+      //   if (
+      //     apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+      //     DiscountType.percentage
+      //   ) {
+      //     lineItemsSchema.priceAfterDiscount =
+      //       lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+      //       (lineItemsSchema.unitPrice *
+      //         lineItemsSchema.quantity *
+      //         apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+      //         100;
+      //         // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
+      //   } else {
+      //     const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+      //     apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+      //     if(tempPriceAfterDiscount<0){
+      //       lineItemsSchema.priceAfterDiscount=0
+      //       // lineItemsSchema.price=0
+      //       // lineItemsSchema.netValue=0
+      //     }else{
+      //       lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
+      //     }
            
-        }
-      }
+      //   }
+      // }
 
       //   itemId: items?.skuId,
       //   itemName: items?.skuName,

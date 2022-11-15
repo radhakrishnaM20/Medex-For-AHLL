@@ -153,14 +153,16 @@ function ApplyDiscount({
     setOpen(true);
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
+
+
   const getDiscountPlan=async(item:any)=>{
     console.log(item,"on select of disocunt")
     const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(item?.planId)
     console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
     applyDiscount(getPlan?.data?.discountPlan)
-
-
   }
+
+  
   console.log(discountInfo, "employe documents");
 
   return (
