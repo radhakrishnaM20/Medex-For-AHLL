@@ -90,6 +90,13 @@ const BillTotal = ({
       );
       localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
+          if(apiSchemaData?.discountInfo?.planId){
+            const tempDiscount=Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+            return (
+              Number(accumulator) +
+              Number(item?.totalAfterDiscount ?item?.totalAfterDiscount- (item?.totalAfterDiscount * tempDiscount/100 ): 0)
+            );
+          }
           return (
             Number(accumulator) +
             Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)

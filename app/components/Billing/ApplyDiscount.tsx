@@ -162,7 +162,7 @@ function ApplyDiscount({
     applyDiscount(getPlan?.data?.discountPlan)
   }
 
-  
+
   console.log(discountInfo, "employe documents");
 
   return (
@@ -194,7 +194,7 @@ function ApplyDiscount({
                 onSelect={getDiscountPlan}
               />
             ) : null}
-
+{/* 
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
@@ -204,7 +204,7 @@ function ApplyDiscount({
               <p onClick={clearDiscount} className="py-4 cursor-pointer">
                 Clear Discount
               </p>
-            ) : null}
+            ) : null} */}
           </div>
 
           {discountInfo?.planName ? (
@@ -226,6 +226,12 @@ function ApplyDiscount({
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
                       {discountInfo?.planName}
+                    </p>
+                  </div>
+                  {console.log(discountInfo,"discount info in applyu discount")}
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 capitalize">
+                     Discount : {discountInfo?.discountInfo?.discountValue}%
                     </p>
                   </div>
                   <div className="mt-2">
