@@ -65,13 +65,15 @@ const BillTotal = ({
         0
       );
 
-      console.log(
-        localTotalBillAmount,
-        apiSchemaData?.lineItems,
-        "lApiData?.lineItems2"
-      );
+      
       localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
+          if(apiSchemaData?.discountInfo?.planId){
+            const tempDiscount=Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+            const totalAfterSelectingDiscount= Number(accumulator) +
+            Number(item?.totalAfterDiscount ?item?.totalAfterDiscount- (item?.totalAfterDiscount * tempDiscount/100 ): 0)
+            return totalAfterSelectingDiscount
+          }
           return (
             Number(accumulator) +
             Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
@@ -91,10 +93,14 @@ const BillTotal = ({
       localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           if(apiSchemaData?.discountInfo?.planId){
+           let tempSchemaData={...apiSchemaData}
             const tempDiscount=Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+            const totalAfterSelectingDiscount= Number(accumulator) +
+            Number(item?.totalAfterDiscount ?item?.totalAfterDiscount- (item?.totalAfterDiscount * tempDiscount/100 ): 0)
+            tempSchemaData.totalAfterDiscount=totalAfterSelectingDiscount
+            setApiSchemaData(tempSchemaData)
             return (
-              Number(accumulator) +
-              Number(item?.totalAfterDiscount ?item?.totalAfterDiscount- (item?.totalAfterDiscount * tempDiscount/100 ): 0)
+              totalAfterSelectingDiscount
             );
           }
           return (
