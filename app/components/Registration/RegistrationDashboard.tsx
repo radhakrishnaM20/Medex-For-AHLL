@@ -1033,7 +1033,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     {console.log(displayPatientDetails,"displayPatientDetails")
     }
     {/* {displayPatientDetails &&  */}
-        <div>
+        <div >
         <PatientDetailsFloatBox 
           routerDetails={router}
           patientDetails={schemaData}
@@ -1046,11 +1046,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       
       <div className="flex flex-col h-screen">
         <div>
-          <h1 className="p-6 text-2xl text-cyan-600">
+          {/* <h1 className="p-6 text-2xl text-cyan-600">
             {disabled ? "Patient Registration" : "  New Patient Registration"}
-          </h1>
+          </h1> */}
         </div>
-        <form  onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2 container">
+        <form  onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2 container mt-4">
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1">
@@ -1485,6 +1485,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   />
                      
                     </div>
+                    {/* <div className="col-span-6 sm:col-span-4">
+                      <label
+                        htmlFor="membershipType"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Membership Type
+                      </label>
+                      <Controller
+                    render={({ field }) => (
+                      <select
+                        {...field}
+                        id="membershipType"
+                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                        disabled={disabled}
+                      >
+                        <option hidden>Select Language</option>
+                        <option value='English'>Type 1</option>
+                        <option value='Hindi'>Type 2</option>
+                        <option value='Telugu'>Type 3</option>
+                     
+                      </select>
+                    )}
+                    name="membershipType"
+                    control={control}
+                    rules={{ required: true }}
+                  />
+                     
+                    </div> */}
                   </div>
 
                 </div>
