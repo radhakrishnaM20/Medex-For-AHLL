@@ -62,8 +62,8 @@ export default function Deposits() {
             res?.data?.depositData?.customerInfo?.appUserDisplayId),
           (depositSchemaFormat.customerInfo.fullName =
             res?.data?.depositData?.customerInfo?.fullName),
-          (depositSchemaFormat.customerInfo.age =
-            res?.data?.depositData?.customerInfo?.age),
+          (depositSchemaFormat.customerInfo.dobInEpoch =
+            res?.data?.depositData?.customerInfo?.dobInEpoch),
           (depositSchemaFormat.customerInfo.gender =
             res?.data?.depositData?.customerInfo?.gender),
           (depositSchemaFormat.customerInfo.email =
