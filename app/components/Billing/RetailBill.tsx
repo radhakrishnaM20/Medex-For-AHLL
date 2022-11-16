@@ -1227,6 +1227,9 @@ const discountApplicableInfo = {
           departmentId: items?.sku?.departmentInfo?.departmentId?items?.sku?.departmentInfo?.departmentId:items?.departmentInfo?.departmentId,
           departmentName: items?.sku?.departmentInfo?.departmentName?items?.sku?.departmentInfo?.departmentName:items?.departmentInfo?.departmentName
         }, 
+        contrast: items?.sku?.contrast,
+        filmsRequired:items?.sku?.filmsRequired,
+        filmsUsed:itesm?.sku?.filmsUsed,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
