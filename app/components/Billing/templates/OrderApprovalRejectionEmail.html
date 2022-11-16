@@ -7,8 +7,15 @@
     function reject(url) {
         window.open(url);
     }
+// window.addEventListener("load", fill_template);
+// alert("hello")
+
 </script>
+<script src="./orderApprovalTemplate-variables.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 
 <style>
     .button-19:after {
@@ -141,160 +148,162 @@
     
 </style>
 
+
+
 <body >
-    <p class="subject">Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-    <br />
-    <div class="customerInfo">
-        <h5>Customer Details:</h5>
-        <dl class="info">
-            <dt>Customer Info: </dt>
-            <dd>Mahita Arza, 22 Years, Female</dd>
-            <dt>Customer Identifier(UHID): </dt>
-            <dd>APJ1.Y0VCS2UHQ7HT</dd>
-            <dt>Contact Info: </dt>
-            <dd>9618703333, mahi.arz@gmail.com</dd>
-            <dt>Address: </dt>
-            <dd>Hitex, Hyderabad, Telangana, India</dd>
-        </dl>
-        <hr>
-        <h5>Additonal Information:</h5>
-        <dl class="info">
-            <dt>Reason For Cancellation: </dt>
-            <dd>Service unavailable at facility</dd>
-            <dt>Cancel Request Raised At: </dt>
-            <dd>14-11-2022, 12:46 P.M</dd>
-        </dl>
-        <hr>
-        <h5>Refund Details:</h5>
-        <dl class="info">
-            <dt>UPI ID: </dt>
-            <dd>mahita@okicici</dd>
-            <dt>Account Name: </dt>
-            <dd>MAHITA SRI ARZA</dd>
-            <dt>Account Number: </dt>
-            <dd>5555777788883333</dd>
-            <dt>IFSC: </dt>
-            <dd>ICIC0000987</dd>
-            <!-- <dt>Supporting Documents: </dt> -->
-            <!-- <a>doc1</a> -->
-        </dl>
-        <hr>
-        <h5>Cancellation Requested:</h5>
-        <table>
-            <thead>
-                <tr>
-                    <th>S.No</th>
-                    <th>Item Details</th>
-                    <th>Rate Card</th>
-                    <th>Item Status</th>
-                    <th>Unit Price</th>
-                    <th>Quantity</th>
-                    <th>Discount</th>
-                    <th>Gross Value</th>
-                    <th>Discounted Gross</th>
-                    <th>Tax Amount</th>
-                    <th>Net Value</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>DOPPLER CAROTIDS AND VERTEBRAL
-                        Cardiology(Group )
-                        Cardiology Others(Sub-Group )</td>
-                    <td>Madhapur clinic ratecard </td>
-                    <td>cancel_requested </td>
-                    <td>1000</td>
-                    <td>1</td>
-                    <td>Not Applicable </td>
-                    <td>1000</td>
-                    <td>Not Applicable </td>
-                    <td>180</td>
-                    <td>1180</td>
-                </tr>
-            </tbody>
-
-        </table>
-        <h5>Order Line Items: </h5>
-        <table>
-            <thead>
-                <tr>
-                    <th>S.No</th>
-                    <th>Item Details</th>
-                    <th>Rate Card</th>
-                    <th>Item Status</th>
-                    <th>Unit Price</th>
-                    <th>Quantity</th>
-                    <th>Discount</th>
-                    <th>Gross Value</th>
-                    <th>Discounted Gross</th>
-                    <th>Tax Amount</th>
-                    <th>Net Value</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>DOPPLER CAROTIDS AND VERTEBRAL
-                        Cardiology(Group )
-                        Cardiology Others(Sub-Group )</td>
-                    <td>Madhapur clinic ratecard </td>
-                    <td>cancel_requested </td>
-
-                    <td>1000</td>
-                    <td>1</td>
-                    <td>Not Applicable </td>
-                    <td>1000</td>
-                    <td>Not Applicable </td>
-                    <td>180</td>
-                    <td>1180</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>ZINC
-                        Biochemistry(Group )
-                        Laboratory(Sub-Group )</td>
-                    <td>Madhapur clinic ratecard </td>
-                    <td>cancel_requested </td>
-                    <td>1000</td>
-                    <td>1</td>
-                    <td>Not Applicable </td>
-                    <td>1000</td>
-                    <td>Not Applicable </td>
-                    <td>180</td>
-                    <td>1180</td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="billInfo">
-            <div class="billTotal">
-                <dd class="billTotal">Total Amount</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>2360</dt>
-            </div>
-            <div class="billTotal">
-                <dd class="billTotal">After Discount Amount</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>2360</dt>
-            </div>
-            <div class="billTotal">
-                <dd class="billTotal">Amount Paid</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>2360</dt>
-            </div>
-            <div class="billTotal">
-                <dd class="billTotal">Refunded Amount</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>0</dt>
-            </div>
-            <div class="billTotal">
-                <dd class="billTotal">Refundable Amount</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>1180</dt>
-            </div>
-            <div class="buttons">
-                <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" class="approveButton">Approve</button>
-                <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" class="rejectButton">Reject</button>
+    
+    <script type="text/x-handlebars-template" id="template">
+        <p class="subject">Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+        <br />
+        <div class="customerInfo">
+            <h5>Customer Details:</h5>
+            <dl class="info">
+                <dt>Customer Info: </dt>
+                <dd>{{customerName}}, {{customerAge}} ,{{customerGender}} </dd>
+                <dt>Customer Identifier(UHID): </dt>
+                <dd>{{customerUhid}}</dd>
+                <dt>Contact Info: </dt>
+                <dd>{{customerMobile}}, {{customerEmail}}</dd>
+                <dt>Address: </dt>
+                <dd>{{customerAdress}}</dd>
+            </dl>
+            <hr>
+            <h5>Additonal Information:</h5>
+            <dl class="info">
+                <dt>Reason For Cancellation: </dt>
+                <dd>{{cancellationReason}}</dd>
+                <dt>Cancel Request Raised At: </dt>
+                <dd>{{cancelReqRaisedAt}}</dd>
+            </dl>
+            <hr>
+            <h5>Refund Details:</h5>
+            <dl class="info">
+                <dt>UPI ID: </dt>
+                <dd>{{upiId}}</dd>
+                <!-- <dt>Account Name: </dt>
+                <dd>MAHITA SRI ARZA</dd>
+                <dt>Account Number: </dt>
+                <dd>5555777788883333</dd>
+                <dt>IFSC: </dt>
+                <dd>ICIC0000987</dd> -->
+                <!-- <dt>Supporting Documents: </dt> -->
+                <!-- <a>doc1</a> -->
+            </dl>
+            <hr>
+            <h5>Cancellation Requested:</h5>
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Item Details</th>
+                        <th>Rate Card</th>
+                        <!-- <th>Package Name</th> -->
+                        <th>Item Status</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Discount</th>
+                        <!-- <th>Maximum Unit Price</th> -->
+                        <th>Gross Value</th>
+                        <th>Discounted Gross</th>
+                        <th>Tax Amount</th>
+                        <!-- <th>Sponsored Amount(Percent)</th> -->
+                        <th>Net Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>{{itemName}}, 
+                            {{group}}
+                            {{subGroup}}</td>
+                        <!-- <td>Lab Tests</td> -->
+                        <td>{{rateCard}}</td>
+                        <td>{{lineItemStatus}} </td>
+                        <td>{{unitPrice}}</td>
+                        <td>{{quantity}}</td>
+                        <td>{{discountVal}} </td>
+                        <!-- <td>Max unit price custom</td> -->
+                        <td>{{gross}}</td>
+                        <td>{{discountedGross}} </td>
+                        <td>{{taxAmount}}</td>
+                        <!-- <td>118(10%)</td> -->
+                        <td>{{netValue}}</td>
+                    </tr>
+                </tbody>
+    
+            </table>
+            <h5>Order Line Items: </h5>
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Item Details</th>
+                        <th>Rate Card</th>
+                        <th>Item Status</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Discount</th>
+                        <th>Gross Value</th>
+                        <th>Discounted Gross</th>
+                        <th>Tax Amount</th>
+                        <th>Net Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>{{itemName}}, 
+                            {{group}}
+                            {{subGroup}}</td>
+                        <!-- <td>Lab Tests</td> -->
+                        <td>{{rateCard}}</td>
+                        <td>{{lineItemStatus}} </td>
+                        <td>{{unitPrice}}</td>
+                        <td>{{quantity}}</td>
+                        <td>{{discountVal}} </td>
+                        <!-- <td>Max unit price custom</td> -->
+                        <td>{{gross}}</td>
+                        <td>{{discountedGross}} </td>
+                        <td>{{taxAmount}}</td>
+                        <!-- <td>118(10%)</td> -->
+                        <td>{{netValue}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="billInfo">
+                <div class="billTotal">
+                    <dd class="billTotal">Total Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{totalAmount}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">After Discount Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{afterDiscountAmount}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">Amount Paid</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{amountPaid}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">Refunded Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{refundedAmount}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">Refundable Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{refundableAmount}}</dt>
+                </div>
+                <div class="buttons">
+                    <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" class="approveButton">Approve</button>
+                    <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" class="rejectButton">Reject</button>
+                </div>
             </div>
         </div>
-        
+       
+    </script>
+    
+      
 
-    </div>
+    <div id="output"></div>
+
 </body>
-
+ 
 </html>

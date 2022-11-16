@@ -147,7 +147,7 @@
 </style>
 
 <body>
-    <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
+    <p class="subject">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
     <br />
     <div class="customerInfo">
         <h5>Customer Details:</h5>
@@ -164,10 +164,25 @@
         <hr>
         <h5>Additonal Information:</h5>
         <dl class="info">
-            <dt>Remarks: </dt>
-            <dd>Test Custom Order Approval Remarks</dd>
+            <dt>Reason For Cancellation: </dt>
+            <dd>Service unavailable at facility</dd>
         </dl>
         <hr>
+        <h5>Refund Details:</h5>
+        <dl class="info">
+            <dt>UPI ID: </dt>
+            <dd>mahita@okicici</dd>
+            <dt>Account Name: </dt>
+            <dd>MAHITA SRI ARZA</dd>
+            <dt>Account Number: </dt>
+            <dd>5555777788883333</dd>
+            <dt>IFSC: </dt>
+            <dd>ICIC0000987</dd>
+            <!-- <dt>Supporting Documents: </dt> -->
+            <!-- <a>doc1</a> -->
+        </dl>
+        <hr>
+       
         <table>
             <thead>
                 <tr>
@@ -209,6 +224,10 @@
             <div class="billTotal">
                 <dd class="billTotal">Amount Due</dd>
                 <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
+            </div>
+            <div class="billTotal">
+                <dd class="billTotal">Refundable Amount</dd>
+                <dt class="billTotal"><span class="billTotal">INR</span>1180</dt>
             </div>
             <div class="buttons">
                 <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
