@@ -196,7 +196,7 @@ export default function MedexUid() {
           patientName: FName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
-          age: Age + "," + Months,
+          dobInEpoch: Dob,
           gender: Gender,
           address: Address,
           medexUid: MedexUid,
