@@ -1014,7 +1014,8 @@ const ViewCustomPage = () => {
       };
 
       const discountApplicableInfo = {
-        isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
+        isDiscountApplicable:  items?.sku?.isDiscountApplicable,
+        discountPercent:!apiSchemaData?.discountInfo?.planId? items?.sku?.discountPercent:0
         // discountType: items?.sku?.discountInfo?.discountType,
         // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
@@ -1096,6 +1097,9 @@ const ViewCustomPage = () => {
         },
 
         discountInfo: discountApplicableInfo,
+        contrast: items?.sku?.contrast,
+        filmsRequired:items?.sku?.filmsRequired,
+        filmsUsed:itesm?.sku?.filmsUsed,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
