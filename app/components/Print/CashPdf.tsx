@@ -204,11 +204,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             />
           </div>
           <div className="flex-col ml-60 mt-5">
-            <div className="font-black text-lg font-serif">Bill Of Receipt</div>
+            <div className="font-black text-2xl font-serif">
+              Bill Of Receipt
+            </div>
           </div>
         </div>
         <div className="">
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4 mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
@@ -279,7 +281,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </tbody>
             </table>
           </div>
-          <div className="flex justify-between mt-4">
+          <div className="flex justify-between mt-2">
             <div></div>
             <div className="">
               <div className="flex">
@@ -325,7 +327,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               <span className="font-semibold text-gray-black font-serif text-xs">
                 Authorized Signature :
               </span>
-              
             </div>
           </div>
         </div>
@@ -341,7 +342,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           <div>
             {" "}
             <Markup
-              className="text-xs px-2"
+              className="text-[11px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>
@@ -368,4 +369,3 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   );
 };
 export default CashPdf;
-

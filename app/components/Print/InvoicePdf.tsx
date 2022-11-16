@@ -208,7 +208,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             />
           </div>
           <div className="flex-col ml-60 mt-5">
-            <div className="font-black text-xl font-serif">Bill Of Supply</div>
+            <div className="font-black text-2xl font-serif">Bill Of Supply</div>
           </div>
         </div>
         <div className="pt-4">
@@ -488,7 +488,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             Generation
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
-          <Markup className="text-xs px-2" content={footerContentPref?.preferenceInfo?.footer} />
+          <Markup className="text-[11px] px-2" content={footerContentPref?.preferenceInfo?.footer} />
         </div>
       </div>
 

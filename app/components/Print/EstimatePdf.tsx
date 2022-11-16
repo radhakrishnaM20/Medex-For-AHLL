@@ -173,7 +173,7 @@ const EstimatePdf = ({
     return str;
   }
 
-console.log(estimateData, "thisistheestimatedta")
+  console.log(estimateData, "thisistheestimatedta");
 
   return (
     <>
@@ -203,11 +203,13 @@ console.log(estimateData, "thisistheestimatedta")
             />
           </div>
           <div className="flex-col ml-60 mt-5">
-            <div className="font-black pl-36 text-lg font-serif">Bill Of Supply</div>
+            <div className="font-black  text-2xl font-serif">
+              Bill Of Supply
+            </div>
           </div>
         </div>
-        <div className="pt-4">
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+        <div className="">
+          <div className="grid grid-cols-4 gap-4  mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {estimateData?.customerInfo?.fullName}
@@ -227,11 +229,15 @@ console.log(estimateData, "thisistheestimatedta")
               {estimateData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Date</div>
-            <div className="text-s font-serif">: {date + "/" + month + "/" + year}</div>
+            <div className="text-s font-serif">
+              : {date + "/" + month + "/" + year}
+            </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Contact No</div>
-            <div className="text-s font-serif">: {estimateData?.customerInfo?.phone}</div>
+            <div className="text-s font-serif">
+              : {estimateData?.customerInfo?.phone}
+            </div>
             <div className="font-semibold text-s font-serif">Referred by</div>
             <div className="text-s font-serif">
               :{" "}
@@ -255,9 +261,7 @@ console.log(estimateData, "thisistheestimatedta")
             <div className="text-s font-serif">
               : {estimateData?.customerInfo?.medexUid}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">
-              Referral Type
-            </div>
+            <div className="font-semibold text-s font-serif">Referral Type</div>
             <div className="text-s font-serif">
               :{" "}
               {estimateData?.referralInfo?.referrerType == "Doctor"
@@ -296,7 +300,10 @@ console.log(estimateData, "thisistheestimatedta")
                   <tr key={index}>
                     <td className="pl-5 pt-3 text-s font-serif">{index + 1}</td>
                     <td className="pl-5 pt-3 text-center text-s font-serif">
-                      {estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName ? estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName : " "}
+                      {estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                        ? estimateData?.lineItems?.[0]?.rateCardInfo
+                            ?.rateCardName
+                        : " "}
                     </td>
                     <td className="pl-5 text-center pt-3 text-s font-serif">
                       {" "}
@@ -305,14 +312,24 @@ console.log(estimateData, "thisistheestimatedta")
                     <td className="pl-5 text-center pt-3 text-s font-serif">
                       {item?.subGroup?.subGroupName}
                     </td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.itemName}</td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.unitPrice}</td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.quantity}</td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                      {item?.itemName}
+                    </td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                      {item?.unitPrice}
+                    </td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                      {item?.quantity}
+                    </td>
                     <td className="pl-5 pt-3 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="pl-8 text-center pt-3 text-s font-serif">{item?.taxAmount}</td>
-                    <td className=" pt-3 text-s font-serif text-center">{item?.netValue}</td>
+                    <td className="pl-8 text-center pt-3 text-s font-serif">
+                      {item?.taxAmount}
+                    </td>
+                    <td className=" pt-3 text-s font-serif text-center">
+                      {item?.netValue}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -353,7 +370,7 @@ console.log(estimateData, "thisistheestimatedta")
                   <div className="text-s font-bold text-gray-800 font-serif">
                     Total Amount:
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-10">
+                  <div className="text-s font-serif text-gray-600">
                     {estimateData?.totalAmount
                       ? estimateData?.totalAmount
                       : "--"}
@@ -370,23 +387,23 @@ console.log(estimateData, "thisistheestimatedta")
               </div>
             </div>
           ) : (
-            <div className="flex justify-end mt-10">
-              <div className="mr-10">
-                <div className="flex m-2">
+            <div className="flex justify-end mt-3">
+              <div className="mr-8">
+                <div className="flex">
                   <div className="text-s font-bold text-gray-800 font-serif">
                     Total Amount:
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-10">
+                  <div className="text-s font-serif text-gray-600 ml-8">
                     {estimateData?.totalAmount
                       ? estimateData?.totalAmount
                       : "--"}
                   </div>
                 </div>
-                <div className="flex m-2">
+                <div className="flex">
                   <div className="text-s font-bold text-gray-800 font-serif">
                     Amount To Pay:
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-10">
+                  <div className="text-s font-serif text-gray-600 ml-5">
                     {estimateData?.customerToPay}
                   </div>
                 </div>
@@ -398,12 +415,12 @@ console.log(estimateData, "thisistheestimatedta")
               <Loader />
             </div>
           ) : null}
-          <div className="flex justify-between mt-6">
+          <div className="flex justify-between mt-4">
             <div>
               <span className="font-bold text-gray-800 font-serif text-s">
                 Amount in Rupees:
               </span>
-              <span className="pl-3 text-s font-serif">
+              <span className="pl-2 text-s font-serif">
                 {inWords(estimateData?.totalAmount)}
               </span>
             </div>
@@ -415,15 +432,15 @@ console.log(estimateData, "thisistheestimatedta")
             </div>
           </div>
         </div>
-        <div className="mt-4 border-t-2 border-gray-800 mt-16">
-        <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
-        <div>
-          <Markup
-            className="text-xs px-2"
-            content={footerContentPref?.preferenceInfo?.footer}
-          />
+        <div className="border-t-2 border-gray-800 mt-16">
+          <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
+          <div>
+            <Markup
+              className="text-[11px] "
+              content={footerContentPref?.preferenceInfo?.footer}
+            />
+          </div>
         </div>
-      </div>
       </div>
       {/* <div className="flex justify-between border border-gray-300 mt-4">
         <div className="flex divide-x mt-4 m-4">
@@ -446,4 +463,3 @@ console.log(estimateData, "thisistheestimatedta")
 };
 
 export default EstimatePdf;
-
