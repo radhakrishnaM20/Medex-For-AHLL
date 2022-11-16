@@ -400,24 +400,24 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <div className=" lg:w-28 sm:w-20 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)}
                   </div>
-                  <div className=" lg:w-44 sm:w-32 text-s font-serif text-right">
+                  <div className="ml-6 lg:w-44 sm:w-32 text-s font-serif text-right">
                     {data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--"}
                   </div>
-                  <div className=" lg:w-28 sm:w-20 text-s font-serif text-right">
+                  <div className=" ml-14 lg:w-28 sm:w-20 text-s font-serif ">
                     {data?.paymentMethod}
                   </div>
-                  <div className="ml-28 text-s font-serif text-right">
+                  <div className="ml-7 text-s font-serif text-right">
                     {data?.paymentAmount / 100}
                   </div>
                 </div>
               ))}
             </div>
-            <div className="lg:mr-10">
+            <div className="">
               <div className="flex m-2">
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
                   Total Amount:
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-10">
+                <div className="text-s font-serif text-gray-600 ml-4">
                   {invoiceData?.totalAmount ? invoiceData?.totalAmount : "--"}
                 </div>
               </div>
@@ -425,7 +425,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
                   Amount Paid:
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-10">
+                <div className="text-s font-serif text-gray-600 ml-6">
                   {invoiceData?.amountPaid}
                 </div>
               </div>
@@ -433,7 +433,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
                   Bill Amount :
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-10">
+                <div className="text-s font-serif text-gray-600 ml-7">
                   {invoiceData?.totalAmount}
                 </div>
               </div>
@@ -441,7 +441,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
                   Total Discount :
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-10">
+                <div className="text-s font-serif text-gray-600 ml-2">
                   {invoiceData?.totalAmount - localTotalPaidAmount}
                 </div>
               </div>
@@ -449,7 +449,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
                   Patient Payment :
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-10">
+                <div className="text-s font-serif text-gray-600 ml-2">
                   {localTotalPaidAmount}
                 </div>
               </div>

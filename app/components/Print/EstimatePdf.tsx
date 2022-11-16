@@ -203,7 +203,7 @@ console.log(estimateData, "thisistheestimatedta")
             />
           </div>
           <div className="flex-col ml-60 mt-5">
-            <div className="font-black text-lf font-serif">Bill Of Supply</div>
+            <div className="font-black pl-36 text-lg font-serif">Bill Of Supply</div>
           </div>
         </div>
         <div className="pt-4">
@@ -295,24 +295,24 @@ console.log(estimateData, "thisistheestimatedta")
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className="pl-5 pt-3 text-s font-serif">{index + 1}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">
+                    <td className="pl-5 pt-3 text-center text-s font-serif">
                       {estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName ? estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName : " "}
                     </td>
-                    <td className="pl-5 pt-3 text-s font-serif">
+                    <td className="pl-5 text-center pt-3 text-s font-serif">
                       {" "}
                       {item?.group?.groupName}
                     </td>
-                    <td className="pl-5 pt-3 text-s font-serif">
+                    <td className="pl-5 text-center pt-3 text-s font-serif">
                       {item?.subGroup?.subGroupName}
                     </td>
-                    <td className="pl-5 pt-3 text-s font-serif">{item?.itemName}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">{item?.unitPrice}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">{item?.quantity}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">
+                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.itemName}</td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.unitPrice}</td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">{item?.quantity}</td>
+                    <td className="pl-5 pt-3 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="pl-5 pt-3 text-s font-serif">{item?.taxAmount}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">{item?.netValue}</td>
+                    <td className="pl-8 text-center pt-3 text-s font-serif">{item?.taxAmount}</td>
+                    <td className=" pt-3 text-s font-serif text-center">{item?.netValue}</td>
                   </tr>
                 ))}
               </tbody>
