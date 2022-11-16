@@ -12,6 +12,7 @@ export const depositsSchema = {
     email: '',
     phone: '',
     address: '',
+    age:0
   },
 
   referralInfo: {
