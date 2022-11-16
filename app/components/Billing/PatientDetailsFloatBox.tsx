@@ -38,7 +38,7 @@ function PatientDetailsFloatBox({routerDetails,patientDetails}:any) {
                     </div>
 
                   <div className='ml-8'>
-                    {patientDetails?.appUserInfo?.mobileNumber?`91+${patientDetails?.appUserInfo?.mobileNumber}`:null }
+                    {patientDetails?.appUserInfo?.mobileNumber?`+91 ${patientDetails?.appUserInfo?.mobileNumber}`:null }
                 </div>
 
 
