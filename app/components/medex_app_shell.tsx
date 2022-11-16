@@ -211,8 +211,13 @@ function MedeXAppShell({
   };
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);
-  console.log(router.asPath, "mypath");
-
+  console.log(loggedInUser, " ");
+  const userdetails = {
+    name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,
+    // email: 'chelsea.hagon@example.com',
+    role: `#${loggedInUser?.roles?.[0]}`,
+    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`
+}
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
       <SearchCommandPalette
@@ -349,6 +354,11 @@ function MedeXAppShell({
                 src="/ahll_logo_white.png"
                 alt="AHLL"
               />
+            </div>
+            <div>
+            <h1 className="ml-3 text-2xl font-bold leading-7 text-gray-900 sm:leading-9 sm:truncate">
+                                        {/* Hello, {userdetails``?.name} */}
+                                    </h1>
             </div>
             <nav
               className="pt-8 flex-1 flex flex-col divide-y divide-primary-800 overflow-y-auto"
