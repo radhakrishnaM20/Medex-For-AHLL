@@ -1229,7 +1229,7 @@ const discountApplicableInfo = {
         }, 
         contrast: items?.sku?.contrast,
         filmsRequired:items?.sku?.filmsRequired,
-        filmsUsed:itesm?.sku?.filmsUsed,
+        filmsUsed:items?.sku?.filmsUsed,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
