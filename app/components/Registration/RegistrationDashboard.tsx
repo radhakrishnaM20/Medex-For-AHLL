@@ -14,6 +14,9 @@ import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
+
+
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -58,6 +61,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [phoneNumber, setPhoneNumber] = useState(
     router?.query?.userPhoneNumber
   );
+  const [displayPatientDetails,setDisplayPatientDetails]=useState(false)
   const [url, setUrl] = useState<string | null>(null);
   const [panCardValidationMessage, setPanCardValidationMessage] = useState("");
   const [dLValidationMessage, setDLValidationMessage] = useState("");
@@ -67,6 +71,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
+  const [scrollY, setScrollY] = useState(0);
   const [
     permanentAddressAsTemporaryAddress,
     setPermanentAddressAsTemporaryAddress,
@@ -212,9 +217,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
+    // personalInfo = {
+    //   relationType: e.relationType,
+    //   relativeName: e.relativeName,
+    //   mothersName: e.mothersName,
+    //   religion: e.religion,
+    //   caste: "",
+    //   maritalStatus: e.MaritalStatus,
+    //   occupation: e.occupation,
+    //   education: e.education,
+    // };
+
+
     personalInfo = {
-      relationType: e.relationType,
-      relativeName: e.relativeName,
+      nextToKinName: e.nextToKinName,
+      nextToKinRelation: e.nextToKinRelation,
+      nextToKinPhoneNo:e.nextToKinPhoneNo,
+      nextToKinAddress:e.nextToKinAddress,
       mothersName: e.mothersName,
       religion: e.religion,
       caste: "",
@@ -222,7 +241,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       occupation: e.occupation,
       education: e.education,
     };
-
     identificationDetails = {
       aadharNumber:
         e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
@@ -286,6 +304,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         emailId: e.emailId,
       },
       dp: url,
+      preferredLanguage:e.preferredLanguage
     };
 
     permanentAddress = {
@@ -522,7 +541,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     })();
   }, [router.query?.prismUHId]);
 
-  console.log(sponsorsList, "sponsorsList");
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  console.log(scrollY, "scroll y value");
+
 
   const employerIdInfo = (e: any) => {
     setDeleteDocStatus(false);
@@ -648,6 +685,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         mothersName:
           editStatus === "true"
             ? schemaData?.appUserInfo?.personalInfo?.mothersName
+            : null,
+        nextToKinAddress:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinAddress
+            : null,
+        nextToKinName:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinName
+            : null,
+        nextToKinPhoneNo:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinPhoneNo
+            : null,
+        nextToKinRelation:editStatus === "true"
+            ? schemaData?.appUserInfo?.personalInfo?.nextToKinRelation
+            : null,
+        preferredLanguage:editStatus === "true"
+            ? schemaData?.appUserInfo?.preferredLanguage
             : null,
         religion:
           editStatus === "true"
@@ -779,6 +831,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(patientAge, "qwertyDate");
 
   const setGenderRadioButton = (e: any) => {
+
+    let tempSchemaData={...schemaData}
+    tempSchemaData.appUserInfo.title=e.target.value
+    setSchemaData(tempSchemaData)
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
       generalDetails.gender = "male";
       schemaData.appUserInfo.gender = generalDetails.gender;
@@ -942,6 +998,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   console.log(userGender, "thisisusergender");
+  console.log(schemaData,"schema data ")
+
+  const getpatientName=(e:any)=>{
+    let tempSchemaData={...schemaData}
+    let firstName=e.target.value
+    tempSchemaData.appUserInfo.firstName=e.target.value
+    setSchemaData(tempSchemaData)
+
+  }
+
+
+  const getLastName=(e:any)=>{
+    let tempSchemaData={...schemaData}
+    tempSchemaData.appUserInfo.lastName=e.target.value
+    setSchemaData(tempSchemaData)
+  }
+
+  const disaplayPatientDetais=()=>{
+    alert('callings')
+    setDisplayPatientDetails(true)
+  }
 
   return (
     <>
@@ -953,13 +1030,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           routingPath={route}
         />
       </div>
+    {console.log(displayPatientDetails,"displayPatientDetails")
+    }
+    {/* {displayPatientDetails &&  */}
+        <div >
+        <PatientDetailsFloatBox 
+          routerDetails={router}
+          patientDetails={schemaData}
+
+        />
+      </div>
+    {/* } */}
+    
+    
+      
       <div className="flex flex-col h-screen">
         <div>
-          <h1 className="p-6 text-2xl text-cyan-600">
+          {/* <h1 className="p-6 text-2xl text-cyan-600">
             {disabled ? "Patient Registration" : "  New Patient Registration"}
-          </h1>
+          </h1> */}
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2">
+        <form  onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2 container mt-4">
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1">
@@ -1036,6 +1127,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="firstName"
                         pattern="^[a-zA-Z]+$"
+                        onChangeCapture={(e)=>getpatientName(e)}
                         disabled={disabled}
                         id="firstName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1103,6 +1195,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         id="lastName"
                         className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         placeholder="Last Name"
+                        onChangeCapture={(e)=>getLastName(e)}
                       />
                     )}
                     name="lastName"
@@ -1364,7 +1457,64 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
+                    <div className="col-span-6 sm:col-span-4">
+                      <label
+                        htmlFor="preferredLanguage"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Preferred Language
+                      </label>
+                      <Controller
+                    render={({ field }) => (
+                      <select
+                        {...field}
+                        id="preferredLanguage"
+                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                        disabled={disabled}
+                      >
+                        <option hidden>Select Language</option>
+                        <option value='English'>English</option>
+                        <option value='Hindi'>Hindi</option>
+                        <option value='Telugu'>Telugu</option>
+                     
+                      </select>
+                    )}
+                    name="preferredLanguage"
+                    control={control}
+                    rules={{ required: true }}
+                  />
+                     
+                    </div>
+                    {/* <div className="col-span-6 sm:col-span-4">
+                      <label
+                        htmlFor="membershipType"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Membership Type
+                      </label>
+                      <Controller
+                    render={({ field }) => (
+                      <select
+                        {...field}
+                        id="membershipType"
+                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                        disabled={disabled}
+                      >
+                        <option hidden>Select Language</option>
+                        <option value='English'>Type 1</option>
+                        <option value='Hindi'>Type 2</option>
+                        <option value='Telugu'>Type 3</option>
+                     
+                      </select>
+                    )}
+                    name="membershipType"
+                    control={control}
+                    rules={{ required: true }}
+                  />
+                     
+                    </div> */}
                   </div>
+
                 </div>
               </div>
             </div>
@@ -1782,7 +1932,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-5 space-y-6 md:col-span-1 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-12 gap-20">
-                    <div className="col-span-6 sm:col-span-3 ">
+                    {/* <div className="col-span-6 sm:col-span-3 ">
                       <label
                         htmlFor="relationType"
                         className="block text-sm font-medium text-gray-700"
@@ -1828,6 +1978,94 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                         )}
                         name="relativeName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div> */}
+                      <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinName"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Next To Kin Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinName"
+                            name="nextToKinName"
+                            autoComplete="nextToKinName"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinRelation"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                       Next To Kin Relation
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinRelation"
+                            name="nextToKinRelation"
+                            autoComplete="nextToKinRelation"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinRelation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label
+                        htmlFor="nextToKinPhoneNo"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                       Next To Kin Phone No
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinPhoneNo"
+                            name="nextToKinPhoneNo"
+                            autoComplete="nextToKinPhoneNo"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinPhoneNo"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-6">
+                      <label
+                        htmlFor="nextToKinAddress"
+                        className="block text-sm font-medium text-gray-700 flex"
+                      >
+                        Next To Kin Address
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinAddress"
+                            name="nextToKinAddress"
+                            autoComplete="nextToKinAddress"
+                            className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinAddress"
                         control={control}
                         rules={{ required: false }}
                       />
@@ -2467,8 +2705,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
         </form>
       </div>
+ 
     </>
   );
 };
 
 export default RegistrationDashboard;
+
+
