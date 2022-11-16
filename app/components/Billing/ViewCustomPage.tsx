@@ -1097,9 +1097,9 @@ const ViewCustomPage = () => {
         },
 
         discountInfo: discountApplicableInfo,
-        contrast: items?.sku?.contrast,
-        filmsRequired:items?.sku?.filmsRequired,
-        filmsUsed:items?.sku?.filmsUsed,
+        contrast: items?.contrast,
+        filmsRequired:items?.filmsRequired,
+        filmsUsed:items?.filmsUsed,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
