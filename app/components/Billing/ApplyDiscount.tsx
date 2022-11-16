@@ -17,6 +17,9 @@ import MedexCombobox from "../../utilities/combobox";
 import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
 import loggedInUser from "../../redux/slices/loggedInUser";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 
 function ApplyDiscount({
   discountInfo,
@@ -46,11 +49,14 @@ function ApplyDiscount({
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-    const discountPlans = await discountsService.getActiveDiscountPlans();
-    console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
-    setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
-    setFilterDiscountPlans(discountPlans?.data?.getActiveDiscounts);
+
+    const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
+    console.log(discountPlans, "discount plans");
+    setGetAllDiscountPlans(discountPlans);
+    setFilterDiscountPlans(discountPlans);
   };
+
+
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -147,6 +153,16 @@ function ApplyDiscount({
     setOpen(true);
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
+
+
+  const getDiscountPlan=async(item:any)=>{
+    console.log(item,"on select of disocunt")
+    const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(item?.planId)
+    console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
+    applyDiscount(getPlan?.data?.discountPlan)
+  }
+
+
   console.log(discountInfo, "employe documents");
 
   return (
@@ -175,10 +191,10 @@ function ApplyDiscount({
                 array={getAllDiscountPlans}
                 idKey="planId"
                 nameKey="planName"
-                onSelect={applyDiscount}
+                onSelect={getDiscountPlan}
               />
             ) : null}
-
+{/* 
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
@@ -188,7 +204,7 @@ function ApplyDiscount({
               <p onClick={clearDiscount} className="py-4 cursor-pointer">
                 Clear Discount
               </p>
-            ) : null}
+            ) : null} */}
           </div>
 
           {discountInfo?.planName ? (
@@ -210,6 +226,12 @@ function ApplyDiscount({
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
                       {discountInfo?.planName}
+                    </p>
+                  </div>
+                  {console.log(discountInfo,"discount info in applyu discount")}
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 capitalize">
+                     Discount : {discountInfo?.discountInfo?.discountValue}%
                     </p>
                   </div>
                   <div className="mt-2">

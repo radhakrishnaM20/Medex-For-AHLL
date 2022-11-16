@@ -59,8 +59,8 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId),
         (depositSchemaFormat.customerInfo.fullName =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.patientName),
-        (depositSchemaFormat.customerInfo.age =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.age),
+        (depositSchemaFormat.customerInfo.dobInEpoch =
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch),
         (depositSchemaFormat.customerInfo.gender =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.gender),
         (depositSchemaFormat.customerInfo.email = medexDeposit?.data?.ahllVisit
@@ -127,8 +127,8 @@ export default function CreateDeposit() {
               res?.data?.depositData?.customerInfo?.appUserDisplayId),
             (depositSchemaFormat.customerInfo.fullName =
               res?.data?.depositData?.customerInfo?.fullName),
-            (depositSchemaFormat.customerInfo.age =
-              res?.data?.depositData?.customerInfo?.age),
+            (depositSchemaFormat.customerInfo.dobInEpoch =
+              res?.data?.depositData?.customerInfo?.dobInEpoch),
             (depositSchemaFormat.customerInfo.gender =
               res?.data?.depositData?.customerInfo?.gender),
             (depositSchemaFormat.customerInfo.email =
