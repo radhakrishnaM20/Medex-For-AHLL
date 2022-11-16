@@ -64,6 +64,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
   const [scrollY, setScrollY] = useState(0);
+  const [disableGenderRadioButtons,setDisableGenderRadioButtons]=useState(false)
   const [permanentAddressAsTemporaryAddress, setPermanentAddressAsTemporaryAddress] = useState(false);
   const [route, setRoute] = useState("");
   let personalInfo;
@@ -679,11 +680,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("male");
+      setDisableGenderRadioButtons(true)
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
       generalDetails.gender = "female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("female");
+      setDisableGenderRadioButtons(true)
     }
   };
   let isValid;
@@ -1032,7 +1035,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 id={gender}
                                 type="radio"
-                                disabled={disabled}
+                                disabled={disabled || disableGenderRadioButtons}
                                 radioGroup="a"
                                 // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                 checked={gender === userGender}
@@ -1159,10 +1162,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             type="text"
-                            name="mobileNumber"
-                            pattern="^[0-9]+$"
-                            disabled={disabled}
                             maxLength={10}
+                            pattern="^[0-9]+$"
+                            name="mobileNumber"
+                            disabled={disabled}
                             id="mobileNumber"
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                             value={
@@ -1264,7 +1267,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         name="preferredLanguage"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
                     </div>
                     {/* <div className="col-span-6 sm:col-span-4">
@@ -1682,6 +1685,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="nextToKinName"
                             name="nextToKinName"
                             autoComplete="nextToKinName"
+                            pattern="^[a-zA-Z]+$"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           />
                         )}
@@ -1700,6 +1704,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinRelation"
                             name="nextToKinRelation"
+                            pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           />
@@ -1719,6 +1724,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinPhoneNo"
                             name="nextToKinPhoneNo"
+                            pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           />
@@ -1757,6 +1763,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="mothersName"
                             name="mothersName"
+                            pattern="^[a-zA-Z]+$"
                             autoComplete="mothersName"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           />
@@ -1900,7 +1907,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="pincode"
                             name="pincode"
-                            type="number"
+                            type="text"
+                            maxLength={6}
+                            pattern="^[0-9]+$"
                             autoComplete="pincode"
                             className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                           />
@@ -2100,8 +2109,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               id="pincode"
-                              type="number"
+                              type="text"
+                              pattern="^[0-9]+$"
                               name="pincode"
+                              maxLength={6}
                               autoComplete="pincode"
                               className="mt-1 block w-56 rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                             />
