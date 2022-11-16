@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import EmrStudioConfig from "../config/medexAppsConfig";
+import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
+
 import {
   Dialog,
   Disclosure,
@@ -211,8 +213,14 @@ function MedeXAppShell({
   };
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);
-  console.log(router.asPath, "mypath");
 
+  const userdetails = {
+    name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,
+    // email: 'chelsea.hagon@example.com',
+    role: `#${loggedInUser?.roles?.[0]}`,
+    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`
+  }
+  console.log(userdetails, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
       <SearchCommandPalette
@@ -350,8 +358,38 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
+            <div className="bg-cyan-600 m-2 hover:bg-sky-700 rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
+            <Link href="/resource/profile">
+            <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
+
+              <h4 className="text-xl font-bold leading-7 text-white sm:leading-9 sm:truncate">
+                Hello,{loggedInUser?.firstName} {loggedInUser?.lastName}
+              </h4>
+              <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
+                <dt className="sr-only">Company</dt>
+                <dd className="flex items-center text-sm text-white	 mb-1 font-light capitalize sm:mr-6">
+                  <OfficeBuildingIcon
+                    className=" mr-1.5 h-5 w-5 text-gray-400"
+                    aria-hidden="true"
+                  />
+                  {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
+                 
+                </dd>
+                <dd className="flex items-center text-sm text-white	font-light capitalize sm:mr-6">
+                <CheckCircleIcon
+                    className=" mr-1.5 h-5 w-5 text-green-400"
+                    aria-hidden="true"
+                  />
+                  {loggedInUser?.roles?.[0]}
+                </dd>
+
+              </dl>
+            </div>
+
+              </Link>
+            </div>
             <nav
-              className="pt-8 flex-1 flex flex-col divide-y divide-primary-800 overflow-y-auto"
+              className="pt-8 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
