@@ -207,6 +207,9 @@ const BillInfo = ({
           skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
 
+      objInclusionsSchema.contrast=skuInclusion?.package?.inclusions?.[j]?.contrast,
+      objInclusionsSchema.filmsRequired=skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
+      objInclusionsSchema.filmsUsed=skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
       objInclusionsSchema.taxGroupInfo =
         skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
       inclusions.push(objInclusionsSchema);
