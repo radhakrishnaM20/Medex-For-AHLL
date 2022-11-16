@@ -46,7 +46,7 @@ export class DepositStatus {
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
   static CANCELLED = "cancelled";
-  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
+  static CANCELLATION_IN_PROGRESS = "Cancellation In Progress";
   static CLOSED = "closed";
 }
 
