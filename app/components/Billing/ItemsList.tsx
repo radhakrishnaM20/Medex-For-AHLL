@@ -60,7 +60,7 @@ const ItemsList = ({
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
           console.log(data, "data from table");
-          if (data.itemType == "package") {
+          if (data?.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
 
@@ -95,6 +95,9 @@ const ItemsList = ({
               data.netValue = totalPackageNetAmount
                 ? totalPackageNetAmount
                 : data?.price;
+                data.totalAfterDiscount=totalPackageNetAmount
+                ? totalPackageNetAmount
+                : data?.price
             }
             if (ApiData?.orderType === MedexOrderType.CUSTOM) {
               data.netValue = data?.price ? data?.price : 0;
@@ -122,7 +125,7 @@ const ItemsList = ({
             console.log(data?.price, `taxamount`);
 
             const netValue =
-              (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
+              (taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount>=0
@@ -131,6 +134,8 @@ const ItemsList = ({
                 ? data?.price
                 : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
+            console.log(netValueAfterDiscount,"net value a");
+            
             data.taxAmount = taxAmount;
             data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
             data.netValue = netValue;

@@ -126,10 +126,18 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
     });
   }
-  getPreferenceByPreferenceType(preferenceType: string) {
+
+  getPreferenceByPreferenceType(preferenceType: string, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+      headers
     }).then((res: any) => {
       return res?.data?.preference;
     });;
@@ -171,3 +179,4 @@ class IAM {
 }
 const iamService = new IAM();
 export default iamService;
+

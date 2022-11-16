@@ -169,7 +169,7 @@ const BillCancelAction = ({
       // creditAmount: approvalAmount,
       creditAmount: totalRefundableAmount,
 
-      totalAfterDiscount : ApiData?.totalAfterDiscount,
+      totalAmount : ApiData?.totalAfterDiscount,
 
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
@@ -290,7 +290,7 @@ const BillCancelAction = ({
       };
       console.log(
         "api data while cancellation approval",
-        orderSchema,
+        // orderSchema,
         creditNoteShema
       );
 
@@ -576,7 +576,7 @@ const BillCancelAction = ({
       <div className="w-full">
         <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            #AKJ2014671
+            {/* #AKJ2014671 */}
           </h3>
           <div
             className={
