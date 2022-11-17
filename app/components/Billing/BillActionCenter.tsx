@@ -707,7 +707,7 @@ const BillActionCenter = ({
               <td>{{status}} </td>
               <td>{{unitPrice}}</td>
               <td>{{quantity}}</td>
-              <td>{{discountVal}} </td>
+              <td>{{discountInfo.discountPercent}} </td>
               <!-- <td>Max unit price custom</td> -->
               <td>{{unitPrice }}</td>
               <td>{{taxAfterDiscount}} </td>
@@ -748,7 +748,7 @@ const BillActionCenter = ({
                   <td>{{status}} </td>
                   <td>{{unitPrice}}</td>
                   <td>{{quantity}}</td>
-                  <td>{{discountVal}} </td>
+                  <td>{{discountInfo.discountPercent}} </td>
                   <!-- <td>Max unit price custom</td> -->
                   <td>{{ quantity}}</td>
                   <td>{{taxAfterDiscount}} </td>
@@ -861,7 +861,7 @@ const BillActionCenter = ({
     var template: any = Handlebars.compile(templateString);
     if (template) {
       var testTemp = template(templateData)
-      console.log(testTemp,ApiData, "emailcheckkkk")
+      console.log(testTemp,ApiData,data, "emailcheckkkk")
       return testTemp;
     }
   };
