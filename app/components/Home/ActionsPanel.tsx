@@ -84,6 +84,13 @@ const secondaryActions = [
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
   },
+  {
+    icon: ViewListIcon,
+    name: "Credit Notes",
+    href: "/billing/creditNoteList",
+    iconForeground: "text-red-700",
+    iconBackground: "bg-red-50",
+  }
 ];
 
 function classNames(...classes: any) {
