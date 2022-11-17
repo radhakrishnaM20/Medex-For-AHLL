@@ -13,15 +13,15 @@ export class MedexOrderStatus {
   static CANCELLED = "cancelled";
   static HIDDEN = false;
   static PENDING = "pending";
-  static CANCELLATION_IN_PROGRESS = "Cancellation In Progress";
+  static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CUSTOM_APPROVAL_IN_PROGRESS = "custom_approval_in_progress";
   static EMI_APPROVAL_IN_PROGRESS = "emi_approval_in_progress";
   static REJECTED = "rejected";
-  static CANCEL_REQUEST_REJECTED = "Cancellation Request Rejected"
+  static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected"
 }
 export class MedexFulfillmentStatus {
   static CREATED = "created";
-  static INPROGRESS = "in progress";
+  static INPROGRESS = "in_progress";
   static FULFILLED = "fulfilled";
   static CANCELLED = "cancelled";
   
@@ -46,7 +46,7 @@ export class DepositStatus {
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
   static CANCELLED = "cancelled";
-  static CANCELLATION_IN_PROGRESS = "Cancellation In Progress";
+  static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "closed";
 }
 
