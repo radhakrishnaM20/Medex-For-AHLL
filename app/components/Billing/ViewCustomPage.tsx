@@ -148,7 +148,7 @@ const ViewCustomPage = () => {
           medexOrder?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone = medexOrder?.customerInfo?.phone;
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
-        apiSchemaFormat.customerInfo.age = medexOrder?.customerInfo?.age;
+        apiSchemaFormat.customerInfo.dobInEpoch = medexOrder?.customerInfo?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
@@ -355,8 +355,8 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
         apiSchemaFormat.customerInfo.email =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-        apiSchemaFormat.customerInfo.age =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.age;
+        apiSchemaFormat.customerInfo.dobInEpoch =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
@@ -1014,7 +1014,8 @@ const ViewCustomPage = () => {
       };
 
       const discountApplicableInfo = {
-        isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
+        isDiscountApplicable:  items?.sku?.isDiscountApplicable,
+        discountPercent:!apiSchemaData?.discountInfo?.planId? items?.sku?.discountPercent:0
         // discountType: items?.sku?.discountInfo?.discountType,
         // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
@@ -1096,6 +1097,9 @@ const ViewCustomPage = () => {
         },
 
         discountInfo: discountApplicableInfo,
+        contrast: items?.contrast,
+        filmsRequired:items?.filmsRequired,
+        filmsUsed:items?.filmsUsed,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };

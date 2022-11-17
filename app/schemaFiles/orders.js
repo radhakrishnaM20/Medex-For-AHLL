@@ -8,11 +8,12 @@ export const ordersSchema = {
     appUserId: "",
     appUserDisplayId: "",
     fullName: "",
-    age: "",
+    dobInEpoch:0,
     gender: "",
     email: "",
     phone: "",
     address: "",
+    age:0,
   },
   facilityInfo: {
     facilityId: "",

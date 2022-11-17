@@ -105,7 +105,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
           appUserId: ApiData?.customerInfo?.appUserId,
           appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
           fullName: ApiData?.customerInfo?.fullName,
-          age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
+          age: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
           gender: ApiData?.customerInfo?.gender
             ? ApiData?.customerInfo?.gender
             : "",

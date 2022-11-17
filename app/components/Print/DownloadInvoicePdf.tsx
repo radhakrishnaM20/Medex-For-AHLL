@@ -270,8 +270,8 @@ const DownloadInvoicePdf = () => {
                   Amount Paid
                 </div>
               </div>
-              {invoiceData?.payments?.map((data: any) => (
-                <div className="flex mt-2">
+              {invoiceData?.payments?.map((data: any, idx:any) => (
+                <div key={idx} className="flex mt-2">
                   <div className="ml-3 lg:w-28 sm:w-20 text-xs">
                     {dateNew(data?.paymentDate)}
                   </div>
