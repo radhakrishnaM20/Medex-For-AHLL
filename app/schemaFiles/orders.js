@@ -13,7 +13,6 @@ export const ordersSchema = {
     email: "",
     phone: "",
     address: "",
-    age:0,
   },
   facilityInfo: {
     facilityId: "",

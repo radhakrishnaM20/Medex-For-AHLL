@@ -66,8 +66,8 @@ function CreditNoteList() {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   return (
-    <div>
-      <div className="sm:flex sm:items-center justify-between">
+    <div className="flex flex-col max-h-[49rem] overflow-y-auto">
+      <div className="sm:flex bg-[#d5dfd5] sm:items-center justify-between">
         <div className="sm:flex-auto ml-2">
           <h1 className="text-xl font-semibold text-gray-900">
             Credit Note List{" "}
@@ -82,7 +82,7 @@ function CreditNoteList() {
           </button>
         </div>
       </div>
-      <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+      <div className="shadow flex flex-col max-h-[49rem] overflow-y-auto border-b border-gray-200 sm:rounded-lg">
         <table className="min-w-full divide-y divide-gray-200 ">
           <thead className="bg-gray-50">
             <tr>
@@ -159,7 +159,7 @@ function CreditNoteList() {
                         href="#"
                         className="text-indigo-600 hover:text-indigo-900"
                       >
-                        Edit
+                        Print
                       </a>
                     </td>
                     <td
@@ -169,10 +169,10 @@ function CreditNoteList() {
                           pathname: "/print/creditNotePdf",
                           query: { creditNoteId: contest?.creditNoteId, authToken: exchangeToken },
                         });
-                      }}
+                      }}  
                     >
                       <a className="text-indigo-600 hover:text-indigo-900">
-                        View
+                        Download
                       </a>
                     </td>
                   </tr>
