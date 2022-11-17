@@ -1,4 +1,6 @@
 import Router from "next/router";
+import { dateNew } from "../Billing/ReUsableFunctions";
+
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
   console.log(customerDetails, `customerDetails`);
@@ -11,7 +13,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <dt className="text-sm font-medium text-gray-500">Customer</dt>
           <dd className="mt-1 text-sm text-gray-900">
             {customerDetails?.customerInfo?.fullName} (
-            {customerDetails?.customerInfo?.age} |{" "}
+            {dateNew(customerDetails?.customerInfo?.dobInEpoch)} |{" "}
             {customerDetails?.customerInfo?.gender})
           </dd>
         </div>
