@@ -4,11 +4,14 @@ import React, { useEffect, useState } from "react";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import router, { useRouter } from "next/router";
+import CreditNotePopup from "../Utility/CreditNotePopup";
 
 function CreditNoteList() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [creditNotePopup, setCreditNotePopup] = useState(false);
+  const [creditNoteId,setCreditNoteId]=  useState("")
   const [creditNoteData, setCreditNoteData] = useState([]);
   const creditNoteList = async () => {
     const getCreditNoteList: any = await creditNoteService.creditNoteList(
@@ -62,8 +65,20 @@ function CreditNoteList() {
     a.dispatchEvent(clickEvt);
     a.remove();
   };
-  
   const exchangeToken = localStorage.getItem("exchangeToken");
+
+  const printCreditNote = (orderId:any) => {
+    window.open(
+      //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
+      `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+  };
+  const downloadCreditNote = (e) =>{
+    // setCreditNoteId(creditNoteId)
+    
+    setCreditNotePopup(true)
+  }
+
+  
 
   return (
     <div className="flex flex-col max-h-[49rem] overflow-y-auto">
@@ -149,10 +164,7 @@ function CreditNoteList() {
                     <td
                       className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                       onClick={() => {
-                        Router.push({
-                          pathname: "creditNote",
-                          query: { orderId: contest?.orderId },
-                        });
+                        printCreditNote(contest?.orderId)
                       }}
                     >
                       <a
@@ -164,16 +176,14 @@ function CreditNoteList() {
                     </td>
                     <td
                       className="px-6 py-4 whitespace-nowrap  text-sm font-medium"
-                      onClick={() => {
-                        router.push({
-                          pathname: "/print/creditNotePdf",
-                          query: { creditNoteId: contest?.creditNoteId, authToken: exchangeToken },
-                        });
+                      onClick={(e) => {
+                        downloadCreditNote(e)
+                        setCreditNoteId(contest?.orderId)
                       }}  
                     >
-                      <a className="text-indigo-600 hover:text-indigo-900">
+                      <button className="text-indigo-600 hover:text-indigo-900">
                         Download
-                      </a>
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -250,6 +260,13 @@ function CreditNoteList() {
             )}
           </tbody>
         </table>
+      </div>
+      <div>
+        <CreditNotePopup
+          open={creditNotePopup}
+          setOpen={setCreditNotePopup}
+          creditNoteID={creditNoteId}
+        />
       </div>
     </div>
   );

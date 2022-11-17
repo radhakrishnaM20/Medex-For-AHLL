@@ -31,7 +31,7 @@ const CreditNotePdf = ({
   useEffect(() => {
     const data = creditNoteService
       .creditnoteByOrderId(
-        orderId,
+        orderId ?orderId:creditNoteID,
         // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
@@ -66,7 +66,7 @@ const CreditNotePdf = ({
     }
   }, [downloadCreditNote, open]);
 
-  console.log(creditNote, "isThisCreditNoteComing");
+  console.log(creditNoteID, "isThisCreditNoteComing");
 
   const sendWindowUrl = async () => {
     setLoading(true);
