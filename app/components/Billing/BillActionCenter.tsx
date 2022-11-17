@@ -1171,7 +1171,7 @@ const BillActionCenter = ({
                   ) : null}
                 </div>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS && ApiData?.totalAfterDiscount ===paidAmount? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
