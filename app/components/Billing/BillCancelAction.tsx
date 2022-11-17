@@ -442,7 +442,7 @@ const BillCancelAction = ({
       invoiceId: "",
       orderId: ApiData?.orderId,
       clientId: ApiData?.clientId,
-      status: "Approved",
+      status: "Initiated",
       // createdAt:'date',
       customerInfo: {
         medexUid: ApiData?.customerInfo?.medexUid,
@@ -458,6 +458,8 @@ const BillCancelAction = ({
         address: ApiData?.customerInfo?.address,
         uhid: "",
       },
+      totalAmount : ApiData?.totalAfterDiscount,
+
       employerInfo: {
         employerId: ApiData?.employerInfo?.employerId
           ? ApiData?.employerInfo?.employerId

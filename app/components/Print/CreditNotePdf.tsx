@@ -31,7 +31,7 @@ const CreditNotePdf = ({
   useEffect(() => {
     const data = creditNoteService
       .creditnoteByOrderId(
-        orderId,
+        orderId ?orderId:creditNoteID,
         // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )

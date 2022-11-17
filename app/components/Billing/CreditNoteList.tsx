@@ -72,9 +72,9 @@ function CreditNoteList() {
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`);
   };
-  const downloadCreditNote = () =>{
+  const downloadCreditNote = (e) =>{
     // setCreditNoteId(creditNoteId)
-    alert(creditNoteId)
+    
     setCreditNotePopup(true)
   }
 
@@ -176,15 +176,14 @@ function CreditNoteList() {
                     </td>
                     <td
                       className="px-6 py-4 whitespace-nowrap  text-sm font-medium"
-                      onClick={() => {
-                        setCreditNoteId(contest?.creditNoteId)
-                        downloadCreditNote()
-                        
+                      onClick={(e) => {
+                        downloadCreditNote(e)
+                        setCreditNoteId(contest?.orderId)
                       }}  
                     >
-                      <a className="text-indigo-600 hover:text-indigo-900">
+                      <button className="text-indigo-600 hover:text-indigo-900">
                         Download
-                      </a>
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -264,9 +263,9 @@ function CreditNoteList() {
       </div>
       <div>
         <CreditNotePopup
-          creditNoteID={creditNoteId}
           open={creditNotePopup}
           setOpen={setCreditNotePopup}
+          creditNoteID={creditNoteId}
         />
       </div>
     </div>
