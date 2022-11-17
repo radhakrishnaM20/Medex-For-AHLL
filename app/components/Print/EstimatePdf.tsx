@@ -10,6 +10,7 @@ import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -219,7 +220,7 @@ const EstimatePdf = ({
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Age/Gender</div>
             <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.age} /{" "}
+              : {dateNew(estimateData?.customerInfo?.dobInEpoch)} /{" "}
               {estimateData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Date</div>

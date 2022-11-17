@@ -9,6 +9,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from 'interweave';
 
+
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
@@ -222,7 +223,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Age/Gender</div>
             <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.age} /{" "}
+              : {dateNew(invoiceData?.customerInfo?.dobInEpoch)} /{" "}
               {invoiceData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Date</div>

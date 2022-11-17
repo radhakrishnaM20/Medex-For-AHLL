@@ -65,7 +65,7 @@ const BillTotal = ({
         0
       );
       
-      alert(localTotalBillAmount);
+      //alert(localTotalBillAmount);
 
       localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
@@ -93,7 +93,7 @@ const BillTotal = ({
         0
       );
       console.log(localTotalBillAmount,"alert2");
-      alert(localTotalBillAmount);
+      //alert(localTotalBillAmount);
       localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           if (apiSchemaData?.discountInfo?.planId) {
