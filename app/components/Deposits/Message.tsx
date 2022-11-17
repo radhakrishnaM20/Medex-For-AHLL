@@ -209,7 +209,10 @@ const Message = ({
             ? null
             : preference?.preferenceInfo?.refundConfig?.refundModes?.map(
                 (refundType: any) => (
-                  <option value={refundType?.type}>{refundType?.type}</option>
+                  refundType?.isEnabled ?
+                  <option value={refundType?.type}>{refundType?.type}
+                  </option>
+                  : null
                 )
               )}
         </select>
