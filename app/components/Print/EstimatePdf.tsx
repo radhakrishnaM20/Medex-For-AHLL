@@ -272,7 +272,7 @@ const EstimatePdf = ({
           <div>
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <th className="font-semibold font-serif text-s pt-1">S.NO</th>
+                <th className="font-semibold font-serif text-s">S.NO</th>
                 <th className="pl-5 font-semibold text-s font-serif">
                   Rate Card
                 </th>
@@ -298,36 +298,36 @@ const EstimatePdf = ({
               <tbody>
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pl-5 pt-3 text-s font-serif">{index + 1}</td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                    <td className="pl-4  text-s font-serif">{index + 1}</td>
+                    <td className=" text-center text-s font-serif">
                       {estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? estimateData?.lineItems?.[0]?.rateCardInfo
                             ?.rateCardName
-                        : " "}
+                        : "--"}
                     </td>
-                    <td className="pl-5 text-center pt-3 text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {" "}
                       {item?.group?.groupName}
                     </td>
-                    <td className="pl-5 text-center pt-3 text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {item?.subGroup?.subGroupName}
                     </td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {item?.itemName}
                     </td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {item?.unitPrice}
                     </td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {item?.quantity}
                     </td>
-                    <td className="pl-5 pt-3 text-center text-s font-serif">
+                    <td className="pl-5 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="pl-8 text-center pt-3 text-s font-serif">
+                    <td className="pl-6 text-center text-s font-serif">
                       {item?.taxAmount}
                     </td>
-                    <td className=" pt-3 text-s font-serif text-center">
+                    <td className=" text-s font-serif text-center">
                       {item?.netValue}
                     </td>
                   </tr>

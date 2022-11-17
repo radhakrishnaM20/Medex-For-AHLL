@@ -228,7 +228,7 @@ const CreditNotePdf = ({
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mb-1">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.address}
@@ -238,7 +238,7 @@ const CreditNotePdf = ({
               : {creditNote?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mb-1 pb-4">
+          <div className="grid grid-cols-4 gap-4 pb-2">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.medexUid}{" "}
@@ -251,7 +251,7 @@ const CreditNotePdf = ({
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4mb-1 pb-4">
+          <div className="grid grid-cols-4 gap-4 pb-2">
             <div className="font-semibold text-s font-serif">Employer Id</div>
             <div className="text-s font-serif">
               :{" "}
