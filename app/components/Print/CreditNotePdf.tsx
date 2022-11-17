@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
 import Loader from "../Billing/Loader";
 import configService from "../../config/ahllbill";
@@ -201,7 +202,7 @@ const CreditNotePdf = ({
           <div className="grid grid-cols-4 gap-4 mb-2">
             <div className="font-semibold text-s font-serif">Age/Gender</div>
             <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.age} /{" "}
+              : {dateNew(creditNote?.customerInfo?.dobInEpoch)} /{" "}
               {creditNote?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Date</div>

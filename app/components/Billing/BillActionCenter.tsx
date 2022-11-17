@@ -372,7 +372,7 @@ const BillActionCenter = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
         gender: ApiData?.customerInfo?.gender
           ? ApiData?.customerInfo?.gender
           : "",
