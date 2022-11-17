@@ -236,6 +236,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         employeeId: e.EmployeeId,
         employerId: employerNameId.id,
         documents: docsUrl,
+        employerTpa:e.employerTpa,
+        insurance:e.insurance,
+        planStarted:e.planStarted,
+        planEnded:e.planEnded,
+        planLimit:e.planLimit,
+        policyHolder:e.policyHolder,
+        policyHolderRelation:e.policyHolderRelation,
+        policyNumber:e.policyNumber,
+        coPay:e.coPay,
+        availableLimit:e.availableLimit
       };
     }
 
@@ -336,7 +346,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
     postApiCallForRegistration(schemaPassing);
 
-    //calling routing function
   }
 
   function addressHide(e: any) {
@@ -502,6 +511,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     })();
   }, [router.query?.prismUHId]);
 
+console.log(sponsorsList,"sposer list data model")
+
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
@@ -636,11 +647,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         permanentCountry: editStatus === "true" ? schemaData?.appUserInfo?.permanentAddress?.country : null,
         permanentPincode: editStatus === "true" ? schemaData?.appUserInfo?.permanentAddress?.pincode : null,
         employerName: editStatus === "true" ? schemaData?.employerInfo?.employerName : null,
+        employerTpa:editStatus === "true" ? schemaData?.employerInfo?.employerTpa : null,
+        insurance:editStatus === "true" ? schemaData?.employerInfo?.insurance : null,
+        planLimit:editStatus === "true" ? schemaData?.employerInfo?.planLimit : null,
+        availableLimit:editStatus === "true" ? schemaData?.employerInfo?.availableLimit : null,
+        policyNumber:editStatus === "true" ? schemaData?.employerInfo?.policyNumber : null,
+        policyHolder:editStatus === "true" ? schemaData?.employerInfo?.policyHolder : null,
+        policyHolderRelation:editStatus === "true" ? schemaData?.employerInfo?.policyHolderRelation : null,
+        coPay:editStatus === "true" ? schemaData?.employerInfo?.coPay : null,
+        planStarted:editStatus === "true" ? schemaData?.employerInfo?.planStarted : null,
+        planEnded:editStatus === "true" ? schemaData?.employerInfo?.planEnded : null,
         EmployeeId: editStatus === "true" ? schemaData?.employerInfo?.employeeId : null,
         employerId: editStatus === "true" ? schemaData?.employerInfo?.employerId : null,
         DocumentName: editStatus === "true" ? schemaData?.employerInfo?.documents?.name : null,
         DocumentUrl: editStatus === "true" ? schemaData?.employerInfo?.documents?.url : null,
         documents: editStatus === "true" ? schemaData?.employerInfo?.documents : null,
+
+
       });
     }
   };
@@ -855,6 +878,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     alert("callings");
     setDisplayPatientDetails(true);
   };
+  const tpaData=[{tpaName:'TPA_1'} , {tpaName:'TPA_2'}]
+  const insuranceData=[{insuranceName:'INSURANCE_1',id:'234324'},{insuranceName:'INSURANCE_2',id:'2342342'}]
 
   return (
     <>
@@ -2167,6 +2192,58 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="employerTpa" className="block text-sm font-medium text-gray-700">
+                        Employer TPA
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="employerTpa"
+                            name="employerTpa"
+                            autoComplete="employerTpa"
+                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm">
+                            <option hidden>
+                              {"Select"}
+                            </option>
+                            <option value="none">None</option>
+                            {tpaData?.map((list: any) => (
+                              <option value={list.tpaName}>{list.tpaName}</option>
+                            ))}
+                          </select>
+                        )}
+                        name="employerTpa"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="insurance" className="block text-sm font-medium text-gray-700">
+                        Insurance
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="insurance"
+                            name="insurance"
+                            autoComplete="insurance"
+                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm">
+                            <option hidden>
+                              {"Select"}
+                            </option>
+                            <option value="none">None</option>
+                            {insuranceData?.map((list: any) => (
+                              <option value={list.insuranceName}>{list.insuranceName}</option>
+                            ))}
+                          </select>
+                        )}
+                        name="insurance"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
                       <label htmlFor="EmployeeId" className="block text-sm font-medium text-gray-700">
                         Employee Id
                       </label>
@@ -2183,6 +2260,174 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                         )}
                         name="EmployeeId"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="planLimit" className="block text-sm font-medium text-gray-700">
+                        Plan Limit
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="planLimit"
+                            id="planLimit"
+                            placeholder="Plan Limit"
+                            autoComplete="planLimit"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="planLimit"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="availableLimit" className="block text-sm font-medium text-gray-700">
+                        Available Limit
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="availableLimit"
+                            id="availableLimit"
+                            placeholder="Available Limit"
+                            autoComplete="availableLimit"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="availableLimit"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="policyNumber" className="block text-sm font-medium text-gray-700">
+                        Policy Number
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="policyNumber"
+                            id="policyNumber"
+                            placeholder="Policy Number"
+                            autoComplete="policyNumber"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="policyNumber"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="policyHolder" className="block text-sm font-medium text-gray-700">
+                        Policy Holder
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="policyHolder"
+                            id="policyHolder"
+                            placeholder="Policy Holder"
+                            autoComplete="policyHolder"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="policyHolder"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="policyHolderRelation" className="block text-sm font-medium text-gray-700">
+                        Policy Holder Relation
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="policyHolderRelation"
+                            id="policyHolderRelation"
+                            placeholder="Policy Holder Relation"
+                            autoComplete="policyHolderRelation"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="policyHolderRelation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="coPay" className="block text-sm font-medium text-gray-700">
+                        Co Pay
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="coPay"
+                            id="coPay"
+                            placeholder="Co Pay"
+                            autoComplete="coPay"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="coPay"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="planStarted" className="block text-sm font-medium text-gray-700">
+                        Plan Started
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="date"
+                            name="planStarted"
+                            id="planStarted"
+                            placeholder="Plan Started"
+                            autoComplete="planStarted"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="planStarted"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <label htmlFor="planEnded" className="block text-sm font-medium text-gray-700">
+                        Plan Ended
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="date"
+                            name="planEnded"
+                            id="planEnded"
+                            placeholder="Plan Ended"
+                            autoComplete="planEnded"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                        )}
+                        name="planEnded"
                         control={control}
                         rules={{ required: false }}
                       />
