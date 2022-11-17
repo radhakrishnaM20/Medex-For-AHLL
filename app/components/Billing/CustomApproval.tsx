@@ -166,7 +166,7 @@ const CustomApproval = () => {
           medexOrder?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone = medexOrder?.customerInfo?.phone;
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
-        apiSchemaFormat.customerInfo.age = medexOrder?.customerInfo?.age;
+        apiSchemaFormat.customerInfo.dobInEpoch = medexOrder?.customerInfo?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
@@ -872,7 +872,7 @@ const CustomApproval = () => {
 
   return (
     <>
-      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
+      <div className="flex flex-col max-h-[47rem] pb-10 overflow-y-auto">
         <div>
           <DailogBox
             open={open}
