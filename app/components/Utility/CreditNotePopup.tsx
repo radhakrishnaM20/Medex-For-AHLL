@@ -14,7 +14,7 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
     setDownloadCreditNote(true);
   };
 
- //alert(creditNoteID)
+//  alert(creditNoteID)
 
   return (
     <Transition.Root show={open} as={Fragment}>

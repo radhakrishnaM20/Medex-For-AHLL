@@ -109,7 +109,7 @@ const EmiApprovalProgress = () => {
             res.data?.order?.customerInfo?.phone;
           apiSchemaFormat.customerInfo.email =
             res.data?.order?.customerInfo?.email;
-          apiSchemaFormat.customerInfo.age = res.data?.order?.customerInfo?.age;
+          apiSchemaFormat.customerInfo.dobInEpoch = res.data?.order?.customerInfo?.dobInEpoch;
           apiSchemaFormat.customerInfo.gender =
             res.data?.order?.customerInfo?.gender;
           apiSchemaFormat.customerInfo.address =
