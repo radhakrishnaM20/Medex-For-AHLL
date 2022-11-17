@@ -66,7 +66,7 @@ const CreditNotePdf = ({
     }
   }, [downloadCreditNote, open]);
 
-  console.log(creditNote, "isThisCreditNoteComing");
+  console.log(creditNoteID, "isThisCreditNoteComing");
 
   const sendWindowUrl = async () => {
     setLoading(true);
