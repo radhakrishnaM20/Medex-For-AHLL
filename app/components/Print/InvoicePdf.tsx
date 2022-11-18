@@ -7,8 +7,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from 'interweave';
-
+import { Markup } from "interweave";
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [loading, setLoading] = useState(false);
@@ -47,14 +46,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
       });
 
     iamService
-    .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-    .then((footerContentPref: any) => {
-      console.log("footerContentPref", footerContentPref);
-      setFooterContentPref(footerContentPref);
-    })
-    .catch((err) => {
-      console.log(err);
-    });
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+      .then((footerContentPref: any) => {
+        console.log("footerContentPref", footerContentPref);
+        setFooterContentPref(footerContentPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
     //{printInvoicePdf === true ? window.print() : null}
     {
       download === true ? sendWindowUrl() : null;
@@ -188,10 +187,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
     <>
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
-          <img
+          {/* <img
             className="h-32 lg:-ml-16"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
-          />
+          /> */}
           <img
             className="w-80 h-32 lg:-mr-10"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
@@ -215,9 +214,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
             </div>
+            <div className="font-semibold text-s font-serif">Bill No.</div>
+            <div className="text-s font-serif">: {invoiceData?.orderId}</div>
             <div className="font-serif font-semibold text-s">Email</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.email}
+            </div>
+            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
+            <div className="text-s font-serif">
+              : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
@@ -226,9 +231,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               : {dateNew(invoiceData?.customerInfo?.dobInEpoch)} /{" "}
               {invoiceData?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Date</div>
+            <div className="font-semibold text-s font-serif">
+              Referral Type/Referred by
+            </div>
             <div className="text-s font-serif">
-              : {date + "/" + month + "/" + year}
+              :{" "}
+              {invoiceData?.referralInfo?.referrerType == "Doctor"
+                ? invoiceData?.referralInfo?.referrerType
+                : "--"}{" "}
+              /
+              {invoiceData?.referralInfo?.referrerType == "Doctor"
+                ? invoiceData?.referralInfo?.referrerName
+                : "--"}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
@@ -236,42 +250,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.phone}
             </div>
-            <div className="font-semibold text-s font-serif">Referred by</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {invoiceData?.referralInfo?.referrerType == "Doctor"
-                ? invoiceData?.referralInfo?.referrerName
-                : "--"}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-1 mb-1">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.address}
+            </div>
+            
+          </div>
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+            <div className="font-semibold text-s font-serif">UHID</div>
+            <div className="text-s font-serif">
+              : {invoiceData?.customerInfo?.appUserDisplayId}
             </div>
             <div className="font-semibold text-s font-serif">Center</div>
             <div className="text-s font-serif">
               : {invoiceData?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-1 mb-1 pb-4">
-            <div className="font-semibold text-s font-serif">UHID</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.medexUid}{" "}
-            </div>
-            <div className="font-semibold text-s font-serif">Referral Type</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {invoiceData?.referralInfo?.referrerType == "Doctor"
-                ? invoiceData?.referralInfo?.referrerType
-                : "--"}
-            </div>
-          </div>
           <div>
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif font-semibold text-xs pt-1 pb-1 text-xs">
+                  <th className="font-serif font-semibold text-xs pt-1 pb-1 text-s">
                     S.NO
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -315,63 +314,83 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               <tbody>
                 {invoiceData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif">{index + 1}</td>
-                    <td className="pl-5 pt-3 text-s font-serif">
+                    <td className=" text-s font-serif text-center">
+                      {index + 1}
+                    </td>
+                    <td className=" text-s text-center font-serif">
                       {item?.itemName}
                     </td>
-                    <td className="pl-5 text-s font-serif">
+                    <td className="text-center text-s font-serif">
                       {" "}
                       {item?.unitPrice}
                     </td>
-                    <td className="pl-5 text-s font-serif">{item?.quantity}</td>
-                    <td className="pl-5 text-s font-serif">
+                    <td className="text-center text-s font-serif">
+                      {item?.quantity}
+                    </td>
+                    <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="pl-5 text-s font-serif">
+                    <td className="text-center text-s font-serif">
                       {" "}
                       {item?.taxAmount}
                     </td>
                     {item?.taxGroup?.taxes[0].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
-                        {(item?.taxGroup?.taxes[0].taxPercentage)}%
+                      <td className="text-center text-s font-serif">
+                        {item?.taxGroup?.taxes[0].taxPercentage}%
                       </td>
-                    ) : null}
-                     {item?.taxGroup?.taxes[0].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
+                    ) : (
+                      <td className="text-center text-s font-serif">{"0"}</td>
+                    )}
+                    {item?.taxGroup?.taxes[0].taxPercentage ? (
+                      <td className="text-center text-s font-serif">
                         {(item?.taxGroup?.taxes[0].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>
-                    ) : null}
-                     {item?.taxGroup?.taxes[1].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
-                        {" "}
-                        {(item?.taxGroup?.taxes[1].taxPercentage)}%
-                      </td>
-                    ) : null}
+                    ) : (
+                      <td className="text-center text-s font-serif">{"0"}</td>
+                    )}
                     {item?.taxGroup?.taxes[1].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
+                      <td className="text-center text-s font-serif">
                         {" "}
-                        {Math.round((item?.taxGroup?.taxes[1].taxPercentage / 100) *
-                          item?.unitPrice *
-                          item?.quantity) }
+                        {item?.taxGroup?.taxes[1].taxPercentage}%
                       </td>
-                    ) : null}
-                    {item?.taxGroup?.taxes[2].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
+                    ) : (
+                      <td className="text-center text-s font-serif"> {"0"}</td>
+                    )}
+                    {item?.taxGroup?.taxes[1].taxPercentage ? (
+                      <td className="text-center text-s font-serif">
                         {" "}
-                        {(item?.taxGroup?.taxes[2].taxPercentage)}%
+                        {Math.round(
+                          (item?.taxGroup?.taxes[1].taxPercentage / 100) *
+                            item?.unitPrice *
+                            item?.quantity
+                        )}
                       </td>
-                    ) : null}
+                    ) : (
+                      <td className="text-center text-s font-serif"> {"0"}</td>
+                    )}
                     {item?.taxGroup?.taxes[2].taxPercentage ? (
-                      <td className="pl-5 text-s font-serif">
+                      <td className="text-center text-s font-serif">
+                        {" "}
+                        {item?.taxGroup?.taxes[2].taxPercentage}%
+                      </td>
+                    ) : (
+                      <td className="text-center text-s font-serif"> {"0"}</td>
+                    )}
+                    {item?.taxGroup?.taxes[2].taxPercentage ? (
+                      <td className="text-center text-s font-serif">
                         {" "}
                         {(item?.taxGroup?.taxes[2].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>
-                    ) : null}
-                    <td className="pl-5 text-s font-serif">{item?.netValue}</td>
+                    ) : (
+                      <td className="text-center text-s font-serif"> {"0"}</td>
+                    )}
+                    <td className=" text-s font-serif text-center">
+                      {item?.netValue}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -393,18 +412,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   Amount Paid
                 </div>
               </div>
-              {invoiceData?.payments?.map((data: any, idx:any) => (
+              {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
                   <div className=" lg:w-28 sm:w-20 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)}
                   </div>
-                  <div className="ml-6 lg:w-44 sm:w-32 text-s font-serif text-right">
+                  <div className="lg:w-44 sm:w-32 ml-8 text-s font-serif text-right">
                     {data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--"}
                   </div>
-                  <div className=" ml-14 lg:w-28 sm:w-20 text-s font-serif ">
+                  <div className=" ml-4 lg:w-28 sm:w-20 text-s font-serif text-center ">
                     {data?.paymentMethod}
                   </div>
-                  <div className="ml-9 text-s font-serif text-right">
+                  <div className="ml-16 text-s font-serif text-right">
                     {data?.paymentAmount / 100}
                   </div>
                 </div>
@@ -477,16 +496,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
         </div>
         <div className="mt-4 border-t-2 border-gray-800 mt-16">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
-           
-           {" "}
-           
+            {" "}
           </div>
           {/* <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
             Consultation validity is only 7 days from the Date of Bill
             Generation
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
-          <Markup className="text-[11px] px-2" content={footerContentPref?.preferenceInfo?.footer} />
+          <Markup
+            className="text-[11px] px-2"
+            content={footerContentPref?.preferenceInfo?.footer}
+          />
         </div>
       </div>
     </>
@@ -494,4 +514,3 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 };
 
 export default Invoicepdf;
-
