@@ -838,10 +838,10 @@ const BillActionCenter = ({
       lineItems:[],
 
 
-      totalAmount: 2360,
+      totalAmount: ApiData?.totalAmount,
       afterDiscountAmount: 2360,
       amountSponsored: 0,
-      amountPaid: 2360,
+      amountPaid: ApiData?.totalPaidAmount,
       refundedAmount: 0,
       refundableAmount: 1180,
     },
