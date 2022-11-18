@@ -29,6 +29,7 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import * as Handlebars from "handlebars";
 import emailService from "../../services/sendemail.service";
+import api from "../../pages/api/invoice";
 
 // import ahllbillingService from "../../services/ahllbilling.service";
 
@@ -736,6 +737,7 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
 
       orderInfo: {
+        orderID: ApiData?.orderId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
 
@@ -770,10 +772,10 @@ const BillActionCenter = ({
 
         lineItems: [],
 
-        totalAmount: 2360,
-        afterDiscountAmount: 2360,
-        amountSponsored: 0,
-        amountPaid: 2360,
+        totalAmount: ApiData?.totalAmount,
+        afterDiscountAmount: ApiData?.totalAfterDiscount,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid: ApiData?.totalPaidAmount,
         refundedAmount: 0,
         refundableAmount: 1180,
       },
