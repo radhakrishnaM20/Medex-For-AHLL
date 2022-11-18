@@ -32,7 +32,7 @@ const CreditNotePdf = ({
   useEffect(() => {
     const data = creditNoteService
       .creditnoteByOrderId(
-        orderId ?orderId:creditNoteID,
+        orderId ? orderId : creditNoteID,
         // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
@@ -71,7 +71,11 @@ const CreditNotePdf = ({
 
   const sendWindowUrl = async () => {
     setLoading(true);
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${ orderId ?orderId:creditNoteID}&authToken=${exchangeToken}`;
+    let windowUrl = `${
+      process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+    }/print/creditNotePdf?orderId=${
+      orderId ? orderId : creditNoteID
+    }&authToken=${exchangeToken}`;
     let crNote = await ahllbillingService
       .sendWindowurl(windowUrl)
 
@@ -205,9 +209,9 @@ const CreditNotePdf = ({
               : {dateNew(creditNote?.customerInfo?.dobInEpoch)} /{" "}
               {creditNote?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Date</div>
+            <div className="font-semibold text-s font-serif">Created Date</div>
             <div className="text-s font-serif">
-              : {date + "/" + month + "/" + year}
+              : {dateNew(creditNote?.createdAt)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mb-2">
@@ -236,7 +240,7 @@ const CreditNotePdf = ({
           <div className="grid grid-cols-4 gap-4 pb-2">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.medexUid}{" "}
+              : {creditNote?.customerInfo?.appUserDisplayId}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Referral Type</div>
             <div className="text-s font-serif">
@@ -284,19 +288,19 @@ const CreditNotePdf = ({
               <tbody>
                 {creditNote?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif text-start">
+                    <td className="pt-3 text-s font-serif lg:text-center">
                       {index + 1}
                     </td>
-                    <td className="pt-3 text-s font-serif text-start pl-5">
+                    <td className="pt-3 text-s font-serif text-center pl-5">
                       {item?.itemName}
                     </td>
-                    <td className="pt-3 text-s font-serif text-start pl-5">
+                    <td className="pt-3 text-s font-serif text-center pl-5">
                       {item?.unitPrice}
                     </td>
-                    <td className="pt-3 text-s font-serif text-start pl-5">
+                    <td className="pt-3 text-s font-serif text-center pl-5">
                       {item?.quantity}
                     </td>
-                    <td className="pt-3 text-s font-serif text-start pl-5">
+                    <td className="pt-3 text-s font-serif text-center pl-5">
                       {item?.price}
                     </td>
                   </tr>
@@ -321,10 +325,10 @@ const CreditNotePdf = ({
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-left">
+                <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
                   {creditNote?.creditTo?.clientType}
                 </div>
-                <div className="ml-6 lg:w-32 sm:w-20 font-serif text-s text-left">
+                <div className="ml-6 lg:w-32 sm:w-20 font-serif text-s text-start">
                   {creditNote?.creditTo?.name}
                 </div>
                 <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">

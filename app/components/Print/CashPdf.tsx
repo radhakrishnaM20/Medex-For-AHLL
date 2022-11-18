@@ -249,7 +249,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <table className="w-full lg:mt-4">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif font-semibold text-xs pt-1 pb-1 text-xs">
+                  <th className="font-serif font-semibold text-s pt-1 pb-1">
                     S.NO
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -265,14 +265,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </thead>
               <tbody>
                 <tr>
-                  <td className="pt-3 text-s font-serif">{1}</td>
-                  <td className="pl-5 pt-3 text-s font-serif">
+                  <td className="text-center text-s font-serif">{1}</td>
+                  <td className="pl-5 text-center text-s font-serif">
                     {dateNew(payment?.paymentDate)}
                   </td>
-                  <td className="pl-5 text-s font-serif">
+                  <td className="pl-5 text-center text-s font-serif">
                     {payment?.paymentMethod}
                   </td>
-                  <td className="pl-5 text-s font-serif">
+                  <td className="pl-5 text-center text-s font-serif">
                     {payment?.paymentAmount / 100}
                   </td>
                 </tr>
