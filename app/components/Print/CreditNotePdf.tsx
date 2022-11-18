@@ -71,7 +71,7 @@ const CreditNotePdf = ({
 
   const sendWindowUrl = async () => {
     setLoading(true);
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${ orderId ?orderId:creditNoteID}&authToken=${exchangeToken}`;
     let crNote = await ahllbillingService
       .sendWindowurl(windowUrl)
 
