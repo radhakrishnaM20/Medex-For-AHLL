@@ -130,7 +130,8 @@ class CONFIG {
   
   orders() {
     const configObj = {
-      url: "http://localhost:3002",
+      // url: "http://localhost:3002",
+      url: " https://orders.play.medeintegra.dev",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -176,6 +177,8 @@ class CONFIG {
           deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
+          updateOrderCancellationApproval : "approvals/updateOrderApproval"
+
         },
         ahllCash: {
           createCashAcknowledgements: 'cashacknowledgement/createAcknowledgements',

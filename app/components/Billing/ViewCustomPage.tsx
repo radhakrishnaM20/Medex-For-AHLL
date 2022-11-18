@@ -870,6 +870,8 @@ const ViewCustomPage = () => {
       return;
     }
 
+    const source = ``
+
     // if(!customPriceRemarks){
     //   setAlertMessageStatus(true);
     //   setAlertMessage("Please Enter Remarks");
