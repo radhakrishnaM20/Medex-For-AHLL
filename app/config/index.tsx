@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() { }
+  constructor() {}
 
   getAudience() {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -39,7 +39,7 @@ class CONFIG {
           // searchUserByPhoneNumber: "users/search/phone",
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
-          pushToPrism: "prism/users/push"
+          pushToPrism: "prism/users/push",
         },
         facilities: {
           addOrUpdateFacility: "facilities/add",
@@ -61,8 +61,8 @@ class CONFIG {
           getPreferenceByPreferenceType: "preferences/preferenceType/",
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
-        discount:{
-          getDiscountPlanInfo:'discount/plans/'
+        discount: {
+          getDiscountPlanInfo: "discount/plans/",
         },
         ahllEmployer: {
           sponsorAgreements: "sponsor/agreements",
@@ -103,11 +103,9 @@ class CONFIG {
           getSkuServiceSubGroupFilter: "sku/subGroups",
         },
         consultation: {
-          rateCardByPreference:
-            "preferences/preferenceType/CONSULTATION_RATE_CARDS",
+          rateCardByPreference: "preferences/preferenceType/CONSULTATION_RATE_CARDS",
           searchDoctorByText: "consultation/ratecards/doctors/search",
         },
-        
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -127,7 +125,6 @@ class CONFIG {
     return configObj;
   }
 
-  
   orders() {
     const configObj = {
       url: "http://localhost:3002",
@@ -140,7 +137,7 @@ class CONFIG {
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
           fulfillmentByOrderId: "fulfillments/order",
-          addDoctorToFulfillment: "fulfillments"
+          addDoctorToFulfillment: "fulfillments",
         },
         referrals: {
           listReferrals: "referrals/list",
@@ -158,17 +155,14 @@ class CONFIG {
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           comOrderCreate: "com/orders/create",
-          createReferenceId:
-            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          createReferenceId: "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           createPaymentsOrder: "orders/createPayment",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           getSpecificOrderByMedexOrderId: "orders/medexorder",
-          updateTransactionInfoByOrderId:
-            "orders/updateTransactionInfoByOrderId",
+          updateTransactionInfoByOrderId: "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
-          updateTransactionInfoBycheckoutId:
-            "orders/updateTransactionInfoByCheckoutId",
+          updateTransactionInfoBycheckoutId: "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
           updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
@@ -178,9 +172,9 @@ class CONFIG {
           getOrdersByDateAndFacility: "orders/todayList",
         },
         ahllCash: {
-          createCashAcknowledgements: 'cashacknowledgement/createAcknowledgements',
-          getCashAcknowledgements: 'cashacknowledgement/getAcknowledgements',
-          getAcknowledgementsBydayTocurrent: 'cashacknowledgement/getAcknowledgementsBydayTocurrent'
+          createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
+          getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
+          getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
         },
         ahllEmployer: {
           createCreditNote: "credit-notes/create",
@@ -192,8 +186,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
-          updateTransactionInfoByDepositId:
-            "deposits/updateTransactionInfoByDepositId",
+          updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
           depositToOrder: "deposits/depositToOrder",
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
           update: "deposits/update",
@@ -208,44 +201,37 @@ class CONFIG {
           createDoctorTariff: "doctorTariffs/createDoctorTariff",
           getAllDoctorTariff: "doctorTariffs/getAllDoctorTariff",
           doctorTariffByDoctorTariffId: "doctorTariffs/doctorTariffId",
-          getDoctorTariffBySearchText:
-            "doctorTariffs/getDoctorTariffBySearchText",
-          updateDoctorTariffByDoctorTariffId:
-            "doctorTariffs/updateDoctorTariffByDoctorTariffId",
-          deleteDoctorTariffByDoctorTariffId:
-            "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
-         
-         
+          getDoctorTariffBySearchText: "doctorTariffs/getDoctorTariffBySearchText",
+          updateDoctorTariffByDoctorTariffId: "doctorTariffs/updateDoctorTariffByDoctorTariffId",
+          deleteDoctorTariffByDoctorTariffId: "doctorTariffs/deleteDoctorTariffByDoctorTariffId",
+
           createDoctorTariffPlan: "doctorTariffPlan/createDoctorTariffPlan",
           getAllDoctorTariffPlan: "doctorTariffPlan/getAllDoctorTariffPlan",
           getDoctorTariffPlanById: "doctorTariffPlan/doctorTariffPlanById",
           getActiveTariffPlan: "doctorTariffPlan/getActiveDoctorTariffPlan",
-          updateDoctorTariffPlanById:
-            "doctorTariffPlan/updateDoctorTariffPlanById",
-          deleteDoctorTariffPlanById:
-            "doctorTariffPlan/deleteDoctorTariffPlanById",
+          updateDoctorTariffPlanById: "doctorTariffPlan/updateDoctorTariffPlanById",
+          deleteDoctorTariffPlanById: "doctorTariffPlan/deleteDoctorTariffPlanById",
           getVisitType: "doctorTariffPlan/visitType",
-          
         },
         ahllfacility: {
           getFacilityRateCardList: "facility/list",
           createFacilityRatecards: "facility/create",
           updateFacilityRatecards: "facility/update",
         },
-       
+
         walletApi: {
-          createWallet: 'wallet/create',
-          getAllWallets: 'wallet/allwallets',
-          getWalletByOrderId: 'wallet',
-          getWalletByWalletId: 'wallet',
-          updatewalletByOrderId: 'wallet',
-          createWalletHistory: 'wallet-history',
-          getAllWalletHistory: 'wallet-history/history',
-          refundwallet: 'refundwallet/refundwalletnew',
-          getWalletByPhone: 'wallet/getWalletByPhoneNumber',
-          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber',
-          walletCreditWebhook: 'webhook/wallet-credit/create',
-          successCallBackWebHook: 'webhook/wallet-credit/successCallBackByCheckoutId'
+          createWallet: "wallet/create",
+          getAllWallets: "wallet/allwallets",
+          getWalletByOrderId: "wallet",
+          getWalletByWalletId: "wallet",
+          updatewalletByOrderId: "wallet",
+          createWalletHistory: "wallet-history",
+          getAllWalletHistory: "wallet-history/history",
+          refundwallet: "refundwallet/refundwalletnew",
+          getWalletByPhone: "wallet/getWalletByPhoneNumber",
+          getWalletHistoryByNumber: "wallet/getWalletHistoryByNumber",
+          walletCreditWebhook: "webhook/wallet-credit/create",
+          successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
         },
         ahllItems: {
           getRateCard: "rateCard/list",
@@ -258,16 +244,14 @@ class CONFIG {
           getSku: "skus/list",
           getSkuServiceGroup: "skus/getServiceGroupFilter",
           getSkuServiceSubGroup: "skus/serviceGroup",
-          getRateCardServiceGroupFilter:
-            "rateCard/getRateCardServiceGroupFilter",
+          getRateCardServiceGroupFilter: "rateCard/getRateCardServiceGroupFilter",
           getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
-           
         },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-       // configObj.url = "http://localhost:3002";
+        // configObj.url = "http://localhost:3002";
         configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
@@ -309,13 +293,13 @@ class CONFIG {
     }
     return configObj;
   }
-  print(){
+  print() {
     const configObj = {
       url: "https:ahll.play.medeintegra.app",
       path: {
         exchangeToken: "ahll/token/exchange",
         print: {
-          cashPdf: "print", 
+          cashPdf: "print",
         },
       },
     };
@@ -435,10 +419,8 @@ class CONFIG {
   }
 
   // searchbydoctor() {
-    
-  // }
 
-  
+  // }
 
   sendSmsToUser() {
     const configObj = {
@@ -467,6 +449,32 @@ class CONFIG {
     return configObj;
   }
 
+  sendEmailToUser() {
+    const configObj = {
+      url: "https://communication.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        email: {
+          sendemail: "send/email",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://communication.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://communication.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://communication.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://communication.prod.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
   prismUHIDApi() {
     const configObj = {
       url: "https://oradata.phrdemo.com/api/phr/v1",
@@ -494,8 +502,6 @@ class CONFIG {
     return configObj;
   }
 
-  
-
   SearchmobilenumByPrisam() {
     const configObj = {
       url: "https://ora.phrdemo.com",
@@ -506,7 +512,7 @@ class CONFIG {
         },
       },
     };
-    
+
     return configObj;
   }
 
@@ -529,14 +535,12 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         payments: {
           paymentCheckoutCreate: "checkout/create",
-          createReferenceId:
-            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          createReferenceId: "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           // createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           checkoutByCheckoutId: "orders/checkoutByCheckoutId",
           //checkoutByOrderId",
-          updateTransactionInfoByOrderId:
-            "orders/updateTransactionInfoByOrderId",
+          updateTransactionInfoByOrderId: "orders/updateTransactionInfoByOrderId",
           updateCheckout: "checkout/updateCheckout",
         },
       },
@@ -547,7 +551,7 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-         //configObj.url = "http://localhost:3001";
+        //configObj.url = "http://localhost:3001";
         configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "test":
