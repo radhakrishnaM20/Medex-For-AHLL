@@ -853,6 +853,7 @@ const BillActionCenter = ({
         refundableAmount: 1180,
       },
     };
+
     if (ApiData?.lineItems.length > 0) {
       ApiData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -891,6 +892,7 @@ const BillActionCenter = ({
       ],
     };
     await emailService.sendEmailtoPateint(emailBody);
+    
   };
 
   const handleChange = (e: any) => {

@@ -49,6 +49,10 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
 import CustomItemsList from "./ItemLists/CustomItemsList";
+import * as Handlebars from "handlebars";
+import emailService from "../../services/sendemail.service";
+
+
 
 const initialValues = {
   clientType: "",
@@ -148,13 +152,17 @@ const ViewCustomPage = () => {
           medexOrder?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone = medexOrder?.customerInfo?.phone;
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
-        apiSchemaFormat.customerInfo.dobInEpoch = medexOrder?.customerInfo?.dobInEpoch;
+        apiSchemaFormat.customerInfo.dobInEpoch =
+          medexOrder?.customerInfo?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
-          apiSchemaFormat.rejectInfo.rejectedAt =  medexOrder?.rejectInfo?.rejectedAt;
-          apiSchemaFormat.rejectInfo.rejectedReason =  medexOrder?.rejectInfo?.rejectedReason;
-          apiSchemaFormat.rejectInfo.rejectedBy =  medexOrder?.rejectInfo?.rejectedBy;
+        apiSchemaFormat.rejectInfo.rejectedAt =
+          medexOrder?.rejectInfo?.rejectedAt;
+        apiSchemaFormat.rejectInfo.rejectedReason =
+          medexOrder?.rejectInfo?.rejectedReason;
+        apiSchemaFormat.rejectInfo.rejectedBy =
+          medexOrder?.rejectInfo?.rejectedBy;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -181,8 +189,8 @@ const ViewCustomPage = () => {
           medexOrder?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.employerInfo?.employerAddress;
-          apiSchemaFormat.employerInfo.employeeId = medexOrder?.employerInfo?.employeeId
-
+        apiSchemaFormat.employerInfo.employeeId =
+          medexOrder?.employerInfo?.employeeId;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -397,7 +405,8 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
-        apiSchemaFormat.employerInfo.employeeId = medexOrder?.data?.ahllVisit?.employerInfo?.employeeId
+        apiSchemaFormat.employerInfo.employeeId =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employeeId;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -624,7 +633,7 @@ const ViewCustomPage = () => {
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
           window.close();
         }
-        getData()
+        getData();
       } else {
         // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
@@ -779,7 +788,7 @@ const ViewCustomPage = () => {
     }
   };
   //=====================================update order ===================
-  const updateOrderDetails = () => {
+  const updateOrderDetails = async () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
@@ -829,6 +838,271 @@ const ViewCustomPage = () => {
       setOpen(true);
       //router.push("./openBill");
     }
+
+    const source = `<!DOCTYPE html>
+    <html>
+    <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        .button-19:after {
+            background-clip: padding-box;
+            background-color: #1CB0F6;
+            border: solid transparent;
+            border-radius: 16px;
+            border-width: 0 0 4px;
+            bottom: -4px;
+            content: "";
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            z-index: -1;
+        }
+    
+        .button-19:main,
+        .button-19:focus {
+            user-select: auto;
+        }
+    
+        .button-19:hover:not(:disabled) {
+            filter: brightness(1.1);
+            -webkit-filter: brightness(1.1);
+        }
+    
+        .button-19:disabled {
+            cursor: auto;
+        }
+    
+    
+        .buttons {
+            display: flex;
+            justify-content: right;
+            margin-right: 10px
+        }
+    
+        .approveButton {
+            background-color: #4caf50;
+            /* Green */
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    
+        body {
+            padding: 10px;
+        }
+    
+        /* //{background-color: #f44336;} */
+    
+        .rejectButton {
+            background-color: #f44336;
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    
+        .info {
+            display: flex;
+        }
+    
+        .customerInfo {
+            border: 2px solid;
+        }
+    
+        dt {
+            margin-left: 10px;
+        }
+    
+        dd {
+            display: block;
+            margin-left: 2px;
+            margin-right: 10px
+        }
+    
+        h5 {
+            margin-left: 10px;
+        }
+    
+        hr {
+            margin: 10px;
+        }
+    
+        td,
+        th {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+    
+        .billInfo {
+            display: flex;
+            padding-top: 24px;
+            padding-left: 4px;
+            padding-bottom: 24px;
+            text-align: right;
+            justify-content: space-between;
+        }
+    
+        dd.billTotal {
+            margin-left: 10px;
+        }
+    
+        dt.billTotal {
+            margin-left: 10px;
+            padding-right: 10px;
+        }
+    
+        span.billTotal {
+            font-size: 12px;
+            padding: 4px;
+        }
+    
+        div.billTotal {
+            border-right: 1px solid;
+            padding-top: 4px
+        }
+    
+        p.subject {
+            font-size: 20px;
+        }
+    </style>
+    
+    <body>
+        <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
+        <br />
+        <div class="customerInfo">
+            <h5>Customer Details:</h5>
+            <dl class="info">
+                <dt>Customer Info: </dt>
+                <dd>{{customerName}}, {{customerGender}}</dd>
+                <dt>Customer Identifier(UHID): </dt>
+                <dd>{{customerUhid}}</dd>
+                <dt>Contact Info: </dt>
+                <dd>{{customerMobile}}, {{customerEmail}}</dd>
+                <dt>Address: </dt>
+                <dd>{{customerAdress}}</dd>
+            </dl>
+            <hr>
+            <h5>Additonal Information:</h5>
+            <dl class="info">
+                <dt>Remarks: </dt>
+                <dd>{{orderInfo.remarks}}</dd>
+            </dl>
+            <hr>
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Item Details</th>
+                        <th>Maximum Unit Price</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Gross Value</th>
+                        <th>Net Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {{#each orderInfo.lineItems}}
+                    <tr>
+                        <td>1</td>
+                        <td>{{itemName}}</td>
+                        <td>{{maxCustomPrice}}</td>
+                        <td>{{unitPrice}}</td>
+                        <td>{{quantity}}</td>
+                        <td>{{grossValue}}</td>
+                        <td>{{totalAfterDiscount}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+    
+            </table>
+            <div class="billInfo">
+                <div class="billTotal">
+                    <dd class="billTotal">Total Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
+                </div>
+                <!-- <div class="billTotal">
+                    <dd class="billTotal">Amount Due</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
+                </div> -->
+                <div class="buttons">
+                    <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
+                        class="approveButton">Approve</button>
+                    <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject"
+                        class="rejectButton">Reject</button>
+                </div>
+            </div>
+    
+    
+        </div>
+    </body>
+    
+    </html>`
+    var data: any = {
+      customerName: apiSchemaData?.customerInfo?.fullName,
+      customerAge: apiSchemaData?.customerInfo?.age,
+      customerGender: apiSchemaData?.customerInfo?.gender,
+      customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+      customerMobile: apiSchemaData?.customerInfo?.phone,
+      customerEmail: apiSchemaData?.customerInfo?.email,
+      customerAdress: apiSchemaData?.customerInfo?.address,
+
+      orderInfo: {
+        orderID: apiSchemaData?.orderId,
+        orderType: apiSchemaData?.orderType,
+        orderStatus: apiSchemaData?.status,
+        remarks: apiSchemaData?.customPriceRemarks,
+        lineItems: [],
+        totalAmount: apiSchemaData?.totalAmount,
+      },
+    };
+    if (apiSchemaData?.lineItems.length > 0) {
+      apiSchemaData?.lineItems?.map((lineItemsData: any) => {
+        data?.orderInfo?.lineItems.push(lineItemsData);
+      });
+    }
+
+    var template: any = Handlebars.compile(source);
+    let finalTemplateData: any = template(data);
+
+    let emailBody = {
+      emails: [
+        {
+          userReferenceId: apiSchemaData?.customerInfo?.medexUid,
+          templateId: "ahll_order_cancellation_approval",
+          email: "mahithasriarja@gmail.com",
+          subject: "Sample Email",
+          content: String(finalTemplateData),
+        },
+      ],
+    };
+
+    console.log("emailemailemail", emailBody)
+
+    await emailService.sendEmailtoPateint(emailBody);
+ 
+
+
   };
   const updateHandler = async () => {
     let count = 0;
@@ -870,8 +1144,6 @@ const ViewCustomPage = () => {
       return;
     }
 
-    const source = ``
-
     // if(!customPriceRemarks){
     //   setAlertMessageStatus(true);
     //   setAlertMessage("Please Enter Remarks");
@@ -908,12 +1180,10 @@ const ViewCustomPage = () => {
   console.log(apiSchemaData, "SchemaData hakshkda");
 
   const getCreditNoteByPatientId = async () => {
-  
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       apiSchemaData?.customerInfo?.appUserId
     );
-  
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
@@ -921,12 +1191,9 @@ const ViewCustomPage = () => {
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
-
     });
     //setCreditNotePopup(true);
-   
   };
- 
 
   const canceRefund = () => {
     //let orderId = apiSchemaData?.orderId;
@@ -957,7 +1224,7 @@ const ViewCustomPage = () => {
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
-    console.log(items,"items123")
+    console.log(items, "items123");
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
@@ -1016,8 +1283,10 @@ const ViewCustomPage = () => {
       };
 
       const discountApplicableInfo = {
-        isDiscountApplicable:  items?.sku?.isDiscountApplicable,
-        discountPercent:!apiSchemaData?.discountInfo?.planId? items?.sku?.discountPercent:0
+        isDiscountApplicable: items?.sku?.isDiscountApplicable,
+        discountPercent: !apiSchemaData?.discountInfo?.planId
+          ? items?.sku?.discountPercent
+          : 0,
         // discountType: items?.sku?.discountInfo?.discountType,
         // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
@@ -1050,15 +1319,15 @@ const ViewCustomPage = () => {
           ? items?.skuDescription
           : items?.sku?.skuDescription,
         itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
-        serviceType:items?.serviceType,
+        serviceType: items?.serviceType,
         sampleTypeInfo: {
           sampleTypeId: items?.sampleTypeInfo?.sampleTypeId,
-          sampleTypeName:items?.sampleTypeInfo?.sampleTypeName
-        } ,
+          sampleTypeName: items?.sampleTypeInfo?.sampleTypeName,
+        },
         departmentInfo: {
           departmentId: items?.departmentInfo?.departmentId,
-          departmentName:items?.departmentInfo?.departmentName
-        }, 
+          departmentName: items?.departmentInfo?.departmentName,
+        },
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
         inclusions: items?.inclusions ? items?.inclusions : [],
@@ -1100,8 +1369,8 @@ const ViewCustomPage = () => {
 
         discountInfo: discountApplicableInfo,
         contrast: items?.contrast,
-        filmsRequired:items?.filmsRequired,
-        filmsUsed:items?.filmsUsed,
+        filmsRequired: items?.filmsRequired,
+        filmsUsed: items?.filmsUsed,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
@@ -1120,148 +1389,153 @@ const ViewCustomPage = () => {
   };
 
   return (
-    <> <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-      <div>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            apiSchemaData={apiSchemaData}
-            quantity={quantity}
-          />
-        ) : null}
-      </div>
-      <div>
-        {qtyAlert ? (
-          <QantityPopup
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            apiSchemaData={apiSchemaData}
-            quantity={quantity}
-          />
-        ) : null}
-      </div>
-      <div>
-        <CreditNotePopup
-          creditNoteID={creditNoteId}
-          open={creditNotePopup}
-          setOpen={setCreditNotePopup}
-        />
-      </div>
-      <div>
-        <DownloadPopupEstimate
-          orderID={estimateOrderId}
-          open={showEstimatePopup}
-          setOpen={setShowEstimatePopup}
-        />
-      </div>
-      <div className="flex border-b">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          updateHandler={updateHandler}
-          EstimateHandler={EstimateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          setApiSchemaData={setApiSchemaData}
-          approveCustomOrder={approveCustomOrder}
-          checkoutHide={checkoutHide}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-          totalRefundedAmount = {totalRefundedAmount}
-          setTotalRefundedAmount = {setTotalRefundedAmount}
-        />
-        {loading ? <Loader loading={loading} /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-
-      {apiSchemaData?.employerInfo?.employerId === null ||
-      apiSchemaData?.employerInfo?.employerId === undefined ||
-      apiSchemaData?.employerInfo?.employerId === "" ? null : (
-        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-      )}
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
-      {apiSchemaData?.rejectInfo?.rejectedReason ? (
-        <div style={{ marginTop: "0%" }}>
-          <CustomCancelApprovalInfo
-            apiSchemaData={apiSchemaData}
-           // setApiSchemaData={setApiSchemaData}
+    <>
+      {" "}
+      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
+        <div>
+          <DailogBox
+            open={open}
+            setOpen={setOpen}
+            titleDataValue={titleDataValue}
           />
         </div>
-      ) : null}
-
-      <div>
-        {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
-        {apiSchemaData.status === MedexOrderStatus.NEW ? (
-          <BillAddItem
-            searchItemFrom={SearchItemFrom.SKU}
-            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-            onItemSelected={onItemSelected}
+        <div>
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              apiSchemaData={apiSchemaData}
+              quantity={quantity}
+            />
+          ) : null}
+        </div>
+        <div>
+          {qtyAlert ? (
+            <QantityPopup
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              apiSchemaData={apiSchemaData}
+              quantity={quantity}
+            />
+          ) : null}
+        </div>
+        <div>
+          <CreditNotePopup
+            creditNoteID={creditNoteId}
+            open={creditNotePopup}
+            setOpen={setCreditNotePopup}
           />
+        </div>
+        <div>
+          <DownloadPopupEstimate
+            orderID={estimateOrderId}
+            open={showEstimatePopup}
+            setOpen={setShowEstimatePopup}
+          />
+        </div>
+        <div className="flex border-b">
+          <BillActionCenter
+            ApiData={apiSchemaData}
+            updateHandler={updateHandler}
+            EstimateHandler={EstimateHandler}
+            partialAmountChange={partialAmountChange}
+            canceRefund={canceRefund}
+            partialPayHandler={partialPayHandler}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            tableItemData={tableItemData}
+            setApiSchemaData={setApiSchemaData}
+            approveCustomOrder={approveCustomOrder}
+            checkoutHide={checkoutHide}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+            totalRefundedAmount={totalRefundedAmount}
+            setTotalRefundedAmount={setTotalRefundedAmount}
+          />
+          {loading ? <Loader loading={loading} /> : null}
+        </div>
+        <div>
+          <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
+
+        {apiSchemaData?.employerInfo?.employerId === null ||
+        apiSchemaData?.employerInfo?.employerId === undefined ||
+        apiSchemaData?.employerInfo?.employerId === "" ? null : (
+          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+        )}
+        <div>
+          <Reffered
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+          />
+        </div>
+        {apiSchemaData?.rejectInfo?.rejectedReason ? (
+          <div style={{ marginTop: "0%" }}>
+            <CustomCancelApprovalInfo
+              apiSchemaData={apiSchemaData}
+              // setApiSchemaData={setApiSchemaData}
+            />
+          </div>
         ) : null}
-      </div>
-      {/* <div>
+
+        <div>
+          {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
+          {apiSchemaData.status === MedexOrderStatus.NEW ? (
+            <BillAddItem
+              searchItemFrom={SearchItemFrom.SKU}
+              rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+              onItemSelected={onItemSelected}
+            />
+          ) : null}
+        </div>
+        {/* <div>
         {
           ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
 
-      <div>
-        <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          updateHandler={updateHandler}
-          cancelledItems={cancelledItems}
-          setCancelledItems={setCancelledItems}
-        />
-      </div>
+        <div>
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            updateHandler={updateHandler}
+            cancelledItems={cancelledItems}
+            setCancelledItems={setCancelledItems}
+          />
+        </div>
 
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          ApiData={apiSchemaData}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-          totalRefundableAmount={totalRefundableAmount}
-          setTotalRefundableAmount={setTotalRefundableAmount}
-          totalRefundedAmount={totalRefundedAmount}
-          setTotalRefundedAmount={setTotalRefundedAmount}
-          cancelledItems={cancelledItems}
-        />
-      </div>
+        <div>
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            hidecancel={hidecancel}
+            ApiData={apiSchemaData}
+            mappedItems={mappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+            totalRefundableAmount={totalRefundableAmount}
+            setTotalRefundableAmount={setTotalRefundableAmount}
+            totalRefundedAmount={totalRefundedAmount}
+            setTotalRefundedAmount={setTotalRefundedAmount}
+            cancelledItems={cancelledItems}
+          />
+        </div>
 
-      {/* <div>
+        {/* <div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
