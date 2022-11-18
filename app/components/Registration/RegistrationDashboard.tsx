@@ -712,6 +712,12 @@ console.log(sponsorsList,"sposer list data model")
       setGender("female");
       setDisableGenderRadioButtons(true)
     }
+    if(e?.target?.value== 'Dr' || e?.target?.value=='Master' || e?.target?.value=='Baby'){
+      generalDetails.gender = "";
+      schemaData.appUserInfo.gender = generalDetails.gender;
+      setGender("");
+      setDisableGenderRadioButtons(false)
+    }
   };
   let isValid;
   let aadharArray: any;
@@ -910,7 +916,7 @@ console.log(sponsorsList,"sposer list data model")
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-8">
 
-                    <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label htmlFor="uhid" className="block text-xs font-medium text-blue-500">
                         Prism UHID
                       </label>
@@ -918,7 +924,7 @@ console.log(sponsorsList,"sposer list data model")
                         type="text"
                         name="uhid"
                         id="uhid"
-                        className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                        className="block w-full pt-4 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
                         placeholder="Prism UHID"
                         value={prismUHID}
                         disabled
