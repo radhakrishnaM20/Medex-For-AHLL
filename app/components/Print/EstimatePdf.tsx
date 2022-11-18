@@ -223,9 +223,9 @@ const EstimatePdf = ({
               : {dateNew(estimateData?.customerInfo?.dobInEpoch)} /{" "}
               {estimateData?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Date</div>
+            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
-              : {date + "/" + month + "/" + year}
+              : {dateNew(estimateData?.changelog?.[0]?.updatedAt)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
@@ -254,7 +254,7 @@ const EstimatePdf = ({
           <div className="grid grid-cols-4 gap-4 mt-1 mb-1 pb-4">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.medexUid}{" "}
+              : {estimateData?.customerInfo?.appUserDisplayId}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Referral Type</div>
             <div className="text-s font-serif">
@@ -299,35 +299,35 @@ const EstimatePdf = ({
               <tbody>
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif">{index + 1}</td>
-                    <td className="pl-5 pt-3 text-start text-s font-serif">
+                    <td className="pt-3 text-s font-serif text-center">{index + 1}</td>
+                    <td className="pl-8 pt-3 text-start text-s font-serif">
                       {estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                         ? estimateData?.lineItems?.[0]?.rateCardInfo
                             ?.rateCardName
                         : <span className="flex flex-start">{"--"}</span>}
                     </td>
-                    <td className="flex-start pt-3 text-s font-serif">
-                      {item?.group?.groupName}
+                    <td className="text-center flex-start pt-3 text-s font-serif">
+                      {item?.group?.groupName ? item?.group?.groupName :  "--"}
                     </td>
-                    <td className="pl-5 text-start pt-3 text-s font-serif">
-                      {item?.subGroup?.subGroupName}
+                    <td className=" text-center pt-3 text-s font-serif">
+                      {item?.subGroup?.subGroupName ?item?.subGroup?.subGroupName : "--"}
                     </td>
-                    <td className="pt-3 text-start pl-5 text-s font-serif">
+                    <td className="pt-3 text-center pl-5 text-s font-serif">
                       {item?.itemName}
                     </td>
-                    <td className="pt-3 text-start pl-5 text-s font-serif">
+                    <td className="pt-3 text-center text-s font-serif">
                       {item?.unitPrice}
                     </td>
-                    <td className="pt-3 text-start pl-5 text-s font-serif">
+                    <td className="pt-3 text-center text-s font-serif">
                       {item?.quantity}
                     </td>
-                    <td className="pt-3 pl-5 text-start text-s font-serif">
+                    <td className="pt-3 pl-5 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
                     </td>
-                    <td className="text-start pl-5 pt-3 text-s font-serif">
+                    <td className="text-center pl-5 pt-3 text-s font-serif">
                       {item?.taxAmount}
                     </td>
-                    <td className="pt-3 text-s font-serif text-start pl-5">
+                    <td className="pt-3 text-center text-s font-serif pl-5">
                       {item?.netValue}
                     </td>
                   </tr>
