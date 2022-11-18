@@ -259,8 +259,13 @@ class AHLLBilling {
       data,
     })
   }
-
+  updateOrderCancellationApproval(orderId:string,emailId:string,approvalType:string){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      // url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateConsultion}/${orderId}/${lineItemId}/${itemId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateOrderCancellationApproval}/${orderId}/${emailId}/${approvalType}`
+    })
+  }
 }
-
 const ahllbillingService = new AHLLBilling();
 export default ahllbillingService;
