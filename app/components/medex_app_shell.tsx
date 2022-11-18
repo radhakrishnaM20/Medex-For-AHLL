@@ -363,7 +363,7 @@ function MedeXAppShell({
             <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
 
               <h4 className="text-xl font-bold leading-7 text-white sm:leading-9 sm:truncate">
-                Hello,{loggedInUser?.firstName} {loggedInUser?.lastName}
+               {loggedInUser?.firstName} {loggedInUser?.lastName}
               </h4>
               <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
                 <dt className="sr-only">Company</dt>
