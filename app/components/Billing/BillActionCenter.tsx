@@ -839,7 +839,7 @@ const BillActionCenter = ({
 
 
       totalAmount: ApiData?.totalAmount,
-      afterDiscountAmount: 2360,
+      afterDiscountAmount: ApiData?.totalAfterDiscount,
       amountSponsored: 0,
       amountPaid: ApiData?.totalPaidAmount,
       refundedAmount: 0,
