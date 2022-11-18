@@ -187,10 +187,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
     <>
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
-          {/* <img
+          <img
             className="h-32 lg:-ml-16"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
-          /> */}
+          />
           <img
             className="w-80 h-32 lg:-mr-10"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
