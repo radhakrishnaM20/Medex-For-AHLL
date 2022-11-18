@@ -868,12 +868,18 @@ console.log(sponsorsList,"sposer list data model")
   console.log(userGender, "thisisusergender");
   console.log(schemaData, "schema data ");
 
-  const getpatientName = (e: any) => {
+  const getPatientName = (e: any) => {
     let tempSchemaData = { ...schemaData };
     let firstName = e.target.value;
     tempSchemaData.appUserInfo.firstName = e.target.value;
     setSchemaData(tempSchemaData);
   };
+
+  const getMiddlename=(e:any)=>{
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.appUserInfo.middleName = e.target.value;
+    setSchemaData(tempSchemaData);
+  }
 
   const getLastName = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -1036,7 +1042,7 @@ console.log(sponsorsList,"sposer list data model")
                             type="text"
                             name="firstName"
                             pattern="^[a-zA-Z]+$"
-                            onChangeCapture={(e) => getpatientName(e)}
+                            onChangeCapture={(e) => getPatientName(e)}
                             disabled={disabled}
                             id="firstName"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1069,13 +1075,14 @@ console.log(sponsorsList,"sposer list data model")
                             pattern="^[a-zA-Z]+$"
                             id="middleName"
                             disabled={disabled}
-                            onChange={(e) => {
-                              setGeneralDetails({
-                                ...generalDetails,
-                                middleName: e.target.value,
-                              });
-                              field.onChange(e.target.value);
-                            }}
+                            onChangeCapture={(e)=>getMiddlename(e)}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     middleName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             placeholder="Middle Name"
                             value={field?.value}
