@@ -984,7 +984,7 @@ const ViewCustomPage = () => {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
           email: "mahithasriarja@gmail.com",
-          subject: "costumpage Email",
+          subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
