@@ -765,7 +765,7 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "jyothi.raghusala1998@gmail.com",
+          email: "mahithasriarja@gmail.com",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
