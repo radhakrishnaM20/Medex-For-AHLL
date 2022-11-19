@@ -193,28 +193,24 @@ const CreditNotePdf = ({
           </div>
         </div>
         <div className="pt-4">
-          <div className="grid grid-cols-4 gap-4  mb-2">
+        <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.fullName}
             </div>
-            <div className="font-semibold text-s font-serif">Email</div>
-            <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.email}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mb-2">
-            <div className="font-semibold text-s font-serif">Age/Gender</div>
+            <div className="font-semibold text-s font-serif">Bill No.</div>
+            <div className="text-s font-serif">: {creditNote?.orderId}</div>
+            <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {dateNew(creditNote?.customerInfo?.dobInEpoch)} /{" "}
               {creditNote?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Created Date</div>
+            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
-              : {dateNew(creditNote?.createdAt)}
+              : {dateNew(creditNote?.changelog?.[0]?.updatedAt)}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mb-2">
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Contact No</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.phone}
@@ -227,7 +223,7 @@ const CreditNotePdf = ({
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.address}
@@ -237,33 +233,16 @@ const CreditNotePdf = ({
               : {creditNote?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 pb-2">
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.appUserDisplayId}{" "}
+              : {creditNote?.customerInfo?.appUserDisplayId}
             </div>
-            <div className="font-semibold text-s font-serif">Referral Type</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {creditNote?.referralInfo?.referrerType == "Doctor"
-                ? creditNote?.referralInfo?.referrerType
-                : "--"}
+            <div className="font-semibold text-s font-serif">
+              Emp No/Auth Code
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 pb-2">
-            <div className="font-semibold text-s font-serif">Employer Id</div>
             <div className="text-s font-serif">
-              :{" "}
-              {creditNote?.employerInfo?.employerId
-                ? creditNote?.employerInfo?.employerId
-                : "--"}{" "}
-            </div>
-            <div className="font-semibold text-s font-serif">Employer Name</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {creditNote?.employerInfo?.employerName
-                ? creditNote?.employerInfo?.employerName
-                : "--"}
+              : {creditNote?.employerInfo?.employerId}
             </div>
           </div>
           <div>
