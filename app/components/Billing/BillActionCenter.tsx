@@ -909,7 +909,7 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "hemichand.y@hng.co.in",
+          email: "mahithasriarja@gmail.com",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
