@@ -234,7 +234,7 @@ const CreditNotePdf = ({
               : {creditNote?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {creditNote?.orderId}</div>
+            <div className="text-s font-serif">: {creditNote?.displayCreditNoteId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {epochAge} /{" "}

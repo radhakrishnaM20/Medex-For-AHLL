@@ -288,7 +288,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {invoiceData?.employerInfo?.employerId}
+              : {invoiceData?.employerInfo?.employeeId ? invoiceData?.employerInfo?.employeeId : "--"}
             </div>
           </div>
           <div>
