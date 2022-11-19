@@ -358,7 +358,7 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-cyan-600 m-2 hover:bg-sky-700 rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
+            <div className="bg-cyan-600 m-2 cursor-pointer hover:bg-sky-700 rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
             <Link href="/resource/profile">
             <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
 

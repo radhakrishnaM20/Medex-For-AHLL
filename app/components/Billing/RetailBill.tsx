@@ -86,6 +86,8 @@ const RetailBill = () => {
   const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
+    const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+
 
   let estimateRoutingStatus = false;
 
@@ -1552,6 +1554,8 @@ const RetailBill = () => {
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
+                itemsFromRateCard={itemsFromRateCard}
+                setItemsFromRateCard={setItemsFromRateCard}
               />
             ) : null}
           </div>
@@ -1584,6 +1588,8 @@ const RetailBill = () => {
               setTableItemData={setTableItemData}
               mappedItems={mappedItems}
               setMappedItems={setMappedItems}
+              itemsFromRateCard={itemsFromRateCard}
+              setItemsFromRateCard={setItemsFromRateCard}
             />
           ) : null}
 
