@@ -3,11 +3,12 @@ import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
 import ahllbillingService from "../../services/ahllbilling.service";
-import { dateNew } from "../Billing/ReUsableFunctions";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
+import moment from "moment";
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [loading, setLoading] = useState(false);
@@ -21,6 +22,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [epochAge, setEpochAge] = useState<any>();
 
   let localTotalPaidAmount = 0;
 
@@ -180,8 +182,42 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
       0
     );
   }
-
   console.log(localTotalPaidAmount, "tempTotalPaidAmount");
+
+  useEffect(() => {
+    getAgeFromEpoch();
+  }, [invoiceData]);
+
+  const getAgeFromEpoch = () => {
+    let ageInEpoch;
+
+    //invoiceData?.customerInfo?.dobInEpoch
+    if (invoiceData?.customerInfo?.dobInEpoch) {
+      const birthYear =
+        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+
+      const birtyMonth = new Date(
+        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+      ).getMonth();
+      const birtydate = new Date(
+        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+      ).getDate();
+      const today = new Date();
+      console.log(birthYear, today, "dates details", birthYear);
+      ageInEpoch = today.getFullYear() - birthYear;
+      const m = today.getMonth() - birtyMonth;
+      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+        ageInEpoch--;
+      }
+      ageInEpoch = Number(ageInEpoch);
+      setEpochAge(ageInEpoch);
+      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+      return ageInEpoch;
+    }
+  };
+
+  console.log(epochAge, "thisaGE");
 
   return (
     <>
@@ -215,11 +251,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               : {invoiceData?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {invoiceData?.orderId}</div>
+            <div className="text-s font-serif">: {invoiceData?.orderDisplayId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
-              : {dateNew(invoiceData?.customerInfo?.dobInEpoch)} /{" "}
-              {invoiceData?.customerInfo?.gender}{" "}
+              : {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
@@ -258,7 +293,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {invoiceData?.employerInfo?.employeeId ? invoiceData?.employerInfo?.employeeId : "--"}
+              :{" "}
+              {invoiceData?.employerInfo?.employeeId
+                ? invoiceData?.employerInfo?.employeeId
+                : "--"}
             </div>
           </div>
           <div>
@@ -413,7 +451,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     {dateNew(data?.paymentDate)}
                   </div>
                   <div className="lg:w-44 sm:w-32 ml-8 text-s font-serif text-right">
-                    {data?.gatewayReferenceNo ? data?.gatewayReferenceNo : "--"}
+                    {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
                   <div className=" ml-4 lg:w-28 sm:w-20 text-s font-serif text-center ">
                     {data?.paymentMethod}
@@ -449,7 +487,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   {invoiceData?.amountPaid}
                 </div>
               </div>
-            
+
               <div className="flex m-2">
                 <div className="text-s ml-6 font-serif font-bold text-gray-800 font-serif">
                   Total Discount :
@@ -468,10 +506,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
               <div className="flex m-2">
                 <div className="text-s font-serif font-bold text-gray-800 font-serif">
-                  Patient Due :  
+                  Patient Due :
                 </div>
                 <div className="text-s font-serif text-gray-600 ml-14">
-                  {(invoiceData?.totalAmount - localTotalPaidAmount ) }
+                  {invoiceData?.totalAmount - localTotalPaidAmount}
                 </div>
               </div>
             </div>

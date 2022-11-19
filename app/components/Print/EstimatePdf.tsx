@@ -34,6 +34,7 @@ const EstimatePdf = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [estimateData, setEstimateData] = useState<any>("");
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [epochAge, setEpochAge] = useState<any>();
 
   let date, month, year;
 
@@ -173,8 +174,40 @@ const EstimatePdf = ({
         : "";
     return str;
   }
-
   console.log(estimateData, "thisistheestimatedta");
+
+  useEffect(() => {
+    getAgeFromEpoch();
+  }, [estimateData]);
+
+  const getAgeFromEpoch = () => {
+    let ageInEpoch;
+
+    //invoiceData?.customerInfo?.dobInEpoch
+    if (estimateData?.customerInfo?.dobInEpoch) {
+      const birthYear =
+        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+        new Date(dateNew(estimateData?.customerInfo?.dobInEpoch)).getFullYear();
+
+      const birtyMonth = new Date(
+        dateNew(estimateData?.customerInfo?.dobInEpoch)
+      ).getMonth();
+      const birtydate = new Date(
+        dateNew(estimateData?.customerInfo?.dobInEpoch)
+      ).getDate();
+      const today = new Date();
+      console.log(birthYear, today, "dates details", birthYear);
+      ageInEpoch = today.getFullYear() - birthYear;
+      const m = today.getMonth() - birtyMonth;
+      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+        ageInEpoch--;
+      }
+      ageInEpoch = Number(ageInEpoch);
+      setEpochAge(ageInEpoch);
+      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+      return ageInEpoch;
+    }
+  };
 
   return (
     <>
@@ -210,10 +243,10 @@ const EstimatePdf = ({
               : {estimateData?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {estimateData?.orderId}</div>
+            <div className="text-s font-serif">: {estimateData?.orderDisplayId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
-              : {dateNew(estimateData?.customerInfo?.dobInEpoch)} /{" "}
+              : {epochAge} /{" "}
               {estimateData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
@@ -253,7 +286,7 @@ const EstimatePdf = ({
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {estimateData?.employerInfo?.employerId}
+              : {estimateData?.employerInfo?.employeeId ? estimateData?.employerInfo?.employeeId : "--"}
             </div>
           </div>
           <div>
