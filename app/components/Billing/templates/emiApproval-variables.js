@@ -6,7 +6,7 @@ const emiApprovalVariables = {
     customerMobile:"",
     customerEmail:"",
     customerAdress:"",
-
+    
     emiSponsor:"",
     remarks:"",
     emiReqRaisedAt:"",
