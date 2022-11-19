@@ -22,7 +22,7 @@ const EmiDialog = ({
     const [loading, setLoading] = useState(false);
 
     const loggedInUserPreferences: any = useAppSelector(
-        (state) => state.preferences
+        (state: any) => state.preferences
     );
     console.log("loggedInUserPreferences", loggedInUserPreferences);
     const preference = loggedInUserPreferences.find(

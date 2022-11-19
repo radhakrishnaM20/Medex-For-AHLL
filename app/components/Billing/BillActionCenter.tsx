@@ -377,12 +377,9 @@ const BillActionCenter = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch
-          ? ApiData?.customerInfo?.dobInEpoch
-          : "",
-        gender: ApiData?.customerInfo?.gender
-          ? ApiData?.customerInfo?.gender
-          : "",
+        age: ApiData?.customerInfo?.age,
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+        gender: ApiData?.customerInfo?.gender ? ApiData?.customerInfo?.gender : "",
         email: ApiData?.customerInfo?.email,
         phone: ApiData?.customerInfo?.phone,
         address: ApiData?.customerInfo?.address,
@@ -681,6 +678,7 @@ const BillActionCenter = ({
    
 </html>`;
 
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       customerAge: ApiData?.customerInfo?.age,
@@ -812,7 +810,7 @@ const BillActionCenter = ({
       updateHandler();
     }
   };
-  const sponsorApprove = () => {
+  const sponsorApprove = async () => {
     console.log(ApiData, `sponsorApprove1212`);
     if (
       !ApiData?.sponsorInfo?.sponsorName ||
@@ -833,6 +831,322 @@ const BillActionCenter = ({
         }
       });
     }
+    var source = `<!DOCTYPE html>
+    <html>
+    <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        .button-19:after {
+            background-clip: padding-box;
+            background-color: #1CB0F6;
+            border: solid transparent;
+            border-radius: 16px;
+            border-width: 0 0 4px;
+            bottom: -4px;
+            content: "";
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            z-index: -1;
+        }
+    
+        .button-19:main,
+        .button-19:focus {
+            user-select: auto;
+        }
+    
+        .button-19:hover:not(:disabled) {
+            filter: brightness(1.1);
+            -webkit-filter: brightness(1.1);
+        }
+    
+        .button-19:disabled {
+            cursor: auto;
+        }
+    
+    
+        .buttons {
+            display: flex;
+            justify-content: right;
+            margin-right: 10px
+        }
+    
+        .approveButton {
+            background-color: #4caf50;
+            /* Green */
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    
+        body {
+            padding: 10px;
+        }
+    
+        /* //{background-color: #f44336;} */
+    
+        .rejectButton {
+            background-color: #f44336;
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    
+        .info {
+            display: flex;
+        }
+    
+        .customerInfo {
+            border: 2px solid;
+        }
+    
+        dt {
+            margin-left: 10px;
+        }
+    
+        dd {
+            display: block;
+            margin-left: 2px;
+            margin-right: 10px
+        }
+    
+        h5 {
+            margin-left: 10px;
+        }
+    
+        hr {
+            margin: 10px;
+        }
+    
+        td,
+        th {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+    
+        .billInfo {
+            display: flex;
+            padding-top: 24px;
+            padding-left: 4px;
+            padding-bottom: 24px;
+            text-align: right;
+            justify-content: space-between;
+        }
+    
+        dd.billTotal {
+            margin-left: 10px;
+        }
+    
+        dt.billTotal {
+            margin-left: 10px;
+            padding-right: 10px;
+        }
+    
+        span.billTotal {
+            font-size: 12px;
+            padding: 4px;
+        }
+    
+        div.billTotal {
+            border-right: 1px solid;
+            padding-top: 4px
+        }
+    
+        p.subject {
+            font-size: 20px;
+        }
+    </style>
+    
+    <body>
+        <p class="subject">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
+        <br />
+        <div class="customerInfo">
+            <h5>Customer Details:</h5>
+            <dl class="info">
+          <dt>Customer Info: </dt>
+          <dd>{{customerName}}, {{customerAge}} ,{{customerGender}} </dd>
+          <dt>Customer Identifier(UHID): </dt>
+          <dd>{{customerUhid}}</dd>
+          <dt>Contact Info: </dt>
+          <dd>{{customerMobile}}, {{customerEmail}}</dd>
+          <dt>Address: </dt>
+          <dd>{{customerAdress}}</dd>
+      </dl>
+            <hr>
+            <h5>Additonal Information:</h5>
+            <dl class="info">
+                <dt>Sponsor Name: </dt>
+                <dd>{{orderInfo.emiSponsor}}</dd>
+                <dt>Remarks: </dt>
+                <dd>{{orderInfo.remarks}}</dd>
+                <dt>EMI Request Raised At: </dt>
+                <dd>{{orderInfo.emiReqRaisedAt}}</dd>
+            </dl>
+    
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Item Details</th>
+                        <th>Rate Card</th>
+                        <!-- <th>Package Name</th> -->
+                        <th>Item Status</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Discount</th>
+                        <!-- <th>Maximum Unit Price</th> -->
+                        <th>Gross Value</th>
+                        <th>Discounted Gross</th>
+                        <th>Tax Amount</th>
+                        <!-- <th>Sponsored Amount(Percent)</th> -->
+                        <th>Net Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {{#each orderInfo.lineItems}}
+                    <tr>
+                        <td>1</td>
+                        <td>{{itemName}}
+                            {{groupName}}
+                            {{subGroupName}}</td>
+                        <!-- <td>Lab Tests</td> -->
+                        <td>{{rateCardInfo.rateCardName}} </td>
+                        <td>{{status}} </td>
+                        <td>{{unitPrice}}</td>
+                        <td>{{quantity}}</td>
+                        <td>{{discountInfo.discountPercent}} </td>
+                        <!-- <td>Max unit price custom</td> -->
+                        <td>{{unitPrice}}</td>
+                        <td>{{discountedGross}} </td>
+                        <td>{{taxAmount}}</td>
+                        <!-- <td>118(10%)</td> -->
+                        <td>{{totalAfterDiscount}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+    
+            </table>
+            <div class="billInfo">
+                <div class="billTotal">
+                    <dd class="billTotal">Total Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">After Discount Amount</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.afterDiscountAmount}}</dt>
+                </div>
+                <div class="billTotal">
+                    <dd class="billTotal">Amount Paid</dd>
+                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.amountPaid}}</dt>
+                </div>
+               
+                    <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
+                        class="approveButton">Approve</button>
+                    <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject"
+                        class="rejectButton">Reject</button>
+                </div>
+            </div>
+    
+    
+        </div>
+    </body>
+    
+    </html>`;
+    var data: any = {
+      customerName: ApiData?.customerInfo?.fullName,
+      customerAge: ApiData?.customerInfo?.age,
+      customerGender: ApiData?.customerInfo?.gender,
+      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      customerMobile: ApiData?.customerInfo?.phone,
+      customerEmail: ApiData?.customerInfo?.email,
+      customerAdress: ApiData?.customerInfo?.address,
+
+      orderInfo: {
+      
+        orderID: ApiData?.orderId,
+        orderType: ApiData?.orderType,
+        orderStatus: ApiData?.status,
+        emiSponsor: ApiData?.sponsorInfo?.sponsorName,
+        remarks: ApiData?.sponsorInfo?.instructions,
+        emiReqRaisedAt: ApiData?.sponsorInfo?.raisedAt,
+
+        // lineItems: {
+        //     itemName: "",
+        //     groupName: "",
+        //     subGroupName: "",
+        //     rateCard: "",
+        //     packageName: "",
+        //     lineItemStatus: "",
+
+        //     unitPrice: 0,
+        //     quantity: 0,
+        //     discountVal: 0,
+        //     gross: 0,
+        //     discountedGross: 0,
+        //     taxAmount: 0,
+        //     sponsoredAmount: 0,
+        //     netValue: 0,
+        // },
+
+        lineItems: [],
+
+        totalAmount: ApiData?.totalAmount,
+        afterDiscountAmount: ApiData?.totalAfterDiscount,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid: ApiData?.totalPaidAmount,
+        refundedAmount: 0,
+        refundableAmount: 0,
+      },
+    };
+    if (ApiData?.lineItems.length > 0) {
+      ApiData?.lineItems?.map((lineItemsData: any) => {
+        data?.orderInfo?.lineItems.push(lineItemsData);
+        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
+          console.log(data?.orderInfo?.cancelledLineItems, "CANCEL_REQUESTED");
+        }
+      });
+    }
+
+    var template: any = Handlebars.compile(source);
+    let finalTemplateData: any = template(data);
+
+    let emailBody = {
+      emails: [
+        {
+          userReferenceId: ApiData?.customerInfo?.medexUid,
+          templateId: "ahll_emi_approval",
+          email: "mahithasriarja@gmail.com",
+          subject: "Sample Email",
+          content: String(finalTemplateData),
+        },
+      ],
+    };
+    await emailService.sendEmailtoPateint(emailBody);
+
+    console.log(ApiData, "emp approval data");
   };
 
   const customApproveHandler = () => {
