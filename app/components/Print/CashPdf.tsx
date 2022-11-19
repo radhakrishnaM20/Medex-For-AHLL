@@ -10,6 +10,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 
+
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -204,25 +205,21 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           </div>
         </div>
         <div className="lg:mt-6">
-          <div className="grid grid-cols-4 gap-4 mb-2">
+        <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
             </div>
-            <div className="font-semibold text-s font-serif">Email</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.email}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
-            <div className="font-semibold text-s font-serif">Age/Gender</div>
+            <div className="font-semibold text-s font-serif">Bill No.</div>
+            <div className="text-s font-serif">: {invoiceData?.orderId}</div>
+            <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {dateNew(invoiceData?.customerInfo?.dobInEpoch)} /{" "}
               {invoiceData?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Date</div>
+            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
-              : {date + "/" + month + "/" + year}
+              : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
@@ -230,19 +227,34 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.phone}
             </div>
+            <div className="font-semibold text-s font-serif">Referred by</div>
+            <div className="text-s font-serif">
+              :{" "}
+              {invoiceData?.referralInfo?.referrerType == "Doctor"
+                ? invoiceData?.referralInfo?.referrerName
+                : "--"}
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.address}
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-1 mb-1">
-            <div className="font-semibold text-s font-serif">UHID</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.medexUid}{" "}
-            </div>
             <div className="font-semibold text-s font-serif">Center</div>
             <div className="text-s font-serif">
               : {invoiceData?.facilityInfo?.facilityName}
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+            <div className="font-semibold text-s font-serif">UHID</div>
+            <div className="text-s font-serif">
+              : {invoiceData?.customerInfo?.appUserDisplayId}
+            </div>
+            <div className="font-semibold text-s font-serif">
+              Emp No/Auth Code
+            </div>
+            <div className="text-s font-serif">
+              : {invoiceData?.employerInfo?.employerId}
             </div>
           </div>
           <div>
@@ -317,7 +329,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Amount in Rupees:
               </span>
               <span className="pl-3 text-s font-serif">
-                {inWords(invoiceData?.totalAmount)}
+                {inWords(invoiceData?.totalAfterDiscount)}
               </span>
             </div>
             <div className="mr-14">
