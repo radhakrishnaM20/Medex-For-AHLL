@@ -825,6 +825,7 @@ const BillActionCenter = ({
    
     </html>`;
 
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       customerAge: ApiData?.customerInfo?.age,
@@ -1232,6 +1233,7 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
 
       orderInfo: {
+      
         orderID: ApiData?.orderId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
