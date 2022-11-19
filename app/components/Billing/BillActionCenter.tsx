@@ -1000,7 +1000,7 @@ const BillActionCenter = ({
         <h5>Additonal Information:</h5>
         <dl class="info">
             <dt>Discount Plan Details: </dt>
-            <dd>Referral Discount</dd>
+            <dd>orderInfo.discountName</dd>
             
         </dl>
         <table>
@@ -1060,7 +1060,7 @@ const BillActionCenter = ({
             </div>
             <div class="billTotal">
                 <dd class="billTotal">Amount Due</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.amountPaid}}</dt>
+                <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.amountDue}}</dt>
             </div>
             <div class="buttons">
                 <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
@@ -1092,8 +1092,13 @@ const BillActionCenter = ({
 
       lineItems: [],
 
-      totalAmount: ApiData?.totalAmount,
+      discountName: ApiData?.discountInfo?.discountInfo?.planName,
+
+        totalAmount: ApiData?.totalAmount,
         afterDiscountAmount: ApiData?.totalAfterDiscount,
+        amountPaid: ApiData?.totalPaidAmount,
+        // amountDue: ApiData?.customerToPay,
+
       },
     };
 
