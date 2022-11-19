@@ -204,21 +204,14 @@ const EstimatePdf = ({
           </div>
         </div>
         <div className="">
-          <div className="grid grid-cols-4 gap-4  mb-2">
+        <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {estimateData?.customerInfo?.fullName}
             </div>
-            <div className="font-semibold text-s font-serif">Email</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {estimateData?.customerInfo?.email
-                ? estimateData?.customerInfo?.email
-                : "--"}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
-            <div className="font-semibold text-s font-serif">Age/Gender</div>
+            <div className="font-semibold text-s font-serif">Bill No.</div>
+            <div className="text-s font-serif">: {estimateData?.orderId}</div>
+            <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {dateNew(estimateData?.customerInfo?.dobInEpoch)} /{" "}
               {estimateData?.customerInfo?.gender}{" "}
@@ -241,7 +234,7 @@ const EstimatePdf = ({
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-1 mb-1">
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {estimateData?.customerInfo?.address}
@@ -251,17 +244,16 @@ const EstimatePdf = ({
               : {estimateData?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-1 mb-1 pb-4">
+          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.appUserDisplayId}{" "}
+              : {estimateData?.customerInfo?.appUserDisplayId}
             </div>
-            <div className="font-semibold text-s font-serif">Referral Type</div>
+            <div className="font-semibold text-s font-serif">
+              Emp No/Auth Code
+            </div>
             <div className="text-s font-serif">
-              :{" "}
-              {estimateData?.referralInfo?.referrerType == "Doctor"
-                ? estimateData?.referralInfo?.referrerType
-                : "--"}
+              : {estimateData?.employerInfo?.employerId}
             </div>
           </div>
           <div>
@@ -421,7 +413,7 @@ const EstimatePdf = ({
                 Amount in Rupees:
               </span>
               <span className="pl-2 text-s font-serif">
-                {inWords(estimateData?.totalAmount)}
+                {inWords(estimateData?.customerToPay)}
               </span>
             </div>
             <div className="mr-4 text-xs">
