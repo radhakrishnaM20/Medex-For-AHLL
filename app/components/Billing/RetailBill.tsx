@@ -1055,11 +1055,11 @@ const RetailBill = () => {
         discountType: item?.discountInfo?.discountType,
         discountValue: item?.discountInfo?.discountValue,
       },
-      approvalRequiered: item?.approvalRequiered,
-      documentsRequired: item?.documentsRequired,
+      isApprovalRequired: item?.isApprovalRequired,
+      isDocumentsRequired: item?.isDocumentsRequired,
     };
     // console.log(item, "discount info in apply discount");
-    if (item?.approvalRequiered === true) {
+    if (item?.isApprovalRequired === true) {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
     } else {
