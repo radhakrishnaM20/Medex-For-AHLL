@@ -849,211 +849,104 @@ const ViewCustomPage = () => {
             window.open(url);
         }
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <style>
-        .button-19:after {
-            background-clip: padding-box;
-            background-color: #1CB0F6;
-            border: solid transparent;
-            border-radius: 16px;
-            border-width: 0 0 4px;
-            bottom: -4px;
-            content: "";
-            left: 0;
-            position: absolute;
-            right: 0;
-            top: 0;
-            z-index: -1;
-        }
-    
-        .button-19:main,
-        .button-19:focus {
-            user-select: auto;
-        }
-    
-        .button-19:hover:not(:disabled) {
-            filter: brightness(1.1);
-            -webkit-filter: brightness(1.1);
-        }
-    
-        .button-19:disabled {
-            cursor: auto;
-        }
-    
-    
-        .buttons {
-            display: flex;
-            justify-content: right;
-            margin-right: 10px
-        }
-    
-        .approveButton {
-            background-color: #4caf50;
-            /* Green */
-            border: none;
-            color: white;
-            padding: 15px 32px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-    
-        body {
-            padding: 10px;
-        }
-    
-        /* //{background-color: #f44336;} */
-    
-        .rejectButton {
-            background-color: #f44336;
-            border: none;
-            color: white;
-            padding: 15px 32px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-    
-        .info {
-            display: flex;
-        }
-    
-        .customerInfo {
-            border: 2px solid;
-        }
-    
-        dt {
-            margin-left: 10px;
-        }
-    
-        dd {
-            display: block;
-            margin-left: 2px;
-            margin-right: 10px
-        }
-    
-        h5 {
-            margin-left: 10px;
-        }
-    
-        hr {
-            margin: 10px;
-        }
-    
-        td,
-        th {
-            border: 1px solid #dddddd;
-            text-align: left;
-            padding: 8px;
-        }
-    
-        .billInfo {
-            display: flex;
-            padding-top: 24px;
-            padding-left: 4px;
-            padding-bottom: 24px;
-            text-align: right;
-            justify-content: space-between;
-        }
-    
-        dd.billTotal {
-            margin-left: 10px;
-        }
-    
-        dt.billTotal {
-            margin-left: 10px;
-            padding-right: 10px;
-        }
-    
-        span.billTotal {
-            font-size: 12px;
-            padding: 4px;
-        }
-    
-        div.billTotal {
-            border-right: 1px solid;
-            padding-top: 4px
-        }
-    
-        p.subject {
-            font-size: 20px;
-        }
-    </style>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
     <body>
         <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
         <br />
         <div class="customerInfo">
-            <h5>Customer Details:</h5>
-            <dl class="info">
-                <dt>Customer Info: </dt>
-                <dd>{{customerName}}, {{customerGender}}</dd>
-                <dt>Customer Identifier(UHID): </dt>
-                <dd>{{customerUhid}}</dd>
-                <dt>Contact Info: </dt>
-                <dd>{{customerMobile}}, {{customerEmail}}</dd>
-                <dt>Address: </dt>
-                <dd>{{customerAdress}}</dd>
-            </dl>
+            <h5 style="font-size:16px">Customer Details:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerName}}, {{customerGender}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Identifier(UHID) </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerUhid}} </p>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Contact Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerMobile}}, {{customerEmail}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Address </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerAdress}} </p>
+              </div>
+            </div>
             <hr>
-            <h5>Additonal Information:</h5>
-            <dl class="info">
-                <dt>Remarks: </dt>
-                <dd>{{orderInfo.remarks}}</dd>
-            </dl>
+            <h5 style="font-size:16px">Additonal Information:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Remarks </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.remarks}} </p>
+              </div>
+            </div>  
             <hr>
-            <table>
+            <table style="width:100%; margin-top:20px;">
                 <thead>
                     <tr>
-                        <th>S.No</th>
-                        <th>Item Details</th>
-                        <th>Maximum Unit Price</th>
-                        <th>Unit Price</th>
-                        <th>Quantity</th>
-                        <th>Gross Value</th>
-                        <th>Net Value</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                {{#each orderInfo.lineItems}}
+                 {{#each orderInfo.lineItems}}
                     <tr>
-                        <td>1</td>
-                        <td>{{itemName}}</td>
-                        <td>{{maxCustomPrice}}</td>
-                        <td>{{unitPrice}}</td>
-                        <td>{{quantity}}</td>
-                        <td>{{grossValue}}</td>
-                        <td>{{totalAfterDiscount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{grossValue}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                     </tr>
                     {{/each}}
                 </tbody>
-    
             </table>
-            <div class="billInfo">
-                <div class="billTotal">
-                    <dd class="billTotal">Total Amount</dd>
-                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
-                </div>
-                <!-- <div class="billTotal">
-                    <dd class="billTotal">Amount Due</dd>
-                    <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
-                </div> -->
-                <div class="buttons">
-                    <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
-                        class="approveButton">Approve</button>
-                    <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject"
-                        class="rejectButton">Reject</button>
-                </div>
+            <div style="display: flex; margin-top:20px;">
+              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">Total Amount</div>
+              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
             </div>
-    
-    
+        <div style="float: right; margin-right:10px; margin-top:20px">
+          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</button>
+          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+          border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          border-radius: 10px;
+          font-size: 16px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</button>
         </div>
     </body>
     
@@ -1091,7 +984,7 @@ const ViewCustomPage = () => {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
           email: "mahithasriarja@gmail.com",
-          subject: "Sample Email",
+          subject: "costumpage Email",
           content: String(finalTemplateData),
         },
       ],
