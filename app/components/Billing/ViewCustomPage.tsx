@@ -851,7 +851,7 @@ const ViewCustomPage = () => {
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  
     <body>
-        <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
+        <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
         <br />
         <div class="customerInfo">
             <h5 style="font-size:16px">Customer Details:</h5>

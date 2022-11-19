@@ -505,7 +505,7 @@ const BillActionCenter = ({
     <hr>
      <div>
        <h5 style="font-size:16px">Customer Details:</h5>
-       <div style="display:flex; flex-wrap: nowrap;">
+        <div style="display:flex; flex-wrap: nowrap;">
           <div style="width: 24%; padding-left: 10px; text-align: start;">
             <p>Customer Info </p>
           </div>
@@ -673,7 +673,7 @@ const BillActionCenter = ({
           font-size: 16px;
           margin: 4px 2px;
           cursor: pointer;">Reject</button>
-        </div>
+      </div>
   </body>
    
 </html>`;
@@ -841,239 +841,137 @@ const BillActionCenter = ({
             window.open(url);
         }
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <style>
-        .button-19:after {
-            background-clip: padding-box;
-            background-color: #1CB0F6;
-            border: solid transparent;
-            border-radius: 16px;
-            border-width: 0 0 4px;
-            bottom: -4px;
-            content: "";
-            left: 0;
-            position: absolute;
-            right: 0;
-            top: 0;
-            z-index: -1;
-        }
-    
-        .button-19:main,
-        .button-19:focus {
-            user-select: auto;
-        }
-    
-        .button-19:hover:not(:disabled) {
-            filter: brightness(1.1);
-            -webkit-filter: brightness(1.1);
-        }
-    
-        .button-19:disabled {
-            cursor: auto;
-        }
-    
-    
-        .buttons {
-            display: flex;
-            justify-content: right;
-            margin-right: 10px
-        }
-    
-        .approveButton {
-            background-color: #4caf50;
-            /* Green */
-            border: none;
-            color: white;
-            padding: 15px 32px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-    
-        body {
-            padding: 10px;
-        }
-    
-        /* //{background-color: #f44336;} */
-    
-        .rejectButton {
-            background-color: #f44336;
-            border: none;
-            color: white;
-            padding: 15px 32px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-    
-        .info {
-            display: flex;
-        }
-    
-        .customerInfo {
-            border: 2px solid;
-        }
-    
-        dt {
-            margin-left: 10px;
-        }
-    
-        dd {
-            display: block;
-            margin-left: 2px;
-            margin-right: 10px
-        }
-    
-        h5 {
-            margin-left: 10px;
-        }
-    
-        hr {
-            margin: 10px;
-        }
-    
-        td,
-        th {
-            border: 1px solid #dddddd;
-            text-align: left;
-            padding: 8px;
-        }
-    
-        .billInfo {
-            display: flex;
-            padding-top: 24px;
-            padding-left: 4px;
-            padding-bottom: 24px;
-            text-align: right;
-            justify-content: space-between;
-        }
-    
-        dd.billTotal {
-            margin-left: 10px;
-        }
-    
-        dt.billTotal {
-            margin-left: 10px;
-            padding-right: 10px;
-        }
-    
-        span.billTotal {
-            font-size: 12px;
-            padding: 4px;
-        }
-    
-        div.billTotal {
-            border-right: 1px solid;
-            padding-top: 4px
-        }
-    
-        p.subject {
-            font-size: 20px;
-        }
-    </style>
-    
-    <body>
-        <p class="subject">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+   <body>
+        <p style="font-size: 20px;">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
         <br />
         <div class="customerInfo">
-            <h5>Customer Details:</h5>
-            <dl class="info">
-          <dt>Customer Info: </dt>
-          <dd>{{customerName}}, {{customerAge}} ,{{customerGender}} </dd>
-          <dt>Customer Identifier(UHID): </dt>
-          <dd>{{customerUhid}}</dd>
-          <dt>Contact Info: </dt>
-          <dd>{{customerMobile}}, {{customerEmail}}</dd>
-          <dt>Address: </dt>
-          <dd>{{customerAdress}}</dd>
-      </dl>
+          <h5 style="font-size:16px">Customer Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Identifier(UHID) </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerUhid}} </p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Contact Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerMobile}}, {{customerEmail}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Address </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerAdress}} </p>
+            </div>
+          </div>
             <hr>
-            <h5>Additonal Information:</h5>
-            <dl class="info">
-                <dt>Sponsor Name: </dt>
-                <dd>{{orderInfo.emiSponsor}}</dd>
-                <dt>Remarks: </dt>
-                <dd>{{orderInfo.remarks}}</dd>
-                <dt>EMI Request Raised At: </dt>
-                <dd>{{orderInfo.emiReqRaisedAt}}</dd>
-            </dl>
-    
-            <table>
+            <h5 style="font-size:16px">Additonal Information:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                 <p>Sponsor Name </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{orderInfo.emiSponsor}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Remarks </p>
+               </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{orderInfo.remarks}} </p>
+              </div>
+            </div>
+          <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>EMI Request Raised At </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{orderInfo.emiReqRaisedAt}} </p>
+              </div>
+          </div>
+           <hr>
+            <table style="margin-top:20px">
                 <thead>
                     <tr>
-                        <th>S.No</th>
-                        <th>Item Details</th>
-                        <th>Rate Card</th>
-                        <!-- <th>Package Name</th> -->
-                        <th>Item Status</th>
-                        <th>Unit Price</th>
-                        <th>Quantity</th>
-                        <th>Discount</th>
-                        <!-- <th>Maximum Unit Price</th> -->
-                        <th>Gross Value</th>
-                        <th>Discounted Gross</th>
-                        <th>Tax Amount</th>
-                        <!-- <th>Sponsored Amount(Percent)</th> -->
-                        <th>Net Value</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                {{#each orderInfo.lineItems}}
+                  {{#each orderInfo.lineItems}}
                     <tr>
-                        <td>1</td>
-                        <td>{{itemName}}
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}
                             {{groupName}}
                             {{subGroupName}}</td>
-                        <!-- <td>Lab Tests</td> -->
-                        <td>{{rateCardInfo.rateCardName}} </td>
-                        <td>{{status}} </td>
-                        <td>{{unitPrice}}</td>
-                        <td>{{quantity}}</td>
-                        <td>{{discountInfo.discountPercent}} </td>
-                        <!-- <td>Max unit price custom</td> -->
-                        <td>{{unitPrice}}</td>
-                        <td>{{discountedGross}} </td>
-                        <td>{{taxAmount}}</td>
-                        <!-- <td>118(10%)</td> -->
-                        <td>{{totalAfterDiscount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountedGross}} </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                     </tr>
                     {{/each}}
                 </tbody>
-    
             </table>
-            <div class="billInfo">
-                <div class="billTotal">
-                    <dd class="billTotal">Total Amount</dd>
-                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
-                </div>
-                <div class="billTotal">
-                    <dd class="billTotal">After Discount Amount</dd>
-                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.afterDiscountAmount}}</dt>
-                </div>
-                <div class="billTotal">
-                    <dd class="billTotal">Amount Paid</dd>
-                    <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.amountPaid}}</dt>
-                </div>
-               
-                    <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
-                        class="approveButton">Approve</button>
-                    <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject"
-                        class="rejectButton">Reject</button>
-                </div>
+            <div style="display: flex; margin-top:20px;">
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Total Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">After Discount Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Amount Paid</div>
+            </div> 
+            <div style="display: flex;">
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
             </div>
-    
-    
-        </div>
+             <div style="float: right; margin-right:10px; margin-top:20px">
+          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</button>
+          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+          border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          border-radius: 10px;
+          font-size: 16px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</button>
+      </div>   
     </body>
-    
-    </html>`;
+  </html>`;
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       customerAge: ApiData?.customerInfo?.age,
