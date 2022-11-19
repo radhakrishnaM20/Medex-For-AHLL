@@ -26,6 +26,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [epochAge, setEpochAge] = useState<any>();
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -177,6 +178,39 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
+  useEffect(() => {
+    getAgeFromEpoch();
+  }, [invoiceData]);
+
+  const getAgeFromEpoch = () => {
+    let ageInEpoch;
+
+    //invoiceData?.customerInfo?.dobInEpoch
+    if (invoiceData?.customerInfo?.dobInEpoch) {
+      const birthYear =
+        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+
+      const birtyMonth = new Date(
+        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+      ).getMonth();
+      const birtydate = new Date(
+        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+      ).getDate();
+      const today = new Date();
+      console.log(birthYear, today, "dates details", birthYear);
+      ageInEpoch = today.getFullYear() - birthYear;
+      const m = today.getMonth() - birtyMonth;
+      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+        ageInEpoch--;
+      }
+      ageInEpoch = Number(ageInEpoch);
+      setEpochAge(ageInEpoch);
+      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+      return ageInEpoch;
+    }
+  };
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -214,7 +248,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <div className="text-s font-serif">: {invoiceData?.orderId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
-              : {dateNew(invoiceData?.customerInfo?.dobInEpoch)} /{" "}
+              : {epochAge} /{" "}
               {invoiceData?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
@@ -254,7 +288,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {invoiceData?.employerInfo?.employerId}
+              : {invoiceData?.employerInfo?.employeeId ? invoiceData?.employerInfo?.employeeId : "--"}
             </div>
           </div>
           <div>
