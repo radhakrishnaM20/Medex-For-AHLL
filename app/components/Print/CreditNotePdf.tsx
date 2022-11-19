@@ -24,6 +24,7 @@ const CreditNotePdf = ({
   //const creditNoteId  = router.query?.creditNoteId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [headerPref, setHeadePref] = useState<any>();
+  const [epochAge, setEpochAge] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -167,6 +168,40 @@ const CreditNotePdf = ({
     return str;
   }
 
+  useEffect(() => {
+    getAgeFromEpoch();
+  }, [creditNote]);
+
+  const getAgeFromEpoch = () => {
+    let ageInEpoch;
+
+    //invoiceData?.customerInfo?.dobInEpoch
+    if (creditNote?.customerInfo?.dobInEpoch) {
+      const birthYear =
+        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+        new Date(dateNew(creditNote?.customerInfo?.dobInEpoch)).getFullYear();
+
+      const birtyMonth = new Date(
+        dateNew(creditNote?.customerInfo?.dobInEpoch)
+      ).getMonth();
+      const birtydate = new Date(
+        dateNew(creditNote?.customerInfo?.dobInEpoch)
+      ).getDate();
+      const today = new Date();
+      console.log(birthYear, today, "dates details", birthYear);
+      ageInEpoch = today.getFullYear() - birthYear;
+      const m = today.getMonth() - birtyMonth;
+      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+        ageInEpoch--;
+      }
+      ageInEpoch = Number(ageInEpoch);
+      setEpochAge(ageInEpoch);
+      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+      return ageInEpoch;
+    }
+  };
+
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -202,12 +237,12 @@ const CreditNotePdf = ({
             <div className="text-s font-serif">: {creditNote?.orderId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
-              : {dateNew(creditNote?.customerInfo?.dobInEpoch)} /{" "}
+              : {epochAge} /{" "}
               {creditNote?.customerInfo?.gender}{" "}
             </div>
-            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
+            <div className="font-semibold text-s font-serif">Created Date</div>
             <div className="text-s font-serif">
-              : {dateNew(creditNote?.changelog?.[0]?.updatedAt)}
+              : {dateNew(creditNote?.createdAt)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
