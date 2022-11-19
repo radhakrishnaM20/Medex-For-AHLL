@@ -81,34 +81,51 @@ const RetailItemsList = ({
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if (tableItemData[idx].discountInfo.discountType === "PERCENTAGE") {
+      if(tableItemData[idx].discountInfo.discountPercent){
         tableItemData[idx].priceAfterDiscount =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          (tableItemData[idx].unitPrice *
-            tableItemData[idx].quantity *
-            tableItemData[idx].discountInfo.discount) /
-          100;
-
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+        (tableItemData[idx].unitPrice *
+          tableItemData[idx].quantity *
+          tableItemData[idx].discountInfo.discountPercent) /
+        100;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      }else{
 
         tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      } else if (tableItemData[idx].discountInfo.discountType === "RUPEE") {
-        if(tableItemData[idx].discountInfo.discount>tableItemData[idx].unitPrice * tableItemData[idx].quantity){
-          tableItemData[idx].priceAfterDiscount =0
-        }else{
-
-          tableItemData[idx].priceAfterDiscount =
-            tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-            tableItemData[idx].discountInfo.discount;
-          tableItemData[idx].price =
-            tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-        }
-
-      } else {
-        tableItemData[idx].price =
-          tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
-
+        tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+        tableItemData[idx].priceAfterDiscount=tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity
       }
+
+
+      // if (tableItemData[idx].discountInfo.discountType === "PERCENTAGE") {
+      //   tableItemData[idx].priceAfterDiscount =
+      //     tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+      //     (tableItemData[idx].unitPrice *
+      //       tableItemData[idx].quantity *
+      //       tableItemData[idx].discountInfo.discount) /
+      //     100;
+
+
+      //   tableItemData[idx].price =
+      //     tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      // } else if (tableItemData[idx].discountInfo.discountType === "RUPEE") {
+      //   if(tableItemData[idx].discountInfo.discount>tableItemData[idx].unitPrice * tableItemData[idx].quantity){
+      //     tableItemData[idx].priceAfterDiscount =0
+      //   }else{
+
+      //     tableItemData[idx].priceAfterDiscount =
+      //       tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+      //       tableItemData[idx].discountInfo.discount;
+      //     tableItemData[idx].price =
+      //       tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      //   }
+
+      // } else {
+      //   tableItemData[idx].price =
+      //     tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+
+      // }
     }
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
@@ -118,7 +135,7 @@ const RetailItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountInfo.discountType === "PERCENTAGE") {
+      if(tableData[idx].discountInfo.discountPercent){
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -128,27 +145,43 @@ const RetailItemsList = ({
 
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
-
-        // tableData[idx].price =
-        //   tableData[idx].unitPrice * tableData[idx].quantity -
-        //   tableData[idx].unitPrice * tableData[idx].quantity;
-      } else if (tableData[idx].discountInfo.discountType === "RUPEE") {
-        if(tableData[idx].discountInfo.discount>tableData[idx].unitPrice * tableData[idx].quantity){
-          tableData[idx].priceAfterDiscount =0   
-        }else{
-          tableData[idx].priceAfterDiscount =
-            tableData[idx].unitPrice * tableData[idx].quantity -
-            tableData[idx].discountInfo.discount;
+      }else {
           tableData[idx].price =
-            tableData[idx].unitPrice * tableData[idx].quantity;
-
-        }
-        //   tableData[idx].price =
-        //     tableData[idx].unitPrice * tableData[idx].quantity;
-      } else {
-        tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
+          tableData[idx].priceAfterDiscount=tableData[idx].unitPrice * tableData[idx].quantity;
       }
+
+      // if (tableData[idx].discountInfo.discountType === "PERCENTAGE") {
+      //   tableData[idx].priceAfterDiscount =
+      //     tableData[idx].unitPrice * tableData[idx].quantity -
+      //     (tableData[idx].unitPrice *
+      //       tableData[idx].quantity *
+      //       tableData[idx].discountInfo.discount) /
+      //     100;
+
+      //   tableData[idx].price =
+      //     tableData[idx].unitPrice * tableData[idx].quantity;
+
+      //   // tableData[idx].price =
+      //   //   tableData[idx].unitPrice * tableData[idx].quantity -
+      //   //   tableData[idx].unitPrice * tableData[idx].quantity;
+      // } else if (tableData[idx].discountInfo.discountType === "RUPEE") {
+      //   if(tableData[idx].discountInfo.discount>tableData[idx].unitPrice * tableData[idx].quantity){
+      //     tableData[idx].priceAfterDiscount =0   
+      //   }else{
+      //     tableData[idx].priceAfterDiscount =
+      //       tableData[idx].unitPrice * tableData[idx].quantity -
+      //       tableData[idx].discountInfo.discount;
+      //     tableData[idx].price =
+      //       tableData[idx].unitPrice * tableData[idx].quantity;
+
+      //   }
+      //   //   tableData[idx].price =
+      //   //     tableData[idx].unitPrice * tableData[idx].quantity;
+      // } else {
+      //   tableData[idx].price =
+      //     tableData[idx].unitPrice * tableData[idx].quantity;
+      // }
     }
     setTableItemData(tableData);
   };

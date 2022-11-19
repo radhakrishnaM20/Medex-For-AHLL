@@ -40,6 +40,8 @@ const BillAddItem = ({
   rateCardId,
   onItemSelected,
   orderType,
+  itemsFromRateCard,
+  setItemsFromRateCard
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [serviceGroup, setServiceGroup] = useState("");
@@ -53,7 +55,6 @@ const BillAddItem = ({
   const [selectedItem, setSelectedItem] = useState();
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
   const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
-  const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
 
 
   console.log(serviceGroup,serviceSubGroup,"group detaisl")
@@ -290,6 +291,9 @@ const BillAddItem = ({
     console.log(rateCardSku, "calling after sub group");
     setFilterData(rateCardSku?.data?.skus);
   };
+
+
+  
 
   // filter based on input search
   const searchItems = async (e: any) => {
