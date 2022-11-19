@@ -840,7 +840,7 @@ const ViewCustomPage = () => {
     }
 
     const source = `<!DOCTYPE html>
-    <html>
+  <html>
     <script>
         function approve(url) {
             window.open(url);
@@ -950,7 +950,7 @@ const ViewCustomPage = () => {
         </div>
     </body>
     
-    </html>`
+  </html>`
     var data: any = {
       customerName: apiSchemaData?.customerInfo?.fullName,
       customerAge: apiSchemaData?.customerInfo?.age,

@@ -300,20 +300,18 @@ const BillActionCenter = ({
         router.push("./depositDashboard");
       }
     });
-    var source = `
-      <!DOCTYPE html>
-<html>
-<script>
-    function approve(url) {
+    var source = `<!DOCTYPE html>
+  <html>
+    <script>
+     function approve(url) {
         window.open(url);
-    }
-    function reject(url) {
+     }
+     function reject(url) {
         window.open(url);
-    }
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<body>
+     }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <body>
     <p style="font-size: 20px;>Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
     <br />
     <div class="customerInfo">
@@ -437,10 +435,9 @@ const BillActionCenter = ({
 
 
     </div>
-</body>
+    </body>
 
-</html>
-      `;
+  </html>`;
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
