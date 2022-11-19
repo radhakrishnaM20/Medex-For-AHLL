@@ -244,7 +244,7 @@ function OpenBill() {
 
   return (
     <>
-      <div className="flex flex-col max-h-[51rem] overflow-y-auto">
+      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
         {/* #f3f3f3 */}
         <div className="p-4 bg-[#d5dfd5]">
           <div className="flex">
