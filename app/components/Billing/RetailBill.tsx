@@ -9,6 +9,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import visitDetails from "./VisitDetails";
+import Handlebars from "handlebars";
 import Reffered from "./Reffered";
 import {
   MedexOrderStatus,
@@ -36,6 +37,7 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
 import { v4 as uuidv4 } from "uuid";
+import emailService from "../../services/sendemail.service";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 
 const RetailBill = () => {
@@ -85,7 +87,7 @@ const RetailBill = () => {
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] = useState(false);
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
   const [sendingOrderIdFortemplate, setSendingOrderIdForTemplate] = useState(false);
-
+  // let sendingOrderIdFortemplate=false;
   let estimateRoutingStatus = false;
 
   let creditNoteID;
@@ -382,9 +384,7 @@ const RetailBill = () => {
         setEstimateOrderId(res?.data?.orderId);
         //setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
-        if (sendingOrderIdFortemplate) {
-          sendingOrderIdToTemplateHandler(res?.data?.orderId);
-        }
+        
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
           //setPrintEstimate(true)
@@ -414,8 +414,9 @@ const RetailBill = () => {
   };
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
-  const sendingOrderIdToTemplateHandler = async (orderId: any) => {
-    var source = `
+  const sendingOrderIdToTemplateHandler = async () => {
+    setSendingOrderIdForTemplate(false);
+    const source = `
   <!DOCTYPE html>
   <html>
     <script>
@@ -542,43 +543,43 @@ const RetailBill = () => {
   </html>
     `;
 
-    var data: any = {
-      customerName: ApiData?.customerInfo?.fullName,
-      customerAge: ApiData?.customerInfo?.age,
-      customerGender: ApiData?.customerInfo?.gender,
-      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-      customerMobile: ApiData?.customerInfo?.phone,
-      customerEmail: ApiData?.customerInfo?.email,
-      customerAdress: ApiData?.customerInfo?.address,
+    const data: any = {
+      customerName: apiSchemaData?.customerInfo?.fullName,
+      customerAge: apiSchemaData?.customerInfo?.age,
+      customerGender: apiSchemaData?.customerInfo?.gender,
+      customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+      customerMobile: apiSchemaData?.customerInfo?.phone,
+      customerEmail: apiSchemaData?.customerInfo?.email,
+      customerAdress: apiSchemaData?.customerInfo?.address,
 
       orderInfo: {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        orderID: orderId,
+        orderID: orderId?orderId:router?.query?.orderId,
         lineItems: [],
 
-        discountName: ApiData?.discountInfo?.discountInfo?.planName,
+        discountName: apiSchemaData?.discountInfo?.discountInfo?.planName,
 
-        totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountPaid: ApiData?.totalPaidAmount,
-        // amountDue: ApiData?.customerToPay,
+        totalAmount: apiSchemaData?.totalAmount,
+        afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
+        amountPaid: apiSchemaData?.totalPaidAmount,
+        // amountDue: apiSchemaData?.customerToPay,
       },
     };
     console.log(data, "SendingData");
-    if (ApiData?.lineItems.length > 0) {
-      ApiData?.lineItems?.map((lineItemsData: any) => {
+    if (apiSchemaData?.lineItems.length > 0) {
+      apiSchemaData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
       });
     }
-    var template: any = Handlebars.compile(source);
+    const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUid,
+          userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
           email: "hemichand.y@hng.co.in",
           subject: "Sample Email",
@@ -1033,6 +1034,12 @@ const RetailBill = () => {
   const canceRefund = () => {
     setCreditNotePopup(true);
   };
+
+  useEffect(()=>{
+    if(sendingOrderIdFortemplate && (orderId || router?.query?.orderId) ){
+      sendingOrderIdToTemplateHandler()
+    }
+  },[updateHandler,orderId,router])
 
   useEffect(() => {
     getData();
@@ -1539,6 +1546,8 @@ const RetailBill = () => {
         ) : null}
 
       </div> */}
+
+   {   console.log(sendingOrderIdFortemplate,'sendingOrderIdFortemplate in global')}
 
       <div className="flex flex-col h-screen">
         <div className="border-b">
