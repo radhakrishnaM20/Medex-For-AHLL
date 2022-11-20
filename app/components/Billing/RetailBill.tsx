@@ -1160,6 +1160,7 @@ const RetailBill = () => {
           : items?.sku?.skuGroup?.skuGroupName
             ? items?.sku?.skuGroup?.skuGroupName
             : "Consultation",
+            sacNumber:items?.sku?.skuGroup?.sacNumber
       };
 
       const subGroup = {
@@ -1234,6 +1235,7 @@ const RetailBill = () => {
         contrast: items?.sku?.contrast,
         filmsRequired: items?.sku?.filmsRequired,
         filmsUsed: items?.sku?.filmsUsed,
+        isHomeCollectionApplicable:items?.sku?.isHomeCollectionApplicable,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
@@ -1543,6 +1545,9 @@ const RetailBill = () => {
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
           />
+
+          {console.log(itemsFromRateCard,'itemsFromRateCarditemsFromRateCard')
+          }
 
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||

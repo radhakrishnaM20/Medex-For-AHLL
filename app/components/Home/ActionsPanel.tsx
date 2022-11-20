@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   AcademicCapIcon,
   BadgeCheckIcon,
@@ -17,6 +17,9 @@ import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
 import { useRouter } from 'next/router'
+import ahllbillingPrefernceService from "../../services/preferenceService";
+import { useAppSelector } from "../../redux/hooks";
+
 
 const actions = [
   {
@@ -25,6 +28,7 @@ const actions = [
     href: "/billing/openBill",
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",
+    value:'billing'
   },
   {
     icon: CashIcon,
@@ -32,6 +36,7 @@ const actions = [
     href: "/fulfillments/dashboard",
     iconForeground: "text-yellow-700",
     iconBackground: "bg-yellow-50",
+    value:'fulfillments'
   },
   {
     icon: CalendarIcon,
@@ -39,6 +44,7 @@ const actions = [
     href: EmrStudioConfig.getEmrStudioUrl(),
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
+    value:'emr_studio'
   },
   {
     icon: ReceiptRefundIcon,
@@ -46,6 +52,7 @@ const actions = [
     href: EmrStudioConfig.getScmUrl(),
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
+    value:'scm'
   },
 ];
 
@@ -56,6 +63,7 @@ const secondaryActions = [
     href: "https://medex-play-iam.web.app",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
+    value:'masters'
   },
   {
     icon: ExclamationCircleIcon,
@@ -63,6 +71,7 @@ const secondaryActions = [
     href: "/cancellation/cancellationDashboard",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
+    value:'approval_desk'
   },
   {
     icon: CollectionOutline,
@@ -70,6 +79,7 @@ const secondaryActions = [
     href: "/discountPlan/getAllDiscountPlans",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
+    value:'discounts'
   },
   {
     name: "Doctor Tariff Plan",
@@ -90,6 +100,7 @@ const secondaryActions = [
     href: "/billing/creditNoteList",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
+    value:'credit_notes'
   }
 ];
 
@@ -102,6 +113,11 @@ const ActionsPanel = () => {
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(true);
   const router = useRouter();
+  const loggedInUser: any = useAppSelector((state) => state.preferences);
+  const [firstActionList,setFirstActionList]=useState([])
+  const [secActionList,setSecondActionList]=useState([])
+  const exchangeToken = localStorage.getItem("exchangeToken");
+
 
   function SearchModalViewHandler(action: any) {
     console.log(action,"action data")
@@ -117,7 +133,37 @@ const ActionsPanel = () => {
         break;
     }
   }
+console.log(loggedInUser,'loggedInUserloggedInUser')
+  useEffect(()=>{
+    if(exchangeToken){
+      getScopesFromPreference()
+    }
+  },[exchangeToken])
 
+  const getScopesFromPreference=async()=>{
+    const getScopes=await ahllbillingPrefernceService.getAhllAppScopes()
+    const scopesFromPreference=getScopes?.data?.preference?.preferenceInfo?.appScopes
+    const firstScopesToDisplay:any=[]
+    const secondaryScopesToDisplay:any=[]
+    actions.map((frstAction)=>{
+      scopesFromPreference?.map((preferenceScopes:any)=>{
+        if(preferenceScopes==frstAction?.value){
+          firstScopesToDisplay.push(frstAction)
+        }
+      })
+  })
+  secondaryActions.map((secAction)=>{
+    scopesFromPreference?.map((preferenceScopes:any)=>{
+      if(preferenceScopes==secAction?.value){
+        secondaryScopesToDisplay.push(secAction)
+      }
+    })
+  })
+  console.log(firstScopesToDisplay,secondaryScopesToDisplay,'action scopes to disoplay');
+  
+  setFirstActionList(firstScopesToDisplay)
+  setSecondActionList(secondaryScopesToDisplay)
+  }
   return (
     <div>
       <SearchCommandPalette
@@ -133,7 +179,7 @@ const ActionsPanel = () => {
           <h2 className="sr-only" id="quick-links-title">
             Quick links
           </h2>
-          {actions.map((action: any, actionIdx) => (
+          {firstActionList.map((action: any, actionIdx) => (
             <div
               onClick={() => SearchModalViewHandler(action)}
               key={action.name}
@@ -142,8 +188,8 @@ const ActionsPanel = () => {
                   ? "rounded-tl-lg rounded-tr-lg sm:rounded-tr-none"
                   : "",
                 actionIdx === 1 ? "sm:rounded-tr-lg" : "",
-                actionIdx === actions.length - 2 ? "sm:rounded-bl-lg" : "",
-                actionIdx === actions.length - 1
+                actionIdx === firstActionList.length - 2 ? "sm:rounded-bl-lg" : "",
+                actionIdx === firstActionList.length - 1
                   ? "rounded-bl-lg rounded-br-lg sm:rounded-bl-none"
                   : "",
                 "flex flex-row justify-between items-center cursor-pointer group bg-white p-6 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cyan-500"
@@ -183,7 +229,7 @@ const ActionsPanel = () => {
         </div>
 
         <div className="rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-          {secondaryActions.map((action: any, actionIdx) => (
+          {secActionList.map((action: any, actionIdx) => (
             <div
               onClick={() => SearchModalViewHandler(action)}
               key={action.name}
