@@ -1544,7 +1544,7 @@ const RetailBill = () => {
           <Reffered
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-          />\
+          />
 
           {console.log(itemsFromRateCard,'itemsFromRateCarditemsFromRateCard')
           }

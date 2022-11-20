@@ -57,13 +57,18 @@ const RetailItemsList = ({
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
 
-  const deleteItems = async (itemId: any, e: any) => {
-    console.log(itemId, tableItemData);
+  const deleteItems = async (itemId: any, e: any,rateCardId:any) => {
+    console.log(itemId, tableItemData,rateCardId,'rateCardIdrateCardIdrateCardId');
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
       let newTableItemData = tableItemData?.filter(
-        (value: any) => value.itemId !== itemId
+        (value: any) => 
+        {if(value.itemId !== itemId || (value.rateCardInfo.rateCardId!==rateCardId && value.itemId == itemId )){
+          return value
+        }
+        
+        }
       );
       setTableItemData(newTableItemData);
     } else {
@@ -782,7 +787,7 @@ const RetailItemsList = ({
                                 )}
                             </td>
                           ) : null}
-
+                              {console.log(contest,'contest data in item list')}
                           {isEditable && (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
@@ -801,7 +806,7 @@ const RetailItemsList = ({
                                       contest?.item?.itemId
                                         ? contest?.item?.itemId
                                         : contest?.itemId,
-                                      e
+                                      e,contest?.rateCardInfo?.rateCardId
                                     )
                                   }
                                   style={{
