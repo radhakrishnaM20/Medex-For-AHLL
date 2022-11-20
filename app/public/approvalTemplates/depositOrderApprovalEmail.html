@@ -18,7 +18,7 @@
   <script>
     function myFunction() {
       $.ajax({
-        url: `https://orders.play.medeintegra.dev/approvals/updateCustomOrderApproval/${orderId}/${emailid}/Approve`,
+        url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${orderId}/${emailid}/Approve`,
         type: "PATCH",
         success: function (data) {
           alert(JSON.stringify(data));
@@ -30,6 +30,19 @@
           console.log(JSON.stringify(error), "Error");
         },
       });
+      //   $.ajax({
+      //     url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${orderId}/${emailid}/Reject`,
+      //     type: "PATCH",
+      //     success: function (data) {
+      //       alert(JSON.stringify(data));
+      //       document.querySelector(".success").innerHTML = "Order Updated Success";
+      //       console.log(JSON.stringify(data), "Success");
+      //     },
+      //     error: function (error) {
+      //       alert(JSON.stringify(error));
+      //       console.log(JSON.stringify(error), "Error");
+      //     },
+      //   });
     }
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

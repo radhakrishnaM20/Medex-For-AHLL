@@ -494,7 +494,7 @@ const ViewCustomPage = () => {
               <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
             </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderApproval.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -553,7 +553,7 @@ const ViewCustomPage = () => {
             {
               userReferenceId: apiSchemaData?.customerInfo?.medexUid,
               templateId: "ahll_order_cancellation_approval",
-              email: "mahitasriarza@gmail.com",
+              email: "hemichand.y@hng.co.in",
               subject: "costumpage Email",
               content: String(finalTemplateData),
             },

@@ -578,7 +578,7 @@ const BillActionCenter = ({
           <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
         </div>
       <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="http://localhost:3000/approvalTemplates/OrderApprovalRejectionEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="http://localhost:3000/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -767,17 +767,17 @@ const BillActionCenter = ({
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
           </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-            <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-           border: none;
-            color: white;
-            padding: 10px 25px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            border-radius: 10px;
-            margin: 4px 2px;
-            cursor: pointer;">Approve</button>
+        <a href="http://localhost:3000/approvalTemplates/orderEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Approve</a>
             <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
             border: none;
             color: white;
@@ -956,17 +956,17 @@ const BillActionCenter = ({
               <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
             </div>
           <div style="float: right; margin-right:10px; margin-top:20px">
-              <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Approve</button>
+          <a href="http://localhost:3000/approvalTemplates/orderEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          border: none;
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Approve</a>
               <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
               border: none;
               color: white;
@@ -1005,26 +1005,6 @@ const BillActionCenter = ({
         accountName: ApiData?.refundInfo?.bankDetails?.accountName,
         accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
         ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
-
-        // cancelledLineItems: [
-        //   {
-        //     itemName: "DOPPLER CAROTIDS AND VERTEBRAL",
-        //     group: "Cardiology",
-        //     subGroup: "Cardiology Others",
-        //     rateCard: "Madhapur clinic ratecard",
-        //     packageName: "",
-        //     lineItemStatus: "cancel_requested",
-
-        //     unitPrice: 1000,
-        //     quantity: 1,
-        //     discountVal: "Not Applicable",
-        //     gross: 1000,
-        //     discountedGross: "Not Applicable",
-        //     taxAmount: 180,
-        //     sponsoredAmount: 0,
-        //     netValue: 1180,
-        //   },
-        // ],
         cancelledLineItems: [],
 
         lineItems: [],
@@ -1051,40 +1031,29 @@ const BillActionCenter = ({
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
       template = Handlebars.compile(retailSource);
-    }
-    else if(ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT){
+      console.log(template, "RetailTemp");
+    } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       template = Handlebars.compile(corporateSource);
-    }
-    else if(ApiData.orderType === MedexOrderType.CUSTOM){
+    } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
       template = Handlebars.compile(customSource);
     }
     let finalTemplateData: any = template(data);
-    // if (template) {
-    //   var testTemp = template(data);
-    //   console.log(testTemp, ApiData, data, "emailcheckkkk");
-    //   return testTemp;
-    // }
-    // const renderTemplate = (templateData: object, templateString: string) => {
-    //   var template: any = Handlebars.compile(templateString);
-    //   if (template) {
-    //     var testTemp = template(templateData);
-    //     console.log(testTemp, ApiData, data, "emailcheckkkk");
-    //     return testTemp;
-    //   }
-    // };
-    // let rendertempResponse = renderTemplate(data, source);
+
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "mahitasriarza@gmail.com",
+          email: "hemichand.y@hng.co.in",
           subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody);
+    console.log(emailBody, "EmailBody");
+    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
+      console.log(res, "response");
+    });
   };
 
   const handleChange = (e: any) => {
@@ -1097,13 +1066,6 @@ const BillActionCenter = ({
     }
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
-
-  // const sendWindowUrl = () => {
-  //   router.push({
-  //     pathname: "/print/invoicePdf",
-  //     query: { orderId: orderId, authToken: exchangeToken },
-  //   });
-  // };
 
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
 
