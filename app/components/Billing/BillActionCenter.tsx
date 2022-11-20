@@ -1113,7 +1113,6 @@ const BillActionCenter = ({
     } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
       template = Handlebars.compile(customSource);
     }
-    console.log('templateeeee', template)
     let finalTemplateData: any = template(data);
     // if (template) {
     //   var testTemp = template(data);
@@ -1246,8 +1245,6 @@ const BillActionCenter = ({
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                 </tr>
@@ -1261,10 +1258,8 @@ const BillActionCenter = ({
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">0</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">180</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
                 {{/each}}
@@ -1356,6 +1351,7 @@ const BillActionCenter = ({
         },
       ],
     };
+    console.log("Discount info email trig", finalTemplateData)
     await emailService.sendEmailtoPateint(emailBody);
   };
   const sponsorApprove = async () => {
@@ -1457,9 +1453,6 @@ const BillActionCenter = ({
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                     </tr>
@@ -1475,9 +1468,6 @@ const BillActionCenter = ({
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountedGross}} </td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                     </tr>
@@ -1535,7 +1525,7 @@ const BillActionCenter = ({
         orderStatus: ApiData?.status,
         emiSponsor: ApiData?.sponsorInfo?.sponsorName,
         remarks: ApiData?.sponsorInfo?.instructions,
-        emiReqRaisedAt: ApiData?.sponsorInfo?.raisedAt,
+        emiReqRaisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
 
         // lineItems: {
         //     itemName: "",
