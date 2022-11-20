@@ -384,7 +384,7 @@ const RetailBill = () => {
         setEstimateOrderId(res?.data?.orderId);
         //setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
-        
+
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
           //setPrintEstimate(true)
@@ -556,7 +556,7 @@ const RetailBill = () => {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        orderID: orderId?orderId:router?.query?.orderId,
+        orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: [],
 
         discountName: apiSchemaData?.discountInfo?.discountInfo?.planName,
@@ -1035,11 +1035,11 @@ const RetailBill = () => {
     setCreditNotePopup(true);
   };
 
-  useEffect(()=>{
-    if(sendingOrderIdFortemplate && (orderId || router?.query?.orderId) ){
-      sendingOrderIdToTemplateHandler()
+  useEffect(() => {
+    if (sendingOrderIdFortemplate && (orderId || router?.query?.orderId)) {
+      sendingOrderIdToTemplateHandler();
     }
-  },[updateHandler,orderId,router])
+  }, [updateHandler, orderId, router]);
 
   useEffect(() => {
     getData();
@@ -1228,6 +1228,7 @@ const RetailBill = () => {
           : items?.sku?.skuGroup?.skuGroupName
           ? items?.sku?.skuGroup?.skuGroupName
           : "Consultation",
+        sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
 
       const subGroup = {
@@ -1300,6 +1301,7 @@ const RetailBill = () => {
         contrast: items?.sku?.contrast,
         filmsRequired: items?.sku?.filmsRequired,
         filmsUsed: items?.sku?.filmsUsed,
+        isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
         doctorInfo: DoctorInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
@@ -1547,7 +1549,7 @@ const RetailBill = () => {
 
       </div> */}
 
-   {   console.log(sendingOrderIdFortemplate,'sendingOrderIdFortemplate in global')}
+      {console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate in global")}
 
       <div className="flex flex-col h-screen">
         <div className="border-b">
@@ -1587,6 +1589,8 @@ const RetailBill = () => {
           )}
 
           <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
+          {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
 
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN || apiSchemaData.status === MedexOrderStatus.NEW) &&
