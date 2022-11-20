@@ -699,11 +699,11 @@ const BillActionCenter = ({
             <thead>
                 <tr>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                 </tr>
@@ -712,13 +712,11 @@ const BillActionCenter = ({
                 {{#each orderInfo.cancelledLineItems}}
                 <tr>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, 
-                    {{group}}
-                    {{subGroup}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -728,41 +726,41 @@ const BillActionCenter = ({
         <h5 style="font-size:16px">Order Line Items: </h5>
         <table>
             <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                </tr>
+            <tr>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+        </tr>
             </thead>
             <tbody>
                 {{#each orderInfo.lineItems}}
                 <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
                 {{/each}}
             </tbody>
         </table>
           <div style="display: flex; margin-top:20px;">
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Sponsored</div>
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
           </div> 
           <div style="display: flex;">
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountSponsored}}</div>
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
           </div>
@@ -889,11 +887,10 @@ const BillActionCenter = ({
                   <tr>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                   </tr>
               </thead>
@@ -901,14 +898,11 @@ const BillActionCenter = ({
                   {{#each orderInfo.cancelledLineItems}}
                   <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, 
-                      {{group}}
-                      {{subGroup}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
@@ -917,28 +911,26 @@ const BillActionCenter = ({
           <h5 style="font-size:16px">Order Line Items: </h5>
           <table>
               <thead>
-                  <tr>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                  </tr>
+              <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+          </tr>
               </thead>
               <tbody>
                   {{#each orderInfo.lineItems}}
                   <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1031,7 +1023,6 @@ const BillActionCenter = ({
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
       template = Handlebars.compile(retailSource);
-      console.log(template, "RetailTemp");
     } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       template = Handlebars.compile(corporateSource);
     } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
@@ -1050,10 +1041,8 @@ const BillActionCenter = ({
         },
       ],
     };
-    console.log(emailBody, "EmailBody");
-    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
-      console.log(res, "response");
-    });
+    console.log("email trigger check corporate", finalTemplateData);
+    // await emailService.sendEmailtoPateint(emailBody);
   };
 
   const handleChange = (e: any) => {
@@ -1149,8 +1138,6 @@ const BillActionCenter = ({
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                 </tr>
@@ -1164,10 +1151,8 @@ const BillActionCenter = ({
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">0</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">180</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
                 {{/each}}
@@ -1259,6 +1244,7 @@ const BillActionCenter = ({
         },
       ],
     };
+    console.log("Discount info email trig", finalTemplateData);
     await emailService.sendEmailtoPateint(emailBody);
   };
   const sponsorApprove = async () => {
@@ -1360,9 +1346,6 @@ const BillActionCenter = ({
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                     </tr>
@@ -1378,9 +1361,6 @@ const BillActionCenter = ({
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountedGross}} </td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                     </tr>
@@ -1438,7 +1418,7 @@ const BillActionCenter = ({
         orderStatus: ApiData?.status,
         emiSponsor: ApiData?.sponsorInfo?.sponsorName,
         remarks: ApiData?.sponsorInfo?.instructions,
-        emiReqRaisedAt: ApiData?.sponsorInfo?.raisedAt,
+        emiReqRaisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
 
         // lineItems: {
         //     itemName: "",
