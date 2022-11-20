@@ -135,7 +135,9 @@ const ActionsPanel = () => {
   }
 console.log(loggedInUser,'loggedInUserloggedInUser')
   useEffect(()=>{
+    if(exchangeToken){
       getScopesFromPreference()
+    }
   },[exchangeToken])
 
   const getScopesFromPreference=async()=>{

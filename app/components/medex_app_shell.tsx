@@ -190,7 +190,9 @@ function MedeXAppShell({
   }
 
   useEffect(()=>{
+    if(exchangeToken){
       getAhllAppScopes()
+    }
   },[exchangeToken])
 
   useEffect(() => {
