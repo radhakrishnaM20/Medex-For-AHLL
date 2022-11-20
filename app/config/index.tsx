@@ -59,6 +59,7 @@ class CONFIG {
         preferences: {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType/",
+          ahllAppScopes:'preferences/preferenceType/AHLL_APP_SCOPES',
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
         discount: {

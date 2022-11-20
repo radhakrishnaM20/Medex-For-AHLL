@@ -43,6 +43,7 @@ import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
+import ahllbillingPrefernceService from "../services/preferenceService";
 import {
   BsExclamationDiamond,
   BsFillExclamationOctagonFill,
@@ -67,54 +68,62 @@ const userNavigation = [
 ];
 
 const navigation = [
-  { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  { name: "Home", href: "/home", icon: HomeIcon, current: true,value:'home' },
   {
     name: "Billing",
     href: "/billing/openBill",
     icon: ShoppingCartIcon,
     current: false,
+    value:'billing'
   },
   {
     name: "Fulfillment",
     href: "/fulfillments/dashboard",
     icon: CashIcon,
     current: false,
+    value:'fulfillments'
   },
   {
     name: "Emr Studio",
     href: EmrStudioConfig.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
+    value:'emr_studio'
   },
   {
     name: "Scm",
     href: EmrStudioConfig.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
+    value:'scm'
   },
   {
     name: "Masters",
     href: "https://medex-play-iam.web.app",
     icon: AcademicCapIcon,
     current: false,
+    value:'masters'
   },
   {
     name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
+    value:'approval_desk'
   },
   {
     name: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
     icon: CollectionOutline,
     current: false,
+    value:'discount_plans'
   },
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
     icon: ReceiptRefundIcon,
     current: false,
+    value:'orders_charts'
   },
   // {
   //   name: "Registration",
@@ -128,6 +137,7 @@ const navigation = [
     href: "/Deposits/depositDashboard",
     icon: CollectionOutline,
     current: false,
+    value:'deposits'
   },
 ];
 const secondaryNavigation = [
@@ -149,17 +159,39 @@ function MedeXAppShell({
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const preference:any=useAppSelector((state)=> state.preferences)
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
   const [searchField, setSearchField] = useState(false);
   const [show, setShow] = useState(false);
+  const [sideNavBarFromScopes,setSideNavBarFromScopes]=useState([])
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [open, setOpen] = useState(true);
   function SearchModalViewHandler() {
     setSearchField(!searchField);
     setShow(true);
   }
-  // console.log("search field", searchField )
+
+  const getAhllAppScopes=async()=>{
+    const getAppScopes= await ahllbillingPrefernceService.getAhllAppScopes()
+    const scopesFromPreference=getAppScopes?.data?.preference?.preferenceInfo?.appScopes
+    console.log(getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'app scopes from preference')
+    const scopesToDisplay:any=[]
+    navigation.map((allScopes)=>{
+        scopesFromPreference?.map((preferenceScopes:any)=>{
+          if(preferenceScopes==allScopes?.value){
+            scopesToDisplay.push(allScopes)
+          }
+        })
+    })
+    setSideNavBarFromScopes(scopesToDisplay)
+    console.log(scopesToDisplay,getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'scopes to display')
+  }
+
+  useEffect(()=>{
+      getAhllAppScopes()
+  },[exchangeToken])
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -169,7 +201,6 @@ function MedeXAppShell({
     // Get exchange token and store user state
     if (isAuthenticated) {
       const obj: any = {};
-      const exchangeToken = localStorage.getItem("exchangeToken");
       if (exchangeToken) {
         try {
           const decodedTokenInfo: any = jwt_decode(exchangeToken);
@@ -220,7 +251,7 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`
   }
-  console.log(userdetails, "userdetails ");
+  console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
       <SearchCommandPalette
@@ -294,7 +325,7 @@ function MedeXAppShell({
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
-                      {navigation.map((item: any) => (
+                      {sideNavBarFromScopes.map((item: any) => (
                         <Link href={item.href} key={item.name}>
                           <a
                             key={item.name}
@@ -393,7 +424,7 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {navigation.map((item: any) => (
+                {sideNavBarFromScopes.map((item: any) => (
                   // console.log(item.current)
                   <Link href={item.href}>
                     <a
