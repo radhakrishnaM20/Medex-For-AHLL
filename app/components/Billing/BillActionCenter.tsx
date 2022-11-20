@@ -66,6 +66,7 @@ const BillActionCenter = ({
   updateHandler,
   EstimateHandler,
   creditNoteID,
+  ApiOrderId,
   setShowEstimateModal,
   partialAmountChange,
   canceRefund,
@@ -86,6 +87,7 @@ const BillActionCenter = ({
   setCancelledItems,
   totalRefundedAmount,
   setTotalRefundedAmount,
+  setSendingOrderIdForTemplate,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -114,7 +116,7 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
-
+  console.log(ApiOrderId, "ApiOrderId");
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -1071,181 +1073,182 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       //alert(alertMessageStatus);
+      setSendingOrderIdForTemplate(true);
       updateHandler();
     }
 
     var source = `
-  <!DOCTYPE html>
-  <html>
-    <script>
-    function approve(url) {
-        window.open(url);
-    }
-    function reject(url) {
-        window.open(url);
-    }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <body>
-    <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
-    <br />
-    <div class="customerInfo">
-        <h5 style="font-size:16px">Customer Details:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>Customer Info </p>
+    <!DOCTYPE html>
+    <html>
+      <script>
+      function approve(url) {
+          window.open(url);
+      }
+      function reject(url) {
+          window.open(url);
+      }
+      </script>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <body>
+      <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
+      <br />
+      <div class="customerInfo">
+          <h5 style="font-size:16px">Customer Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Customer Info </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Customer Identifier(UHID) </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerUhid}} </p>
+             </div>
            </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>Customer Identifier(UHID) </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{customerUhid}} </p>
-           </div>
+          <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>Contact Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{customerMobile}}, {{customerEmail}} </p>
          </div>
-        <div style="display:flex; flex-wrap: nowrap;">
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Contact Info </p>
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>Address  </p>
+         </div>
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{customerAdress}} </p>
+         </div>
           </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{customerMobile}}, {{customerEmail}} </p>
-       </div>
-       <div style="width: 24%; padding-left: 10px; text-align: start;">
-        <p>Address  </p>
-       </div>
-       <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{customerAdress}} </p>
-       </div>
-        </div>
-        <hr>
-        <h5>Additonal Information:</h5>
-         <div style="display:flex; flex-wrap: nowrap;">
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Discount Plan Details </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{orderInfo.discountName}} </p>
-       </div>
-        <table style="margin-top:20px">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                </tr>
-            </thead>
-            <tbody>
-              {{#each orderInfo.lineItems}}
-                <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                </tr>
-                {{/each}}
-            </tbody>
-        </table>
-          <div style="display: flex; margin-top:20px;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
-          </div> 
-          <div style="display: flex;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-          </div>
-           <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-           border: none;
-           color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</button>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
-      </div>
+          <hr>
+          <h5>Additonal Information:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>Discount Plan Details </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.discountName}} </p>
+         </div>
+          <table style="margin-top:20px">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+    //                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
+    //                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+    //                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+    //               </tr>
+    //           </thead>
+    //           <tbody>
+    //             {{#each orderInfo.lineItems}}
+    //               <tr>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+    //                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+    //               </tr>
+    //               {{/each}}
+    //           </tbody>
+    //       </table>
+    //         <div style="display: flex; margin-top:20px;">
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
+    //         </div>
+    //         <div style="display: flex;">
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+    //            <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+    //         </div>
+    //          <div style="float: right; margin-right:10px; margin-top:20px">
+    //          <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+    //          border: none;
+    //           color: white;
+    //           padding: 10px 25px;
+    //           text-align: center;
+    //           text-decoration: none;
+    //           display: inline-block;
+    //           font-size: 16px;
+    //           border-radius: 10px;
+    //           margin: 4px 2px;
+    //           cursor: pointer;">Approve</a>
+    //           <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+    //           border: none;
+    //            color: white;
+    //            padding: 10px 25px;
+    //            text-align: center;
+    //            text-decoration: none;
+    //            display: inline-block;
+    //            font-size: 16px;
+    //            border-radius: 10px;
+    //            margin: 4px 2px;
+    //            cursor: pointer;">Reject</a>
+    //     </div>
 
-    </div>
-    </body>
+    //   </div>
+    //   </body>
 
-  </html>
-    `;
-    var data: any = {
-      customerName: ApiData?.customerInfo?.fullName,
-      customerAge: ApiData?.customerInfo?.age,
-      customerGender: ApiData?.customerInfo?.gender,
-      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-      customerMobile: ApiData?.customerInfo?.phone,
-      customerEmail: ApiData?.customerInfo?.email,
-      customerAdress: ApiData?.customerInfo?.address,
+    // </html>
+    //   `;
 
-      orderInfo: {
-        emiSponsor: "",
-        remarks: "",
-        emiReqRaisedAt: "",
+    //   var data: any = {
+    //     customerName: ApiData?.customerInfo?.fullName,
+    //     customerAge: ApiData?.customerInfo?.age,
+    //     customerGender: ApiData?.customerInfo?.gender,
+    //     customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+    //     customerMobile: ApiData?.customerInfo?.phone,
+    //     customerEmail: ApiData?.customerInfo?.email,
+    //     customerAdress: ApiData?.customerInfo?.address,
 
-        lineItems: [],
+    //     orderInfo: {
+    //       emiSponsor: "",
+    //       remarks: "",
+    //       emiReqRaisedAt: "",
+    //       orderID: ApiOrderId,
+    //       lineItems: [],
 
-        discountName: ApiData?.discountInfo?.discountInfo?.planName,
+    //       discountName: ApiData?.discountInfo?.discountInfo?.planName,
 
-        totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountPaid: ApiData?.totalPaidAmount,
-        // amountDue: ApiData?.customerToPay,
-      },
-    };
+    //       totalAmount: ApiData?.totalAmount,
+    //       afterDiscountAmount: ApiData?.totalAfterDiscount,
+    //       amountPaid: ApiData?.totalPaidAmount,
+    //       // amountDue: ApiData?.customerToPay,
+    //     },
+    //   };
+    //   if (ApiData?.lineItems.length > 0) {
+    //     ApiData?.lineItems?.map((lineItemsData: any) => {
+    //       data?.orderInfo?.lineItems.push(lineItemsData);
+    //     });
+    //   }
+    //   var template: any = Handlebars.compile(source);
+    //   let finalTemplateData: any = template(data);
 
-    if (ApiData?.lineItems.length > 0) {
-      ApiData?.lineItems?.map((lineItemsData: any) => {
-        data?.orderInfo?.lineItems.push(lineItemsData);
-      });
-    }
-    var template: any = Handlebars.compile(source);
-    let finalTemplateData: any = template(data);
-
-    let emailBody = {
-      emails: [
-        {
-          userReferenceId: ApiData?.customerInfo?.medexUid,
-          templateId: "ahll_order_cancellation_approval",
-          email: "mahitasriarza@gmail.com",
-          subject: "Sample Email",
-          content: String(finalTemplateData),
-        },
-      ],
-    };
-    console.log("Discount info email trig", finalTemplateData);
-    await emailService.sendEmailtoPateint(emailBody);
+    //   let emailBody = {
+    //     emails: [
+    //       {
+    //         userReferenceId: ApiData?.customerInfo?.medexUid,
+    //         templateId: "ahll_order_cancellation_approval",
+    //         email: "hemichand.y@hng.co.in",
+    //         subject: "Sample Email",
+    //         content: String(finalTemplateData),
+    //       },
+    //     ],
+    //   };
+    //   console.log("Discount info email trig", finalTemplateData);
+    //   await emailService.sendEmailtoPateint(emailBody);
   };
   const sponsorApprove = async () => {
     console.log(ApiData, `sponsorApprove1212`);
