@@ -10,7 +10,7 @@ import configService from "../../config/ahllbill";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
-import Barcode from 'react-barcode'
+import Barcode from "react-barcode";
 
 
 const CreditNotePdf = ({

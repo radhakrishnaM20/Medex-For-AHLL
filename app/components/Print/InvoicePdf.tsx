@@ -525,7 +525,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {localTotalPaidAmount}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {invoiceData?.totalAmount - localTotalPaidAmount}
+                      {localTotalPaidAmount - localTotalPaidAmount}
                     </div>
                   </div>
                 </div>
