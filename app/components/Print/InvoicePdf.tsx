@@ -392,7 +392,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {item?.unitPrice * item?.quantity}
                     </td>
                     <td className="text-center text-s font-serif">
-                      {item?.discountInfo?.discountPercent}
+                      {item?.discountInfo?.discountPercent ? item?.discountInfo?.discountPercent : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
                       {" "}
@@ -487,7 +487,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <div className=" ml-4 w-20 text-s font-serif text-center ">
                     {data?.paymentMethod}
                   </div>
-                  <div className="ml-10 text-s font-serif text-right">
+                  <div className="ml-14 text-s font-serif text-right">
                     {data?.paymentAmount / 100}
                   </div>
                 </div>

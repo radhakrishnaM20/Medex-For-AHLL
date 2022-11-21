@@ -12,7 +12,6 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 
-
 const CreditNotePdf = ({
   downloadCreditNote,
   setDownloadCreditNote,
@@ -205,8 +204,8 @@ const CreditNotePdf = ({
 
   // const classNameForPrint='pt-3 text-s font-serif lg:text-center'
   // const classNameForDownload='text-left text-s text font-serif'
-  const classNameForPrint='text-center text-s text font-serif'
-  const classNameForDownload='text-left ml-8 text-s text font-serif'
+  const classNameForPrint = "text-center text-s text font-serif";
+  const classNameForDownload = "text-left ml-8 text-s text font-serif";
 
   return (
     <>
@@ -225,35 +224,40 @@ const CreditNotePdf = ({
         <div className="flex flex-col">
           <div className="flex-col">
             <div className="absolute  h-16 w-16  scale-50">
-              <Barcode 
-              options={'height:30px'}
-              value={creditNote?.customerInfo?.appUserDisplayId}
+              <Barcode
+                options={"height:30px"}
+                value={creditNote?.customerInfo?.appUserDisplayId}
               />
-              </div>
+            </div>
           </div>
           <div className="text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">Bill Of Supply</div>
+            <div className="font-black text-2xl pt-8 font-serif">
+              Bill Of Supply
+            </div>
           </div>
         </div>
         <div className="pt-4">
-        <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4 mt-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {creditNote?.creditNoteDisplayId}</div>
+            <div className="text-s font-serif">
+              : {creditNote?.creditNoteDisplayId}
+            </div>
+            </div>
+            <div className="grid grid-cols-4 gap-4">
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
-              : {epochAge} /{" "}
-              {creditNote?.customerInfo?.gender}{" "}
+              : {epochAge} / {creditNote?.customerInfo?.gender}{" "}
             </div>
             <div className="font-semibold text-s font-serif">Created Date</div>
             <div className="text-s font-serif">
               : {dateNew(creditNote?.createdAt)}
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+            </div>
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Contact No</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.phone}
@@ -266,7 +270,7 @@ const CreditNotePdf = ({
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.address}
@@ -276,7 +280,7 @@ const CreditNotePdf = ({
               : {creditNote?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
               : {creditNote?.customerInfo?.appUserDisplayId}
@@ -285,7 +289,10 @@ const CreditNotePdf = ({
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {creditNote?.employerInfo?.employeeId ? creditNote?.employerInfo?.employeeId : "--"}
+              :{" "}
+              {creditNote?.employerInfo?.employeeId
+                ? creditNote?.employerInfo?.employeeId
+                : "--"}
             </div>
           </div>
           <div>
@@ -310,19 +317,49 @@ const CreditNotePdf = ({
               <tbody>
                 {creditNote?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {index + 1}
                     </td>
-                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {item?.itemName}
                     </td>
-                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {item?.unitPrice}
                     </td>
-                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {item?.quantity}
                     </td>
-                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {item?.price}
                     </td>
                   </tr>
@@ -350,18 +387,18 @@ const CreditNotePdf = ({
                 <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
                   {creditNote?.creditTo?.clientType}
                 </div>
-                <div className="ml-6 lg:w-32 sm:w-20 font-serif text-s text-start">
+                <div className="ml-2 w-32 font-serif text-s text-start">
                   {creditNote?.creditTo?.name}
                 </div>
                 <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
                   {creditNote?.creditTo?.refundMode}
                 </div>
-                <div className="ml-10 text-s font-serif text-right">
+                <div className="ml-4 text-s font-serif text-right">
                   {creditNote?.totalAmount}
                 </div>
               </div>
             </div>
-            <div className="lg:mr-10">
+            {/* <div className="lg:mr-10">
               <div className="flex">
                 <div className="text-s font-semibold text-gray-800 font-serif">
                   Total Amount:
@@ -378,15 +415,41 @@ const CreditNotePdf = ({
                   {Math.round(creditNote?.creditAmount)}
                 </div>
               </div>
+            </div> */}
+            <div className="flex mt-6">
+              <div className="">
+              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Total Amount
+                </div>
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Credit Amount
+                </div>
+              </div>
+              <div className="ml-2">
+              <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                      :
+                    </div>
+                    <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                      :
+                    </div>
+              </div>
+              <div className="ml-2">
+              <div className="text-s font-serif text-gray-600 ml-4">
+                  {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
+                </div>
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {Math.round(creditNote?.creditAmount)}
+                </div>
+              </div>
             </div>
           </div>
           <div className="flex justify-between mt-10">
             <div>
               <span className="font-semibold text-gray-black font-serif text-s">
-                Amount in Rupees:
+                Credited Amount in Rupees:
               </span>
               <span className="pl-3 text-s font-serif">
-                {inWords(creditNote?.creditAmount)}
+                {inWords(Math.round(creditNote?.creditAmount))}
               </span>
             </div>
             <div className="mr-4 text-s font-serif">
