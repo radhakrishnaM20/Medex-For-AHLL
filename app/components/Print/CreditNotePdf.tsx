@@ -10,6 +10,8 @@ import configService from "../../config/ahllbill";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
+import Barcode from "react-barcode";
+
 
 const CreditNotePdf = ({
   downloadCreditNote,
@@ -201,6 +203,10 @@ const CreditNotePdf = ({
     }
   };
 
+  // const classNameForPrint='pt-3 text-s font-serif lg:text-center'
+  // const classNameForDownload='text-left text-s text font-serif'
+  const classNameForPrint='text-center text-s text font-serif'
+  const classNameForDownload='text-left ml-8 text-s text font-serif'
 
   return (
     <>
@@ -218,12 +224,18 @@ const CreditNotePdf = ({
         <div className="border border-gray-900"></div>
         <div className="flex flex-row">
           <div className="flex-col">
-            <img
+            {/* <img
               className="h-20 w-60"
               src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
-            />
+            /> */}
+            <div>
+              <Barcode 
+              className= ""
+                value={creditNote?.customerInfo?.appUserDisplayId}
+              />
+              </div>
           </div>
-          <div className="flex-col ml-60 mt-3">
+          <div className="flex-col ml-38 mt-28">
             <div className="font-black text-2xl font-serif">Bill Of Supply</div>
           </div>
         </div>
@@ -277,7 +289,7 @@ const CreditNotePdf = ({
               Emp No/Auth Code
             </div>
             <div className="text-s font-serif">
-              : {creditNote?.employerInfo?.employerId}
+              : {creditNote?.employerInfo?.employeeId ? creditNote?.employerInfo?.employeeId : "--"}
             </div>
           </div>
           <div>
@@ -302,19 +314,19 @@ const CreditNotePdf = ({
               <tbody>
                 {creditNote?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif lg:text-center">
+                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
                       {index + 1}
                     </td>
-                    <td className="pt-3 text-s font-serif text-center pl-5">
+                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
                       {item?.itemName}
                     </td>
-                    <td className="pt-3 text-s font-serif text-center pl-5">
+                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
                       {item?.unitPrice}
                     </td>
-                    <td className="pt-3 text-s font-serif text-center pl-5">
+                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
                       {item?.quantity}
                     </td>
-                    <td className="pt-3 text-s font-serif text-center pl-5">
+                    <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
                       {item?.price}
                     </td>
                   </tr>
