@@ -69,6 +69,7 @@ const BillActionCenter = ({
   setShowEstimateModal,
   hidecancel,
   setHideCancel,
+  preferenceResponse,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
@@ -88,6 +89,8 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
     const [blobUrl, setBlobUrl] = useState([]);
+    const [alertMessage,setAlertMessage]=useState('')
+    const [alertMessageStatus,setAlertMessageStatus]=useState(false)
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: "",
     accountNo: "",
@@ -323,6 +326,25 @@ console.log(ApiData,`ApiDataApiData`)
     //     router.push("./depositDashboard");
     //   }
     // });
+
+    const callingCheckout=()=>{
+      let authorisedForCheckout=false
+      console.log(preferenceResponse,'response from preference')
+      preferenceResponse?.map((types:any)=>{
+        if(types.preferenceType==='MEDEX_CHECKOUT'){
+          console.log('coming in checkout')
+          return authorisedForCheckout=true
+        }
+      })
+      console.log(authorisedForCheckout,'authorisedForCheckoutauthorisedForCheckout')
+      if(authorisedForCheckout){
+        return createPaymentOrder()
+      }else{
+        setAlertMessage('Not authorised to go for checkout')
+        setAlertMessageStatus(true)
+      }
+      
+    }
   
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
@@ -333,6 +355,7 @@ console.log(ApiData,`ApiDataApiData`)
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -387,7 +410,7 @@ console.log(ApiData,`ApiDataApiData`)
 
                     <button
                       type="button"
-                      onClick={createPaymentOrder}
+                      onClick={callingCheckout}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >

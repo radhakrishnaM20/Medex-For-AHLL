@@ -27,6 +27,7 @@ import DownloadPopup from "../Utility/DownloadPopup";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import smsservice from "../../services/sendsms.service";
 import * as Handlebars from "handlebars";
 import emailService from "../../services/sendemail.service";
 
@@ -85,6 +86,7 @@ const BillActionCenter = ({
   cancelledItems,
   setCancelledItems,
   totalRefundedAmount,
+  preferenceResponse,
   setTotalRefundedAmount,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
@@ -188,8 +190,8 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount) / 100;
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount) / 100;
+    }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
@@ -332,7 +334,7 @@ const BillActionCenter = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        age: ApiData?.customerInfo?.age,
+        // age: ApiData?.customerInfo?.age,
         dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
         gender: ApiData?.customerInfo?.gender ? ApiData?.customerInfo?.gender : "",
         email: ApiData?.customerInfo?.email,
@@ -405,6 +407,21 @@ const BillActionCenter = ({
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED),
           "cancelleditemsstatus"
         );
+        // let smsSchema = {
+  
+        //   userReferenceId: ApiData?.customerInfo?.MedexUid ?ApiData?.customerInfo?.MedexUid :"MEDEX",
+        //   phone: ApiData?.customerInfo?.phone,
+        //   templateId: "homecare_payment_link",
+        //   templateData: {
+        //     username:ApiData?.customerInfo?.fullName,
+        //     patientName:  ApiData?.customerInfo?.fullName,
+        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,   
+        //     cost: "200",
+        //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
+        //   }
+    
+        // }
+        // smsservice.sendSmstoPateint(smsSchema)
         AHLLBilling.createLineItemsForCancellation(
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED)
         ).then((ress) => {
@@ -825,7 +842,21 @@ const BillActionCenter = ({
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      partialPayHandler();
+      let authorisedForCheckout=false
+      console.log(preferenceResponse,'response from preference')
+      preferenceResponse?.map((types:any)=>{
+        if(types.preferenceType==='MEDEX_CHECKOUT'){
+          console.log('coming in checkout')
+          return authorisedForCheckout=true
+        }
+      })
+      console.log(authorisedForCheckout,'authorisedForCheckoutauthorisedForCheckout')
+      if(authorisedForCheckout){
+        return partialPayHandler();
+      }else{
+        setAlertMessage('Not authorised to go for checkout')
+        setAlertMessageStatus(true)
+      }
     }
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
@@ -934,6 +965,7 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
+ 
   // useEffect(()=> {
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
   // },[])
@@ -1127,7 +1159,7 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-
+         
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.NEW ? (
@@ -1144,9 +1176,9 @@ const BillActionCenter = ({
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
-                    // value={customPriceRemarks}
-                    //onChange={event => setCustomPriceRemarks(event.target.value)}
-                    //onChange={event=> customPriceMessage(event.target.value)}
+                  // value={customPriceRemarks}
+                  //onChange={event => setCustomPriceRemarks(event.target.value)}
+                  //onChange={event=> customPriceMessage(event.target.value)}
                   />
                 </form>
               ) : null}

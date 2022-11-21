@@ -17,6 +17,7 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import BillActionCenter from "../Deposits/BillActionCenter";
 import DailogBox from "../Billing/TaxModal";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 import { DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
 
 export default function CreateDeposit() {
@@ -31,6 +32,8 @@ export default function CreateDeposit() {
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
+  const [preferenceResponse,setPreferenceResponse]=useState([])
+
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -104,6 +107,10 @@ export default function CreateDeposit() {
       };
 
       console.log(depositSchemaFormat, "depositschema format");
+      const callingPreference =
+      await ahllbillingPrefernceService.getPreferences();
+      setPreferenceResponse(callingPreference.data.preferences)
+      console.log(callingPreference?.data?.preferences,'preference response')
       setApiSchemaData(depositSchemaFormat);
     }
 
@@ -180,7 +187,11 @@ export default function CreateDeposit() {
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(res?.data?.depositData?.skus);
           setApiSchemaData(depositSchemaFormat);
+          console.log(callingPreference?.data?.preferences,'preference response')
         });
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+          setPreferenceResponse(callingPreference.data.preferences)
     }
   };
   console.log(apiSchemaData, `depositschema format123`);
@@ -359,6 +370,7 @@ export default function CreateDeposit() {
         setHideCancel={setHideCancel}
         tableItemData={tableItemData}
         createPaymentOrder={createPaymentOrder}
+        preferenceResponse={preferenceResponse}
 
         //ReviewButtonHandler={ReviewButtonHandler}
       />

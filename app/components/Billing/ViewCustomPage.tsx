@@ -99,6 +99,8 @@ const ViewCustomPage = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [preferenceResponse,setPreferenceResponse]=useState([])
+
 
   const [quantity, setQuantity] = useState();
   const [orderId, setOrderId] = useState("");
@@ -235,7 +237,8 @@ const ViewCustomPage = () => {
         );
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
-
+          setPreferenceResponse(callingPreference.data.preferences)
+          console.log(callingPreference?.data?.preferences,'preference response')
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -431,6 +434,9 @@ const ViewCustomPage = () => {
 
         // setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+          setPreferenceResponse(callingPreference.data.preferences)
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -438,9 +444,8 @@ const ViewCustomPage = () => {
           "apiSchemaFormat-apiSchemaData"
         );
         console.log(apiSchemaFormat, "for custom remarks");
-
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
+          console.log(callingPreference?.data?.preferences,'preference response')
+       
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -1184,6 +1189,7 @@ const ViewCustomPage = () => {
           setCancelledItems={setCancelledItems}
           totalRefundedAmount = {totalRefundedAmount}
           setTotalRefundedAmount = {setTotalRefundedAmount}
+          preferenceResponse={preferenceResponse}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>

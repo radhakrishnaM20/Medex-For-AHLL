@@ -96,9 +96,10 @@ const BillTotal = ({
       //alert(localTotalBillAmount);
       localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
-          if (apiSchemaData?.discountInfo?.planId) {
+          if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable) {
             let tempSchemaData = { ...apiSchemaData }
             const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+            console.log(item,'items for calculation')
             const totalAfterSelectingDiscount = Number(accumulator) +
               Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
             tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
@@ -581,7 +582,7 @@ const BillTotal = ({
 
   return (
     <>
-      <div className="border-t border-b ">
+      <div className="border mb-4 border-b ">
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
@@ -711,7 +712,10 @@ const BillTotal = ({
           </div>
           {/* ) : null} */}
         </dl>
+      
       </div>
+      {apiSchemaData?.discountInfo?.planId ? <div className="mb-2 flex justify-start font-serif font-semiBold">Note: Discount is only applied for discount applicable items</div>:null}
+      
 
       <Modal
         title="AddItem"
