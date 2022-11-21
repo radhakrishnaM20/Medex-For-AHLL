@@ -236,25 +236,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           />
         </div>
         <div className="border border-gray-900"></div>
-        <div className="flex flex-row">
-          <div className="flex-col">
+        <div className="flex flex-col">
+          <div className="flex-col p-0">
             {/* <img
               className="h-20 w-60"
               src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
             /> */}
-            <div>
+            <div className="absolute  h-16 w-16  scale-50  ">
               <Barcode
-                className=""
+                options={"height:30px"}
                 value={invoiceData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
-          <div className="flex-col ml-38 mt-28">
-            <div className="font-black text-2xl font-serif">Bill Of Supply</div>
+          <div className="text-center ml-8">
+            <div className="font-black text-2xl pt-8 font-serif">
+              Bill Of Supply
+            </div>
           </div>
         </div>
-        <div className="pt-4">
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+        <div className="mt-6">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
@@ -263,6 +265,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="text-s font-serif">
               : {invoiceData?.orderDisplayId}
             </div>
+            </div>
+            <div className="grid grid-cols-4 gap-4">
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
@@ -271,8 +275,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="text-s font-serif">
               : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+            </div>
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Contact No</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.phone}
@@ -285,7 +289,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.address}
@@ -295,7 +299,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               : {invoiceData?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.appUserDisplayId}
@@ -314,20 +318,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif font-semibold text-xs pt-1 pb-1 text-s">
-                    S.NO
+                  <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">#</th>
+                  <th className="pl-5 font-semibold text-s font-serif">
+                    Department
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
-                    Item Details
+                    Description of Service
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
-                    Unit Price
+                    SAC Code
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
                     Quantity
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
+                    Rate
+                  </th>
+                  <th className="pl-5 font-semibold text-s font-serif">
                     Gross Value
+                  </th>
+                  <th className="pl-5 font-semibold text-s font-serif">
+                    Discount%
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
                     Tax Amount
@@ -362,17 +373,26 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {index + 1}
                     </td>
                     <td className=" text-s text-center font-serif">
+                      {item?.departmentInfo?.departmentName}
+                    </td>
+                    <td className=" text-s text-center font-serif">
                       {item?.itemName}
                     </td>
-                    <td className="text-center text-s font-serif">
-                      {" "}
-                      {item?.unitPrice}
+                    <td className="text-s text-center font-serif">
+                      {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.quantity}
                     </td>
                     <td className="text-center text-s font-serif">
+                      {" "}
+                      {item?.unitPrice}
+                    </td>
+                      <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity}
+                    </td>
+                    <td className="text-center text-s font-serif">
+                      {item?.discountInfo?.discountPercent ? item?.discountInfo?.discountPercent : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
                       {" "}
@@ -458,16 +478,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
-                  <div className=" lg:w-28 sm:w-20 text-s font-serif text-left">
+                  <div className=" w-28 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)}
                   </div>
-                  <div className="lg:w-44 sm:w-32 ml-10 text-s font-serif text-right">
+                  <div className="w-44 ml-8 text-s font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
-                  <div className=" ml-4 lg:w-28 sm:w-20 text-s font-serif text-center ">
+                  <div className=" ml-4 w-20 text-s font-serif text-center ">
                     {data?.paymentMethod}
                   </div>
-                  <div className="ml-16 text-s font-serif text-right">
+                  <div className="ml-14 text-s font-serif text-right">
                     {data?.paymentAmount / 100}
                   </div>
                 </div>
@@ -475,7 +495,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
             <div className="">
               <div className="flex m-2">
-                {/* test */}
                 <div className="flex">
                   <div className="ml-4">
                     <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
