@@ -96,9 +96,10 @@ const BillTotal = ({
       //alert(localTotalBillAmount);
       localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
-          if (apiSchemaData?.discountInfo?.planId) {
+          if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable) {
             let tempSchemaData = { ...apiSchemaData }
             const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+            console.log(item,'items for calculation')
             const totalAfterSelectingDiscount = Number(accumulator) +
               Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
             tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
