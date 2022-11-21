@@ -18,11 +18,13 @@
   <script>
     function myFunction() {
       $.ajax({
-        url: `http://localhost:3002/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
+        // url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
+        url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
+
         type: "PATCH",
         success: function (data) {
-          alert(JSON.stringify(data));
-          document.querySelector(".success").innerHTML = "Order Updated Success";
+          // alert(JSON.stringify(data));
+          document.querySelector(".success").innerHTML = "Deposit Updated Success";
           console.log(JSON.stringify(data), "Success");
         },
         error: function (error) {

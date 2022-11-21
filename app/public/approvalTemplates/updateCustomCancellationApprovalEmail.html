@@ -21,7 +21,7 @@
         url: `https://orders.play.medeintegra.dev/approvals/updateOrderApproval/${orderId}/${emailid}/Approve`,
         type: "PATCH",
         success: function (data) {
-          alert(JSON.stringify(data));
+          // alert(JSON.stringify(data));
           document.querySelector(".success").innerHTML = "Order Updated Success";
           console.log(JSON.stringify(data), "Success");
         },

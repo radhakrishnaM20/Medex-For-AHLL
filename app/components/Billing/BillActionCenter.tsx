@@ -88,6 +88,7 @@ const BillActionCenter = ({
   totalRefundedAmount,
   setTotalRefundedAmount,
   setSendingOrderIdForTemplate,
+  emailConfiguration,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -124,7 +125,7 @@ const BillActionCenter = ({
   };
 
   var windowUrl: any;
-
+  console.log(emailConfiguration, "email flow checking1");
   // console.log( Api ,"Value Target");
 
   console.log("message", customPriceMessage);
@@ -503,7 +504,7 @@ const BillActionCenter = ({
             <p>Account Name </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: MAHITA SRI ARZA</p>
+            <p>: {{orderInfo.accountName}}</p>
           </div>
       </div>
       <hr>
@@ -578,7 +579,7 @@ const BillActionCenter = ({
           <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
         </div>
       <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="http://localhost:3000/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -589,7 +590,7 @@ const BillActionCenter = ({
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="http://localhost:3000/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          <a href="/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -765,7 +766,7 @@ const BillActionCenter = ({
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
           </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="http://localhost:3000/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+        <a href="/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -776,7 +777,7 @@ const BillActionCenter = ({
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="http://localhost:3000/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+         <a href="/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
           color: white;
           padding: 10px 25px;
@@ -877,7 +878,7 @@ const BillActionCenter = ({
                 <p>Account Name </p>
               </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: MAHITA SRI ARZA</p>
+                <p>: {{orderInfo.accountName}}</p>
               </div>
           </div>
           <hr>
@@ -948,7 +949,7 @@ const BillActionCenter = ({
               <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
             </div>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="http://localhost:3000/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -959,7 +960,7 @@ const BillActionCenter = ({
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href="http://localhost:3000/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+           <a href="/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1031,12 +1032,31 @@ const BillActionCenter = ({
     }
     let finalTemplateData: any = template(data);
 
+    let email = "radhakrishna_m@apollohospitals.com";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+      ApiData?.orderType !== MedexOrderType?.CUSTOM
+        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    email =
+      (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+      (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+        ? emailConfiguration?.preferenceInfo?.emiApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    email =
+      ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+        ? emailConfiguration?.preferenceInfo?.discountsApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    console.log(email, emailConfiguration, "email flow checking");
+
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "hemichand.y@hng.co.in",
+          email: email, //"hemichand.y@hng.co.in",
           subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
@@ -1185,7 +1205,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
           </div> 
            <div style="float: right; margin-right:10px; margin-top:20px">
-            <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+            <button onclick="return approve('/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1197,7 +1217,7 @@ const BillActionCenter = ({
               margin: 4px 2px;
               cursor: pointer;">Approve
              </button>
-            <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+            <button onclick="return reject('/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1389,7 +1409,7 @@ const BillActionCenter = ({
                      <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
                     </div>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+                     <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1400,7 +1420,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+                      <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1458,12 +1478,32 @@ const BillActionCenter = ({
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
 
+          let email = "radhakrishna_m@apollohospitals.com";
+
+          email =
+            ApiData?.orderType !== MedexOrderType?.CUSTOM
+              ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+              : emailConfiguration?.preferenceInfo?.customOrderApprover;
+          email =
+            (ApiData?.orderType === MedexOrderType?.RETAIL ||
+              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+            (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+              ? emailConfiguration?.preferenceInfo?.emiApprover
+              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+          email =
+            ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+              ? emailConfiguration?.preferenceInfo?.discountsApprover
+              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+          console.log(email, "email flow checking");
+
           let emailBody = {
             emails: [
               {
                 userReferenceId: ApiData?.customerInfo?.medexUid,
                 templateId: "ahll_discount_approval",
-                email: "hemichand.y@hng.co.in",
+                email: email, //"hemichand.y@hng.co.in",
                 subject: "Sample Email",
                 content: String(finalTemplateData),
               },
