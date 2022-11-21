@@ -16,6 +16,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import { checkIsManualRevalidate } from "next/dist/server/api-utils";
+import invoiceService from "../../services/invoices.service";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -298,6 +299,7 @@ const BillCancelAction = ({
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
+            invoiceService.updateInvoiceByOrderId(creditNoteShema?.orderId)
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             AHLLBilling.deleteLineItem(deletedItemsSchema);
@@ -338,7 +340,7 @@ const BillCancelAction = ({
         lineItemsSum,
         totalPaymentSum
       );
-
+alert("yes")
       creditNoteShema.lineItems = cancelledItems?.filter(
         (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       );
@@ -378,6 +380,7 @@ const BillCancelAction = ({
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
+            
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             AHLLBilling.deleteLineItem(deletedItemsSchema);
