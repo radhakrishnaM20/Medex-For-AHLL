@@ -1186,17 +1186,19 @@ const RetailBill = () => {
   };
 
   const rejectDiscount = () => {
-    apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+    let tempApiSchemaData={...apiSchemaData}
+    tempApiSchemaData.discountInfo.discount = 0;
+    tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
+    tempApiSchemaData.totalAfterDiscount = tempApiSchemaData?.totalAmount;
+    tempApiSchemaData.discountInfo.discountInfo.discountValue=0
 
-    apiSchemaData?.lineItems?.map((item: any) => {
+    tempApiSchemaData?.lineItems?.map((item: any) => {
       (item.priceAfterDiscount = item?.price),
         (item.totalAfterDiscount = item?.netValue),
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    setApiSchemaData(apiSchemaData);
+    setApiSchemaData(tempApiSchemaData);
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
