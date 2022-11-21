@@ -179,6 +179,11 @@ const RetailBill = () => {
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
 
         callingPreference?.data?.preferences?.map((res) => {
+          
+          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+            console.log(res,"emailConfiguration");
+            setEmailConfiguration(res);
+          } 
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
               res?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
@@ -186,9 +191,7 @@ const RetailBill = () => {
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
           }
-          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            setEmailConfiguration(res?.preferences);
-          }
+         
         });
       }
       if (queryId) {
@@ -358,6 +361,10 @@ const RetailBill = () => {
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
           }
+          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+            setEmailConfiguration(res);
+            console.log(res,"emailConfiguration");
+          } 
         });
       }
       getCreditNoteByPatientId();
@@ -586,6 +593,7 @@ const RetailBill = () => {
       },
     };
     console.log(data, "SendingData");
+
     if (apiSchemaData?.lineItems.length > 0) {
       apiSchemaData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -594,19 +602,13 @@ const RetailBill = () => {
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
-    let email = "";
-    email = apiSchemaData?.orderType !== MedexOrderType?.CUSTOM ? emailConfiguration?.preferenceInfo?.orderCancellationApprover : emailConfiguration?.preferenceInfo?.customOrderApprover;
-    email = (apiSchemaData?.orderType === MedexOrderType?.RETAIL || apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) && (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 || apiSchemaData.sponsorInfo?.sponsorName?.length > 0) ? emailConfiguration?.preferenceInfo?.emiApprover : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    email = (apiSchemaData?.orderType === MedexOrderType?.RETAIL) && (apiSchemaData?.discountInfo?.discountStatus==='pending') ? emailConfiguration?.preferenceInfo?.discountsApprover : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-   
-    console.log(email,"email flow checking");
+    
     let emailBody = {
       emails: [
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email:email, //"hemichand.y@hng.co.in",
+          email: "radhakrishna_m@apollohospitals.com",
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
         },
@@ -1601,6 +1603,8 @@ const RetailBill = () => {
             ApiOrderId={orderId}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            emailConfiguration={emailConfiguration}
+            
           />
           {loading ? <Loader /> : null}
         </div>
