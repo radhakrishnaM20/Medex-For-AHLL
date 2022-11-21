@@ -403,7 +403,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="http://localhost:3000/approvalTemplates/depositOrderApproalEmail.html?orderId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            <a href="http://localhost:3000/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -414,17 +414,17 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
+             <a href="http://localhost:3000/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
         </div>
         </div>
 
@@ -488,7 +488,9 @@ const BillActionCenter = ({
       ],
     };
     console.log(emailBody, data, ApiData, "trigger email for emi approval");
-    await emailService.sendEmailtoPateint(emailBody);
+    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
+      console.log(res, "remailResponse");
+    });
   };
 
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),

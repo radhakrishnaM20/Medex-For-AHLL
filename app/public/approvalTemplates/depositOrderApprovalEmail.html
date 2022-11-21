@@ -9,8 +9,8 @@
     }
 
     const params = new URLSearchParams(document.location.search);
-    const orderId = params.get("orderId");
-    const emailid = params.get("emailId");
+    const depositId = params.get("depositId");
+    const emailId = params.get("emailId");
     console.log(orderId, emailid, "custom Order and Email Id ");
   </script>
 
@@ -18,7 +18,7 @@
   <script>
     function myFunction() {
       $.ajax({
-        url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${orderId}/${emailid}/Approve`,
+        url: `http://localhost:3002/approvals/updateDepositApproval/${depositId}/${emailId}/Approve`,
         type: "PATCH",
         success: function (data) {
           alert(JSON.stringify(data));
@@ -30,19 +30,6 @@
           console.log(JSON.stringify(error), "Error");
         },
       });
-      //   $.ajax({
-      //     url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${orderId}/${emailid}/Reject`,
-      //     type: "PATCH",
-      //     success: function (data) {
-      //       alert(JSON.stringify(data));
-      //       document.querySelector(".success").innerHTML = "Order Updated Success";
-      //       console.log(JSON.stringify(data), "Success");
-      //     },
-      //     error: function (error) {
-      //       alert(JSON.stringify(error));
-      //       console.log(JSON.stringify(error), "Error");
-      //     },
-      //   });
     }
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
