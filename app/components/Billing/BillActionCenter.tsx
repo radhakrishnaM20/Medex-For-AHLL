@@ -503,7 +503,7 @@ const BillActionCenter = ({
             <p>Account Name </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: MAHITA SRI ARZA</p>
+            <p>: {{orderInfo.accountName}}</p>
           </div>
       </div>
       <hr>
@@ -877,7 +877,7 @@ const BillActionCenter = ({
                 <p>Account Name </p>
               </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: MAHITA SRI ARZA</p>
+                <p>: {{orderInfo.accountName}}</p>
               </div>
           </div>
           <hr>
