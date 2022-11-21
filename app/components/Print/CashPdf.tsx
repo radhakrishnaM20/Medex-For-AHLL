@@ -9,9 +9,7 @@ import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
-import Barcode from "react-barcode";  
-
-
+import Barcode from "react-barcode";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -33,7 +31,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
-    console.log(router.query.authToken,'router details in prints')
+  console.log(router.query.authToken, "router details in prints");
   useEffect(() => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
@@ -214,8 +212,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     }
   };
 
-const classNameForPrint='text-center text-s text font-serif'
-const classNameForDownload='text-left text-s text font-serif'
+  const classNameForPrint = "text-center text-s text font-serif";
+  const classNameForDownload = "text-left text-s text font-serif";
 
   return (
     <>
@@ -231,33 +229,33 @@ const classNameForDownload='text-left text-s text font-serif'
           />
         </div>
         <div className="border border-gray-900"></div>
-        <div className="flex flex-row">
-          <div className="flex-col ">
-            {/* <img
-              className="h-20 w-60"
-              src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
-            /> */}
-            <div>
+        <div className="flex flex-col ">
+          <div className="flex-col p-0">
+            <div className="absolute  h-16 w-16  scale-50 ">
               <Barcode
-                className=""
+                options={"height:30px"}
                 value={invoiceData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
-          <div className="flex-col ml-38 mt-28">
-            <div className="font-black text-2xl font-serif">
+          <div className=" text-center ml-8">
+            <div className="font-black text-2xl pt-8 font-serif">
               Bill Of Receipt
             </div>
           </div>
         </div>
-        <div className="lg:mt-6">
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+        <div className="mt-6">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {invoiceData?.orderId}</div>
+            <div className="text-s font-serif">
+              : {invoiceData?.orderDisplayId}
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
@@ -267,7 +265,7 @@ const classNameForDownload='text-left text-s text font-serif'
               : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Contact No</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.phone}
@@ -280,7 +278,7 @@ const classNameForDownload='text-left text-s text font-serif'
                 : "--"}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Address</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.address}
@@ -290,7 +288,7 @@ const classNameForDownload='text-left text-s text font-serif'
               : {invoiceData?.facilityInfo?.facilityName}
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
+          <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">UHID</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.appUserDisplayId}
@@ -309,31 +307,54 @@ const classNameForDownload='text-left text-s text font-serif'
             <table className="w-full lg:mt-4">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif font-semibold text-s pt-1 pb-1">
-                    S.NO
-                  </th>
-                  <th className=" font-semibold text-s font-serif">
+                  <th className="font-serif font-semibold text-s">#</th>
+                  <th className="font-semibold text-s font-serif">
                     Payment Date
                   </th>
-                  <th className=" font-semibold text-s font-serif">
+                  <th className="font-semibold text-s font-serif">
                     Payment Mode
                   </th>
-                  <th className=" font-semibold text-s font-serif">
+                  <th className="font-semibold text-s font-serif">
                     Paid Amount
                   </th>
                 </tr>
               </thead>
               <tbody>
-
                 <tr>
-                  <td className={router.query.authToken?classNameForPrint:classNameForDownload}>{1}</td>
-                  <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                  <td
+                    className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }
+                  >
+                    {1}
+                  </td>
+                  <td
+                    className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }
+                  >
                     {dateNew(payment?.paymentDate)}
                   </td>
-                  <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                  <td
+                    className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }
+                  >
                     {payment?.paymentMethod}
                   </td>
-                  <td className={router.query.authToken?classNameForPrint:classNameForDownload}>
+                  <td
+                    className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }
+                  >
                     {payment?.paymentAmount / 100}
                   </td>
                 </tr>
