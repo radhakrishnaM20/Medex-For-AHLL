@@ -16,6 +16,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 import AlertMesseages from "../Billing/AlertMesseages";
+import smsservice from "../../services/sendsms.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -166,12 +167,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const postApiCallForRegistration = async (schemaPassing: any) => {
+    console.log(schemaPassing,`schemaPassing12`)
+
+    
+      
+    
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber) {
       await iamService.pushPatientToPrism(schemaPassing);
     }
 
     const addUser = await iamService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
+    let smsSchema = {
+  
+      userReferenceId: addUser?.medexUID? addUser?.medexUID :"MEDEX",
+      phone: schemaPassing?.appUserInfo?.mobileNumber,
+      templateId: "homecare_payment_link",
+      templateData: {
+        username: schemaPassing?.appUserInfo?.firstName,
+        patientName:  schemaPassing?.appUserInfo?.firstName +" "+ schemaPassing?.appUserInfo?.lastName,
+        serviceType: "REGISTRATION",   
+        cost: "200",
+        paymentLink: "https://communication.play.medeintegra.dev/send/sms"
+      }
+
+    }
+    smsservice.sendSmstoPateint(smsSchema)
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
@@ -348,6 +369,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //post api call
     postApiCallForRegistration(schemaPassing);
+    
 
   }
 
