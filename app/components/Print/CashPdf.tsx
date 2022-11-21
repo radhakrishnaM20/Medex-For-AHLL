@@ -361,7 +361,46 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </tbody>
             </table>
           </div>
-          <div className="flex justify-end lg:mt-6 lg:mr-10">
+          <div className="flex justify-end m-4">
+            <div className="ml-4">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Total Amount
+                </div>
+                <div className=" text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Tax After Discount
+                </div>
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Total After Discount
+                </div>
+            </div>
+            <div className="ml-2">
+            <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+              :
+            </div>
+            <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+              :
+            </div>
+            <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+              :
+            </div>
+            </div>
+            <div className="">
+            <div className="text-s font-serif text-gray-600 ml-4">
+                  {invoiceData?.totalAmount ? invoiceData?.totalAmount : "--"}
+                </div>
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {Math.round(
+                    invoiceData?.taxAfterDiscount
+                      ? invoiceData?.taxAfterDiscount
+                      : 0
+                  )}
+                </div>
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {invoiceData?.totalAfterDiscount}
+                </div>
+            </div>
+          </div>
+          {/* <div className="flex justify-end lg:mt-6 lg:mr-10">
             <div>
               <div className="flex">
                 <div className="pl-2 text-sm font-semibold text-gray-800 font-serif">
@@ -392,7 +431,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="flex justify-between mt-4">
             <div>
               <span className="font-semibold text-gray-black font-serif text-s">
