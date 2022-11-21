@@ -231,33 +231,29 @@ const classNameForDownload='text-left text-s text font-serif'
           />
         </div>
         <div className="border border-gray-900"></div>
-        <div className="flex flex-row">
-          <div className="flex-col ">
-            {/* <img
-              className="h-20 w-60"
-              src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
-            /> */}
-            <div>
+        <div className="flex flex-col ">
+          <div className="flex-col p-0">
+            <div className="absolute  h-16 w-16  scale-50 ">
               <Barcode
-                className=""
+                options={'height:30px'}
                 value={invoiceData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
-          <div className="flex-col ml-38 mt-28">
-            <div className="font-black text-2xl font-serif">
+          <div className=" text-center ml-8">
+            <div className="font-black text-2xl pt-8 font-serif">
               Bill Of Receipt
             </div>
           </div>
         </div>
-        <div className="lg:mt-6">
+        <div className="mt-8">
           <div className="grid grid-cols-4 gap-4 mt-2 mb-2">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">: {invoiceData?.orderId}</div>
+            <div className="text-s font-serif">: {invoiceData?.orderDisplayId}</div>
             <div className="font-serif font-semibold text-s">Age/Gender</div>
             <div className="text-s font-serif">
               : {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
