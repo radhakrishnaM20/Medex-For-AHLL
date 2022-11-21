@@ -71,6 +71,7 @@ const BillActionCenter = ({
   setShowEstimateModal,
   hidecancel,
   setHideCancel,
+  preferenceResponse,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
@@ -90,6 +91,8 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
   const [blobUrl, setBlobUrl] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: "",
     accountNo: "",
@@ -153,7 +156,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl.length===0 ||
+        blobUrl.length === 0 ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""
@@ -505,11 +508,43 @@ const BillActionCenter = ({
   //     router.push("./depositDashboard");
   //   }
   // });
+  // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
+  //   (ApiData.refundInfo = creditAt);
+  console.log(ApiData, `ApiDataApiData`);
+  // depositservice.createDeposit(ApiData).then((res) => {
+  //   console.log(ApiData, "ApiData while cancelled");
+  //   if (res?.data?.status === "Success") {
+  //     setTitleDatavalue("Updated Successfully");
+  //     setOpen(true);
+  //     setOpenCancelRemarks(false);
+  //     router.push("./depositDashboard");
+  //   }
+  // });
+
+  const callingCheckout = () => {
+    let authorisedForCheckout = false;
+    console.log(preferenceResponse, "response from preference");
+    preferenceResponse?.map((types: any) => {
+      if (types.preferenceType === "MEDEX_CHECKOUT") {
+        console.log("coming in checkout");
+        return (authorisedForCheckout = true);
+      }
+    });
+    console.log(authorisedForCheckout, "authorisedForCheckoutauthorisedForCheckout");
+    if (authorisedForCheckout) {
+      return createPaymentOrder();
+    } else {
+      setAlertMessage("Not authorised to go for checkout");
+      setAlertMessageStatus(true);
+    }
+  };
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
       <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -558,7 +593,7 @@ const BillActionCenter = ({
 
                     <button
                       type="button"
-                      onClick={createPaymentOrder}
+                      onClick={callingCheckout}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                       Checkout

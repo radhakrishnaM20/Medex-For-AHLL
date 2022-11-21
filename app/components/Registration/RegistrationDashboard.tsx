@@ -15,6 +15,8 @@ import DailogBox from "./DailogBox";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
+import AlertMesseages from "../Billing/AlertMesseages";
+import smsservice from "../../services/sendsms.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -67,6 +69,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [disableGenderRadioButtons,setDisableGenderRadioButtons]=useState(false)
   const [permanentAddressAsTemporaryAddress, setPermanentAddressAsTemporaryAddress] = useState(false);
   const [route, setRoute] = useState("");
+  const [alertMessage,setAlertMessage]=useState('')
+  const [alertMessageStatus,setAlertMessageStatus]=useState(false)
   let personalInfo;
   let identificationDetails;
   let schemaEmployerInfo;
@@ -163,12 +167,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const postApiCallForRegistration = async (schemaPassing: any) => {
+    console.log(schemaPassing,`schemaPassing12`)
+
+    
+      
+    
     if (prismPreference && prismPreference?.preferenceInfo?.isRequired && router?.query?.userPhoneNumber) {
       await iamService.pushPatientToPrism(schemaPassing);
     }
 
     const addUser = await iamService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
+    let smsSchema = {
+  
+      userReferenceId: addUser?.medexUID? addUser?.medexUID :"MEDEX",
+      phone: schemaPassing?.appUserInfo?.mobileNumber,
+      templateId: "homecare_payment_link",
+      templateData: {
+        username: schemaPassing?.appUserInfo?.firstName,
+        patientName:  schemaPassing?.appUserInfo?.firstName +" "+ schemaPassing?.appUserInfo?.lastName,
+        serviceType: "REGISTRATION",   
+        cost: "200",
+        paymentLink: "https://communication.play.medeintegra.dev/send/sms"
+      }
+
+    }
+    smsservice.sendSmstoPateint(smsSchema)
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
@@ -345,6 +369,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //post api call
     postApiCallForRegistration(schemaPassing);
+    
 
   }
 
@@ -912,13 +937,13 @@ console.log(sponsorsList,"sposer list data model")
             {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1> */}
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-2 container mt-4">
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid mt-8 md:grid-cols-3 md:gap-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 pb-2 container mt-4">
+          <div className="bg-white px-4 py-2 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid mt-8 md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">GENERAL DETAILS</h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-8">
 
@@ -1125,7 +1150,7 @@ console.log(sponsorsList,"sposer list data model")
                     </div>
                    
 
-                    <div className="mt-5 col-span-6 sm:col-span-3 md:mt-0">
+                    <div className=" col-span-6 sm:col-span-3 md:mt-0">
                       <div className="grid grid-cols-6 gap-6">
                         <div className="col-span-6 sm:col-span-6">
                           <label htmlFor="date-of-birth" className="block text-sm font-medium text-gray-700">
@@ -1139,6 +1164,7 @@ console.log(sponsorsList,"sposer list data model")
                                 name="dobInEpoch"
                                 id="dobInEpoch"
                                 disabled={disabled}
+                                max={new Date().toISOString().split("T")[0]}
                                 onChange={(e) => {
                                   getAge(e.target.value),
                                     setGeneralDetails({
@@ -1223,7 +1249,7 @@ console.log(sponsorsList,"sposer list data model")
                                 //   });
                                 //   field.onChange(patientAge);
                                 // }}
-                                value={patientAge ? patientAge : schemaData?.appUserInfo?.patientAge}
+                                value={patientAge>=0 ? patientAge : schemaData?.appUserInfo?.patientAge>=0 ?schemaData?.appUserInfo?.patientAge:0}
                               />
                             )}
                             name="age"
@@ -1360,8 +1386,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4  shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">IDENTIFICATION DETAILS</h3>
               </div>
@@ -1501,8 +1527,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">PERSONAL DETAILS</h3>
               </div>
@@ -1676,8 +1702,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">RELATIONAL DETAILS</h3>
               </div>
@@ -1790,8 +1816,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">PRESENT ADDRESS DETAILS</h3>
               </div>
@@ -1937,8 +1963,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-3">
                 <div className="flex justify-between">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">PERMANENT ADDRESS DETAILS</h3>
@@ -2145,8 +2171,8 @@ console.log(sponsorsList,"sposer list data model")
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">SPONSOR DETAILS</h3>
               </div>
@@ -2487,8 +2513,8 @@ console.log(sponsorsList,"sposer list data model")
           </div>
 
 
-          <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">PROFILE</h3>
               </div>
@@ -2532,7 +2558,7 @@ console.log(sponsorsList,"sposer list data model")
               </div>
             </div>
           </div>
-          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
+          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
               onClick={cancelButtonFun}
@@ -2545,6 +2571,7 @@ console.log(sponsorsList,"sposer list data model")
           </div>
         </form>
       </div>
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
     </>
   );
 };

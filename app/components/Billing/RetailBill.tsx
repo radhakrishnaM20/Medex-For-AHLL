@@ -90,6 +90,10 @@ const RetailBill = () => {
   const [sendingOrderIdFortemplate, setSendingOrderIdForTemplate] = useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   // let sendingOrderIdFortemplate=false;
+  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] = useState(false);
+  const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
+
   let estimateRoutingStatus = false;
 
   let creditNoteID;
@@ -175,6 +179,14 @@ const RetailBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
+        console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
+
+        const callingPreference = await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference.data.preferences);
+        console.log(
+          callingPreference.data.preferences?.map((types) => types.preferenceType),
+          "preference call in retial bill"
+        );
 
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         console.log(callingPreference, "callingPreference");
@@ -351,6 +363,9 @@ const RetailBill = () => {
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaFormat, apiSchemaData, medexOrder, tableItemData, "apiSchemaFormat-apiSchemaData");
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
+        console.log(apiSchemaFormat, apiSchemaData, medexOrder, tableItemData, "apiSchemaFormat-apiSchemaData");
+        const callingPreference = await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference?.data?.preferences);
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -1603,6 +1618,7 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader /> : null}
         </div>
