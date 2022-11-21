@@ -86,6 +86,7 @@ const BillActionCenter = ({
   cancelledItems,
   setCancelledItems,
   totalRefundedAmount,
+  preferenceResponse,
   setTotalRefundedAmount,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
@@ -841,7 +842,21 @@ const BillActionCenter = ({
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      partialPayHandler();
+      let authorisedForCheckout=false
+      console.log(preferenceResponse,'response from preference')
+      preferenceResponse?.map((types:any)=>{
+        if(types.preferenceType==='MEDEX_CHECKOUT'){
+          console.log('coming in checkout')
+          return authorisedForCheckout=true
+        }
+      })
+      console.log(authorisedForCheckout,'authorisedForCheckoutauthorisedForCheckout')
+      if(authorisedForCheckout){
+        return partialPayHandler();
+      }else{
+        setAlertMessage('Not authorised to go for checkout')
+        setAlertMessageStatus(true)
+      }
     }
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);

@@ -91,6 +91,8 @@ const CorporateBill = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [orderId, setOrderId] = useState('')
   const [billInstructions, setBillInstructions] = useState("");
+  const [preferenceResponse,setPreferenceResponse]=useState([])
+
 
   let estimateRoutingStatus = false;
 
@@ -184,9 +186,15 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
+
+        const callingPreference =
+        await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference.data.preferences)
         console.log(
           apiSchemaFormat.supportedDocuments,
           "apiSchemaFormat order in order id func"
@@ -280,6 +288,10 @@ const CorporateBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
+
+        const callingPreference =
+        await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference.data.preferences)
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -918,6 +930,8 @@ const CorporateBill = () => {
             setCancelledItems={setCancelledItems}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            preferenceResponse={preferenceResponse}
+
           />
           {loading ? <Loader /> : null}
         </div>
