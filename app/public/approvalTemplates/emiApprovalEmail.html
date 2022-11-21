@@ -18,10 +18,10 @@
   <script>
     function myFunction() {
       $.ajax({
-        url: `http://localhost:3002/approvals/updateEmiOrderApproval/${orderId}/${emailid}/Approve`,
+        url: `https://orders.play.medeintegra.dev/approvals/updateEmiOrderApproval/${orderId}/${emailid}/Approve`,
         type: "PATCH",
         success: function (data) {
-          alert(JSON.stringify(data));
+          // alert(JSON.stringify(data));
           document.querySelector(".success").innerHTML = "Order Updated Success";
           console.log(JSON.stringify(data), "Success");
         },
