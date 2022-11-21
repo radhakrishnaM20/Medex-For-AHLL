@@ -420,15 +420,15 @@ const RetailBill = () => {
   <!DOCTYPE html>
   <html>
     <script>
-    function approve(url) {
+     function approve(url) {
         window.open(url);
-    }
-    function reject(url) {
+      } 
+     function reject(url) {
         window.open(url);
-    }
+     }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <body>
+   <body>
     <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
     <br />
     <div class="customerInfo">
@@ -452,25 +452,27 @@ const RetailBill = () => {
            <p>Contact Info </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{customerMobile}}, {{customerEmail}} </p>
-       </div>
-       <div style="width: 24%; padding-left: 10px; text-align: start;">
-        <p>Address  </p>
-       </div>
-       <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{customerAdress}} </p>
-       </div>
+           <p>: {{customerMobile}}, {{customerEmail}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Address  </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{customerAdress}} </p>
+          </div>
         </div>
         <hr>
-        <h5>Additonal Information:</h5>
-         <div style="display:flex; flex-wrap: nowrap;">
+        <h5 style="font-size:16px">Additonal Information:</h5>
+        <div style="display:flex; flex-wrap: nowrap;">
           <div style="width: 24%; padding-left: 10px; text-align: start;">
            <p>Discount Plan Details </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{orderInfo.discountName}} </p>
-       </div>
-        <table style="margin-top:20px">
+            <p>: {{orderInfo.discountName}} </p>
+          </div>
+        </div> 
+        <hr>
+        <table style="margin-top:20px; width:100%">
             <thead>
                 <tr>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -500,21 +502,22 @@ const RetailBill = () => {
                 {{/each}}
             </tbody>
         </table>
-          <div style="display: flex; margin-top:20px;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
-          </div> 
-          <div style="display: flex;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-          </div>
-           <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
-           border: none;
+
+        <div style="display: flex; margin-top:20px;">
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
+        </div> 
+        <div style="display: flex;">
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+        </div>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+            border: none;
             color: white;
             padding: 10px 25px;
             text-align: center;
@@ -524,8 +527,8 @@ const RetailBill = () => {
             border-radius: 10px;
             margin: 4px 2px;
             cursor: pointer;">Approve</a>
-            <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
-            border: none;
+            <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+             border: none;
              color: white;
              padding: 10px 25px;
              text-align: center;
@@ -535,10 +538,8 @@ const RetailBill = () => {
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Reject</a>
-      </div>
-
     </div>
-    </body>
+   </body>
 
   </html>
     `;
@@ -592,7 +593,7 @@ const RetailBill = () => {
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "hemichand.y@hng.co.in",
+          email: "jyothi.raghusala1998@gmail.com",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
