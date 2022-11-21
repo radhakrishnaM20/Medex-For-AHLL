@@ -859,14 +859,16 @@ const BillActionCenter = ({
        </div>
         </div>
         <hr>
-        <h5>Additonal Information:</h5>
+        <h5 style="font-size:16px">Additonal Information:</h5>
          <div style="display:flex; flex-wrap: nowrap;">
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Discount Plan Details </p>
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Discount Plan Details </p>
+           </div>
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{orderInfo.discountName}} </p>
+           </div>        
           </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>: {{orderInfo.discountName}} </p>
-       </div>
+           <hr>
         <table style="margin-top:20px">
             <thead>
                 <tr>
@@ -912,33 +914,35 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-          </div>
+          </div> 
            <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-           border: none;
-           color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</button>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
-      </div>
+            <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Approve
+             </button>
+            <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              border-radius: 10px;
+              font-size: 16px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject
+            </button>
+           </div>
 
-    </div>
+     </div>
     </body>
 
   </html>
