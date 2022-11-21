@@ -15,6 +15,7 @@ import DailogBox from "./DailogBox";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -67,6 +68,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [disableGenderRadioButtons,setDisableGenderRadioButtons]=useState(false)
   const [permanentAddressAsTemporaryAddress, setPermanentAddressAsTemporaryAddress] = useState(false);
   const [route, setRoute] = useState("");
+  const [alertMessage,setAlertMessage]=useState('')
+  const [alertMessageStatus,setAlertMessageStatus]=useState(false)
   let personalInfo;
   let identificationDetails;
   let schemaEmployerInfo;
@@ -1139,6 +1142,7 @@ console.log(sponsorsList,"sposer list data model")
                                 name="dobInEpoch"
                                 id="dobInEpoch"
                                 disabled={disabled}
+                                max={new Date().toISOString().split("T")[0]}
                                 onChange={(e) => {
                                   getAge(e.target.value),
                                     setGeneralDetails({
@@ -1223,7 +1227,7 @@ console.log(sponsorsList,"sposer list data model")
                                 //   });
                                 //   field.onChange(patientAge);
                                 // }}
-                                value={patientAge ? patientAge : schemaData?.appUserInfo?.patientAge}
+                                value={patientAge>=0 ? patientAge : schemaData?.appUserInfo?.patientAge>=0 ?schemaData?.appUserInfo?.patientAge:0}
                               />
                             )}
                             name="age"
@@ -2545,6 +2549,7 @@ console.log(sponsorsList,"sposer list data model")
           </div>
         </form>
       </div>
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
     </>
   );
 };
