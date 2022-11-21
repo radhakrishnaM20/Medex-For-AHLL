@@ -446,10 +446,10 @@ const CreditNotePdf = ({
           <div className="flex justify-between mt-10">
             <div>
               <span className="font-semibold text-gray-black font-serif text-s">
-                Amount in Rupees:
+                Credited Amount in Rupees:
               </span>
               <span className="pl-3 text-s font-serif">
-                {inWords(creditNote?.creditAmount)}
+                {inWords(Math.round(creditNote?.creditAmount))}
               </span>
             </div>
             <div className="mr-4 text-s font-serif">
