@@ -1224,6 +1224,7 @@ const ViewCustomPage = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>

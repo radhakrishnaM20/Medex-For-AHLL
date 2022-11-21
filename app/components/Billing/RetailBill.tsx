@@ -91,7 +91,7 @@ const RetailBill = () => {
   const [emailConfiguration, setEmailConfiguration] = useState({});
   // let sendingOrderIdFortemplate=false;
   let estimateRoutingStatus = false;
-
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
@@ -178,6 +178,7 @@ const RetailBill = () => {
 
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         console.log(callingPreference, "callingPreference");
+        setPreferenceResponse(callingPreference?.data?.preferences);
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
             console.log(res, "emailConfiguration");
@@ -351,6 +352,7 @@ const RetailBill = () => {
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaFormat, apiSchemaData, medexOrder, tableItemData, "apiSchemaFormat-apiSchemaData");
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference?.data?.preferences);
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -1603,6 +1605,7 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader /> : null}
         </div>
