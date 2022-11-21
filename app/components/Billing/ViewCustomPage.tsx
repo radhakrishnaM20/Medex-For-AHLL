@@ -572,7 +572,7 @@ const ViewCustomPage = () => {
             {
               userReferenceId: apiSchemaData?.customerInfo?.medexUid,
               templateId: "ahll_order_cancellation_approval",
-              email: "mahitasriarza@gmail.com",
+              email: "hemichand.y@hng.co.in",
               subject: "Approve custom order",
               content: String(finalTemplateData),
             },
@@ -581,7 +581,6 @@ const ViewCustomPage = () => {
         console.log("email trigger check corporate", finalTemplateData);
 
         emailService.sendEmailtoPateint(emailBody);
-        //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({

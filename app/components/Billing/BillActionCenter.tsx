@@ -524,16 +524,14 @@ const BillActionCenter = ({
           <tbody>
               {{#each orderInfo.cancelledLineItems}}
               <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, 
-                  {{group}}
-                  {{subGroup}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
               </tr>
               {{/each}}
           </tbody>
@@ -719,7 +717,7 @@ const BillActionCenter = ({
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
                 {{/each}}
@@ -767,7 +765,7 @@ const BillActionCenter = ({
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
           </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="http://localhost:3000/approvalTemplates/orderEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+        <a href="http://localhost:3000/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -778,17 +776,17 @@ const BillActionCenter = ({
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-            <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-            border: none;
-            color: white;
-            padding: 10px 25px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            border-radius: 10px;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;">Reject</button>
+         <a href="http://localhost:3000/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</a>
         </div>
      </body>
      
@@ -950,7 +948,7 @@ const BillActionCenter = ({
               <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
             </div>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="http://localhost:3000/approvalTemplates/orderEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="http://localhost:3000/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -1012,6 +1010,7 @@ const BillActionCenter = ({
         refundableAmount: 1180,
       },
     };
+    console.log(data, "Corporatejalsdjlasjldk");
     if (ApiData?.lineItems.length > 0) {
       ApiData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -1406,17 +1405,17 @@ const BillActionCenter = ({
               border-radius: 10px;
               margin: 4px 2px;
               cursor: pointer;">Approve</a>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
+              <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+              border: none;
+               color: white;
+               padding: 10px 25px;
+               text-align: center;
+               text-decoration: none;
+               display: inline-block;
+               font-size: 16px;
+               border-radius: 10px;
+               margin: 4px 2px;
+               cursor: pointer;">Reject</a>
       </div>   
     </body>
   </html>`;
