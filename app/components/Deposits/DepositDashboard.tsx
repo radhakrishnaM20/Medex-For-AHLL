@@ -37,36 +37,31 @@ function DepositDashboard() {
 
   return (
     <>
-      <div className="h-full w-full px-4 sm:px-8 lg:px-8">
+      <div className="w-full px-4 sm:px-8 lg:px-8">
+        <div className="bg-[#d5dfd5]">
+          <div className="sm:flex sm:items-center">
+            <div className="sm:flex-auto">
+              <h1 className="text-xl m-4 font-semibold text-gray-900">
+                Deposits Dashboard
+              </h1>
+             
+            </div>
 
-
-        <PaginationAndFilter
-          getOrders={getOrders}
-          orderDataByFilter={orderDataByFilter}
-          setOrderDataByFilter={setOrderDataByFilter}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage} />
-
-        <div className="sm:flex sm:items-center">
-          <div className="sm:flex-auto">
-            <h1 className="text-xl m-4 font-semibold text-gray-900">
-              Deposits Dashboard
-            </h1>
-            {loading && <Loader />}
+            
           </div>
+          <PaginationAndFilter
+            getOrders={getOrders}
+            orderDataByFilter={orderDataByFilter}
+            setOrderDataByFilter={setOrderDataByFilter}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            postPerPage={postPerPage} />
 
-          <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-            {/* <button
-            type="button"
-            className="inline-flex items-center m-4 justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
-          >
-            Add Deposit
-          </button> */}
-          </div>
+
         </div>
-        <div className="max-h-full w-full overflow-hidden">
-          <div className="h-full px-2 py-5 sm:px-3">
+        {loading && <Loader />}
+        <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
+          <div className=" px-2 py-5 sm:px-3">
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "76vh" }}

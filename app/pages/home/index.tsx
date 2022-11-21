@@ -38,7 +38,7 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className=" bg-[#fafbfc] ">
+            <div className=" bg-[#fafbfc] max-h-[49rem]">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>
@@ -46,7 +46,7 @@ const HomePage = () => {
                     <div className="max-w-3xl mx-auto py-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
-                        <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[42rem] overflow-y-auto">
+                        <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[40rem] overflow-y-auto">
                             {/* Left column */}
                             <div className="grid grid-cols-1 gap-4 lg:col-span-2 ">
                                 {/* Actions panel */}

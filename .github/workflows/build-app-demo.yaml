@@ -29,7 +29,7 @@ jobs:
           curr_version="$(node -p "require('./package.json').version")"
           cd ..
           git add -A
-          git commit -m "play version : $curr_version"
+          git commit -m "demo version : $curr_version"
           git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
 
       - name: Login to ghcr

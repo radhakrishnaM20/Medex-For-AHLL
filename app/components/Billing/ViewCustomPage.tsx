@@ -94,6 +94,7 @@ const ViewCustomPage = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
 
   const [quantity, setQuantity] = useState();
   const [orderId, setOrderId] = useState("");
@@ -197,8 +198,10 @@ const ViewCustomPage = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
+        console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
-
+        setPreferenceResponse(callingPreference.data.preferences);
+        console.log(callingPreference?.data?.preferences, "preference response");
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -208,9 +211,9 @@ const ViewCustomPage = () => {
             setGetDiscountStatus(getDiscStatus ? true : false);
           }
           if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            console.log(res,"emailConfiguration");
+            console.log(res, "emailConfiguration");
             setEmailConfiguration(res);
-          } 
+          }
         });
       }
       console.log("checking custom price remarks", apiSchemaFormat);
@@ -373,9 +376,13 @@ const ViewCustomPage = () => {
 
         // setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaFormat);
-
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
+        setPreferenceResponse(callingPreference.data.preferences);
+        setApiSchemaData(apiSchemaFormat);
+        console.log(apiSchemaFormat, apiSchemaData, "apiSchemaFormat-apiSchemaData");
+        console.log(apiSchemaFormat, "for custom remarks");
+        console.log(callingPreference?.data?.preferences, "preference response");
+
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -390,9 +397,9 @@ const ViewCustomPage = () => {
             );
           }
           if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            console.log(res,"emailConfiguration");
+            console.log(res, "emailConfiguration");
             setEmailConfiguration(res);
-          } 
+          }
         });
       }
       console.log("calling preference");
