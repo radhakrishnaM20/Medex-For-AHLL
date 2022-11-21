@@ -39,6 +39,7 @@ import QantityPopup from "./QuantityPopup";
 import { v4 as uuidv4 } from "uuid";
 import emailService from "../../services/sendemail.service";
 import RetailItemsList from "./ItemLists/RetailItemsList";
+import preferences from "../../config/preferences";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -87,6 +88,7 @@ const RetailBill = () => {
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] = useState(false);
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
   const [sendingOrderIdFortemplate, setSendingOrderIdForTemplate] = useState(false);
+  const [emailConfiguration,setEmailConfiguration]=useState({});
   // let sendingOrderIdFortemplate=false;
   let estimateRoutingStatus = false;
 
@@ -183,6 +185,9 @@ const RetailBill = () => {
                 ? true
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+          if(res?.preferenceType==="AHLL_APPROVAL_AUTHORITIES"){
+            setEmailConfiguration(res?.preferences);
           }
         });
       }
@@ -588,6 +593,9 @@ const RetailBill = () => {
     }
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
+
+    let email="";
+    email=apiSchemaData?.orderType!==MedexOrderType?.CUSTOM? emailConfiguration?.preferenceInfo?.orderCancellationApprover:emailConfiguration?.preferenceInfo?.customOrderApprover;
 
     let emailBody = {
       emails: [
