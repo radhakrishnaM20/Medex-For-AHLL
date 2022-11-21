@@ -7,7 +7,8 @@ const depositsApprovalVariables ={
     customerEmail:"",
     customerAdress:"",
 
-    cancellationReason:"",
+    orderInfo: {
+        cancellationReason:"",
 
     upiId:"",
     accountName:"",
@@ -26,8 +27,9 @@ const depositsApprovalVariables ={
     price: 0,
     
     totalAmount: 0,
-    // deposited amount 
-    //deposit amount
-    refundedAmount:0,
-    refundableAmount:0,
+    availableDepositAmount: 0,
+    //apischemadata.amount
+    amountDue: 0,
+    refundamount: 0, 
+    },
 }

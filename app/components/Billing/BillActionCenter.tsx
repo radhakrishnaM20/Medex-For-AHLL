@@ -1,4 +1,3 @@
-//@no-check
 import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
@@ -30,6 +29,7 @@ import { useAppSelector } from "../../redux/hooks";
 import smsservice from "../../services/sendsms.service";
 import * as Handlebars from "handlebars";
 import emailService from "../../services/sendemail.service";
+import api from "../../pages/api/invoice";
 
 // import ahllbillingService from "../../services/ahllbilling.service";
 
@@ -67,6 +67,7 @@ const BillActionCenter = ({
   updateHandler,
   EstimateHandler,
   creditNoteID,
+  ApiOrderId,
   setShowEstimateModal,
   partialAmountChange,
   canceRefund,
@@ -88,6 +89,8 @@ const BillActionCenter = ({
   totalRefundedAmount,
   preferenceResponse,
   setTotalRefundedAmount,
+  setSendingOrderIdForTemplate,
+  emailConfiguration,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -116,7 +119,7 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
-
+  console.log(ApiOrderId, "ApiOrderId");
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -124,7 +127,7 @@ const BillActionCenter = ({
   };
 
   var windowUrl: any;
-
+  console.log(emailConfiguration, "email flow checking1");
   // console.log( Api ,"Value Target");
 
   console.log("message", customPriceMessage);
@@ -408,7 +411,7 @@ const BillActionCenter = ({
           "cancelleditemsstatus"
         );
         // let smsSchema = {
-  
+
         //   userReferenceId: ApiData?.customerInfo?.MedexUid ?ApiData?.customerInfo?.MedexUid :"MEDEX",
         //   phone: ApiData?.customerInfo?.phone,
         //   templateId: "homecare_payment_link",
@@ -419,7 +422,7 @@ const BillActionCenter = ({
         //     cost: "200",
         //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
         //   }
-    
+
         // }
         // smsservice.sendSmstoPateint(smsSchema)
         AHLLBilling.createLineItemsForCancellation(
@@ -433,316 +436,562 @@ const BillActionCenter = ({
       }
     });
 
-    var source = `
+    var retailSource = `
   
-    <!DOCTYPE html>
+<!DOCTYPE html>
   <html>
-  <script>
+    <script>
       function approve(url) {
           window.open(url);
       }
       function reject(url) {
           window.open(url);
       }
-  // window.addEventListener("load", fill_template);
-  // alert("hello")
+     // window.addEventListener("load", fill_template);
+      // alert("hello")
   
-  </script>
-  <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
-  <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+    </script>
+    <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
   
-  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  
-  <style>
-      .button-19:after {
-          background-clip: padding-box;
-          background-color: #1CB0F6;
-          border: solid transparent;
-          border-radius: 16px;
-          border-width: 0 0 4px;
-          bottom: -4px;
-          content: "";
-          left: 0;
-          position: absolute;
-          right: 0;
-          top: 0;
-          z-index: -1;
-      }
-  
-      .button-19:main,
-      .button-19:focus {
-          user-select: auto;
-      }
-  
-      .button-19:hover:not(:disabled) {
-          filter: brightness(1.1);
-          -webkit-filter: brightness(1.1);
-      }
-  
-      .button-19:disabled {
-          cursor: auto;
-      }
-  
-  
-      .buttons {
-          display: flex;
-          justify-content: right;
-          margin-right:10px
-      }
-  
-      .approveButton {
-          background-color: #4caf50;
-          /* Green */
-          border: none;
-          color: white;
-          padding: 15px 32px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;
-      }
-      body{
-          padding: 10px;
-      }
-  
-      /* //{background-color: #f44336;} */
-  
-      .rejectButton {
-          background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 15px 32px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;
-      }
-  
-      .info {
-          display: flex;
-      }
-  
-      .customerInfo {
-          border: 2px solid;
-      }
-  
-      dt {
-          margin-left: 10px;
-      }
-  
-      dd {
-          display: block;
-          margin-left: 2px;
-          margin-right: 10px
-      }
-      
-      h5 {
-          margin-left: 10px;
-      }
-  
-      hr {
-          margin: 10px;
-      }
-  
-      td,
-      th {
-          border: 1px solid #dddddd;
-          text-align: left;
-          padding: 8px;
-      }
-      .billInfo {
-          display: flex;
-          padding-top: 24px;
-          padding-left: 4px;
-          padding-bottom:24px;
-          text-align: right;
-          justify-content: space-between;
-      }
-      dd.billTotal{
-          margin-left: 10px;
-      }
-      dt.billTotal{
-          margin-left: 10px;
-          padding-right: 10px;
-      }
-      span.billTotal{
-          font-size: 12px;
-          padding: 4px;
-      }
-      div.billTotal{
-          border-right: 1px solid;
-          padding-top : 4px
-      }
-      p.subject{
-          font-size: 20px;
-      }
-     
-      
-  </style>
-  
-  
-  
-  <body >
-      
-  <p class="subject">Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-  <br />
-  <div class="customerInfo">
-      <h5>Customer Details:</h5>
-      <dl class="info">
-          <dt>Customer Info: </dt>
-          <dd>{{customerName}}, {{customerAge}} ,{{customerGender}} </dd>
-          <dt>Customer Identifier(UHID): </dt>
-          <dd>{{customerUhid}}</dd>
-          <dt>Contact Info: </dt>
-          <dd>{{customerMobile}}, {{customerEmail}}</dd>
-          <dt>Address: </dt>
-          <dd>{{customerAdress}}</dd>
-      </dl>
+   <body>
+     <p style="font-size: 20px;>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+    <br />
+    <div>
+    <hr>
+     <div>
+       <h5 style="font-size:16px">Customer Details:</h5>
+        <div style="display:flex; flex-wrap: nowrap;">
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Customer Info </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Customer Identifier(UHID) </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerUhid}} </p>
+          </div>
+        </div>
+       <div style="display:flex; flex-wrap: nowrap;">
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>Contact Info </p>
+         </div>
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+        <p>: {{customerMobile}}, {{customerEmail}} </p>
+      </div>
+      <div style="width: 24%; padding-left: 10px; text-align: start;">
+       <p>Address  </p>
+      </div>
+      <div style="width: 24%; padding-left: 10px; text-align: start;">
+        <p>: {{customerAdress}} </p>
+      </div>
+       </div>
       <hr>
-      <h5>Additonal Information:</h5>
-      <dl class="info">
-          <dt>Reason For Cancellation: </dt>
-          <dd>{{orderInfo.cancellationReason}}</dd>
-          <dt>Cancel Request Raised At: </dt>
-          <dd>{{orderInfo.cancelReqRaisedAt}}</dd>
-      </dl>
+      <h5 style="font-size:16px">Additonal Information:</h5>
+       <div style="display:flex; flex-wrap: nowrap;">
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Reason For Cancellation </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.cancellationReason}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Cancel Request Raised At </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{orderInfo.cancelReqRaisedAt}}</p>
+          </div>
+      </div>
       <hr>
-      <h5>Refund Details:</h5>
-      <dl class="info">
-          <dt>UPI ID: </dt>
-          <dd>{{orderInfo.upiId}}</dd>
-          <!-- <dt>Account Name: </dt>
-          <dd>MAHITA SRI ARZA</dd>
-          <dt>Account Number: </dt>
-          <dd>5555777788883333</dd>
-          <dt>IFSC: </dt>
-          <dd>ICIC0000987</dd> -->
-          <!-- <dt>Supporting Documents: </dt> -->
-          <!-- <a>doc1</a> -->
-      </dl>
+      <h5 style="font-size:16px">Refund Details:</h5>
+      <div style="display:flex; flex-wrap: nowrap;">
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>UPI ID  </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.upiId}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Account Name </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{orderInfo.accountName}}</p>
+          </div>
+      </div>
       <hr>
-      <h5>Cancellation Requested:</h5>
+      <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table>
           <thead>
               <tr>
-                  <th>S.No</th>
-                  <th>Item Details</th>
-                  <th>Rate Card</th>
-                  <!-- <th>Package Name</th> -->
-                  <th>Item Status</th>
-                  <th>Unit Price</th>
-                  <th>Quantity</th>
-                  <th>Discount</th>
-                  <!-- <th>Maximum Unit Price</th> -->
-                  <th>Gross Value</th>
-                  <th>Discounted Gross</th>
-                  <th>Tax Amount</th>
-                  <!-- <th>Sponsored Amount(Percent)</th> -->
-                  <th>Net Value</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
               </tr>
           </thead>
           <tbody>
               {{#each orderInfo.cancelledLineItems}}
               <tr>
-              <td>1</td>
-              <td>{{itemName}}, 
-                  {{group}}
-                  {{subGroup}}</td>
-              <!-- <td>Lab Tests</td> -->
-              <td>{{rateCardInfo.rateCardName}}</td>
-              <td>{{status}} </td>
-              <td>{{unitPrice}}</td>
-              <td>{{quantity}}</td>
-              <td>{{discountInfo.discountPercent}} </td>
-              <!-- <td>Max unit price custom</td> -->
-              <td>{{unitPrice }}</td>
-              <td>{{taxAfterDiscount}} </td>
-              <td>{{taxAmount}}</td>
-              <!-- <td>118(10%)</td> -->
-              <td>{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
               </tr>
               {{/each}}
           </tbody>
-  
       </table>
-      <h5>Order Line Items: </h5>
+      <h5 style="font-size:16px">Order Line Items: </h5>
       <table>
           <thead>
               <tr>
-                  <th>S.No</th>
-                  <th>Item Details</th>
-                  <th>Rate Card</th>
-                  <th>Item Status</th>
-                  <th>Unit Price</th>
-                  <th>Quantity</th>
-                  <th>Discount</th>
-                  <th>Gross Value</th>
-                  <th>Discounted Gross</th>
-                  <th>Tax Amount</th>
-                  <th>Net Value</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
               </tr>
           </thead>
           <tbody>
               {{#each orderInfo.lineItems}}
               <tr>
-                  <td>1</td>
-                  <td>{{itemName}}, 
-                      {{group}}
-                      {{subGroup}}</td>
-                  <!-- <td>Lab Tests</td> -->
-                  <td>{{rateCardInfo.rateCardName}}</td>
-                  <td>{{status}} </td>
-                  <td>{{unitPrice}}</td>
-                  <td>{{quantity}}</td>
-                  <td>{{discountInfo.discountPercent}} </td>
-                  <!-- <td>Max unit price custom</td> -->
-                  <td>{{ quantity}}</td>
-                  <td>{{taxAfterDiscount}} </td>
-                  <td>{{taxAmount}}</td>
-                  <!-- <td>118(10%)</td> -->
-                  <td>{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
               </tr>
               {{/each}}
           </tbody>
       </table>
-      <div class="billInfo">
-          <div class="billTotal">
-              <dd class="billTotal">Total Amount</dd>
-              <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
-          </div>
-          <div class="billTotal">
-              <dd class="billTotal">After Discount Amount</dd>
-              <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.afterDiscountAmount}}</dt>
-          </div>
-          <div class="billTotal">
-              <dd class="billTotal">Amount Paid</dd>
-              <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.amountPaid}}</dt>
-          </div>
-          <div class="billTotal">
-              <dd class="billTotal">Refunded Amount</dd>
-              <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.refundedAmount}}</dt>
-          </div>
-          <div class="billTotal">
-              <dd class="billTotal">Refundable Amount</dd>
-              <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.refundableAmount}}</dt>
-          </div>
-          <div class="buttons">
-              <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" class="approveButton">Approve</button>
-              <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" class="rejectButton">Reject</button>
-          </div>
+        <div style="display: flex; margin-top:20px;">
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
+        </div> 
+        <div style="display: flex;">
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+          <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
+        </div>
+      <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href="/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</a>
+          <a href="/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          border: none;
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Reject</a>
       </div>
-  </div>
-         
-    
-  </body>
+   </body>
    
+  </html>`;
+
+    var corporateSource = `
+  
+  <!DOCTYPE html>
+    <html>
+      <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+       // window.addEventListener("load", fill_template);
+        // alert("hello")
+    
+      </script>
+      <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+      <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+    
+      <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+     <body>
+       <p style="font-size: 20px;>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+      <br />
+      <div>
+      <hr>
+       <div>
+         <h5 style="font-size:16px">Customer Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Identifier(UHID) </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerUhid}} </p>
+            </div>
+          </div>
+         <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Contact Info </p>
+           </div>
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>: {{customerMobile}}, {{customerEmail}} </p>
+        </div>
+        <div style="width: 24%; padding-left: 10px; text-align: start;">
+         <p>Address  </p>
+        </div>
+        <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>: {{customerAdress}} </p>
+        </div>
+         </div>
+        <hr>
+        <h5 style="font-size:16px">Additonal Information:</h5>
+         <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>Reason For Cancellation </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>: {{orderInfo.cancellationReason}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Cancel Request Raised At </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{orderInfo.cancelReqRaisedAt}}</p>
+            </div>
+        </div>
+        <hr>
+        <h5 style="font-size:16px">Refund Details:</h5>
+        <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>UPI ID  </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>: {{orderInfo.upiId}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Account Name </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: MAHITA SRI ARZA</p>
+            </div>
+        </div>
+        <hr>
+        <h5 style="font-size:16px">Cancellation Requested:</h5>
+        <table>
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.cancelledLineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <h5 style="font-size:16px">Order Line Items: </h5>
+        <table>
+            <thead>
+            <tr>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+        </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.lineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+          <div style="display: flex; margin-top:20px;">
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Sponsored</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
+          </div> 
+          <div style="display: flex;">
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountSponsored}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
+          </div>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+        <a href="/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+         border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Approve</a>
+         <a href="/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</a>
+        </div>
+     </body>
+     
     </html>`;
+
+    var customSource = `
+  
+    <!DOCTYPE html>
+      <html>
+        <script>
+          function approve(url) {
+              window.open(url);
+          }
+          function reject(url) {
+              window.open(url);
+          }
+         // window.addEventListener("load", fill_template);
+          // alert("hello")
+      
+        </script>
+        <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+      
+        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+       <body>
+         <p style="font-size: 20px;>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+        <br />
+        <div>
+        <hr>
+         <div>
+           <h5 style="font-size:16px">Customer Details:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Identifier(UHID) </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerUhid}} </p>
+              </div>
+            </div>
+           <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Contact Info </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerMobile}}, {{customerEmail}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Address  </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerAdress}} </p>
+          </div>
+           </div>
+          <hr>
+          <h5 style="font-size:16px">Additonal Information:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Reason For Cancellation </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.cancellationReason}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Cancel Request Raised At </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{orderInfo.cancelReqRaisedAt}}</p>
+              </div>
+          </div>
+          <hr>
+          <h5 style="font-size:16px">Refund Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>UPI ID  </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.upiId}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Account Name </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{orderInfo.accountName}}</p>
+              </div>
+          </div>
+          <hr>
+          <h5 style="font-size:16px">Cancellation Requested:</h5>
+          <table>
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each orderInfo.cancelledLineItems}}
+                  <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+          <h5 style="font-size:16px">Order Line Items: </h5>
+          <table>
+              <thead>
+              <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+          </tr>
+              </thead>
+              <tbody>
+                  {{#each orderInfo.lineItems}}
+                  <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+            <div style="display: flex; margin-top:20px;">
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
+            </div> 
+            <div style="display: flex;">
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
+            </div>
+          <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href="/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          border: none;
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Approve</a>
+           <a href="/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+           border: none;
+            color: white;
+            padding: 10px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            border-radius: 10px;
+            margin: 4px 2px;
+            cursor: pointer;">Reject</a>
+          </div>
+       </body>
+       
+      </html>`;
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -754,48 +1003,32 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
 
       orderInfo: {
+        // discountInfo: ApiData?.discountInfo,
+        orderID: ApiData?.orderId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
-        cancelReqRaisedAt: ApiData?.cancelInfo?.cancelledAt,
+        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
 
         upiId: ApiData?.refundInfo?.upiDetails?.upiId,
         accountName: ApiData?.refundInfo?.bankDetails?.accountName,
         accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
         ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
-
-        // cancelledLineItems: [
-        //   {
-        //     itemName: "DOPPLER CAROTIDS AND VERTEBRAL",
-        //     group: "Cardiology",
-        //     subGroup: "Cardiology Others",
-        //     rateCard: "Madhapur clinic ratecard",
-        //     packageName: "",
-        //     lineItemStatus: "cancel_requested",
-
-        //     unitPrice: 1000,
-        //     quantity: 1,
-        //     discountVal: "Not Applicable",
-        //     gross: 1000,
-        //     discountedGross: "Not Applicable",
-        //     taxAmount: 180,
-        //     sponsoredAmount: 0,
-        //     netValue: 1180,
-        //   },
-        // ],
         cancelledLineItems: [],
 
         lineItems: [],
 
-        totalAmount: 2360,
-        afterDiscountAmount: 2360,
-        amountSponsored: 0,
-        amountPaid: 2360,
-        refundedAmount: 0,
+        totalAmount: ApiData?.totalAmount,
+        afterDiscountAmount: ApiData?.totalAfterDiscount,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid: ApiData?.totalPaidAmount,
+        amountDue: ApiData?.customerToPay,
+        refundedAmount: ApiData?.refundableAmount,
         refundableAmount: 1180,
       },
     };
+    console.log(data, "Corporatejalsdjlasjldk");
     if (ApiData?.lineItems.length > 0) {
       ApiData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -806,33 +1039,47 @@ const BillActionCenter = ({
       });
     }
 
-    var template: any = Handlebars.compile(source);
+    var template: any;
+    if (ApiData.orderType === MedexOrderType.RETAIL) {
+      template = Handlebars.compile(retailSource);
+    } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+      template = Handlebars.compile(corporateSource);
+    } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
+      template = Handlebars.compile(customSource);
+    }
     let finalTemplateData: any = template(data);
-    // if (template) {
-    //   var testTemp = template(data);
-    //   console.log(testTemp, ApiData, data, "emailcheckkkk");
-    //   return testTemp;
-    // }
-    // const renderTemplate = (templateData: object, templateString: string) => {
-    //   var template: any = Handlebars.compile(templateString);
-    //   if (template) {
-    //     var testTemp = template(templateData);
-    //     console.log(testTemp, ApiData, data, "emailcheckkkk");
-    //     return testTemp;
-    //   }
-    // };
-    // let rendertempResponse = renderTemplate(data, source);
+
+    let email = "radhakrishna_m@apollohospitals.com";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+      ApiData?.orderType !== MedexOrderType?.CUSTOM
+        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    email =
+      (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+        (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+        ? emailConfiguration?.preferenceInfo?.emiApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    email =
+      ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+        ? emailConfiguration?.preferenceInfo?.discountsApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    console.log(email, emailConfiguration, "email flow checking");
+
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "ravikumar_shivnith@apollohospitals.com",
-          subject: "Sample Email",
-          content: JSON.stringify(finalTemplateData),
+          email: email, //"hemichand.y@hng.co.in",
+          subject: "Order cancellation approval requested",
+          content: String(finalTemplateData),
         },
       ],
     };
+    console.log("email trigger check corporate", finalTemplateData);
     await emailService.sendEmailtoPateint(emailBody);
   };
 
@@ -842,18 +1089,18 @@ const BillActionCenter = ({
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      let authorisedForCheckout=false
-      console.log(preferenceResponse,'response from preference')
-      preferenceResponse?.map((types:any)=>{
-        if(types.preferenceType==='MEDEX_CHECKOUT'){
+      let authorisedForCheckout = false
+      console.log(preferenceResponse, 'response from preference')
+      preferenceResponse?.map((types: any) => {
+        if (types.preferenceType === 'MEDEX_CHECKOUT') {
           console.log('coming in checkout')
-          return authorisedForCheckout=true
+          return authorisedForCheckout = true
         }
       })
-      console.log(authorisedForCheckout,'authorisedForCheckoutauthorisedForCheckout')
-      if(authorisedForCheckout){
+      console.log(authorisedForCheckout, 'authorisedForCheckoutauthorisedForCheckout')
+      if (authorisedForCheckout) {
         return partialPayHandler();
-      }else{
+      } else {
         setAlertMessage('Not authorised to go for checkout')
         setAlertMessageStatus(true)
       }
@@ -861,16 +1108,9 @@ const BillActionCenter = ({
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
 
-  // const sendWindowUrl = () => {
-  //   router.push({
-  //     pathname: "/print/invoicePdf",
-  //     query: { orderId: orderId, authToken: exchangeToken },
-  //   });
-  // };
-
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
 
-  const goToApprove = () => {
+  const goToApprove = async () => {
     if (
       (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
       (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
@@ -883,10 +1123,199 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       //alert(alertMessageStatus);
+      setSendingOrderIdForTemplate(true);
       updateHandler();
     }
+
+    var source = `
+    <!DOCTYPE html>
+    <html>
+      <script>
+      function approve(url) {
+          window.open(url);
+      }
+      function reject(url) {
+          window.open(url);
+      }
+      </script>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <body>
+      <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
+      <br />
+      <div class="customerInfo">
+          <h5 style="font-size:16px">Customer Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Customer Info </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Customer Identifier(UHID) </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerUhid}} </p>
+             </div>
+           </div>
+          <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>Contact Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{customerMobile}}, {{customerEmail}} </p>
+         </div>
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>Address  </p>
+         </div>
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{customerAdress}} </p>
+         </div>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+         <p>: {{customerMobile}}, {{customerEmail}} </p>
+       </div>
+       <div style="width: 24%; padding-left: 10px; text-align: start;">
+        <p>Address  </p>
+       </div>
+       <div style="width: 24%; padding-left: 10px; text-align: start;">
+         <p>: {{customerAdress}} </p>
+       </div>
+        </div>
+        <hr>
+        <h5 style="font-size:16px">Additonal Information:</h5>
+         <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Discount Plan Details </p>
+           </div>
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{orderInfo.discountName}} </p>
+           </div>        
+          </div>
+           <hr>
+        <table style="margin-top:20px">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                </tr>
+            </thead>
+            <tbody>
+              {{#each orderInfo.lineItems}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+          <div style="display: flex; margin-top:20px;">
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
+          </div> 
+          <div style="display: flex;">
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+          </div> 
+           <div style="float: right; margin-right:10px; margin-top:20px">
+            <button onclick="return approve('/approval/retailOrderApprovalEmail.html')" text="Approve" style="background-color: #4caf50;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Approve
+             </button>
+            <button onclick="return reject('/approval/retailOrderRejectEmail.html')" text="Reject" style="background-color: #f44336;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              border-radius: 10px;
+              font-size: 16px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject
+            </button>
+           </div>
+
+     </div>
+    </body>
+
+    // </html>
+    //   `;
+
+    //   var data: any = {
+    //     customerName: ApiData?.customerInfo?.fullName,
+    //     customerAge: ApiData?.customerInfo?.age,
+    //     customerGender: ApiData?.customerInfo?.gender,
+    //     customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+    //     customerMobile: ApiData?.customerInfo?.phone,
+    //     customerEmail: ApiData?.customerInfo?.email,
+    //     customerAdress: ApiData?.customerInfo?.address,
+
+    //     orderInfo: {
+    //       emiSponsor: "",
+    //       remarks: "",
+    //       emiReqRaisedAt: "",
+    //       orderID: ApiOrderId,
+    //       lineItems: [],
+
+    //       discountName: ApiData?.discountInfo?.discountInfo?.planName,
+
+    //       totalAmount: ApiData?.totalAmount,
+    //       afterDiscountAmount: ApiData?.totalAfterDiscount,
+    //       amountPaid: ApiData?.totalPaidAmount,
+    //       // amountDue: ApiData?.customerToPay,
+    //     },
+    //   };
+    //   if (ApiData?.lineItems.length > 0) {
+    //     ApiData?.lineItems?.map((lineItemsData: any) => {
+    //       data?.orderInfo?.lineItems.push(lineItemsData);
+    //     });
+    //   }
+    //   var template: any = Handlebars.compile(source);
+    //   let finalTemplateData: any = template(data);
+
+    //   let emailBody = {
+    //     emails: [
+    //       {
+    //         userReferenceId: ApiData?.customerInfo?.medexUid,
+    //         templateId: "ahll_order_cancellation_approval",
+    //         email: "hemichand.y@hng.co.in",
+    //         subject: "Sample Email",
+    //         content: String(finalTemplateData),
+    //       },
+    //     ],
+    //   };
+    //   console.log("Discount info email trig", finalTemplateData);
+    //   await emailService.sendEmailtoPateint(emailBody);
   };
-  const sponsorApprove = () => {
+
+  const sponsorApprove = async () => {
     console.log(ApiData, `sponsorApprove1212`);
     if (
       !ApiData?.sponsorInfo?.sponsorName ||
@@ -898,9 +1327,220 @@ const BillActionCenter = ({
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-      AHLLBilling.createOrdersData(ApiData).then((res) => {
+      AHLLBilling.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
+          var source = `<!DOCTYPE html>
+          <html>
+            <script>
+                function approve(url) {
+                    window.open(url);
+                }
+                function reject(url) {
+                    window.open(url);
+                }
+            </script>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+           <body>
+                <p style="font-size: 20px;">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
+                <br />
+                <div class="customerInfo">
+                  <h5 style="font-size:16px">Customer Details:</h5>
+                  <div style="display:flex; flex-wrap: nowrap;">
+                     <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>Customer Info </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>Customer Identifier(UHID) </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>: {{customerUhid}} </p>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-wrap: nowrap;">
+                     <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>Contact Info </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>: {{customerMobile}}, {{customerEmail}} </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>Address </p>
+                    </div>
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>: {{customerAdress}} </p>
+                    </div>
+                  </div>
+                    <hr>
+                    <h5 style="font-size:16px">Additonal Information:</h5>
+                    <div style="display:flex; flex-wrap: nowrap;">
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                         <p>Sponsor Name </p>
+                      </div>
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                        <p>: {{orderInfo.emiSponsor}} </p>
+                      </div>
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                        <p>Remarks </p>
+                       </div>
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                        <p>: {{orderInfo.remarks}} </p>
+                      </div>
+                    </div>
+                  <div style="display:flex; flex-wrap: nowrap;">
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>EMI Request Raised At </p>
+                      </div>
+                      <div style="width: 24%; padding-left: 10px; text-align: start;">
+                      <p>: {{orderInfo.emiReqRaisedAt}} </p>
+                      </div>
+                  </div>
+                   <hr>
+                    <table style="margin-top:20px">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                          {{#each orderInfo.lineItems}}
+                            <tr>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}
+                                    {{groupName}}
+                                    {{subGroupName}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                    <div style="display: flex; margin-top:20px;">
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Total Amount</div>
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">After Discount Amount</div>
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Amount Paid</div>
+                    </div> 
+                    <div style="display: flex;">
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+                    </div>
+                     <div style="float: right; margin-right:10px; margin-top:20px">
+                     <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+                     border: none;
+                      color: white;
+                      padding: 10px 25px;
+                      text-align: center;
+                      text-decoration: none;
+                      display: inline-block;
+                      font-size: 16px;
+                      border-radius: 10px;
+                      margin: 4px 2px;
+                      cursor: pointer;">Approve</a>
+                      <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+                      border: none;
+                       color: white;
+                       padding: 10px 25px;
+                       text-align: center;
+                       text-decoration: none;
+                       display: inline-block;
+                       font-size: 16px;
+                       border-radius: 10px;
+                       margin: 4px 2px;
+                       cursor: pointer;">Reject</a>
+              </div>   
+            </body>
+          </html>`;
+          var data: any = {
+            customerName: ApiData?.customerInfo?.fullName,
+            customerAge: ApiData?.customerInfo?.age,
+            customerGender: ApiData?.customerInfo?.gender,
+            customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+            customerMobile: ApiData?.customerInfo?.phone,
+            customerEmail: ApiData?.customerInfo?.email,
+            customerAdress: ApiData?.customerInfo?.address,
+
+            orderInfo: {
+              orderID: res?.data?.orderId,
+              orderType: ApiData?.orderType,
+              orderStatus: ApiData?.status,
+              emiSponsor: ApiData?.sponsorInfo?.sponsorName,
+              remarks: ApiData?.sponsorInfo?.instructions,
+              emiReqRaisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
+              lineItems: [],
+              totalAmount: ApiData?.totalAmount,
+              afterDiscountAmount: ApiData?.totalAfterDiscount,
+              amountSponsored: ApiData?.employerToPay,
+              amountPaid: ApiData?.totalPaidAmount,
+              refundedAmount: 0,
+              refundableAmount: 0,
+              sponsorInfo: {
+                instructions: ApiData?.sponsorInfo?.instructions,
+                raisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
+                sponsorAmount: ApiData?.sponsorInfo?.sponsorAmount,
+              },
+            },
+          };
+          console.log(data, "SchemaDaaaaaa");
+          if (ApiData?.lineItems.length > 0) {
+            ApiData?.lineItems?.map((lineItemsData: any) => {
+              data?.orderInfo?.lineItems.push(lineItemsData);
+              if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+                data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
+                console.log(data?.orderInfo?.cancelledLineItems, "CANCEL_REQUESTED");
+              }
+            });
+          }
+
+          var template: any = Handlebars.compile(source);
+          let finalTemplateData: any = template(data);
+
+          let email = "radhakrishna_m@apollohospitals.com";
+
+          email =
+            ApiData?.orderType !== MedexOrderType?.CUSTOM
+              ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+              : emailConfiguration?.preferenceInfo?.customOrderApprover;
+          email =
+            (ApiData?.orderType === MedexOrderType?.RETAIL ||
+              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+              (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+              ? emailConfiguration?.preferenceInfo?.emiApprover
+              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+          email =
+            ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+              ? emailConfiguration?.preferenceInfo?.discountsApprover
+              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+          console.log(email, "email flow checking");
+
+          let emailBody = {
+            emails: [
+              {
+                userReferenceId: ApiData?.customerInfo?.medexUid,
+                templateId: "ahll_discount_approval",
+                email: email, //"hemichand.y@hng.co.in",
+                subject: "Sample Email",
+                content: String(finalTemplateData),
+              },
+            ],
+          };
+          await emailService.sendEmailtoPateint(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
@@ -965,7 +1605,7 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
- 
+
   // useEffect(()=> {
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
   // },[])
@@ -1127,14 +1767,14 @@ const BillActionCenter = ({
                   ApiData?.status === MedexOrderStatus.OPEN
                     ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.PENDING
-                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CANCELLED
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                      : ApiData?.status === MedexOrderStatus.CLOSED
+                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                        : ApiData?.status === MedexOrderStatus.CANCELLED
+                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                          : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }>
                 {ApiData?.status
                   ? ApiData?.status === ""
@@ -1159,7 +1799,7 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-         
+
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.NEW ? (
@@ -1184,9 +1824,9 @@ const BillActionCenter = ({
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN) &&
-              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                ApiData?.orderType === MedexOrderType?.RETAIL) &&
-              discountAdmin !== true ? (
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                  ApiData?.orderType === MedexOrderType?.RETAIL) &&
+                discountAdmin !== true ? (
                 // (ApiData?.status !== MedexOrderStatus.OPEN &&
                 //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                 //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
@@ -1244,14 +1884,14 @@ const BillActionCenter = ({
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                  ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-                  (ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                  ApiData?.discountInfo?.discountStatus === DiscountStatus.pending ||
-                  (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
-                  hidecancel ? null : (
+                    ApiData?.status === MedexOrderStatus.CANCELLED ||
+                    ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                    ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
+                    (ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) ||
+                    ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                    ApiData?.discountInfo?.discountStatus === DiscountStatus.pending ||
+                    (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
+                    hidecancel ? null : (
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
@@ -1379,7 +2019,7 @@ const BillActionCenter = ({
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+                !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -1445,8 +2085,8 @@ const BillActionCenter = ({
                 </div>
               ) : null}
               {ApiData?.status === MedexOrderStatus.CLOSED ||
-              (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
-                ApiData?.totalAfterDiscount === paidAmount) ? (
+                (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
+                  ApiData?.totalAfterDiscount === paidAmount) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
@@ -1463,7 +2103,7 @@ const BillActionCenter = ({
               ) : null}
 
               {hidecancel &&
-              (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
+                (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
                 <button
                   type="submit"
                   onClick={(e) => ReviewButtonHandler()}
@@ -1475,18 +2115,18 @@ const BillActionCenter = ({
                   Review
                 </button>
               ) : // <button
-              //   type="submit"
-              //   onClick={(e) => cancelPackage(e)}
-              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
-              //   className={
-              //     ApiData?.cancelInfo?.cancelReason == 0
-              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              //   }
-              // >
-              //   Review & Submitg
-              // </button>
-              null}
+                //   type="submit"
+                //   onClick={(e) => cancelPackage(e)}
+                //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+                //   className={
+                //     ApiData?.cancelInfo?.cancelReason == 0
+                //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                //   }
+                // >
+                //   Review & Submitg
+                // </button>
+                null}
 
               {totalRefundedAmount > 0 ? (
                 <button

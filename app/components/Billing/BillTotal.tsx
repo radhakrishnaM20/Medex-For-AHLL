@@ -525,6 +525,8 @@ const BillTotal = ({
 
     apiSchemaData.customerToPay = localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
+    // apiSchemaData.refundedAmount = localTotalRefundedAmount;
+    apiSchemaData.refundableAmount = Math.round(localTotalRefundableAmount);
 
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
