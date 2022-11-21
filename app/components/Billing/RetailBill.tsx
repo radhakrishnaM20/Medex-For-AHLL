@@ -557,6 +557,7 @@ const RetailBill = () => {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
+        amountDue: apiSchemaData?.customerToPay,
         orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: [],
 
@@ -593,7 +594,7 @@ const RetailBill = () => {
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "jyothi.raghusala1998@gmail.com",
+          email: "hemichand.y@hng.co.in",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },

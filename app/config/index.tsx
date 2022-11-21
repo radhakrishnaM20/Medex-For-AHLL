@@ -59,7 +59,7 @@ class CONFIG {
         preferences: {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType/",
-          ahllAppScopes:'preferences/preferenceType/AHLL_APP_SCOPES',
+          ahllAppScopes: "preferences/preferenceType/AHLL_APP_SCOPES",
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
         discount: {
@@ -254,8 +254,8 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        // configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
+        // configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.test.medeintegra.dev";
