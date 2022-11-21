@@ -589,7 +589,7 @@ const BillActionCenter = ({
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="http://localhost:3000/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="http://localhost:3000/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -766,7 +766,7 @@ const BillActionCenter = ({
           </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
         <a href="http://localhost:3000/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
-        border: none;
+         border: none;
          color: white;
          padding: 10px 25px;
          text-align: center;
@@ -776,8 +776,8 @@ const BillActionCenter = ({
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="http://localhost:3000/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
-         border: none;
+         <a href="http://localhost:3000/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          border: none;
           color: white;
           padding: 10px 25px;
           text-align: center;
@@ -1405,7 +1405,7 @@ const BillActionCenter = ({
               border-radius: 10px;
               margin: 4px 2px;
               cursor: pointer;">Approve</a>
-              <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+              <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
               border: none;
                color: white;
                padding: 10px 25px;
