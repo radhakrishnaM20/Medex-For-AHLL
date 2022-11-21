@@ -591,17 +591,17 @@ const BillActionCenter = ({
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+          <a href="http://localhost:3000/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
           border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Reject</a>
       </div>
    </body>
    
@@ -1044,7 +1044,7 @@ const BillActionCenter = ({
       ],
     };
     console.log("email trigger check corporate", finalTemplateData);
-    // await emailService.sendEmailtoPateint(emailBody);
+    await emailService.sendEmailtoPateint(emailBody);
   };
 
   const handleChange = (e: any) => {
@@ -1381,17 +1381,17 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
             </div>
              <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-           border: none;
-           color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</button>
+             <a href='http://localhost:3000/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Approve</a>
           <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
           border: none;
           color: white;
@@ -1422,27 +1422,7 @@ const BillActionCenter = ({
         emiSponsor: ApiData?.sponsorInfo?.sponsorName,
         remarks: ApiData?.sponsorInfo?.instructions,
         emiReqRaisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
-
-        // lineItems: {
-        //     itemName: "",
-        //     groupName: "",
-        //     subGroupName: "",
-        //     rateCard: "",
-        //     packageName: "",
-        //     lineItemStatus: "",
-
-        //     unitPrice: 0,
-        //     quantity: 0,
-        //     discountVal: 0,
-        //     gross: 0,
-        //     discountedGross: 0,
-        //     taxAmount: 0,
-        //     sponsoredAmount: 0,
-        //     netValue: 0,
-        // },
-
         lineItems: [],
-
         totalAmount: ApiData?.totalAmount,
         afterDiscountAmount: ApiData?.totalAfterDiscount,
         amountSponsored: ApiData?.employerToPay,

@@ -506,17 +506,17 @@ const ViewCustomPage = () => {
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderReject.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
           border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Reject</a>
         </div>
        </body>
     

@@ -513,7 +513,7 @@ const RetailBill = () => {
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
           </div>
            <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+           <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -564,6 +564,17 @@ const RetailBill = () => {
         totalAmount: apiSchemaData?.totalAmount,
         afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
         amountPaid: apiSchemaData?.totalPaidAmount,
+        discountInfo: {
+          discountInfo: {
+            discountType: apiSchemaData?.discountInfo?.discountInfo?.discountType,
+            discountValue: apiSchemaData?.discountInfo?.discountInfo?.discountValue,
+          },
+          discountStatus: apiSchemaData?.discountInfo?.discountStatus,
+          isApprovalRequired: apiSchemaData?.discountInfo?.isApprovalRequired,
+          isDocumentsRequired: apiSchemaData?.discountInfo?.isDocumentsRequired,
+          planId: apiSchemaData?.discountInfo?.planId,
+          planName: apiSchemaData?.discountInfo?.planName,
+        },
         // amountDue: apiSchemaData?.customerToPay,
       },
     };
