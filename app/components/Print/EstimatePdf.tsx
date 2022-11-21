@@ -11,6 +11,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import Barcode from 'react-barcode'
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -209,6 +210,8 @@ const EstimatePdf = ({
     }
   };
 
+
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -224,15 +227,18 @@ const EstimatePdf = ({
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-row">
-          <div className="flex-col">
-            <img
-              className="h-20 w-60"
-              src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&s=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
-            />
+          <div className="flex-col ">
+            <div>
+              <Barcode 
+              
+                 option={'height:50'}
+                value={estimateData?.customerInfo?.appUserDisplayId}
+              />
+              </div>
           </div>
-          <div className="flex-col ml-60 mt-5">
+          <div className="flex-col ml-38 mt-28">
             <div className="font-black  text-2xl font-serif">
-              Bill Of Supply
+              Estimate Bill
             </div>
           </div>
         </div>
@@ -294,7 +300,7 @@ const EstimatePdf = ({
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-semibold font-serif text-s pt-1">S.NO</th>
-                  <th className=" font-semibold text-s font-serif">
+                  <th className="pl-10 font-semibold text-s font-serif">
                     Rate Card
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
