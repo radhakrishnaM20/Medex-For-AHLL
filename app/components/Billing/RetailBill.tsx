@@ -1406,6 +1406,28 @@ const RetailBill = () => {
           objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j].taxGroup
             ? items?.sku?.inclusions?.[j].taxGroup
             : "";
+          (objInclusionsSchema.serviceType = items?.sku?.inclusions?.[j]?.serviceType
+            ? items?.sku?.inclusions?.[j]?.serviceType
+            : items?.inclusions?.[j].serviceType),
+            (objInclusionsSchema.sampleTypeInfo = {
+              sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
+                ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
+                : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
+              sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
+                ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
+                : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
+            }),
+            (objInclusionsSchema.departmentInfo = {
+              departmentId: items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
+                ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
+                : items?.inclusions?.[j].departmentInfo?.departmentId,
+              departmentName: items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
+                ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
+                : items?.inclusions?.[j].departmentInfo?.departmentName,
+            }),
+            (objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j].taxGroup
+              ? items?.sku?.inclusions?.[j].taxGroup
+              : "");
           inclusions.push(objInclusionsSchema);
         }
         console.log("line item updated schema", inclusions);
