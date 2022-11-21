@@ -213,6 +213,8 @@ class CONFIG {
           updateDoctorTariffPlanById: "doctorTariffPlan/updateDoctorTariffPlanById",
           deleteDoctorTariffPlanById: "doctorTariffPlan/deleteDoctorTariffPlanById",
           getVisitType: "doctorTariffPlan/visitType",
+          updateInvoice:"invoices/updateInvoice/order"
+          
         },
         ahllfacility: {
           getFacilityRateCardList: "facility/list",
@@ -429,7 +431,7 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         sms: {
-          sendsms: "send/sms",
+          sendsms: "sms/send",
         },
       },
     };

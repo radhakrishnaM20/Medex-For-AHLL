@@ -473,7 +473,7 @@ function CreditNote() {
   }
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
-    <div>
+    <div className="flex flex-col max-h-[49rem] overflow-y-auto">
       <CustomerInfo patientDetails={patientInfo} />
       {orderData?.employerInfo?.employerAgreementId ? (
         <div className="shadow-lg  w-full mt-4 ">

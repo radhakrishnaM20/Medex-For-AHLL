@@ -26,7 +26,7 @@ class Sendsms {
       headers: {        
         "Content-type":"application/json",
       },
-      url: `${this.smsConfig.url}/${this.smsConfig.path.sms.sendsms}`,
+      url: `${this.smsConfig.url}/${this.smsConfig.path.sms.sendsms}/template`,
       data: data,
     });
   }
