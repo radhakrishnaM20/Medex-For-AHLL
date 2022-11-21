@@ -90,12 +90,9 @@ const RetailBill = () => {
   const [sendingOrderIdFortemplate, setSendingOrderIdForTemplate] = useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   // let sendingOrderIdFortemplate=false;
-  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] = useState(false);
-  const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
   const [preferenceResponse, setPreferenceResponse] = useState([]);
 
   let estimateRoutingStatus = false;
-  const [preferenceResponse, setPreferenceResponse] = useState([]);
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
