@@ -481,7 +481,7 @@ const BillActionCenter = ({
       }
     });
 
-    var source = `
+    var retailSource = `
   
 <!DOCTYPE html>
   <html>
@@ -580,9 +580,6 @@ const BillActionCenter = ({
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
               </tr>
@@ -598,10 +595,7 @@ const BillActionCenter = ({
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice }}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}} </td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
               </tr>
               {{/each}}
@@ -617,9 +611,6 @@ const BillActionCenter = ({
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                   <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
               </tr>
@@ -628,15 +619,12 @@ const BillActionCenter = ({
               {{#each orderInfo.lineItems}}
               <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group}} {{subGroup}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{ quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
               </tr>
               {{/each}}
@@ -655,7 +643,7 @@ const BillActionCenter = ({
           <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
         </div>
       <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+          <a href="http://localhost:3000/approvalTemplates/OrderApprovalRejectionEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -665,7 +653,7 @@ const BillActionCenter = ({
           font-size: 16px;
           border-radius: 10px;
           margin: 4px 2px;
-          cursor: pointer;">Approve</button>
+          cursor: pointer;">Approve</a>
           <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
           border: none;
           color: white;
@@ -682,6 +670,376 @@ const BillActionCenter = ({
    
   </html>`;
 
+    var corporateSource = `
+  
+  <!DOCTYPE html>
+    <html>
+      <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+       // window.addEventListener("load", fill_template);
+        // alert("hello")
+    
+      </script>
+      <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+      <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+    
+      <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+     <body>
+       <p style="font-size: 20px;>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+      <br />
+      <div>
+      <hr>
+       <div>
+         <h5 style="font-size:16px">Customer Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Info </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Customer Identifier(UHID) </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{customerUhid}} </p>
+            </div>
+          </div>
+         <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>Contact Info </p>
+           </div>
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>: {{customerMobile}}, {{customerEmail}} </p>
+        </div>
+        <div style="width: 24%; padding-left: 10px; text-align: start;">
+         <p>Address  </p>
+        </div>
+        <div style="width: 24%; padding-left: 10px; text-align: start;">
+          <p>: {{customerAdress}} </p>
+        </div>
+         </div>
+        <hr>
+        <h5 style="font-size:16px">Additonal Information:</h5>
+         <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>Reason For Cancellation </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>: {{orderInfo.cancellationReason}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Cancel Request Raised At </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: {{orderInfo.cancelReqRaisedAt}}</p>
+            </div>
+        </div>
+        <hr>
+        <h5 style="font-size:16px">Refund Details:</h5>
+        <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>UPI ID  </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+             <p>: {{orderInfo.upiId}} </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Account Name </p>
+            </div>
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>: MAHITA SRI ARZA</p>
+            </div>
+        </div>
+        <hr>
+        <h5 style="font-size:16px">Cancellation Requested:</h5>
+        <table>
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.cancelledLineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <h5 style="font-size:16px">Order Line Items: </h5>
+        <table>
+            <thead>
+            <tr>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name/th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+        </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.lineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+          <div style="display: flex; margin-top:20px;">
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Sponsored</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
+          </div> 
+          <div style="display: flex;">
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountSponsored}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+            <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
+          </div>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+            <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+           border: none;
+            color: white;
+            padding: 10px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            border-radius: 10px;
+            margin: 4px 2px;
+            cursor: pointer;">Approve</button>
+            <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 10px;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;">Reject</button>
+        </div>
+     </body>
+     
+    </html>`;
+
+    var customSource = `
+  
+    <!DOCTYPE html>
+      <html>
+        <script>
+          function approve(url) {
+              window.open(url);
+          }
+          function reject(url) {
+              window.open(url);
+          }
+         // window.addEventListener("load", fill_template);
+          // alert("hello")
+      
+        </script>
+        <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+      
+        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+       <body>
+         <p style="font-size: 20px;>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+        <br />
+        <div>
+        <hr>
+         <div>
+           <h5 style="font-size:16px">Customer Details:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Identifier(UHID) </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerUhid}} </p>
+              </div>
+            </div>
+           <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+              <p>Contact Info </p>
+             </div>
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerMobile}}, {{customerEmail}} </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Address  </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+            <p>: {{customerAdress}} </p>
+          </div>
+           </div>
+          <hr>
+          <h5 style="font-size:16px">Additonal Information:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>Reason For Cancellation </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.cancellationReason}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Cancel Request Raised At </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{orderInfo.cancelReqRaisedAt}}</p>
+              </div>
+          </div>
+          <hr>
+          <h5 style="font-size:16px">Refund Details:</h5>
+          <div style="display:flex; flex-wrap: nowrap;">
+             <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>UPI ID  </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.upiId}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Account Name </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: MAHITA SRI ARZA</p>
+              </div>
+          </div>
+          <hr>
+          <h5 style="font-size:16px">Cancellation Requested:</h5>
+          <table>
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each orderInfo.cancelledLineItems}}
+                  <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+          <h5 style="font-size:16px">Order Line Items: </h5>
+          <table>
+              <thead>
+              <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+          </tr>
+              </thead>
+              <tbody>
+                  {{#each orderInfo.lineItems}}
+                  <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+            <div style="display: flex; margin-top:20px;">
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">Refunded Amount</div>
+            </div> 
+            <div style="display: flex;">
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
+              <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
+            </div>
+          <div style="float: right; margin-right:10px; margin-top:20px">
+              <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Approve</button>
+              <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              border-radius: 10px;
+              font-size: 16px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</button>
+          </div>
+       </body>
+       
+      </html>`;
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       customerAge: ApiData?.customerInfo?.age,
@@ -692,12 +1050,13 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
 
       orderInfo: {
+        // discountInfo: ApiData?.discountInfo,
         orderID: ApiData?.orderId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
-        cancelReqRaisedAt: ApiData?.cancelInfo?.cancelledAt,
+        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
 
         upiId: ApiData?.refundInfo?.upiDetails?.upiId,
         accountName: ApiData?.refundInfo?.bankDetails?.accountName,
@@ -731,7 +1090,8 @@ const BillActionCenter = ({
         afterDiscountAmount: ApiData?.totalAfterDiscount,
         amountSponsored: ApiData?.employerToPay,
         amountPaid: ApiData?.totalPaidAmount,
-        refundedAmount: 0,
+        amountDue: ApiData?.customerToPay,
+        refundedAmount: ApiData?.refundableAmount,
         refundableAmount: 1180,
       },
     };
@@ -745,7 +1105,14 @@ const BillActionCenter = ({
       });
     }
 
-    var template: any = Handlebars.compile(source);
+    var template: any;
+    if (ApiData.orderType === MedexOrderType.RETAIL) {
+      template = Handlebars.compile(retailSource);
+    } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+      template = Handlebars.compile(corporateSource);
+    } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
+      template = Handlebars.compile(customSource);
+    }
     let finalTemplateData: any = template(data);
     // if (template) {
     //   var testTemp = template(data);
@@ -766,13 +1133,14 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "mahithasriarja@gmail.com",
-          subject: "Sample Email",
+          email: "mahitasriarza@gmail.com",
+          subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody);
+    console.log('email trigger check corporate', finalTemplateData)
+    // await emailService.sendEmailtoPateint(emailBody);
   };
 
   const handleChange = (e: any) => {
@@ -879,8 +1247,6 @@ const BillActionCenter = ({
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                 </tr>
@@ -894,10 +1260,8 @@ const BillActionCenter = ({
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">0</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">180</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
                 {{/each}}
@@ -958,18 +1322,17 @@ const BillActionCenter = ({
 
       orderInfo: {
         emiSponsor: "",
-      remarks: "",
-      emiReqRaisedAt: "",
+        remarks: "",
+        emiReqRaisedAt: "",
 
-      lineItems: [],
+        lineItems: [],
 
-      discountName: ApiData?.discountInfo?.discountInfo?.planName,
+        discountName: ApiData?.discountInfo?.discountInfo?.planName,
 
         totalAmount: ApiData?.totalAmount,
         afterDiscountAmount: ApiData?.totalAfterDiscount,
         amountPaid: ApiData?.totalPaidAmount,
         // amountDue: ApiData?.customerToPay,
-
       },
     };
 
@@ -986,14 +1349,14 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "mahithasriarja@gmail.com",
+          email: "mahitasriarza@gmail.com",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
     };
+    console.log("Discount info email trig", finalTemplateData)
     await emailService.sendEmailtoPateint(emailBody);
-
   };
   const sponsorApprove = async () => {
     console.log(ApiData, `sponsorApprove1212`);
@@ -1094,9 +1457,6 @@ const BillActionCenter = ({
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discounted Gross</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                     </tr>
@@ -1112,10 +1472,7 @@ const BillActionCenter = ({
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountedGross}} </td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                     </tr>
                     {{/each}}
@@ -1172,7 +1529,7 @@ const BillActionCenter = ({
         orderStatus: ApiData?.status,
         emiSponsor: ApiData?.sponsorInfo?.sponsorName,
         remarks: ApiData?.sponsorInfo?.instructions,
-        emiReqRaisedAt: ApiData?.sponsorInfo?.raisedAt,
+        emiReqRaisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
 
         // lineItems: {
         //     itemName: "",
@@ -1220,7 +1577,7 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_discount_approval",
-          email: "mahithasriarja@gmail.com",
+          email: "mahitasriarza@gmail.com",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },

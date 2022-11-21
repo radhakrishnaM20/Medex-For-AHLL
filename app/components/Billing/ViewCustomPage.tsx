@@ -51,7 +51,7 @@ import QantityPopup from "./QuantityPopup";
 import CustomItemsList from "./ItemLists/CustomItemsList";
 import * as Handlebars from "handlebars";
 import emailService from "../../services/sendemail.service";
-
+import { dateNew } from "./ReUsableFunctions";
 
 
 const initialValues = {
@@ -67,6 +67,7 @@ const ViewCustomPage = () => {
   const queryId: any = router.query?.visitId;
   let vistId: any;
   let objOrderId: any = router.query.orderId;
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -236,11 +237,6 @@ const ViewCustomPage = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          medexOrder,
-          "apiSchemaFormat order in order id func"
-        );
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
 
@@ -441,12 +437,6 @@ const ViewCustomPage = () => {
         // setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          apiSchemaData,
-          "apiSchemaFormat-apiSchemaData"
-        );
-        console.log(apiSchemaFormat, "for custom remarks");
 
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
@@ -474,8 +464,6 @@ const ViewCustomPage = () => {
     }
   };
 
-  console.log(apiSchemaData, "api schema data first");
-  console.log(getDiscountStatus, "is discount enabled");
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
@@ -489,9 +477,180 @@ const ViewCustomPage = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+        const source = `<!DOCTYPE html>
+      <html>
+      <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+      </script>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+      <body>
+        <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
+        <br />
+        <div class="customerInfo">
+            <h5 style="font-size:16px">Customer Details:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerName}}, {{customerGender}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Identifier(UHID) </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerUhid}} </p>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Contact Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerMobile}}, {{customerEmail}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Address </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerAdress}} </p>
+              </div>
+            </div>
+            <hr>
+            <h5 style="font-size:16px">Additonal Information:</h5>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Remarks </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.customPriceRemarks}} </p>
+              </div>
+            </div>  
+            <hr>
+            <table style="width:100%; margin-top:20px;">
+                <thead>
+                <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+          </tr>
+                </thead>
+                <tbody>
+                 {{#each orderInfo.lineItems}}
+                 <tr>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                 </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+            <div style="display: flex; margin-top:20px;">
+              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">Total Amount</div>
+              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+            </div>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderApproval.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</a>
+          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+          border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          border-radius: 10px;
+          font-size: 16px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</button>
+        </div>
+       </body>
+    
+        </html>`;
+
+        var data: any = {
+          customerName: apiSchemaData?.customerInfo?.fullName,
+          customerAge: apiSchemaData?.customerInfo?.age,
+          customerGender: apiSchemaData?.customerInfo?.gender,
+          customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+          customerMobile: apiSchemaData?.customerInfo?.phone,
+          customerEmail: apiSchemaData?.customerInfo?.email,
+          customerAdress: apiSchemaData?.customerInfo?.address,
+
+          orderInfo: {
+            // discountInfo: ApiData?.discountInfo,
+            orderID: apiSchemaData?.orderId,
+            orderType: apiSchemaData?.orderType,
+            orderStatus: apiSchemaData?.status,
+
+            cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
+            cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
+
+            upiId: apiSchemaData?.refundInfo?.upiDetails?.upiId,
+            accountName: apiSchemaData?.refundInfo?.bankDetails?.accountName,
+            accountNo: apiSchemaData?.refundInfo?.bankDetails?.accountNo,
+            ifsc: apiSchemaData?.refundInfo?.bankDetails?.ifsc,
+
+            lineItems: [],
+
+            customPriceRemarks: apiSchemaData?.customPriceRemarks,
+
+            totalAmount: apiSchemaData?.totalAmount,
+            afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
+            amountSponsored: apiSchemaData?.employerToPay,
+            amountPaid: apiSchemaData?.totalPaidAmount,
+            amountDue: apiSchemaData?.customerToPay,
+            refundedAmount: apiSchemaData?.refundableAmount,
+            // refundableAmount: 1180,
+          },
+        };
+        if (apiSchemaData?.lineItems.length > 0) {
+          apiSchemaData?.lineItems?.map((lineItemsData: any) => {
+            data?.orderInfo?.lineItems.push(lineItemsData);
+          });
+        }
+
+        var template: any = Handlebars.compile(source);
+        let finalTemplateData: any = template(data);
+
+        let emailBody = {
+          emails: [
+            {
+              userReferenceId: apiSchemaData?.customerInfo?.medexUid,
+              templateId: "ahll_order_cancellation_approval",
+              email: "mahitasriarza@gmail.com",
+              subject: "Approve custom order",
+              content: String(finalTemplateData),
+            },
+          ],
+        };
+        console.log('email trigger check corporate', finalTemplateData)
+        
+        emailService.sendEmailtoPateint(emailBody);
         //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
@@ -505,12 +664,12 @@ const ViewCustomPage = () => {
           alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill");
+          // router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
           alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill");
+          // router.push("./openBill");
         }
       } else {
         // alert("something went wrong");
@@ -519,6 +678,7 @@ const ViewCustomPage = () => {
       }
     });
   };
+  console.log(apiSchemaData?.orderId, `apiSchemaData?.orderId`);
 
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
@@ -799,6 +959,7 @@ const ViewCustomPage = () => {
     ) {
       if (router?.query?.visitId) {
         CreateOrdersData();
+        console.log(orderId, "ApiSchemaData 111");
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
@@ -839,163 +1000,8 @@ const ViewCustomPage = () => {
       //router.push("./openBill");
     }
 
-    const source = `<!DOCTYPE html>
-  <html>
-    <script>
-        function approve(url) {
-            window.open(url);
-        }
-        function reject(url) {
-            window.open(url);
-        }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-    <body>
-        <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
-        <br />
-        <div class="customerInfo">
-            <h5 style="font-size:16px">Customer Details:</h5>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Info </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{customerName}}, {{customerGender}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Identifier(UHID) </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerUhid}} </p>
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Contact Info </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{customerMobile}}, {{customerEmail}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Address </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerAdress}} </p>
-              </div>
-            </div>
-            <hr>
-            <h5 style="font-size:16px">Additonal Information:</h5>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Remarks </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{orderInfo.remarks}} </p>
-              </div>
-            </div>  
-            <hr>
-            <table style="width:100%; margin-top:20px;">
-                <thead>
-                    <tr>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
-                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                 {{#each orderInfo.lineItems}}
-                    <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{grossValue}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                    </tr>
-                    {{/each}}
-                </tbody>
-            </table>
-            <div style="display: flex; margin-top:20px;">
-              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">Total Amount</div>
-              <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-            </div>
-        <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-         border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</button>
-          <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
-          border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          border-radius: 10px;
-          font-size: 16px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</button>
-        </div>
-    </body>
     
-  </html>`
-    var data: any = {
-      customerName: apiSchemaData?.customerInfo?.fullName,
-      customerAge: apiSchemaData?.customerInfo?.age,
-      customerGender: apiSchemaData?.customerInfo?.gender,
-      customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
-      customerMobile: apiSchemaData?.customerInfo?.phone,
-      customerEmail: apiSchemaData?.customerInfo?.email,
-      customerAdress: apiSchemaData?.customerInfo?.address,
-
-      orderInfo: {
-        orderID: apiSchemaData?.orderId,
-        orderType: apiSchemaData?.orderType,
-        orderStatus: apiSchemaData?.status,
-        remarks: apiSchemaData?.customPriceRemarks,
-        lineItems: [],
-        totalAmount: apiSchemaData?.totalAmount,
-      },
-    };
-    if (apiSchemaData?.lineItems.length > 0) {
-      apiSchemaData?.lineItems?.map((lineItemsData: any) => {
-        data?.orderInfo?.lineItems.push(lineItemsData);
-      });
-    }
-
-    var template: any = Handlebars.compile(source);
-    let finalTemplateData: any = template(data);
-
-    let emailBody = {
-      emails: [
-        {
-          userReferenceId: apiSchemaData?.customerInfo?.medexUid,
-          templateId: "ahll_order_cancellation_approval",
-          email: "mahithasriarja@gmail.com",
-          subject: "Sample Email",
-          content: String(finalTemplateData),
-        },
-      ],
-    };
-
-    console.log("emailemailemail", emailBody)
-
-    await emailService.sendEmailtoPateint(emailBody);
- 
-
-
+    // await emailService.sendEmailtoPateint(emailBody);
   };
   const updateHandler = async () => {
     let count = 0;

@@ -17,7 +17,7 @@ const emailid = params.get("emailId");
     <script>
         function myFunction() {
             $.ajax ({
-                url: `http://localhost:3002/approvals/updateOrderApproval/${orderId}/${emailid}/Approve`,
+                url: `https://orders.play.medeintegra.dev/approvals/updateOrderApproval/${orderId}/${emailid}/Approve`,
                 type: 'PATCH',
                 success: function (data) {
                     alert(JSON.stringify(data));
