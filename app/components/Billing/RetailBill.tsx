@@ -87,6 +87,7 @@ const RetailBill = () => {
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+    const [preferenceResponse,setPreferenceResponse]=useState([])
 
 
   let estimateRoutingStatus = false;
@@ -207,6 +208,9 @@ const RetailBill = () => {
 
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
+          setPreferenceResponse(callingPreference.data.preferences)
+          console.log(callingPreference.data.preferences?.map((types)=>types.preferenceType
+          ),'preference call in retial bill')
 
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
@@ -409,6 +413,7 @@ const RetailBill = () => {
         );
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
+          setPreferenceResponse(callingPreference?.data?.preferences)
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "BILLING") {
             let getDiscStatus =
@@ -1529,6 +1534,7 @@ const RetailBill = () => {
             setCancelledItems={setCancelledItems}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader /> : null}
         </div>

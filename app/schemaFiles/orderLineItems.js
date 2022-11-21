@@ -63,14 +63,23 @@ export const lineItemsSchema ={
     sponsorshipType: "",
   },
   discountInfo: {
-      discount: 0,
-      discountType: "",
-      isDiscountApplicable: "",
+      isDiscountApplicable: Boolean,
+      discountPercent:0
     },
+  isHomeCollectioni:Boolean,
+  sacNumber:'',
   targetFacilityInfo: {
     facilityId: "",
     facilityName: "",
   },
+  samplTypeInfo:{
+    sampleTypeId: '',
+    sampleTypeName: '',
+  },
+  departmentInfo:{
+    departmentId: '',
+    departmentName: '', 
+   },
   
   taxAmount: 0,
   taxAfterDiscount: 0,
