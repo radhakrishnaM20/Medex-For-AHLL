@@ -582,7 +582,7 @@ const BillTotal = ({
 
   return (
     <>
-      <div className="border-t border-b ">
+      <div className="border mb-4 border-b ">
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
@@ -712,7 +712,10 @@ const BillTotal = ({
           </div>
           {/* ) : null} */}
         </dl>
+      
       </div>
+      {apiSchemaData?.discountInfo?.planId ? <div className="mb-2 flex justify-center font-serif font-semiBold">Discount is only applied for discount applicable items</div>:null}
+      
 
       <Modal
         title="AddItem"
