@@ -164,12 +164,7 @@ const BillActionCenter = ({
       }
     }
     if (refundMode === RefundMode.UPI) {
-      if (
-        reason === null ||
-        refundDetailsUpi.upiId === null ||
-        reason === "" ||
-        refundDetailsUpi.upiId === ""
-      ) {
+      if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
         return;
@@ -408,17 +403,17 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-          <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
-         border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</button>
+            <a href="http://localhost:3000/approvalTemplates/depositOrderApproalEmail.html?orderId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
           <button onclick="return reject('http://localhost:3000/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
           border: none;
           color: white;
@@ -449,7 +444,7 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
 
       orderInfo: {
-        orderId: ApiData.orderId ? ApiData.orderId  : ApiData.depositId ,
+        orderId: ApiData.orderId ? ApiData.orderId : ApiData.depositId,
         depositId: ApiData.depositId,
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
 
@@ -486,17 +481,16 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_deposit_cancellation_approval",
-          email: "mahitasriarza@gmail.com",
+          email: "hemichand.y@hng.co.in",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
     };
-    console.log(emailBody, data, ApiData, "trigger email for emi approval")
+    console.log(emailBody, data, ApiData, "trigger email for emi approval");
     await emailService.sendEmailtoPateint(emailBody);
   };
 
-  
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
   //   (ApiData.refundInfo = creditAt);
   console.log(ApiData, `ApiDataApiData`);
@@ -513,11 +507,7 @@ const BillActionCenter = ({
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
-      <DailogBox
-        open={open}
-        setOpen={setOpen}
-        titleDataValue={titleDataValue}
-      />
+      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -526,9 +516,7 @@ const BillActionCenter = ({
         <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <div className="flex">
             <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
-              {ApiData?.orderDisplayId
-                ? ApiData?.orderDisplayId
-                : ApiData?.customerInfo?.appUserDisplayId}
+              {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : ApiData?.customerInfo?.appUserDisplayId}
             </h3>
 
             <div
@@ -537,8 +525,7 @@ const BillActionCenter = ({
                   ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CONVERTED
                   ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
-                  : ApiData?.depositStatus ===
-                    DepositStatus.CANCELLATION_IN_PROGRESS
+                  : ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
                   ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CANCELLED
                   ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
@@ -547,11 +534,8 @@ const BillActionCenter = ({
                   : ApiData?.depositStatus === DepositStatus.NEW
                   ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
                   : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-              }
-            >
-              {ApiData?.depositStatus
-                ? ApiData?.depositStatus
-                : DepositStatus.NEW}
+              }>
+              {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW}
             </div>
           </div>
 
@@ -559,8 +543,7 @@ const BillActionCenter = ({
             {/* {hidecancel ? " " : } */}
             {tableItemData.length > 0 && !hidecancel ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {ApiData?.depositStatus === "" ||
-                ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
+                {ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
                   <div className=" mt-4 flex md:mt-0 md:ml-4">
                     <input
                       type="number"
@@ -575,8 +558,7 @@ const BillActionCenter = ({
                       type="button"
                       onClick={createPaymentOrder}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
+                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                       Checkout
                     </button>
                   </div>
@@ -592,8 +574,7 @@ const BillActionCenter = ({
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
+                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Cancel
                 </button>
               ) : null}
@@ -602,8 +583,7 @@ const BillActionCenter = ({
                 <button
                   onClick={() => location.reload()}
                   type="submit"
-                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
+                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Reset
                 </button>
               ) : null}
@@ -616,8 +596,7 @@ const BillActionCenter = ({
                     ApiData?.cancelInfo?.cancelReason == 0
                       ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       : "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  }
-                >
+                  }>
                   Review
                 </button>
               )}

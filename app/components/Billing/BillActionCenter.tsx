@@ -1443,8 +1443,14 @@ const BillActionCenter = ({
         amountPaid: ApiData?.totalPaidAmount,
         refundedAmount: 0,
         refundableAmount: 0,
+        sponsorInfo: {
+          instructions: ApiData?.sponsorInfo?.instructions,
+          raisedAt: dateNew(ApiData?.sponsorInfo?.raisedAt),
+          sponsorAmount: ApiData?.sponsorInfo?.sponsorAmount,
+        },
       },
     };
+    console.log(ApiData?.orderId, "ApidataOrderId");
     if (ApiData?.lineItems.length > 0) {
       ApiData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -1463,15 +1469,13 @@ const BillActionCenter = ({
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_discount_approval",
-          email: "mahitasriarza@gmail.com",
+          email: "hemichand.y@hng.co.in",
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
     };
     await emailService.sendEmailtoPateint(emailBody);
-
-    console.log(ApiData, "emp approval data");
   };
 
   const customApproveHandler = () => {
