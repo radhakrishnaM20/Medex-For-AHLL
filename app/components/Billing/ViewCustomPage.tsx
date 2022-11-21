@@ -198,8 +198,6 @@ const ViewCustomPage = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        const callingPreference = await ahllbillingPrefernceService.getPreferences();
-
         console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         setPreferenceResponse(callingPreference.data.preferences);
@@ -381,8 +379,6 @@ const ViewCustomPage = () => {
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         setPreferenceResponse(callingPreference.data.preferences);
         setApiSchemaData(apiSchemaFormat);
-
-        const callingPreference = await ahllbillingPrefernceService.getPreferences();
         console.log(apiSchemaFormat, apiSchemaData, "apiSchemaFormat-apiSchemaData");
         console.log(apiSchemaFormat, "for custom remarks");
         console.log(callingPreference?.data?.preferences, "preference response");
@@ -1228,6 +1224,7 @@ const ViewCustomPage = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>

@@ -543,7 +543,6 @@ const BillActionCenter = ({
   return (
     <>
       <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
-      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 

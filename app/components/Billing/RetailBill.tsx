@@ -95,7 +95,7 @@ const RetailBill = () => {
   const [preferenceResponse, setPreferenceResponse] = useState([]);
 
   let estimateRoutingStatus = false;
-
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
@@ -179,17 +179,10 @@ const RetailBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
-        console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
-
-        const callingPreference = await ahllbillingPrefernceService.getPreferences();
-        setPreferenceResponse(callingPreference.data.preferences);
-        console.log(
-          callingPreference.data.preferences?.map((types) => types.preferenceType),
-          "preference call in retial bill"
-        );
 
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         console.log(callingPreference, "callingPreference");
+        setPreferenceResponse(callingPreference?.data?.preferences);
         callingPreference?.data?.preferences?.map((res) => {
           if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
             console.log(res, "emailConfiguration");
@@ -361,8 +354,6 @@ const RetailBill = () => {
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
 
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat, apiSchemaData, medexOrder, tableItemData, "apiSchemaFormat-apiSchemaData");
-        const callingPreference = await ahllbillingPrefernceService.getPreferences();
         console.log(apiSchemaFormat, apiSchemaData, medexOrder, tableItemData, "apiSchemaFormat-apiSchemaData");
         const callingPreference = await ahllbillingPrefernceService.getPreferences();
         setPreferenceResponse(callingPreference?.data?.preferences);
@@ -1201,17 +1192,19 @@ const RetailBill = () => {
   };
 
   const rejectDiscount = () => {
-    apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+    let tempApiSchemaData = { ...apiSchemaData };
+    tempApiSchemaData.discountInfo.discount = 0;
+    tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
+    tempApiSchemaData.totalAfterDiscount = tempApiSchemaData?.totalAmount;
+    tempApiSchemaData.discountInfo.discountInfo.discountValue = 0;
 
-    apiSchemaData?.lineItems?.map((item: any) => {
+    tempApiSchemaData?.lineItems?.map((item: any) => {
       (item.priceAfterDiscount = item?.price),
         (item.totalAfterDiscount = item?.netValue),
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    setApiSchemaData(apiSchemaData);
+    setApiSchemaData(tempApiSchemaData);
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
