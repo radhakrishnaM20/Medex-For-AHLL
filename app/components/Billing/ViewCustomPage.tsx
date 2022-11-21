@@ -98,7 +98,7 @@ const ViewCustomPage = () => {
   const [quantity, setQuantity] = useState();
   const [orderId, setOrderId] = useState("");
   const [qtyAlert, setQtyAlert] = useState(false);
-
+  const [emailConfiguration, setEmailConfiguration] = useState({});
   let estimateRoutingStatus = false;
 
   var creditNoteID;
@@ -207,6 +207,10 @@ const ViewCustomPage = () => {
                 : false;
             setGetDiscountStatus(getDiscStatus ? true : false);
           }
+          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+            console.log(res,"emailConfiguration");
+            setEmailConfiguration(res);
+          } 
         });
       }
       console.log("checking custom price remarks", apiSchemaFormat);
@@ -385,6 +389,10 @@ const ViewCustomPage = () => {
               "disc status"
             );
           }
+          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+            console.log(res,"emailConfiguration");
+            setEmailConfiguration(res);
+          } 
         });
       }
       console.log("calling preference");
@@ -1208,6 +1216,7 @@ const ViewCustomPage = () => {
             setCancelledItems={setCancelledItems}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            emailConfiguration={emailConfiguration}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>

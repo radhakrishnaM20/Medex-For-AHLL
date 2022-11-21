@@ -91,7 +91,7 @@ const CorporateBill = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [orderId, setOrderId] = useState('')
   const [billInstructions, setBillInstructions] = useState("");
-
+  const [emailConfiguration, setEmailConfiguration] = useState({});
   let estimateRoutingStatus = false;
 
   var creditNoteID;
@@ -289,6 +289,18 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
+
+      const callingPreference = await ahllbillingPrefernceService.getPreferences();
+
+      callingPreference?.data?.preferences?.map((res) => {
+        
+        if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+          console.log(res,"emailConfiguration");
+          setEmailConfiguration(res);
+        } 
+       
+      });
+
     } catch (error: any) {
       console.log(error.message);
     }
@@ -918,6 +930,7 @@ const CorporateBill = () => {
             setCancelledItems={setCancelledItems}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            emailConfiguration={emailConfiguration}
           />
           {loading ? <Loader /> : null}
         </div>
