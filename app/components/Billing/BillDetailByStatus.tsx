@@ -302,8 +302,8 @@ function OpenBill() {
                 <option value="none">Select All</option>
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
-                <option value="cancellation_in_progress">
-                  Cancel In Progress
+                <option value="Cancellation_In_Progress">
+                  Pending Cancellation
                 </option>
                 <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
@@ -481,9 +481,10 @@ function OpenBill() {
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {contest?.status
-                                ? contest?.status?.split("_")?.join(" ")
-                                : `New Visit`}
+                              {contest?.status!==MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                ? 
+                                contest?.status?.split("_")?.join(" ")
+                                : `Pending Cancellation`}
                             </span>
                           </td>
 

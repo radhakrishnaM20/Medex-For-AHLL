@@ -1089,17 +1089,19 @@ const RetailBill = () => {
   };
 
   const rejectDiscount = () => {
-    apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+    let tempApiSchemaData={...apiSchemaData}
+    tempApiSchemaData.discountInfo.discount = 0;
+    tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
+    tempApiSchemaData.totalAfterDiscount = tempApiSchemaData?.totalAmount;
+    tempApiSchemaData.discountInfo.discountInfo.discountValue=0
 
-    apiSchemaData?.lineItems?.map((item: any) => {
+    tempApiSchemaData?.lineItems?.map((item: any) => {
       (item.priceAfterDiscount = item?.price),
         (item.totalAfterDiscount = item?.netValue),
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    setApiSchemaData(apiSchemaData);
+    setApiSchemaData(tempApiSchemaData);
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
@@ -1320,9 +1322,20 @@ const RetailBill = () => {
               items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
           };
 
+          objInclusionsSchema.serviceType= items?.sku?.inclusions?.[j]?.serviceType ? items?.sku?.inclusions?.[j]?.serviceType : items?.inclusions?.[j].serviceType,
+          objInclusionsSchema.sampleTypeInfo= {
+            sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
+            sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName
+          },
+          objInclusionsSchema.departmentInfo= {
+            departmentId: items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId : items?.inclusions?.[j].departmentInfo?.departmentId,
+            departmentName: items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName : items?.inclusions?.[j].departmentInfo?.departmentName
+          },
+
           objInclusionsSchema.taxGroupInfo =
             items?.sku?.inclusions?.[j].taxGroup ? items?.sku?.inclusions?.[j].taxGroup : "";
           inclusions.push(objInclusionsSchema);
+          
         }
         console.log("line item updated schema", inclusions);
         lineItemsSchema.inclusions = inclusions
