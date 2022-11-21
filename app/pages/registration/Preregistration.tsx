@@ -6,6 +6,7 @@ import moment from "moment";
 import router from "next/router";
 import SendURLSMS from "../../services/sendsms.service";
 import { useForm } from "react-hook-form";
+import smsservice from "../../services/sendsms.service";
 const Preregistration: NextPage = () => {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
@@ -134,7 +135,7 @@ const Preregistration: NextPage = () => {
         },
       ],
     };
-    const smsres = await SendURLSMS.sendSmstoPateint(smsobject);
+    const smsres = await smsservice.sendSmstoPateint(smsobject);
     if (smsres.data.code === "Ok") {
       alert("Message Sent To Patient Successfully");
     }
