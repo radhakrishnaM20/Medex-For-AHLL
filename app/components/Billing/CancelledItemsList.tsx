@@ -454,14 +454,7 @@ const CancelledItemsList = ({
                       </th>
                     )}
 
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                    >
-                      Item Status
-                    </th>
-
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -469,6 +462,13 @@ const CancelledItemsList = ({
                         Rate Card
                       </th>
                     ) : null}
+
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      Item Status
+                    </th>
 
                     <th
                       scope="col"
@@ -617,6 +617,11 @@ const CancelledItemsList = ({
                               </div>
                             </td>
                           )}
+                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardInfo?.rateCardName}
+                            </td>
+                          ) : null}
                           {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
@@ -640,11 +645,7 @@ const CancelledItemsList = ({
                             "--"
                           )}
 
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardInfo?.rateCardName}
-                            </td>
-                          ) : null}
+                         
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -970,6 +971,11 @@ const CancelledItemsList = ({
                               </div>
                             </td>
                           )}
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardInfo?.rateCardName}
+                            </td>
+                          ) : null}
                           {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
@@ -993,11 +999,7 @@ const CancelledItemsList = ({
                             "--"
                           )}
 
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardInfo?.rateCardName}
-                            </td>
-                          ) : null}
+                          
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (

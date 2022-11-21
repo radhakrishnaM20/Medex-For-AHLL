@@ -1,9 +1,49 @@
 import Router from "next/router";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import { useState,useEffect } from "react";
+
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
+  
+  const [epochAge, setEpochAge] = useState<any>();
+
   console.log(customerDetails, `customerDetails`);
 
   console.log(customerDetails, "customerDetails in Bill Customer Page");
+
+  useEffect(() => {
+    getAgeFromEpoch();
+  }, [customerDetails]);
+
+  const getAgeFromEpoch = () => {
+    let ageInEpoch;
+
+    //invoiceData?.customerInfo?.dobInEpoch
+    if (customerDetails?.customerInfo?.dobInEpoch) {
+      const birthYear =
+        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+        new Date(dateNew(customerDetails?.customerInfo?.dobInEpoch)).getFullYear();
+
+      const birtyMonth = new Date(
+        dateNew(customerDetails?.customerInfo?.dobInEpoch)
+      ).getMonth();
+      const birtydate = new Date(
+        dateNew(customerDetails?.customerInfo?.dobInEpoch)
+      ).getDate();
+      const today = new Date();
+      console.log(birthYear, today, "dates details", birthYear);
+      ageInEpoch = today.getFullYear() - birthYear;
+      const m = today.getMonth() - birtyMonth;
+      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+        ageInEpoch--;
+      }
+      ageInEpoch = Number(ageInEpoch);
+      setEpochAge(ageInEpoch);
+      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+      return ageInEpoch;
+    }
+  };
+
   return (
     <div className="border-b border-gray-200 px-4 py-6">
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -11,7 +51,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <dt className="text-sm font-medium text-gray-500">Customer</dt>
           <dd className="mt-1 text-sm text-gray-900">
             {customerDetails?.customerInfo?.fullName} (
-            {customerDetails?.customerInfo?.age} |{" "}
+            {epochAge} |{" "}
             {customerDetails?.customerInfo?.gender})
           </dd>
         </div>

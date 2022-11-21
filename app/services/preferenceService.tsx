@@ -7,7 +7,7 @@ import discountApprovalPage from "../pages/billing/discountApprovalPage";
 
 class AHLLBILLINGPREFERENCE {
   ahllbillingPreferenceConfig = preferences.iam();
-  discountFromPreferenct=discount.iam()
+  discountFromPreference=discount.iam()
   constructor() { }
   
   // getExchangeToken(auth0IdToken: string) {
@@ -30,6 +30,13 @@ class AHLLBILLINGPREFERENCE {
     });
   }
 
+  getAhllAppScopes() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.preferences.ahllAppScopes}`,
+    });
+  }
+
   getRegestrationHandler() {
     return axios({
       method: HTTP_METHODS.GET,
@@ -39,7 +46,7 @@ class AHLLBILLINGPREFERENCE {
   getDiscountPlanInfo(planId:any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.discountFromPreferenct.url}/${this.ahllbillingPreferenceConfig.path.discount.getDiscountPlanInfo}${planId}`,
+      url: `${this.discountFromPreference.url}/${this.ahllbillingPreferenceConfig.path.discount.getDiscountPlanInfo}${planId}`,
     });
   }
 }

@@ -32,6 +32,8 @@ function ApplyDiscount({
   mappedItems,
   setMappedItems,
   disable,
+  itemsFromRateCard,
+  setItemsFromRateCard
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -110,42 +112,61 @@ function ApplyDiscount({
   }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
 
   console.log(passUrlForMedex, "pass url");
-
+  console.log(itemsFromRateCard,"itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
+    
     apiSchemaData.discountInfo = {};
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
-    setApiSchemaData(apiSchemaData);
+    
+    
+    itemsFromRateCard?.map((rateCardItem)=>{
+      tempTableItemData?.map((tableItems)=>{
+        console.log(rateCardItem?.sku?.skuId,tableItems?.itemId,'all ids getting');
+        
+        if(rateCardItem?.sku?.skuId===tableItems?.itemId){
+          console.log(rateCardItem,"le le ram ram")
+          tableItems.discountInfo.discountPercent= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:null
+          tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
+          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
+            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
+              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
+        }
+      })
+    })
+
+    console.log(tempTableItemData,"temp data after delete")
+    setTableItemData(tempTableItemData)
+
     setDiscountInfo([]);
-   const passTempTableItemData= tempTableItemData?.map((item: any) => {
-      if (Number(item?.discountInfo?.discount) > 0) {
-        // item.discount = 0;
-        item.priceAfterDiscount = item.price;
-        item.totalAfterDiscount = item.netValue;
-        item.taxAfterDiscount = item.taxAmount;
-        item.discountInfo.discount=0
-      }
+  //  const passTempTableItemData= tempTableItemData?.map((item: any) => {
+  //     if (Number(item?.discountInfo?.discount) > 0) {
+  //       // item.discount = 0;
+  //       item.priceAfterDiscount = item.price;
+  //       item.totalAfterDiscount = item.netValue;
+  //       item.taxAfterDiscount = item.taxAmount;
+  //       item.discountInfo.discount=0
+  //     }
 
-      return item
-    });
+  //     return item
+  //   });
 
-  const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
-      if (Number(item?.discountInfo?.discount) > 0) {
-        // item.discount = 0;
-        item.priceAfterDiscount = item.price;
-        item.totalAfterDiscount = item.netValue;
-        item.taxAfterDiscount = item.taxAmount;
-        item.discountInfo.discount=0
-      }
-      return item
-    });
+  // const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
+  //     if (Number(item?.discountInfo?.discount) > 0) {
+  //       // item.discount = 0;
+  //       item.priceAfterDiscount = item.price;
+  //       item.totalAfterDiscount = item.netValue;
+  //       item.taxAfterDiscount = item.taxAmount;
+  //       item.discountInfo.discount=0
+  //     }
+  //     return item
+  //   });
 
-    apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
+    // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
 
-    console.log(passTempMappedTableItemData,passTempTableItemData,"passTempTableItemData")
-    setTableItemData(passTempTableItemData);
-    setMappedItems(passTempMappedTableItemData);
-    setApiSchemaData(apiSchemaData);
+    // setTableItemData(passTempTableItemData);
+    // setMappedItems(passTempMappedTableItemData);
+    // setApiSchemaData(apiSchemaData);
     document.getElementsByName("randomComboBoxUnique")[0].value = "";  
   };
 
@@ -194,7 +215,7 @@ function ApplyDiscount({
                 onSelect={getDiscountPlan}
               />
             ) : null}
-{/* 
+
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
@@ -204,7 +225,7 @@ function ApplyDiscount({
               <p onClick={clearDiscount} className="py-4 cursor-pointer">
                 Clear Discount
               </p>
-            ) : null} */}
+            ) : null}
           </div>
 
           {discountInfo?.planName ? (
