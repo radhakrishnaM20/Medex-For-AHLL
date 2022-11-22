@@ -69,7 +69,7 @@ const BillTotal = ({
 
       localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
-          if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable) {
+          if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable && apiSchemaData?.discountInfo?.discountStatus!=='Discount_Rejected') {
             const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
             const totalAfterSelectingDiscount = Number(accumulator) +
               Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
@@ -525,6 +525,8 @@ const BillTotal = ({
 
     apiSchemaData.customerToPay = localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
+    // apiSchemaData.refundedAmount = localTotalRefundedAmount;
+    apiSchemaData.refundableAmount = Math.round(localTotalRefundableAmount);
 
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));

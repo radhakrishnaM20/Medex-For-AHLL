@@ -59,7 +59,7 @@ class CONFIG {
         preferences: {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType/",
-          ahllAppScopes:'preferences/preferenceType/AHLL_APP_SCOPES',
+          ahllAppScopes: "preferences/preferenceType/AHLL_APP_SCOPES",
           preferenceRegestrationFee: "preferences/preferenceType/USER_REGISTRATION_FEE",
         },
         discount: {
@@ -128,7 +128,8 @@ class CONFIG {
 
   orders() {
     const configObj = {
-      url: "http://localhost:3002",
+      // url: "http://localhost:3002",
+      url: " https://orders.play.medeintegra.dev",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -171,6 +172,7 @@ class CONFIG {
           deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
+          updateOrderCancellationApproval: "approvals/updateOrderApproval",
         },
         ahllCash: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -428,6 +430,7 @@ class CONFIG {
   sendSmsToUser() {
     const configObj = {
       url: "https://communication.play.medeintegra.dev",
+
       path: {
         exchangeToken: "ahll/token/exchange",
         sms: {
@@ -451,7 +454,6 @@ class CONFIG {
     }
     return configObj;
   }
-
   sendEmailToUser() {
     const configObj = {
       url: "https://communication.play.medeintegra.dev",
@@ -478,6 +480,7 @@ class CONFIG {
     }
     return configObj;
   }
+
   prismUHIDApi() {
     const configObj = {
       url: "https://oradata.phrdemo.com/api/phr/v1",
