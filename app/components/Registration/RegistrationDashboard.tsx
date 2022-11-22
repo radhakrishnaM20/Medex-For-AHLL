@@ -17,6 +17,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import smsservice from "../../services/sendsms.service";
+import { useAppSelector } from "../../redux/hooks";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -176,7 +177,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     declaringSchema();
   }, []);
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityName,`loggedInUser`)
   const postApiCallForRegistration = async (schemaPassing: any) => {
     console.log(schemaPassing, `schemaPassing12`);
 
@@ -193,19 +197,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let smsSchema = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
       phone: schemaPassing?.appUserInfo?.mobileNumber,
-      templateId: "homecare_payment_link",
+      templateId: "ahll_patient_registration",
       templateData: {
-        username: schemaPassing?.appUserInfo?.firstName,
-        patientName:
-          schemaPassing?.appUserInfo?.firstName +
-          " " +
-          schemaPassing?.appUserInfo?.lastName,
-        serviceType: "REGISTRATION",
-        cost: "200",
-        paymentLink: "https://communication.play.medeintegra.dev/send/sms",
-      },
-    };
-    smsservice.sendSmstoPateint(smsSchema);
+       
+        patientName:  schemaPassing?.appUserInfo?.firstName +" "+ schemaPassing?.appUserInfo?.lastName,
+        centerName:loggedInUser?.decodedTokenInfo?.facility?.facilityName
+      }
+
+    }
+    smsservice.sendSmstoPateint(smsSchema)
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
