@@ -69,7 +69,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardMessage, setRationCardMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] = useState(false);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] = useState(true);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -240,6 +240,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
+    if(!validateIdentificationNumber){
+      setAlertMessage('Identification number is not valid')
+      setAlertMessageStatus(true)
+      return;
+    }
     // personalInfo = {
     //   relationType: e.relationType,
     //   relativeName: e.relativeName,
@@ -949,12 +954,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log("thisiselsecondition");
       if (validate(aadharArray) == toCheckChecksum) {
         let isValidAadhar = true;
+        setValidateIdentificationNumber(true)
         isValid = true;
         setAadharValidationMessage("Valid Aadhar Number");
         console.log("thisiselsecondition", isValid);
         return;
       } else {
         let isValidAadhar = false;
+        setValidateIdentificationNumber(false)
         isValid = false;
         setAadharValidationMessage("Invalid Aadhar Number");
         console.log("thisiselsecondition222", isValid);
@@ -1038,9 +1045,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // var lblPANCard = document.getElementById("lblPANCard")
     var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
+      setValidateIdentificationNumber(true)
       setPanCardValidationMessage("Valid Pan Card Formate");
       return;
     } else {
+      setValidateIdentificationNumber(false)
       setPanCardValidationMessage("Invalid Pan Card Formate");
       return;
     }
@@ -1050,11 +1059,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var regex =
       /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(true)
       setDLValidationMessage("Valid Driving Licence Formate");
       return;
     } else {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(false)
       setDLValidationMessage("Invalid Driving Licence Formate");
       return;
     }
@@ -1063,11 +1072,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /[A-Z]{1}[0-9]{7}/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(true)
       setPasspostVlidationmessage("Valid Passport Format");
       return;
     } else {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(false)
       setPasspostVlidationmessage("Invalid Passport Format");
       return;
     }
@@ -1076,9 +1085,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /^([a-zA-Z0-9]){5,15}\s*$/;
     if (regex.test(txtPANCard.toUpperCase())) {
+      setValidateIdentificationNumber(true)
       setRationCardMessage("Valid Ration Card Format");
       return;
     } else {
+      setValidateIdentificationNumber(false)
       setRationCardMessage("Invalid Ration Card Format");
       return;
     }
@@ -1703,17 +1714,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         name="IdentificationNumber"
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: false }}
                       />
-                      {/* {(generalDetails?.gender === null ||
-                        generalDetails?.gender === "" ||
-                        generalDetails?.gender === undefined) &&
-                        errors.gender &&
-                        errors.gender.type === "required" && (
-                          <p role="alert" className="text-red-500">
-                            Gender is required
-                          </p>
-                        )} */}
                       {addressValue == "Aadhar Number" ? (
                         <div>
                           <div className="text-slate-400 text-sm text-right">
