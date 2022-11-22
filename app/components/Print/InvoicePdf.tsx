@@ -350,17 +350,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     CGST Amt
                   </th>
                   <th className="pl-4 font-semibold text-s font-serif">
-                    SGST Rate
+                    SGST/UTGST Rate
                   </th>
                   <th className="pl-4 font-semibold text-s font-serif">
-                    SGST Amt
+                    SGST/UTGST Amt
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  {/* <th className="pl-4 font-semibold text-s font-serif">
                   IGST Rate
                   </th>
                   <th className="pl-4 font-semibold text-s font-serif">
                   IGST Amt
-                  </th>
+                  </th> */}
                   <th className="pl-4 font-semibold text-s font-serif">
                     Net Value
                   </th>
@@ -434,15 +434,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
+                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
                         {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage}%
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
-                    )}
-                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
+                    )} */}
+                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
                         {(item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage / 100) *
@@ -451,7 +451,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
-                    )}
+                    )} */}
                     <td className=" text-s font-serif text-center">
                       {item?.netValue}
                     </td>
