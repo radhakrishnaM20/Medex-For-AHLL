@@ -1714,7 +1714,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             Gender is required
                           </p>
                         )} */}
-                      {(validateIdentificationNumber === true) && errors.IdentificationNumber && errors.IdentificationNumber.type === "required" }
                       {addressValue == "Aadhar Number" ? (
                         <div>
                           <div className="text-slate-400 text-sm text-right">
