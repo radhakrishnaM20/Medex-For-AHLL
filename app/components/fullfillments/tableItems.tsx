@@ -300,7 +300,7 @@ const TableList = ({
                                                             </button>
                                                         </div>
                                                         :
-                                                        items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT && items?.itemInfo?.doctorInfo ?
+                                                        items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT ||items?.orderInfo?.orderType === MedexOrderType.RETAIL && items?.itemInfo?.doctorInfo ?
 
                                                             <div>
 
