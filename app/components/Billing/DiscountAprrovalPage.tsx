@@ -29,7 +29,7 @@ import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
 import BillSponsorInfo from "./BillSponsorInfo";
-
+import skuservice from "../../services/sku.service";
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -68,6 +68,7 @@ const RetailBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [allItemsFromRateCard,setAllItemsFromRateCard]=useState([])
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -275,6 +276,42 @@ const RetailBill = () => {
     };
     objPackageList.push(packageschema);
   });
+
+  useEffect(()=>{
+    gettingAllRateCardIds()
+  },[])
+
+  const gettingAllRateCardIds=async()=>{
+    const rateCards: any = await skuservice.getRateCardFromPreference();
+    const tempAllRateCards=[]
+    rateCards?.data?.preference?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
+      tempAllRateCards.push(rateCardIds.rateCardId);
+    });
+
+    callRateCardItems(tempAllRateCards)
+  }
+
+  const callRateCardItems=async(tempAllRateCards)=>{
+    const skuFromRateCards = await skuservice.allRateCardSkus(
+      tempAllRateCards
+    );
+    const tempAllRateCardItems=[]
+    skuFromRateCards?.data?.rateCards?.map((rateCard)=>{
+        rateCard?.skus?.map((items)=>{
+          tempAllRateCardItems.push(items)
+        })
+    })
+    setAllItemsFromRateCard(tempAllRateCardItems)
+   
+    console.log(tempAllRateCardItems,'in a single array approval page')
+
+
+
+
+
+    console.log(skuFromRateCards,'all rate cards in approval page')
+    console.log(tempAllRateCardItems,'all  items in approval page')
+  }
 
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
@@ -697,13 +734,24 @@ const RetailBill = () => {
     apiSchemaData.discountInfo.discount = 0;
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
     apiSchemaData.discountInfo.discountRejectReason = rejectReason;
-    apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
-    apiSchemaData?.lineItems?.map((item: any) => {
-      (item.priceAfterDiscount = item?.price),
-        (item.totalAfterDiscount = item?.netValue),
-        (item.taxAfterDiscount = item?.taxAmount),
-        (item.discountInfo.discount = 0);
-    });
+    // apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+    // apiSchemaData?.lineItems?.map((item: any) => {
+    //   (item.priceAfterDiscount = item?.price),
+    //     (item.totalAfterDiscount = item?.netValue),
+    //     (item.taxAfterDiscount = item?.taxAmount),
+    //     (item.discountInfo.discount = 0);
+    // });
+    allItemsFromRateCard?.map((rateCardItems)=>{
+      apiSchemaData?.lineItems?.map((lineitems:any)=>{
+        if(rateCardItems?.skuId==lineitems?.itemId){
+          lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
+          lineitems.priceAfterDiscount=  (rateCardItems?.skuPrice * rateCardItems?.skuQuantity - (rateCardItems?.skuPrice * rateCardItems?.skuQuantity * rateCardItems?.discountPercent) / 100) 
+          lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.discountPercent/100)
+          lineitems.totalAfterDiscount=lineitems.priceAfterDiscount+lineitems.taxAfterDiscount
+        }
+      })
+    })
+    console.log(apiSchemaData.lineItems,'passing line items to reject')
     setApiSchemaData(apiSchemaData);
     updateHandler();
     Router.push({

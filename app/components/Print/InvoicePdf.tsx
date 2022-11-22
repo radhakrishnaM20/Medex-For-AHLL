@@ -398,35 +398,35 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {" "}
                       {item?.taxAmount}
                     </td>
-                    {item?.taxGroup?.taxes[0].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage ? (
                       <td className="text-center text-s font-serif">
-                        {item?.taxGroup?.taxes[0].taxPercentage}%
+                        {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage}%
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[0].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage ? (
                       <td className="text-center text-s font-serif">
-                        {(item?.taxGroup?.taxes[0].taxPercentage / 100) *
+                        {(item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[1].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length<=2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-2].taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
-                        {item?.taxGroup?.taxes[1].taxPercentage}%
+                        {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length<=2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-2].taxPercentage}%
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[1].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length<=2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-2].taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
                         {Math.round(
-                          (item?.taxGroup?.taxes[1].taxPercentage / 100) *
+                          (item?.taxGroup?.taxes[item?.taxGroup?.taxes.length<=2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-2].taxPercentage / 100) *
                             item?.unitPrice *
                             item?.quantity
                         )}
@@ -434,18 +434,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[2].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
-                        {item?.taxGroup?.taxes[2].taxPercentage}%
+                        {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage}%
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[2].taxPercentage ? (
+                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
-                        {(item?.taxGroup?.taxes[2].taxPercentage / 100) *
+                        {(item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage / 100) *
                           item?.unitPrice *
                           item?.quantity}
                       </td>

@@ -1142,18 +1142,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1> */}
         </div>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6 pb-2 container mt-4"
-        >
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid mt-8 md:grid-cols-3 md:gap-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 pb-2 container mt-4">
+          <div className="bg-white px-4 py-2 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid mt-8 md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   GENERAL DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-8">
                     <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -1371,7 +1368,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       )}
                     </div>
 
-                    <div className="mt-5 col-span-6 sm:col-span-3 md:mt-0">
+                    <div className=" col-span-6 sm:col-span-3 md:mt-0">
                       <div className="grid grid-cols-6 gap-6">
                         <div className="col-span-6 sm:col-span-6">
                           <label
@@ -1631,8 +1628,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4  shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   IDENTIFICATION DETAILS
@@ -1815,8 +1812,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PERSONAL DETAILS
@@ -2042,8 +2039,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   RELATIONAL DETAILS
@@ -2171,8 +2168,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PRESENT ADDRESS DETAILS
@@ -2338,8 +2335,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-3">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -2570,8 +2567,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   SPONSOR DETAILS
@@ -2976,8 +2973,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+
+          <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
+            <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PROFILE
@@ -3025,7 +3023,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-6 justify-end flex mb-8">
+          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
               onClick={cancelButtonFun}

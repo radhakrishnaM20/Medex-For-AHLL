@@ -25,6 +25,8 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import ahllbillingService from "../../services/ahllbilling.service";
 import DownloadPopup from "../Utility/DownloadPopup";
 import depositservice from "../../services/deposit.service";
+import * as Handlebars from "handlebars";
+import emailService from "../../services/sendemail.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -88,9 +90,9 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
-    const [blobUrl, setBlobUrl] = useState([]);
-    const [alertMessage,setAlertMessage]=useState('')
-    const [alertMessageStatus,setAlertMessageStatus]=useState(false)
+  const [blobUrl, setBlobUrl] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: "",
     accountNo: "",
@@ -109,9 +111,9 @@ const BillActionCenter = ({
     setHideCancel(true);
     setPrintInvoice(false);
   };
-   if(ApiData.depositStatus === ""){
-    ApiData?.depositStatus === DepositStatus.NEW
-   }
+  if (ApiData.depositStatus === "") {
+    ApiData?.depositStatus === DepositStatus.NEW;
+  }
 
   // const ReviewButtonHandler = () => {
   //   // MedexOrderStatus.HIDDEN = true;
@@ -137,176 +139,133 @@ const BillActionCenter = ({
   let refund: any;
 
   // const { deposiId } = useRouter().query.deposiId;
-  
+
   //const   cancelPackage = (e: any) => {
-    // if (reason === undefined || reason === null || reason === "") {
-    //   setTitleDatavalue("Please Enter Cancel Remarks");
+  // if (reason === undefined || reason === null || reason === "") {
+  //   setTitleDatavalue("Please Enter Cancel Remarks");
+  //   setOpen(true);
+  //   return;
+  // }
+
+  const cancelPackage = async (e: any) => {
+    if (refundMode === RefundMode.BANK_TRANSFER) {
+      if (
+        reason === null ||
+        blobUrl === null ||
+        refundDetailsBank.accountName === null ||
+        refundDetailsBank.accountNo === null ||
+        refundDetailsBank.ifsc === null ||
+        reason === "" ||
+        blobUrl.length === 0 ||
+        refundDetailsBank.accountName === "" ||
+        refundDetailsBank.accountNo === "" ||
+        refundDetailsBank.ifsc === ""
+      ) {
+        setTitleDatavalue("Please Fill All the Details");
+        setOpen(true);
+        return;
+      }
+    }
+    if (refundMode === RefundMode.UPI) {
+      if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
+        setTitleDatavalue("Please Fill All the Details");
+        setOpen(true);
+        return;
+      }
+    }
+
+    // if (
+    //   cancelledItems.filter(
+    //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+    //   ).length <= 0 &&
+    //   ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+    // ) {
+    //   setTitleDatavalue("Please select items before submitting....!");
     //   setOpen(true);
     //   return;
     // }
 
-
-
-    const cancelPackage = async (e: any) => {
-      if (refundMode === RefundMode.BANK_TRANSFER) {
-        if (
-          reason === null ||
-          blobUrl === null ||
-          refundDetailsBank.accountName === null ||
-          refundDetailsBank.accountNo === null ||
-          refundDetailsBank.ifsc === null ||
-          reason === "" ||
-          blobUrl === [] ||
-          refundDetailsBank.accountName === "" ||
-          refundDetailsBank.accountNo === "" ||
-          refundDetailsBank.ifsc === ""
-        ) {
-          setTitleDatavalue("Please Fill All the Details");
-          setOpen(true);
-          return;
-        }
-      }
-      if (refundMode === RefundMode.UPI) {
-        if (
-          reason === null ||
-          refundDetailsUpi.upiId === null ||
-          reason === "" ||
-          refundDetailsUpi.upiId === ""
-        ) {
-          setTitleDatavalue("Please Fill All the Details");
-          setOpen(true);
-          return;
-        }
-      }
-  
-      // if (
-      //   cancelledItems.filter(
-      //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
-      //   ).length <= 0 &&
-      //   ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-      // ) {
-      //   setTitleDatavalue("Please select items before submitting....!");
-      //   setOpen(true);
-      //   return;
-      // }
-  
-      let refundInfoSchema = {
-        refundMode: refundMode,
-        refundAmount: 0,
-        bankDetails: {
-          accountName: refundDetailsBank?.accountName,
-          accountNo: refundDetailsBank?.accountNo,
-          ifsc: refundDetailsBank?.ifsc,
-          supportingDocuments: blobUrl,
-        },
-        upiDetails: {
-          upiId: refundDetailsUpi?.upiId,
-        },
-      };
-  
-      ApiData.refundInfo = refundInfoSchema;
-  
-      // ApiData.lineItems.map((items: any) => {
-      //   const objLineItem = cancelledItems.filter(
-      //     (cancelItem: any) =>
-      //       cancelItem?.itemId === items?.itemId &&
-      //       cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
-      //   );
-      //   if (objLineItem.length > 0) {
-      //     items.status = objLineItem?.[0]?.status;
-      //   }
-      // });
-  
-      // const creditNoteShema = {
-      //   invoiceId: "",
-      //   orderId: ApiData?.orderId,
-      //   clientId: ApiData?.clientId,
-      //   status: "initiated",
-      //   // createdAt:'date',
-      //   customerInfo: {
-      //     medexUid: ApiData?.customerInfo?.medexUid,
-      //     appUserId: ApiData?.customerInfo?.appUserId,
-      //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-      //     fullName: ApiData?.customerInfo?.fullName,
-      //     age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
-      //     gender: ApiData?.customerInfo?.gender
-      //       ? ApiData?.customerInfo?.gender
-      //       : "",
-      //     email: ApiData?.customerInfo?.email,
-      //     phone: ApiData?.customerInfo?.phone,
-      //     address: ApiData?.customerInfo?.address,
-      //     uhid: "",
-      //   },
-      //   employerInfo: {
-      //     employerId: ApiData?.employerInfo?.employerId
-      //       ? ApiData?.employerInfo?.employerId
-      //       : "",
-      //     employerName: ApiData?.employerInfo?.employerName
-      //       ? ApiData?.employerInfo?.employerName
-      //       : "",
-      //     employeeIdentityDocuments: ["", ""],
-      //   },
-      //   facilityInfo: {
-      //     facilityId: ApiData?.facilityInfo?.facilityId,
-      //     facilityName: ApiData?.facilityInfo?.facilityName,
-      //     facilityType: "",
-      //   },
-      //   lineItems: ApiData?.lineItems.filter(
-      //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
-      //   ),
-      //   rateCardInfo: ApiData?.rateCardInfo,
-      //   creditAmount: refund,
-      //   creditTo: {
-      //     name: ApiData?.customerInfo?.fullName,
-      //     address: ApiData?.customerInfo?.address,
-      //     clientType: "", // creditAt?.clientType,
-      //     refundMode: "", // creditAt?.refundMode,
-      //     bankDetails: {
-      //       accountName: "", //creditAt?.accountName,
-      //       accountNo: "", //creditAt?.accountNo,
-      //       ifsc: "", //creditAt?.ifsc
-      //     },
-      //   },
-      //   templateInfo: { templateId: "", templateName: "" },
-      //   notes: ApiData?.cancelInfo?.cancelReason,
-      //   metaInfo: ApiData?.metaInfo,
-      // };
-  
-      let cancelInfo = {
-        cancelledAt: moment(new Date()).unix(),
-        cancelledBy: "",
-        cancelReason: reason,
-        description: "",
-      };
-      if (ApiData === undefined || ApiData === null) {
-      } else {
-        ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
-        ApiData.cancelInfo = cancelInfo;
-       // ApiData.amountPaid = paidAmount / 100;
-      }
-      console.log(ApiData, "ApiData while cancelled");
-  
-      const orderSchema = {
-        ApiData,
-        //   creditNote: creditNoteShema,
-      };
-      // console.log(orderSchema, "api data on console");
-  
-      // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
-  
-      depositservice.createDeposit(ApiData).then((res) => {
-        console.log(ApiData, "ApiData while cancelled");
-        if (res?.data?.status === "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          setOpenCancelRemarks(false);
-          router.push("./depositDashboard");
-        }
-      });
+    let refundInfoSchema = {
+      refundMode: refundMode,
+      refundAmount: 0,
+      bankDetails: {
+        accountName: refundDetailsBank?.accountName,
+        accountNo: refundDetailsBank?.accountNo,
+        ifsc: refundDetailsBank?.ifsc,
+        supportingDocuments: blobUrl,
+      },
+      upiDetails: {
+        upiId: refundDetailsUpi?.upiId,
+      },
     };
 
+    ApiData.refundInfo = refundInfoSchema;
 
+    // ApiData.lineItems.map((items: any) => {
+    //   const objLineItem = cancelledItems.filter(
+    //     (cancelItem: any) =>
+    //       cancelItem?.itemId === items?.itemId &&
+    //       cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
+    //   );
+    //   if (objLineItem.length > 0) {
+    //     items.status = objLineItem?.[0]?.status;
+    //   }
+    // });
 
+    // const creditNoteShema = {
+    //   invoiceId: "",
+    //   orderId: ApiData?.orderId,
+    //   clientId: ApiData?.clientId,
+    //   status: "initiated",
+    //   // createdAt:'date',
+    //   customerInfo: {
+    //     medexUid: ApiData?.customerInfo?.medexUid,
+    //     appUserId: ApiData?.customerInfo?.appUserId,
+    //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
+    //     fullName: ApiData?.customerInfo?.fullName,
+    //     age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
+    //     gender: ApiData?.customerInfo?.gender
+    //       ? ApiData?.customerInfo?.gender
+    //       : "",
+    //     email: ApiData?.customerInfo?.email,
+    //     phone: ApiData?.customerInfo?.phone,
+    //     address: ApiData?.customerInfo?.address,
+    //     uhid: "",
+    //   },
+    //   employerInfo: {
+    //     employerId: ApiData?.employerInfo?.employerId
+    //       ? ApiData?.employerInfo?.employerId
+    //       : "",
+    //     employerName: ApiData?.employerInfo?.employerName
+    //       ? ApiData?.employerInfo?.employerName
+    //       : "",
+    //     employeeIdentityDocuments: ["", ""],
+    //   },
+    //   facilityInfo: {
+    //     facilityId: ApiData?.facilityInfo?.facilityId,
+    //     facilityName: ApiData?.facilityInfo?.facilityName,
+    //     facilityType: "",
+    //   },
+    //   lineItems: ApiData?.lineItems.filter(
+    //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+    //   ),
+    //   rateCardInfo: ApiData?.rateCardInfo,
+    //   creditAmount: refund,
+    //   creditTo: {
+    //     name: ApiData?.customerInfo?.fullName,
+    //     address: ApiData?.customerInfo?.address,
+    //     clientType: "", // creditAt?.clientType,
+    //     refundMode: "", // creditAt?.refundMode,
+    //     bankDetails: {
+    //       accountName: "", //creditAt?.accountName,
+    //       accountNo: "", //creditAt?.accountNo,
+    //       ifsc: "", //creditAt?.ifsc
+    //     },
+    //   },
+    //   templateInfo: { templateId: "", templateName: "" },
+    //   notes: ApiData?.cancelInfo?.cancelReason,
+    //   metaInfo: ApiData?.metaInfo,
+    // };
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
@@ -314,47 +273,276 @@ const BillActionCenter = ({
       cancelReason: reason,
       description: "",
     };
-    // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
-    //   (ApiData.refundInfo = creditAt);
-console.log(ApiData,`ApiDataApiData`)
-    // depositservice.createDeposit(ApiData).then((res) => {
-    //   console.log(ApiData, "ApiData while cancelled");
-    //   if (res?.data?.status === "Success") {
-    //     setTitleDatavalue("Updated Successfully");
-    //     setOpen(true);
-    //     setOpenCancelRemarks(false);
-    //     router.push("./depositDashboard");
-    //   }
-    // });
-
-    const callingCheckout=()=>{
-      let authorisedForCheckout=false
-      console.log(preferenceResponse,'response from preference')
-      preferenceResponse?.map((types:any)=>{
-        if(types.preferenceType==='MEDEX_CHECKOUT'){
-          console.log('coming in checkout')
-          return authorisedForCheckout=true
-        }
-      })
-      console.log(authorisedForCheckout,'authorisedForCheckoutauthorisedForCheckout')
-      if(authorisedForCheckout){
-        return createPaymentOrder()
-      }else{
-        setAlertMessage('Not authorised to go for checkout')
-        setAlertMessageStatus(true)
-      }
-      
+    if (ApiData === undefined || ApiData === null) {
+    } else {
+      ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+      ApiData.cancelInfo = cancelInfo;
+      // ApiData.amountPaid = paidAmount / 100;
     }
-  
+    console.log(ApiData, "ApiData while cancelled");
+
+    const orderSchema = {
+      ApiData,
+      //   creditNote: creditNoteShema,
+    };
+    // console.log(orderSchema, "api data on console");
+
+    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
+
+    depositservice.createDeposit(ApiData).then((res) => {
+      console.log(ApiData, "ApiData while cancelled");
+      if (res?.data?.status === "Success") {
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+        router.push("./depositDashboard");
+      }
+    });
+    var source = `<!DOCTYPE html>
+  <html>
+    <script>
+     function approve(url) {
+        window.open(url);
+     }
+     function reject(url) {
+        window.open(url);
+     }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <body>
+    <p style="font-size: 20px;>Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
+    <br />
+    <div class="customerInfo">
+        <h5 style="font-size:16px">Customer Details:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Customer Identifier(UHID) </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerUhid}} </p>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Contact Info </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{customerMobile}}, {{customerEmail}} </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Address </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>: {{customerAdress}} </p>
+              </div>
+            </div>
+        <hr>
+        <h5 style="font-size:16px">Additonal Information:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>Reason For Cancellation </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.cancellationReason}} </p>
+              </div>
+            </div>
+        <hr>
+        <h5 style="font-size:16px">Refund Details:</h5>
+           <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+                <p>UPI ID </p>
+              </div>
+              <div style="width: 24%; padding-left: 10px; text-align: start;">
+               <p>: {{orderInfo.upiId}} </p>
+              </div>
+            </div>
+        <hr>
+        <h5 style="font-size:16px">Order Line Items: </h5>
+        <table style="width:100%;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">SKU Code</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Group</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sub-Group</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{#each orderInfo.lineItems}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+
+        </table>
+            <div style="display: flex; margin-top:20px;">
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Available Deposit Amount</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Refundable Amount</div>
+            </div> 
+            <div style="display: flex;">
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundAmount}}</div>
+            </div>
+            <div style="float: right; margin-right:10px; margin-top:20px">
+            <a href="/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
+             <a href="/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
+        </div>
+        </div>
+
+
+    </div>
+    </body>
+
+  </html>`;
+
+    var data: any = {
+      customerName: ApiData?.customerInfo?.fullName,
+      customerAge: ApiData?.customerInfo?.age,
+      customerGender: ApiData?.customerInfo?.gender,
+      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      customerMobile: ApiData?.customerInfo?.phone,
+      customerEmail: ApiData?.customerInfo?.email,
+      customerAdress: ApiData?.customerInfo?.address,
+
+      orderInfo: {
+        orderId: ApiData.orderId ? ApiData.orderId : ApiData.depositId,
+        depositId: ApiData.depositId,
+        cancellationReason: ApiData?.cancelInfo?.cancelReason,
+
+        upiId: ApiData?.refundInfo?.upiDetails?.upiId,
+        accountName: ApiData?.refundInfo?.bankDetails?.accountName,
+        accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
+        ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
+
+        lineItems: [],
+
+        unitPrice: 0,
+        quantity: 0,
+        gross: 0,
+        price: 0,
+
+        totalAmount: ApiData?.totalAmount,
+        availableDepositAmount: ApiData?.amount,
+        //apischemadata.amount
+        amountDue: 0,
+        refundamount: ApiData?.refundInfo?.refundAmount,
+      },
+    };
+
+    if (ApiData?.skus.length > 0) {
+      ApiData?.skus?.map((lineItemsData: any) => {
+        data?.orderInfo?.lineItems.push(lineItemsData);
+      });
+    }
+    var template: any = Handlebars.compile(source);
+    let finalTemplateData: any = template(data);
+
+    let emailBody = {
+      emails: [
+        {
+          userReferenceId: ApiData?.customerInfo?.medexUid,
+          templateId: "ahll_deposit_cancellation_approval",
+          email: "hemichand.y@hng.co.in",
+          subject: "Sample Email",
+          content: String(finalTemplateData),
+        },
+      ],
+    };
+    console.log(emailBody, data, ApiData, "trigger email for emi approval");
+    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
+      console.log(res, "remailResponse");
+    });
+  };
+
+  // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
+  //   (ApiData.refundInfo = creditAt);
+  console.log(ApiData, `ApiDataApiData`);
+  // depositservice.createDeposit(ApiData).then((res) => {
+  //   console.log(ApiData, "ApiData while cancelled");
+  //   if (res?.data?.status === "Success") {
+  //     setTitleDatavalue("Updated Successfully");
+  //     setOpen(true);
+  //     setOpenCancelRemarks(false);
+  //     router.push("./depositDashboard");
+  //   }
+  // });
+  // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
+  //   (ApiData.refundInfo = creditAt);
+  console.log(ApiData, `ApiDataApiData`);
+  // depositservice.createDeposit(ApiData).then((res) => {
+  //   console.log(ApiData, "ApiData while cancelled");
+  //   if (res?.data?.status === "Success") {
+  //     setTitleDatavalue("Updated Successfully");
+  //     setOpen(true);
+  //     setOpenCancelRemarks(false);
+  //     router.push("./depositDashboard");
+  //   }
+  // });
+
+  const callingCheckout = () => {
+    let authorisedForCheckout = false;
+    console.log(preferenceResponse, "response from preference");
+    preferenceResponse?.map((types: any) => {
+      if (types.preferenceType === "MEDEX_CHECKOUT") {
+        console.log("coming in checkout");
+        return (authorisedForCheckout = true);
+      }
+    });
+    console.log(authorisedForCheckout, "authorisedForCheckoutauthorisedForCheckout");
+    if (authorisedForCheckout) {
+      return createPaymentOrder();
+    } else {
+      setAlertMessage("Not authorised to go for checkout");
+      setAlertMessageStatus(true);
+    }
+  };
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
-      <DailogBox
-        open={open}
-        setOpen={setOpen}
-        titleDataValue={titleDataValue}
-      />
+      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
@@ -364,9 +552,7 @@ console.log(ApiData,`ApiDataApiData`)
         <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <div className="flex">
             <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
-              {ApiData?.orderDisplayId
-                ? ApiData?.orderDisplayId
-                : ApiData?.customerInfo?.appUserDisplayId}
+              {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : ApiData?.customerInfo?.appUserDisplayId}
             </h3>
 
             <div
@@ -375,8 +561,7 @@ console.log(ApiData,`ApiDataApiData`)
                   ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CONVERTED
                   ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
-                  : ApiData?.depositStatus ===
-                    DepositStatus.CANCELLATION_IN_PROGRESS
+                  : ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
                   ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CANCELLED
                   ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
@@ -385,10 +570,8 @@ console.log(ApiData,`ApiDataApiData`)
                   : ApiData?.depositStatus === DepositStatus.NEW
                   ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
                   : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-              }
-            >
-              {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW
-                }
+              }>
+              {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW}
             </div>
           </div>
 
@@ -396,8 +579,7 @@ console.log(ApiData,`ApiDataApiData`)
             {/* {hidecancel ? " " : } */}
             {tableItemData.length > 0 && !hidecancel ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {ApiData?.depositStatus === "" ||
-                ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
+                {ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
                   <div className=" mt-4 flex md:mt-0 md:ml-4">
                     <input
                       type="number"
@@ -412,8 +594,7 @@ console.log(ApiData,`ApiDataApiData`)
                       type="button"
                       onClick={callingCheckout}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
+                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                       Checkout
                     </button>
                   </div>
@@ -422,17 +603,14 @@ console.log(ApiData,`ApiDataApiData`)
             ) : null}
 
             <div>
-
               {console.log(DepositStatus.CONVERTED, "status")}
-              {
-              (ApiData?.depositStatus === DepositStatus.DEPOSITED ||
+              {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.depositStatus === DepositStatus.CONVERTED) &&
               !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
+                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Cancel
                 </button>
               ) : null}
@@ -441,8 +619,7 @@ console.log(ApiData,`ApiDataApiData`)
                 <button
                   onClick={() => location.reload()}
                   type="submit"
-                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
+                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Reset
                 </button>
               ) : null}
@@ -455,8 +632,7 @@ console.log(ApiData,`ApiDataApiData`)
                     ApiData?.cancelInfo?.cancelReason == 0
                       ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       : "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  }
-                >
+                  }>
                   Review
                 </button>
               )}
@@ -488,7 +664,6 @@ console.log(ApiData,`ApiDataApiData`)
       </div>
     </>
   );
-                
 };
 
 export default BillActionCenter;

@@ -33,7 +33,7 @@ const Message = ({
   const [loading, setLoading] = useState(false);
 
   const loggedInUserPreferences: any = useAppSelector(
-    (state) => state.preferences
+    (state: any) => state.preferences
   );
 
   let preference: any = "";
