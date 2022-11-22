@@ -153,19 +153,19 @@
         <h5>Customer Details:</h5>
         <dl class="info">
             <dt>Customer Info: </dt>
-            <dd>Mahita Arza, 22 Years, Female</dd>
+            <dd>{{customerName}}, {{customerAge}}, {customerGender}</dd>
             <dt>Customer Identifier(UHID): </dt>
-            <dd>APJ1.Y0VCS2UHQ7HT</dd>
+            <dd>{{customerUhid}}</dd>
             <dt>Contact Info: </dt>
-            <dd>9618703333, mahi.arz@gmail.com</dd>
+            <dd>{{customerMobile}}, {{customerEmail}}</dd>
             <dt>Address: </dt>
-            <dd>Hitex, Hyderabad, Telangana, India</dd>
+            <dd>{{customerAdress}}</dd>
         </dl>
         <hr>
         <h5>Additonal Information:</h5>
         <dl class="info">
             <dt>Remarks: </dt>
-            <dd>Test Custom Order Approval Remarks</dd>
+            <dd>{{orderInfo.remarks}}</dd>
         </dl>
         <hr>
         <table>
@@ -173,7 +173,6 @@
                 <tr>
                     <th>S.No</th>
                     <th>Item Details</th>
-                    <th>Item Status</th>
                     <th>Maximum Unit Price</th>
                     <th>Unit Price</th>
                     <th>Quantity</th>
@@ -185,12 +184,11 @@
                 <tr>
                     <td>1</td>
                     <td>Z N STAIN</td>
-                    <td>created </td>
-                    <td>1000</td>
-                    <td>500</td>
-                    <td>1</td>
-                    <td>500</td>
-                    <td>500</td>
+                    <td>{{orderInfo.lineItemInfo.maxUnitPrice}}</td>
+                    <td>{{orderInfo.lineItemInfo.unitPrice}}</td>
+                    <td>{{orderInfo.lineItemInfo.quantity}}</td>
+                    <td>{{orderInfo.lineItemInfo.grossValue}}</td>
+                    <td>{{orderInfo.lineItemInfo.netValue}}</td>
                 </tr>
             </tbody>
 
@@ -198,12 +196,12 @@
         <div class="billInfo">
             <div class="billTotal">
                 <dd class="billTotal">Total Amount</dd>
-                <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
+                <dt class="billTotal"><span class="billTotal">INR</span>{{orderInfo.totalAmount}}</dt>
             </div>
-            <div class="billTotal">
+            <!-- <div class="billTotal">
                 <dd class="billTotal">Amount Due</dd>
                 <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
-            </div>
+            </div> -->
             <div class="buttons">
                 <button onclick="return approve('http://localhost:3000/approval/orderReject.html')" text="Approve"
                     class="approveButton">Approve</button>
