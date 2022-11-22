@@ -175,10 +175,8 @@ const BillInfo = ({
         skuInclusion?.package?.inclusions?.[j]?.skuName;
       objInclusionsSchema.itemCode =
         skuInclusion?.package?.inclusions?.[j]?.skuCode;
-        objInclusionsSchema.departmentInfo={departmentId:skuInclusion?.package?.inclusions?.[j]?.departmentInfo?.departmentId,
-          departmentName:skuInclusion?.package?.inclusions?.[j]?.departmentInfo?.departmentName};
-          objInclusionsSchema.sampleTypeInfo={sampleTypeId:skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId,
-          sampleTypeName:skuInclusion?.package?.inclusions?.[j]?.sampleTypeName}
+        objInclusionsSchema.departmentInfo=skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
+        objInclusionsSchema.sampleTypeInfo=skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
       objInclusionsSchema.itemDescription =
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
