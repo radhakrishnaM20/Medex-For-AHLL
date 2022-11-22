@@ -26,6 +26,7 @@ import DownloadPopup from "../Utility/DownloadPopup";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import smsservice from "../../services/sendsms.service";
 import * as Handlebars from "handlebars";
 import emailService from "../../services/sendemail.service";
 import api from "../../pages/api/invoice";
@@ -86,6 +87,7 @@ const BillActionCenter = ({
   cancelledItems,
   setCancelledItems,
   totalRefundedAmount,
+  preferenceResponse,
   setTotalRefundedAmount,
   setSendingOrderIdForTemplate,
   emailConfiguration,
@@ -191,8 +193,8 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount) / 100;
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount) / 100;
+    }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
@@ -335,7 +337,7 @@ const BillActionCenter = ({
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        age: ApiData?.customerInfo?.age,
+        // age: ApiData?.customerInfo?.age,
         dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
         gender: ApiData?.customerInfo?.gender ? ApiData?.customerInfo?.gender : "",
         email: ApiData?.customerInfo?.email,
@@ -408,6 +410,21 @@ const BillActionCenter = ({
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED),
           "cancelleditemsstatus"
         );
+        // let smsSchema = {
+
+        //   userReferenceId: ApiData?.customerInfo?.MedexUid ?ApiData?.customerInfo?.MedexUid :"MEDEX",
+        //   phone: ApiData?.customerInfo?.phone,
+        //   templateId: "homecare_payment_link",
+        //   templateData: {
+        //     username:ApiData?.customerInfo?.fullName,
+        //     patientName:  ApiData?.customerInfo?.fullName,
+        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,   
+        //     cost: "200",
+        //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
+        //   }
+
+        // }
+        // smsservice.sendSmstoPateint(smsSchema)
         AHLLBilling.createLineItemsForCancellation(
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED)
         ).then((ress) => {
@@ -1040,7 +1057,7 @@ const BillActionCenter = ({
         : emailConfiguration?.preferenceInfo?.customOrderApprover;
     email =
       (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-      (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+        (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
         ? emailConfiguration?.preferenceInfo?.emiApprover
         : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
@@ -1072,7 +1089,21 @@ const BillActionCenter = ({
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      partialPayHandler();
+      let authorisedForCheckout = false
+      console.log(preferenceResponse, 'response from preference')
+      preferenceResponse?.map((types: any) => {
+        if (types.preferenceType === 'MEDEX_CHECKOUT') {
+          console.log('coming in checkout')
+          return authorisedForCheckout = true
+        }
+      })
+      console.log(authorisedForCheckout, 'authorisedForCheckoutauthorisedForCheckout')
+      if (authorisedForCheckout) {
+        return partialPayHandler();
+      } else {
+        setAlertMessage('Not authorised to go for checkout')
+        setAlertMessageStatus(true)
+      }
     }
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
@@ -1205,7 +1236,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
           </div> 
            <div style="float: right; margin-right:10px; margin-top:20px">
-            <button onclick="return approve('/approval/orderReject.html')" text="Approve" style="background-color: #4caf50;
+            <button onclick="return approve('/approval/retailOrderApprovalEmail.html')" text="Approve" style="background-color: #4caf50;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1217,7 +1248,7 @@ const BillActionCenter = ({
               margin: 4px 2px;
               cursor: pointer;">Approve
              </button>
-            <button onclick="return reject('/approval/orderReject.html')" text="Reject" style="background-color: #f44336;
+            <button onclick="return reject('/approval/retailOrderRejectEmail.html')" text="Reject" style="background-color: #f44336;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1487,7 +1518,7 @@ const BillActionCenter = ({
           email =
             (ApiData?.orderType === MedexOrderType?.RETAIL ||
               ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-            (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+              (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
               ? emailConfiguration?.preferenceInfo?.emiApprover
               : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
@@ -1573,6 +1604,7 @@ const BillActionCenter = ({
     console.log("Popup window");
     setShowPopup(true);
   };
+
 
   // useEffect(()=> {
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
@@ -1735,14 +1767,14 @@ const BillActionCenter = ({
                   ApiData?.status === MedexOrderStatus.OPEN
                     ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.PENDING
-                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CANCELLED
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                      : ApiData?.status === MedexOrderStatus.CLOSED
+                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                        : ApiData?.status === MedexOrderStatus.CANCELLED
+                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                          : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }>
                 {ApiData?.status
                   ? ApiData?.status === ""
@@ -1784,17 +1816,17 @@ const BillActionCenter = ({
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
-                    // value={customPriceRemarks}
-                    //onChange={event => setCustomPriceRemarks(event.target.value)}
-                    //onChange={event=> customPriceMessage(event.target.value)}
+                  // value={customPriceRemarks}
+                  //onChange={event => setCustomPriceRemarks(event.target.value)}
+                  //onChange={event=> customPriceMessage(event.target.value)}
                   />
                 </form>
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN) &&
-              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                ApiData?.orderType === MedexOrderType?.RETAIL) &&
-              discountAdmin !== true ? (
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                  ApiData?.orderType === MedexOrderType?.RETAIL) &&
+                discountAdmin !== true ? (
                 // (ApiData?.status !== MedexOrderStatus.OPEN &&
                 //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                 //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
@@ -1852,14 +1884,14 @@ const BillActionCenter = ({
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                  ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-                  (ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) ||
-                  ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                  ApiData?.discountInfo?.discountStatus === DiscountStatus.pending ||
-                  (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
-                  hidecancel ? null : (
+                    ApiData?.status === MedexOrderStatus.CANCELLED ||
+                    ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                    ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
+                    (ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) ||
+                    ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                    ApiData?.discountInfo?.discountStatus === DiscountStatus.pending ||
+                    (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
+                    hidecancel ? null : (
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
@@ -1987,7 +2019,7 @@ const BillActionCenter = ({
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+                !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -2053,8 +2085,8 @@ const BillActionCenter = ({
                 </div>
               ) : null}
               {ApiData?.status === MedexOrderStatus.CLOSED ||
-              (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
-                ApiData?.totalAfterDiscount === paidAmount) ? (
+                (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
+                  ApiData?.totalAfterDiscount === paidAmount) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   <button
                     onClick={() => {
@@ -2071,7 +2103,7 @@ const BillActionCenter = ({
               ) : null}
 
               {hidecancel &&
-              (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
+                (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
                 <button
                   type="submit"
                   onClick={(e) => ReviewButtonHandler()}
@@ -2083,18 +2115,18 @@ const BillActionCenter = ({
                   Review
                 </button>
               ) : // <button
-              //   type="submit"
-              //   onClick={(e) => cancelPackage(e)}
-              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
-              //   className={
-              //     ApiData?.cancelInfo?.cancelReason == 0
-              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              //   }
-              // >
-              //   Review & Submitg
-              // </button>
-              null}
+                //   type="submit"
+                //   onClick={(e) => cancelPackage(e)}
+                //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+                //   className={
+                //     ApiData?.cancelInfo?.cancelReason == 0
+                //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                //   }
+                // >
+                //   Review & Submitg
+                // </button>
+                null}
 
               {totalRefundedAmount > 0 ? (
                 <button

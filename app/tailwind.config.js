@@ -20,6 +20,7 @@ module.exports = {
     extend: {
       fontFamily: {
         'sans': ['Poppins', '"Open Sans"'],
+        'serif':['New Times Roman', '"Open serif"']
       },
       colors: {
         primary: themePrimary,

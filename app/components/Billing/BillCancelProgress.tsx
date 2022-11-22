@@ -242,7 +242,7 @@ const BillCancelProgress = () => {
 
   return (
     <>
-      <div className="flex flex-col max-h-[47rem] overflow-y-auto">
+      <div className="flex flex-col max-h-[44.5rem] overflow-y-auto">
         <div>
           <DailogBox
             open={open}
