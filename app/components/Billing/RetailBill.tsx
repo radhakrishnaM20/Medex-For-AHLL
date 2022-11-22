@@ -605,12 +605,31 @@ const RetailBill = () => {
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
+    let email = "";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+      ApiData?.orderType !== MedexOrderType?.CUSTOM
+        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    email =
+      (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+        (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+        ? emailConfiguration?.preferenceInfo?.emiApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    email =
+      ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+        ? emailConfiguration?.preferenceInfo?.discountsApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    console.log(email, emailConfiguration,finalTemplateData, "order cancellation email triggering");
+
     let emailBody = {
       emails: [
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: "radhakrishna_m@apollohospitals.com",
+          email: email,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
         },

@@ -1049,7 +1049,7 @@ const BillActionCenter = ({
     }
     let finalTemplateData: any = template(data);
 
-    let email = "radhakrishna_m@apollohospitals.com";
+    let email = "";
     console.log(ApiData?.orderType, "OrdertypeInBill");
     email =
       ApiData?.orderType !== MedexOrderType?.CUSTOM
@@ -1066,21 +1066,23 @@ const BillActionCenter = ({
         ? emailConfiguration?.preferenceInfo?.discountsApprover
         : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-    console.log(email, emailConfiguration, "email flow checking");
+    console.log(email, emailConfiguration,finalTemplateData, "order cancellation email triggering");
 
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_order_cancellation_approval",
-          email: email, //"hemichand.y@hng.co.in",
+          email: email,
           subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
       ],
     };
     console.log("email trigger check corporate", finalTemplateData);
-    await emailService.sendEmailtoPateint(emailBody);
+    await emailService.sendEmailtoPateint(emailBody).then((res:any)=>{
+      console.log(res,"ResponseMail")
+    })
   };
 
   const handleChange = (e: any) => {

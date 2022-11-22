@@ -401,9 +401,9 @@ const BillActionCenter = ({
             </div> 
             <div style="display: flex;">
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
             <a href="/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
@@ -465,9 +465,9 @@ const BillActionCenter = ({
 
         totalAmount: ApiData?.totalAmount,
         availableDepositAmount: ApiData?.amount,
-        //apischemadata.amount
-        amountDue: 0,
+        amountDue: ApiData?.deposistTotalDueAmount,
         refundamount: ApiData?.refundInfo?.refundAmount,
+        depositedAmount: ApiData?.amount
       },
     };
 
@@ -478,6 +478,25 @@ const BillActionCenter = ({
     }
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
+
+    // let email = "";
+    // console.log(ApiData?.orderType, "OrdertypeInBill");
+    // email =
+    //   ApiData?.orderType !== MedexOrderType?.CUSTOM
+    //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+    //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    // email =
+    //   (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+    //     (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+    //     ? emailConfiguration?.preferenceInfo?.emiApprover
+    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    // email =
+    //   ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+    //     ? emailConfiguration?.preferenceInfo?.discountsApprover
+    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    // console.log(email, emailConfiguration,finalTemplateData, "order cancellation email triggering");
 
     let emailBody = {
       emails: [
@@ -490,7 +509,7 @@ const BillActionCenter = ({
         },
       ],
     };
-    console.log(emailBody, data, ApiData, "trigger email for emi approval");
+    console.log(emailBody, finalTemplateData, "trigger email for deposit cancellation approval");
     await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });
