@@ -918,8 +918,8 @@ console.log(sponsorsList,"sposer list data model")
     alert("callings");
     setDisplayPatientDetails(true);
   };
-  const tpaData=[{tpaName:'TPA_1'} , {tpaName:'TPA_2'}]
-  const insuranceData=[{insuranceName:'INSURANCE_1',id:'234324'},{insuranceName:'INSURANCE_2',id:'2342342'}]
+  const tpaData=[{tpaName:'Medi Assist Insurance TPA Pvt. Ltd.'} , {tpaName:'MDIndia Health Insurance TPA Pvt. Ltd. '} ,{tpaName:'Family Health Plan Insurance TPA Ltd. '},{tpaName:'Raksha Health Insurance TPA Pvt. Ltd.'},{tpaName:'Vidal Health Insurance TPA Pvt. Ltd.'}]
+  const insuranceData=[{insuranceName:'Max Life Insurance',id:'234324'},{insuranceName:'Aegon Life Insurance',id:'2342342'},{insuranceName:'Bharti Axa Life Insurance',id:'2342343'}]
 
   return (
     <>
