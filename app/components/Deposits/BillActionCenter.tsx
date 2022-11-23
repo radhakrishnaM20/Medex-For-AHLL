@@ -72,6 +72,7 @@ const BillActionCenter = ({
   hidecancel,
   setHideCancel,
   preferenceResponse,
+  emailConfiguration,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
@@ -370,10 +371,10 @@ const BillActionCenter = ({
         <h5 style="font-size:16px">Additional Information:</h5>
            <div style="display:flex; flex-wrap: nowrap;">
            <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Order ID </p>
+           <p>Deposit ID </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.depositID}} </p>
+           <p>: {{orderInfo.depositId}} </p>
           </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Reason For Cancellation </p>
@@ -413,8 +414,8 @@ const BillActionCenter = ({
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
@@ -509,36 +510,23 @@ const BillActionCenter = ({
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
-    // let email = "";
-    // console.log(ApiData?.orderType, "OrdertypeInBill");
-    // email =
-    //   ApiData?.orderType !== MedexOrderType?.CUSTOM
-    //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-    //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
-    // email =
-    //   (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-    //     (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
-    //     ? emailConfiguration?.preferenceInfo?.emiApprover
-    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    // email =
-    //   ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
-    //     ? emailConfiguration?.preferenceInfo?.discountsApprover
-    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    // console.log(email, emailConfiguration,finalTemplateData, "order cancellation email triggering");
-
+    let email = "";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+         emailConfiguration?.preferenceInfo?.depositCancelApprover
+  
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_deposit_cancellation_approval",
-          email: "hemichand.y@hng.co.in",
+          email: email,
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
     };
+    console.log("88888", emailBody)
     await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });
