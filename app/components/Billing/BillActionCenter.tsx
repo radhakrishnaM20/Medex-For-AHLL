@@ -596,7 +596,7 @@ const BillActionCenter = ({
           <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
         </div>
       <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -607,7 +607,7 @@ const BillActionCenter = ({
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -783,7 +783,7 @@ const BillActionCenter = ({
             <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
           </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -794,7 +794,7 @@ const BillActionCenter = ({
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
           color: white;
           padding: 10px 25px;
@@ -966,7 +966,7 @@ const BillActionCenter = ({
               <div style="padding:5px 0 5px 0;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundedAmount}}</div>
             </div>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -977,7 +977,7 @@ const BillActionCenter = ({
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href="/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1238,7 +1238,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
           </div> 
            <div style="float: right; margin-right:10px; margin-top:20px">
-            <button onclick="return approve('/approval/retailOrderApprovalEmail.html')" text="Approve" style="background-color: #4caf50;
+            <button onclick="return approve('${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderApprovalEmail.html')" text="Approve" style="background-color: #4caf50;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1250,7 +1250,7 @@ const BillActionCenter = ({
               margin: 4px 2px;
               cursor: pointer;">Approve
              </button>
-            <button onclick="return reject('/approval/retailOrderRejectEmail.html')" text="Reject" style="background-color: #f44336;
+            <button onclick="return reject('${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderRejectEmail.html')" text="Reject" style="background-color: #f44336;
               border: none;
               color: white;
               padding: 10px 25px;
@@ -1442,7 +1442,7 @@ const BillActionCenter = ({
                      <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
                     </div>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1453,7 +1453,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1536,7 +1536,7 @@ const BillActionCenter = ({
               {
                 userReferenceId: ApiData?.customerInfo?.medexUid,
                 templateId: "ahll_discount_approval",
-                email: email, //"hemichand.y@hng.co.in",
+                email: email,
                 subject: "Sample Email",
                 content: String(finalTemplateData),
               },

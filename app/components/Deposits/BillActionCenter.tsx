@@ -406,7 +406,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -417,7 +417,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
