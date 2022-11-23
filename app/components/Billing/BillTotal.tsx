@@ -70,10 +70,18 @@ const BillTotal = ({
       localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
           if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable && apiSchemaData?.discountInfo?.discountStatus!=='Discount_Rejected') {
-            const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-            const totalAfterSelectingDiscount = Number(accumulator) +
-              Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
-            return totalAfterSelectingDiscount
+            if(apiSchemaData?.discountInfo?.discountInfo?.discountType==='PERCENTAGE'){
+              const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+              const totalAfterSelectingDiscount = Number(accumulator) +
+                Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
+              return totalAfterSelectingDiscount
+            }
+            if(apiSchemaData?.discountInfo?.discountInfo?.discountType==='RUPEE'){
+              const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+              const totalAfterSelectingDiscount = Number(accumulator) +
+                Number(item?.totalAfterDiscount  -  tempDiscount)
+              return totalAfterSelectingDiscount
+            }
           }
           return (
             Number(accumulator) +
@@ -98,15 +106,28 @@ const BillTotal = ({
         (accumulator: any, item: any) => {
           if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable) {
             let tempSchemaData = { ...apiSchemaData }
-            const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-            console.log(item,'items for calculation')
-            const totalAfterSelectingDiscount = Number(accumulator) +
-              Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
-            tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
-            setApiSchemaData(tempSchemaData)
-            return (
-              totalAfterSelectingDiscount
-            );
+            if(apiSchemaData?.discountInfo?.discountInfo?.discountType=='PERCENTAGE'){
+              const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+              console.log(item,'items for calculation')
+              const totalAfterSelectingDiscount = Number(accumulator) +
+                Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
+              tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
+              setApiSchemaData(tempSchemaData)
+              return (
+                totalAfterSelectingDiscount
+              );
+            }
+            if(apiSchemaData?.discountInfo?.discountInfo?.discountType=='RUPEE'){
+              const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+              console.log(item,'items for calculation')
+              const totalAfterSelectingDiscount = Number(accumulator) +
+                Number(item?.totalAfterDiscount  - tempDiscount)
+              tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
+              setApiSchemaData(tempSchemaData)
+              return (
+                totalAfterSelectingDiscount
+              );
+            }
           }
           return (
             Number(accumulator) +

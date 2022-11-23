@@ -713,7 +713,7 @@ const RetailItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
+                          <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
                             {contest.taxAfterDiscount>=0
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount

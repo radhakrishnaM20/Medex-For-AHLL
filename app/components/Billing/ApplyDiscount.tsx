@@ -252,7 +252,7 @@ function ApplyDiscount({
                   {console.log(discountInfo,"discount info in applyu discount")}
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
-                     Discount : {discountInfo?.discountInfo?.discountValue}%
+                     Discount : {discountInfo?.discountInfo?.discountValue}{discountInfo?.discountInfo?.discountType==='RUPEE' ? '₹' : '%'}
                     </p>
                   </div>
                   <div className="mt-2">
