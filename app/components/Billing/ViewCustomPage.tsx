@@ -534,7 +534,7 @@ const ViewCustomPage = () => {
         border-radius: 10px;
         margin: 4px 2px;
         cursor: pointer;">Approve</a>
-        <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+        <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -577,8 +577,14 @@ const ViewCustomPage = () => {
               </div>
             </div>
             <hr>
-            <h5 style="font-size:16px">Additonal Information:</h5>
+            <h5 style="font-size:16px">Additional Information:</h5>
             <div style="display:flex; flex-wrap: nowrap;">
+            <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Remarks </p>
               </div>
@@ -629,7 +635,7 @@ const ViewCustomPage = () => {
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -691,22 +697,22 @@ const ViewCustomPage = () => {
         let finalTemplateData: any = template(data);
 
         let email = "";
-        console.log(ApiData?.orderType, "OrdertypeInBill");
+        console.log(apiSchemaData?.orderType, "OrdertypeInBill");
         email =
-          ApiData?.orderType !== MedexOrderType?.CUSTOM
+        apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
             ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
             : emailConfiguration?.preferenceInfo?.customOrderApprover;
         email =
-          (ApiData?.orderType === MedexOrderType?.RETAIL ||
-            ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-          (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-            ApiData.sponsorInfo?.sponsorName?.length > 0)
+          (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
+            apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+          (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
+            apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
             ? emailConfiguration?.preferenceInfo?.emiApprover
             : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
         email =
-          ApiData?.orderType === MedexOrderType?.RETAIL &&
-          ApiData?.discountInfo?.discountStatus === "pending"
+        apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+        apiSchemaData?.discountInfo?.discountStatus === "pending"
             ? emailConfiguration?.preferenceInfo?.discountsApprover
             : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 

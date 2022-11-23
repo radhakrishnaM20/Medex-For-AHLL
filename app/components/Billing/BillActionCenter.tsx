@@ -485,7 +485,8 @@ const BillActionCenter = ({
            font-size: 16px;
            border-radius: 10px;
            margin: 4px 2px;
-           curs
+           cursor: pointer;">Reject</a>
+      </div>
        <h5 style="font-size:16px">Customer Details:</h5>
         <div style="display:flex; flex-wrap: nowrap;">
           <div style="width: 24%; padding-left: 10px; text-align: start;">
@@ -516,8 +517,14 @@ const BillActionCenter = ({
       </div>
        </div>
       <hr>
-      <h5 style="font-size:16px">Additonal Information:</h5>
+      <h5 style="font-size:16px">Additional Information:</h5>
        <div style="display:flex; flex-wrap: nowrap;">
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
          <div style="width: 24%; padding-left: 10px; text-align: start;">
            <p>Reason For Cancellation </p>
           </div>
@@ -727,8 +734,14 @@ const BillActionCenter = ({
         </div>
          </div>
         <hr>
-        <h5 style="font-size:16px">Additonal Information:</h5>
+        <h5 style="font-size:16px">Additional Information:</h5>
          <div style="display:flex; flex-wrap: nowrap;">
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
            <div style="width: 24%; padding-left: 10px; text-align: start;">
              <p>Reason For Cancellation </p>
             </div>
@@ -896,7 +909,7 @@ const BillActionCenter = ({
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -938,8 +951,14 @@ const BillActionCenter = ({
           </div>
            </div>
           <hr>
-          <h5 style="font-size:16px">Additonal Information:</h5>
+          <h5 style="font-size:16px">Additional Information:</h5>
            <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
              <div style="width: 24%; padding-left: 10px; text-align: start;">
                <p>Reason For Cancellation </p>
               </div>
@@ -1048,7 +1067,7 @@ const BillActionCenter = ({
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1150,7 +1169,6 @@ const BillActionCenter = ({
         },
       ],
     };
-    console.log("email trigger check corporate", finalTemplateData);
     await emailService.sendEmailtoPateint(emailBody).then((res:any)=>{
       console.log(res,"ResponseMail")
     })
@@ -1256,8 +1274,14 @@ const BillActionCenter = ({
        </div>
         </div>
         <hr>
-        <h5 style="font-size:16px">Additonal Information:</h5>
+        <h5 style="font-size:16px">Additional Information:</h5>
          <div style="display:flex; flex-wrap: nowrap;">
+         <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
            <div style="width: 24%; padding-left: 10px; text-align: start;">
             <p>Discount Plan Details </p>
            </div>
@@ -1345,7 +1369,6 @@ const BillActionCenter = ({
   };
 
   const sponsorApprove = async () => {
-    console.log(ApiData, `sponsorApprove1212`);
     if (
       !ApiData?.sponsorInfo?.sponsorName ||
       ApiData?.sponsorInfo?.emiDocuments?.length === 0 ||
@@ -1428,8 +1451,14 @@ const BillActionCenter = ({
                     </div>
                   </div>
                     <hr>
-                    <h5 style="font-size:16px">Additonal Information:</h5>
+                    <h5 style="font-size:16px">Additional Information:</h5>
                     <div style="display:flex; flex-wrap: nowrap;">
+                    <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.orderID}} </p>
+          </div>
                       <div style="width: 24%; padding-left: 10px; text-align: start;">
                          <p>Sponsor Name </p>
                       </div>
@@ -1562,7 +1591,7 @@ const BillActionCenter = ({
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
 
-          let email = "radhakrishna_m@apollohospitals.com";
+          let email = "";
 
           email =
             ApiData?.orderType !== MedexOrderType?.CUSTOM
@@ -1580,7 +1609,7 @@ const BillActionCenter = ({
               ? emailConfiguration?.preferenceInfo?.discountsApprover
               : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-          console.log(email, "email flow checking");
+          console.log(email, "888888888");
 
           let emailBody = {
             emails: [

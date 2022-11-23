@@ -367,8 +367,14 @@ const BillActionCenter = ({
               </div>
             </div>
         <hr>
-        <h5 style="font-size:16px">Additonal Information:</h5>
+        <h5 style="font-size:16px">Additional Information:</h5>
            <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Order ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.depositID}} </p>
+          </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Reason For Cancellation </p>
               </div>
@@ -533,7 +539,6 @@ const BillActionCenter = ({
         },
       ],
     };
-    console.log(emailBody, finalTemplateData, "trigger email for deposit cancellation approval");
     await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });
