@@ -312,6 +312,30 @@ const BillActionCenter = ({
     <body>
     <p style="font-size: 20px;>Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
     <br />
+    <div style="float: right; margin-right:10px; margin-top:20px">
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
+        </div>
     <div class="customerInfo">
         <h5 style="font-size:16px">Customer Details:</h5>
            <div style="display:flex; flex-wrap: nowrap;">

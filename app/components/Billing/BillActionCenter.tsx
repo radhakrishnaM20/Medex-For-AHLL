@@ -463,6 +463,29 @@ const BillActionCenter = ({
     <div>
     <hr>
      <div>
+     <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</a>
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+          border: none;
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           curs
        <h5 style="font-size:16px">Customer Details:</h5>
         <div style="display:flex; flex-wrap: nowrap;">
           <div style="width: 24%; padding-left: 10px; text-align: start;">
@@ -650,6 +673,30 @@ const BillActionCenter = ({
       <div>
       <hr>
        <div>
+       <div style="float: right; margin-right:10px; margin-top:20px">
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Approve</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+         border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Reject</a>
+       </div>
          <h5 style="font-size:16px">Customer Details:</h5>
           <div style="display:flex; flex-wrap: nowrap;">
             <div style="width: 24%; padding-left: 10px; text-align: start;">
@@ -837,6 +884,30 @@ const BillActionCenter = ({
         <div>
         <hr>
          <div>
+         <div style="float: right; margin-right:10px; margin-top:20px">
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Approve</a>
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+          border: none;
+           color: white;
+           padding: 10px 25px;
+           text-align: center;
+           text-decoration: none;
+           display: inline-block;
+           font-size: 16px;
+           border-radius: 10px;
+           margin: 4px 2px;
+           cursor: pointer;">Reject</a>
+         </div>
            <h5 style="font-size:16px">Customer Details:</h5>
             <div style="display:flex; flex-wrap: nowrap;">
               <div style="width: 24%; padding-left: 10px; text-align: start;">
@@ -1267,54 +1338,10 @@ const BillActionCenter = ({
      </div>
     </body>
 
-    // </html>
-    //   `;
+     </html>
+       `;
 
-    //   var data: any = {
-    //     customerName: ApiData?.customerInfo?.fullName,
-    //     customerAge: ApiData?.customerInfo?.age,
-    //     customerGender: ApiData?.customerInfo?.gender,
-    //     customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-    //     customerMobile: ApiData?.customerInfo?.phone,
-    //     customerEmail: ApiData?.customerInfo?.email,
-    //     customerAdress: ApiData?.customerInfo?.address,
-
-    //     orderInfo: {
-    //       emiSponsor: "",
-    //       remarks: "",
-    //       emiReqRaisedAt: "",
-    //       orderID: ApiOrderId,
-    //       lineItems: [],
-
-    //       discountName: ApiData?.discountInfo?.discountInfo?.planName,
-
-    //       totalAmount: ApiData?.totalAmount,
-    //       afterDiscountAmount: ApiData?.totalAfterDiscount,
-    //       amountPaid: ApiData?.totalPaidAmount,
-    //       // amountDue: ApiData?.customerToPay,
-    //     },
-    //   };
-    //   if (ApiData?.lineItems.length > 0) {
-    //     ApiData?.lineItems?.map((lineItemsData: any) => {
-    //       data?.orderInfo?.lineItems.push(lineItemsData);
-    //     });
-    //   }
-    //   var template: any = Handlebars.compile(source);
-    //   let finalTemplateData: any = template(data);
-
-    //   let emailBody = {
-    //     emails: [
-    //       {
-    //         userReferenceId: ApiData?.customerInfo?.medexUid,
-    //         templateId: "ahll_order_cancellation_approval",
-    //         email: "hemichand.y@hng.co.in",
-    //         subject: "Sample Email",
-    //         content: String(finalTemplateData),
-    //       },
-    //     ],
-    //   };
-    //   console.log("Discount info email trig", finalTemplateData);
-    //   await emailService.sendEmailtoPateint(emailBody);
+    
   };
 
   const sponsorApprove = async () => {
@@ -1346,6 +1373,30 @@ const BillActionCenter = ({
            <body>
                 <p style="font-size: 20px;">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
                 <br />
+                <div style="float: right; margin-right:10px; margin-top:20px">
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+                     border: none;
+                      color: white;
+                      padding: 10px 25px;
+                      text-align: center;
+                      text-decoration: none;
+                      display: inline-block;
+                      font-size: 16px;
+                      border-radius: 10px;
+                      margin: 4px 2px;
+                      cursor: pointer;">Approve</a>
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+                      border: none;
+                       color: white;
+                       padding: 10px 25px;
+                       text-align: center;
+                       text-decoration: none;
+                       display: inline-block;
+                       font-size: 16px;
+                       border-radius: 10px;
+                       margin: 4px 2px;
+                       cursor: pointer;">Reject</a>
+              </div>  
                 <div class="customerInfo">
                   <h5 style="font-size:16px">Customer Details:</h5>
                   <div style="display:flex; flex-wrap: nowrap;">
