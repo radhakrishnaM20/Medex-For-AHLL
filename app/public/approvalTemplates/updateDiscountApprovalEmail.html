@@ -1,177 +1,182 @@
 <!DOCTYPE html>
 <html>
-  <script>
-    function approve(url) {
-      window.open(url);
-    }
-    function reject(url) {
-      window.open(url);
-    }
+<script>
+  function approve(url) {
+    window.open(url);
+  }
+  function reject(url) {
+    window.open(url);
+  }
 
-    const params = new URLSearchParams(document.location.search);
-    const orderId = params.get("orderId");
-    const emailid = params.get("emailId");
-    console.log(orderId, emailid, "custom Order and Email Id ");
-  </script>
+  const params = new URLSearchParams(document.location.search);
+  const orderId = params.get("orderId");
+  const emailid = params.get("emailId");
+  console.log(orderId, emailid, "custom Order and Email Id ");
+</script>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-  <script>
-    function myFunction() {
-      $.ajax({
-        url: `https://orders.play.medeintegra.dev/approvals/updateDiscountOrderApproval/${orderId}/${emailid}/Approve`,
-        type: "PATCH",
-        success: function (data) {
-          // alert(JSON.stringify(data));
-          document.querySelector(".success").innerHTML = "Order Updated Success";
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script>
+  function myFunction() {
+    $.ajax({
+      url: `https://orders.play.medeintegra.dev/approvals/updateDiscountOrderApproval/${orderId}/${emailid}/Approve`,
+      type: "PATCH",
+      success: function (data) {
+        if (data?.message === "Success") {
+          document.querySelector(".success").innerHTML = `Order Updated Successfully.Thanks For Accepted Trouble Order.Order Id Is ${orderId}`;
           console.log(JSON.stringify(data), "Success");
-        },
-        error: function (error) {
-          alert(JSON.stringify(error));
-          console.log(JSON.stringify(error), "Error");
-        },
-      });
-    }
-  </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        }
+        else {
+          document.querySelector(".success").innerHTML = data?.message;
+          console.log(JSON.stringify(data), "Success");
+        }
+      },
+      error: function (error) {
+        alert(JSON.stringify(error));
+        console.log(JSON.stringify(error), "Error");
+      },
+    });
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <style>
-    .button-19:after {
-      background-clip: padding-box;
-      background-color: #1cb0f6;
-      border: solid transparent;
-      border-radius: 16px;
-      border-width: 0 0 4px;
-      bottom: -4px;
-      content: "";
-      left: 0;
-      position: absolute;
-      right: 0;
-      top: 0;
-      z-index: -1;
-    }
+<style>
+  .button-19:after {
+    background-clip: padding-box;
+    background-color: #1cb0f6;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    bottom: -4px;
+    content: "";
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: -1;
+  }
 
-    .button-19:main,
-    .button-19:focus {
-      user-select: auto;
-    }
+  .button-19:main,
+  .button-19:focus {
+    user-select: auto;
+  }
 
-    .button-19:hover:not(:disabled) {
-      filter: brightness(1.1);
-      -webkit-filter: brightness(1.1);
-    }
+  .button-19:hover:not(:disabled) {
+    filter: brightness(1.1);
+    -webkit-filter: brightness(1.1);
+  }
 
-    .button-19:disabled {
-      cursor: auto;
-    }
+  .button-19:disabled {
+    cursor: auto;
+  }
 
-    .buttons {
-      display: flex;
-      justify-content: right;
-      margin-right: 10px;
-    }
+  .buttons {
+    display: flex;
+    justify-content: right;
+    margin-right: 10px;
+  }
 
-    .approveButton {
-      background-color: #4caf50;
-      /* Green */
-      border: none;
-      color: white;
-      padding: 15px 32px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      margin: 4px 2px;
-      cursor: pointer;
-    }
+  .approveButton {
+    background-color: #4caf50;
+    /* Green */
+    border: none;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+  }
 
-    body {
-      padding: 10px;
-    }
+  body {
+    padding: 10px;
+  }
 
-    /* //{background-color: #f44336;} */
+  /* //{background-color: #f44336;} */
 
-    .rejectButton {
-      background-color: #f44336;
-      border: none;
-      color: white;
-      padding: 15px 32px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      margin: 4px 2px;
-      cursor: pointer;
-    }
+  .rejectButton {
+    background-color: #f44336;
+    border: none;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+  }
 
-    .info {
-      display: flex;
-    }
+  .info {
+    display: flex;
+  }
 
-    .customerInfo {
-      border: 2px solid;
-    }
+  .customerInfo {
+    border: 2px solid;
+  }
 
-    dt {
-      margin-left: 10px;
-    }
+  dt {
+    margin-left: 10px;
+  }
 
-    dd {
-      display: block;
-      margin-left: 2px;
-      margin-right: 10px;
-    }
+  dd {
+    display: block;
+    margin-left: 2px;
+    margin-right: 10px;
+  }
 
-    h5 {
-      margin-left: 10px;
-    }
+  h5 {
+    margin-left: 10px;
+  }
 
-    hr {
-      margin: 10px;
-    }
+  hr {
+    margin: 10px;
+  }
 
-    td,
-    th {
-      border: 1px solid #dddddd;
-      text-align: left;
-      padding: 8px;
-    }
+  td,
+  th {
+    border: 1px solid #dddddd;
+    text-align: left;
+    padding: 8px;
+  }
 
-    .billInfo {
-      display: flex;
-      padding-top: 24px;
-      padding-left: 4px;
-      padding-bottom: 24px;
-      text-align: right;
-      justify-content: space-between;
-    }
+  .billInfo {
+    display: flex;
+    padding-top: 24px;
+    padding-left: 4px;
+    padding-bottom: 24px;
+    text-align: right;
+    justify-content: space-between;
+  }
 
-    dd.billTotal {
-      margin-left: 10px;
-    }
+  dd.billTotal {
+    margin-left: 10px;
+  }
 
-    dt.billTotal {
-      margin-left: 10px;
-      padding-right: 10px;
-    }
+  dt.billTotal {
+    margin-left: 10px;
+    padding-right: 10px;
+  }
 
-    span.billTotal {
-      font-size: 12px;
-      padding: 4px;
-    }
+  span.billTotal {
+    font-size: 12px;
+    padding: 4px;
+  }
 
-    div.billTotal {
-      border-right: 1px solid;
-      padding-top: 4px;
-    }
+  div.billTotal {
+    border-right: 1px solid;
+    padding-top: 4px;
+  }
 
-    p.subject {
-      font-size: 20px;
-    }
-  </style>
+  p.subject {
+    font-size: 20px;
+  }
+</style>
 
-  <body onload="myFunction()">
-    <p class="success"></p>
-    <!-- <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful.</p>
+<body onload="myFunction()">
+  <p class="success"></p>
+  <!-- <p class="subject">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful.</p>
     <br />
     <div class="customerInfo">
       <h5>Customer Details:</h5>
@@ -225,7 +230,7 @@
                 <dd class="billTotal">Amount Due</dd>
                 <dt class="billTotal"><span class="billTotal">INR</span>500</dt>
             </div> -->
-    <!-- <div class="buttons">
+  <!-- <div class="buttons">
           <button
             onclick="return approve('http://localhost:3000/approval/orderReject.html')"
             text="Approve"
@@ -241,5 +246,6 @@
         </div>
       </div>
     </div>  -->
-  </body>
+</body>
+
 </html>

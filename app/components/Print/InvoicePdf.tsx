@@ -11,6 +11,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 
 import moment from "moment";
+import itemListMaster from "../../pages/itemListMaster";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -22,6 +23,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
+  const [headingName, setHeadingName] = useState<any>();
   const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
@@ -188,7 +190,31 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   console.log(localTotalPaidAmount, "tempTotalPaidAmount");
 
   useEffect(() => {
+    console.log('2ND use effect......')
     getAgeFromEpoch();
+    let hasTaxItemsCount = 0;
+    let isTaxFoundForAnyItem = false;
+    const invoiceItems = invoiceData?.lineItems || [];
+    for(const lineItem of invoiceItems){
+      console.log('For Line Item',lineItem?.itemId);
+      for(const tax of lineItem?.taxGroup?.taxes || []) {
+        console.log('Current Tax Object',tax);
+        if(tax?.taxPercentage > 0){
+          isTaxFoundForAnyItem = true;
+          hasTaxItemsCount++;
+          break;
+        }
+      }
+    }
+    let invoiceTitle = "";
+    if(hasTaxItemsCount === invoiceItems.length){
+      invoiceTitle = "Tax Invoice";
+    }else if(!isTaxFoundForAnyItem){
+      invoiceTitle = "Bill of Supply";
+    }else {
+      invoiceTitle = "Bill of Supply & Tax Invoice";
+    }
+    setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
   const getAgeFromEpoch = () => {
@@ -219,8 +245,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
       return ageInEpoch;
     }
   };
-
   console.log(epochAge, "thisaGE");
+  console.log('Invoice Data',invoiceData)
+
+
 
   return (
     <>
@@ -251,7 +279,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Bill Of Supply
+              {headingName}
+              {/* Bill Of Supply */}
             </div>
           </div>
         </div>
@@ -315,53 +344,53 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
           </div>
           <div>
-            <table className="w-full">
+            <table className="w-full ">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">#</th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Department
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Description of Service
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     SAC Code
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Quantity
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Rate
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Gross Value
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Discount%
-                  </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  </th> 
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Tax Amount
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     CGST Rate
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     CGST Amt
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    SGST Rate
+                  <th className="pl-4 font-semibold text-s font-serif">
+                    SGST/UTGST Rate
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    SGST Amt
+                  <th className="pl-4 font-semibold text-s font-serif">
+                    SGST/UTGST Amt
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    GIST Rate
+                  {/* <th className="pl-4 font-semibold text-s font-serif">
+                  IGST Rate
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    GIST Amt
-                  </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
+                  IGST Amt
+                  </th> */}
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Net Value
                   </th>
                 </tr>
@@ -396,7 +425,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAmount}
+                      {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
                     {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage ? (
                       <td className="text-center text-s font-serif">
@@ -434,15 +463,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
+                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
                         {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage}%
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
-                    )}
-                    {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
+                    )} */}
+                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
                       <td className="text-center text-s font-serif">
                         {" "}
                         {(item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage / 100) *
@@ -451,7 +480,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
-                    )}
+                    )} */}
                     <td className=" text-s font-serif text-center">
                       {item?.netValue}
                     </td>
@@ -622,7 +651,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
           ) : null}
         </div>
-        <div className="mt-4 border-t-2 border-gray-800 mt-16">
+        <div className=" border-t-2 border-gray-800 mt-16">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
             {" "}
           </div>
@@ -632,7 +661,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
           <Markup
-            className="text-[11px] px-2"
+            className="px-4 text-[11px] "
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>

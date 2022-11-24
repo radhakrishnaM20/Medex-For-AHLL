@@ -463,12 +463,12 @@ const CancelledItemsList = ({
                       </th>
                     ) : null}
 
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       Item Status
-                    </th>
+                    </th> */}
 
                     <th
                       scope="col"
@@ -622,7 +622,7 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
-                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          {/* {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
@@ -643,7 +643,7 @@ const CancelledItemsList = ({
                             </td>
                           ) : (
                             "--"
-                          )}
+                          )} */}
 
                          
 
@@ -976,7 +976,7 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
-                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          {/* {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
@@ -997,7 +997,7 @@ const CancelledItemsList = ({
                             </td>
                           ) : (
                             "--"
-                          )}
+                          )} */}
 
                           
 
@@ -1129,7 +1129,7 @@ const CancelledItemsList = ({
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
-                          ApiData?.status ===
+                            ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(

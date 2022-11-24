@@ -327,6 +327,9 @@ const EstimatePdf = ({
                     Sub Group
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
+                    SAC Code
+                  </th>
+                  <th className="pl-5 font-semibold text-s font-serif">
                     Item Details
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -366,6 +369,9 @@ const EstimatePdf = ({
                         ? item?.subGroup?.subGroupName
                         : "--"}
                     </td>
+                    <td className="text-center flex-start pt-3 text-s font-serif">
+                      {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
+                    </td>
                     <td className="pt-3 text-center pl-5 text-s font-serif">
                       {item?.itemName}
                     </td>
@@ -393,16 +399,16 @@ const EstimatePdf = ({
             <div className="flex justify-between mt-10">
               <div>
                 <div className="flex">
-                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     S.NO
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     Bill Paid
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Mode
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-sm border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Status
                   </div>
                 </div>
@@ -411,7 +417,7 @@ const EstimatePdf = ({
                     <div className=" font-serif ml-3 w-36 text-s">
                       {index + 1}
                     </div>
-                    <div className=" font-serif w-52 text-s">
+                    <div className=" font-serif	w-52 text-s">
                       {item?.paymentAmount / 100}
                     </div>
                     <div className=" font-serif w-36 text-s">
