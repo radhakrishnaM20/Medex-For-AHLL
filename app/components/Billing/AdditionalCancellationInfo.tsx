@@ -63,7 +63,7 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
               </dd>
             </div>
 
-            {apiSchemaData?.refundInfo?.refundMode ===
+            {/* {apiSchemaData?.refundInfo?.refundMode ===
            RefundMode.BANK_TRANSFER ? (
                  <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
@@ -122,7 +122,7 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
                 </dd>
               </div>
 
-              ) : null}  
+              ) : null}   */}
 
           </dl>
         </div>

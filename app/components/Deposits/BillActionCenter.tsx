@@ -139,14 +139,7 @@ const BillActionCenter = ({
 
   let refund: any;
 
-  // const { deposiId } = useRouter().query.deposiId;
-
-  //const   cancelPackage = (e: any) => {
-  // if (reason === undefined || reason === null || reason === "") {
-  //   setTitleDatavalue("Please Enter Cancel Remarks");
-  //   setOpen(true);
-  //   return;
-  // }
+ 
 
   const cancelPackage = async (e: any) => {
     if (refundMode === RefundMode.BANK_TRANSFER) {

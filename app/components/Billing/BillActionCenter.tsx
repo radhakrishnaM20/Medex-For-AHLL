@@ -88,7 +88,6 @@ const BillActionCenter = ({
   setCancelledItems,
   totalRefundedAmount,
   preferenceResponse,
-  setTotalRefundedAmount,
   setSendingOrderIdForTemplate,
   emailConfiguration,
 }: any) => {
@@ -105,18 +104,18 @@ const BillActionCenter = ({
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
-  const [blobUrl, setBlobUrl] = useState([]);
+  // const [blobUrl, setBlobUrl] = useState([]);
   const [estimateData, setEstimateData] = useState<any>("");
-  const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-    supportingDocuments: [],
-  });
-  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: "",
-  });
-  const [refundMode, setRefundMode] = useState("");
+  // const [refundDetailsBank, setRefundDetailsBank] = useState({
+  //   accountName: "",
+  //   accountNo: "",
+  //   ifsc: "",
+  //   supportingDocuments: [],
+  // });
+  // const [refundDetailsUpi, setRefundDetailsUpi] = useState({
+  //   upiId: "",
+  // });
+  // const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
   console.log(ApiOrderId, "ApiOrderId");
@@ -257,37 +256,37 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-    if (refundMode === "" || refundMode === null || reason === "" || reason === null) {
-      setTitleDatavalue("Please Select Refund Mode");
+    if (reason === "" || reason === null) {
+      setTitleDatavalue("Please enter reason");
       setOpen(true);
       return;
     }
 
-    if (refundMode === RefundMode.BANK_TRANSFER) {
-      if (
-        reason === null ||
-        blobUrl === null ||
-        refundDetailsBank.accountName === null ||
-        refundDetailsBank.accountNo === null ||
-        refundDetailsBank.ifsc === null ||
-        reason === "" ||
-        blobUrl?.length === 0 ||
-        refundDetailsBank.accountName === "" ||
-        refundDetailsBank.accountNo === "" ||
-        refundDetailsBank.ifsc === ""
-      ) {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
-    if (refundMode === RefundMode.UPI) {
-      if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
+    // if (refundMode === RefundMode.BANK_TRANSFER) {
+    //   if (
+    //     reason === null ||
+    //     blobUrl === null ||
+    //     refundDetailsBank.accountName === null ||
+    //     refundDetailsBank.accountNo === null ||
+    //     refundDetailsBank.ifsc === null ||
+    //     reason === "" ||
+    //     blobUrl?.length === 0 ||
+    //     refundDetailsBank.accountName === "" ||
+    //     refundDetailsBank.accountNo === "" ||
+    //     refundDetailsBank.ifsc === ""
+    //   ) {
+    //     setTitleDatavalue("Please Fill All the Details");
+    //     setOpen(true);
+    //     return;
+    //   }
+    // }
+    // if (refundMode === RefundMode.UPI) {
+    //   if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
+    //     setTitleDatavalue("Please Fill All the Details");
+    //     setOpen(true);
+    //     return;
+    //   }
+    // }
 
     if (
       cancelledItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED).length <= 0 &&
@@ -299,17 +298,17 @@ const BillActionCenter = ({
     }
 
     let refundInfoSchema = {
-      refundMode: refundMode,
+      // refundMode: refundMode,
       refundAmount: 0,
-      bankDetails: {
-        accountName: refundDetailsBank?.accountName,
-        accountNo: refundDetailsBank?.accountNo,
-        ifsc: refundDetailsBank?.ifsc,
-        supportingDocuments: blobUrl,
-      },
-      upiDetails: {
-        upiId: refundDetailsUpi?.upiId,
-      },
+      // bankDetails: {
+      //   accountName: refundDetailsBank?.accountName,
+      //   accountNo: refundDetailsBank?.accountNo,
+      //   ifsc: refundDetailsBank?.ifsc,
+      //   supportingDocuments: blobUrl,
+      // },
+      // upiDetails: {
+      //   upiId: refundDetailsUpi?.upiId,
+      // },
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -2252,14 +2251,14 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
-          blobUrl={blobUrl}
-          setBlobUrl={setBlobUrl}
-          refundDetailsBank={refundDetailsBank}
-          setRefundDetailsBank={setRefundDetailsBank}
-          refundDetailsUpi={refundDetailsUpi}
-          setRefundDetailsUpi={setRefundDetailsUpi}
-          refundMode={refundMode}
-          setRefundMode={setRefundMode}
+          // blobUrl={blobUrl}
+          // setBlobUrl={setBlobUrl}
+          // refundDetailsBank={refundDetailsBank}
+          // setRefundDetailsBank={setRefundDetailsBank}
+          // refundDetailsUpi={refundDetailsUpi}
+          // setRefundDetailsUpi={setRefundDetailsUpi}
+          // refundMode={refundMode}
+          // setRefundMode={setRefundMode}
         />
       </div>
       <div>
