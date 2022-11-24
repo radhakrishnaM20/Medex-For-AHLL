@@ -11,6 +11,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 
 import moment from "moment";
+import itemListMaster from "../../pages/itemListMaster";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -22,6 +23,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
+  const [headingName, setHeadingName] = useState<any>();
   const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
@@ -188,7 +190,31 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   console.log(localTotalPaidAmount, "tempTotalPaidAmount");
 
   useEffect(() => {
+    console.log('2ND use effect......')
     getAgeFromEpoch();
+    let hasTaxItemsCount = 0;
+    let isTaxFoundForAnyItem = false;
+    const invoiceItems = invoiceData?.lineItems || [];
+    for(const lineItem of invoiceItems){
+      console.log('For Line Item',lineItem?.itemId);
+      for(const tax of lineItem?.taxGroup?.taxes || []) {
+        console.log('Current Tax Object',tax);
+        if(tax?.taxPercentage > 0){
+          isTaxFoundForAnyItem = true;
+          hasTaxItemsCount++;
+          break;
+        }
+      }
+    }
+    let invoiceTitle = "";
+    if(hasTaxItemsCount === invoiceItems.length){
+      invoiceTitle = "Tax Invoice";
+    }else if(!isTaxFoundForAnyItem){
+      invoiceTitle = "Bill of Supply";
+    }else {
+      invoiceTitle = "Bill of Supply & Tax Invoice";
+    }
+    setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
   const getAgeFromEpoch = () => {
@@ -219,8 +245,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
       return ageInEpoch;
     }
   };
-
   console.log(epochAge, "thisaGE");
+  console.log('Invoice Data',invoiceData)
+
+
 
   return (
     <>
@@ -251,7 +279,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Bill Of Supply
+              {headingName}
+              {/* Bill Of Supply */}
             </div>
           </div>
         </div>
@@ -396,7 +425,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAmount}
+                      {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
                     {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length-item?.taxGroup?.taxes.length].taxPercentage ? (
                       <td className="text-center text-s font-serif">
