@@ -319,6 +319,17 @@ const RetailItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+
+
+  // const addHomeCollectionForIdDose=(e:any,contest:any)=>{
+  //     const tempTableItemData=[...tableItemData]
+  //     tempTableItemData?.map((items:any)=>{
+  //       if(items.itemid==contest.itemId){
+  //         items.isHomeCollectionApproved=true
+  //       } 
+  //     })
+  //     setTableItemData(tempTableItemData)
+  // }
   return (
     <>
       <div className="flex flex-col border">
@@ -399,6 +410,10 @@ const RetailItemsList = ({
                     >
                       QUANTITY
                     </th>
+                    {/* <th scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider">
+                      Home Collection
+                    </th> */}
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
@@ -662,6 +677,11 @@ const RetailItemsList = ({
                               </button>
                             )}
                           </td>
+
+                          {/* <td>
+                            <input onRateChange={(e)=>addHomeCollectionForIdDose(e,contest)} type="checkbox" disabled={!contest?.isHomeCollectionApplicable}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
+                          </td> */}
+                          
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
@@ -917,7 +937,7 @@ const RetailItemsList = ({
                                     //     ? true
                                     //     : false
                                     // }
-                                    className="diabled: bg-gray-100 border-gray-100"
+                                    className="disabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
