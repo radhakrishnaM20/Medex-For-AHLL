@@ -22,7 +22,7 @@
         type: "PATCH",
         success: function (data) {
           // alert(JSON.stringify(data));
-          document.querySelector(".success").innerHTML = "Order Updated Success";
+          document.querySelector(".success").innerHTML = `Order Updated Successfully.Thanks For Accepted Trouble Order.Order Id Is ${orderId}`;
           console.log(JSON.stringify(data), "Success");
         },
         error: function (error) {

@@ -32,8 +32,8 @@ export default function CreateDeposit() {
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
-  const [preferenceResponse,setPreferenceResponse]=useState([])
-
+  const [preferenceResponse,setPreferenceResponse]=useState([]);
+  const [emailConfiguration, setEmailConfiguration] = useState({});
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -109,10 +109,17 @@ export default function CreateDeposit() {
       console.log(depositSchemaFormat, "depositschema format");
       const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
-      setPreferenceResponse(callingPreference.data.preferences)
-      console.log(callingPreference?.data?.preferences,'preference response')
+    setPreferenceResponse(callingPreference?.data?.preferences);
+    callingPreference?.data?.preferences?.map((res) => {
+      if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+        console.log(res, "emailConfiguration");
+        setEmailConfiguration(res);
+      }
+    });
+      
       setApiSchemaData(depositSchemaFormat);
     }
+
 
     if (depositId) {
       const medexDeposit: any = await depositservice
@@ -190,8 +197,14 @@ export default function CreateDeposit() {
           console.log(callingPreference?.data?.preferences,'preference response')
         });
         const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-          setPreferenceResponse(callingPreference.data.preferences)
+        await ahllbillingPrefernceService.getPreferences();
+      setPreferenceResponse(callingPreference?.data?.preferences);
+      callingPreference?.data?.preferences?.map((res) => {
+        if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
+          console.log(res, "emailConfiguration");
+          setEmailConfiguration(res);
+        }
+      });
     }
   };
   console.log(apiSchemaData, `depositschema format123`);
@@ -339,7 +352,6 @@ export default function CreateDeposit() {
     });
   };
   console.log(apiSchemaData, "apiSchemaDataapiSchemaData11");
-
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
@@ -371,6 +383,7 @@ export default function CreateDeposit() {
         tableItemData={tableItemData}
         createPaymentOrder={createPaymentOrder}
         preferenceResponse={preferenceResponse}
+        emailConfiguration={emailConfiguration}
 
         //ReviewButtonHandler={ReviewButtonHandler}
       />

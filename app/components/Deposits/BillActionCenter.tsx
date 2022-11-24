@@ -72,6 +72,7 @@ const BillActionCenter = ({
   hidecancel,
   setHideCancel,
   preferenceResponse,
+  emailConfiguration,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
@@ -138,14 +139,7 @@ const BillActionCenter = ({
 
   let refund: any;
 
-  // const { deposiId } = useRouter().query.deposiId;
-
-  //const   cancelPackage = (e: any) => {
-  // if (reason === undefined || reason === null || reason === "") {
-  //   setTitleDatavalue("Please Enter Cancel Remarks");
-  //   setOpen(true);
-  //   return;
-  // }
+ 
 
   const cancelPackage = async (e: any) => {
     if (refundMode === RefundMode.BANK_TRANSFER) {
@@ -312,6 +306,30 @@ const BillActionCenter = ({
     <body>
     <p style="font-size: 20px;>Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
     <br />
+    <div style="float: right; margin-right:10px; margin-top:20px">
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
+        </div>
     <div class="customerInfo">
         <h5 style="font-size:16px">Customer Details:</h5>
            <div style="display:flex; flex-wrap: nowrap;">
@@ -343,8 +361,14 @@ const BillActionCenter = ({
               </div>
             </div>
         <hr>
-        <h5 style="font-size:16px">Additonal Information:</h5>
+        <h5 style="font-size:16px">Additional Information:</h5>
            <div style="display:flex; flex-wrap: nowrap;">
+           <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>Deposit ID </p>
+          </div>
+          <div style="width: 24%; padding-left: 10px; text-align: start;">
+           <p>: {{orderInfo.depositId}} </p>
+          </div>
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Reason For Cancellation </p>
               </div>
@@ -383,8 +407,8 @@ const BillActionCenter = ({
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
@@ -401,12 +425,12 @@ const BillActionCenter = ({
             </div> 
             <div style="display: flex;">
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR 500</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.refundAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -417,7 +441,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
@@ -465,9 +489,9 @@ const BillActionCenter = ({
 
         totalAmount: ApiData?.totalAmount,
         availableDepositAmount: ApiData?.amount,
-        //apischemadata.amount
-        amountDue: 0,
+        amountDue: ApiData?.deposistTotalDueAmount,
         refundamount: ApiData?.refundInfo?.refundAmount,
+        depositedAmount: ApiData?.amount
       },
     };
 
@@ -479,18 +503,23 @@ const BillActionCenter = ({
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
+    let email = "";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+         emailConfiguration?.preferenceInfo?.depositCancelApprover
+  
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUid,
           templateId: "ahll_deposit_cancellation_approval",
-          email: "hemichand.y@hng.co.in",
+          email: email,
           subject: "Sample Email",
           content: String(finalTemplateData),
         },
       ],
     };
-    console.log(emailBody, data, ApiData, "trigger email for emi approval");
+    console.log("88888", emailBody)
     await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });

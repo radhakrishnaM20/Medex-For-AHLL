@@ -1,167 +1,180 @@
 <!DOCTYPE html>
 <html>
-  <script>
-    function approve(url) {
-      window.open(url);
-    }
-    function reject(url) {
-      window.open(url);
-    }
+<script>
+  function approve(url) {
+    window.open(url);
+  }
+  function reject(url) {
+    window.open(url);
+  }
 
-    const params = new URLSearchParams(document.location.search);
-    const orderId = params.get("orderId");
-    const emailid = params.get("emailId");
-  </script>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-  <script>
-    function myFunction() {
-      $.ajax({
-        url: `https://orders.play.medeintegra.dev/approvals/updateOrderApproval/${orderId}/${emailid}/Reject`,
-        type: "PATCH",
-        success: function (data) {
-          // alert(JSON.stringify(data));
-          document.querySelector(".success").innerHTML = "Order Updated Success";
+  const params = new URLSearchParams(document.location.search);
+  const orderId = params.get("orderId");
+  const emailid = params.get("emailId");
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script>
+  function myFunction() {
+    $.ajax({
+      url: `https://orders.play.medeintegra.dev/approvals/updateOrderApproval/${orderId}/${emailid}/Reject`,
+      type: "PATCH",
+      success: function (data) {
+        if (data?.message === "Success") {
+          document.querySelector(".success").innerHTML = `Order Updated Successfully.Thanks For Accepted Trouble Order.Order Id Is ${orderId}`;
           console.log(JSON.stringify(data), "Success");
-        },
-        error: function (error) {
-          alert(JSON.stringify(error));
-          console.log(JSON.stringify(error), "Error");
-        },
-      });
-    }
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        }
+        else {
+          document.querySelector(".success").innerHTML = data?.message;
+          console.log(JSON.stringify(data), "Success");
+        }
+      },
+      error: function (error) {
+        alert(JSON.stringify(error));
+        console.log(JSON.stringify(error), "Error");
+      },
+    });
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <style>
-    .button-19:after {
-      background-clip: padding-box;
-      background-color: #1cb0f6;
-      border: solid transparent;
-      border-radius: 16px;
-      border-width: 0 0 4px;
-      bottom: -4px;
-      content: "";
-      left: 0;
-      position: absolute;
-      right: 0;
-      top: 0;
-      z-index: -1;
-    }
+<style>
+  .button-19:after {
+    background-clip: padding-box;
+    background-color: #1cb0f6;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    bottom: -4px;
+    content: "";
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: -1;
+  }
 
-    .button-19:main,
-    .button-19:focus {
-      user-select: auto;
-    }
+  .button-19:main,
+  .button-19:focus {
+    user-select: auto;
+  }
 
-    .button-19:hover:not(:disabled) {
-      filter: brightness(1.1);
-      -webkit-filter: brightness(1.1);
-    }
+  .button-19:hover:not(:disabled) {
+    filter: brightness(1.1);
+    -webkit-filter: brightness(1.1);
+  }
 
-    .button-19:disabled {
-      cursor: auto;
-    }
+  .button-19:disabled {
+    cursor: auto;
+  }
 
-    .buttons {
-      display: flex;
-      justify-content: right;
-      margin-right: 10px;
-    }
+  .buttons {
+    display: flex;
+    justify-content: right;
+    margin-right: 10px;
+  }
 
-    .approveButton {
-      background-color: #4caf50;
-      /* Green */
-      border: none;
-      color: white;
-      padding: 15px 32px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      margin: 4px 2px;
-      cursor: pointer;
-    }
-    body {
-      padding: 10px;
-    }
+  .approveButton {
+    background-color: #4caf50;
+    /* Green */
+    border: none;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+  }
 
-    /* //{background-color: #f44336;} */
+  body {
+    padding: 10px;
+  }
 
-    .rejectButton {
-      background-color: #f44336;
-      border: none;
-      color: white;
-      padding: 15px 32px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      margin: 4px 2px;
-      cursor: pointer;
-    }
+  /* //{background-color: #f44336;} */
 
-    .info {
-      display: flex;
-    }
+  .rejectButton {
+    background-color: #f44336;
+    border: none;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+  }
 
-    .customerInfo {
-      border: 2px solid;
-    }
+  .info {
+    display: flex;
+  }
 
-    dt {
-      margin-left: 10px;
-    }
+  .customerInfo {
+    border: 2px solid;
+  }
 
-    dd {
-      display: block;
-      margin-left: 2px;
-      margin-right: 10px;
-    }
+  dt {
+    margin-left: 10px;
+  }
 
-    h5 {
-      margin-left: 10px;
-    }
+  dd {
+    display: block;
+    margin-left: 2px;
+    margin-right: 10px;
+  }
 
-    hr {
-      margin: 10px;
-    }
+  h5 {
+    margin-left: 10px;
+  }
 
-    td,
-    th {
-      border: 1px solid #dddddd;
-      text-align: left;
-      padding: 8px;
-    }
-    .billInfo {
-      display: flex;
-      padding-top: 24px;
-      padding-left: 4px;
-      padding-bottom: 24px;
-      text-align: right;
-      justify-content: space-between;
-    }
-    dd.billTotal {
-      margin-left: 10px;
-    }
-    dt.billTotal {
-      margin-left: 10px;
-      padding-right: 10px;
-    }
-    span.billTotal {
-      font-size: 12px;
-      padding: 4px;
-    }
-    div.billTotal {
-      border-right: 1px solid;
-      padding-top: 4px;
-    }
-    p.subject {
-      font-size: 20px;
-    }
-  </style>
+  hr {
+    margin: 10px;
+  }
 
-  <body onload="myFunction()">
-    <p class="success"></p>
-  </body>
+  td,
+  th {
+    border: 1px solid #dddddd;
+    text-align: left;
+    padding: 8px;
+  }
+
+  .billInfo {
+    display: flex;
+    padding-top: 24px;
+    padding-left: 4px;
+    padding-bottom: 24px;
+    text-align: right;
+    justify-content: space-between;
+  }
+
+  dd.billTotal {
+    margin-left: 10px;
+  }
+
+  dt.billTotal {
+    margin-left: 10px;
+    padding-right: 10px;
+  }
+
+  span.billTotal {
+    font-size: 12px;
+    padding: 4px;
+  }
+
+  div.billTotal {
+    border-right: 1px solid;
+    padding-top: 4px;
+  }
+
+  p.subject {
+    font-size: 20px;
+  }
+</style>
+
+<body onload="myFunction()">
+  <p class="success"></p>
+</body>
+
 </html>
