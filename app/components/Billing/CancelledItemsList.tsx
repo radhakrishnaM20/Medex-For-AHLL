@@ -1129,7 +1129,7 @@ const CancelledItemsList = ({
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
-                          ApiData?.status ===
+                            ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
