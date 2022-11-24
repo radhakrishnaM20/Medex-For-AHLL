@@ -324,8 +324,12 @@ const RetailItemsList = ({
   const addHomeCollectionForIdDose=(e:any,contest:any)=>{
       const tempTableItemData=[...tableItemData]
       tempTableItemData?.map((items:any)=>{
-        if(items.itemid==contest.itemId){
-          items.collectSampleFromHome=true
+        if(items.itemId==contest.itemId && items.rateCardInfo.rateCardId===contest.rateCardInfo.rateCardId){
+          if(e.target.checked===true){
+            items.collectSampleFromHome=true
+          }else if(e.target.checked===false){
+            items.collectSampleFromHome=false
+          }
         } 
       })
       setTableItemData(tempTableItemData)
@@ -677,13 +681,17 @@ const RetailItemsList = ({
                               </button>
                             )}
                           </td>
-
-                          <td className=" py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.isHomeCollectionApplicable? 
-                            <input onChange={(e)=>addHomeCollectionForIdDose(e,contest)} type="checkbox" disabled={!contest?.isHomeCollectionApplicable}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
-                          :'--'  
-                          }
+                          {contest?.isHomeCollectionApplicable?       
+                          <td className=" py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            <input onChange={(e)=>addHomeCollectionForIdDose(e,contest)} type="checkbox" 
+                            disabled={!contest?.isHomeCollectionApplicable || !(ApiData.status==MedexOrderStatus.OPEN || ApiData.status==MedexOrderStatus.NEW)} 
+                            defaultChecked={contest?.collectSampleFromHome}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
+                          </td> : 
+                          <td className="pl-4 text-left">
+                            --
                           </td>
+                          }
+
                           
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
