@@ -288,8 +288,8 @@ const TableList = ({
                                                 </td>
                                                 <td className="px-2 py-4  text-sm text-gray-500">
                                                     {items?.itemInfo?.itemName}
-                                                    {items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT ||  items?.itemInfo?.itemType === Sku_Type.CONSULTATION &&items?.orderInfo?.orderType === MedexOrderType.RETAIL&& 
-                                                    !items?.itemInfo?.doctorInfo ?
+                                                    {((items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT )||  (items?.itemInfo?.itemType === Sku_Type.CONSULTATION &&items?.orderInfo?.orderType === MedexOrderType.RETAIL))&& 
+                                                    (!items?.itemInfo?.doctorInfo) ?
                                                         <div>
                                                             <button onClick={(e) => {
                                                                 setOpenConsultation(true);
