@@ -85,6 +85,23 @@ class AHLLBilling {
     });
   }
 
+  getInvoiceByOrderIdwithToken(
+    orderID: any,
+    authToken?: string
+  ) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getInvoiceByinvoiceId}?orderId=${orderID}`,
+      headers,
+    });
+  }
+
   sendWindowurl(url: string) {
     console.log(url,"Sending URL")
     return axios({
