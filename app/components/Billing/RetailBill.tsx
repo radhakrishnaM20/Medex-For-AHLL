@@ -1274,58 +1274,64 @@ const RetailBill = () => {
     console.log("selected discount", item);
     let tempTableItemData = [...tableItemData];
 
-    tempTableItemData?.map((res) => {
-      console.log(res, "response for disocunt");
 
-      if (
-        res?.discountInfo?.isDiscountApplicable &&
-        res?.discountInfo?.discountPercent
-      ) {
-        res.priceAfterDiscount = res.unitPrice;
-        res.discountInfo.discountPercent = 0;
-      }
-    });
+    // tempTableItemData?.map((res) => {
+    //   console.log(res, "response for disocunt");
+
+    //   if (
+    //     res?.discountInfo?.isDiscountApplicable &&
+    //     res?.discountInfo?.discountPercent
+    //   ) {
+    //     res.priceAfterDiscount = res.unitPrice;
+    //     res.discountInfo.discountPercent = 0;
+    //   }
+    // });
 
     console.log(tempTableItemData, "tempTable itemd data");
 
-    setTableItemData(tempTableItemData);
+    // setTableItemData(tempTableItemData);
 
-    // tempTableItemData = tableItemData?.map((res) => {
-    //   if (res?.discountInfo?.isDiscountApplicable) {
-    //     res.discountInfo.discountType = item?.discountInfo?.discountType;
-    //     res.discountInfo.discount = item?.discountInfo?.discountValue;
-    //     if (item?.discountInfo?.discountType === DiscountType.percentage) {
-    //       res.priceAfterDiscount =
-    //         res.unitPrice * res.quantity -
-    //         (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
-    //           100;
-    //       console.log(tempTableItemData, "temp table item data");
-    //       setTableItemData(tempTableItemData);
-    //     } else {
+    tempTableItemData = tableItemData?.map((res) => {
+      if (res?.discountInfo?.isDiscountApplicable) {
+        res.discountInfo.discountType = item?.discountInfo?.discountType;
+        res.discountInfo.discount = item?.discountInfo?.discountValue;
+        if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+          res.priceAfterDiscount =
+            res.unitPrice * res.quantity -
+            (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
+              100;
+          console.log(tempTableItemData, "temp table item data");
+          setTableItemData(tempTableItemData);
+        } else if(item?.discountInfo?.discountType === DiscountType.RUPEE) {
+                let priceOfItemLessThanDiscount=false
+                let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
 
-    //      let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
-    //       // res.priceAfterDiscount =
-    //       //   res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+                if(tempPriceAfterDiscount<0){
+                  res.priceAfterDiscount=res.netValue
+                  res.totalAfterDiscount=res.netValue
+                  res.discountInfo.discount=0
+                  res.discountInfo.discountType=DiscountType.RUPEE
+                  priceOfItemLessThanDiscount=true
 
-    //       if(tempPriceAfterDiscount<0){
-    //         res.priceAfterDiscount=0
-    //         res.totalAfterDiscount=0
-    //         // res.netValue=0
-    //         // res.price=0
-    //       }else{
-    //         res.priceAfterDiscount=tempPriceAfterDiscount
-    //       }
+                }
+                else{
+                  res.priceAfterDiscount=tempPriceAfterDiscount
+                }
 
-    //         // if(tempPriceAfterDiscount<0){
-    //         //   res.priceAfterDiscount=0
-    //         // }else{
-    //         //   res.priceAfterDiscount=tempPriceAfterDiscount
-    //         // }
 
-    //       setTableItemData(tempTableItemData);
-    //     }
-    //   }
-    // });
+            // if(tempPriceAfterDiscount<0){
+            //   res.priceAfterDiscount=0
+            // }else{
+            //   res.priceAfterDiscount=tempPriceAfterDiscount
+            // }
+            if(priceOfItemLessThanDiscount){
+              setAlertMessageForDisocunt('Discount not applicable for items which has less price than discount')
+              setAlertMessageStatusForDisocunt(true)
+            }
+          setTableItemData(tempTableItemData);
+        }
+      }
+    });
     apiSchemaData.discountInfo = {
       planId: item?.planId,
       planCategory: item?.planCatagory,
@@ -1458,7 +1464,8 @@ const RetailBill = () => {
       }
       const discountApplicableInfo = {
         isDiscountApplicable: items?.sku?.isDiscountApplicable,
-        discountPercent: !apiSchemaData?.discountInfo?.planId
+        discountType:!apiSchemaData?.discountInfo?.planId?DiscountType.PERCENTAGE:DiscountType.RUPEE,
+        discount: !apiSchemaData?.discountInfo?.planId
           ? items?.sku?.discountPercent
           : 0,
       };
@@ -1695,35 +1702,35 @@ const RetailBill = () => {
       //   isCancelled: false,
       // };
 
-      // if (apiSchemaData?.discountInfo?.planId) {
-      //   lineItemsSchema.discountInfo.discountType =
-      //     apiSchemaData?.discountInfo?.discountInfo?.discountType;
-      //   lineItemsSchema.discountInfo.discount =
-      //     apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-      //   if (
-      //     apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-      //     DiscountType.percentage
-      //   ) {
-      //     lineItemsSchema.priceAfterDiscount =
-      //       lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-      //       (lineItemsSchema.unitPrice *
-      //         lineItemsSchema.quantity *
-      //         apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-      //         100;
-      //         // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
-      //   } else {
-      //     const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-      //     apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-      //     if(tempPriceAfterDiscount<0){
-      //       lineItemsSchema.priceAfterDiscount=0
-      //       // lineItemsSchema.price=0
-      //       // lineItemsSchema.netValue=0
-      //     }else{
-      //       lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
-      //     }
+      if (apiSchemaData?.discountInfo?.planId) {
+        lineItemsSchema.discountInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType;
+        lineItemsSchema.discountInfo.discount =
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+        if (
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType.percentage
+        ) {
+          lineItemsSchema.priceAfterDiscount =
+            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+            (lineItemsSchema.unitPrice *
+              lineItemsSchema.quantity *
+              apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+              100;
+              // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
+        } else {
+          const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          if(tempPriceAfterDiscount<0){
+            lineItemsSchema.priceAfterDiscount=0
+            // lineItemsSchema.price=0
+            // lineItemsSchema.netValue=0
+          }else{
+            lineItemsSchema.priceAfterDiscount=tempPriceAfterDiscount
+          }
 
-      //   }
-      // }
+        }
+      }
 
       //   itemId: items?.skuId,
       //   itemName: items?.skuName,

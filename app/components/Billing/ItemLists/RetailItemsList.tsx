@@ -691,13 +691,15 @@ const RetailItemsList = ({
                             --
                           </td>
                           }
-
+                        {console.log(contest?.discountInfo,DiscountType.PERCENTAGE,'DiscountType.PERCENTAGE')}
                           
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discountInfo?.discountPercent}%</p>
+                                  <p>{contest?.discountInfo?.discount}
+                                      {contest?.discountInfo?.discountType==DiscountType.PERCENTAGE ? '%' : '₹'}
+                                  </p>
 
                                   <div>
                                     {/* <p>

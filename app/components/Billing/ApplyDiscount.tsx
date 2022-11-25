@@ -122,15 +122,15 @@ function ApplyDiscount({
     
     itemsFromRateCard?.map((rateCardItem)=>{
       tempTableItemData?.map((tableItems)=>{
-        console.log(rateCardItem?.sku?.skuId,tableItems?.itemId,'all ids getting');
-        
-        if(rateCardItem?.sku?.skuId===tableItems?.itemId){
-          console.log(rateCardItem,"le le ram ram")
-          tableItems.discountInfo.discountPercent= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:null
+        console.log(rateCardItem,tableItems,'all ids getting');
+
+        if(rateCardItem?.sku?.skuId===tableItems?.itemId  && rateCardItem?.rateCardId===tableItems?.rateCardInfo?.rateCardId){
+          console.log(rateCardItem,tableItems,"le le ram ram")
+          tableItems.discountInfo.discount= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:0
           tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
           (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
             (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
-              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
+              rateCardItem?.sku?.discount) / 100) : rateCardItem?.sku?.skuPrice
         }
       })
     })
@@ -287,7 +287,7 @@ function ApplyDiscount({
                   </div>
                 </div>
 
-                {discountInfo?.documentsRequired &&
+                {discountInfo?.isDocumentsRequired &&
                 apiSchemaData?.discountInfo?.discountStatus !==
                   DiscountStatus.approved &&
                 (apiSchemaData?.status === MedexOrderStatus.OPEN ||
