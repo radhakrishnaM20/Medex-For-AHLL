@@ -1,3 +1,5 @@
+
+
 //@ts-nocheck
 
 import { useState } from "react";
@@ -669,7 +671,7 @@ const RetailBill = () => {
       if (res?.discountInfo?.isDiscountApplicable) {
         res.discountType = item?.discountInfo?.discountType;
         res.discount = item?.discountInfo?.discountValue;
-        if (item?.discountInfo?.discountType === DiscountType.percentage) {
+        if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity -
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
@@ -717,12 +719,22 @@ const RetailBill = () => {
   };
 
   const approveDiscount = () => {
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData(apiSchemaData);
-    updateHandler();
-    Router.push({
-      pathname: "../billing/pendingDiscountOrders",
-    });
+    if(apiSchemaData.status===MedexOrderStatus.OPEN ){
+      apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
+    if(apiSchemaData.status!==MedexOrderStatus.OPEN){
+      apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
   };
 
   const rejectDiscount = () => {
@@ -1034,3 +1046,4 @@ const RetailBill = () => {
   );
 };
 export default RetailBill;
+
