@@ -868,7 +868,7 @@ const CancelledItemsList = ({
                             </td>
                           )}
 
-                          {
+                          {/* {
                             <td>
                               <input
                                 type="checkbox"
@@ -892,7 +892,7 @@ const CancelledItemsList = ({
                                 }
                               />
                             </td>
-                          }
+                          } */}
                         </tr>
                       );
                     })

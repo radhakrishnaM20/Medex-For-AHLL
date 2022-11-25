@@ -58,7 +58,6 @@ const RetailItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any,rateCardId:any) => {
-    console.log(itemId, tableItemData,rateCardId,'rateCardIdrateCardIdrateCardId');
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -135,7 +134,6 @@ const RetailItemsList = ({
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, "RetailApidData");
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
@@ -297,7 +295,6 @@ const RetailItemsList = ({
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
           items.price = items.quantity * items.unitPrice;
           items.netValue = items.quantity * items.unitPrice;
-          console.log(e.target.value, "targeted unit price value");
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
@@ -309,7 +306,6 @@ const RetailItemsList = ({
 
     setTableItemData([...tableItemData]);
   };
-  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -690,14 +686,7 @@ const RetailItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData?.[idx]?.quantity)}
-                            {/* {Number(contest?.price)} */}
                           </td>
-                          {/* {console.log(
-                            ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )} */}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
