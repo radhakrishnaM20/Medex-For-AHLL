@@ -122,15 +122,19 @@ function ApplyDiscount({
     
     itemsFromRateCard?.map((rateCardItem)=>{
       tempTableItemData?.map((tableItems)=>{
-        console.log(rateCardItem,tableItems,'all ids getting');
-
+        console.log(rateCardItem,'all ids getting');
+        console.log(rateCardItem?.sku?.discountPercent  ?
+          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
+            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
+              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice,'calculatin clrearsd');
         if(rateCardItem?.sku?.skuId===tableItems?.itemId  && rateCardItem?.rateCardId===tableItems?.rateCardInfo?.rateCardId){
-          console.log(rateCardItem,tableItems,"le le ram ram")
+          
+          
           tableItems.discountInfo.discount= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:0
           tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
           (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
             (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
-              rateCardItem?.sku?.discount) / 100) : rateCardItem?.sku?.skuPrice
+              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
         }
       })
     })
