@@ -559,7 +559,16 @@ const RetailItemsList = ({
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemName}
+                              {contest.inclusions.length  ? (
+                                  <a
+                                    onClick={(e) => showSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
                             </td>
                           ) : null}
                           {/* {ApiData?.orderType ===
