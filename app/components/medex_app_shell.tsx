@@ -45,10 +45,6 @@ import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
 import ahllbillingPrefernceService from "../services/preferenceService";
 import {
-  BsExclamationDiamond,
-  BsFillExclamationOctagonFill,
-} from "react-icons/bs";
-import {
   CollectionOutline,
   Exclamation,
   ExclamationOutline,

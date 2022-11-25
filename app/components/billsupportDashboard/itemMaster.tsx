@@ -6,7 +6,6 @@ import content from "../../services/content.service";
 import Router from "next/router";
 import itemMaster from "../../services/content.service";
 import { CreditInvoice, EstimationInvoice } from "../InvoiceTemplates/templates";
-import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import Index from '../InvoiceTemplates/index'
 

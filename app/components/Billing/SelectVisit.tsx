@@ -1,14 +1,9 @@
 //@ts-noCheck
 import { Dialog, Transition } from "@headlessui/react";
-import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
 import { useRouter } from "next/router";
 import { CheckCircleIcon } from "@heroicons/react/solid";
-import { Combobox } from "@headlessui/react";
-import Fuse from "fuse.js";
-import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
-import Webcam from "react-webcam";
 
 const SelectVisit = ({
   open,

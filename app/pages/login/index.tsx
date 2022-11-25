@@ -1,7 +1,6 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { useEffect } from 'react';
 import {useRouter} from "next/router";
-import {BiRightArrowCircle} from "react-icons/all";
 import {ArrowCircleRightIcon} from "@heroicons/react/outline";
 
 
