@@ -327,6 +327,9 @@ const EstimatePdf = ({
                     Sub Group
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
+                    SAC Code
+                  </th>
+                  <th className="pl-5 font-semibold text-s font-serif">
                     Item Details
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -365,6 +368,9 @@ const EstimatePdf = ({
                       {item?.subGroup?.subGroupName
                         ? item?.subGroup?.subGroupName
                         : "--"}
+                    </td>
+                    <td className="text-center flex-start pt-3 text-s font-serif">
+                      {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
                     <td className="pt-3 text-center pl-5 text-s font-serif">
                       {item?.itemName}

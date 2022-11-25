@@ -1812,14 +1812,26 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
-
           <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500"> Order No</dt>
+            <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
             <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
               <a>{ApiData?.orderDisplayId}</a>
             </dd>
           </div>
-
+          
+          {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
+            <div>
+                  {showPrintInvoice ? (
+                  <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
+                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                    <a>{ApiData?.orderDisplayId}</a>
+                  </dd>
+                </div>
+                  ) : null}
+            </div>
+          ) : null}
+          
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
