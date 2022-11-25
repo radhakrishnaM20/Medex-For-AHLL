@@ -142,7 +142,7 @@ const deleteDiscount=async(discountBody)=>{
                         <span className="px-2 py-1 text-black text-xs font-bold  rounded-full">
                           {contest?.discountInfo?.discountValue}
                           {contest?.discountInfo?.discountType ===
-                          DiscountType.percentage
+                          DiscountType.PERCENTAGE
                             ? "%"
                             : "₹"}
                         </span>
