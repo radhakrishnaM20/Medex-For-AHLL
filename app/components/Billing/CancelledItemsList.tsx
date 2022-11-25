@@ -717,11 +717,11 @@ const CancelledItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                      DiscountType.percentage
+                                      DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                             ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                         ? "₹"
                                         : "--"}
                                     </p>
@@ -1037,11 +1037,11 @@ const CancelledItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                      DiscountType.percentage
+                                      DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                             ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                         ? "₹"
                                         : "--"}
                                     </p>
