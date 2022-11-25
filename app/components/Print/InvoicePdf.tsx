@@ -33,10 +33,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   useEffect(() => {
     const data = ahllbillingService
-      .getOrderByOrderIdwithToken(orderId, facilityId, authToken)
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.order, "invoice data1");
-        setInvoiceData({ ...response?.data?.order });
+        console.log(response?.data?.invoice, "invoice data1");
+        setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
         console.log(err);
@@ -292,7 +292,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
             <div className="text-s font-serif">
-              : {invoiceData?.orderDisplayId}
+              : {invoiceData?.invoiceDisplayId}
             </div>
             </div>
             <div className="grid grid-cols-4 gap-4">
@@ -302,7 +302,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
             <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
-              : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
+              : {dateNew(invoiceData?.createdAt)}
             </div>
             </div>
           <div className="grid grid-cols-4 gap-4">
@@ -513,7 +513,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <div className="w-44 ml-8 text-s font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
-                  <div className=" ml-4 w-20 text-s font-serif text-center ">
+                  <div className=" ml-6 w-20 text-s font-serif text-left ">
                     {data?.paymentMethod}
                   </div>
                   <div className="ml-14 text-s font-serif text-right">
