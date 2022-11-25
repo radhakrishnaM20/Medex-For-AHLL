@@ -47,7 +47,7 @@ const CancelledItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+console.log(cancelledItems,`cancelledItems123`)
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -868,7 +868,7 @@ const CancelledItemsList = ({
                             </td>
                           )}
 
-                          {
+                          {/* {
                             <td>
                               <input
                                 type="checkbox"
@@ -892,7 +892,7 @@ const CancelledItemsList = ({
                                 }
                               />
                             </td>
-                          }
+                          } */}
                         </tr>
                       );
                     })
