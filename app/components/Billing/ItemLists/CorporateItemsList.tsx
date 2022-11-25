@@ -818,11 +818,11 @@ const CorporateItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                        DiscountType.percentage
+                                        DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                           ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                           ? "₹"
                                           : "--"}
                                     </p>

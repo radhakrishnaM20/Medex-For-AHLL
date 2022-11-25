@@ -1709,7 +1709,7 @@ const RetailBill = () => {
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.percentage
+          DiscountType.PERCENTAGE
         ) {
           lineItemsSchema.priceAfterDiscount =
             lineItemsSchema.unitPrice * lineItemsSchema.quantity -
