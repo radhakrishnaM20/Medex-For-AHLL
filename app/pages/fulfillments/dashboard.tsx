@@ -16,6 +16,8 @@ import FullfillmentSlider from '../../components/fullfillments/fullFillmentsSlid
 import { MedexFulfillmentStatus } from '../../models/MedexOrder';
 import Fuse from "fuse.js";
 const { RangePicker } = DatePicker;
+import MedexCombobox from "../../utilities/combobox";
+
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -301,7 +303,7 @@ const Mainbody = () => {
                             }}
                         />
                     </div>
-                    <div className="sm:mt-0 sm:col-span-1 sm:pr-72 ">
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-4 ">
                         <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
                             Filter By Status
                         </label>
@@ -318,6 +320,42 @@ const Mainbody = () => {
                             <option value={Status.FULFILLED}>Fulfilled</option>
                             <option value={Status.CANCELLED}>Cancelled</option>
                         </select>
+                    </div>
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-68 ">
+                        <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
+                            Search by UHID
+                        </label>
+                        <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
+
+            {/* {apiData.status === MedexOrderStatus.NEW ||
+              apiData.status === MedexOrderStatus.OPEN ? ( */}
+              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+                <MedexCombobox
+                //   array={corporateAgreements}
+                  idKey="agreementId"
+                  nameKey="agreementName"
+                //   onSelect={agreementSelectionhandler}
+                />
+              </div>
+            {/* ) : ( */}
+              <label
+                htmlFor="country"
+                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+              >
+                {/* {apiData?.agreementInfo.agreementName} */}
+              </label>
+            {/* )}
+            {selectedAgreement ? ( */}
+              <div>
+                <button
+                  onClick={(e) => showSlider(e)}
+                  className="underline text-blue-800 mr-1 cursor-pointer"
+                >
+                  Agreement Details
+                </button>
+              </div>
+            {/* ) : null} */}
+          </div>
                     </div>
                     {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
                         <label className="block text-gray-700 text-sm font-bold mb-2">
