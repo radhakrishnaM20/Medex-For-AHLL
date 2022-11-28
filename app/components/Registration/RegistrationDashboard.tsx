@@ -1106,6 +1106,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function validateNoIdProof(e:any){
     if(e == "No ID Proof Available"){
+      setValidateIdentificationNumber(false);
+      return;
+    }
+    else{
       setValidateIdentificationNumber(true);
       return;
     }
@@ -1113,6 +1117,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function validateVoterId(e:any){
     if(e == "Voter ID"){
+      setValidateIdentificationNumber(false);
+      return;
+    }
+    else{
       setValidateIdentificationNumber(true);
       return;
     }
