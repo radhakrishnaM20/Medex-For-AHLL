@@ -283,7 +283,76 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
           </div>
         </div>
         <div className="mt-6">
-          <div className="grid grid-cols-4 gap-4">
+          <div className="flex justify-between">
+            <div className="flex gap-8">
+              <div className="">
+                <div className="font-semibold text-s font-serif">Name</div>
+                <div className="font-serif font-semibold text-s">
+                  Age/Gender
+                </div>
+                <div className="font-serif font-semibold text-s">
+                  Contact No.
+                </div>
+                <div className="font-serif font-semibold text-s">Address</div>
+                <div className="font-serif font-semibold text-s">UHID</div>
+              </div>
+              <div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+              </div>
+              <div>
+                <div className="text-s font-serif">
+                  {invoiceData?.customerInfo?.fullName}
+                </div>
+                <div className="text-s font-serif">
+                  {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
+                </div>
+                <div className="text-s font-serif">
+                  {invoiceData?.customerInfo?.phone}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {invoiceData?.customerInfo?.address}
+                </div>
+                <div className="text-s font-serif">
+                  {invoiceData?.customerInfo?.appUserDisplayId}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-8">
+              <div>
+                <div className="font-semibold text-s font-serif">Bill No.</div>
+                <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
+                <div className="font-semibold text-s font-serif">Referred by</div>
+                <div className="font-semibold text-s font-serif">Center</div>
+                <div className="font-semibold text-s font-serif">Emp No/Auth Code</div>
+              </div>
+              <div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+              </div>
+              <div>
+                <div className="text-s font-serif">{invoiceData?.invoiceDisplayId}</div>
+                <div className="text-s font-serif">{dateNew(invoiceData?.createdAt)}</div>
+                <div className="text-s font-serif">{" "}
+              {invoiceData?.referralInfo?.referrerType == "Doctor"
+                ? invoiceData?.referralInfo?.referrerName
+                : "--"}</div>
+                <div className="text-s font-serif">{invoiceData?.facilityInfo?.facilityName}</div>
+                <div className="text-s font-serif">{" "}
+              {invoiceData?.employerInfo?.employeeId
+                ? invoiceData?.employerInfo?.employeeId
+                : "--"}</div>
+              </div>
+            </div>
+          </div>
+          {/* <div className="grid grid-cols-4 gap-4">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {invoiceData?.customerInfo?.fullName}
@@ -340,46 +409,46 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 ? invoiceData?.employerInfo?.employeeId
                 : "--"}
             </div>
-          </div>
+          </div> */}
           <div>
             <table className="w-full ">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+              <thead className="p-3 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">
                     #
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Department
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Description of Service
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     SAC Code
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Quantity
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">Rate</th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">Rate</th>
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Gross Value
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Discount%
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     Tax Amount
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     CGST Rate
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     CGST Amt
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     SGST/UTGST Rate
                   </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
+                  <th className="pl-3 font-semibold text-s font-serif">
                     SGST/UTGST Amt
                   </th>
                   {/* <th className="pl-4 font-semibold text-s font-serif">
