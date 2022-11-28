@@ -537,23 +537,6 @@ const BillActionCenter = ({
             <p>: {{orderInfo.cancelReqRaisedAt}}</p>
           </div>
       </div>
-      <hr>
-      <h5 style="font-size:16px">Refund Details:</h5>
-      <div style="display:flex; flex-wrap: nowrap;">
-         <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>UPI ID  </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.upiId}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Account Name </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{orderInfo.accountName}}</p>
-          </div>
-      </div>
-      <hr>
       <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table>
           <thead>
@@ -752,22 +735,6 @@ const BillActionCenter = ({
             </div>
             <div style="width: 24%; padding-left: 10px; text-align: start;">
               <p>: {{orderInfo.cancelReqRaisedAt}}</p>
-            </div>
-        </div>
-        <hr>
-        <h5 style="font-size:16px">Refund Details:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>UPI ID  </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{orderInfo.upiId}} </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>Account Name </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>: MAHITA SRI ARZA</p>
             </div>
         </div>
         <hr>
@@ -972,22 +939,6 @@ const BillActionCenter = ({
               </div>
           </div>
           <hr>
-          <h5 style="font-size:16px">Refund Details:</h5>
-          <div style="display:flex; flex-wrap: nowrap;">
-             <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>UPI ID  </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{orderInfo.upiId}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Account Name </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{orderInfo.accountName}}</p>
-              </div>
-          </div>
-          <hr>
           <h5 style="font-size:16px">Cancellation Requested:</h5>
           <table>
               <thead>
@@ -1100,10 +1051,6 @@ const BillActionCenter = ({
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
 
-        upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-        accountName: ApiData?.refundInfo?.bankDetails?.accountName,
-        accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
-        ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
         cancelledLineItems: [],
 
         lineItems: [],
@@ -1202,8 +1149,8 @@ const BillActionCenter = ({
 
   const goToApprove = async () => {
     if (
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
       // alert(alertMessageStatus);
       console.log(alertMessageStatus, "alertMessageStatus");

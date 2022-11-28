@@ -152,6 +152,7 @@ class CONFIG {
           createOrder: "orders/create",
           updateOrder: "orders/update",
           getOrder: "orders/list",
+          getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",

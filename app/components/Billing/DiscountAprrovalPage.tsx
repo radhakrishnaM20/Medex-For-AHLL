@@ -669,7 +669,7 @@ const RetailBill = () => {
       if (res?.discountInfo?.isDiscountApplicable) {
         res.discountType = item?.discountInfo?.discountType;
         res.discount = item?.discountInfo?.discountValue;
-        if (item?.discountInfo?.discountType === DiscountType.percentage) {
+        if (item?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity -
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /

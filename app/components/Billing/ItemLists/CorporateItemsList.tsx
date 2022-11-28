@@ -715,10 +715,11 @@ const CorporateItemsList = ({
                             ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
-                                contest?.status === LineItemStatus.CREATED &&
-                                  contest?.cancelRequestRaised === true
-                                  ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
-                                  : contest?.status === LineItemStatus.CANCELLED
+                                // contest?.status === LineItemStatus.CREATED &&
+                                //   contest?.cancelRequestRaised === true
+                                //   ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
+                                //   : 
+                                  contest?.status === LineItemStatus.CANCELLED
                                     ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
                                     : contest?.status === LineItemStatus.CREATED
                                       ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
@@ -818,11 +819,11 @@ const CorporateItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                        DiscountType.percentage
+                                        DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                           ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                           ? "₹"
                                           : "--"}
                                     </p>
@@ -1002,14 +1003,16 @@ const CorporateItemsList = ({
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
+                                      && (contest?.status === LineItemStatus.CANCELLED 
+                                        // || contest?.status === LineItemStatus.CREATED
+                                        )
                                     }
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
                                     //     : false
                                     // }
-                                    className="diabled: bg-gray-100 border-gray-100"
+                                    // className="disabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
@@ -1048,13 +1051,15 @@ const CorporateItemsList = ({
                                   <input
                                     type="checkbox"
                                     disabled={
-                                      contest?.cancelRequestRaised
-                                      &&
+                                      // contest?.cancelRequestRaised
+                                      // &&
                                       (ApiData?.status ===
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData?.status ===
                                         MedexOrderStatus?.CLOSED || ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED)
-                                      && (contest?.status === LineItemStatus.CANCELLED || contest?.status === LineItemStatus.CREATED)
+                                      && (contest?.status === LineItemStatus.CANCELLED 
+                                        // || contest?.status === LineItemStatus.CREATED
+                                        )
                                     }
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED

@@ -58,7 +58,6 @@ const RetailItemsList = ({
     !disable;
 
   const deleteItems = async (itemId: any, e: any,rateCardId:any) => {
-    console.log(itemId, tableItemData,rateCardId,'rateCardIdrateCardIdrateCardId');
     e.preventDefault();
 
     if (tableItemData?.length > 1) {
@@ -135,7 +134,6 @@ const RetailItemsList = ({
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, "RetailApidData");
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
@@ -207,6 +205,7 @@ const RetailItemsList = ({
       // const objcount = cancelledItems?.some((items: any) => {
       //   items.itemId === context?.itemId;
       // });
+      
       if (
         cancelledItems?.some((value: any) => value.itemId === context?.itemId)
       ) {
@@ -297,7 +296,6 @@ const RetailItemsList = ({
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
           items.price = items.quantity * items.unitPrice;
           items.netValue = items.quantity * items.unitPrice;
-          console.log(e.target.value, "targeted unit price value");
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
@@ -309,7 +307,6 @@ const RetailItemsList = ({
 
     setTableItemData([...tableItemData]);
   };
-  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -319,6 +316,21 @@ const RetailItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+
+
+  const addHomeCollectionForIdDose=(e:any,contest:any)=>{
+      const tempTableItemData=[...tableItemData]
+      tempTableItemData?.map((items:any)=>{
+        if(items.itemId==contest.itemId && items.rateCardInfo.rateCardId===contest.rateCardInfo.rateCardId){
+          if(e.target.checked===true){
+            items.collectSampleFromHome=true
+          }else if(e.target.checked===false){
+            items.collectSampleFromHome=false
+          }
+        } 
+      })
+      setTableItemData(tempTableItemData)
+  }
   return (
     <>
       <div className="flex flex-col border">
@@ -398,6 +410,10 @@ const RetailItemsList = ({
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       QUANTITY
+                    </th>
+                    <th scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider">
+                      Home Collection
                     </th>
                     {isDiscountEnabled ? (
                       <th
@@ -540,7 +556,16 @@ const RetailItemsList = ({
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemName}
+                              {contest.inclusions.length  ? (
+                                  <a
+                                    onClick={(e) => showSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
                             </td>
                           ) : null}
                           {/* {ApiData?.orderType ===
@@ -565,10 +590,11 @@ const RetailItemsList = ({
                             ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
-                                contest?.status === LineItemStatus.CREATED &&
-                                  contest?.cancelRequestRaised === true
-                                  ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
-                                  : contest?.status === LineItemStatus.CANCELLED
+                                // contest?.status === LineItemStatus.CREATED &&
+                                //   contest?.cancelRequestRaised === true
+                                //   ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
+                                //   : 
+                                  contest?.status === LineItemStatus.CANCELLED
                                     ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
                                     : contest?.status === LineItemStatus.CREATED
                                       ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
@@ -662,11 +688,25 @@ const RetailItemsList = ({
                               </button>
                             )}
                           </td>
+                          {contest?.isHomeCollectionApplicable?       
+                          <td className=" py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            <input onChange={(e)=>addHomeCollectionForIdDose(e,contest)} type="checkbox" 
+                            disabled={!contest?.isHomeCollectionApplicable || !(ApiData.status==MedexOrderStatus.OPEN || ApiData.status==MedexOrderStatus.NEW)} 
+                            defaultChecked={contest?.collectSampleFromHome}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
+                          </td> : 
+                          <td className="pl-4 text-left">
+                            --
+                          </td>
+                          }
+                        {console.log(contest?.discountInfo,DiscountType.PERCENTAGE,'DiscountType.PERCENTAGE')}
+                          
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discountInfo?.discountPercent}%</p>
+                                  <p>{contest?.discountInfo?.discount}
+                                      {contest?.discountInfo?.discountType==DiscountType.PERCENTAGE ? '%' : '₹'}
+                                  </p>
 
                                   <div>
                                     {/* <p>
@@ -690,14 +730,7 @@ const RetailItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData?.[idx]?.quantity)}
-                            {/* {Number(contest?.price)} */}
                           </td>
-                          {/* {console.log(
-                            ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT,
-                            isDiscountEnabled,
-                            "getting validation"
-                          )} */}
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -846,7 +879,7 @@ const RetailItemsList = ({
                                   <input
                                     type="checkbox"
                                     disabled={
-                                      contest?.cancelRequestRaised &&
+                                      // contest?.cancelRequestRaised &&
                                       (ApiData?.status ===
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                         ApiData?.status ===
@@ -854,16 +887,18 @@ const RetailItemsList = ({
                                         ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED) &&
                                       (contest?.status ===
-                                        LineItemStatus.CANCELLED ||
-                                        contest?.status ===
-                                        LineItemStatus.CREATED)
+                                        LineItemStatus.CANCELLED 
+                                        // ||
+                                        // contest?.status ===
+                                        // LineItemStatus.CREATED
+                                        )
                                     }
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
                                     //     : false
                                     // }
-                                    className="diabled: bg-gray-100 border-gray-100"
+                                    // className="disabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
@@ -900,24 +935,27 @@ const RetailItemsList = ({
                                   <input
                                     type="checkbox"
                                     disabled={
-                                      contest?.cancelRequestRaised &&
+                                      // contest?.cancelRequestRaised &&
                                       (ApiData?.status ===
                                         MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                         ApiData?.status ===
                                         MedexOrderStatus?.CLOSED ||
                                         ApiData?.status ===
-                                        MedexOrderStatus?.CANCELLED) &&
+                                        MedexOrderStatus?.CANCELLED) 
+                                        &&
                                       (contest?.status ===
-                                        LineItemStatus.CANCELLED ||
-                                        contest?.status ===
-                                        LineItemStatus.CREATED)
+                                        LineItemStatus.CANCELLED 
+                                        // ||
+                                        // contest?.status ===
+                                        // LineItemStatus.CREATED
+                                        )
                                     }
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
                                     //     : false
                                     // }
-                                    className="diabled: bg-gray-100 border-gray-100"
+                                    className="disabled: bg-gray-100 border-gray-100"
                                     onClick={(e) =>
                                       checkBoxHandler(e, contest, idx)
                                     }
