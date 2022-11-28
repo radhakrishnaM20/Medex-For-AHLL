@@ -11,22 +11,14 @@ import {
   RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
-import { dateNew } from "../Billing/ReUsableFunctions";
-// import Modal from "./Modal";
 import router, { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
-import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "../Billing/DailogBox";
-import Message from "./Message";
 import CancelRemarksDialogBox from "./CancelRemarks";
 import AlertMesseages from "../Billing/AlertMesseages";
-import ahllbillingService from "../../services/ahllbilling.service";
-import DownloadPopup from "../Utility/DownloadPopup";
 import depositservice from "../../services/deposit.service";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
+import communicationService from "../../services/communication.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -527,7 +519,7 @@ const BillActionCenter = ({
       ],
     };
     console.log("88888", emailBody)
-    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
+    await communicationService.sendEmail(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });
   };

@@ -16,10 +16,6 @@ import Router from "next/router";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
-import {
-  EstimationInvoicePdf,
-  EstimationInvoice,
-} from "../InvoiceTemplates/templates";
 
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";

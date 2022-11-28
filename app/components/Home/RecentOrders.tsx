@@ -1,5 +1,4 @@
 //@ts-nocheck
-import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";

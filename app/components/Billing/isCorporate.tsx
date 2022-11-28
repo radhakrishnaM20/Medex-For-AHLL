@@ -6,9 +6,7 @@ import employerSettings from "../../services/employer.service";
 import facilityService from "../../services/facility.service";
 
 import {useEffect} from "react";
-import ViewItem from "./ViewItem";
 import {useForm} from "react-hook-form";
-import EmployerSettings from "./EmployerSettings";
 import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
 
 const IsCorporate: any = ({

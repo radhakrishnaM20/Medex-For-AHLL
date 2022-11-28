@@ -12,12 +12,11 @@ import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
-import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 import AlertMesseages from "../Billing/AlertMesseages";
-import smsservice from "../../services/sendsms.service";
 import { useAppSelector } from "../../redux/hooks";
+import communicationService from "../../services/communication.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -194,7 +193,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     const addUser = await iamService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
-    let smsSchema = {
+    let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
@@ -205,7 +204,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
 
     }
-    smsservice.sendSmstoPateint(smsSchema)
+
+    communicationService.sendSMS(smsSchema)
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };

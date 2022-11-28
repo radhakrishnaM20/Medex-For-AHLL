@@ -10,6 +10,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -154,7 +155,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
     // let windowUrl = 'localhost:3000' + window.location.pathname + window.location.search
 
-    ahllbillingService
+    blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response.data, "sendWindowUrl-pdf");

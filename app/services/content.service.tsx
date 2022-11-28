@@ -4,24 +4,9 @@ import { HTTP_METHODS } from "../constants";
 
 class Content {
   itemMasterConfig = configService.content();
-  // itemServiceConfig = configService.itemservice();
   rateCardConfig = configService.orders();
-  // serviceTypeConfig = configService.serviceType();
 
   constructor() {}
-
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
 
   getItemsData() {
     return axios({

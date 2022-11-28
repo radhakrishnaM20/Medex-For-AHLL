@@ -5,20 +5,7 @@ import depositToOrder from "../pages/Deposits/depositToOrder";
 class DepositService {
   depositConfig = depositService.orders();
 
-  constructor() {}
-
-  // getExchangeToken(auth0IdToken: string) {
-  //   return axios({
-  //     method: HTTP_METHODS.POST,
-  //     url: `${this.depositConfig.url}/${this.depositConfig.path.exchangeToken}`,
-  //     data: {
-  //       auth0IdToken,
-  //     },
-  //     headers: {
-  //       Authorization: `None`,
-  //     },
-  //   });
-  // }
+  constructor() { }
 
   getAllDeposits() {
     return axios({
@@ -27,21 +14,21 @@ class DepositService {
     });
   }
 
-  getDepositsByDepositId(depositId:any){
+  getDepositsByDepositId(depositId: any) {
     return axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByDepositId}/${depositId}`,
+      method: HTTP_METHODS.GET,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByDepositId}/${depositId}`,
     });
 
   }
-  getDepositsByPhoneNumber(phoneNumber:any){
+  getDepositsByPhoneNumber(phoneNumber: any) {
     return axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByPhoneNumber}/${phoneNumber}`,
+      method: HTTP_METHODS.GET,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByPhoneNumber}/${phoneNumber}`,
     });
 
   }
-  
+
   createDeposit(depositdata: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -52,54 +39,50 @@ class DepositService {
 
   updateTransactionInfoByDepositId(data: any) {
     return axios({
-        method: HTTP_METHODS.POST,
-        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.updateTransactionInfoByDepositId}`,
-        data,
+      method: HTTP_METHODS.POST,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.updateTransactionInfoByDepositId}`,
+      data,
     });
-}
+  }
 
-  depositToOrder(data : any){
+  depositToOrder(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositToOrder}`,
       data,
 
     });
-
-}
-depositHistoryByDepositId(depositid:any){
-  return axios({
+  }
+  
+  depositHistoryByDepositId(depositid: any) {
+    return axios({
       method: HTTP_METHODS.GET,
       url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositHistoryByDepositId}/${depositid}`,
-  });
+    });
 
-}
+  }
 
-update(depositId: any, data: any) {
-  return axios({
+  update(depositId: any, data: any) {
+    return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.update}/${depositId}`,
       data,
-  });
+    });
+  }
+
+  getDepositsByStatus(status: any, facilityId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}?facilityId=${facilityId}`,
+
+      // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
+    });
+
+  }
+  successCallback() {
+    return `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBackByCheckoutId}`
+  }
 }
-
-getDepositsByStatus(status: any, facilityId: any){
-  return axios({
-    method: HTTP_METHODS.GET,
-    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}?facilityId=${facilityId}`,
-
-    // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
-});
-
-}
-successCallback(){
-  return `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBackByCheckoutId}`
-
-
-}
-}
-
-
 
 const depositservice = new DepositService();
 export default depositservice;

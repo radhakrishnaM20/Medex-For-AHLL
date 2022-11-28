@@ -17,19 +17,13 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import CancelRemarksDialogBox from "./CancelRemarks";
-import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
-import CustomPriceRemarks from "./CustomPriceRemarks";
-import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
-import ahllbillingPrefernceService from "../../services/preferenceService";
-import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import smsservice from "../../services/sendsms.service";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
 import api from "../../pages/api/invoice";
+import communicationService from "../../services/communication.service";
 
 // import ahllbillingService from "../../services/ahllbilling.service";
 
@@ -424,7 +418,6 @@ const BillActionCenter = ({
         //   }
 
         // }
-        // smsservice.sendSmstoPateint(smsSchema)
         AHLLBilling.createLineItemsForCancellation(
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED)
         ).then((ress) => {
@@ -1169,7 +1162,7 @@ const BillActionCenter = ({
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody).then((res:any)=>{
+    await communicationService.sendEmail(emailBody).then((res:any)=>{
       console.log(res,"ResponseMail")
     })
   };
@@ -1622,7 +1615,7 @@ const BillActionCenter = ({
               },
             ],
           };
-          await emailService.sendEmailtoPateint(emailBody);
+          await communicationService.sendEmail(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);

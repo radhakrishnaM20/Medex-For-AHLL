@@ -11,7 +11,7 @@ const Handler: NextApiHandler = async (_req, res) => {
   const page = await browser.newPage();
 
   await page.goto(
-    `${ahllbillingService.getUrl()}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${PaymentId}`
+    `${ahllbillingService.getAHLLUrl()}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${PaymentId}`
   );
   await page.emulateMediaType("screen");
 

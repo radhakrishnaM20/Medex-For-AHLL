@@ -37,9 +37,9 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
 import { v4 as uuidv4 } from "uuid";
-import emailService from "../../services/sendemail.service";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import preferences from "../../config/preferences";
+import communicationService from "../../services/communication.service";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -745,7 +745,7 @@ const RetailBill = () => {
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody);
+    await communicationService.sendEmail(emailBody);
   };
 
   //=====================================update order by orderId===============================

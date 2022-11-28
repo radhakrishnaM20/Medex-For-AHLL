@@ -50,8 +50,8 @@ import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
 import CustomItemsList from "./ItemLists/CustomItemsList";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
 import { dateNew } from "./ReUsableFunctions";
+import communicationService from "../../services/communication.service";
 
 const initialValues = {
   clientType: "",
@@ -734,7 +734,7 @@ const ViewCustomPage = () => {
             },
           ],
         };
-        emailService.sendEmailtoPateint(emailBody);
+        communicationService.sendEmail(emailBody);
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
@@ -1082,8 +1082,6 @@ const ViewCustomPage = () => {
       setOpen(true);
       //router.push("./openBill");
     }
-
-    // await emailService.sendEmailtoPateint(emailBody);
   };
   const updateHandler = async () => {
     let count = 0;

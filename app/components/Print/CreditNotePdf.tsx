@@ -9,6 +9,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const CreditNotePdf = ({
   downloadCreditNote,
@@ -76,7 +77,7 @@ const CreditNotePdf = ({
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
     }&authToken=${exchangeToken}`;
-    let crNote = await ahllbillingService
+    let crNote = await blobService
       .sendWindowurl(windowUrl)
 
       .then((response: any) => {

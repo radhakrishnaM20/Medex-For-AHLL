@@ -6,9 +6,8 @@ import itemMaster from "../../services/content.service";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-
-import refferalsservice from "../../services/referrals.service";
 import { stringify } from "querystring";
+import referralService from "../../services/referrals.service";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -45,7 +44,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   //   referrerNameId: ApiData?.referralInfo?.referrerNameId,
   // };
   async function callItemMasterAPI() {
-    const getRefferalsData: any = await refferalsservice.listReferrals();
+    const getRefferalsData: any = await referralService.listReferrals();
     setData(getRefferalsData?.data?.referral);
   }
 

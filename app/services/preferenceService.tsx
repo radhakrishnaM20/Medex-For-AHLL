@@ -1,27 +1,12 @@
 import axios from "axios";
 import preferences from "../config/index";
 import discount from '../config/index'
-import configService from "../config/preferences";
 import { HTTP_METHODS } from "../constants";
-import discountApprovalPage from "../pages/billing/discountApprovalPage";
 
 class AHLLBILLINGPREFERENCE {
   ahllbillingPreferenceConfig = preferences.iam();
   discountFromPreference=discount.iam()
   constructor() { }
-  
-  // getExchangeToken(auth0IdToken: string) {
-  //   return axios({
-  //     method: HTTP_METHODS.POST,
-  //     url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.exchangeToken}`,
-  //     data: {
-  //       auth0IdToken,
-  //     },
-  //     headers: {
-  //       Authorization: `None`,
-  //     },
-  //   });
-  // }
 
   getPreferences() {
     return axios({

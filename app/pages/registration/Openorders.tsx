@@ -13,7 +13,6 @@ import {
   medexOrderTypeDisplayName
 } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
-import OrdersList from "../../components/Billing/OrdersList";
 
 const Openorders = ({ medexUserId }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);

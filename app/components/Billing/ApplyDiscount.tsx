@@ -1,6 +1,5 @@
 //@ts-noCheck
 import React from "react";
-import discountsService from "../../services/discount.service";
 import { useState, useEffect } from "react";
 import {
   DiscountStatus,

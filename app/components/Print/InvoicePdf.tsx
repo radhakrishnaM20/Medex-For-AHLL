@@ -11,6 +11,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 
 import moment from "moment";
+import blobService from "../../services/blob.service";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -70,7 +71,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
-    let billing = ahllbillingService
+    let billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response, "this is the response");

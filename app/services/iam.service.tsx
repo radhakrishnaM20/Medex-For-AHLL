@@ -176,6 +176,13 @@ class IAM {
       return res?.data?.uhid;
     });
   }
+
+  async getTaxGroups() {
+    return await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.iamConfig.url}/${this.iamConfig.path.taxGroups.listTaxGroups}`,
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;

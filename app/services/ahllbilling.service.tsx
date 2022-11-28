@@ -6,25 +6,12 @@ class AHLLBilling {
   ahllbillingConfig = configService.orders();
   paymentsConfig = configService.payments();
   razorpayGatewayConfig = configService.razorPayGateway();
-  printConfig = configService.print()
+  AHLL_Config = configService.AHLL_Config()
 
   constructor() { }
 
-  // getExchangeToken(auth0IdToken: string) {
-  //   return axios({
-  //     method: HTTP_METHODS.POST,
-  //     url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.exchangeToken}`,
-  //     data: {
-  //       auth0IdToken,
-  //     },
-  //     headers: {
-  //       Authorization: `None`,
-  //     },
-  //   });
-  // }
-
-  getUrl(){
-    return  `${this.printConfig.url}`;
+  getAHLLUrl(){
+    return  `${this.AHLL_Config.url}`;
   }
 
   
@@ -84,24 +71,6 @@ class AHLLBilling {
       headers,
     });
   }
-
-  sendWindowurl(url: string) {
-    console.log(url,"Sending URL")
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `https://blob.play.medeintegra.dev/reports/linkToPdf`,
-      data: { url },
-      responseType: "blob",
-    });
-  }
-
-  // updateOrdersData(data: any, orderID: string) {
-  //     return axios({
-  //         method: HTTP_METHODS.PATCH,
-  //         url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateOrder}/${orderID}`,
-  //         data,
-  //     });
-  // }
 
   getOrderByOrderId(orderID: any, facilityId: string) {
     return axios({

@@ -133,6 +133,9 @@ class CONFIG {
           rateCardByPreference: "preferences/preferenceType/CONSULTATION_RATE_CARDS",
           searchDoctorByText: "consultation/ratecards/doctors/search",
         },
+        taxGroups: {
+          listTaxGroups: "taxGroups/list"
+        }
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -302,10 +305,8 @@ class CONFIG {
     const configObj = {
       url: "https://blob.play.medeintegra.dev",
       path: {
-        exchangeToken: "ahll/token/exchange",
-        upload: {
-          uploadBlob: "blob/upload",
-        },
+        uploadBlob: "blob/upload",
+        linkToPdf: "reports/linkToPdf"
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
@@ -324,7 +325,8 @@ class CONFIG {
     }
     return configObj;
   }
-  print() {
+
+  AHLL_Config() {
     const configObj = {
       url: "https:ahll.play.medeintegra.app",
       path: {
@@ -453,41 +455,13 @@ class CONFIG {
 
   // }
 
-  sendSmsToUser() {
+  communicationConfig() {
     const configObj = {
       url: "https://communication.play.medeintegra.dev",
 
       path: {
-        exchangeToken: "ahll/token/exchange",
-        sms: {
-          sendsms: "sms/send",
-        },
-      },
-    };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://communication.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://communication.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://communication.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://communication.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
-  }
-  sendEmailToUser() {
-    const configObj = {
-      url: "https://communication.play.medeintegra.dev",
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        email: {
-          sendemail: "send/email",
-        },
+        sendsms: "sms/send/template",
+        sendemail: "send/email",
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {

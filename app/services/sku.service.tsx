@@ -7,19 +7,6 @@ class IGetsku {
 
   constructor() {}
 
-  getExchangeToken(auth0IdToken: string) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.exchangeToken}`,
-      data: {
-        auth0IdToken,
-      },
-      headers: {
-        Authorization: `None`,
-      },
-    });
-  }
-
   getSkudata() {
     return axios({
       method: HTTP_METHODS.GET,

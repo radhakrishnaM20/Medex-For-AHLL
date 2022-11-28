@@ -12,6 +12,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -93,7 +94,7 @@ const EstimatePdf = ({
   const sendWindowUrl = () => {
     setLoading(true);
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
-    const billing = ahllbillingService
+    const billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response, "responseData");

@@ -1,19 +1,16 @@
 import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-class Refferals {
-    config = configService.orders();
-
-    constructor() { }
+class ReferralService {
+    ordersConfig = configService.orders();
 
     listReferrals() {
-        //  alert(`${this.config.url}/${this.config.path.referrals.listReferrals}`)
         return axios({
             method: HTTP_METHODS.GET,
             headers: {
                 "Content-type": "application/json",
             },
-            url: `${this.config.url}/${this.config.path.referrals.listReferrals}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.listReferrals}`,
         });
     }
 
@@ -24,21 +21,18 @@ class Refferals {
             headers: {
                 "Content-type": "application/json",
             },
-            url: `${this.config.url}/${this.config.path.referrals.createReferral}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.createReferral}`,
             data: referraldata,
         });
     }
 
     updateReferral(referralId:any,referraldata: any) {
-        // console.log("referralId :: ", referralId);
-        // console.log("referraldata :: ", referraldata);
-        // console.log(`${this.config.url}/${this.config.path.referrals.updateReferral}/${referralId}`);
         return axios({
             method: HTTP_METHODS.PUT,
             headers: {
                 "Content-type": "application/json",
             },
-            url: `${this.config.url}/${this.config.path.referrals.updateReferral}/${referralId}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.updateReferral}/${referralId}`,
             data: referraldata,
         });
     }
@@ -50,7 +44,7 @@ class Refferals {
             headers: {
                 "Content-type": "application/json",
             },
-            url: `${this.config.url}/${this.config.path.referrals.deleteReferral}/${referralId}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.deleteReferral}/${referralId}`,
         });
     }
 
@@ -62,11 +56,10 @@ class Refferals {
                 headers: {
                     "Content-type": "application/json",
                 },
-                url: `${this.config.url}/${this.config.path.referrals.viewReferral}/${referralId}`,
+                url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.viewReferral}/${referralId}`,
             });
     }
-
 }
 
-const refferalsservice = new Refferals();
-export default refferalsservice;
+const referralService = new ReferralService();
+export default referralService;

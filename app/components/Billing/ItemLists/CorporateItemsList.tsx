@@ -9,7 +9,6 @@ import {
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
 import TaxModal from "../TaxModal";
-import taxGroupService from "../../../services/tax.service";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
 
