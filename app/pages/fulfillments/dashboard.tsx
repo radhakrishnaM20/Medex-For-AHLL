@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Fragment } from "react";
-import { Dialog, Transition } from "@headlessui/react";
+import { Combobox, Dialog, Transition } from "@headlessui/react";
 import Router from "next/router";
 import moment from "moment";
 import { Disclosure } from "@headlessui/react";
-import { ChevronDownIcon } from "@heroicons/react/outline";
+import { ChevronDownIcon, UsersIcon } from "@heroicons/react/outline";
 import NProgress from "nprogress";
 import fulfillmentService from "../../services/fulfillment.service";
 import { toast } from "react-toastify";
@@ -16,7 +16,6 @@ import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlid
 import { MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 const { RangePicker } = DatePicker;
-import MedexCombobox from "../../utilities/combobox";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -103,6 +102,23 @@ const Mainbody = () => {
     }
   };
 
+  const searchByUHIDHandler = (e: any) => {
+    if (e.target.value.length > 8) {
+      console.log(e.target.value, "Search by UHID");
+
+      let filters: any = {};
+      filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+      filters["limit"] = Constants.ITEMS_PER_PAGE;
+      filters["appUserDisplayId"] = e.target.value;
+      fulfillmentService.getFulfillments(filters).then((res: any) => {
+        console.log(res, `fulfillmentService123`);
+        setFulfillments(res?.data?.fulfillments ?? []);
+        setTotalFulfillments(res?.data?.totalDocs);
+        setStatusCounts(res?.data?.statusCounts);
+      });
+    }
+  };
+
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log("onDatechange.........");
     console.log({ dates });
@@ -155,6 +171,7 @@ const Mainbody = () => {
     let filters: any = {};
     filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
     filters["limit"] = Constants.ITEMS_PER_PAGE;
+    // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
     if (dateFilters.from) Object.assign(filters, dateFilters);
     if (statusFilter) filters["status"] = statusFilter;
     if (userSearch) filters["userSearch"] = userSearch;
@@ -290,7 +307,7 @@ const Mainbody = () => {
       <div className="p-4 pt-8 flex flex-row bg-[#d5dfd5] justify-between m-2 pb-10">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2">
+            <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
               Filter By Date
             </label>
             {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
@@ -360,33 +377,27 @@ const Mainbody = () => {
             </select>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-68 ">
-            <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
-              Search by UHID
+          <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
+          Search by UHID
             </label>
-            <div className="sm:items-center">
-              {/* {apiData.status === MedexOrderStatus.NEW ||
-              apiData.status === MedexOrderStatus.OPEN ? ( */}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
-                <MedexCombobox
-                  //   array={corporateAgreements}
-                  idKey="agreementId"
-                  nameKey="agreementName"
-                  //   onSelect={agreementSelectionhandler}
-                />
-              </div>
-              {/* ) : ( */}
-              <label
-                htmlFor="country"
-                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
-              >
-                {/* {apiData?.agreementInfo.agreementName} */}
-              </label>
-              {/* )}
-            {selectedAgreement ? ( */}
-
-              {/* ) : null} */}
-            </div>
+            <Combobox
+            // onChange={(person) =>
+            //   (window.location = person.url)}
+            >
+              <Combobox.Input
+                className="w-full rounded-md border-0 bg-gray-100 px-4 py-2.5 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                placeholder="Enter UHID..."
+                onChange={(e: any) => searchByUHIDHandler(e)}
+              />
+              {/* {query !== '' && filteredPeople.length === 0 && ( */}
+              {/* <div className="py-14 px-4 text-center sm:px-14">
+                    <UsersIcon className="mx-auto h-6 w-6 text-gray-400" aria-hidden="true" />
+                    <p className="mt-4 text-sm text-gray-900">No people found using that search term.</p>
+                  </div> */}
+              {/* )} */}
+            </Combobox>
           </div>
+
           {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
                         <label className="block text-gray-700 text-sm font-bold mb-2">
                             Filter By User
