@@ -2617,7 +2617,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="employerName"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Employee Sponsor / TPA
+                        Employee Sponsor/TPA
                       </label>
                       <Controller
                         render={({ field }) => (
