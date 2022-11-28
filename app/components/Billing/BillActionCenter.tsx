@@ -1149,8 +1149,8 @@ const BillActionCenter = ({
 
   const goToApprove = async () => {
     if (
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
       // alert(alertMessageStatus);
       console.log(alertMessageStatus, "alertMessageStatus");

@@ -316,6 +316,21 @@ const RetailItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+
+
+  const addHomeCollectionForIdDose=(e:any,contest:any)=>{
+      const tempTableItemData=[...tableItemData]
+      tempTableItemData?.map((items:any)=>{
+        if(items.itemId==contest.itemId && items.rateCardInfo.rateCardId===contest.rateCardInfo.rateCardId){
+          if(e.target.checked===true){
+            items.collectSampleFromHome=true
+          }else if(e.target.checked===false){
+            items.collectSampleFromHome=false
+          }
+        } 
+      })
+      setTableItemData(tempTableItemData)
+  }
   return (
     <>
       <div className="flex flex-col border">
@@ -395,6 +410,10 @@ const RetailItemsList = ({
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       QUANTITY
+                    </th>
+                    <th scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider">
+                      Home Collection
                     </th>
                     {isDiscountEnabled ? (
                       <th
@@ -537,7 +556,16 @@ const RetailItemsList = ({
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemName}
+                              {contest.inclusions.length  ? (
+                                  <a
+                                    onClick={(e) => showSlider(contest)}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
                             </td>
                           ) : null}
                           {/* {ApiData?.orderType ===
@@ -660,11 +688,25 @@ const RetailItemsList = ({
                               </button>
                             )}
                           </td>
+                          {contest?.isHomeCollectionApplicable?       
+                          <td className=" py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            <input onChange={(e)=>addHomeCollectionForIdDose(e,contest)} type="checkbox" 
+                            disabled={!contest?.isHomeCollectionApplicable || !(ApiData.status==MedexOrderStatus.OPEN || ApiData.status==MedexOrderStatus.NEW)} 
+                            defaultChecked={contest?.collectSampleFromHome}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
+                          </td> : 
+                          <td className="pl-4 text-left">
+                            --
+                          </td>
+                          }
+                        {console.log(contest?.discountInfo,DiscountType.PERCENTAGE,'DiscountType.PERCENTAGE')}
+                          
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discountInfo?.discountPercent}%</p>
+                                  <p>{contest?.discountInfo?.discount}
+                                      {contest?.discountInfo?.discountType==DiscountType.PERCENTAGE ? '%' : '₹'}
+                                  </p>
 
                                   <div>
                                     {/* <p>

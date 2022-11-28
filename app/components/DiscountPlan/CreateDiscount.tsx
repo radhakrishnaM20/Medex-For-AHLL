@@ -202,7 +202,7 @@ function Discount() {
   console.log(getDiscountType,"discount type value in state")
 
   const checkMaxCap=(e)=>{
-    if(getDiscountType===DiscountType.percentage && e.target.value>100){
+    if(getDiscountType===DiscountType.PERCENTAGE && e.target.value>100){
       setAlertMessage('Discount cannot be more than 100%')
       setAlertMessageStatus(true)
       e.target.value=0
