@@ -102,6 +102,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
+  const [invoiceApiData, setInvoiceApiData] = useState<any>()
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   // const [blobUrl, setBlobUrl] = useState([]);
@@ -237,6 +238,8 @@ const BillActionCenter = ({
     if (printEstimateRoutingStatus) {
       window.open(`/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`);
     }
+    data();
+
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -248,10 +251,17 @@ const BillActionCenter = ({
     }
   };
 
-  // const popupEstimate = () => {
-  //   setShowPopupEstimate(true)
-  //   EstimateHandler();
-  // }
+
+  const data = () =>{ ahllbillingService
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
+      .then((response: any) => {
+        console.log(response?.data?.invoice, "invoice data1");
+        setInvoiceApiData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      })};
+
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -1825,7 +1835,7 @@ const BillActionCenter = ({
                   <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
                   <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-                    <a>{ApiData?.orderDisplayId}</a>
+                    <a>{invoiceApiData?.invoiceDisplayId}</a>
                   </dd>
                 </div>
                   ) : null}

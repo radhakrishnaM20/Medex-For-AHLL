@@ -224,6 +224,9 @@ const EstimatePdf = ({
     );
   }
 
+  const classNameForPrint = "pt-3 text-center pl-5 text-s font-serif";
+  const classNameForDownload = "pt-3 text-left pl-5 text-s font-serif";
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -372,7 +375,11 @@ const EstimatePdf = ({
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td className="pt-3 text-center pl-5 text-s font-serif">
+                    <td className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }>
                       {item?.itemName}
                     </td>
                     <td className="pt-3 text-center text-s font-serif">
@@ -437,8 +444,14 @@ const EstimatePdf = ({
                   <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                     Amount Paid
                   </div>
+                  <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                    Amount Due
+                  </div>
                 </div>
                 <div className="ml-2">
+                  <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                    :
+                  </div>
                   <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                     :
                   </div>
@@ -454,6 +467,9 @@ const EstimatePdf = ({
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
                     {localTotalPaidAmount}
+                  </div>
+                  <div className="text-s font-serif text-gray-600 ml-4">
+                    {estimateData?.totalAmount - localTotalPaidAmount}
                   </div>
                 </div>
                 {/* <div className="flex m-2">
