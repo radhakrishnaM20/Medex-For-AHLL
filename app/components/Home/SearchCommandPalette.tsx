@@ -37,15 +37,34 @@ export const SearchCommandPalette = ({
   const [phnNumber, setPhnNumber] = useState();
 
   const searchingHandler = async (event) => {
-    //console.log(event.target.value,'serached value')
+    
     setQuery(event.target.value);
     setSearchMno(event.target.value);
-    console.log(event.target.value, "event.target.value");
     setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
 
-    if (event.target.value.length === 10) {
+    if (event.target.value.length === 10 && !isNaN(event.target.value)) {
       const users = await iamService.searchUserByPhoneNumber(
+        event.target.value
+      );
+      console.log("users data", users);
+      setUsersData(users);
+      if (users.length >= 1) {
+        setDataFound("Yes");
+      }
+      if (users.length === 0) {
+        setDataFound("No");
+      }
+
+      SetDpPhoto(
+        users?.data?.user?.appUserInfo?.dp ||
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
+      );
+    }
+    else 
+    if(event.target.value.length >10  ){
+      const users = await iamService.searchUserByUhid(
         event.target.value
       );
       console.log("users data", users);
@@ -58,14 +77,14 @@ export const SearchCommandPalette = ({
         setDataFound("No");
       }
 
-
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
         users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
     }
-    if (event.target.value.length < 10 || event.target.value.length > 10) {
+    
+    if (event.target.value.length < 10) {
       setUsersData([]);
     }
   };
