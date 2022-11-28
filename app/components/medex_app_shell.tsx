@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from "react";
-import EmrStudioConfig from "../config/medexAppsConfig";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
 import {
@@ -50,6 +49,7 @@ import {
   ExclamationOutline,
 } from "heroicons-react";
 import itemListMaster from "../pages/itemListMaster";
+import config from "../config";
 
 const user = {
   name: "Chelsea Hagon",
@@ -81,14 +81,14 @@ const navigation = [
   },
   {
     name: "Emr Studio",
-    href: EmrStudioConfig.getEmrStudioUrl(),
+    href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
     value:'emr_studio'
   },
   {
     name: "Scm",
-    href: EmrStudioConfig.getScmUrl(),
+    href: config.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
     value:'scm'

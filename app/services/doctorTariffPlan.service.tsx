@@ -1,5 +1,4 @@
 import axios from "axios";
-import doctorTariffService from "../config/doctorTariff";
 import doctorTariffPlanService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 

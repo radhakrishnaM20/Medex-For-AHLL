@@ -11,14 +11,13 @@ import {
   ViewListIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
-import EmrStudioConfig from "../../config/medexAppsConfig";
-import Link from "next/link";
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
 import { useRouter } from 'next/router'
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import { useAppSelector } from "../../redux/hooks";
+import config from "../../config";
 
 
 const actions = [
@@ -41,7 +40,7 @@ const actions = [
   {
     icon: CalendarIcon,
     name: "EMR Studio",
-    href: EmrStudioConfig.getEmrStudioUrl(),
+    href: config.getEmrStudioUrl(),
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value:'emr_studio'
@@ -49,7 +48,7 @@ const actions = [
   {
     icon: ReceiptRefundIcon,
     name: "SCM",
-    href: EmrStudioConfig.getScmUrl(),
+    href: config.getScmUrl(),
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
     value:'scm'

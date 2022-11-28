@@ -5,8 +5,6 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
-import Loader from "../Billing/Loader";
-import configService from "../../config/ahllbill";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
