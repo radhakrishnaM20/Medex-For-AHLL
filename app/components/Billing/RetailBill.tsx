@@ -1633,6 +1633,10 @@ const RetailBill = () => {
                 ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
                 : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
             }),
+
+            objInclusionsSchema.isHomeCollectionApplicable=items?.sku?.inclusions?.[j]?.isHomeCollectionApplicable;
+
+            
             (objInclusionsSchema.departmentInfo = {
               departmentId: items?.sku?.inclusions?.[j]?.departmentInfo
                 ?.departmentId
