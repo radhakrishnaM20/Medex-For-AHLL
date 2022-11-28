@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -1018,7 +1019,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(addressValue, "addressValidation");
 
   const addressCheck = (e: any) => {
+
     validateAadharNumber(e);
+
+    if(addressValue == "No ID Proof Available"){
+      validateNoIdProof(e);
+    }
 
     if (addressValue == "Driving License") {
       setDrivingLicense(`${e.target.value.length}/15`);
@@ -1038,7 +1044,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (addressValue == "Voter ID") {
       setVoterIdValidation(`${e.target.value.length}/15`);
+      validateVoterId(e);
     }
+    
+    
   };
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
@@ -1091,6 +1100,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setValidateIdentificationNumber(false)
       setRationCardMessage("Invalid Ration Card Format");
+      return;
+    }
+  } 
+
+  function validateNoIdProof(e:any){
+    if(e == "No ID Proof Available"){
+      setValidateIdentificationNumber(true);
+      return;
+    }
+  }
+
+  function validateVoterId(e:any){
+    if(e == "Voter ID"){
+      setValidateIdentificationNumber(true);
       return;
     }
   }
@@ -1150,17 +1173,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             {disabled ? "Patient Registration" : "  New Patient Registration"}
           </h1> */}
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 pb-2 container mt-4">
-          <div className="bg-white px-4 py-2 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid mt-8 md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-6 pb-2 container mt-4"
+        >
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid mt-8 md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   GENERAL DETAILS
                 </h3>
               </div>
               <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="uhid"
@@ -1179,19 +1205,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                     </div>
                     {/* title */}
-                    <div className="col-span-6 sm:col-span-3 ">
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="title"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Title<span className="text-red-700">*</span>
+                        Title
+                        <span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
                           <select
                             {...field}
                             id="title"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             disabled={disabled}
                             //onChangeCapture={() => setGenderRadioButton(field)}
                             onChangeCapture={(e) => setGenderRadioButton(e)}
@@ -1211,19 +1238,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="text-red-500">
+                        <p role="alert" className="pt-2 text-red-500">
                           Title is required
                         </p>
                       )}
                     </div>
-
                     <div className="col-span-6 sm:col-span-3">
-                      <label className="text-xl font-medium text-gray-900">
+                      <label className="text-base font-semibold text-gray-900">
                         Gender<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
-                          <fieldset className="mt-4">
+                          <fieldset className="mt-2">
                             <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
                               {genders.map((gender) => (
                                 <div key={gender} className="flex items-center">
@@ -1270,12 +1296,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         generalDetails?.gender === undefined) &&
                         errors.gender &&
                         errors.gender.type === "required" && (
-                          <p role="alert" className="text-red-500">
+                          <p role="alert" className="pt-2 text-red-500">
                             Gender is required
                           </p>
                         )}
                     </div>
-
                     {/* first name */}
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -1304,12 +1329,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {errors.firstName &&
                         errors.firstName.type === "required" && (
-                          <p role="alert" className="text-red-500">
+                          <p role="alert" className="pt-2 text-red-500">
                             First Name is required
                           </p>
                         )}
                     </div>
-
                     <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="middleName"
@@ -1370,18 +1394,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.lastName && errors.lastName.type === "required" && (
-                        <p role="alert" className="text-red-500">
+                        <p role="alert" className="pt-2 text-red-500">
                           Last Name is required
                         </p>
                       )}
                     </div>
-
-                    <div className=" col-span-6 sm:col-span-3 md:mt-0">
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-6 gap-6">
                         <div className="col-span-6 sm:col-span-6">
                           <label
                             htmlFor="date-of-birth"
-                            className="block text-sm font-medium text-gray-700"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Date of Birth<span className="text-red-700">*</span>
                           </label>
@@ -1404,7 +1427,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   field.onChange(moment(e.target.value).unix());
                                 }}
                                 value={dateValue}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
                             name="dobInEpoch"
@@ -1413,59 +1436,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                           {errors.dobInEpoch &&
                             errors.dobInEpoch.type === "required" && (
-                              <p role="alert" className="text-red-500">
+                              <p role="alert" className="pt-2 text-red-500">
                                 Date of Birth is required
-                              </p>
-                            )}
-                        </div>
-
-                        {/* 10 digit mobile no */}
-                        <div className="col-span-6 sm:col-span-6">
-                          <label
-                            htmlFor="mobileNumber"
-                            className="block text-sm font-medium text-gray-700"
-                          >
-                            10 Digit Mobile Number
-                            <span className="text-red-700">*</span>
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                maxLength={10}
-                                pattern="^[0-9]+$"
-                                name="mobileNumber"
-                                disabled={disabled}
-                                id="mobileNumber"
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                value={
-                                  router?.query?.userPhoneNumber
-                                    ? router?.query?.userPhoneNumber
-                                    : schemaData?.appUserInfo?.mobileNumber
-                                }
-                              />
-                            )}
-                            name="mobileNumber"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                          {errors.mobileNumber &&
-                            errors.mobileNumber.type === "required" && (
-                              <p role="alert" className="text-red-500">
-                                Mobile Number is required
                               </p>
                             )}
                         </div>
                       </div>
                     </div>
-                    <div className="mt-5 col-span-6 sm:col-span-3 md:mt-0">
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         {/* age */}
                         <div className="col-span-6 sm:col-span-6">
                           <label
                             htmlFor="age"
-                            className="block text-sm font-medium text-gray-700"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Age<span className="text-red-700">*</span>
                           </label>
@@ -1477,7 +1461,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="age"
                                 disabled
                                 id="age"
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 // onChange={(e) => {
                                 //   setGeneralDetails({
                                 //     ...generalDetails,
@@ -1499,52 +1483,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {errors.age && errors.age.type === "required" && (
-                            <p role="alert" className="text-red-500">
+                            <p role="alert" className="pt-2 text-red-500">
                               Age is required
                             </p>
                           )}
                         </div>
-
-                        <div className="col-span-6 sm:col-span-6">
-                          <label
-                            htmlFor="mobileNumber"
-                            className="block text-sm font-medium text-gray-700"
-                          >
-                            Alternate Mobile Number
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="mobileNumber"
-                                pattern="^[0-9]+$"
-                                id="mobileNumber"
-                                maxLength={10}
-                                autoComplete="mobileNumber"
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                onChange={(e) => {
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    altMobileNumber: e.target.value,
-                                  });
-                                  field.onChange(e.target.value);
-                                }}
-                              />
-                            )}
-                            name="altMobileNumber"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        </div>
                       </div>
                     </div>
-                    <div className="mt-5 col-span-6 sm:col-span-3 md:mt-0">
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
                           <label
                             htmlFor="preferredLanguage"
-                            className="block text-sm font-medium text-gray-700"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Preferred Language
                           </label>
@@ -1553,7 +1504,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <select
                                 {...field}
                                 id="preferredLanguage"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 disabled={disabled}
                               >
                                 <option hidden>Select Language</option>
@@ -1567,68 +1518,108 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                         </div>
-                        <div className="col-span-6 sm:col-span-4">
-                          <label
-                            htmlFor="email-address"
-                            className="block text-sm font-medium text-gray-700"
-                          >
-                            Email address
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="email-address"
-                                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-                                disabled={disabled}
-                                id="email-address"
-                                autoComplete="email"
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                onChange={(e) => {
-                                  setGeneralDetails({
-                                    ...generalDetails,
-                                    communication: { emailId: e.target.value },
-                                  });
-                                  field.onChange(e.target.value);
-                                }}
-                              />
-                            )}
-                            name="emailId"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        </div>
-
-                        {/* <div className="col-span-6 sm:col-span-4">
-                          <label
-                            htmlFor="membershipType"
-                            className="block text-sm font-medium text-gray-700"
-                          >
-                            Membership Type
-                          </label>
-                          <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="membershipType"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                            disabled={disabled}
-                          >
-                            <option hidden>Select Language</option>
-                            <option value='English'>Type 1</option>
-                            <option value='Hindi'>Type 2</option>
-                            <option value='Telugu'>Type 3</option>
-                        
-                          </select>
-                        )}
-                        name="membershipType"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                        
-                        </div> */}
                       </div>
+                    </div>
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="mobileNumber"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        mobile Number<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            maxLength={10}
+                            pattern="^[0-9]+$"
+                            name="mobileNumber"
+                            disabled={disabled}
+                            id="mobileNumber"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Mobile Number"
+                            value={
+                              router?.query?.userPhoneNumber
+                                ? router?.query?.userPhoneNumber
+                                : schemaData?.appUserInfo?.mobileNumber
+                            }
+                          />
+                        )}
+                        name="mobileNumber"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.mobileNumber &&
+                        errors.mobileNumber.type === "required" && (
+                          <p role="alert" className="pt-2 text-red-500">
+                            Mobile Number is required
+                          </p>
+                        )}
+                    </div>
+                    <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="mobileNumber"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Alternate Mobile Number
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="mobileNumber"
+                            pattern="^[0-9]+$"
+                            id="mobileNumber"
+                            maxLength={10}
+                            autoComplete="mobileNumber"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChange={(e) => {
+                              setGeneralDetails({
+                                ...generalDetails,
+                                altMobileNumber: e.target.value,
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                          />
+                        )}
+                        name="altMobileNumber"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="email-address"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Email address
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="email-address"
+                            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                            disabled={disabled}
+                            id="email-address"
+                            autoComplete="email"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChange={(e) => {
+                              setGeneralDetails({
+                                ...generalDetails,
+                                communication: { emailId: e.target.value },
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                          />
+                        )}
+                        name="emailId"
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -1636,23 +1627,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4  shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   IDENTIFICATION DETAILS
                 </h3>
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                    <div className="col-span-6 sm:col-span-3 ">
-                      <label
-                        htmlFor="addressProof"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Address Proof<span className="text-red-700">*</span>
-                      </label>
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="addressProof"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                           >
+                            Address Proof
+                            <span className="text-red-700">*</span>
+                          </label>
                       <Controller
                         render={({ field }) => (
                           <select
@@ -1662,7 +1654,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             onChangeCapture={(e) => addressValidation(e)}
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="No ID Proof Available">
@@ -1684,15 +1676,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {errors.addressProof &&
                         errors.addressProof.type === "required" && (
-                          <p role="alert" className="text-red-500">
+                          <p role="alert" className="pt-2 text-red-500">
                             Address Proof is required
                           </p>
                         )}
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="mobileNumber"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Identification Number
                       </label>
@@ -1706,7 +1698,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="IdentificationNumber"
@@ -1715,7 +1707,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -1731,7 +1723,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       ) : null}
                       {addressValue == "Driving License" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {drivingLicense}
                           </div>
                           <div
@@ -1748,7 +1740,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       ) : null}
                       {addressValue == "Pan Card" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {panCardValidation}
                           </div>
                           <div
@@ -1765,7 +1757,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       ) : null}
                       {addressValue == "Passport" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {passportValidation}
                           </div>
                           <div
@@ -1782,7 +1774,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       ) : null}
                       {addressValue == "Ration Card" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {rationCardValidation}
                           </div>
                           <div
@@ -1798,7 +1790,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       ) : null}
                       {addressValue == "Voter ID" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="pt-3 text-slate-400 text-sm text-right">
                             {voterIdValidation}
                           </div>
                         </div>
@@ -1810,20 +1802,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PERSONAL DETAILS
                 </h3>
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                    <div className="col-span-6 sm:col-span-3">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="MaritalStatus"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Marital Status
                       </label>
@@ -1834,7 +1826,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Not applicable">
@@ -1853,10 +1845,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="occupation"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Occupation
                       </label>
@@ -1867,7 +1859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="occupation"
                             name="occupation"
                             autoComplete="occupation"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Clerical/Shop Owner">
@@ -1896,10 +1888,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="religion"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Religion
                       </label>
@@ -1910,7 +1902,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="religion"
                             name="religion"
                             autoComplete="religion"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Hindu">Hindu</option>
@@ -1927,11 +1919,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="incomeGroup"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Income Group
                       </label>
@@ -1942,7 +1933,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="incomeGroup"
                             name="incomeGroup"
                             autoComplete="incomeGroup"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="HIGH">HIGH</option>
@@ -1956,10 +1947,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="education"
-                        className="block text-sm font-medium text-gray-700"
+                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Education
                       </label>
@@ -1970,7 +1961,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="education"
                             name="education"
                             autoComplete="education"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Graduate/Post Graduate">
@@ -1998,10 +1989,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="bloodGroup"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Blood Group
                       </label>
@@ -2012,7 +2003,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="bloodGroup"
                             name="bloodGroup"
                             autoComplete="bloodGroup"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Unknown">Unknown</option>
@@ -2037,20 +2028,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   RELATIONAL DETAILS
                 </h3>
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                    <div className="col-span-6 sm:col-span-3">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinName"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Next To Kin Name
                       </label>
@@ -2059,10 +2050,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="nextToKinName"
+                            type="text"
                             name="nextToKinName"
                             autoComplete="nextToKinName"
                             pattern="^[a-zA-Z]+$"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Kin Name"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinName"
@@ -2070,10 +2063,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinRelation"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Next To Kin Relation
                       </label>
@@ -2082,10 +2075,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="nextToKinRelation"
+                            type="text"
                             name="nextToKinRelation"
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Kin Relation"
+                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinRelation"
@@ -2093,10 +2088,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinPhoneNo"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Next To Kin Phone No
                       </label>
@@ -2105,10 +2100,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="nextToKinPhoneNo"
+                            type="text"
                             name="nextToKinPhoneNo"
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Kin Phone No"
+                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinPhoneNo"
@@ -2116,10 +2113,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinAddress"
-                        className="block text-sm font-medium text-gray-700 flex"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Next To Kin Address
                       </label>
@@ -2128,9 +2125,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="nextToKinAddress"
+                            type="text"
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Kin Address"
+                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinAddress"
@@ -2138,10 +2137,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="mothersName"
-                        className="block text-sm font-medium text-gray-700 flex"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Mother's Maiden Name
                       </label>
@@ -2150,9 +2149,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="mothersName"
+                            type="text"
                             name="mothersName"
+                            placeholder="Mother's Maiden Name"
                             // pattern="^[a-zA-Z]+$"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="mothersName"
@@ -2166,20 +2167,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PRESENT ADDRESS DETAILS
                 </h3>
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                    <div className="col-span-6 sm:col-span-3">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="location"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Location<span className="text-red-700">*</span>
                       </label>
@@ -2188,9 +2189,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="location"
+                            type="text"
                             name="location"
                             autoComplete="location"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Location"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="location"
@@ -2198,15 +2201,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.location && errors.location.type === "required" && (
-                        <p role="alert" className="text-red-500">
+                        <p role="alert" className="pt-2 text-red-500">
                           Location is required
                         </p>
                       )}
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="area"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Area
                       </label>
@@ -2215,9 +2218,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="area"
+                            type="text"
                             name="area"
                             autoComplete="area"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Area"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="area"
@@ -2225,10 +2230,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="city"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         City/Village<span className="text-red-700">*</span>
                       </label>
@@ -2237,9 +2242,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="city"
+                            type="text"
                             name="city"
                             autoComplete="city"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="city"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="city"
@@ -2247,15 +2254,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.city && errors.city.type === "required" && (
-                        <p role="alert" className="text-red-500">
+                        <p role="alert" className="pt-2 text-red-500">
                           City/Village is required
                         </p>
                       )}
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="State"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         State/Province<span className="text-red-700">*</span>
                       </label>
@@ -2264,9 +2271,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="state"
+                            type="text"
                             name="state"
                             autoComplete="state"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="state"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             value={field?.value}
                           />
                         )}
@@ -2275,15 +2284,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.state && errors.state.type === "required" && (
-                        <p role="alert" className="text-red-500">
+                        <p role="alert" className="pt-2 text-red-500">
                           State/Province is required
                         </p>
                       )}
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="country"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Country
                       </label>
@@ -2292,9 +2301,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             {...field}
                             id="country"
+                            type="text"
                             name="country"
                             autoComplete="country"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            placeholder="Country"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="country"
@@ -2302,10 +2313,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="pincode"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Pin code
                       </label>
@@ -2317,9 +2328,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="pincode"
                             type="text"
                             maxLength={6}
-                            pattern="^(\s*[0-9]+\s*)+$"
+                            pattern="^[0-9]+$"
+                            placeholder="Pin code"
                             autoComplete="pincode"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="pincode"
@@ -2333,16 +2345,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-3">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-3 lg:-mt-6">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
                     PERMANENT ADDRESS DETAILS
                   </h3>
                   <div className=" p-1 shadow-md">
                     <input onClick={(e) => addressHide(e)} type="checkbox" />
-                    <span className="text-xs  ml-2 text-gray-500">
+                    <span className="text-xs ml-2 text-gray-500">
                       - SAME AS PRESENT ADDRESS{" "}
                     </span>
                   </div>
@@ -2351,11 +2363,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   {hideParmanentAddress ? null : (
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                      <div className="col-span-6 sm:col-span-3">
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="location"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           Location
                         </label>
@@ -2365,9 +2377,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="location"
+                                type="text"
                                 name="location"
                                 autoComplete="location"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                placeholder="Location"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={field?.value}
                               />
                             )}
@@ -2381,9 +2395,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="location"
+                                type="text"
                                 name="location"
                                 autoComplete="location"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm "
+                                placeholder="Location"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={field?.value}
                               />
                             )}
@@ -2394,15 +2410,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}{" "}
                         {errors.permanentlocation &&
                           errors.permanentlocation.type === "required" && (
-                            <p role="alert" className="text-red-500">
+                            <p role="alert" className="pt-2 text-red-500">
                               Permanent location is required
                             </p>
                           )}
                       </div>
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           Area
                         </label>
@@ -2411,9 +2427,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               id="area"
+                              type="text"
                               name="area"
                               autoComplete="area"
-                              className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              placeholder="Area"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
                           name="parmanentarea"
@@ -2421,10 +2439,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                       </div>
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="city"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           City/Village
                         </label>
@@ -2435,8 +2453,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 id="city"
                                 name="city"
+                                type="text"
                                 autoComplete="city"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
                             name="parmanentcity"
@@ -2450,8 +2470,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 id="city"
                                 name="city"
+                                type="text"
                                 autoComplete="city"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
                             name="parmanentcity"
@@ -2461,15 +2483,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         {errors.parmanentcity &&
                           errors.parmanentcity.type === "required" && (
-                            <p role="alert" className="text-red-500">
+                            <p role="alert" className="pt-2 text-red-500">
                               Parmanent City is required
                             </p>
                           )}
                       </div>
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="state"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           State/Province
                         </label>
@@ -2479,10 +2501,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="state"
+                                type="text"
                                 name="state"
                                 autoComplete="state"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                              />
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
                             )}
                             name="parmenentstate"
                             control={control}
@@ -2494,9 +2518,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="state"
+                                type="text"
                                 name="state"
                                 autoComplete="state"
-                                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
                             name="parmenentstate"
@@ -2506,15 +2532,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         {errors.parmenentstate &&
                           errors.parmenentstate.type === "required" && (
-                            <p role="alert" className="text-red-500">
+                            <p role="alert" className="pt-2 text-red-500">
                               Parmanent State is required
                             </p>
                           )}
                       </div>
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="country"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           Country
                         </label>
@@ -2523,9 +2549,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               id="country"
+                              type="text"
                               name="country"
                               autoComplete="country"
-                              className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              placeholder="Country"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
                           name="permanentCountry"
@@ -2533,10 +2561,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                       </div>
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
-                          className="block text-sm font-medium text-gray-700"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
                           Pin code
                         </label>
@@ -2549,8 +2577,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[0-9]+$"
                               name="pincode"
                               maxLength={6}
+                              placeholder="Pin code"
                               autoComplete="pincode"
-                              className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
                           name="permanentPincode"
@@ -2565,20 +2594,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-2">
-            <div className="md:grid md:grid-cols-3 md:gap-3">
-              <div className="md:col-span-1">
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   SPONSOR DETAILS
                 </h3>
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-8">
-                    <div className="col-span-6 sm:col-span-3">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerName"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Employee Sponsor
                       </label>
@@ -2590,7 +2619,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="employerName"
                             autoComplete="employerName"
                             onChange={(e: any) => employerIdInfo(e)}
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>
                               {schemaData?.employerInfo?.employerName
@@ -2598,8 +2627,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 : "Select"}
                             </option>
                             <option value="none">None</option>
-                            {sponsorsList?.map((list: any) => (
-                              <option value={list.employerId}>
+                            {sponsorsList?.map((list: any, idx: any) => (
+                              <option key={idx} value={list.employerId}>
                                 {list.employerName}
                               </option>
                             ))}
@@ -2610,10 +2639,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerTpa"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Employer TPA
                       </label>
@@ -2624,12 +2653,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="employerTpa"
                             name="employerTpa"
                             autoComplete="employerTpa"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
-                            {tpaData?.map((list: any) => (
-                              <option value={list.tpaName}>
+                            {tpaData?.map((list: any, idx: any) => (
+                              <option key={idx} value={list.tpaName}>
                                 {list.tpaName}
                               </option>
                             ))}
@@ -2640,10 +2669,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="insurance"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Insurance
                       </label>
@@ -2654,12 +2683,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="insurance"
                             name="insurance"
                             autoComplete="insurance"
-                            className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
-                            {insuranceData?.map((list: any) => (
-                              <option value={list.insuranceName}>
+                            {insuranceData?.map((list: any, idx: any) => (
+                              <option key={idx} value={list.insuranceName}>
                                 {list.insuranceName}
                               </option>
                             ))}
@@ -2670,10 +2699,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="EmployeeId"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Employee Id
                       </label>
@@ -2686,7 +2715,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="EmployeeId"
@@ -2694,10 +2723,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="planLimit"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Plan Limit
                       </label>
@@ -2710,7 +2739,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="planLimit"
                             placeholder="Plan Limit"
                             autoComplete="planLimit"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="planLimit"
@@ -2718,10 +2747,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="availableLimit"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Available Limit
                       </label>
@@ -2734,7 +2763,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="availableLimit"
                             placeholder="Available Limit"
                             autoComplete="availableLimit"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="availableLimit"
@@ -2742,10 +2771,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="policyNumber"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Policy Number
                       </label>
@@ -2758,7 +2787,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="policyNumber"
                             placeholder="Policy Number"
                             autoComplete="policyNumber"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="policyNumber"
@@ -2766,10 +2795,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="policyHolder"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Policy Holder
                       </label>
@@ -2782,7 +2811,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="policyHolder"
                             placeholder="Policy Holder"
                             autoComplete="policyHolder"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="policyHolder"
@@ -2790,10 +2819,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="policyHolderRelation"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Policy Holder Relation
                       </label>
@@ -2806,7 +2835,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="policyHolderRelation"
                             placeholder="Policy Holder Relation"
                             autoComplete="policyHolderRelation"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="policyHolderRelation"
@@ -2814,10 +2843,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="coPay"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Co Pay
                       </label>
@@ -2830,7 +2859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="coPay"
                             placeholder="Co Pay"
                             autoComplete="coPay"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="coPay"
@@ -2838,10 +2867,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="planStarted"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Plan Started
                       </label>
@@ -2854,7 +2883,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="planStarted"
                             placeholder="Plan Started"
                             autoComplete="planStarted"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="planStarted"
@@ -2862,10 +2891,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="planEnded"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Plan Ended
                       </label>
@@ -2878,7 +2907,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="planEnded"
                             placeholder="Plan Ended"
                             autoComplete="planEnded"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="planEnded"
@@ -2886,10 +2915,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="col-span-6 sm:col-span-3">
+                    <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
-                        className="block text-sm font-medium text-gray-700"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Document Name
                       </label>
@@ -2911,6 +2940,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   schemaData?.employerInfo.documents?.[0]?.url
                                 }
                                 target="_blank"
+                                rel="noreferrer"
                               >
                                 {schemaData?.employerInfo.documents?.[0]?.name}
                               </a>
@@ -2920,7 +2950,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"
                                 viewBox="0 0 24 24"
-                                stroke-width="1.5"
+                                strokeWidth="1.5"
                                 stroke="currentColor"
                                 className="mt-3 w-6 h-6 cursor-pointer"
                                 onClick={() =>
@@ -2928,8 +2958,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                               >
                                 <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
                                   d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
                                 />
                               </svg>
@@ -2940,7 +2970,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     </div>
                     {console.log(docsUrl, "docs url data")}
-                    <div className="col-span-6 sm:col-span-3 mt-5 ">
+                    <div className="col-span-6 sm:col-span-3">
                       {
                         <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                           <svg
@@ -2970,7 +3000,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">

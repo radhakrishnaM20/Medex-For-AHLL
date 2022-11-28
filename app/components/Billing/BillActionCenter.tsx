@@ -82,7 +82,6 @@ const BillActionCenter = ({
   setCancelledItems,
   totalRefundedAmount,
   preferenceResponse,
-  setTotalRefundedAmount,
   setSendingOrderIdForTemplate,
   emailConfiguration,
 }: any) => {
@@ -99,18 +98,18 @@ const BillActionCenter = ({
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
-  const [blobUrl, setBlobUrl] = useState([]);
+  // const [blobUrl, setBlobUrl] = useState([]);
   const [estimateData, setEstimateData] = useState<any>("");
-  const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-    supportingDocuments: [],
-  });
-  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: "",
-  });
-  const [refundMode, setRefundMode] = useState("");
+  // const [refundDetailsBank, setRefundDetailsBank] = useState({
+  //   accountName: "",
+  //   accountNo: "",
+  //   ifsc: "",
+  //   supportingDocuments: [],
+  // });
+  // const [refundDetailsUpi, setRefundDetailsUpi] = useState({
+  //   upiId: "",
+  // });
+  // const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
   console.log(ApiOrderId, "ApiOrderId");
@@ -251,37 +250,37 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-    if (refundMode === "" || refundMode === null || reason === "" || reason === null) {
-      setTitleDatavalue("Please Select Refund Mode");
+    if (reason === "" || reason === null) {
+      setTitleDatavalue("Please enter reason");
       setOpen(true);
       return;
     }
 
-    if (refundMode === RefundMode.BANK_TRANSFER) {
-      if (
-        reason === null ||
-        blobUrl === null ||
-        refundDetailsBank.accountName === null ||
-        refundDetailsBank.accountNo === null ||
-        refundDetailsBank.ifsc === null ||
-        reason === "" ||
-        blobUrl?.length === 0 ||
-        refundDetailsBank.accountName === "" ||
-        refundDetailsBank.accountNo === "" ||
-        refundDetailsBank.ifsc === ""
-      ) {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
-    if (refundMode === RefundMode.UPI) {
-      if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
+    // if (refundMode === RefundMode.BANK_TRANSFER) {
+    //   if (
+    //     reason === null ||
+    //     blobUrl === null ||
+    //     refundDetailsBank.accountName === null ||
+    //     refundDetailsBank.accountNo === null ||
+    //     refundDetailsBank.ifsc === null ||
+    //     reason === "" ||
+    //     blobUrl?.length === 0 ||
+    //     refundDetailsBank.accountName === "" ||
+    //     refundDetailsBank.accountNo === "" ||
+    //     refundDetailsBank.ifsc === ""
+    //   ) {
+    //     setTitleDatavalue("Please Fill All the Details");
+    //     setOpen(true);
+    //     return;
+    //   }
+    // }
+    // if (refundMode === RefundMode.UPI) {
+    //   if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
+    //     setTitleDatavalue("Please Fill All the Details");
+    //     setOpen(true);
+    //     return;
+    //   }
+    // }
 
     if (
       cancelledItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED).length <= 0 &&
@@ -293,17 +292,17 @@ const BillActionCenter = ({
     }
 
     let refundInfoSchema = {
-      refundMode: refundMode,
+      // refundMode: refundMode,
       refundAmount: 0,
-      bankDetails: {
-        accountName: refundDetailsBank?.accountName,
-        accountNo: refundDetailsBank?.accountNo,
-        ifsc: refundDetailsBank?.ifsc,
-        supportingDocuments: blobUrl,
-      },
-      upiDetails: {
-        upiId: refundDetailsUpi?.upiId,
-      },
+      // bankDetails: {
+      //   accountName: refundDetailsBank?.accountName,
+      //   accountNo: refundDetailsBank?.accountNo,
+      //   ifsc: refundDetailsBank?.ifsc,
+      //   supportingDocuments: blobUrl,
+      // },
+      // upiDetails: {
+      //   upiId: refundDetailsUpi?.upiId,
+      // },
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -531,23 +530,6 @@ const BillActionCenter = ({
             <p>: {{orderInfo.cancelReqRaisedAt}}</p>
           </div>
       </div>
-      <hr>
-      <h5 style="font-size:16px">Refund Details:</h5>
-      <div style="display:flex; flex-wrap: nowrap;">
-         <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>UPI ID  </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.upiId}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Account Name </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{orderInfo.accountName}}</p>
-          </div>
-      </div>
-      <hr>
       <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table>
           <thead>
@@ -746,22 +728,6 @@ const BillActionCenter = ({
             </div>
             <div style="width: 24%; padding-left: 10px; text-align: start;">
               <p>: {{orderInfo.cancelReqRaisedAt}}</p>
-            </div>
-        </div>
-        <hr>
-        <h5 style="font-size:16px">Refund Details:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>UPI ID  </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{orderInfo.upiId}} </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>Account Name </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>: MAHITA SRI ARZA</p>
             </div>
         </div>
         <hr>
@@ -966,22 +932,6 @@ const BillActionCenter = ({
               </div>
           </div>
           <hr>
-          <h5 style="font-size:16px">Refund Details:</h5>
-          <div style="display:flex; flex-wrap: nowrap;">
-             <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>UPI ID  </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{orderInfo.upiId}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Account Name </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{orderInfo.accountName}}</p>
-              </div>
-          </div>
-          <hr>
           <h5 style="font-size:16px">Cancellation Requested:</h5>
           <table>
               <thead>
@@ -1094,10 +1044,6 @@ const BillActionCenter = ({
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
 
-        upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-        accountName: ApiData?.refundInfo?.bankDetails?.accountName,
-        accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
-        ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
         cancelledLineItems: [],
 
         lineItems: [],
@@ -1196,8 +1142,8 @@ const BillActionCenter = ({
 
   const goToApprove = async () => {
     if (
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
-      (ApiData?.discountInfo?.documentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
+      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
       // alert(alertMessageStatus);
       console.log(alertMessageStatus, "alertMessageStatus");
@@ -1859,14 +1805,26 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
-
           <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500"> Order No</dt>
+            <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
             <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
               <a>{ApiData?.orderDisplayId}</a>
             </dd>
           </div>
-
+          
+          {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
+            <div>
+                  {showPrintInvoice ? (
+                  <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
+                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                    <a>{ApiData?.orderDisplayId}</a>
+                  </dd>
+                </div>
+                  ) : null}
+            </div>
+          ) : null}
+          
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
@@ -2245,14 +2203,14 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
-          blobUrl={blobUrl}
-          setBlobUrl={setBlobUrl}
-          refundDetailsBank={refundDetailsBank}
-          setRefundDetailsBank={setRefundDetailsBank}
-          refundDetailsUpi={refundDetailsUpi}
-          setRefundDetailsUpi={setRefundDetailsUpi}
-          refundMode={refundMode}
-          setRefundMode={setRefundMode}
+          // blobUrl={blobUrl}
+          // setBlobUrl={setBlobUrl}
+          // refundDetailsBank={refundDetailsBank}
+          // setRefundDetailsBank={setRefundDetailsBank}
+          // refundDetailsUpi={refundDetailsUpi}
+          // setRefundDetailsUpi={setRefundDetailsUpi}
+          // refundMode={refundMode}
+          // setRefundMode={setRefundMode}
         />
       </div>
       <div>

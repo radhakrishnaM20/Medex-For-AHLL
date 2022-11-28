@@ -46,7 +46,7 @@ const CancelledItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+console.log(cancelledItems,`cancelledItems123`)
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
@@ -462,12 +462,12 @@ const CancelledItemsList = ({
                       </th>
                     ) : null}
 
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       Item Status
-                    </th>
+                    </th> */}
 
                     <th
                       scope="col"
@@ -621,7 +621,7 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
-                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          {/* {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
@@ -642,7 +642,7 @@ const CancelledItemsList = ({
                             </td>
                           ) : (
                             "--"
-                          )}
+                          )} */}
 
                          
 
@@ -716,11 +716,11 @@ const CancelledItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                      DiscountType.percentage
+                                      DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                             ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                         ? "₹"
                                         : "--"}
                                     </p>
@@ -867,7 +867,7 @@ const CancelledItemsList = ({
                             </td>
                           )}
 
-                          {
+                          {/* {
                             <td>
                               <input
                                 type="checkbox"
@@ -891,7 +891,7 @@ const CancelledItemsList = ({
                                 }
                               />
                             </td>
-                          }
+                          } */}
                         </tr>
                       );
                     })
@@ -975,7 +975,7 @@ const CancelledItemsList = ({
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
-                          {ApiData?.status != MedexOrderStatus.NEW &&
+                          {/* {ApiData?.status != MedexOrderStatus.NEW &&
                           ApiData?.status != MedexOrderStatus.OPEN ? (
                             <td
                               className={
@@ -996,7 +996,7 @@ const CancelledItemsList = ({
                             </td>
                           ) : (
                             "--"
-                          )}
+                          )} */}
 
                           
 
@@ -1036,11 +1036,11 @@ const CancelledItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountInfo?.discountType ===
-                                      DiscountType.percentage
+                                      DiscountType.PERCENTAGE
                                         ? "%"
                                         : contest?.discountInfo
                                             ?.discountType ===
-                                          DiscountType.rupee
+                                          DiscountType.RUPEE
                                         ? "₹"
                                         : "--"}
                                     </p>
@@ -1128,7 +1128,7 @@ const CancelledItemsList = ({
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
-                          ApiData?.status ===
+                            ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
