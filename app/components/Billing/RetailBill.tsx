@@ -1725,14 +1725,15 @@ const RetailBill = () => {
       // };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItemsSchema.discountInfo.discountType =
-          apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItemsSchema.discountInfo.discount =
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+       
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
           DiscountType.PERCENTAGE
         ) {
+          lineItemsSchema.discountInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType;
+        lineItemsSchema.discountInfo.discount =
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           lineItemsSchema.priceAfterDiscount =
             lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             (lineItemsSchema.unitPrice *
@@ -1740,7 +1741,14 @@ const RetailBill = () => {
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
               100;
               // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
-        } else {
+        } else if(  apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType.RUPEE) {
+            
+            console.log(apiSchemaData?.discountInfo?.discountInfo?.discount,items?.sku?.skuPrice,'comming in rupee')
+          lineItemsSchema.discountInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType;
+        lineItemsSchema.discountInfo.discount =
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           if(tempPriceAfterDiscount<0){
