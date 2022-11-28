@@ -57,6 +57,15 @@ class IAM {
       return res?.data?.uhidList;
     });
   }
+  searchUserByUhid(UHID: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}`,
+    }).then((res) => {
+      console.log(res?.data?.uhidList, "res?.data?.uhidList");
+      return res?.data?.uhidList;
+    });
+  }
 
   addOrUpdateFacility(facilityDetails: any) {
     return axios({

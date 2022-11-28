@@ -103,7 +103,7 @@ const Mainbody = () => {
   };
 
   const searchByUHIDHandler = (e: any) => {
-    if (e.target.value.length > 8) {
+    if (e.target.value.length > 5) {
       console.log(e.target.value, "Search by UHID");
 
       let filters: any = {};
@@ -385,7 +385,7 @@ const Mainbody = () => {
             //   (window.location = person.url)}
             >
               <Combobox.Input
-                className="w-full rounded-md border-0 bg-gray-100 px-4 py-2.5 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                className="w-full rounded-md border-0 px-4 py-2.5 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                 placeholder="Enter UHID..."
                 onChange={(e: any) => searchByUHIDHandler(e)}
               />
@@ -413,7 +413,7 @@ const Mainbody = () => {
           <div className="sm:mt-0 sm:col-span-1 sm:pl-72 right-0 pt-4 ">
             {/* <label class="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
             <button
-              //  onClick={clearFilter}
+              //  onClick={clearFilter()}
               className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
             >
               Reset Filters
