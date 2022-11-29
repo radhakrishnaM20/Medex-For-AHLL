@@ -30,7 +30,7 @@ export const SearchCommandPalette = ({
   const [usersData, setUsersData] = useState([]);
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
-  const [dataFound, setDataFound] = useState("");
+  const [dataFound, setDataFound] = useState(false);
   const [searchedValue, setSearchedValue] = useState("");
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
@@ -50,10 +50,10 @@ export const SearchCommandPalette = ({
       console.log("users data", users);
       setUsersData(users);
       if (users.length >= 1) {
-        setDataFound("Yes");
+        setDataFound(true);
       }
       if (users.length === 0) {
-        setDataFound("No");
+        setDataFound(false);
       }
 
       SetDpPhoto(
@@ -71,10 +71,10 @@ export const SearchCommandPalette = ({
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       setUsersData(users);
       if (users.length >= 1) {
-        setDataFound("Yes");
+        setDataFound(true);
       }
       if (users.length === 0) {
-        setDataFound("No");
+        setDataFound(false);
       }
 
       SetDpPhoto(
@@ -268,7 +268,7 @@ export const SearchCommandPalette = ({
                               ""
                             )}
 
-                            {dataFound === "No" &&
+                            {dataFound === false &&
                               usersData.length == 0 &&
                               searchedValue.length == 10 ? (
                               <div>
