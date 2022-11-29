@@ -15,14 +15,14 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason, 
   setReason,
-  blobUrl,
-  setBlobUrl,
-  refundDetailsBank,
-  setRefundDetailsBank,
-  refundDetailsUpi,
-  setRefundDetailsUpi,
-  refundMode,
-  setRefundMode
+  // blobUrl,
+  // setBlobUrl,
+  // refundDetailsBank,
+  // setRefundDetailsBank,
+  // refundDetailsUpi,
+  // setRefundDetailsUpi,
+  // refundMode,
+  // setRefundMode
 }: any) => {
   const router = useRouter();
   console.log(reason, "reasonnnn");
@@ -74,21 +74,21 @@ const CancelRemarksDialogBox = ({
                             // setCreditAt={setCreditAt}
                             reason={reason}
                             setReason={setReason}
-                            blobUrl={blobUrl}
-                            setBlobUrl={setBlobUrl}
-                            refundDetailsBank={refundDetailsBank}
-                            setRefundDetailsBank={setRefundDetailsBank}
-                            refundDetailsUpi={refundDetailsUpi}
-                            setRefundDetailsUpi={setRefundDetailsUpi}
-                            refundMode={refundMode}
-                            setRefundMode={setRefundMode}
+                            // blobUrl={blobUrl}
+                            // setBlobUrl={setBlobUrl}
+                            // refundDetailsBank={refundDetailsBank}
+                            // setRefundDetailsBank={setRefundDetailsBank}
+                            // refundDetailsUpi={refundDetailsUpi}
+                            // setRefundDetailsUpi={setRefundDetailsUpi}
+                            // refundMode={refundMode}
+                            // setRefundMode={setRefundMode}
                           />
                         ) : null}
                       </div>
                     </Dialog.Title>
                   </div>
                 </div>
-                <div className="mt-5 ml-5 sm:mt-6">
+                <div className="flex justify-center">
                   <button
                     type="button"
                     className={

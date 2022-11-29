@@ -51,8 +51,8 @@ export class DepositStatus {
 }
 
 export class DiscountType {
-  static percentage = "PERCENTAGE";
-  static rupee = "RUPEE";
+  static PERCENTAGE = "PERCENTAGE";
+  static RUPEE = "RUPEE";
 }
 
 export class DiscountApplyingAs {

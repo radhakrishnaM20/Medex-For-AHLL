@@ -340,7 +340,6 @@ const BillCancelAction = ({
         lineItemsSum,
         totalPaymentSum
       );
-alert("yes")
       creditNoteShema.lineItems = cancelledItems?.filter(
         (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       );

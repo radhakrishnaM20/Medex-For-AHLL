@@ -226,8 +226,8 @@ const BillCancelProgress = () => {
     if (cancelledItems.length === 0) {
       itemsData?.map((items: any) => {
         if (
-          items.status === LineItemStatus.CANCEL_REQUESTED &&
-          items.cancelRequestRaised === true
+          items.status === LineItemStatus.CANCEL_REQUESTED 
+          // items.cancelRequestRaised === true
         ) {
           cancelledItems.push(items);
           console.log(cancelledItems, "cancelledItems1");

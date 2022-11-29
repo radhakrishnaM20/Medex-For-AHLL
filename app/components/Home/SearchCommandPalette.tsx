@@ -30,34 +30,31 @@ export const SearchCommandPalette = ({
   const [usersData, setUsersData] = useState([]);
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
-  const [dataFound, setDataFound] = useState("");
+  const [dataFound, setDataFound] = useState(false);
   const [searchedValue, setSearchedValue] = useState("");
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
   const [phnNumber, setPhnNumber] = useState();
 
   const searchingHandler = async (event) => {
-    //console.log(event.target.value,'serached value')
+    
     setQuery(event.target.value);
     setSearchMno(event.target.value);
-    console.log(event.target.value, "event.target.value");
     setPhnNumber(event.target.value);
     setSearchedValue(event.target.value);
 
-    if (event.target.value.length === 10) {
+    if (event.target.value.length === 10 && !isNaN(event.target.value)) {
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
       console.log("users data", users);
-      // const prismUhid = await iamService.GetPrismID(event.target.value);
       setUsersData(users);
       if (users.length >= 1) {
-        setDataFound("Yes");
+        setDataFound(true);
       }
       if (users.length === 0) {
-        setDataFound("No");
+        setDataFound(false);
       }
-
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
@@ -65,7 +62,29 @@ export const SearchCommandPalette = ({
         "../images/df.png"
       );
     }
-    if (event.target.value.length < 10 || event.target.value.length > 10) {
+    else 
+    if(event.target.value.length >10  ){
+      const users = await iamService.searchUserByUhid(
+        event.target.value
+      );
+      console.log("users data", users);
+      // const prismUhid = await iamService.GetPrismID(event.target.value);
+      setUsersData(users);
+      if (users.length >= 1) {
+        setDataFound(true);
+      }
+      if (users.length === 0) {
+        setDataFound(false);
+      }
+
+      SetDpPhoto(
+        users?.data?.user?.appUserInfo?.dp ||
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
+      );
+    }
+    
+    if (event.target.value.length < 10) {
       setUsersData([]);
     }
   };
@@ -249,7 +268,7 @@ export const SearchCommandPalette = ({
                               ""
                             )}
 
-                            {dataFound === "No" &&
+                            {dataFound === false &&
                               usersData.length == 0 &&
                               searchedValue.length == 10 ? (
                               <div>

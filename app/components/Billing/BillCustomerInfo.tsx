@@ -2,9 +2,10 @@ import Router from "next/router";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
-  const getAgeFromEpoch = (date: any) => {
-    const birthYear = new Date(dateNew(date)).getFullYear();
-    return Number(new Date().getFullYear() - birthYear);
+    
+
+  const getAgeFromEpoch = (date:any) => {
+    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   };
   return (
     <div className="border-b border-gray-200 px-4 py-6">
@@ -12,7 +13,8 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Customer</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            {customerDetails?.customerInfo?.fullName} ({getAgeFromEpoch(customerDetails?.customerInfo?.dobInEpoch)}|{" "}
+            {customerDetails?.customerInfo?.fullName} (
+            {getAgeFromEpoch(customerDetails?.customerInfo?.dobInEpoch)} |{" "}
             {customerDetails?.customerInfo?.gender})
           </dd>
         </div>
