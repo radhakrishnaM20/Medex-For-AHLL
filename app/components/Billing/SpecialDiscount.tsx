@@ -4,12 +4,12 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler}:
     const [open,setOpen]=useState(false)
   return (
     <div className=''>
-        <div className='shadow-lg cursor-pointer' onClick={()=>setOpen(true)}>
-        Apply for special discount
+        <div className='shadow-sm  cursor-pointer' onClick={()=>setOpen(true)}>
+         Post Discount
         </div>
         <div>
 
-        <SpecialDiscountModel open={open} setOpen={setOpen} discountFromOrder={discountFromOrder} setDiscountForOrder={setDiscountForOrder} updateHandler={updateHandler} />
+        <SpecialDiscountModel open={open} setOpen={setOpen} ApischemaData={discountFromOrder} setApiSchemaData={setDiscountForOrder} updateHandler={updateHandler} />
         </div>
     </div>
   )

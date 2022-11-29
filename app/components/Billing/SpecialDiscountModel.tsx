@@ -5,12 +5,14 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { DiscountType } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
+import { useEffect } from "react";
 import AlertMesseages from "./AlertMesseages";
 
 
-export default function SpecialDiscountModel({ open, setOpen, discountFromOrder, setDiscountForOrder,updateHandler }: any) {
+export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler }: any) {
   const cancelButtonRef = useRef(null);
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
+  const [goToApproveForPostBillDiscount,setGoToApproveForPostBillDiscount]=useState(false)
   const [alertMessage,setAlertMessage]=useState('')
   const [alertMessageStatus,setAlertMessageStatus]=useState(false)
  
@@ -33,8 +35,8 @@ export default function SpecialDiscountModel({ open, setOpen, discountFromOrder,
  
   const applyForClosedBillDiscount=()=>{
       
-     let tempDiscountInfo={...discountFromOrder}
-        tempDiscountInfo.specailDiscountInfo={
+     let tempApiSchemaData={...ApischemaData}
+        tempApiSchemaData.postBillDiscount={
             discountInfo:{
                 discountType:applyingDiscountInfo.discountType,
                 discountValue:applyingDiscountInfo.discountValue
@@ -44,16 +46,21 @@ export default function SpecialDiscountModel({ open, setOpen, discountFromOrder,
             discountStatus:DiscountStatus.pending
         }
         
-        console.log(tempDiscountInfo,'temp discount info in special')
-        setDiscountForOrder(tempDiscountInfo)
-        updateOrderForSpecialDiscount()
-      setOpen(false)
+        console.log(tempApiSchemaData,'temp discount info in special')
+        setApiSchemaData(tempApiSchemaData)
+        setOpen(false)
+        setGoToApproveForPostBillDiscount(true)
+
   }
 
-  const updateOrderForSpecialDiscount=()=>{
-    alert('calling')
-    updateHandler()
-  }
+
+  useEffect(() => {
+    if(goToApproveForPostBillDiscount){
+      updateHandler()
+    }
+  }, [goToApproveForPostBillDiscount])
+  
+ 
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -87,27 +94,30 @@ export default function SpecialDiscountModel({ open, setOpen, discountFromOrder,
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
-                <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div className="bg-gray-100 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center">
                   <div className="sm:flex sm:items-start">
-                    <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                    <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
                       <Dialog.Title
                         as="h3"
-                        className="text-lg leading-6 font-medium text-gray-900"
+                        className="text-lg leading-6 font-bold    text-gray-900"
                       >
-                        Special Discount
+                        Post Bill Discount
                       </Dialog.Title>
                     </div>
                     <br />
                   
                   </div>
                 </div>
-                <div className="flex px-4 justify-between">
+                <div className="flex px-4 gap-2 justify-between mt-4">
                     <div>
                         <div>
                             Select Discount Type
                         </div>
-                        <div>
-                            <select name="" id="" onChange={(e)=>getDiscountType(e)}>
+                        <div className="mt-2">
+                            <select name="" id="" onChange={(e)=>getDiscountType(e)} 
+                            className="max-w-sm  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                            > 
+                                <option hidden>Select</option>
                                 <option value={DiscountType.PERCENTAGE}>PERCENTAGE (%)</option>
                                 <option value={DiscountType.RUPEE}>RUPEE (₹)</option>
                             </select>
@@ -117,16 +127,18 @@ export default function SpecialDiscountModel({ open, setOpen, discountFromOrder,
                         <div>
                             Add Discount 
                         </div>
-                        <input type="number" onChange={(e)=>getDiscountValue(e)}/>
+                        <input type="number" onChange={(e)=>getDiscountValue(e)}
+                        className="max-w-sm mt-2  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                        />
                     </div>           
                     </div>
-                <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <div className="mt-4 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
                     onClick={() => applyForClosedBillDiscount()}
                   >
-                    Apply
+                    Go To Approve
                   </button>
                 </div>
               </Dialog.Panel>

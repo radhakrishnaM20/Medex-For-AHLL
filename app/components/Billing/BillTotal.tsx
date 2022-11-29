@@ -7,6 +7,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
+import SpecialDiscount from "./SpecialDiscount";
 
 const BillTotal = ({
   tableItemData,
@@ -24,6 +25,7 @@ const BillTotal = ({
   totalRefundedAmount,
   setTotalRefundedAmount,
   cancelledItems,
+  updateHandler
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -32,6 +34,7 @@ const BillTotal = ({
   const [totalDueAmount, setTotalDueAmount] = useState(0);
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+  const [showPostDiscountModel,setShowPostDiscountModel]=useState(false)
 
   const openModel = () => {
     setShowModel(true);
@@ -624,6 +627,10 @@ const BillTotal = ({
     setCheckoutHide(false);
   }
 
+  const displayPostDiscountModel=()=>{
+    setShowPostDiscountModel(true)
+  }
+
   return (
     <>
       <div className="border mb-4 border-b ">
@@ -691,15 +698,30 @@ const BillTotal = ({
                 </span>
                 {totalPaidAmount}
               </div>
+              <div className="ml-8 ">
 
               {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
-                  className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                  className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   View Transactions
                 </div>
               ) : null}
+               {apiSchemaData.status===MedexOrderStatus.CLOSED ? (
+                <div
+                  // onClick={openModel}
+                  className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                >
+                  <SpecialDiscount 
+                  discountFromOrder={apiSchemaData} 
+                  setDiscountForOrder={setApiSchemaData}
+                  updateHandler={updateHandler}
+                  />
+                </div>
+              ) : null}
+              </div>
+
             </dd>
           </div>
 

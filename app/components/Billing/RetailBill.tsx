@@ -41,7 +41,6 @@ import { v4 as uuidv4 } from "uuid";
 import emailService from "../../services/sendemail.service";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import preferences from "../../config/preferences";
-import SpecialDiscount from "./specialDiscount";
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -1914,15 +1913,7 @@ const RetailBill = () => {
             setApiSchemaData={setApiSchemaData}
           />
 
-          {apiSchemaData.status == 'closed' ? 
-          <div className="mt-6">
-            <SpecialDiscount 
-              discountFromOrder={apiSchemaData} 
-              setDiscountForOrder={setApiSchemaData}
-              updateHandler={updateHandler}
-            />
-          </div>:null
-          }
+   
           </div>
 
           {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
@@ -1990,6 +1981,7 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
+            updateHandler={updateHandler}
           />
 
 
