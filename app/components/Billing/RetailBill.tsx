@@ -1288,8 +1288,8 @@ const RetailBill = () => {
     //   }
     // });
 
-    console.log(tempTableItemData, "tempTable itemd data");
-
+    console.log(itemsFromRateCard, "tempTable itemd data");
+    let priceOfItemLessThanDiscount=false
     // setTableItemData(tempTableItemData);
 
     tempTableItemData = tableItemData?.map((res) => {
@@ -1304,19 +1304,34 @@ const RetailBill = () => {
           console.log(tempTableItemData, "temp table item data");
           setTableItemData(tempTableItemData);
         } else if(item?.discountInfo?.discountType === DiscountType.RUPEE) {
-                let priceOfItemLessThanDiscount=false
+             
                 let tempPriceAfterDiscount=res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
 
                 if(tempPriceAfterDiscount<0){
-                  res.priceAfterDiscount=res.netValue
-                  res.totalAfterDiscount=res.netValue
-                  res.discountInfo.discount=0
-                  res.discountInfo.discountType=DiscountType.RUPEE
+                  
+                  itemsFromRateCard?.map((rateCardItem:any)=>{
+                    console.log(rateCardItem,res,'checking response')
+                    if(rateCardItem?.sku?.skuId==res.itemId && rateCardItem?.rateCardId==res?.rateCardInfo?.rateCardId ){
+
+                      res.discountInfo.discount=rateCardItem?.sku?.discountPercent
+                      res.discountInfo.discountType=DiscountType.PERCENTAGE
+                      res.priceAfterDiscount=rateCardItem?.sku?.discountPercent  ?
+                      (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
+                        (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
+                          rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
+                    }
+                  })
+
+                  // res.priceAfterDiscount=res.netValue
+                  // res.totalAfterDiscount=res.netValue
+                  // res.discountInfo.discount=0
+                  // res.discountInfo.discountType=DiscountType.RUPEE
                   priceOfItemLessThanDiscount=true
 
                 }
                 else{
                   res.priceAfterDiscount=tempPriceAfterDiscount
+                  priceOfItemLessThanDiscount=false
                 }
 
 
@@ -1325,25 +1340,32 @@ const RetailBill = () => {
             // }else{
             //   res.priceAfterDiscount=tempPriceAfterDiscount
             // }
-            if(priceOfItemLessThanDiscount){
-              setAlertMessageForDisocunt('Discount not applicable for items which has less price than discount')
-              setAlertMessageStatusForDisocunt(true)
-            }
+          
           setTableItemData(tempTableItemData);
         }
       }
     });
-    apiSchemaData.discountInfo = {
-      planId: item?.planId,
-      planCategory: item?.planCatagory,
-      planName: item?.planName,
-      discountInfo: {
-        discountType: item?.discountInfo?.discountType,
-        discountValue: item?.discountInfo?.discountValue,
-      },
-      isApprovalRequired: item?.isApprovalRequired,
-      isDocumentsRequired: item?.isDocumentsRequired,
-    };
+    if(!priceOfItemLessThanDiscount){
+      apiSchemaData.discountInfo = {
+        planId: item?.planId,
+        planCategory: item?.planCatagory,
+        planName: item?.planName,
+        discountInfo: {
+          discountType: item?.discountInfo?.discountType,
+          discountValue: item?.discountInfo?.discountValue,
+        },
+        isApprovalRequired: item?.isApprovalRequired,
+        isDocumentsRequired: item?.isDocumentsRequired,
+      };
+      setDiscountInfo(item);
+    }
+   
+    if(priceOfItemLessThanDiscount){
+      setAlertMessageForDisocunt('Discount not applicable for items which has less price than discount')
+      setAlertMessageStatusForDisocunt(true)
+      setDiscountInfo([])
+      apiSchemaData.discountInfo={}
+    }
     // console.log(item, "discount info in apply discount");
     if (item?.isApprovalRequired === true) {
       item.discountStatus = DiscountStatus.pending;
@@ -1352,7 +1374,7 @@ const RetailBill = () => {
       item.discountStatus = DiscountStatus.canProceed;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
-    setDiscountInfo(item);
+    
     setApiSchemaData(apiSchemaData);
   };
 
@@ -1704,14 +1726,15 @@ const RetailBill = () => {
       // };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItemsSchema.discountInfo.discountType =
-          apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItemsSchema.discountInfo.discount =
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+       
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
           DiscountType.PERCENTAGE
         ) {
+          lineItemsSchema.discountInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType;
+        lineItemsSchema.discountInfo.discount =
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           lineItemsSchema.priceAfterDiscount =
             lineItemsSchema.unitPrice * lineItemsSchema.quantity -
             (lineItemsSchema.unitPrice *
@@ -1719,7 +1742,14 @@ const RetailBill = () => {
               apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
               100;
               // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
-        } else {
+        } else if(  apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType.RUPEE) {
+            
+            console.log(apiSchemaData?.discountInfo?.discountInfo?.discount,items?.sku?.skuPrice,'comming in rupee')
+          lineItemsSchema.discountInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType;
+        lineItemsSchema.discountInfo.discount =
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           const tempPriceAfterDiscount= lineItemsSchema.unitPrice * lineItemsSchema.quantity -
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
           if(tempPriceAfterDiscount<0){
@@ -1773,7 +1803,8 @@ const RetailBill = () => {
 
   // console.log(discountInfo, " discount info");
   // console.log(apiSchemaData, "dataaapiii")
-
+  console.log(itemsFromRateCard,'rate card items');
+  
   return (
     <>
       <div>
