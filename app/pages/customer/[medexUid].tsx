@@ -318,7 +318,7 @@ export default function MedexUid() {
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
                     <div className="sm:col-span-1">
                       <dt className="text-sm font-medium text-gray-500">
-                        Sponsor Name
+                        Sponsor Name/TPA Details
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900">
                         {medexUser?.employerInfo?.employerName}

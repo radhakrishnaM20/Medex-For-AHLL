@@ -283,11 +283,25 @@ const RetailBill = () => {
       tempAllRateCards
     );
     const tempAllRateCardItems=[]
-    skuFromRateCards?.data?.rateCards?.map((rateCard)=>{
-        rateCard?.skus?.map((items)=>{
-          tempAllRateCardItems.push(items)
-        })
-    })
+    
+
+    skuFromRateCards?.data?.rateCards?.map((item: any) => {
+      item?.skus?.map((sku: any) => {
+        const skuSchema = {
+          clientId: item?.clientId,
+          clientName: item?.clientName,
+          effectiveFrom: item?.effectiveFrom,
+          effectiveTo: item?.effectiveTo,
+          isActive: item?.isActive,
+          rateCardId: item?.rateCardId,
+          rateCardName: item?.rateCardName,
+          sku: sku,
+        };
+        tempAllRateCardItems.push(skuSchema);
+      });
+    });
+    console.log(skuFromRateCards,'skuFromRateCardsskuFromRateCards');
+    
     setAllItemsFromRateCard(tempAllRateCardItems)
    
     console.log(tempAllRateCardItems,'in a single array approval page')
@@ -730,16 +744,20 @@ const RetailBill = () => {
     // });
     allItemsFromRateCard?.map((rateCardItems)=>{
       apiSchemaData?.lineItems?.map((lineitems:any)=>{
-        if(rateCardItems?.skuId==lineitems?.itemId){
-          lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
-          lineitems.priceAfterDiscount=  (rateCardItems?.skuPrice * rateCardItems?.skuQuantity - (rateCardItems?.skuPrice * rateCardItems?.skuQuantity * rateCardItems?.discountPercent) / 100) 
-          lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.discountPercent/100)
+        console.log(rateCardItems,'comparing two items from items')
+        if(rateCardItems?.sku?.skuId==lineitems?.itemId && rateCardItems?.rateCardId==lineitems?.rateCardInfo?.rateCardId){
+         
+          // lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
+          lineitems.priceAfterDiscount=  (rateCardItems?.sku?.skuPrice * rateCardItems?.sku?.skuQuantity - (rateCardItems?.sku?.skuPrice * rateCardItems?.sku?.skuQuantity * rateCardItems?.sku?.discountPercent) / 100) 
+          lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.sku?.discountPercent/100)
           lineitems.totalAfterDiscount=lineitems.priceAfterDiscount+lineitems.taxAfterDiscount
+          lineitems.discountInfo.discount=rateCardItems?.sku?.discountPercent
+          lineitems.discountInfo.discountType=DiscountType.PERCENTAGE
         }
       })
     })
-    console.log(apiSchemaData.lineItems,'passing line items to reject')
     setApiSchemaData(apiSchemaData);
+    console.log(apiSchemaData,'passing line items to reject')
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",

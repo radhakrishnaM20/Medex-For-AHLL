@@ -374,9 +374,9 @@ const CreditNotePdf = ({
                 <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Name
                 </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                {/* <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
-                </div>
+                </div> */}
                 <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Amount
                 </div>
@@ -388,9 +388,9 @@ const CreditNotePdf = ({
                 <div className="ml-2 w-32 font-serif text-s text-start">
                   {creditNote?.creditTo?.name}
                 </div>
-                <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
+                {/* <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
                   {creditNote?.creditTo?.refundMode}
-                </div>
+                </div> */}
                 <div className="ml-4 text-s font-serif text-right">
                   {creditNote?.totalAmount}
                 </div>

@@ -10,6 +10,7 @@ import Slider from "../slider";
 import TaxModal from "../TaxModal";
 import CustomAttributes from "../customAtrributesSlider";
 import { Sku_Type } from "../../../models/MedexSku";
+import RetailPackageSlider from "../RetailPackageSlider";
 
 let corpTaxAmountSum = 0;
 
@@ -40,6 +41,8 @@ const RetailItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
+  const [retailPackageSlider,setRetailPackageSlider]=useState(false)
+  const [retailPackageInclusion,setRetailPackageInclusion]=useState([])
   const openTaxModal = () => {
     setopen(true);
   };
@@ -309,6 +312,10 @@ const RetailItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
+  const showRetailPackageSlider = (contest:any)=>{
+    setRetailPackageSlider(true)
+    setRetailPackageInclusion(contest)
+  }
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
     setCustomAttributes(contest);
@@ -555,7 +562,7 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest.inclusions.length  ? (
                                   <a
-                                    onClick={(e) => showSlider(contest)}
+                                    onClick={(e) => showRetailPackageSlider(contest)}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
@@ -691,7 +698,17 @@ const RetailItemsList = ({
                             disabled={!contest?.isHomeCollectionApplicable || !(ApiData.status==MedexOrderStatus.OPEN || ApiData.status==MedexOrderStatus.NEW)} 
                             defaultChecked={contest?.collectSampleFromHome}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
                           </td> : 
-                          <td className="pl-4 text-left">
+                         contest.inclusions.length ? 
+                         <td>
+                             <td className="pl-4 text-left" >
+                            <a 
+                             onClick={(e) => showRetailPackageSlider(contest)}
+                             className=" text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                              >--</a>
+                          </td>
+                         </td>
+                         :
+                          <td className="pl-4 text-left" >
                             --
                           </td>
                           }
@@ -987,6 +1004,14 @@ const RetailItemsList = ({
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>
+      <RetailPackageSlider 
+        show={retailPackageSlider}
+        setShow={setRetailPackageSlider}
+        inclusions={retailPackageInclusion}
+        tableItemData={tableItemData}
+        setTableItemData={setTableItemData}
+        ApiData={ApiData}
+      />
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
       {alertMessageStatus ? (
         <AlertMesseages
