@@ -41,6 +41,7 @@ import { v4 as uuidv4 } from "uuid";
 import emailService from "../../services/sendemail.service";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import preferences from "../../config/preferences";
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -1123,6 +1124,7 @@ const RetailBill = () => {
       // createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
+      UpdateOrdersData();
     }
   };
 
@@ -1966,6 +1968,13 @@ const RetailBill = () => {
               setItemsFromRateCard={setItemsFromRateCard}
             />
           ) : null}
+
+          {apiSchemaData?.postBillDiscount ? 
+            <PostBillDiscountDetails 
+            apiSchemaData={apiSchemaData}
+            /> 
+            : null
+          }
 
           <BillTotal
             apiSchemaData={apiSchemaData}

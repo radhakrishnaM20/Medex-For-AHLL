@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import SpecialDiscountModel from './specialDiscountModel'
+import SpecialDiscountModel from './SpecialDiscountModel'
 function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler}:any) {
     const [open,setOpen]=useState(false)
   return (
@@ -8,7 +8,6 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler}:
          Post Discount
         </div>
         <div>
-
         <SpecialDiscountModel open={open} setOpen={setOpen} ApischemaData={discountFromOrder} setApiSchemaData={setDiscountForOrder} updateHandler={updateHandler} />
         </div>
     </div>
