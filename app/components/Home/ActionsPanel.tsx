@@ -15,9 +15,10 @@ import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
 import { useRouter } from 'next/router'
-import ahllbillingPrefernceService from "../../services/preferenceService";
 import { useAppSelector } from "../../redux/hooks";
 import config from "../../config";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 
 const actions = [
@@ -140,8 +141,8 @@ console.log(loggedInUser,'loggedInUserloggedInUser')
   },[exchangeToken])
 
   const getScopesFromPreference=async()=>{
-    const getScopes=await ahllbillingPrefernceService.getAhllAppScopes()
-    const scopesFromPreference=getScopes?.data?.preference?.preferenceInfo?.appScopes
+    const getScopes=await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
+    const scopesFromPreference=getScopes?.preferenceInfo?.appScopes
     const firstScopesToDisplay:any=[]
     const secondaryScopesToDisplay:any=[]
     actions.map((frstAction)=>{

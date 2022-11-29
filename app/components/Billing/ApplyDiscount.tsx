@@ -3,11 +3,9 @@ import React from "react";
 import { useState, useEffect } from "react";
 import {
   DiscountStatus,
-  DiscountType,
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-import { CheckIcon } from "@heroicons/react/solid";
 import Fuse from "fuse.js";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -15,10 +13,8 @@ import AlertMesseages from "./AlertMesseages";
 import MedexCombobox from "../../utilities/combobox";
 import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
-import loggedInUser from "../../redux/slices/loggedInUser";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import ahllbillingPrefernceService from "../../services/preferenceService";
 
 function ApplyDiscount({
   discountInfo,
@@ -50,7 +46,6 @@ function ApplyDiscount({
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-
     const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
@@ -181,7 +176,7 @@ function ApplyDiscount({
 
   const getDiscountPlan=async(item:any)=>{
     console.log(item,"on select of disocunt")
-    const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(item?.planId)
+    const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
     console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
     applyDiscount(getPlan?.data?.discountPlan)
   }

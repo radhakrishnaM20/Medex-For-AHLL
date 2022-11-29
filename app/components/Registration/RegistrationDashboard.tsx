@@ -18,6 +18,8 @@ import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { useAppSelector } from "../../redux/hooks";
 import communicationService from "../../services/communication.service";
+import usersService from "../../services/users.service";
+import sponsorsService from "../../services/sponsors.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -51,7 +53,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
-  const [usersData, setUsersData] = useState([]);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
@@ -189,10 +190,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       prismPreference?.preferenceInfo?.isRequired &&
       router?.query?.userPhoneNumber
     ) {
-      await iamService.pushPatientToPrism(schemaPassing);
+      await usersService.pushPatientToPrism(schemaPassing);
     }
 
-    const addUser = await iamService.addUser(schemaPassing);
+    const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
@@ -551,7 +552,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   useEffect(() => {
     (async () => {
-      const sponsors = await iamService.getCorporates();
+      const sponsors = await sponsorsService.getEmployers();
       setSponsorsList(sponsors?.data?.employers);
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
@@ -560,11 +561,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       console.log(prismPreference, "prism data ");
       setPrsimPreference(prismPreference);
-
-      const phoneNumber = await iamService.searchUserByPhoneNumber(
-        PREFERENCE_TYPES.BILLING
-      );
-      setUsersData(phoneNumber);
 
       const paymentPreference = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_REGISTRATION_FEE
@@ -629,7 +625,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const getDetailsByUhid = async (uhid: any) => {
-    const patient = await iamService.getUserByUHID(uhid);
+    const patient = await usersService.getUserByUHID(uhid);
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -653,7 +649,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
     const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
-    const patient = await iamService.getUserByUHID(uhid);
+    const patient = await usersService.getUserByUHID(uhid);
 
     if (!patient) {
       setPrismUHID(uhid);

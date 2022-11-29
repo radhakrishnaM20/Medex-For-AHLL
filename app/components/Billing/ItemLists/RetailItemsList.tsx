@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { log, table } from "console";
 import {
   DiscountType,
   LineItemStatus,
@@ -9,7 +8,6 @@ import {
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
 import TaxModal from "../TaxModal";
-import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
 import { Sku_Type } from "../../../models/MedexSku";
 

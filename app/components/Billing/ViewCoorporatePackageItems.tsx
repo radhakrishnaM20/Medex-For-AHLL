@@ -1,5 +1,4 @@
-import { MedexOrderType } from "../../models/MedexOrder";
-import content from "../../services/content.service";
+
 
 function ViewCorporatePackageItems({ inclusions }: any) {
   console.log(inclusions,`inclusions`)

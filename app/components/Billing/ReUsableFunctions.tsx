@@ -1,8 +1,8 @@
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 
 //================ GetServiceByStaus Function Starts=============//
 export const getServiceStatus = async (id: any, facilityId: any) => {
-  const orderStatus = await AHLLBilling.getOrderByStatus(id, facilityId).then(
+  const orderStatus = await ordersService.getOrderByStatus(id, facilityId).then(
     (response) => {
       if (response.status === 200) {
         const responseData = JSON.parse(JSON.stringify(response.data));
@@ -16,7 +16,7 @@ export const getServiceStatus = async (id: any, facilityId: any) => {
 
 //================ get Orders By order Id  Function Starts { Still Didint Use The Code In Main  }=============//
 export const getOrdersByOrderId = async (orderId: any, facilityId: any) => {
-  const getOrderByOrderId = await AHLLBilling.getOrderByOrderId(
+  const getOrderByOrderId = await ordersService.getOrderByOrderId(
     orderId,
     facilityId
   ).then((res) => {

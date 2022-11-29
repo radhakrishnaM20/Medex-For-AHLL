@@ -1,7 +1,7 @@
 //@ts-noCheck
 import React from 'react'
 import { useEffect, useState } from "react";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -15,8 +15,8 @@ const CustomPriceRemarks = ({
   );
     console.log(ApiData, "api data in custom price remarks page");
     useEffect(() => {
-      const data = ahllbillingService
-        .getOrderByOrderIdwithToken(
+      const data = ordersService
+        .getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         

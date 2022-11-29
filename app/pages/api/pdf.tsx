@@ -1,6 +1,6 @@
 import { NextApiHandler } from "next";
 import puppeteer from "puppeteer";
-import ahllbillingService from "../../services/ahllbilling.service";
+import configService from "../../config";
 const Handler: NextApiHandler = async (_req, res) => {
   let orderId = "72bfb6fe-0177-4222-84b4-edd33a3f21a6";
   let exchangeToken =
@@ -11,7 +11,7 @@ const Handler: NextApiHandler = async (_req, res) => {
   const page = await browser.newPage();
 
   await page.goto(
-    `${ahllbillingService.getAHLLUrl()}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${PaymentId}`
+    `${configService.getAHLLUrl()}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${PaymentId}`
   );
   await page.emulateMediaType("screen");
 

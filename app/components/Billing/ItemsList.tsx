@@ -1,17 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { log, table } from "console";
-import {
-  DiscountType,
-  LineItemStatus,
-  MedexOrderStatus,
-  MedexOrderType,
-} from "../../models/MedexOrder";
-import AlertMesseages from "./AlertMesseages";
-import Slider from "./slider";
-import TaxModal from "./TaxModal";
+import {MedexOrderType} from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
-import CustomAttributes from "./customAtrributesSlider";
-import RetailBill from "./DiscountAprrovalPage";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
 import CustomItemsList from "./ItemLists/CustomItemsList";

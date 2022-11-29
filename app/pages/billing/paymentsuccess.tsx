@@ -1,10 +1,11 @@
 // @ts-nocheck
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
-import AppUserId from "../../services/getAppUserId.service";
 import DailogBox from "../../components/Billing/DailogBox";
+import usersService from "../../services/users.service";
+import checkoutService from "../../services/checkout.service";
 
 const PaymentSuccess = () => {
   const router = useRouter();
@@ -23,7 +24,7 @@ const PaymentSuccess = () => {
   let gatewayName = "";
 
   const getPaymentDetailsByMedexOrder = async (checkoutId: any) => {
-    const GettingAxios = await AHLLBilling.checkoutByCheckoutId(checkoutId,router?.query?.authToken);
+    const GettingAxios = await checkoutService.checkoutByCheckoutId(checkoutId,router?.query?.authToken);
     //console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
     // GettingAxios?.data?.checkout?.map((checkouts: any) => {
@@ -41,7 +42,7 @@ const PaymentSuccess = () => {
   };
 
   const getAppUserId = async (patientId: any, checkoutData: any) => {
-    const getUserData = await AppUserId.getAppUserInfo(patientId);
+    const getUserData = await usersService.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
     updateHandler(checkoutData, getUserData?.data?.user);
@@ -83,7 +84,7 @@ const PaymentSuccess = () => {
     };
     //medexOrderId: router?.query?.medexOrderId,
     console.log(apiSchema, loggedInUser, "apischema");
-    AHLLBilling.updateTransactionInfoBycheckoutId(apiSchema,router?.query?.authToken).then((res) => {
+    ordersService.updateTransactionInfoBycheckoutId(apiSchema,router?.query?.authToken).then((res) => {
       console.log(res, "<=======Response from post");
       router.push("openBill");
     });

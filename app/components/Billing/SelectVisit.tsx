@@ -4,6 +4,8 @@ import { Fragment, useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
 import { useRouter } from "next/router";
 import { CheckCircleIcon } from "@heroicons/react/solid";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
 
 const SelectVisit = ({
   open,
@@ -52,13 +54,10 @@ const SelectVisit = ({
   };
 
   const getConsultationRateCards = async () => {
-    const getRateCards = await iamService.getConsultationRateCards();
-    console.log(
-      getRateCards?.data?.preference?.preferenceInfo?.rateCards,
-      "rate card info for consultation"
-    );
+    const getRateCards = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CONSULTATION_RATE_CARDS);
+
     let passingRateCards;
-    getRateCards?.data?.preference?.preferenceInfo?.rateCards?.map(
+    getRateCards?.preferenceInfo?.rateCards?.map(
       (id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length
@@ -70,7 +69,7 @@ const SelectVisit = ({
       }
     );
 
-    const doctorFromIam = await iamService.getDoctorByText(
+    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       ""
     );
@@ -96,7 +95,7 @@ const SelectVisit = ({
     e.preventDefault();
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
-    const doctorFromIam = await iamService.getDoctorByText(
+    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIds,
       e.target.value
     );

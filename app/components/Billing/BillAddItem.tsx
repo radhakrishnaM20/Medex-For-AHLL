@@ -7,6 +7,9 @@ import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderType } from "../../models/MedexOrder";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -107,9 +110,9 @@ const BillAddItem = ({
     console.log("body for sku", data);
 
     if (serviceGroup || serviceSubGroup) {
-      const list = await skuservice.skuDataByGroupAndSubGroup(data);
-      console.log(list?.data, "data from text and dropdowns ");
-      setFilterData(list?.data?.skus);
+      // const list = await skuservice.skuDataByGroupAndSubGroup(data);
+      // console.log(list?.data, "data from text and dropdowns ");
+      // setFilterData(list?.data?.skus);
     } else {
       const list = await skuservice.skuDataByTextOrCode(e);
       console.log(list?.data?.skus, "data from text in console");
@@ -137,18 +140,18 @@ const BillAddItem = ({
   );
   console.log(loggedInUser, `loggedInUserloggedInUser`);
   const gettingRateCardList = async () => {
-    const rateCards: any = await skuservice.getRateCardFromPreference();
+    const rateCards: any = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS);
     console.log(
-      rateCards?.data?.preference?.preferenceInfo?.rateCards,
+      rateCards?.preferenceInfo?.rateCards,
       rateCardId?.data?.facility?.[0]?.rateCardInfo,
       "calling rate card from preference"
     );
-    setRateCardIds(rateCards?.data?.preference?.preferenceInfo?.rateCards);
+    setRateCardIds(rateCards?.preferenceInfo?.rateCards);
     setAllRateCardForFilter(
-      rateCards?.data?.preference?.preferenceInfo?.rateCards
+      rateCards?.preferenceInfo?.rateCards
     );
     allSkusFromRateCards(
-      rateCards?.data?.preference?.preferenceInfo?.rateCards
+      rateCards?.preferenceInfo?.rateCards
     );
     //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
@@ -165,7 +168,7 @@ const BillAddItem = ({
     getRateCardIds?.map((rateCardIds: any) => {
       collectRateCardId.push(rateCardIds.rateCardId);
     });
-    const skuFromRateCards = await skuservice.allRateCardSkus(
+    const skuFromRateCards = await ratecardService.allRateCardSkus(
       collectRateCardId
     );
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
@@ -212,7 +215,7 @@ const BillAddItem = ({
 
       console.log(contentData, "rate card id in filter");
 
-      const getRateCardSkuGroup = await skuservice.rateCardSkuGroup(
+      const getRateCardSkuGroup = await ratecardService.rateCardSkuGroup(
         collectRateCardId
       );
       console.log(collectRateCardId, "collectRateCardId fpr grpi[");
@@ -251,7 +254,7 @@ const BillAddItem = ({
   console.log(serviceGroups1, `servicegroups1`);
   //=======================api call for service sub Group dropdown=======================
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
-    const callingSubGroup = await skuservice.rateCardSkuSubGroup(
+    const callingSubGroup = await ratecardService.rateCardSkuSubGroup(
       collectRateCardId,
       serviceGroup
     );
@@ -282,7 +285,7 @@ const BillAddItem = ({
     serviceInput: any,
     serviceSubGroup: any
   ) => {
-    const rateCardSku: any = await skuservice.rateCardSkuByText(
+    const rateCardSku: any = await ratecardService.rateCardSkuByText(
       collectRateCardId,
       serviceGroup,
       serviceSubGroup,
@@ -371,7 +374,7 @@ const BillAddItem = ({
   };
 
   const settingAllRateCard = async () => {
-    const getRateCardSku = await skuservice.rateCardSkuByText(
+    const getRateCardSku = await ratecardService.rateCardSkuByText(
       collectRateCardId,
       serviceGroup,
       serviceSubGroup,

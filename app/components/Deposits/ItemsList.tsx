@@ -1,7 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import rateCard from "../../pages/billing/rateCard";
 import DepositPackageSlider from "./DepositPackageSlider";
 import { DepositStatus } from "../../models/MedexOrder";
 

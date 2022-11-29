@@ -2,7 +2,6 @@ import React from "react";
 import { useState } from "react";
 import { useEffect } from "react";
 import { optionHandler } from "./ReUsableFunctions";
-import itemMaster from "../../services/content.service";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";

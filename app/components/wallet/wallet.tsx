@@ -5,7 +5,7 @@ import { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
-import AHLLBilling from "../../services/ahllbilling.service";
+import checkoutService from "../../services/checkout.service";
 
 const Wallet = ({ medexUser }: any) => {
 
@@ -130,11 +130,11 @@ const Wallet = ({ medexUser }: any) => {
     const createPaymentOrder = async () => {
 
         setLoading(true);
-        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             console.log(res, "responseAAAAA")
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    let razorpayLink = checkoutService.connectRazorpaygateway(
                         res?.data?.checkoutId,
                         String(patientNumber),
                         medexUser?.appUserInfo?.email,

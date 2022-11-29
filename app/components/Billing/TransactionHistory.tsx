@@ -1,10 +1,6 @@
 import React, { useState } from "react";
-import jsPDF from "jspdf";
 import router, { useRouter } from "next/router";
-import ahllbillingService from "../../services/ahllbilling.service";
 import CashTransactionPop from "../Utility/CashTransactionPop";
-import cashPdf from "../../pages/print/cashPdf";
-import { Printer } from "heroicons-react";
 
 function TransactionHistory({ apiSchemaData }: any) {
   const [paymentId, setPaymentId] = useState();

@@ -10,6 +10,9 @@ import skuservice from "../../services/sku.service";
 import { useAppSelector } from "../../redux/hooks";
 import Slider from "./slider";
 import AlertMesseages from "../Billing/AlertMesseages";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -47,14 +50,14 @@ const BillAddItem = ({
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
   const preferenceList = async (e: any) => {
-    const prefList = await skuservice.getRateCardFromPreference();
-    prefList.data?.preference?.preferenceInfo?.rateCards?.map(
+    const prefList = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS);
+    prefList?.preferenceInfo?.rateCards?.map(
       (rateCardres: any) => {
         rateCardIdList.push(rateCardres?.rateCardId);
         setRateCardIdList(rateCardIdList);
       }
     );
-    const rateCardListDataHandler: any = await skuservice.rateCardSkuByText(
+    const rateCardListDataHandler: any = await ratecardService.rateCardSkuByText(
       rateCardIdList,
       "",
       "",

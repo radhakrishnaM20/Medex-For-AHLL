@@ -1,11 +1,9 @@
-import router from "next/router";
+
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { saveAs } from "file-saver";
-import moment from "moment";
-import { async } from "rxjs";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -48,7 +46,7 @@ const EstimatePdf = ({
   useEffect(() => {
     if (router.query?.orderID) {
       const data = async () => {
-        const res = await ahllbillingService.getOrderByOrderIdwithToken(
+        const res = await ordersService.getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
@@ -58,7 +56,7 @@ const EstimatePdf = ({
       data();
     } else {
       const data = async () => {
-        const res = await ahllbillingService.getOrderByOrderIdwithToken(
+        const res = await ordersService.getOrderByOrderId(
           orderID,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken

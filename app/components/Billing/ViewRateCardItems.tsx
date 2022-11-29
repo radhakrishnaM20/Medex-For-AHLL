@@ -1,5 +1,4 @@
-import { MedexOrderType } from "../../models/MedexOrder";
-import content from "../../services/content.service";
+
 
 function ViewRateCardItems({ retailRateCard }: any) {
   console.log(retailRateCard, "viewAllItems");

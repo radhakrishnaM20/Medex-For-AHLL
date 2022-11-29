@@ -2,7 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { saveAs } from "file-saver";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
@@ -36,8 +36,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   useEffect(() => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
-      await ahllbillingService
-        .getOrderByOrderIdwithToken(
+      await ordersService
+        .getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken

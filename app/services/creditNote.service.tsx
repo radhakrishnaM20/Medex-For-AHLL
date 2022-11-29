@@ -3,14 +3,14 @@ import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class CreditNoteService {
-  employerConfig = configService.orders();
+  ordersConfig = configService.orders();
 
   constructor() { }
 
   createCreditNote(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.createCreditNote}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.createCreditNote}`,
       data,
     });
   }
@@ -18,21 +18,21 @@ class CreditNoteService {
   creditNoteList(facilityID: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.crditNoteList}/${facilityID}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.crditNoteList}/${facilityID}`,
     });
   }
 
   getCreditNoteByCrditNoteId(facilityId: any, creditNoteId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getCreditNoteByCrditNoteId}/${facilityId}?creditNoteId=${creditNoteId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNoteByCrditNoteId}/${facilityId}?creditNoteId=${creditNoteId}`,
     });
   }
 
   getCreditnoteByPatientId(facilityId: any, patientId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getCreditNoteByPatientId}/${facilityId}?patientId=${patientId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNoteByPatientId}/${facilityId}?patientId=${patientId}`
     })
   }
   
@@ -46,7 +46,7 @@ class CreditNoteService {
              }
       return axios({
         method: HTTP_METHODS.GET,
-        url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.creditnoteByOrderId}/${orderId}`,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.creditnoteByOrderId}/${orderId}`,
         headers,
       });
   }

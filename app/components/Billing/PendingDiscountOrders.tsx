@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import AhllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
@@ -16,7 +16,7 @@ function PendingDiscountOrders() {
   const getOrdersData = async () => {
     setLoading(true);
     const getPendingDiscountOrders =
-      await AhllbillingService.getOrderByDiscountStatus();
+      await ordersService.getOrderByDiscountStatus();
     setGetOrders(getPendingDiscountOrders?.data?.order);
     setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
     console.log(getPendingDiscountOrders);
