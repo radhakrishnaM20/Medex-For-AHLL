@@ -249,7 +249,7 @@ const BillActionCenter = ({
   };
 
 
-  const data = () =>{ ahllbillingService
+  const data = () =>{ ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");

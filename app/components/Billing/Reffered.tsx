@@ -5,7 +5,6 @@ import { optionHandler } from "./ReUsableFunctions";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import { stringify } from "querystring";
 import referralService from "../../services/referrals.service";
 
 function classNames(...classes: any) {
