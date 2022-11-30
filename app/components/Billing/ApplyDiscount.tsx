@@ -33,7 +33,7 @@ function ApplyDiscount({
   setMappedItems,
   disable,
   itemsFromRateCard,
-  setItemsFromRateCard
+  setItemsFromRateCard,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -51,14 +51,16 @@ function ApplyDiscount({
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-
-    const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
+    const discountPlans =
+      (
+        await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.DISCOUNT_PLANS
+        )
+      )?.preferenceInfo?.plans ?? [];
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
   };
-
-
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -112,66 +114,76 @@ function ApplyDiscount({
   }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
 
   console.log(passUrlForMedex, "pass url");
-  console.log(itemsFromRateCard,"itemsFromRateCarditemsFromRateCard");
+  console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
-    
     apiSchemaData.discountInfo = {};
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
-    
-    
-    itemsFromRateCard?.map((rateCardItem)=>{
-      tempTableItemData?.map((tableItems)=>{
-        console.log(rateCardItem,'all ids getting');
-        console.log(rateCardItem?.sku?.discountPercent  ?
-          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
-            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
-              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice,'calculatin clrearsd');
-        if(rateCardItem?.sku?.skuId===tableItems?.itemId  && rateCardItem?.rateCardId===tableItems?.rateCardInfo?.rateCardId){
-          
-          
-          tableItems.discountInfo.discount= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:0
-          tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
-          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
-            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
-              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
-        }
-      })
-    })
 
-    console.log(tempTableItemData,"temp data after delete")
-    setTableItemData(tempTableItemData)
+    itemsFromRateCard?.map((rateCardItem) => {
+      tempTableItemData?.map((tableItems) => {
+        console.log(rateCardItem, "all ids getting");
+        console.log(
+          rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
+                (rateCardItem?.sku?.skuPrice *
+                  rateCardItem?.sku?.skuQuantity *
+                  rateCardItem?.sku?.discountPercent) /
+                  100
+            : rateCardItem?.sku?.skuPrice,
+          "calculatin clrearsd"
+        );
+        if (
+          rateCardItem?.sku?.skuId === tableItems?.itemId &&
+          rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
+        ) {
+          tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.discountPercent
+            : 0;
+          tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
+              (rateCardItem?.sku?.skuPrice *
+                rateCardItem?.sku?.skuQuantity *
+                rateCardItem?.sku?.discountPercent) /
+                100
+            : rateCardItem?.sku?.skuPrice;
+        }
+      });
+    });
+
+    console.log(tempTableItemData, "temp data after delete");
+    setTableItemData(tempTableItemData);
 
     setDiscountInfo([]);
-  //  const passTempTableItemData= tempTableItemData?.map((item: any) => {
-  //     if (Number(item?.discountInfo?.discount) > 0) {
-  //       // item.discount = 0;
-  //       item.priceAfterDiscount = item.price;
-  //       item.totalAfterDiscount = item.netValue;
-  //       item.taxAfterDiscount = item.taxAmount;
-  //       item.discountInfo.discount=0
-  //     }
+    //  const passTempTableItemData= tempTableItemData?.map((item: any) => {
+    //     if (Number(item?.discountInfo?.discount) > 0) {
+    //       // item.discount = 0;
+    //       item.priceAfterDiscount = item.price;
+    //       item.totalAfterDiscount = item.netValue;
+    //       item.taxAfterDiscount = item.taxAmount;
+    //       item.discountInfo.discount=0
+    //     }
 
-  //     return item
-  //   });
+    //     return item
+    //   });
 
-  // const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
-  //     if (Number(item?.discountInfo?.discount) > 0) {
-  //       // item.discount = 0;
-  //       item.priceAfterDiscount = item.price;
-  //       item.totalAfterDiscount = item.netValue;
-  //       item.taxAfterDiscount = item.taxAmount;
-  //       item.discountInfo.discount=0
-  //     }
-  //     return item
-  //   });
+    // const passTempMappedTableItemData=  tempMappedItemData?.map((item: any) => {
+    //     if (Number(item?.discountInfo?.discount) > 0) {
+    //       // item.discount = 0;
+    //       item.priceAfterDiscount = item.price;
+    //       item.totalAfterDiscount = item.netValue;
+    //       item.taxAfterDiscount = item.taxAmount;
+    //       item.discountInfo.discount=0
+    //     }
+    //     return item
+    //   });
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
 
     // setTableItemData(passTempTableItemData);
     // setMappedItems(passTempMappedTableItemData);
     // setApiSchemaData(apiSchemaData);
-    document.getElementsByName("randomComboBoxUnique")[0].value = "";  
+    document.getElementsByName("randomComboBoxUnique")[0].value = "";
   };
 
   const viewRejectReason = () => {
@@ -179,20 +191,20 @@ function ApplyDiscount({
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
 
-
-  const getDiscountPlan=async(item:any)=>{
-    console.log(item,"on select of disocunt")
-    const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(item?.planId)
-    console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
-    applyDiscount(getPlan?.data?.discountPlan)
-  }
-
+  const getDiscountPlan = async (item: any) => {
+    console.log(item, "on select of disocunt");
+    const getPlan = await ahllbillingPrefernceService.getDiscountPlanInfo(
+      item?.planId
+    );
+    console.log(getPlan?.data?.discountPlan, "discount info from preference");
+    applyDiscount(getPlan?.data?.discountPlan);
+  };
 
   console.log(discountInfo, "employe documents");
 
   return (
     <div className="border-t bg-white">
-      <div className="p-4 grid grid-cols-4">
+      <div className="pl-4 grid grid-cols-4">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
         !disable &&
@@ -253,10 +265,16 @@ function ApplyDiscount({
                       {discountInfo?.planName}
                     </p>
                   </div>
-                  {console.log(discountInfo,"discount info in applyu discount")}
+                  {console.log(
+                    discountInfo,
+                    "discount info in applyu discount"
+                  )}
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 capitalize">
-                     Discount : {discountInfo?.discountInfo?.discountValue}{discountInfo?.discountInfo?.discountType==='RUPEE' ? '₹' : '%'}
+                      Discount : {discountInfo?.discountInfo?.discountValue}
+                      {discountInfo?.discountInfo?.discountType === "RUPEE"
+                        ? "₹"
+                        : "%"}
                     </p>
                   </div>
                   <div className="mt-2">
