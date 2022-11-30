@@ -1300,7 +1300,7 @@ const ViewCustomPage = () => {
   return (
     <>
       {" "}
-      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
+      <div className="flex flex-col max-h-[48rem] overflow-y-auto">
         <div>
           <DailogBox
             open={open}

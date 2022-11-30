@@ -320,7 +320,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 </div>
               </div>
             </div>
-            <div className="flex gap-8">
+            <div className="mr-8 flex gap-8">
               <div>
                 <div className="font-semibold text-s font-serif">Bill No.</div>
                 <div className="font-semibold text-s font-serif">Bill/Reg Date</div>

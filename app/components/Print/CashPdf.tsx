@@ -25,6 +25,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
+  const [cashPdfData, setCashPdfData] = useState<any>()
   const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
@@ -33,6 +34,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
+  
   useEffect(() => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
@@ -44,17 +46,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         )
         .then((response: any) => {
           console.log(response, `paymentlist`);
-          const paymentlist = response?.data?.order?.payments?.find(
-            (paymentlist: any) => {
-              return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-              );
-            }
-          );
-          console.log(paymentlist, response, "response");
-          setInvoiceData(response?.data?.order);
-          setPayment(paymentlist);
+          // const paymentlist = response?.data?.order?.payments?.find(
+          //   (paymentlist: any) => {
+          //     return (
+          //       paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+          //       paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+          //     );
+          //   }
+          // );
+          // console.log(paymentlist, response, "response");
+          setCashPdfData(response?.data?.order);
+          console.log(cashPdfData, "cashPdfDatacashPdfData")
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -62,6 +64,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           console.log(err);
         });
     })();
+
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
@@ -253,7 +256,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             <div className="font-semibold text-s font-serif">Bill No.</div>
             <div className="text-s font-serif">
-              : {invoiceData?.orderDisplayId}
+              : {invoiceData?.invoiceDisplayId ? invoiceData?.invoiceDisplayId : "--"}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4">
@@ -263,7 +266,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
             <div className="text-s font-serif">
-              : {dateNew(invoiceData?.changelog?.[0]?.updatedAt)}
+              : {dateNew(payment?.paymentDate)}
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4">
@@ -387,17 +390,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             <div className="">
             <div className="text-s font-serif text-gray-600 ml-4">
-                  {invoiceData?.totalAmount ? invoiceData?.totalAmount : "--"}
+                  {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
                 </div>
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {Math.round(
-                    invoiceData?.taxAfterDiscount
-                      ? invoiceData?.taxAfterDiscount
+                    cashPdfData?.taxAfterDiscount
+                      ? cashPdfData?.taxAfterDiscount
                       : 0
                   )}
                 </div>
                 <div className="text-s font-serif text-gray-600 ml-4">
-                  {invoiceData?.totalAfterDiscount}
+                  {cashPdfData?.totalAfterDiscount ? cashPdfData?.totalAfterDiscount : "--"}
                 </div>
             </div>
           </div>
@@ -439,7 +442,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Amount in Rupees:
               </span>
               <span className="pl-3 text-s font-serif">
-                {inWords(invoiceData?.totalAfterDiscount)}
+                {inWords(cashPdfData?.totalAfterDiscount)}
               </span>
             </div>
             <div className="mr-14">
