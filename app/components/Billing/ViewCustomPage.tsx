@@ -1,30 +1,16 @@
 //@ts-nocheck
-import CustomerInfo from "./CustomerInfo";
-import jsPDF from "jspdf";
-import Modal from "../Billing/Modal";
-import Link from "next/link";
 import { useState } from "react";
-import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
-import ahllbillingPrefernceService from "../../services/preferenceService";
-import { DiscountType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
-import Router from "next/router";
 import { v4 as uuidv4 } from "uuid";
-
 import Reffered from "./Reffered";
-import TransactionHistory from "./TransactionHistory";
-import {
-  EstimationInvoicePdf,
-  EstimationInvoice,
-} from "../InvoiceTemplates/templates";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -32,13 +18,9 @@ import {
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
-import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
-import { ChevronRightIcon } from "@heroicons/react/outline";
-import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
-import { parse } from "node:path/win32";
 import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
@@ -46,12 +28,11 @@ import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import BillSponsorInfo from "./BillSponsorInfo";
-import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
-import CustomItemsList from "./ItemLists/CustomItemsList";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
 import { dateNew } from "./ReUsableFunctions";
+import communicationService from "../../services/communication.service";
+import checkoutService from "../../services/checkout.service";
 
 const initialValues = {
   clientType: "",
@@ -103,7 +84,6 @@ const ViewCustomPage = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
-  const [preferenceResponse, setPreferenceResponse] = useState([]);
 
   const [quantity, setQuantity] = useState();
   const [orderId, setOrderId] = useState("");
@@ -131,7 +111,7 @@ const ViewCustomPage = () => {
     let amountPaid = 0;
     try {
       if (router.query.orderId) {
-        const medexOrder = await AHLLBilling.getOrderByOrderId(
+        const medexOrder = await ordersService.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
@@ -243,33 +223,15 @@ const ViewCustomPage = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        setPreferenceResponse(callingPreference.data.preferences);
-        console.log(
-          callingPreference?.data?.preferences,
-          "preference response"
-        );
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            console.log(res, "emailConfiguration");
-            setEmailConfiguration(res);
-          }
-        });
+
+        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
       }
       console.log("checking custom price remarks", apiSchemaFormat);
       console.log(amountPaid, "amount paid variable");
       if (queryId) {
         vistId = queryId;
-        const medexOrder = await AHLLBilling.getPDetailsByVisit(
+        const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
@@ -450,43 +412,11 @@ const ViewCustomPage = () => {
 
         // setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        setPreferenceResponse(callingPreference.data.preferences);
         setApiSchemaData(apiSchemaFormat);
-        console.log(
-          apiSchemaFormat,
-          apiSchemaData,
-          "apiSchemaFormat-apiSchemaData"
-        );
-        console.log(apiSchemaFormat, "for custom remarks");
-        console.log(
-          callingPreference?.data?.preferences,
-          "preference response"
-        );
 
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-            console.log(
-              getDiscStatus,
-              res?.preferenceInfo?.isDiscountEnabled &&
-                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
-              "disc status"
-            );
-          }
-          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            console.log(res, "emailConfiguration");
-            setEmailConfiguration(res);
-          }
-        });
+        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
       }
-      console.log("calling preference");
       getCreditNoteByPatientId();
     } catch (error: any) {
       console.log(error.message);
@@ -503,7 +433,7 @@ const ViewCustomPage = () => {
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
@@ -734,7 +664,7 @@ const ViewCustomPage = () => {
             },
           ],
         };
-        emailService.sendEmailtoPateint(emailBody);
+        communicationService.sendEmail(emailBody);
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
@@ -805,7 +735,7 @@ const ViewCustomPage = () => {
     lineItems: tableItemData, //objPackageList,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: ordersService.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -847,7 +777,7 @@ const ViewCustomPage = () => {
 
   const updateOpenOrder = () => {
     // alert("calling update function")
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
@@ -886,7 +816,7 @@ const ViewCustomPage = () => {
   };
 
   const UpdateOrdersData = () => {
-    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
+    ordersService.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
           if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -922,7 +852,7 @@ const ViewCustomPage = () => {
         apiSchemaData?.totalAmount - apiSchemaData?.employerToPay;
       setApiSchemaData(apiSchemaData);
 
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
         (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`),
@@ -932,20 +862,20 @@ const ViewCustomPage = () => {
         console.log(apiSchemaData?.checkoutId, "checkoutId ");
         console.log(paymentOrderCreate, "paymentOrderCreate");
         if (!apiSchemaData?.checkoutId) {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
 
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-              AHLLBilling.updateCheckoutIdByOrderId(
+              ordersService.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
               )
                 .then((res) => {
                   if (res?.data?.status === "Success") {
                     apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
@@ -964,12 +894,12 @@ const ViewCustomPage = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         console.log(paymentOrderCreate, "paymentOrderCreate123");
-        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
             apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-            AHLLBilling.updateCheckoutIdByOrderId(
+            ordersService.updateCheckoutIdByOrderId(
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
             )
@@ -977,7 +907,7 @@ const ViewCustomPage = () => {
                 if (res?.data?.status === "Success") {
                   console.log(res, `updateCheckoutIdByOrderId`);
                   apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                  let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                  let razorpayLink = checkoutService.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
                     apiSchemaData?.customerInfo?.email,
@@ -1000,14 +930,14 @@ const ViewCustomPage = () => {
           partialAmount > 0
             ? Math.round(partialAmount * 100)
             : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
-        AHLLBilling.updateCheckOutByCheckoutId(
+        checkoutService.updateCheckOutByCheckoutId(
           apiSchemaData?.checkoutId,
           paymentOrderCreate
         )
           .then((res) => {
             if (res?.data?.status === "Success") {
               //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              let razorpayLink = checkoutService.connectRazorpaygateway(
                 apiSchemaData?.checkoutId,
                 apiSchemaData?.customerInfo?.phone,
                 apiSchemaData?.customerInfo?.email,
@@ -1020,7 +950,7 @@ const ViewCustomPage = () => {
             console.log(err);
           });
       } else {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+        let razorpayLink = checkoutService.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
           apiSchemaData?.customerInfo?.email,
@@ -1082,8 +1012,6 @@ const ViewCustomPage = () => {
       setOpen(true);
       //router.push("./openBill");
     }
-
-    // await emailService.sendEmailtoPateint(emailBody);
   };
   const updateHandler = async () => {
     let count = 0;
@@ -1439,7 +1367,6 @@ const ViewCustomPage = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
-            preferenceResponse={preferenceResponse}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>

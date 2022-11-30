@@ -1,17 +1,16 @@
 //@ts-noCheck
 import { Dialog, Transition } from "@headlessui/react";
-import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
 import { useRouter } from "next/router";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
-import Fuse from "fuse.js";
-import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
 import SelectVisit from "./SelectVisit";
-import { ConsultationVisitType } from "../../models/MedexOrder";
 import VisitDetails from "./VisitDetails";
 import { XCircle } from "heroicons-react";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
+import ordersService from "../../services/orders.service";
 
 
 const ConsultationForm = ({
@@ -53,40 +52,14 @@ const ConsultationForm = ({
     );
   };
 
-  {
-    /*
-const getPlanDetails = async () => {
-    const getData: any =
-      await doctorTariffPlanServices.getAllDoctorTariffPlan();
-    const getAcitveTariffPlan =
-      await doctorTariffPlanServices.getActiveDoctorTariffPlan();
-    setSelectPlan(getData?.data?.getPlans);
-    setTempPlan(getData?.data?.getPlans);
-
-    let activePlanDoctors =
-      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffs?.map(
-        (doc: any) => {
-          (doc.planId =
-            getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorRateCardId),
-            (doc.planName =
-              getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorRateCardName);
-          return doc;
-        }
-      );
-    setActiveDoctorTariffPlan(activePlanDoctors);
-    setStoreActiveDoctorTariffPlan(activePlanDoctors);
-  };
-*/
-  }
-
   const getConsultationRateCards = async () => {
-    const getRateCards = await iamService.getConsultationRateCards();
+    const getRateCards = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CONSULTATION_RATE_CARDS);
     console.log(
-      getRateCards?.data?.preference?.preferenceInfo?.rateCards,
+      getRateCards?.preferenceInfo?.rateCards,
       "rate card info for consultation"
     );
     let passingRateCards;
-    getRateCards?.data?.preference?.preferenceInfo?.rateCards?.map(
+    getRateCards?.preferenceInfo?.rateCards?.map(
       (id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length
@@ -98,7 +71,7 @@ const getPlanDetails = async () => {
       }
     );
 
-    const doctorFromIam = await iamService.getDoctorByText(
+    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       ""
     );
@@ -124,7 +97,7 @@ const getPlanDetails = async () => {
     e.preventDefault();
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
-    const doctorFromIam = await iamService.getDoctorByText(
+    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIds,
       e.target.value
     );
@@ -176,7 +149,7 @@ const getPlanDetails = async () => {
 
   const checkVisitType = async (selectedDoc) => {
     console.log(selectedDoc, "selected doc");
-    const visitData = await doctorTariffPlanServices.getVisitType(
+    const visitData = await ordersService.getVisitType(
       ApiData?.customerInfo?.appUserId,
       ApiData?.clientId,
       selectedDoc?.doctorId,

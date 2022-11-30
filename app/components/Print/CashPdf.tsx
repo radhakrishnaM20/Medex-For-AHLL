@@ -2,7 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { saveAs } from "file-saver";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
@@ -10,6 +10,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -37,35 +38,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   useEffect(() => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
-      await ahllbillingService
-        .getInvoiceByOrderIdwithToken(
-          orderId,
-          authToken
-        )
-        .then((response: any) => {
-          console.log(response, `paymentlist`);
-          const paymentlist = response?.data?.invoice?.payments?.find(
-            (paymentlist: any) => {
-              return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-              );
-            }
-          );
-          console.log(paymentlist, response, "response");
-          setInvoiceData(response?.data?.invoice);
-          setPayment(paymentlist);
-          // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-          //sendWindowUrl()
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    })();
-
-    (async () => {
-      await ahllbillingService
-        .getOrderByOrderIdwithToken(
+      await ordersService
+        .getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
@@ -184,7 +158,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
     // let windowUrl = 'localhost:3000' + window.location.pathname + window.location.search
 
-    ahllbillingService
+    blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response.data, "sendWindowUrl-pdf");

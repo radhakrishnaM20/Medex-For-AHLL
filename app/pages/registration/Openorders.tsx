@@ -1,5 +1,4 @@
-import { NextPage } from "next";
-import OPOrdersInfo from "../../services/OPordersinfo.service";
+
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
@@ -13,7 +12,7 @@ import {
   medexOrderTypeDisplayName
 } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
-import OrdersList from "../../components/Billing/OrdersList";
+import ordersService from "../../services/orders.service";
 
 const Openorders = ({ medexUserId }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);
@@ -30,7 +29,7 @@ const Openorders = ({ medexUserId }: any) => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     console.log(data, "data passing");
-    const ordersResult = await OPOrdersInfo.Getordersbyid(data);
+    const ordersResult = await ordersService.Getordersbyid(data);
     setOrderslist(
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) =>
         b.date - (a.date)

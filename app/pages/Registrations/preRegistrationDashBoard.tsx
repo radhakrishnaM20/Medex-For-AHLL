@@ -1,5 +1,4 @@
 import PreRegistrationDashBoard from "../../components/Registration/PreRegistrationDashBoard";
-import { QRCodeSVG } from "qrcode.react";
 
 const PreRegistrationDashboard = () => {
   return (

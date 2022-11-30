@@ -2,16 +2,14 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
-
-import moment from "moment";
-import itemListMaster from "../../pages/itemListMaster";
+import blobService from "../../services/blob.service";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -32,7 +30,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   let localTotalPaidAmount = 0;
 
   useEffect(() => {
-    const data = ahllbillingService
+    const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
@@ -72,7 +70,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
-    let billing = ahllbillingService
+    let billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response, "this is the response");

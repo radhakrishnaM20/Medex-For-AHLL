@@ -2,8 +2,6 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
-import userinfo from "../../services/getAppUserId.service";
-import OPOrdersInfo from "../../services/OPordersinfo.service";
 import "react-tabs/style/react-tabs.css";
 
 import { MedexOrderType } from "../../models/MedexOrder";
@@ -13,8 +11,9 @@ import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { MedexUser } from "../../models/medexUser";
-import iamService from "../../services/iam.service";
-import ahllbillingPrefernceService from "../../services/preferenceService";
+import ordersService from "../../services/orders.service";
+import usersService from "../../services/users.service";
+import sponsorsService from "../../services/sponsors.service";
 
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -95,7 +94,7 @@ export default function MedexUid() {
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
-    const corpInfo = await iamService.getCorporates();
+    const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
     SetCorporateInfo(result.data.employers);
     console.log("result :: ", result);
@@ -109,13 +108,9 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const { medexUid } = router.query;
-    const medexUser = await userinfo.getMedexUser(medexUid);
+    const medexUser = await usersService.getMedexUser(medexUid);
     console.log(medexUser, "mdexUserData");
     setMedexUser(medexUser);
-
-    const registrationInfoHandler: any =
-      await ahllbillingPrefernceService?.getRegestrationHandler();
-    console.log(registrationInfoHandler, "testPreffff");
 
     if (medexUser?.employerInfo?.employerId) {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
@@ -216,7 +211,7 @@ export default function MedexUid() {
       },
     };
     console.log(billingObject, "billingObject");
-    const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+    const visitdetails = await ordersService.PatientNewVisit(billingObject);
     console.log(visitdetails, "VisitDetailssss");
     if (flowName === MedexOrderType.DEPOSIT) {
       Router.push({

@@ -1,22 +1,12 @@
 import React, { useState } from "react";
-import jsPDF from "jspdf";
-import { CashReceipt } from "../InvoiceTemplates/CashReceiptPdf";
 import router, { useRouter } from "next/router";
-import ahllbillingService from "../../services/ahllbilling.service";
 import CashTransactionPop from "../Utility/CashTransactionPop";
-import cashPdf from "../../pages/print/cashPdf";
-import { Printer } from "heroicons-react";
 
 function TransactionHistory({ apiSchemaData }: any) {
   const [paymentId, setPaymentId] = useState();
 
   const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
   const [download, setDownload] = useState(false);
-
-  console.log(
-    apiSchemaData?.payments,
-    "transaction info in transaction history"
-  );
 
   const { orderId,paymentIdDup } = useRouter().query;
 
@@ -27,60 +17,15 @@ function TransactionHistory({ apiSchemaData }: any) {
   const transactionPopup = () => {
     setDownload(false);
     setCashTransactionPopup(true);
-    // router.push({
-    //   pathname: "/print/cashPdf",
-    //   query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
-    // });
   };
 
 
-
-  const invoiceGenerator = (contest: any) => {
-    // console.log(tableItemData, `itemData`)
-
-    const bs64 = btoa(CashReceipt(apiSchemaData, contest));
-
-    // paymentId = contest?.paymentId;
-
-    const content = atob(bs64);
-
-    let doc = new jsPDF("p", "pt", "a4");
-    var img = new Image();
-    doc.setProperties({
-      title: "Estimation Bill",
-
-      creator: "AhLL",
-    });
-    //  var imgData = '../invoiceTemplates/apollo-hospitals-logo.png'
-    doc.html(content, {
-      x: 28,
-      y: 18,
-      html2canvas: {
-        scale: 0.95,
-      },
-
-      callback: (pdf) => {
-        // doc.addImage(imgData, 'JPEG', 15, 40, 180, 160)
-        //doc.addImage(img, 'PNG', 1, 2);
-
-        //doc.output("dataurlnewwindow");
-        doc.save("cashreceipt");
-      },
-    });
-  };
   const exchangeToken = localStorage.getItem("exchangeToken");
-
-  const print=()=>{
-    //let windowUrl = window.open(`https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`);
-    //windowUrl?.print()
-  }
 
   return (
     <div>
       <div className="billTotal-main mt-3 ">
         <h4 className="mr-4 text-gray-600 font-bold">Transactions History</h4>
-        {/* <div className="billTotal-main__child border p-6">
-          <div className="grid grid-cols-12 gap-x-6 gap-y-6"> */}
         <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
           {apiSchemaData?.payments ? (
             <table className="min-w-full divide-y divide-gray-200">

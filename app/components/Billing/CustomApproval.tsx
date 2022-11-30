@@ -1,49 +1,26 @@
 //@ts-nocheck
-import CustomerInfo from "./CustomerInfo";
-import jsPDF from "jspdf";
-import Modal from "../Billing/Modal";
-import Link from "next/link";
 import { useState } from "react";
-import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import { dateHandlerfunction } from "./ReUsableFunctions";
-import ahllbillingPrefernceService from "../../services/preferenceService";
-import { DiscountType, LineItemStatus } from "../../models/MedexOrder";
+import { LineItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 import CustomPriceRemarks from "./CustomPriceRemarks";
-
 import Reffered from "./Reffered";
-import TransactionHistory from "./TransactionHistory";
-import {
-  EstimationInvoicePdf,
-  EstimationInvoice,
-} from "../InvoiceTemplates/templates";
-
-import BillRetail from "./BillRetail";
-import BillCoorporate from "./BillCoorporate";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import BillAddItem, { SearchItemFrom } from "./BillAddItem";
-// import BillActionCenter from "./BillActionCenter";
 import CustomApprovalAction from "./CustomApprovalAction";
-import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
-import { ChevronRightIcon } from "@heroicons/react/outline";
-import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
-import { parse } from "node:path/win32";
 import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
-import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 import BillSponsorInfo from "./BillSponsorInfo";
-import CustomItemsList from "./ItemLists/CustomItemsList";
+import { PREFERENCE_TYPES } from "../../constants";
+import ordersService from "../../services/orders.service";
 
 const initialValues = {
   clientType: "",
@@ -145,7 +122,7 @@ const CustomApproval = () => {
     let amountPaid = 0;
     try {
       if (router.query.orderId) {
-        const medexOrder = await AHLLBilling.getOrderByOrderId(
+        const medexOrder = await ordersService.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
@@ -186,19 +163,8 @@ const CustomApproval = () => {
           medexOrder?.referralInfo?.referrerNameId;
 
         setTableItemData(medexOrder?.lineItems);
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
 
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
+        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -259,110 +225,6 @@ const CustomApproval = () => {
       }
       console.log(amountPaid, "amount paid variable");
 
-      // if (queryId) {
-      //   vistId = queryId;
-      //   const medexOrder = await AHLLBilling.getPDetailsByVisit(
-      //     queryId,
-      //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      //   );
-      //   //**************** Date Handler Function From reUsble Function Component starts  ******************/
-      //   const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
-      //   console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
-      //   apiSchemaFormat.orderDisplayId = "";
-      //   apiSchemaFormat.customerInfo.medexUid =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
-      //   apiSchemaFormat.customerInfo.appUserId =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
-      //   apiSchemaFormat.customerInfo.appUserDisplayId =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
-      //   apiSchemaFormat.customerInfo.fullName =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.patientName;
-      //   apiSchemaFormat.customerInfo.phone =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo;
-      //   apiSchemaFormat.customerInfo.email =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.emailId;
-      //   apiSchemaFormat.customerInfo.age =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.age;
-      //   apiSchemaFormat.customerInfo.gender =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-      //   apiSchemaFormat.customerInfo.address =
-      //     medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
-
-      //   apiSchemaFormat.rateCardInfo.rateCardId = "";
-      //   apiSchemaFormat.rateCardInfo.rateCardName = "";
-
-      //   apiSchemaFormat.referralInfo.referrerId = "";
-      //   apiSchemaFormat.referralInfo.referrerType = "";
-      //   apiSchemaFormat.referralInfo.referrerName = "";
-      //   apiSchemaFormat.referralInfo.referrerNameId = "";
-
-      //   apiSchemaFormat.employerInfo.employerId =
-      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-      //   apiSchemaFormat.employerInfo.employerName =
-      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-      //   apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-      //     medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-      //   apiSchemaFormat.employerInfo.employerAddress =
-      //     medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
-
-      //   apiSchemaFormat.agreementInfo.agreementId = "";
-      //   apiSchemaFormat.agreementInfo.agreementName = "";
-      //   apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
-      //   apiSchemaFormat.lineItems = [];
-
-      //   apiSchemaFormat.totalAmount = 0;
-      //   apiSchemaFormat.employerToPay = 0;
-      //   apiSchemaFormat.customerToPay = 0;
-      //   apiSchemaFormat.amountPaid = 0;
-
-      //   apiSchemaFormat.openInfo.openedAt = "";
-      //   apiSchemaFormat.openInfo.openedBy = "";
-      //   apiSchemaFormat.openInfo.description = "";
-
-      //   apiSchemaFormat.closedInfo.closedAt = "";
-      //   apiSchemaFormat.closedInfo.closedBy = "";
-      //   apiSchemaFormat.closedInfo.description = "";
-
-      //   apiSchemaFormat.cancelInfo.cancelledAt = "";
-      //   apiSchemaFormat.cancelInfo.cancelledBy = "";
-      //   apiSchemaFormat.cancelInfo.cancelReason = "";
-      //   apiSchemaFormat.cancelInfo.description = "";
-
-      //   apiSchemaFormat.payments = [];
-      //   apiSchemaFormat.supportedDocuments = [];
-      //   apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-      //   apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
-
-      //   apiSchemaFormat.customPriceRemarks = "";
-
-      //  // setTableItemData([]);
-      //   //apiSchemaData.push(apiSchemaFormat)
-      //   setApiSchemaData(apiSchemaFormat);
-      //   console.log(
-      //     apiSchemaFormat,
-      //     apiSchemaData,
-      //     "apiSchemaFormat-apiSchemaData"
-      //   );
-      //   const callingPreference =
-      //     await ahllbillingPrefernceService.getPreferences();
-      //   callingPreference?.data?.preferences?.map((res) => {
-      //     if (res?.preferenceType === "BILLING") {
-      //       let getDiscStatus =
-      //         res?.preferenceInfo?.isDiscountEnabled &&
-      //         medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-      //           ? true
-      //           : false;
-      //       setGetDiscountStatus(getDiscStatus ? true : false);
-      //       console.log(
-      //         getDiscStatus,
-      //         res?.preferenceInfo?.isDiscountEnabled &&
-      //           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
-      //         "disc status"
-      //       );
-      //     }
-      //   });
-      // }
-
     } catch (error: any) {
       console.log(error.message);
     }
@@ -380,7 +242,7 @@ const CustomApproval = () => {
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
@@ -479,7 +341,7 @@ const CustomApproval = () => {
 
   const updateOpenOrder = () => {
     // alert("calling update function")
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -510,7 +372,7 @@ const CustomApproval = () => {
   };
 
   const UpdateOrdersData = () => {
-    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
+    ordersService.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
           if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -543,13 +405,13 @@ const CustomApproval = () => {
       apiSchemaData.orderType = MedexOrderType.CUSTOM;
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        // ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         //   if (res?.data?.checkoutId) {
-        //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
+        //     let razorpayLink = ordersService.connectRazorpaygateway(
         //       res?.data?.checkoutId,
         //       apiSchemaData?.customerInfo?.phone,
         //       apiSchemaData?.customerInfo?.email,
@@ -560,9 +422,9 @@ const CustomApproval = () => {
         // });
       });
     } else {
-      // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+      // ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       //   if (res?.data?.checkoutId) {
-      //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
+      //     let razorpayLink = ordersService.connectRazorpaygateway(
       //       res?.data?.checkoutId,
       //       apiSchemaData?.customerInfo?.phone,
       //       apiSchemaData?.customerInfo?.email,

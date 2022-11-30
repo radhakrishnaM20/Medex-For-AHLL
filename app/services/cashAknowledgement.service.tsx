@@ -5,25 +5,25 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLCASHACKNOWLEDGEMENT {
 
-    ahllCashAcknowledgeConfig = acknowledgementService.orders();
+    ordersConfig = acknowledgementService.orders();
     constructor() { }
 
     getCashAknowledgeDetails() {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ahllCashAcknowledgeConfig.url}/${this.ahllCashAcknowledgeConfig.path.ahllCash.getCashAcknowledgements}`
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.getCashAcknowledgements}`
         });
     };
     createCashAknowledgeDetails(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.ahllCashAcknowledgeConfig.url}/${this.ahllCashAcknowledgeConfig.path.ahllCash.createCashAcknowledgements}`, data
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.createCashAcknowledgements}`, data
         });
     };
     getAcknowledgementsBydayTocurrent(facilityId: any) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ahllCashAcknowledgeConfig.url}/${this.ahllCashAcknowledgeConfig.path.ahllCash.getAcknowledgementsBydayTocurrent}/${facilityId}`
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.getAcknowledgementsBydayTocurrent}/${facilityId}`
         });
     };
 }

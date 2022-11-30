@@ -1,40 +1,15 @@
-import CustomerInfo from "./CustomerInfo";
-import jsPDF from "jspdf";
-import Modal from "./Modal";
-import Link from "next/link";
+
 import { useState } from "react";
-import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
-import { dateHandlerfunction } from "./ReUsableFunctions";
-import iamService from "../../services/iam.service";
-import Router from "next/router";
-
-import Reffered from "./Reffered";
-import TransactionHistory from "./TransactionHistory";
-import {
-  EstimationInvoicePdf,
-  EstimationInvoice,
-} from "../InvoiceTemplates/templates";
-
-import BillRetail from "./BillRetail";
-import BillCoorporate from "./BillCoorporate";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import BillAddItem from "./BillAddItem";
 import BillCancelAction from "./BillCancelAction";
-import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
-import { ChevronRightIcon } from "@heroicons/react/outline";
-import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
-import { parse } from "node:path/win32";
-import moment from "moment";
-import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
 import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 import BillSponsorInfo from "./BillSponsorInfo";
 
@@ -82,7 +57,7 @@ const EmiApprovalProgress = () => {
     try {
       if (router.query.orderId) {
         // const medexOrder =
-        await AHLLBilling.getOrderByOrderId(
+        await ordersService.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => {

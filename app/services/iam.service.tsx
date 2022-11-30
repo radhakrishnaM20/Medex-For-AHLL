@@ -5,7 +5,7 @@ import { HTTP_METHODS } from "../constants";
 class IAM {
   iamConfig = configService.iam();
   // consultationData = configService.GetConsultationData();
-  constructor() {}
+  constructor() { }
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
     return axios({
@@ -22,6 +22,21 @@ class IAM {
     });
   }
 
+  async getPreferenceByPreferenceType(preferenceType: string, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    const res = await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+      headers
+    });
+    return res?.data?.preference;;
+  }
+
   async getPreferences() {
     return await axios({
       method: HTTP_METHODS.GET,
@@ -29,163 +44,21 @@ class IAM {
     });
   }
 
-  addUser(data: any) {
-    //alert(`${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`);
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
-      data,
-    }).then((res: any) => {
-      return res?.data?.user;
-    });;
-  }
-
-  updateUser(data: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.updateUser}`,
-      data,
+  async getTaxGroups() {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.taxGroups.listTaxGroups}`,
     });
   }
 
-  searchUserByPhoneNumber(phoneNumber: string) {
+  getDiscountPlanInfo(planId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
-    }).then((res) => {
-      console.log(res?.data?.uhidList, "res?.data?.uhidList");
-      return res?.data?.uhidList;
-    });
-  }
-  searchUserByUhid(UHID: string) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}`,
-    }).then((res) => {
-      console.log(res?.data?.uhidList, "res?.data?.uhidList");
-      return res?.data?.uhidList;
-    });
-  }
-
-  addOrUpdateFacility(facilityDetails: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.addOrUpdateFacility}`,
-      data: facilityDetails,
-    });
-  }
-
-  getAllFacilities() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
-    });
-  }
-
-  getFacilityDetails(facilityId: string) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityDetails}/${facilityId}`,
-    });
-  }
-  getFacilityByFacilityId(facilityId: any) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`,
-    });
-  }
-  getCorporates() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporates}`,
-    });
-  }
-  getCorporateByCorporateId(corporateId: any) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporate}/${corporateId}`,
-    });
-  }
-
-  createCorporate(corporatedata: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      headers: {
-        "Content-type": "application/json",
-      },
-      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.addcorporate}`,
-      data: corporatedata,
-    });
-  }
-
-  updateCorporate(corporatedata: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      headers: {
-        "Content-type": "application/json",
-      },
-      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.updatecorporate}`,
-      data: corporatedata,
-    });
-  }
-
-  getEmployers() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
-    });
-  }
-
-  getPreferenceByPreferenceType(preferenceType: string, authToken?: string) {
-    let headers: any = {
-      "Content-Type": "application/json",
-    };
-    if (authToken) {
-      headers.Authorization = `Bearer ${authToken}`;
-    }
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
-      headers
-    }).then((res: any) => {
-      return res?.data?.preference;
-    });;
-  }
-
-  getConsultationRateCards() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.consultation.rateCardByPreference}`,
-    });
-  }
-
-  getDoctorByText(rateCardIds: any, text: any) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.consultation.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}`,
-    });
-  }
-
-  getUserByUHID(prismUHID: string) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByUhid}`,
-      params: { prismUHID },
-    }).then((res: any) => {
-      return res?.data?.user;
-    });
-  }
-
-  pushPatientToPrism(body: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.pushToPrism}`,
-      data: body
-    }).then((res: any) => {
-      return res?.data?.uhid;
+      url: `${this.iamConfig.url}/${this.iamConfig.path.discounts.getDiscountPlanInfo}${planId}`,
     });
   }
 }
+
 const iamService = new IAM();
 export default iamService;
 

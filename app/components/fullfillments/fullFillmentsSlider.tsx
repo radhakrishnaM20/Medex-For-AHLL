@@ -1,13 +1,10 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
-import { PaperClipIcon } from "@heroicons/react/outline";
 import moment from 'moment';
 
 import { Status } from '../../constants/orders.constants';
 
-// import { XMarkIcon } from '@heroicons/react/24/outline'
-// import { LinkIcon, PlusIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid'
 
 
 export default function FullfillmentSlider({ show,

@@ -1,11 +1,7 @@
-/* This example requires Tailwind CSS v2.0+ */
+
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { XIcon } from "@heroicons/react/outline";
-//import ViewRateCardItems from "./ViewRateCardItems";
-import { MedexOrderType } from "../../models/MedexOrder";
 import ViewDepositTransactions from "./ViewDepositTransactions";
-//import ViewCustomItems from "./viewCustomItems";
 
 export default function Slider({
   show,

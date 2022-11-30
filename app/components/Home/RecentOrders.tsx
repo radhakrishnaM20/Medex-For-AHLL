@@ -1,11 +1,10 @@
 //@ts-nocheck
-import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";
 import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 //import {MedexOrderStatus} from "../../models/MedexOrder";
 
 const RecentOrders = () => {
@@ -27,7 +26,7 @@ const RecentOrders = () => {
     // const res = await axios.get(
     //   `https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`
     // );
-    const res = await AHLLBilling.getOrderList(
+    const res = await ordersService.getOrderList(
       loggedInUser?.facilites?.facilityId
       ? loggedInUser?.facilites?.facilityId
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,

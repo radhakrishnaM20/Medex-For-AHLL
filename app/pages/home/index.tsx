@@ -1,15 +1,7 @@
 //@ts-nocheck
-import {Fragment} from 'react'
-import {Popover, Transition} from '@headlessui/react'
-import {
-    MenuIcon,
-    XIcon,
-} from '@heroicons/react/outline'
 import RecentOrders from '../../components/Home/RecentOrders'
-import RecentAppointments from '../../components/Home/RecentAppointments'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
-import Link from "next/link";
 
 const announcements = [
     {

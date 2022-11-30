@@ -4,12 +4,8 @@ import { Fragment, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
-//import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from "@heroicons/react/solid";
-import iamService from "../../services/iam.service";
-import { Users } from "heroicons-react";
-import * as moment from "moment";
-import configService from "../../config/index.tsx";
+import usersService from "../../services/users.service";
 
 // const router = useRouter();
 
@@ -44,7 +40,7 @@ export const SearchCommandPalette = ({
     setSearchedValue(event.target.value);
 
     if (event.target.value.length === 10 && !isNaN(event.target.value)) {
-      const users = await iamService.searchUserByPhoneNumber(
+      const users = await usersService.searchUserByPhoneNumber(
         event.target.value
       );
       console.log("users data", users);
@@ -64,7 +60,7 @@ export const SearchCommandPalette = ({
     }
     else 
     if(event.target.value.length >10  ){
-      const users = await iamService.searchUserByUhid(
+      const users = await usersService.searchUserByUhid(
         event.target.value
       );
       console.log("users data", users);
@@ -92,7 +88,7 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     setOpen(false);
     console.log(uhid, `uhid`);
-    const medexUser = await iamService.getUserByUHID(uhid);
+    const medexUser = await usersService.getUserByUHID(uhid);
     console.log({ medexUser });
     if (medexUser) {
       Router.push(`/customer/${medexUser.medexUID}`);

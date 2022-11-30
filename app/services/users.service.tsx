@@ -1,0 +1,73 @@
+import axios from "axios";
+import configService from "../config";
+import { HTTP_METHODS } from "../constants";
+class UsersService {
+    iamConfig = configService.iam();
+    constructor() { }
+
+    async addUser(data: any) {
+        const res = await axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
+            data,
+        });
+        return res?.data?.user;;
+    }
+
+    async searchUserByPhoneNumber(phoneNumber: string) {
+        const res = await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
+        });
+        console.log(res?.data?.uhidList, "res?.data?.uhidList");
+        return res?.data?.uhidList;
+    }
+
+    async searchUserByUhid(UHID: string) {
+        const res = await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}`,
+        });
+        console.log(res?.data?.uhidList, "res?.data?.uhidList");
+        return res?.data?.uhidList;
+    }
+
+    async getUserByUHID(prismUHID: string) {
+        const res = await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByUhid}`,
+            params: { prismUHID },
+        });
+        return res?.data?.user;
+    }
+
+    async pushPatientToPrism(body: any) {
+        const res = await axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.pushToPrism}`,
+            data: body
+        });
+        return res?.data?.uhid;
+    }
+
+    async getMedexUser(medexUid: any) {
+        const res = await axios({
+            method: HTTP_METHODS.GET,
+            //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByMedexUID}/${medexUid}`,
+        });
+        return res.data?.user;
+    }
+
+    getAppUserInfo(id: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByAppUserId}/${id}`,
+            // params : data
+        });
+    }
+}
+
+const usersService = new UsersService();
+export default usersService;

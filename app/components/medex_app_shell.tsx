@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from "react";
-import EmrStudioConfig from "../config/medexAppsConfig";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
 import {
@@ -43,17 +42,14 @@ import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
-import ahllbillingPrefernceService from "../services/preferenceService";
-import {
-  BsExclamationDiamond,
-  BsFillExclamationOctagonFill,
-} from "react-icons/bs";
 import {
   CollectionOutline,
   Exclamation,
   ExclamationOutline,
 } from "heroicons-react";
-import itemListMaster from "../pages/itemListMaster";
+import config from "../config";
+import iamService from "../services/iam.service";
+import { PREFERENCE_TYPES } from "../constants";
 
 const user = {
   name: "Chelsea Hagon",
@@ -85,14 +81,14 @@ const navigation = [
   },
   {
     name: "Emr Studio",
-    href: EmrStudioConfig.getEmrStudioUrl(),
+    href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
     value:'emr_studio'
   },
   {
     name: "Scm",
-    href: EmrStudioConfig.getScmUrl(),
+    href: config.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
     value:'scm'
@@ -174,8 +170,8 @@ function MedeXAppShell({
   }
 
   const getAhllAppScopes=async()=>{
-    const getAppScopes= await ahllbillingPrefernceService.getAhllAppScopes()
-    const scopesFromPreference=getAppScopes?.data?.preference?.preferenceInfo?.appScopes
+    const getAppScopes= await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
+    const scopesFromPreference=getAppScopes?.preferenceInfo?.appScopes;
     console.log(getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'app scopes from preference')
     const scopesToDisplay:any=[]
     navigation.map((allScopes)=>{

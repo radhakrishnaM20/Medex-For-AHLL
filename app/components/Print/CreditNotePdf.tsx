@@ -1,16 +1,14 @@
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
-import Loader from "../Billing/Loader";
-import configService from "../../config/ahllbill";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const CreditNotePdf = ({
   downloadCreditNote,
@@ -78,7 +76,7 @@ const CreditNotePdf = ({
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
     }&authToken=${exchangeToken}`;
-    let crNote = await ahllbillingService
+    let crNote = await blobService
       .sendWindowurl(windowUrl)
 
       .then((response: any) => {

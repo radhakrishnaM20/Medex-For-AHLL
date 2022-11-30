@@ -1,4 +1,4 @@
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
@@ -20,7 +20,7 @@ const CustomOrdersApproval = () => {
   const getOrdersData = async () => {
     setLoading(true);
 
-    const customOrdersToBeApproved: any = await AHLLBilling.getOrderByStatus(
+    const customOrdersToBeApproved: any = await ordersService.getOrderByStatus(
       MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );

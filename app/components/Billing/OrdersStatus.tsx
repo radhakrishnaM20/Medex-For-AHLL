@@ -2,9 +2,8 @@ import ReactEcharts from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import { DateRangePicker } from "react-date-range";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { addDays } from "date-fns";
-import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
@@ -91,7 +90,7 @@ const OrderStatus = () => {
       toDayDate.setDate(date.getDate());
       let toDateUnix = moment(toDayDate, "DD/MM/YYYY").startOf("day").unix();
 
-      const ordersByDate = await ahllbillingService.getOrdersByDateAndFacility(
+      const ordersByDate = await ordersService.getOrdersByDateAndFacility(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         toDateUnix
       );
@@ -113,7 +112,7 @@ const OrderStatus = () => {
         setOrderCashPerDay(orderCashPerDay);
       }
 
-      const orderStatus = await AHLLBilling.getOrderList(
+      const orderStatus = await ordersService.getOrderList(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         fromUnix,
         toUnix
