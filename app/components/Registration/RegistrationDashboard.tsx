@@ -1,4 +1,4 @@
-
+/* eslint-disable react/no-unescaped-entities */
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -19,6 +19,8 @@ import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import smsservice from "../../services/sendsms.service";
 import { useAppSelector } from "../../redux/hooks";
+import axios from "axios";
+import { Combobox } from "@headlessui/react";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -29,7 +31,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     reset,
     formState: { errors },
   } = useForm();
-
   // const [phoneNumber] = useState(router.query?.phoneNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -71,7 +72,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardMessage, setRationCardMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] = useState(true);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] =
+    useState(true);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -84,6 +86,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [route, setRoute] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState<any>();
+  const [areaSearch, setAreaSearch] = useState("");
+  const [locationData, setLocationData] = useState([]);
+  const [addressSearch, setAddressSearch] = useState("");
   let personalInfo;
   let identificationDetails;
   let schemaEmployerInfo;
@@ -91,6 +97,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let schemaGeneralDetails;
   let permanentAddress;
   let tempSchemaData;
+
+  let state: any;
 
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
@@ -181,10 +189,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityName,`loggedInUser`)
+  function classNames(...classes: (string | boolean)[]) {
+    return classes.filter(Boolean).join(" ");
+  }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    console.log(schemaPassing, `schemaPassing12`);
-
     if (
       prismPreference &&
       prismPreference?.preferenceInfo?.isRequired &&
@@ -200,13 +208,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
       templateData: {
-       
-        patientName:  schemaPassing?.appUserInfo?.firstName +" "+ schemaPassing?.appUserInfo?.lastName,
-        centerName:loggedInUser?.decodedTokenInfo?.facility?.facilityName
-      }
-
-    }
-    smsservice.sendSmstoPateint(smsSchema)
+        patientName:
+          schemaPassing?.appUserInfo?.firstName +
+          " " +
+          schemaPassing?.appUserInfo?.lastName,
+        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      },
+    };
+    smsservice.sendSmstoPateint(smsSchema);
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
@@ -234,16 +243,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const convertEpochToDob = (epochValue: number) => {
     return moment.unix(epochValue).format("DD/MM/YYYY");
   };
-  console.log(
-    permanentAddressAsTemporaryAddress,
-    "permanentAddressAsTemporaryAddress"
-  );
+  const itemInfoEndRef = useRef<any>(null);
+  const scrollToBottom = () => {
+    itemInfoEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const getAddressByPincode = (e: any) => {
+    setAddressSearch(e.target.value);
+    let dataUrl = `${process.env.NEXT_PUBLIC_MEDEX_IAM}/masters/postal_locations/search?text=${addressSearch}`;
+    axios
+      .get(dataUrl)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      })
+      .catch((err: any) => {
+        console.log(err, "err");
+      });
+  };
+  const onSelectedPincode = (item: any) => {
+    setSelectedAddress(item);
+  }; 
+
+  const getAddressByArea = (e: any) => {
+    setAreaSearch(e.target.value);
+    let dataUrl = `${process.env.NEXT_PUBLIC_MEDEX_IAM}/masters/postal_locations/search?text=${areaSearch}`;
+    axios
+      .get(dataUrl)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      })
+      .catch((err: any) => {
+        console.log(err, "err");
+      });
+  };
+  const onSelectedArea = (item: any) => {
+    setSelectedAddress(item);
+  };
 
   function onSubmit(e: any) {
-    console.log(e, "value of e");
-    if(!validateIdentificationNumber){
-      setAlertMessage('Identification number is not valid')
-      setAlertMessageStatus(true)
+    if (!validateIdentificationNumber) {
+      setAlertMessage("Identification number is not valid");
+      setAlertMessageStatus(true);
       return;
     }
     // personalInfo = {
@@ -415,7 +455,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
-    console.log(schemaPassing, "passing schema to api");
+
 
     //post api call
     postApiCallForRegistration(schemaPassing);
@@ -434,12 +474,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPermanentAddressAsTemporaryAddress(false);
       setHideParmanentAddress(!hideParmanentAddress);
     }
-    console.log(
-      permanentAddressAsTemporaryAddress,
-      "permanentAddressAsTemporaryAddresspermanentAddressAsTemporaryAddress"
-    );
   }
-  //console.log(phoneNumber, "phoneNumber")
+
 
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
@@ -499,16 +535,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
 
     let passUrlToMedex: any = {
       name: result?.data?.data?.extraInfo?.fileOriginalName,
       url: result?.data?.data?.blobUrl,
     };
-
     // setEmployerInfo(employerInfo);
-    console.log(passUrlToMedex, "passUrlToMedex");
 
     setPassUrlForMedex(passUrlToMedex);
     const tempDocsData: any = [passUrlToMedex];
@@ -530,8 +563,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.dp = imageSrc;
       return;
     }
-
-    console.log(imageSrc, "image url");
   }, [webcamRef]);
 
   const recapture = () => {
@@ -557,8 +588,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const prismPreference = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
       );
-
-      console.log(prismPreference, "prism data ");
       setPrsimPreference(prismPreference);
 
       const phoneNumber = await iamService.searchUserByPhoneNumber(
@@ -571,15 +600,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setPayamentPreference(paymentPreference);
 
-      console.log(
-        {
-          sponsors: sponsors?.data?.employers,
-          prismPreference,
-          paymentPreference,
-        },
-        "sponsors?.data?.employers"
-      );
-
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
@@ -591,25 +611,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     })();
   }, [router, router.query?.prismUHId]);
 
-  console.log(sponsorsList, "sposer list data model");
-
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
-
     handleScroll();
-
     window.addEventListener("scroll", handleScroll);
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  console.log(scrollY, "scroll y value");
 
   const employerIdInfo = (e: any) => {
     setDeleteDocStatus(false);
@@ -646,7 +657,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "female";
       setGender("female");
     }
-    console.log("get patient detaiuls by uhid", patient);
     getRegisteredData(patient);
   };
 
@@ -669,14 +679,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const schemaData = patient;
 
     if (router?.query?.prismUHId) {
-      console.log(schemaData, "schema data in func");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
-      console.log(tempSchemaData, "temp schema data");
       setSchemaData(tempSchemaData);
       setUrl(schemaData?.appUserInfo?.dp);
       if (
@@ -880,17 +888,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
-    //alert("date in human form")
     dateValue = dateNewc(
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
-
-  console.log(schemaData, "schema data after change");
-  console.log(schemaData.medexUID, "medexUID after change");
-
   var age: any;
 
   function getAge(dob: any) {
@@ -903,10 +906,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     age = Number(age);
     setPatientAge(age);
-    console.log(age, "ageeeeeeeeeeeeeee");
     return age;
   }
-  console.log(patientAge, "qwertyDate");
 
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -946,26 +947,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value.startsWith("1")
     ) {
       //isValidAadhar=false;
-      console.log("int length");
     } else {
       // return this.validate(aadharNumber);
       let myFunc = (num: any) => Number(num);
       aadharArray = Array.from(String(e.target.value), myFunc);
       var toCheckChecksum = aadharArray.pop();
-      console.log("thisiselsecondition");
       if (validate(aadharArray) == toCheckChecksum) {
         let isValidAadhar = true;
-        setValidateIdentificationNumber(true)
+        setValidateIdentificationNumber(true);
         isValid = true;
         setAadharValidationMessage("Valid Aadhar Number");
-        console.log("thisiselsecondition", isValid);
         return;
       } else {
         let isValidAadhar = false;
-        setValidateIdentificationNumber(false)
+        setValidateIdentificationNumber(false);
         isValid = false;
         setAadharValidationMessage("Invalid Aadhar Number");
-        console.log("thisiselsecondition222", isValid);
         return;
       }
     }
@@ -1016,13 +1013,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const addressValidation = (e: any) => {
     setAddressValue(e.target.value);
   };
-  console.log(addressValue, "addressValidation");
 
   const addressCheck = (e: any) => {
-
     validateAadharNumber(e);
 
-    if(addressValue == "No ID Proof Available"){
+    if (addressValue == "No ID Proof Available") {
       validateNoIdProof(e);
     }
 
@@ -1046,19 +1041,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
     }
-    
-    
   };
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
     // var lblPANCard = document.getElementById("lblPANCard")
     var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setPanCardValidationMessage("Valid Pan Card Formate");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setPanCardValidationMessage("Invalid Pan Card Formate");
       return;
     }
@@ -1068,11 +1061,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var regex =
       /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setDLValidationMessage("Valid Driving Licence Formate");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setDLValidationMessage("Invalid Driving Licence Formate");
       return;
     }
@@ -1081,11 +1074,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /[A-Z]{1}[0-9]{7}/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setPasspostVlidationmessage("Valid Passport Format");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setPasspostVlidationmessage("Invalid Passport Format");
       return;
     }
@@ -1094,40 +1087,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /^([a-zA-Z0-9]){5,15}\s*$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setRationCardMessage("Valid Ration Card Format");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setRationCardMessage("Invalid Ration Card Format");
       return;
     }
-  } 
+  }
 
-  function validateNoIdProof(e:any){
-    if(e == "No ID Proof Available"){
+  function validateNoIdProof(e: any) {
+    if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
   }
 
-  function validateVoterId(e:any){
-    if(e == "Voter ID"){
+  function validateVoterId(e: any) {
+    if (e == "Voter ID") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
   }
-
-  console.log(userGender, "thisisusergender");
-  console.log(schemaData, "schema data ");
 
   const getPatientName = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -1152,8 +1140,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     alert("callings");
     setDisplayPatientDetails(true);
   };
-  const tpaData=[{tpaName:'Medi Assist Insurance TPA Pvt. Ltd.'} , {tpaName:'MDIndia Health Insurance TPA Pvt. Ltd. '} ,{tpaName:'Family Health Plan Insurance TPA Ltd. '},{tpaName:'Raksha Health Insurance TPA Pvt. Ltd.'},{tpaName:'Vidal Health Insurance TPA Pvt. Ltd.'}]
-  const insuranceData=[{insuranceName:'Max Life Insurance',id:'234324'},{insuranceName:'Aegon Life Insurance',id:'2342342'},{insuranceName:'Bharti Axa Life Insurance',id:'2342343'}]
+  const tpaData = [
+    { tpaName: "Medi Assist Insurance TPA Pvt. Ltd." },
+    { tpaName: "MDIndia Health Insurance TPA Pvt. Ltd. " },
+    { tpaName: "Family Health Plan Insurance TPA Ltd. " },
+    { tpaName: "Raksha Health Insurance TPA Pvt. Ltd." },
+    { tpaName: "Vidal Health Insurance TPA Pvt. Ltd." },
+  ];
+  const insuranceData = [
+    { insuranceName: "Max Life Insurance", id: "234324" },
+    { insuranceName: "Aegon Life Insurance", id: "2342342" },
+    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  ];
 
   return (
     <>
@@ -1165,7 +1163,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           routingPath={route}
         />
       </div>
-      {console.log(displayPatientDetails, "displayPatientDetails")}
       {/* {displayPatientDetails &&  */}
       <div>
         <PatientDetailsFloatBox
@@ -1195,10 +1192,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    { router?.query?.prismUHId ? 
+                    <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="uhid"
-                        className="block text-xs font-medium text-blue-500"
+                        className="block text-s font-medium text-blue-500"
                       >
                         Prism UHID
                       </label>
@@ -1206,12 +1204,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="uhid"
                         id="uhid"
-                        className="block w-full pt-4 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                        className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
                         placeholder="Prism UHID"
                         value={prismUHID}
                         disabled
                       />
                     </div>
+                    : null
+                    }
                     {/* title */}
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -1246,7 +1246,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="pt-2 text-red-500">
+                        <p role="alert" className="text-red-500 text-sm pt-3">
                           Title is required
                         </p>
                       )}
@@ -1304,7 +1304,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         generalDetails?.gender === undefined) &&
                         errors.gender &&
                         errors.gender.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
+                          <p role="alert" className="text-red-500 text-sm pt-3">
                             Gender is required
                           </p>
                         )}
@@ -1337,7 +1337,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {errors.firstName &&
                         errors.firstName.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
+                          <p role="alert" className="text-red-500 text-sm pt-3">
                             First Name is required
                           </p>
                         )}
@@ -1402,7 +1402,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.lastName && errors.lastName.type === "required" && (
-                        <p role="alert" className="pt-2 text-red-500">
+                        <p role="alert" className="text-red-500 text-sm pt-3">
                           Last Name is required
                         </p>
                       )}
@@ -1444,7 +1444,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                           {errors.dobInEpoch &&
                             errors.dobInEpoch.type === "required" && (
-                              <p role="alert" className="pt-2 text-red-500">
+                              <p
+                                role="alert"
+                                className="text-red-500 text-sm pt-3"
+                              >
                                 Date of Birth is required
                               </p>
                             )}
@@ -1491,7 +1494,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             rules={{ required: false }}
                           />
                           {errors.age && errors.age.type === "required" && (
-                            <p role="alert" className="pt-2 text-red-500">
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
                               Age is required
                             </p>
                           )}
@@ -1506,13 +1512,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Preferred Language
+                            <span className="text-red-700">*</span>
                           </label>
                           <Controller
                             render={({ field }) => (
                               <select
                                 {...field}
                                 id="preferredLanguage"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                className="block w-full border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 disabled={disabled}
                               >
                                 <option hidden>Select Language</option>
@@ -1560,7 +1567,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {errors.mobileNumber &&
                         errors.mobileNumber.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
+                          <p role="alert" className="text-red-500 text-sm pt-3">
                             Mobile Number is required
                           </p>
                         )}
@@ -1634,7 +1641,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -1646,13 +1652,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="addressProof"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                           >
-                            Address Proof
-                            <span className="text-red-700">*</span>
-                          </label>
+                      <label
+                        htmlFor="addressProof"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Address Proof
+                        <span className="text-red-700">*</span>
+                      </label>
                       <Controller
                         render={({ field }) => (
                           <select
@@ -1662,7 +1668,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="AddressProof"
                             placeholder="Address Proof"
                             onChangeCapture={(e) => addressValidation(e)}
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="No ID Proof Available">
@@ -1684,7 +1690,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {errors.addressProof &&
                         errors.addressProof.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
+                          <p role="alert" className="text-red-500 text-sm pt-3">
                             Address Proof is required
                           </p>
                         )}
@@ -1706,7 +1712,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="IdentificationNumber"
@@ -1809,7 +1815,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -1834,7 +1839,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                           className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Not applicable">
@@ -1867,7 +1872,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="occupation"
                             name="occupation"
                             autoComplete="occupation"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Clerical/Shop Owner">
@@ -1910,7 +1915,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="religion"
                             name="religion"
                             autoComplete="religion"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                           className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Hindu">Hindu</option>
@@ -1941,7 +1946,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="incomeGroup"
                             name="incomeGroup"
                             autoComplete="incomeGroup"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="HIGH">HIGH</option>
@@ -1958,7 +1963,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="education"
-                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Education
                       </label>
@@ -1969,7 +1974,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="education"
                             name="education"
                             autoComplete="education"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Graduate/Post Graduate">
@@ -2011,7 +2016,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="bloodGroup"
                             name="bloodGroup"
                             autoComplete="bloodGroup"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Unknown">Unknown</option>
@@ -2035,7 +2040,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2088,7 +2092,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
                             placeholder="Kin Relation"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinRelation"
@@ -2113,7 +2117,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
                             placeholder="Kin Phone No"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinPhoneNo"
@@ -2137,7 +2141,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinAddress"
@@ -2174,7 +2178,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2221,22 +2224,156 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Area
                       </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="area"
-                            type="text"
-                            name="area"
-                            autoComplete="area"
-                            placeholder="Area"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="area"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                      <Combobox
+                        onChange={(item: any) => {
+                          onSelectedArea(item);
+                        }}
+                        value={selectedAddress?.subDistrict}
+                      >
+                        <Combobox.Input
+                          type="text"
+                          id="area"
+                          name="area"
+                          placeholder="area"
+                          onChange={(e: any) => getAddressByArea(e)}
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                        <ul>
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </ul>
+                      </Combobox>
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -2249,6 +2386,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
+                            value={selectedAddress?.district}
                             id="city"
                             type="text"
                             name="city"
@@ -2262,7 +2400,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.city && errors.city.type === "required" && (
-                        <p role="alert" className="pt-2 text-red-500">
+                        <p role="alert" className="text-red-500 text-sm pt-3">
                           City/Village is required
                         </p>
                       )}
@@ -2281,10 +2419,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="state"
                             type="text"
                             name="state"
+                            value={selectedAddress?.state || field?.value}
                             autoComplete="state"
                             placeholder="state"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            value={field?.value}
                           />
                         )}
                         name="state"
@@ -2292,7 +2430,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.state && errors.state.type === "required" && (
-                        <p role="alert" className="pt-2 text-red-500">
+                        <p role="alert" className="text-red-500 text-sm pt-3">
                           State/Province is required
                         </p>
                       )}
@@ -2311,6 +2449,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="country"
                             type="text"
                             name="country"
+                            value={selectedAddress?.country}
                             autoComplete="country"
                             placeholder="Country"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2328,24 +2467,156 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Pin code
                       </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="pincode"
-                            name="pincode"
-                            type="text"
-                            maxLength={6}
-                            pattern="^[0-9]+$"
-                            placeholder="Pin code"
-                            autoComplete="pincode"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="pincode"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                      <Combobox
+                        onChange={(item: any) => {
+                          onSelectedPincode(item);
+                        }}
+                        value={selectedAddress?.pincode.toString()}
+                      >
+                        <Combobox.Input
+                          id="pincode"
+                          name="pincode"
+                          type="number"
+                          maxLength={6}
+                          placeholder="pincode"
+                          onChange={(e: any) => getAddressByPincode(e)}
+                          pattern="^(\s*[0-9]+\s*)+$"
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                        <Combobox.Options className="overflow-y-auto h-80">
+                          {locationData?.map((item: any, idx: any) => (
+                            <Combobox.Option
+                              key={idx}
+                              value={item}
+                              className={({ active }) =>
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                )
+                              }
+                            >
+                              {({ active, selected }) => (
+                                <>
+                                  <li>
+                                    <div className="flex overflow-x-auto">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          localityName:{" "}
+                                          <span className="text-sm">
+                                            {item?.localityName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          officeName:{" "}
+                                          <span className="text-sm">
+                                            {item?.officeName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          subDistrict:{" "}
+                                          <span className="text-sm">
+                                            {item?.subDistrict}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          district:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.district}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          state:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.state}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          pincode:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.pincode}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  {selected && (
+                                    <span
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
+                                  )}
+                                </>
+                              )}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
+                      </Combobox>
                     </div>
                   </div>
                 </div>
@@ -2418,7 +2689,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}{" "}
                         {errors.permanentlocation &&
                           errors.permanentlocation.type === "required" && (
-                            <p role="alert" className="pt-2 text-red-500">
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
                               Permanent location is required
                             </p>
                           )}
@@ -2491,7 +2765,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         {errors.parmanentcity &&
                           errors.parmanentcity.type === "required" && (
-                            <p role="alert" className="pt-2 text-red-500">
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
                               Parmanent City is required
                             </p>
                           )}
@@ -2514,7 +2791,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="state"
                                 placeholder="State"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
+                              />
                             )}
                             name="parmenentstate"
                             control={control}
@@ -2540,7 +2817,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         {errors.parmenentstate &&
                           errors.parmenentstate.type === "required" && (
-                            <p role="alert" className="pt-2 text-red-500">
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
                               Parmanent State is required
                             </p>
                           )}
@@ -2617,7 +2897,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="employerName"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Employee Sponsor / TPA
+                        Employee Sponsor/TPA
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -2627,7 +2907,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="employerName"
                             autoComplete="employerName"
                             onChange={(e: any) => employerIdInfo(e)}
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>
                               {schemaData?.employerInfo?.employerName
@@ -2691,7 +2971,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="insurance"
                             name="insurance"
                             autoComplete="insurance"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
@@ -2930,10 +3210,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Document Name
                       </label>
-                      {console.log(
-                        schemaData?.employerInfo,
-                        "schema data in emp"
-                      )}
                       <div>
                         {schemaData?.employerInfo?.documents?.[0]?.url ? (
                           // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
@@ -2977,7 +3253,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         null}
                       </div>
                     </div>
-                    {console.log(docsUrl, "docs url data")}
                     <div className="col-span-6 sm:col-span-3">
                       {
                         <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
