@@ -525,7 +525,7 @@ const BillActionCenter = ({
         </thead>
        <tbody>
           <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancellationReason}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
@@ -731,7 +731,7 @@ const BillActionCenter = ({
         </thead>
        <tbody>
           <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancellationReason}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
@@ -938,7 +938,7 @@ const BillActionCenter = ({
           </thead>
          <tbody>
             <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancellationReason}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
@@ -1074,7 +1074,8 @@ const BillActionCenter = ({
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
-        orderID: ApiData?.orderDisplayId,
+        orderID: ApiData?.orderId,
+        orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
         billNo : invoiceApiData?.invoiceDisplayId,
@@ -1266,7 +1267,7 @@ const BillActionCenter = ({
            <p>Order ID </p>
           </div>
           <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.orderID}} </p>
+           <p>: {{orderInfo.orderDisplayID}} </p>
           </div>
                       <div style="width: 24%; padding-left: 10px; text-align: start;">
                          <p>Sponsor Name </p>
@@ -1386,7 +1387,8 @@ const BillActionCenter = ({
             email: email,
 
             orderInfo: {
-              orderID: ApiData?.orderDisplayId,
+              orderID: ApiData?.orderId,
+              orderDisplayID: ApiData?.orderDisplayId,
               orderType: ApiData?.orderType,
               orderStatus: ApiData?.status,
               emiSponsor: ApiData?.sponsorInfo?.sponsorName,
