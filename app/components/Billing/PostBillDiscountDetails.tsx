@@ -1,50 +1,56 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from "react";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-import { DiscountType } from '../../models/MedexOrder';
-import { useState } from 'react';
+import { DiscountType } from "../../models/MedexOrder";
+import { useState } from "react";
 
+function PostBillDiscountDetails(apiSchemaData: any) {
+  const [discountInfo, setDiscountInfo] = useState({ ...apiSchemaData });
 
-function PostBillDiscountDetails(apiSchemaData:any) {
-    const [discountInfo,setDiscountInfo]=useState({...apiSchemaData})
-
-    useEffect(()=>{
-            setDiscountInfo(apiSchemaData?.apiSchemaData?.postBillDiscount)
-    },[apiSchemaData])
-    console.log(discountInfo,'discount info in apost')
+  useEffect(() => {
+    setDiscountInfo(apiSchemaData?.apiSchemaData?.postBillDiscount);
+  }, [apiSchemaData]);
+  console.log(discountInfo, "discount info in apost");
   return (
-    <div>
-        <div className="py-4 col-start-2 col-span-3 mr-4">
-              <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
-                <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-                  <InformationCircleIcon
-                    className="h-6 w-6 text-primary-900"
-                    aria-hidden="true"
-                  />
+    <div className="border-t bg-white">
+      <div className="pl-4 grid grid-cols-4">
+        <div className="col-span-3 flex flex-col">
+          <div className="py-4 col-start-2 col-span-3 mr-4">
+            <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+              <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+                <InformationCircleIcon
+                  className="h-6 w-6 text-primary-900"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                <div className="text-lg font-medium leading-6 text-gray-900">
+                  Post Bill Discount
                 </div>
-                <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                  <div
-                    className="text-lg font-medium leading-6 text-gray-900"
-                  >
-                    Post Bill Discount
-                  </div>
-                  {console.log(discountInfo?.planName,'plan name for post bill disocunt')}
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                      {discountInfo?.planName}
-                    </p>
-                  </div>
-                  {console.log(discountInfo,"discount info in applyu discount")}
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                     Discount : {discountInfo?.discountInfo?.discountValue}{discountInfo?.discountInfo?.discountType===DiscountType.RUPEE ? '₹' : '%'}
-                    </p>
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                      {discountInfo?.discountStatus}
-                    </p>
-                  </div>
-{/* 
+                {console.log(
+                  discountInfo?.planName,
+                  "plan name for post bill disocunt"
+                )}
+                <div className="mt-2">
+                  <p className="text-sm text-gray-500 capitalize">
+                    {discountInfo?.planName}
+                  </p>
+                </div>
+                {console.log(discountInfo, "discount info in applyu discount")}
+                <div className="mt-2">
+                  <p className="text-sm text-gray-500 capitalize">
+                    Discount : {discountInfo?.discountInfo?.discountValue}
+                    {discountInfo?.discountInfo?.discountType ===
+                    DiscountType.RUPEE
+                      ? "₹"
+                      : "%"}
+                  </p>
+                </div>
+                <div className="mt-2">
+                  <p className="text-sm text-gray-500 capitalize">
+                    {discountInfo?.discountStatus}
+                  </p>
+                </div>
+                {/* 
                   <div className="flex mt-2">
                     {apiSchemaData?.discountInfo?.discountStatus ===
                     DiscountStatus?.rejected ? (
@@ -69,9 +75,9 @@ function PostBillDiscountDetails(apiSchemaData:any) {
                       </div>
                     ) : null}
                   </div> */}
-                </div>
+              </div>
 
-                {/* {discountInfo?.isDocumentsRequired &&
+              {/* {discountInfo?.isDocumentsRequired &&
                 apiSchemaData?.discountInfo?.discountStatus !==
                   DiscountStatus.approved &&
                 (apiSchemaData?.status === MedexOrderStatus.OPEN ||
@@ -105,11 +111,12 @@ function PostBillDiscountDetails(apiSchemaData:any) {
                     </label>
                   </dd>
                 ) : null} */}
-              </div>
-
             </div>
+          </div>
+        </div>
+      </div>
     </div>
-  )
+  );
 }
 
-export default PostBillDiscountDetails
+export default PostBillDiscountDetails;
