@@ -33,6 +33,7 @@
     "echarts": "^5.4.0",
     "echarts-for-react": "^3.0.2",
     "file-saver": "^2.0.5",
+    "force": "^0.0.3",
     "framer-motion": "^6.2.8",
     "fuse.js": "^6.6.2",
     "handlebars": "^4.7.7",
