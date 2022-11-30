@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -71,7 +70,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardMessage, setRationCardMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [validateIdentificationNumber, setValidateIdentificationNumber] = useState(true);
+  const [validateIdentificationNumber, setValidateIdentificationNumber] =
+    useState(true);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUid, setMedexUid] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -181,7 +181,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityName,`loggedInUser`)
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    `loggedInUser`
+  );
   const postApiCallForRegistration = async (schemaPassing: any) => {
     console.log(schemaPassing, `schemaPassing12`);
 
@@ -200,13 +203,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
       templateData: {
-       
-        patientName:  schemaPassing?.appUserInfo?.firstName +" "+ schemaPassing?.appUserInfo?.lastName,
-        centerName:loggedInUser?.decodedTokenInfo?.facility?.facilityName
-      }
-
-    }
-    smsservice.sendSmstoPateint(smsSchema)
+        patientName:
+          schemaPassing?.appUserInfo?.firstName +
+          " " +
+          schemaPassing?.appUserInfo?.lastName,
+        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      },
+    };
+    smsservice.sendSmstoPateint(smsSchema);
     setMedexUid(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
@@ -241,9 +245,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function onSubmit(e: any) {
     console.log(e, "value of e");
-    if(!validateIdentificationNumber){
-      setAlertMessage('Identification number is not valid')
-      setAlertMessageStatus(true)
+    if (!validateIdentificationNumber) {
+      setAlertMessage("Identification number is not valid");
+      setAlertMessageStatus(true);
       return;
     }
     // personalInfo = {
@@ -955,14 +959,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log("thisiselsecondition");
       if (validate(aadharArray) == toCheckChecksum) {
         let isValidAadhar = true;
-        setValidateIdentificationNumber(true)
+        setValidateIdentificationNumber(true);
         isValid = true;
         setAadharValidationMessage("Valid Aadhar Number");
         console.log("thisiselsecondition", isValid);
         return;
       } else {
         let isValidAadhar = false;
-        setValidateIdentificationNumber(false)
+        setValidateIdentificationNumber(false);
         isValid = false;
         setAadharValidationMessage("Invalid Aadhar Number");
         console.log("thisiselsecondition222", isValid);
@@ -1019,10 +1023,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(addressValue, "addressValidation");
 
   const addressCheck = (e: any) => {
-
     validateAadharNumber(e);
 
-    if(addressValue == "No ID Proof Available"){
+    if (addressValue == "No ID Proof Available") {
       validateNoIdProof(e);
     }
 
@@ -1046,19 +1049,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
     }
-    
-    
   };
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
     // var lblPANCard = document.getElementById("lblPANCard")
     var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setPanCardValidationMessage("Valid Pan Card Formate");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setPanCardValidationMessage("Invalid Pan Card Formate");
       return;
     }
@@ -1068,11 +1069,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var regex =
       /^(([A-Z]{2}[0-9]{2})|([A-Z]{2}-[0-9]{2}))((19|20)[0-9][0-9])[0-9]{7}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setDLValidationMessage("Valid Driving Licence Formate");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setDLValidationMessage("Invalid Driving Licence Formate");
       return;
     }
@@ -1081,11 +1082,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /[A-Z]{1}[0-9]{7}/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setPasspostVlidationmessage("Valid Passport Format");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setPasspostVlidationmessage("Invalid Passport Format");
       return;
     }
@@ -1094,33 +1095,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     var txtPANCard = e.target.value;
     var regex = /^([a-zA-Z0-9]){5,15}\s*$/;
     if (regex.test(txtPANCard.toUpperCase())) {
-      setValidateIdentificationNumber(true)
+      setValidateIdentificationNumber(true);
       setRationCardMessage("Valid Ration Card Format");
       return;
     } else {
-      setValidateIdentificationNumber(false)
+      setValidateIdentificationNumber(false);
       setRationCardMessage("Invalid Ration Card Format");
       return;
     }
-  } 
+  }
 
-  function validateNoIdProof(e:any){
-    if(e == "No ID Proof Available"){
+  function validateNoIdProof(e: any) {
+    if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
   }
 
-  function validateVoterId(e:any){
-    if(e == "Voter ID"){
+  function validateVoterId(e: any) {
+    if (e == "Voter ID") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
@@ -1152,8 +1151,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     alert("callings");
     setDisplayPatientDetails(true);
   };
-  const tpaData=[{tpaName:'Medi Assist Insurance TPA Pvt. Ltd.'} , {tpaName:'MDIndia Health Insurance TPA Pvt. Ltd. '} ,{tpaName:'Family Health Plan Insurance TPA Ltd. '},{tpaName:'Raksha Health Insurance TPA Pvt. Ltd.'},{tpaName:'Vidal Health Insurance TPA Pvt. Ltd.'}]
-  const insuranceData=[{insuranceName:'Max Life Insurance',id:'234324'},{insuranceName:'Aegon Life Insurance',id:'2342342'},{insuranceName:'Bharti Axa Life Insurance',id:'2342343'}]
+  const tpaData = [
+    { tpaName: "Medi Assist Insurance TPA Pvt. Ltd." },
+    { tpaName: "MDIndia Health Insurance TPA Pvt. Ltd. " },
+    { tpaName: "Family Health Plan Insurance TPA Ltd. " },
+    { tpaName: "Raksha Health Insurance TPA Pvt. Ltd." },
+    { tpaName: "Vidal Health Insurance TPA Pvt. Ltd." },
+  ];
+  const insuranceData = [
+    { insuranceName: "Max Life Insurance", id: "234324" },
+    { insuranceName: "Aegon Life Insurance", id: "2342342" },
+    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  ];
 
   return (
     <>
@@ -1195,10 +1204,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    { router?.query?.prismUHId ? 
+                    <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="uhid"
-                        className="block text-xs font-medium text-blue-500"
+                        className="block text-s font-medium text-blue-500"
                       >
                         Prism UHID
                       </label>
@@ -1206,12 +1216,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="uhid"
                         id="uhid"
-                        className="block w-full pt-4 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                        className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
                         placeholder="Prism UHID"
                         value={prismUHID}
                         disabled
                       />
                     </div>
+                    : null
+                    }
                     {/* title */}
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -1646,13 +1658,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="addressProof"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                           >
-                            Address Proof
-                            <span className="text-red-700">*</span>
-                          </label>
+                      <label
+                        htmlFor="addressProof"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Address Proof
+                        <span className="text-red-700">*</span>
+                      </label>
                       <Controller
                         render={({ field }) => (
                           <select
@@ -1706,7 +1718,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="IdentificationNumber"
@@ -1834,7 +1846,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="MaritalStatus"
                             name="MaritalStatus"
                             autoComplete="MaritalStatus"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Not applicable">
@@ -1910,7 +1922,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="religion"
                             name="religion"
                             autoComplete="religion"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option>SELECT</option>
                             <option value="Hindu">Hindu</option>
@@ -1958,7 +1970,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="education"
-                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Education
                       </label>
@@ -2088,7 +2100,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
                             placeholder="Kin Relation"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinRelation"
@@ -2113,7 +2125,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
                             placeholder="Kin Phone No"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinPhoneNo"
@@ -2137,7 +2149,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinAddress"
@@ -2514,7 +2526,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="state"
                                 placeholder="State"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
+                              />
                             )}
                             name="parmenentstate"
                             control={control}
@@ -2617,7 +2629,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="employerName"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Employee Sponsor / TPA
+                        Employee Sponsor/TPA
                       </label>
                       <Controller
                         render={({ field }) => (
