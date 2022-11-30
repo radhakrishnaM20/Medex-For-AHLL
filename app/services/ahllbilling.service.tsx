@@ -140,6 +140,12 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByDiscountStatus}`,
     });
   }
+  getOrderByPostBillDiscountStatus() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByPostBillDiscountStatus}`,
+    });
+  }
   getOrderList(facilityId: string, startDate: number, endDate: number) {
     return axios({
       method: HTTP_METHODS.GET,

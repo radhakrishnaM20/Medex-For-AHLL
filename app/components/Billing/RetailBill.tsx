@@ -173,6 +173,8 @@ const RetailBill = () => {
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
+        apiSchemaData.postBillDiscount=medexOrder?.postBillDiscount
+
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -451,7 +453,7 @@ const RetailBill = () => {
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
@@ -1124,7 +1126,7 @@ const RetailBill = () => {
       // createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      UpdateOrdersData();
+      CreateOrdersData();
     }
   };
 
