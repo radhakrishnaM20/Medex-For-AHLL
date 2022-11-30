@@ -11,14 +11,14 @@ import {
   ViewListIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
-import EmrStudioConfig from "../../config/medexAppsConfig";
-import Link from "next/link";
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
 import { useRouter } from 'next/router'
-import ahllbillingPrefernceService from "../../services/preferenceService";
 import { useAppSelector } from "../../redux/hooks";
+import config from "../../config";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 
 const actions = [
@@ -41,7 +41,7 @@ const actions = [
   {
     icon: CalendarIcon,
     name: "EMR Studio",
-    href: EmrStudioConfig.getEmrStudioUrl(),
+    href: config.getEmrStudioUrl(),
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value:'emr_studio'
@@ -49,7 +49,7 @@ const actions = [
   {
     icon: ReceiptRefundIcon,
     name: "SCM",
-    href: EmrStudioConfig.getScmUrl(),
+    href: config.getScmUrl(),
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
     value:'scm'
@@ -141,8 +141,8 @@ console.log(loggedInUser,'loggedInUserloggedInUser')
   },[exchangeToken])
 
   const getScopesFromPreference=async()=>{
-    const getScopes=await ahllbillingPrefernceService.getAhllAppScopes()
-    const scopesFromPreference=getScopes?.data?.preference?.preferenceInfo?.appScopes
+    const getScopes=await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
+    const scopesFromPreference=getScopes?.preferenceInfo?.appScopes
     const firstScopesToDisplay:any=[]
     const secondaryScopesToDisplay:any=[]
     actions.map((frstAction)=>{

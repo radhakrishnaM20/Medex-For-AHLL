@@ -1,11 +1,8 @@
 import { Fragment, useRef, useState } from "react";
 import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
-import { CheckIcon } from "@heroicons/react/outline";
 import Invoicepdf from "../Print/InvoicePdf";
-import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
-const axios = require('axios').default;
 
 export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
   let orderId: any = router.query.orderId;

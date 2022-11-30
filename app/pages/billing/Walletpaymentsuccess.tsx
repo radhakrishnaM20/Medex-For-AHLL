@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
-import ahllWalletService from "../../services/walletService.service";
-import moment from "moment";
-import AppUserId from "../../services/getAppUserId.service";
+import usersService from "../../services/users.service";
+import checkoutService from "../../services/checkout.service";
 
 const WalletPaymentSuccess = () => {
 
@@ -18,7 +16,7 @@ const WalletPaymentSuccess = () => {
     const [appUser, setAppUser] = useState<any>();
 
     const getPaymentDetailsByMedexOrder = async (checkoutId: any) => {
-        const GettingAxios = await AHLLBilling.checkoutByCheckoutId(
+        const GettingAxios = await checkoutService.checkoutByCheckoutId(
             checkoutId
         );
 
@@ -31,7 +29,7 @@ const WalletPaymentSuccess = () => {
     }
 
     const getAppUserId = async (patientId: any) => {
-        const getUserData = await AppUserId.getAppUserInfo(patientId);
+        const getUserData = await usersService.getAppUserInfo(patientId);
         setAppUser(getUserData?.data?.user?.medexUID)
         console.log(getUserData?.data?.user?.medexUID)
     };

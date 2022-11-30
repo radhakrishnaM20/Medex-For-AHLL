@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
-import router, { useRouter } from "next/router";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 
 function CreditNoteList() {

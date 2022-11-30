@@ -1,0 +1,196 @@
+import axios from "axios";
+import configService from "../config/index";
+import { HTTP_METHODS } from "../constants";
+
+class OrdersService {
+  ordersConfig = configService.orders();
+  constructor() { }
+
+  createOrdersData(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrder}`,
+      data,
+    });
+  }
+
+  updateOrdersData(data: any, orderID: string) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrder}/${orderID}`,
+      data,
+    });
+  }
+
+  getOrderByOrderId(orderID: any, facilityId: string, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
+      headers
+    });
+  }
+
+  getInvoiceByOrderIdwithToken(
+    orderID: any,
+    authToken?: string
+  ) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getInvoiceByinvoiceId}?orderId=${orderID}`,
+      headers,
+    });
+  }
+
+  getOrderByStatus(orderStatus: string, facilityId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
+    });
+  }
+
+  getOrderByDiscountStatus() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByDiscountStatus}`,
+    });
+  }
+
+  getOrderList(facilityId: string, startDate: number, endDate: number) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
+    });
+  }
+
+  getPDetailsByVisit(visitId: any, facilityID: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
+    });
+  }
+
+  ordersWebhookURL() {
+    return `${this.ordersConfig.url}/${this.ordersConfig.path.orders.ordersWebhook}`;
+  }
+
+  updateTransactionInfoBycheckoutId(data: any, token: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateTransactionInfoBycheckoutId}`,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      data,
+    });
+  }
+
+  updateCheckoutIdByOrderId(orderId: any, checkoutId: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
+    })
+  }
+
+  emiApprovalByOrderId(orderId: any, data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.emiApprovalByOrderId}?orderId=${orderId}`,
+      data
+    })
+  }
+
+  createLineItemsForCancellation(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createLineItemsForCancellation}`,
+      data,
+    })
+  }
+
+  updateCancelledLineItems(data: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancelledLineItems}`,
+      data,
+    })
+  }
+
+  getCancelledLineItem(orderId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCancelledLineItem}/${orderId}`,
+
+    })
+  }
+  getOrdersByDateAndFacility(facilityId: any, toDate: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersByDateAndFacility}?facilityId=${facilityId}&&startEpoch=${toDate}`
+    })
+  }
+
+
+  deleteLineItem(data: any) {
+    return axios({
+      method: HTTP_METHODS.DELETE,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.deleteLineItem}`,
+      data,
+    })
+  }
+
+  updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateConsultion}/${orderId}/${lineItemId}/${itemId}`,
+      data,
+    })
+  }
+
+  Getordersbyid(orderData: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getordersbypatient}?patientId=${orderData.patientId}&facilityId=${orderData.facilityId}`,
+      //data : reqData     
+    });
+  }
+
+  PatientNewVisit(reqData: any) {
+    //console.log("Visit Generation : "+`${this.dcappConfig.url}/${this.dcappConfig.path.oporders.patientnewvisit}`);
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.patientnewvisit}`,
+      data: reqData
+    }
+    );
+  }
+
+  updateInvoiceByOrderId(orderId: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateInvoice}?orderId=${orderId}`,
+    });
+  }
+
+  getVisitType(patientId: any, clientId: any, doctorId: any, reviewDays: any, reviewsAllowed: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
+    });
+  }
+}
+  const ordersService = new OrdersService();
+export default ordersService;

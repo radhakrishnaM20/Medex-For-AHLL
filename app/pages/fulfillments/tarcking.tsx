@@ -1,4 +1,3 @@
-import { CheckIcon } from '@heroicons/react/solid'
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import fulfillmentService from '../../services/fulfillment.service';

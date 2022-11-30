@@ -6,7 +6,6 @@ import type { AppProps } from "next/app";
 import { Auth0Provider } from "@auth0/auth0-react";
 import NProgress from "nprogress";
 import Router from "next/router";
-import Registration from "./registration";
 import MedeXAppShell from "../components/medex_app_shell";
 import axios from 'axios';
 import { store } from '../redux/store'

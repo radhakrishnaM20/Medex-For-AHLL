@@ -5,10 +5,9 @@ import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
-import visitDetails from "./VisitDetails";
 import Handlebars from "handlebars";
 import Reffered from "./Reffered";
 import {
@@ -26,7 +25,6 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
 import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
-import ahllbillingPrefernceService from "../../services/preferenceService";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
@@ -37,9 +35,10 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import QantityPopup from "./QuantityPopup";
 import { v4 as uuidv4 } from "uuid";
-import emailService from "../../services/sendemail.service";
-import RetailItemsList from "./ItemLists/RetailItemsList";
-import preferences from "../../config/preferences";
+import communicationService from "../../services/communication.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import checkoutService from "../../services/checkout.service";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -105,7 +104,7 @@ const RetailBill = () => {
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
-        const medexOrder = await AHLLBilling.getOrderByOrderId(
+        const medexOrder = await ordersService.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
@@ -214,27 +213,11 @@ const RetailBill = () => {
           "apiSchemaFormat order in order id func"
         );
 
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        console.log(callingPreference, "callingPreference");
-        setPreferenceResponse(callingPreference?.data?.preferences);
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            console.log(res, "emailConfiguration");
-            setEmailConfiguration(res);
-          }
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
+        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
       }
       if (queryId) {
-        const medexOrder = await AHLLBilling.getPDetailsByVisit(
+        const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
@@ -422,23 +405,9 @@ const RetailBill = () => {
           tableItemData,
           "apiSchemaFormat-apiSchemaData"
         );
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-        setPreferenceResponse(callingPreference?.data?.preferences);
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-          if (res?.preferenceType === "AHLL_APPROVAL_AUTHORITIES") {
-            setEmailConfiguration(res);
-            console.log(res, "emailConfiguration");
-          }
-        });
+
+        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
@@ -460,7 +429,7 @@ const RetailBill = () => {
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
 
@@ -749,7 +718,7 @@ const RetailBill = () => {
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody);
+    await communicationService.sendEmail(emailBody);
   };
 
   //=====================================update order by orderId===============================
@@ -797,7 +766,7 @@ const RetailBill = () => {
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: ordersService.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -838,7 +807,7 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     console.log(apiSchemaData, "api data in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setApiSchemaData(apiSchemaData);
@@ -867,7 +836,7 @@ const RetailBill = () => {
   };
 
   const UpdateOrdersData = () => {
-    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
+    ordersService.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
           if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -898,13 +867,13 @@ const RetailBill = () => {
   //     apiSchemaData.orderType = MedexOrderType.RETAIL;
   //     apiSchemaData.lineItems = tableItemData;
   //     setApiSchemaData(apiSchemaData);
-  //     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+  //     ordersService.createOrdersData(apiSchemaData).then((res) => {
   //       paymentOrderCreate.medexOrderId = res?.data?.orderId;
   //       let paymetOrder = paymentOrderCreate;
   //       paymetOrder.medexOrderId = res?.data?.orderId;
-  //       AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+  //       ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
   //         if (res?.data?.checkoutId) {
-  //           let razorpayLink = AHLLBilling.connectRazorpaygateway(
+  //           let razorpayLink = ordersService.connectRazorpaygateway(
   //             res?.data?.checkoutId,
   //             apiSchemaData?.customerInfo?.phone,
   //             apiSchemaData?.customerInfo?.email,
@@ -915,9 +884,9 @@ const RetailBill = () => {
   //       });
   //     });
   //   } else {
-  //     AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+  //     ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
   //       if (res?.data?.checkoutId) {
-  //         let razorpayLink = AHLLBilling.connectRazorpaygateway(
+  //         let razorpayLink = ordersService.connectRazorpaygateway(
   //           res?.data?.checkoutId,
   //           apiSchemaData?.customerInfo?.phone,
   //           apiSchemaData?.customerInfo?.email,
@@ -937,7 +906,7 @@ const RetailBill = () => {
       apiSchemaData.orderType = MedexOrderType.RETAIL;
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
         (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
@@ -948,19 +917,19 @@ const RetailBill = () => {
               : Math.round(apiSchemaData?.totalAfterDiscount) * 100);
 
         if (!apiSchemaData?.checkoutId) {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
               //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-              AHLLBilling.updateCheckoutIdByOrderId(
+              ordersService.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
               )
                 .then((res) => {
                   if (res?.data?.status === "Success") {
                     //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
@@ -976,19 +945,19 @@ const RetailBill = () => {
             }
           });
         } else {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-              AHLLBilling.updateCheckoutIdByOrderId(
+              ordersService.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
               )
                 .then((res) => {
                   if (res?.data?.status === "Success") {
                     //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
@@ -1015,13 +984,13 @@ const RetailBill = () => {
           : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
       let checkout = paymentOrderCreate;
       console.log(paymentOrderCreate, `12312`);
-      AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+      checkoutService.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
         checkout,
       })
         .then((res) => {
           if (res?.data?.status === "Success") {
             //apiSchemaData.checkoutId = res?.data?.checkoutId;
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            let razorpayLink = checkoutService.connectRazorpaygateway(
               apiSchemaData?.checkoutId,
               apiSchemaData?.customerInfo?.phone,
               apiSchemaData?.customerInfo?.email,
@@ -1034,7 +1003,7 @@ const RetailBill = () => {
           console.log(err);
         });
     } else {
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
           paymentOrderCreate.checkoutAmount =
@@ -1043,12 +1012,12 @@ const RetailBill = () => {
               : Math.round(apiSchemaData?.customerToPay) * 100;
           console.log(paymentOrderCreate, "schema passing in !checkoutId");
 
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
               // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-              AHLLBilling.updateCheckoutIdByOrderId(
+              ordersService.updateCheckoutIdByOrderId(
                 apiSchemaData?.orderId,
                 apiSchemaData?.checkoutId
               )
@@ -1056,7 +1025,7 @@ const RetailBill = () => {
                   if (res?.data?.status === "Success") {
                     //apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
@@ -1071,12 +1040,12 @@ const RetailBill = () => {
             }
           });
         } else
-          AHLLBilling.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+          checkoutService.updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
             checkout,
           }).then((res) => {
             if (res?.data?.status === "Success") {
               //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              let razorpayLink = checkoutService.connectRazorpaygateway(
                 apiSchemaData?.checkoutId,
                 apiSchemaData?.customerInfo?.phone,
                 apiSchemaData?.customerInfo?.email,

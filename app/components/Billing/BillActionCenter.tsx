@@ -6,32 +6,24 @@ import {
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
   LineItemStatus,
-  RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
 import router, { Router, useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import CancelRemarksDialogBox from "./CancelRemarks";
-import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
-import CustomPriceRemarks from "./CustomPriceRemarks";
-import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
-import ahllbillingPrefernceService from "../../services/preferenceService";
-import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import smsservice from "../../services/sendsms.service";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
-import api from "../../pages/api/invoice";
-
-// import ahllbillingService from "../../services/ahllbilling.service";
+import communicationService from "../../services/communication.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import ordersService from "../../services/orders.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -87,7 +79,6 @@ const BillActionCenter = ({
   cancelledItems,
   setCancelledItems,
   totalRefundedAmount,
-  preferenceResponse,
   setSendingOrderIdForTemplate,
   emailConfiguration,
   invoiceApiData,
@@ -128,7 +119,6 @@ const BillActionCenter = ({
   };
 
   var windowUrl: any;
-  console.log(emailConfiguration, "email flow checking1");
   // console.log( Api ,"Value Target");
 
   console.log("message", customPriceMessage);
@@ -174,6 +164,13 @@ const BillActionCenter = ({
     setHideCancel(true);
     setPrintInvoice(false);
   };
+
+  const getPreferenceInfo = async () => {
+
+    const emailsPref =  await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES);
+    console.log("email confg", emailsPref);
+    return emailsPref;
+  }
 
   const ReviewButtonHandler = () => {
     let validation: any = [];
@@ -269,7 +266,7 @@ const BillActionCenter = ({
   };
 
 
-  const data = () =>{ ahllbillingService
+  const data = () =>{ ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
@@ -430,7 +427,7 @@ const BillActionCenter = ({
       router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
     }
 
-    AHLLBilling.createOrdersData(ApiData).then((res) => {
+    ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED),
@@ -450,8 +447,7 @@ const BillActionCenter = ({
         //   }
 
         // }
-        // smsservice.sendSmstoPateint(smsSchema)
-        AHLLBilling.createLineItemsForCancellation(
+        ordersService.createLineItemsForCancellation(
           cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED)
         ).then((ress) => {
           console.log("cancelleditems after submitting", ress?.status, ress?.data);
@@ -1143,29 +1139,21 @@ const BillActionCenter = ({
         },
       ],
     };
-    await emailService.sendEmailtoPateint(emailBody).then((res:any)=>{
+    await communicationService.sendEmail(emailBody).then((res:any)=>{
       console.log(res,"ResponseMail")
     })
   };
 
-  const handleChange = (e: any) => {
+  const handleChange = async (e: any) => {
     setSelectedCheckout(e);
     if (e.title === CheckoutType.EMI_APPROVAL) {
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      let authorisedForCheckout = false
-      console.log(preferenceResponse, 'response from preference')
-      preferenceResponse?.map((types: any) => {
-        if (types.preferenceType === 'MEDEX_CHECKOUT') {
-          console.log('coming in checkout')
-          return authorisedForCheckout = true
-        }
-      })
-      console.log(authorisedForCheckout, 'authorisedForCheckoutauthorisedForCheckout')
-      if (authorisedForCheckout) {
+      if (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.MEDEX_CHECKOUT)) {
         return partialPayHandler();
-      } else {
+      }
+      else {
         setAlertMessage('Not authorised to go for checkout')
         setAlertMessageStatus(true)
       }
@@ -1205,7 +1193,7 @@ const BillActionCenter = ({
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-      AHLLBilling.createOrdersData(ApiData).then(async (res) => {
+      ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
           var source = `<!DOCTYPE html>
@@ -1453,7 +1441,7 @@ const BillActionCenter = ({
               },
             ],
           };
-          await emailService.sendEmailtoPateint(emailBody);
+          await communicationService.sendEmail(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
@@ -1479,7 +1467,7 @@ const BillActionCenter = ({
       ApiData.customerToPay = Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
       console.log(ApiData);
-      AHLLBilling.createOrdersData(ApiData).then((res) => {
+      ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -1495,7 +1483,7 @@ const BillActionCenter = ({
       ApiData.customerToPay = Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
       console.log(ApiData);
-      AHLLBilling.createOrdersData(ApiData).then((res) => {
+      ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -1706,17 +1694,17 @@ const BillActionCenter = ({
           
           {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
             <div>
-                  {showPrintInvoice ? (
-                  <div className="sm:col-span-1">
+              {showPrintInvoice ? (
+                <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
                   <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
                     <a>{invoiceApiData?.invoiceDisplayId}</a>
                   </dd>
                 </div>
-                  ) : null}
+              ) : null}
             </div>
           ) : null}
-          
+
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
@@ -2095,14 +2083,14 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
-          // blobUrl={blobUrl}
-          // setBlobUrl={setBlobUrl}
-          // refundDetailsBank={refundDetailsBank}
-          // setRefundDetailsBank={setRefundDetailsBank}
-          // refundDetailsUpi={refundDetailsUpi}
-          // setRefundDetailsUpi={setRefundDetailsUpi}
-          // refundMode={refundMode}
-          // setRefundMode={setRefundMode}
+        // blobUrl={blobUrl}
+        // setBlobUrl={setBlobUrl}
+        // refundDetailsBank={refundDetailsBank}
+        // setRefundDetailsBank={setRefundDetailsBank}
+        // refundDetailsUpi={refundDetailsUpi}
+        // setRefundDetailsUpi={setRefundDetailsUpi}
+        // refundMode={refundMode}
+        // setRefundMode={setRefundMode}
         />
       </div>
       <div>

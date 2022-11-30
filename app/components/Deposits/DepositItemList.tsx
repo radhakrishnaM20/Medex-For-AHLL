@@ -4,9 +4,9 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "../Billing/AlertMesseages";
 import Slider from "./slider";
 import TaxModal from "../Billing/TaxModal";
-import taxGroupService from "../../services/tax.service";
 import { useAppSelector } from "../../redux/hooks";
 import { Sku_Type } from "../../models/MedexSku";
+import iamService from "../../services/iam.service";
 
 const ItemsList = ({
   ApiData,
@@ -135,7 +135,7 @@ const ItemsList = ({
 
     console.log(incLineitems, e.target.checked, "handleChange");
 
-    const taxGroups: any = await taxGroupService.getTaxGroups();
+    const taxGroups: any = await iamService.getTaxGroups();
     taxGroups?.data?.taxGroups.map((tax: any) => {
       if (tax?.taxGroupId === inc?.taxGroup?.taxGroupId) {
         tax?.taxes.map((res) => {
@@ -291,7 +291,7 @@ const ItemsList = ({
           }
         });
 
-        const taxGroups = (await taxGroupService.getTaxGroups())?.data
+        const taxGroups = (await iamService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {

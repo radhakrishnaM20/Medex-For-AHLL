@@ -1,17 +1,16 @@
-import router from "next/router";
+
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import { saveAs } from "file-saver";
-import moment from "moment";
-import { async } from "rxjs";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -47,7 +46,7 @@ const EstimatePdf = ({
   useEffect(() => {
     if (router.query?.orderID) {
       const data = async () => {
-        const res = await ahllbillingService.getOrderByOrderIdwithToken(
+        const res = await ordersService.getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
@@ -57,7 +56,7 @@ const EstimatePdf = ({
       data();
     } else {
       const data = async () => {
-        const res = await ahllbillingService.getOrderByOrderIdwithToken(
+        const res = await ordersService.getOrderByOrderId(
           orderID,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
@@ -93,7 +92,7 @@ const EstimatePdf = ({
   const sendWindowUrl = () => {
     setLoading(true);
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`;
-    const billing = ahllbillingService
+    const billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
         console.log(response, "responseData");

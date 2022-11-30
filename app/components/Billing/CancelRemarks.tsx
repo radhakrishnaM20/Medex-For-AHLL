@@ -1,6 +1,4 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { CheckIcon } from "@heroicons/react/outline";
-import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
 import Message from "../Billing/Message";

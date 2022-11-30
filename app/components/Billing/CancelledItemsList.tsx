@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { log, table } from "console";
 import {
   DiscountType,
   LineItemStatus,
@@ -9,9 +8,8 @@ import {
 import AlertMesseages from "./AlertMesseages";
 import Slider from "./slider";
 import TaxModal from "./TaxModal";
-
-import taxGroupService from "../../services/tax.service";
 import { useAppSelector } from "../../redux/hooks";
+import iamService from "../../services/iam.service";
 
 let corpTaxAmountSum = 0;
 
@@ -52,7 +50,7 @@ console.log(cancelledItems,`cancelledItems123`)
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData?.length > 0) {
-        const taxGroups = (await taxGroupService.getTaxGroups())?.data
+        const taxGroups = (await iamService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {

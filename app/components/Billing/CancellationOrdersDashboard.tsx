@@ -1,4 +1,4 @@
-import AHLLBilling from "../../services/ahllbilling.service";
+
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
@@ -9,6 +9,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
+import ordersService from "../../services/orders.service";
 // import * as moment from "moment";
 
 function CancellationOrdersDashboard() {
@@ -54,7 +55,7 @@ function CancellationOrdersDashboard() {
   
   const cancellationInProgressData = async () => {
     setLoading(true);
-    const ordersToBeCancelled: any = await AHLLBilling.getOrderByStatus(
+    const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
       MedexOrderStatus.CANCELLATION_IN_PROGRESS,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );

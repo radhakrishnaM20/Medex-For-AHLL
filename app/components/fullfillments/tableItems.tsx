@@ -7,7 +7,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import ConsultationForm from "../Billing/ConsultationForm";
 import { MedexFulfillmentStatus, MedexOrderType } from "../../models/MedexOrder";
 import fulfillmentService from "../../services/fulfillment.service";
-import ahllbillingService from "../../services/ahllbilling.service";
+import ordersService from "../../services/orders.service";
 import DailogBox from "../Billing/DailogBox";
 import moment from "moment";
 import { Dialog, Transition } from "@headlessui/react";
@@ -119,7 +119,7 @@ const TableList = ({
             visitType: items?.typeOfVisit
         }
         let doctorinfo = { doctorInfo }
-        ahllbillingService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo).then((res) => {
+        ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo).then((res) => {
 
             if (res?.data?.status === "Success") {
                 fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo).then((res) => {

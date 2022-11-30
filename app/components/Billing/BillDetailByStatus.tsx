@@ -6,16 +6,15 @@ import Pagination from "./Pagination";
 import { useAppSelector } from "../../redux/hooks";
 import { paginateIndex } from "./ReUsableFunctions";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { addDays } from "date-fns";
 import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-import { addHours } from "date-fns/esm";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
+import ordersService from "../../services/orders.service";
 
 const moment = require("moment");
 
@@ -85,7 +84,7 @@ function OpenBill() {
         toUnix = passingToDate + 86399;
     };
     console.log(fromUnix,toUnix,`toDateFiltertoDateFilter`)
-    const orderStatus = await AHLLBilling.getOrderList(
+    const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
       toUnix

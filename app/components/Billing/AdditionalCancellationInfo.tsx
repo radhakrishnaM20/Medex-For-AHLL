@@ -1,5 +1,4 @@
 import moment from "moment";
-import { RefundMode } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 
 export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {

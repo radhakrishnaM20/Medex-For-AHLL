@@ -1,15 +1,8 @@
 import React, { useState } from "react";
 import { useEffect } from "react";
-
-import { useAppSelector } from "../../redux/hooks";
-import iam from "../../services/iam.service";
-
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
 import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
-import { orderByOrderId } from "../../pages/billing";
-import IsCorporate from "./isCorporate";
-import { getDatasetAtEvent } from "react-chartjs-2";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
 interface Props {
@@ -131,16 +124,6 @@ const BillingDetails = ({
   };
   //*************Image Upload To blog Handler Ends **************************//
 
-  //************* Updating User starts ************ */
-  const updateUserHandler = async () => {
-    const postUser = await iam
-      .updateUser(rateCardCorporateEmployeeSchema)
-      .then((res) => {
-        if (res.status === 200 && res.statusText === "OK") {
-        }
-      });
-  };
-  //************* Updating User Ends ************ */
 
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
@@ -366,36 +349,6 @@ const BillingDetails = ({
           </div>
         </div>
       </div>
-
-      <IsCorporate
-        setRateCardName={setRateCardName}
-        loggedInUser={loggedInUser}
-        ApiData={ApiData}
-        rateCard={rateCard}
-        isCorporateNames={isCorporateNames}
-        setTableItemData={setTableItemData}
-        visitId={visitId}
-        rateCardId={rateCardId}
-        setRateCardId={setRateCardId}
-        optionHandler={optionHandler}
-        tableItemData={tableItemData}
-        orderId={orderId}
-        itemsOfSelectedRateCard={itemsOfSelectedRateCard}
-        setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
-        employerDetails={employerDetails}
-        setEmployerDetails={setEmployerDetails}
-        setSelectedEmployerDetails={setSelectedEmployerDetails}
-        selectedEmployerSettings={selectedEmployerSettings}
-        selectedEmployerDetails={selectedEmployerDetails}
-        setSelectedEmployerSettings={setSelectedEmployerSettings}
-        isRetail={isRetail}
-        setIsRetail={setIsRetail}
-        agreementLineItems={agreementLineItems}
-        setAgreementLineItems={setAgreementLineItems}
-        corporateStatusFlag={corporateStatusFlag}
-        setcorporateStatusFlag={setcorporateStatusFlag}
-        setItemPrice={setItemPrice}
-      />
     </div>
   );
 };

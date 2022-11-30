@@ -1,4 +1,4 @@
-import { PaperClipIcon } from "@heroicons/react/outline";
+
 import moment from "moment";
 
 export const CustomCancelApprovalInfo = ({ apiSchemaData }: any) => {

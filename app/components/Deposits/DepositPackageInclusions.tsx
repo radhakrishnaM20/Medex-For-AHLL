@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { MedexOrderType } from "../../models/MedexOrder";
-import { Sku_Type } from "../../models/MedexSku";
 import skuservice from "../../services/sku.service";
 //import Loader from "./Loader";
 

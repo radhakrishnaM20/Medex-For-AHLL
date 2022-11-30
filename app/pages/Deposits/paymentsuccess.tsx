@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import AppUserId from "../../services/getAppUserId.service";
 import DailogBox from "../../components/Billing/DailogBox";
 import depositservice from "../../services/deposit.service";
+import usersService from "../../services/users.service";
+import checkoutService from "../../services/checkout.service";
 
 const PaymentSuccess = () => {
   const router = useRouter();
@@ -23,7 +23,7 @@ const PaymentSuccess = () => {
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (depositId: any) => {
-    const GettingAxios = await AHLLBilling.checkoutByCheckoutId(
+    const GettingAxios = await checkoutService.checkoutByCheckoutId(
       checkoutId
     );
     console.log(`paymentdetails`, GettingAxios?.data);
@@ -46,7 +46,7 @@ const PaymentSuccess = () => {
   };
   console.log(medexPaymentDetails?.checkout, `router?.query?.depositId`)
   const getAppUserId = async (patientId: any, medexOrderData: any) => {
-    const getUserData = await AppUserId.getAppUserInfo(patientId);
+    const getUserData = await usersService.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
     updateHandler(medexOrderData, getUserData?.data?.user);

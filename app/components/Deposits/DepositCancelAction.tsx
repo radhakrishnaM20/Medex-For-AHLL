@@ -2,16 +2,13 @@
 import { Listbox, Transition } from "@headlessui/react";
 import {
   DepositStatus,
-  MedexOrderStatus,
-  MedexOrderType,
+  MedexOrderStatus
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 // import { dateNew } from './ReUsableFunctions';
 // import Modal from "./Modal";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
-import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DepositDailogBox from "./DepositDialogBox";
 import depositservice from "../../services/deposit.service";

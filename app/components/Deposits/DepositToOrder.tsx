@@ -8,13 +8,8 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import * as moment from "moment";
 import depositservice from "../../services/deposit.service";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
 import DailogBox from "../Billing/DailogBox";
-import AlertMesseages from "../Billing/AlertMesseages";
-import ItemsList from "../Billing/ItemsList";
-import BillActionCenter from "../Deposits/BillActionCenter";
-import ahllbillingPrefernceService from "../../services/preferenceService";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 
@@ -183,16 +178,8 @@ export default function Deposits() {
       });
     console.log(tableItemData, "hhhhhhhh");
 
-    const callingPreference =
-      await ahllbillingPrefernceService.getPreferences();
-    callingPreference?.data?.preferences?.map((res) => {
-      if (res?.preferenceType === "BILLING") {
-        let getDiscStatus = res?.preferenceInfo?.isDiscountEnabled
-          ? true
-          : false;
-        setGetDiscountStatus(getDiscStatus ? true : false);
-      }
-    });
+    setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled)
+    // setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
     setApiSchemaData(depositSchemaFormat);
   };
   console.log(apiSchemaData, "apiquantity check");

@@ -4,17 +4,13 @@ import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
-import employerSettings from "../../services/employer.service";
-import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
-import { Sku_Type } from "../../models/MedexSku";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
-import MedexDocuments from "../../utilities/documents";
 import AgreementSlider from "./AgreementSlider";
-import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 import AlertMesseages from "./AlertMesseages";
+import sponsorsService from "../../services/sponsors.service";
 
 const BillInfo = ({
   apiData,
@@ -40,9 +36,8 @@ const BillInfo = ({
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
     setCorporateAgreements();
-    if (employerId === undefined || employerId === null || employerId === "") {
-    } else {
-      const getItems = await employerSettings.getAgreementBySponsorId();
+    if (employerId) {
+      const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
       console.log(getItems?.data, `getItems`);
       setCorporateAgreements(getItems?.data?.agreements);
     }
@@ -88,7 +83,7 @@ const BillInfo = ({
         ? agreement?.billingInstructions
         : agreement?.instructionsForBilling
     );
-    const getPackages = await employerSettings.getPackagesByAgreementId(
+    const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement, `filterPackages`);

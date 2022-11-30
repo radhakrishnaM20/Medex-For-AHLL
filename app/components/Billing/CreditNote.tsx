@@ -1,12 +1,11 @@
 //@ts-nocheck
 import React, { useEffect } from "react";
 import CustomerInfo from "./CustomerInfo";
-import AHLLBilling from "../../services/ahllbilling.service";
-import fulfillmentService from "../../services/fulfillment.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useState } from "react";
 import { useRouter } from "next/router";
 import creditNoteService from "../../services/creditNote.service";
+import ordersService from "../../services/orders.service";
 
 function CreditNote() {
   const [orderData, setOrderData] = useState();
@@ -44,9 +43,9 @@ function CreditNote() {
     let creditNoteData;
     let orderIdFromCreditNote;
 
-    const fulfillmentList = await fulfillmentService.listFulfillments(orderId);
-    console.log(fulfillmentList, "fulfillment list");
-    setFulfillmentStatus(fulfillmentList?.data?.fulfillments[0]?.status);
+    // const fulfillmentList = await fulfillmentService.listFulfillments(orderId);
+    // console.log(fulfillmentList, "fulfillment list");
+    // setFulfillmentStatus(fulfillmentList?.data?.fulfillments[0]?.status);
     //=====================================Credit Note Data By Credit Note id========================
     if (creditNoteId) {
       const getCreditNoteData =
@@ -61,7 +60,7 @@ function CreditNote() {
       // setOrderIdFromCreditNote(orderIdFromCreditNote);
     }
     //==================================Credit Note Data By OrderId==================================
-    const getDataFromOrderId = await AHLLBilling.getOrderByOrderId(
+    const getDataFromOrderId = await ordersService.getOrderByOrderId(
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -451,8 +450,8 @@ function CreditNote() {
   const [apiData, setApiData] = useState();
   const [creditNote, setCreditNoteId] = useState();
   const updateOrder = async () => {
-    const apiDataResponse = await AHLLBilling.updateOrdersData(orderSchema, orderId);
-    const order = await AHLLBilling.getOrderByOrderId(apiDataResponse?.data?.orderId);
+    const apiDataResponse = await ordersService.updateOrdersData(orderSchema, orderId);
+    const order = await ordersService.getOrderByOrderId(apiDataResponse?.data?.orderId);
     console.log(order?.data, "adasdasd")
     setApiData(order?.data);
     getCreditNote();

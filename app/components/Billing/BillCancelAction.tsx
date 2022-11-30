@@ -3,20 +3,16 @@ import { Listbox, Transition } from "@headlessui/react";
 import {
   LineItemStatus,
   MedexOrderStatus,
-  MedexOrderType,
-  RefundMode
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
 import Router, { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
-import { checkIsManualRevalidate } from "next/dist/server/api-utils";
-import invoiceService from "../../services/invoices.service";
+import ordersService from "../../services/orders.service";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -296,14 +292,14 @@ const BillCancelAction = ({
       );
 
 
-      AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
+      ordersService.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
-            invoiceService.updateInvoiceByOrderId(creditNoteShema?.orderId)
+            ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            AHLLBilling.deleteLineItem(deletedItemsSchema);
-            AHLLBilling.updateCancelledLineItems(orderLineItem);
+            ordersService.deleteLineItem(deletedItemsSchema);
+            ordersService.updateCancelledLineItems(orderLineItem);
 
             Router.push(`/cancellation/cancellationDashboard`);
           
@@ -376,13 +372,13 @@ const BillCancelAction = ({
       };
 
 
-      AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
+      ordersService.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
             
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            AHLLBilling.deleteLineItem(deletedItemsSchema);
+            ordersService.deleteLineItem(deletedItemsSchema);
 
             Router.push(`/cancellation/cancellationDashboard`);
           } else {
@@ -411,7 +407,7 @@ const BillCancelAction = ({
     const emiSchema= {
       ApiData
     }
-    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+    const emiOrderData: any = await ordersService.emiApprovalByOrderId(
       ApiData.orderId,
       emiSchema
     );
@@ -498,7 +494,7 @@ const BillCancelAction = ({
       ApiData, creditnote
     }
      console.log(ApiData?.lineItems,`creditNoteShemacreditNoteShema`)
-    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+    const emiOrderData: any = await ordersService.emiApprovalByOrderId(
       ApiData.orderId,
       emiSchema,
     );

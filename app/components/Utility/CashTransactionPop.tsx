@@ -1,7 +1,6 @@
 import { Fragment, useRef, useState } from "react";
 import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
-import { CheckIcon } from "@heroicons/react/outline";
 import CashPdf from "../Print/CashPdf";
 
 export default function CashTransactionPop({ open, setOpen, paymentId, download, setDownload }: any) {

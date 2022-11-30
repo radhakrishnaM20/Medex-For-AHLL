@@ -1,32 +1,20 @@
 //@no-check
-import { Listbox, Transition } from "@headlessui/react";
 import {
   DepositStatus,
   MedexOrderStatus,
-  MedexOrderType,
-  DiscountStatus,
-  medexOrderTypeDisplayName,
-  medexOrderStatusDisplayName,
-  LineItemStatus,
   RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
-import { dateNew } from "../Billing/ReUsableFunctions";
-// import Modal from "./Modal";
 import router, { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
-import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "../Billing/DailogBox";
-import Message from "./Message";
 import CancelRemarksDialogBox from "./CancelRemarks";
 import AlertMesseages from "../Billing/AlertMesseages";
-import ahllbillingService from "../../services/ahllbilling.service";
-import DownloadPopup from "../Utility/DownloadPopup";
 import depositservice from "../../services/deposit.service";
 import * as Handlebars from "handlebars";
-import emailService from "../../services/sendemail.service";
+import communicationService from "../../services/communication.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -71,7 +59,6 @@ const BillActionCenter = ({
   setShowEstimateModal,
   hidecancel,
   setHideCancel,
-  preferenceResponse,
   emailConfiguration,
   approveDiscount,
   rejectDiscount,
@@ -520,7 +507,7 @@ const BillActionCenter = ({
       ],
     };
     console.log("88888", emailBody)
-    await emailService.sendEmailtoPateint(emailBody).then((res: any) => {
+    await communicationService.sendEmail(emailBody).then((res: any) => {
       console.log(res, "remailResponse");
     });
   };
@@ -550,19 +537,11 @@ const BillActionCenter = ({
   //   }
   // });
 
-  const callingCheckout = () => {
-    let authorisedForCheckout = false;
-    console.log(preferenceResponse, "response from preference");
-    preferenceResponse?.map((types: any) => {
-      if (types.preferenceType === "MEDEX_CHECKOUT") {
-        console.log("coming in checkout");
-        return (authorisedForCheckout = true);
-      }
-    });
-    console.log(authorisedForCheckout, "authorisedForCheckoutauthorisedForCheckout");
-    if (authorisedForCheckout) {
+  const callingCheckout = async () => {
+    if(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.MEDEX_CHECKOUT)) {
       return createPaymentOrder();
-    } else {
+    }
+    else {
       setAlertMessage("Not authorised to go for checkout");
       setAlertMessageStatus(true);
     }
