@@ -207,8 +207,9 @@ const RetailBill = () => {
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
-    apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+
+    // apiSchemaData.openInfo.openedAt = openDate;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
@@ -568,7 +569,8 @@ const RetailBill = () => {
     }
 
     if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-      createPaymentOrder();
+      // createPaymentOrder();
+      CreateOrdersData();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
     }
@@ -724,23 +726,19 @@ const RetailBill = () => {
   };
 
   const approveDiscount = () => {
-    if(apiSchemaData.status===MedexOrderStatus.OPEN ){
-      apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+    if(apiSchemaData.status===MedexOrderStatus.CLOSED ){
+      apiSchemaData.postBillDiscount.discountStatus = DiscountStatus.approved;
       setApiSchemaData(apiSchemaData);
+
       updateHandler();
       Router.push({
-        pathname: "../billing/pendingDiscountOrders",
+        pathname: "../billing/pendingPostBillDiscount",
       });
     }
-    if(apiSchemaData.status!==MedexOrderStatus.OPEN){
-      apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
-      setApiSchemaData(apiSchemaData);
-      updateHandler();
-      Router.push({
-        pathname: "../billing/pendingDiscountOrders",
-      });
-    }
+    
   };
+
+  console.log(apiSchemaData,'api schema data in post bill approval page')
 
   const rejectDiscount = () => {
     if (!rejectReason.length) {

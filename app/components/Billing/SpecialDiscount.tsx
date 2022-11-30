@@ -5,7 +5,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler}:
   return (
     <div className=''>
         <div className='shadow-sm  cursor-pointer' onClick={()=>setOpen(true)}>
-         Post Discount
+         Post Billing Discount
         </div>
         <div>
         <SpecialDiscountModel open={open} setOpen={setOpen} ApischemaData={discountFromOrder} setApiSchemaData={setDiscountForOrder} updateHandler={updateHandler} />

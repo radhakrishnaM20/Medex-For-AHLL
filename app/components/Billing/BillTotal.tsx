@@ -3,6 +3,8 @@ import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import {
+  DiscountStatus,
+  DiscountType,
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
@@ -32,6 +34,7 @@ const BillTotal = ({
   const [sponsorshipTotalAmount, setSponsorshipTotalAmount] = useState(0);
   const [totalPaidAmount, setTotalPaidAmount] = useState(0);
   const [totalDueAmount, setTotalDueAmount] = useState(0);
+  const [totalPaidAfterPostBillDiscount,setTotalPaidAfterPostBillDiscount]=useState(0)
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
   const [showPostDiscountModel,setShowPostDiscountModel]=useState(false)
@@ -48,6 +51,7 @@ const BillTotal = ({
   let localTotalRefundableAmount = 0;
   let localTotalRefundedAmount = 0;
   let localTotalAfterDiscount = 0;
+  let locatTotalPaidAfterPostBillDiscount=0
 
   useEffect(() => {
     console.log("Calculations Started ", tableItemData);
@@ -410,6 +414,7 @@ const BillTotal = ({
         "localTotalRefundableAmount12"
       );
     }
+ 
 
     // console.log(totalRefundableAmount, "totalRefundableAmount");
 
@@ -542,6 +547,9 @@ const BillTotal = ({
           )
           : 0;
 
+
+        
+
       console.log(
         localTotalRefundedAmount,
         localTotalRefundableAmount,
@@ -549,12 +557,24 @@ const BillTotal = ({
         apiSchemaData?.employerToPay,
         "localTotalRefundableAmount12"
       );
-    }
+    }  
+
+    if(apiSchemaData?.postBillDiscount?.discountInfo){
+      if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount-apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+        setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+        console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
+      }
+      if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount- (localTotalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
+        setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+        console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
+      }
+}
 
     console.log(
-      apiSchemaData?.totalAmount,
-      localTotalAfterDiscount,
-      localTotalDueAmount,
+ 
+      locatTotalPaidAfterPostBillDiscount,
       "ApiData?.lineItems1"
     );
 
@@ -698,7 +718,7 @@ const BillTotal = ({
                 </span>
                 {totalPaidAmount}
               </div>
-              <div className="ml-8 ">
+              <div className="ml-6 ">
 
               {totalPaidAmount > 0 ? (
                 <div
@@ -743,6 +763,26 @@ const BillTotal = ({
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
           <div className="flex justify-between">
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
+            
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
+            <div className="text-sm text-gray-400">
+            Post billing discount
+            </div>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">
+                  INR
+                </span>
+                {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
+                {totalPaidAfterPostBillDiscount}
+              </div>
+            </dd>
+          </div>:null
+          }
+         
+
             {totalRefundedAmount > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
@@ -776,7 +816,6 @@ const BillTotal = ({
               </div>
             ) : null}
           </div>
-          {/* ) : null} */}
         </dl>
       
       </div>
