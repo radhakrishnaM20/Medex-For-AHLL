@@ -148,12 +148,28 @@ const BillActionCenter = ({
   // const dataSet = {
 
   // }
+  
 
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
+
+    const unixTimestamp = invoiceApiData.createdAt;
+    const date = new Date(unixTimestamp * 1000);
+    const dt = date.getDate();
+    console.log(dt, "thisisthedtiwant")
+
+    let todayDate = new Date().getDate();
+    console.log(todayDate, "todayDatetodayDate")
+
+    if(todayDate - dt > 15){
+      setAlertMessage('Can not cancel this bill')
+      setAlertMessageStatus(true)
+      return
+    }
+
     setHideCancel(true);
     setPrintInvoice(false);
   };
