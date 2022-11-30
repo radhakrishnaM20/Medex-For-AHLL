@@ -1015,10 +1015,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
-
     validateAadharNumber(e);
 
-    if(addressValue == "No ID Proof Available"){
+    if (addressValue == "No ID Proof Available") {
       validateNoIdProof(e);
     }
 
@@ -1042,8 +1041,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setVoterIdValidation(`${e.target.value.length}/15`);
       validateVoterId(e);
     }
-    
-    
   };
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
@@ -1098,25 +1095,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setRationCardMessage("Invalid Ration Card Format");
       return;
     }
-  } 
+  }
 
-  function validateNoIdProof(e:any){
-    if(e == "No ID Proof Available"){
+  function validateNoIdProof(e: any) {
+    if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
   }
 
-  function validateVoterId(e:any){
-    if(e == "Voter ID"){
+  function validateVoterId(e: any) {
+    if (e == "Voter ID") {
       setValidateIdentificationNumber(false);
       return;
-    }
-    else{
+    } else {
       setValidateIdentificationNumber(true);
       return;
     }
@@ -1197,10 +1192,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="rounded-md  h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    { router?.query?.prismUHId ? 
+                    <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="uhid"
-                        className="block text-xs font-medium text-blue-500"
+                        className="block text-s font-medium text-blue-500"
                       >
                         Prism UHID
                       </label>
@@ -1208,12 +1204,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         type="text"
                         name="uhid"
                         id="uhid"
-                        className="block w-full pt-4 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                        className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
                         placeholder="Prism UHID"
                         value={prismUHID}
                         disabled
                       />
                     </div>
+                    : null
+                    }
                     {/* title */}
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -1654,13 +1652,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="addressProof"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                           >
-                            Address Proof
-                            <span className="text-red-700">*</span>
-                          </label>
+                      <label
+                        htmlFor="addressProof"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Address Proof
+                        <span className="text-red-700">*</span>
+                      </label>
                       <Controller
                         render={({ field }) => (
                           <select
@@ -1714,7 +1712,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
-                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="IdentificationNumber"
@@ -1965,7 +1963,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="education"
-                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Education
                       </label>
@@ -2094,7 +2092,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
                             placeholder="Kin Relation"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinRelation"
@@ -2119,7 +2117,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
                             placeholder="Kin Phone No"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinPhoneNo"
@@ -2143,7 +2141,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
-                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="nextToKinAddress"
@@ -2793,7 +2791,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="state"
                                 placeholder="State"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
+                              />
                             )}
                             name="parmenentstate"
                             control={control}
@@ -2899,7 +2897,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="employerName"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Employee Sponsor / TPA
+                        Employee Sponsor/TPA
                       </label>
                       <Controller
                         render={({ field }) => (
