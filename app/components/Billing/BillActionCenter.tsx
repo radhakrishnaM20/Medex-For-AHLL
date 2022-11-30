@@ -90,6 +90,7 @@ const BillActionCenter = ({
   preferenceResponse,
   setSendingOrderIdForTemplate,
   emailConfiguration,
+  hideBillActions
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -1931,6 +1932,7 @@ const BillActionCenter = ({
                   </div>
                 </div>
               )}
+              {console.log(discountAdmin,'discount admin ')}
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -2068,8 +2070,9 @@ const BillActionCenter = ({
                 </button>
               ) : null}
 
+              
               {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) &&
-                !hidecancel ? (
+                !hidecancel && !hideBillActions ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -2114,7 +2117,7 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments && !hideBillActions ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2124,7 +2127,7 @@ const BillActionCenter = ({
                       Download Invoice
                     </button>
                   ) : null}
-                  {showPrintInvoice ? (
+                  {showPrintInvoice && !hideBillActions ? (
                     <button
                       onClick={() => printInvoiceFun()}
                       type="submit"
@@ -2134,7 +2137,7 @@ const BillActionCenter = ({
                   ) : null}
                 </div>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ||
+              { !hideBillActions && ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                   ApiData?.totalAfterDiscount === paidAmount) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">

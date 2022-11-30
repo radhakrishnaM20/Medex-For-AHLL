@@ -34,7 +34,7 @@ function PendingDiscountForPostBill() {
   const routeHandler = (contest: any) => {
     if (MedexOrderType.RETAIL === contest.orderType) {
       Router.push({
-        pathname: "/billing/discountApprovalPage",
+        pathname: "/billing/postBillDiscountApprovalPage",
         query: { orderId: contest?.orderId },
       });
     }
