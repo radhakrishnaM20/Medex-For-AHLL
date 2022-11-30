@@ -104,17 +104,14 @@ const ViewCustomPage = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [preferenceResponse, setPreferenceResponse] = useState([]);
-
   const [quantity, setQuantity] = useState();
   const [orderId, setOrderId] = useState("");
   const [qtyAlert, setQtyAlert] = useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
+  const [invoiceApiData, setInvoiceApiData] = useState<any>();
 
   let estimateRoutingStatus = false;
-
   var creditNoteID;
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const approveCustomOrder = () => {
     // apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVED
@@ -508,7 +505,8 @@ const ViewCustomPage = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
-        const source = `<!DOCTYPE html>
+        const source = `
+        <!DOCTYPE html>
       <html>
       <script>
         function approve(url) {
@@ -585,6 +583,7 @@ const ViewCustomPage = () => {
           <div style="width: 24%; padding-left: 10px; text-align: start;">
            <p>: {{orderInfo.orderID}} </p>
           </div>
+         
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Remarks </p>
               </div>
@@ -663,6 +662,7 @@ const ViewCustomPage = () => {
           orderInfo: {
             // discountInfo: ApiData?.discountInfo,
             orderID: apiSchemaData?.orderId,
+            billNo: invoiceApiData?.invoiceDisplayId,
             orderType: apiSchemaData?.orderType,
             orderStatus: apiSchemaData?.status,
 
@@ -699,7 +699,7 @@ const ViewCustomPage = () => {
         let email = "";
         console.log(apiSchemaData?.orderType, "OrdertypeInBill");
         email =
-        apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
+          apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
             ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
             : emailConfiguration?.preferenceInfo?.customOrderApprover;
         email =
@@ -711,8 +711,8 @@ const ViewCustomPage = () => {
             : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
         email =
-        apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
-        apiSchemaData?.discountInfo?.discountStatus === "pending"
+          apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+          apiSchemaData?.discountInfo?.discountStatus === "pending"
             ? emailConfiguration?.preferenceInfo?.discountsApprover
             : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
@@ -1440,6 +1440,8 @@ const ViewCustomPage = () => {
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
             preferenceResponse={preferenceResponse}
+            invoiceApiData={invoiceApiData}
+            setInvoiceApiData={setInvoiceApiData}
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
