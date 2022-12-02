@@ -16,7 +16,6 @@ import { storeLoggedInUserPreferencesInfo } from "../../redux/slices/preferences
 
 export default function withAuthHoc(WrappedComponent: any) {
   console.log("Auth hoc rendered");
-  console.log("Environment",process.env.NEXT_PUBLIC_MEDE_ENV)
   console.log("App Version:",packageJson.version)
 
   return function AuthComponent(props: any) {

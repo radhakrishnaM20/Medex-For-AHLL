@@ -2,88 +2,32 @@ class CONFIG {
   constructor() {}
 
   getAudience() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        return "https://play.medeintegra.dev";
-      case "test":
-        return "https://test.medeintegra.dev";
-      case "demo":
-        return "https://play.medeintegra.dev";
-      case "prod":
-        return "https://medeintegra.dev";
-    }
+    return process.env.NEXT_PUBLIC_MEDEX_AUDIENCE;
   }
   
   getAuth0Connection() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        return "MEDEX-PLAY-DB";
-      case "test":
-        return "MEDEX-TEST-AHLL";
-      case "demo":
-        return "MEDEX-DEMO-AHLL";
-      case "prod":
-        return "MEDEX-AHLL";
-    }
+    return process.env.NEXT_PUBLIC_AUTH0_CONNECTION;
   }
 
   getEmrStudioUrl() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-        case "play":
-            return "https://play.emr.studio";
-        case "test":
-            return "https://test.emr.studio";
-        case "demo":
-            return "https://demo.emr.studio";
-        case "prod":
-            return "https://emr.studio";
-    }
+    return process.env.NEXT_PUBLIC_EMR_APP_URI;
   }
 
   getAHLLUrl() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-        case "play":
-            return "https://ahll.play.medeintegra.app";
-        case "test":
-            return "https://ahll.test.medeintegra.app";
-        case "demo":
-            return "https://ahll.demo.medeintegra.app";
-        case "prod":
-            return "https://ahll.medeintegra.app";
-    }
+    return process.env.NEXT_PUBLIC_AUTH0_ORIGIN;
   }
 
   getCheckoutAppUrl() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "local":
-        return  "http://localhost:4200";
-      case "play":
-        return "https://checkout.play.medeintegra.app";
-      case "test":
-        return"https://checkout.play.medeintegra.app";
-      case "demo":
-        return "https://ahll.demo.hng.one/app/checkout";
-      case "prod":
-        return "https://checkout.play.medeintegra.app";
-    }
+    return process.env.NEXT_PUBLIC_CHECKOUT_APP_URI;
   }
 
   getScmUrl() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-        case "play":
-            return "https://rise.hng.co.in/SupplyChainManagement/indentlanding";
-        case "test":
-            return "https://scm.test.medeintegra.app";
-        case "demo":
-            return "https://scm.demo.medeintegra.app";
-        case "prod":
-            return "https://scm.medeintegra.app";
-    }
+    return process.env.NEXT_PUBLIC_SCM_URI;
   }
 
   iam() {
-    const configObj = {
-      url: "http://localhost:2020",
+    return {
+      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
       path: {
         exchangeToken: "ahll/token/exchange",
         preferences: {
@@ -127,27 +71,11 @@ class CONFIG {
         }
       },
     };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://iam.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://iam.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://iam.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://iam.medeintegra.dev";
-        break;
-    }
-    return configObj;
   }
 
   orders() {
-    const configObj = {
-      // url: "http://localhost:3002",
-      url: " https://orders.play.medeintegra.dev",
+    return {
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -225,76 +153,31 @@ class CONFIG {
         }
       }
     };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://orders.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://ahll.demo.hng.one/api/orders";
-        break;
-      case "prod":
-        configObj.url = "https://orders.medeintegra.dev";
-        break;
-    }
-    return configObj;
   }
 
   blob() {
-    const configObj = {
-      url: "https://blob.play.medeintegra.dev",
+    return {
+      url: process.env.NEXT_PUBLIC_BLOB_URI,
       path: {
         uploadBlob: "blob/upload",
         linkToPdf: "reports/linkToPdf"
       },
     };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://blob.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://blob.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://ahll.demo.hng.one/api/blob";
-        break;
-      case "prod":
-        configObj.url = "https://blob.medeintegra.dev";
-        break;
-    }
-    return configObj;
   }
 
   communicationConfig() {
-    const configObj = {
-      url: "https://communication.play.medeintegra.dev",
-
+    return {
+      url: process.env.NEXT_PUBLIC_COMMUNICATION_URI,
       path: {
         sendsms: "sms/send/template",
         sendemail: "send/email",
       },
     };
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        configObj.url = "https://communication.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://communication.test.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://communication.demo.medeintegra.dev";
-        break;
-      case "prod":
-        configObj.url = "https://communication.prod.medeintegra.dev";
-        break;
-    }
-    return configObj;
   }
 
   checkoutApi() {
-    const configObj: any = {
+    return {
+      url: process.env.NEXT_PUBLIC_CHECKOUT_API_URI,
       path: {
         payments: {
           paymentCheckoutCreate: "checkout/create",
@@ -303,25 +186,6 @@ class CONFIG {
         },
       },
     };
-
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "local":
-        configObj.url = "http://localhost:3001";
-        break;
-      case "play":
-        configObj.url = "https://checkout.play.medeintegra.dev";
-        break;
-      case "test":
-        configObj.url = "https://checkout.play.medeintegra.dev";
-        break;
-      case "demo":
-        configObj.url = "https://ahll.demo.hng.one/api/checkout";
-        break;
-      case "prod":
-        configObj.url = "https://checkout.play.medeintegra.dev";
-        break;
-    }
-    return configObj;
   }
 }
 
