@@ -50,12 +50,12 @@ function DepositPanel(Mnumber: any) {
                       >
                         Sno
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Deposit ID
-                      </th>
+                      </th> */}
                       <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -121,9 +121,9 @@ function DepositPanel(Mnumber: any) {
                             <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                               {idx + 1}
                             </td>
-                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.depositId}
-                            </td>
+                            </td> */}
                             <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>

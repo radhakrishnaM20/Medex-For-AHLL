@@ -587,7 +587,7 @@ const BillActionCenter = ({
             {/* {hidecancel ? " " : } */}
             {tableItemData.length > 0 && !hidecancel ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
+                {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED) && (ApiData?.amount !== ApiData?.amountPaid) ? (
                   <div className=" mt-4 flex md:mt-0 md:ml-4">
                     <input
                       type="number"
