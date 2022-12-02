@@ -746,9 +746,9 @@ const RetailBill = () => {
       return setAlertMessage("Add reject reason");
     }
     console.log(rejectReason, "reject reason in reject disocunt");
-    apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.discountInfo.discountRejectReason = rejectReason;
+    // apiSchemaData.discountInfo.discount = 0;
+    apiSchemaData.postBillDiscount.discountStatus = DiscountStatus.rejected;
+    apiSchemaData.postBillDiscount.discountRejectReason = rejectReason;
     // apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
     // apiSchemaData?.lineItems?.map((item: any) => {
     //   (item.priceAfterDiscount = item?.price),
@@ -756,17 +756,17 @@ const RetailBill = () => {
     //     (item.taxAfterDiscount = item?.taxAmount),
     //     (item.discountInfo.discount = 0);
     // });
-    allItemsFromRateCard?.map((rateCardItems)=>{
-      apiSchemaData?.lineItems?.map((lineitems:any)=>{
-        if(rateCardItems?.skuId==lineitems?.itemId){
-          lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
-          lineitems.priceAfterDiscount=  (rateCardItems?.skuPrice * rateCardItems?.skuQuantity - (rateCardItems?.skuPrice * rateCardItems?.skuQuantity * rateCardItems?.discountPercent) / 100) 
-          lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.discountPercent/100)
-          lineitems.totalAfterDiscount=lineitems.priceAfterDiscount+lineitems.taxAfterDiscount
-        }
-      })
-    })
-    console.log(apiSchemaData.lineItems,'passing line items to reject')
+    // allItemsFromRateCard?.map((rateCardItems)=>{
+    //   apiSchemaData?.lineItems?.map((lineitems:any)=>{
+    //     if(rateCardItems?.skuId==lineitems?.itemId){
+    //       lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
+    //       lineitems.priceAfterDiscount=  (rateCardItems?.skuPrice * rateCardItems?.skuQuantity - (rateCardItems?.skuPrice * rateCardItems?.skuQuantity * rateCardItems?.discountPercent) / 100) 
+    //       lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.discountPercent/100)
+    //       lineitems.totalAfterDiscount=lineitems.priceAfterDiscount+lineitems.taxAfterDiscount
+    //     }
+    //   })
+    // })
+    // console.log(apiSchemaData.lineItems,'passing line items to reject')
     setApiSchemaData(apiSchemaData);
     updateHandler();
     Router.push({

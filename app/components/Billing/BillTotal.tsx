@@ -776,7 +776,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {totalPaidAfterPostBillDiscount}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? totalPaidAmount : totalPaidAfterPostBillDiscount}
               </div>
             </dd>
           </div>:null
