@@ -579,7 +579,7 @@ const RetailBill = () => {
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discountPercent}} %</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discount}} %</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -649,7 +649,7 @@ const RetailBill = () => {
         orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: [],
 
-        discountName: apiSchemaData?.discountInfo?.discountInfo?.planName,
+        discountName: apiSchemaData?.discountInfo?.planName,
 
         totalAmount: apiSchemaData?.totalAmount,
         afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
