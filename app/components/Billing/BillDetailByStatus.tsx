@@ -74,7 +74,6 @@ function OpenBill() {
     let fromUnix
     let passingToDate
     let toUnix
-    fromUnix = moment(fromDateFilter).unix();
     if(!fromUnix){
        fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -82,6 +81,7 @@ function OpenBill() {
     }else{
        passingToDate = moment(toDateFilter).unix();
         toUnix = passingToDate + 86399;
+        fromUnix = moment(fromDateFilter).unix();
     };
     console.log(fromUnix,toUnix,`toDateFiltertoDateFilter`)
     const orderStatus = await ordersService.getOrderList(
