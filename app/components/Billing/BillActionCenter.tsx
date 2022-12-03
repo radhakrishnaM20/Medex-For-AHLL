@@ -1295,7 +1295,7 @@ const BillActionCenter = ({
                       </div>
                   </div>
                    <hr>
-                    <table style="margin-top:20px">
+                    <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -1324,17 +1324,26 @@ const BillActionCenter = ({
                             </tr>
                             {{/each}}
                         </tbody>
-                    </table>
-                    <div style="display: flex; margin-top:20px;">
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Total Amount</div>
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">After Discount Amount</div>
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">Amount Paid</div>
-                    </div> 
-                    <div style="display: flex;">
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
-                     <div style="padding:5px 0 5px 10px;width: 33%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
-                    </div>
+                        </table>
+                        <table style="width: 100%;">
+                          <thead>
+                            <tr>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
+                              
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.afterDiscountAmount}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.sponsorInfo.sponsorAmount}}</td>
+                            </tr>
+                          </tbody>
+                        </table
                      <div style="float: right; margin-right:10px; margin-top:20px">
                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #4caf50;
                      border: none;

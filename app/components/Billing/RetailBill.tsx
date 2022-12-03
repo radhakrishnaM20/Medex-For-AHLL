@@ -541,21 +541,21 @@ const RetailBill = () => {
         </div>
         <hr>
         <h5 style="font-size:16px">Additional Information:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-        <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Order ID </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.orderID}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Discount Plan Details </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{orderInfo.discountName}} </p>
-          </div>
-        </div> 
-        <hr>
+        <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID:</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Details: </th>
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountName}}</td>
+             
+          </tr>
+        </tbody>
+      </table
         <table style="margin-top:20px; width:100%">
             <thead>
                 <tr>
@@ -587,18 +587,25 @@ const RetailBill = () => {
             </tbody>
         </table>
 
-        <div style="display: flex; margin-top:20px;">
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">After Discount Amount</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Paid</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
-        </div> 
-        <div style="display: flex;">
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.afterDiscountAmount}}</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountPaid}}</div>
-          <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-        </div>
+        <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
+             
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.afterDiscountAmount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}</td>
+          </tr>
+        </tbody>
+      </table
         <div style="float: right; margin-right:10px; margin-top:20px">
           <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
             border: none;
@@ -640,6 +647,7 @@ const RetailBill = () => {
       customerAdress: apiSchemaData?.customerInfo?.address,
 
       orderInfo: {
+        orderDisplayID: apiSchemaData?.orderDisplayId,
         orderID: apiSchemaData?.orderId,
         billNo : invoiceApiData?.invoiceDisplayId,
         emiSponsor: "",
