@@ -93,6 +93,9 @@ const RetailBill = () => {
     useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   // let sendingOrderIdFortemplate=false;
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
+  const [invoiceApiData, setInvoiceApiData] = useState<any>()
+
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -637,6 +640,8 @@ const RetailBill = () => {
       customerAdress: apiSchemaData?.customerInfo?.address,
 
       orderInfo: {
+        orderID: apiSchemaData?.orderId,
+        billNo : invoiceApiData?.invoiceDisplayId,
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
@@ -1871,6 +1876,9 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
+            invoiceApiData = {invoiceApiData}
+            setInvoiceApiData = {setInvoiceApiData}
           />
           {loading ? <Loader /> : null}
         </div>
