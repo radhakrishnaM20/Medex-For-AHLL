@@ -320,7 +320,7 @@ export default function Deposits() {
 
   useEffect(() => {
     getDeposit();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [router?.query?.depositId]);
 
   return (
     <>
