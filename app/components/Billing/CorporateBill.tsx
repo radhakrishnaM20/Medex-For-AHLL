@@ -67,6 +67,9 @@ const CorporateBill = () => {
   const [orderId, setOrderId] = useState("");
   const [billInstructions, setBillInstructions] = useState("");
   const [emailConfiguration, setEmailConfiguration] = useState({});
+  const [preferenceResponse, setPreferenceResponse] = useState([]);
+  const [invoiceApiData, setInvoiceApiData] = useState<any>()
+
 
   let estimateRoutingStatus = false;
 
@@ -802,6 +805,9 @@ const CorporateBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             emailConfiguration={emailConfiguration}
+            preferenceResponse={preferenceResponse}
+            invoiceApiData = {invoiceApiData}
+            setInvoiceApiData = {setInvoiceApiData}
           />
           {loading ? <Loader /> : null}
         </div>
