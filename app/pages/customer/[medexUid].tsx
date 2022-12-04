@@ -406,10 +406,13 @@ export default function MedexUid() {
 
   console.log("customer info", medexUser?.appUserInfo);
 
+  const classNameForPaidPayment= "bg-surface border-b";
+  const classNameForPendingPayment = "bg-yellow-200 border-b";
+
   return (
     <div className="h-screen">
       <div className="bg-background h-full">
-        <div className="bg-surface border-b">
+        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="p-8 grid grid-cols-8 gap-2">
             <div className="sm:col-span-1">
               <img
