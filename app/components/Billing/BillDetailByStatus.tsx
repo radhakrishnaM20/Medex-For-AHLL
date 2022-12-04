@@ -74,16 +74,17 @@ function OpenBill() {
     let fromUnix
     let passingToDate
     let toUnix
-    fromUnix = moment(fromDateFilter).unix();
+
+    fromUnix = moment(fromDateFilter,"DD/MM/YYYY").unix();
     if(!fromUnix){
        fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
        toUnix = passingToDate + 86399;
     }else{
-       passingToDate = moment(toDateFilter).unix();
+       passingToDate = moment(toDateFilter,"DD/MM/YYYY").unix();
         toUnix = passingToDate + 86399;
     };
-    console.log(fromUnix,toUnix,`toDateFiltertoDateFilter`)
+    console.log(fromUnix,toUnix,fromDateFilter,toDateFilter,`toDateFiltertoDateFilter`)
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
