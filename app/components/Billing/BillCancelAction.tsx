@@ -404,12 +404,72 @@ const BillCancelAction = ({
 
   const emiApprovalHandler = async () => {
     ApiData.status = MedexOrderStatus.CLOSED;
+    const refundAmount = ApiData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0)
+    const creditnote = {
+      invoiceId: "",
+      orderId: ApiData?.orderId,
+      clientId: ApiData?.clientId,
+      status: "Initiated",
+      // createdAt:'date',
+      customerInfo: {
+        medexUid: ApiData?.customerInfo?.medexUid,
+        appUserId: ApiData?.customerInfo?.appUserId,
+        appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
+        fullName: ApiData?.customerInfo?.fullName,
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
+        gender: ApiData?.customerInfo?.gender
+          ? ApiData?.customerInfo?.gender
+          : "",
+        email: ApiData?.customerInfo?.email,
+        phone: ApiData?.customerInfo?.phone,
+        address: ApiData?.customerInfo?.address,
+        uhid: "",
+      },
+      totalAmount : ApiData?.totalAfterDiscount,
+
+      employerInfo: {
+        employerId: ApiData?.employerInfo?.employerId
+          ? ApiData?.employerInfo?.employerId
+          : "",
+        employerName: ApiData?.employerInfo?.employerName
+          ? ApiData?.employerInfo?.employerName
+          : "",
+        employeeIdentityDocuments: ["", ""],
+      },
+      facilityInfo: {
+        facilityId: ApiData?.facilityInfo?.facilityId,
+        facilityName: ApiData?.facilityInfo?.facilityName,
+        facilityType: "",
+      },
+      lineItems: ApiData?.lineItems,
+      rateCardInfo: ApiData?.rateCardInfo,
+      creditAmount: refundAmount,
+      creditTo: {
+        name: ApiData?.customerInfo?.fullName,
+        address: ApiData?.customerInfo?.address,
+        clientType: "", // creditAt?.clientType,
+        refundMode: "", // creditAt?.refundMode,
+        bankDetails: {
+          accountName: "", //creditAt?.accountName,
+          accountNo: "", //creditAt?.accountNo,
+          ifsc: "", //creditAt?.ifsc
+        },
+      },
+      templateInfo: { templateId: "", templateName: "" },
+      notes: emiRejectRemarks,
+      metaInfo: ApiData?.metaInfo,
+    };
     const emiSchema= {
-      ApiData
+      ApiData, creditnote
     }
+     console.log(ApiData?.lineItems,`creditNoteShemacreditNoteShema`)
     const emiOrderData: any = await ordersService.emiApprovalByOrderId(
       ApiData.orderId,
-      emiSchema
+      emiSchema,
     );
     Router.push("/cancellation/cancellationDashboard");
   };
@@ -479,12 +539,12 @@ const BillCancelAction = ({
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
         clientType: "", // creditAt?.clientType,
-        refundMode: "", // creditAt?.refundMode,
-        bankDetails: {
-          accountName: "", //creditAt?.accountName,
-          accountNo: "", //creditAt?.accountNo,
-          ifsc: "", //creditAt?.ifsc
-        },
+        // refundMode: "", // creditAt?.refundMode,
+        // bankDetails: {
+        //   accountName: "", //creditAt?.accountName,
+        //   accountNo: "", //creditAt?.accountNo,
+        //   ifsc: "", //creditAt?.ifsc
+        // },
       },
       templateInfo: { templateId: "", templateName: "" },
       notes: emiRejectRemarks,
@@ -498,6 +558,8 @@ const BillCancelAction = ({
       ApiData.orderId,
       emiSchema,
     );
+    Router.push("/cancellation/cancellationDashboard");
+
   };
 
   return (
