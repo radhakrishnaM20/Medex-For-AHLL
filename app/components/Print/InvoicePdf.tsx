@@ -91,7 +91,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
         setPayment({ ...response?.data?.order, paymentlist });
 
         console.log(
-          response?.data?.order,
           paymentlist,
           "response?.data?.order"
         );
@@ -323,10 +322,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             <div className="mr-8 flex gap-8">
               <div>
                 <div className="font-semibold text-s font-serif">Bill No.</div>
-                <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
-                <div className="font-semibold text-s font-serif">Referred by</div>
+                <div className="font-semibold text-s font-serif">
+                  Bill/Reg Date
+                </div>
+                <div className="font-semibold text-s font-serif">
+                  Referred by
+                </div>
                 <div className="font-semibold text-s font-serif">Center</div>
-                <div className="font-semibold text-s font-serif">Emp No/Auth Code</div>
+                <div className="font-semibold text-s font-serif">
+                  Emp No/Auth Code
+                </div>
               </div>
               <div>
                 <div>:</div>
@@ -336,17 +341,27 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">{invoiceData?.invoiceDisplayId}</div>
-                <div className="text-s font-serif">{dateNew(invoiceData?.createdAt)}</div>
-                <div className="text-s font-serif">{" "}
-              {invoiceData?.referralInfo?.referrerType == "Doctor"
-                ? invoiceData?.referralInfo?.referrerName
-                : "--"}</div>
-                <div className="text-s font-serif">{invoiceData?.facilityInfo?.facilityName}</div>
-                <div className="text-s font-serif">{" "}
-              {invoiceData?.employerInfo?.employeeId
-                ? invoiceData?.employerInfo?.employeeId
-                : "--"}</div>
+                <div className="text-s font-serif">
+                  {invoiceData?.invoiceDisplayId}
+                </div>
+                <div className="text-s font-serif">
+                  {dateNew(invoiceData?.createdAt)}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {invoiceData?.referralInfo?.referrerType == "Doctor"
+                    ? invoiceData?.referralInfo?.referrerName
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {invoiceData?.facilityInfo?.facilityName}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {invoiceData?.employerInfo?.employeeId
+                    ? invoiceData?.employerInfo?.employeeId
+                    : "--"}
+                </div>
               </div>
             </div>
           </div>

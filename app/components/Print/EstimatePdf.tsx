@@ -1,4 +1,3 @@
-
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
@@ -256,7 +255,7 @@ const EstimatePdf = ({
           </div>
         </div>
         <div className="">
-          <div className="grid grid-cols-4 gap-4 mt-6">
+          {/* <div className="grid grid-cols-4 gap-4 mt-6">
             <div className="font-semibold text-s font-serif">Name</div>
             <div className="text-s font-serif">
               : {estimateData?.customerInfo?.fullName}
@@ -312,6 +311,91 @@ const EstimatePdf = ({
               {estimateData?.employerInfo?.employeeId
                 ? estimateData?.employerInfo?.employeeId
                 : "--"}
+            </div>
+          </div> */}
+                <div className="mt-6 flex justify-between">
+            <div className="flex gap-8">
+              <div className="">
+                <div className="font-semibold text-s font-serif">Name</div>
+                <div className="font-serif font-semibold text-s">
+                  Age/Gender
+                </div>
+                <div className="font-serif font-semibold text-s">
+                  Contact No.
+                </div>
+                <div className="font-serif font-semibold text-s">Address</div>
+                <div className="font-serif font-semibold text-s">UHID</div>
+              </div>
+              <div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+              </div>
+              <div>
+                <div className="text-s font-serif">
+                  {estimateData?.customerInfo?.fullName}
+                </div>
+                <div className="text-s font-serif">
+                  {epochAge} / {estimateData?.customerInfo?.gender}{" "}
+                </div>
+                <div className="text-s font-serif">
+                  {estimateData?.customerInfo?.phone}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {estimateData?.customerInfo?.address}
+                </div>
+                <div className="text-s font-serif">
+                  {estimateData?.customerInfo?.appUserDisplayId}
+                </div>
+              </div>
+            </div>
+            <div className="mr-8 flex gap-8">
+              <div>
+                <div className="font-semibold text-s font-serif">Bill No.</div>
+                <div className="font-semibold text-s font-serif">
+                  Bill/Reg Date
+                </div>
+                <div className="font-semibold text-s font-serif">
+                  Referred by
+                </div>
+                <div className="font-semibold text-s font-serif">Center</div>
+                <div className="font-semibold text-s font-serif">
+                  Emp No/Auth Code
+                </div>
+              </div>
+              <div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+              </div>
+              <div>
+                <div className="text-s font-serif">
+                  {estimateData?.invoiceDisplayId ? estimateData?.invoiceDisplayId : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {dateNew(estimateData?.changelog?.[0]?.updatedAt)}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {estimateData?.referralInfo?.referrerType == "Doctor"
+                    ? estimateData?.referralInfo?.referrerName
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {estimateData?.facilityInfo?.facilityName}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {estimateData?.employerInfo?.employeeId
+                    ? estimateData?.employerInfo?.employeeId
+                    : "--"}
+                </div>
+              </div>
             </div>
           </div>
           <div>
@@ -374,11 +458,13 @@ const EstimatePdf = ({
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
                       {item?.itemName}
                     </td>
                     <td className="pt-3 text-center text-s font-serif">
