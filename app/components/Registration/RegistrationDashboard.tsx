@@ -469,7 +469,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerInfo: schemaEmployerInfo,
       registrationInfo: {
         registrationFeeStatus: paymentPreference?.preferenceInfo 
-          ?.isRegistrationFeeRequired && employerInfo ? "NOT_REQUIRED" : "PENDING_PAYMENT"
+          ?.isRegistrationFeeRequired 
           ? "PENDING_PAYMENT"
           : "NOT_REQUIRED",
         registrationFeeRequired: true,
