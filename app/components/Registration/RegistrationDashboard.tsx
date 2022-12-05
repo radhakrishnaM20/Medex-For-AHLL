@@ -456,6 +456,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       permanentAddress = temporaryAddress;
     }
 
+      let registrationInfo= {
+      registrationFeeStatus: paymentPreference?.preferenceInfo 
+        ?.isRegistrationFeeRequired 
+        ? "PENDING_PAYMENT"
+        : "NOT_REQUIRED",
+        registrationFeeRequired: true,
+        registrationFee: paymentPreference?.preferenceInfo
+          ?.isRegistrationFeeRequired
+          ? paymentPreference?.preferenceInfo?.registrationFee
+          : 0,
+      }
+
+      if(schemaEmployerInfo?.employerId){
+          registrationInfo.registrationFeeStatus="NOT_REQUIRED"
+      }
+
+
+
     const schemaPassing: any = {
       uhid: prismUHID,
       appUserDisplayId: prismUHID,
@@ -467,17 +485,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         permanentAddress: permanentAddress,
       },
       employerInfo: schemaEmployerInfo,
-      registrationInfo: {
-        registrationFeeStatus: paymentPreference?.preferenceInfo 
-          ?.isRegistrationFeeRequired 
-          ? "PENDING_PAYMENT"
-          : "NOT_REQUIRED",
-        registrationFeeRequired: true,
-        registrationFee: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? paymentPreference?.preferenceInfo?.registrationFee
-          : 0,
-      },
+      registrationInfo: registrationInfo,
     };
 
     if (schemaData?.appId) {

@@ -416,7 +416,7 @@ export default function MedexUid() {
       <div className="bg-background h-full">{
         console.log(medexUser,'medex user data i any')
       }
-        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" ? classNameForPaidPayment : classNameForPendingPayment}>
+        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED"  ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="p-8 grid grid-cols-8 gap-2">
             <div className="sm:col-span-1">
               <img
