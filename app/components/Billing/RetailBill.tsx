@@ -1437,17 +1437,29 @@ const RetailBill = () => {
         })
       : null;
 
-       
-      const discountApplicableInfo = {
+      let discountApplicableInfo={
         isDiscountApplicable: items?.sku?.isDiscountApplicable,
-        discountType:apiSchemaData?.discountInfo?.planId || (apiSchemaData?.discountInfo?.discountInfo==DiscountType.RUPEE  && apiSchemaData?.discountInfo?.discount<items?.sku?.skuPrice)  ? 
-        apiSchemaData?.discountInfo?.discountType : DiscountType.PERCENTAGE  ,
-        discount: !apiSchemaData?.discountInfo?.planId ||
-                   apiSchemaData?.discountInfo?.discountStatus==DiscountStatus.rejected ||
-                   (apiSchemaData?.discountInfo?.discountInfo==DiscountType.RUPEE  && apiSchemaData?.discountInfo?.discount>items?.sku?.skuPrice)
-          ? items?.sku?.discountPercent
-          : apiSchemaData?.discountInfo?.discountInfo?.discount,
-      };
+        discountType:'',
+        discount:'',
+      }
+
+
+      if(apiSchemaData?.discountInfo?.planId && (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue<items?.sku?.skuPrice) ){
+        discountApplicableInfo.discountType=apiSchemaData?.discountInfo?.discountInfo?.discountType,
+        discountApplicableInfo.discount= !apiSchemaData?.discountInfo?.planId||
+        apiSchemaData?.discountInfo?.discountStatus==DiscountStatus.rejected?items?.sku?.discountPercent
+        : apiSchemaData?.discountInfo?.discountInfo?.discountValue
+      }else if(!apiSchemaData?.discountInfo?.planId  ){
+        discountApplicableInfo.discountType=DiscountType.PERCENTAGE,
+        discountApplicableInfo.discount=items?.sku?.discountPercent
+      }else if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue>items?.sku?.skuPrice){
+        discountApplicableInfo.discountType=DiscountType.PERCENTAGE,
+        discountApplicableInfo.discount=items?.sku?.discountPercent
+      }
+        console.log(apiSchemaData?.discountInfo?.planId,'api data in passing items')
+
+
+      console.log(discountApplicableInfo,'discount info passing from line items')
 
      
 
