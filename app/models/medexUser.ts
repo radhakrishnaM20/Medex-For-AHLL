@@ -11,4 +11,9 @@ export class MedexUser{
         employeeId: string,
         documents: string[]
     }
+    registrationInfo?:{
+        registrationFee:number,
+        registrationFeeRequired:boolean,
+        registrationFeeStatus:string
+    }
 }
