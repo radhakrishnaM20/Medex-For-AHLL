@@ -21,6 +21,7 @@ import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import axios from "axios";
+import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
 import { Field } from "rc-field-form";
 
@@ -59,6 +60,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
+  const [sponsorDropdown, setSponsorDropdown] = useState<any>(false);
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -277,6 +279,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log(err, "err");
       });
   };
+  console.log(locationData, "locationDatalocationData")
   const onSelectedPincode = (item: any) => {
     //setSearchPincode(item.target.valu)
     setSelectedAddress(item);
@@ -468,9 +471,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           : 0,
       }
 
-      if(schemaEmployerInfo?.employerId){
+      if(schemaEmployerInfo?.employerId ){
           registrationInfo.registrationFeeStatus="NOT_REQUIRED"
       }
+      if(router?.query?.prismUHId ){
+        registrationInfo.registrationFeeStatus=schemaData?.registrationInfo?.registrationFeeStatus;
+    }
 
 
 
@@ -1215,6 +1221,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   ];
 
+
+
   return (
     <>
       <div>
@@ -1384,7 +1392,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="babyOf"
-                              pattern="^[a-zA-Z]+$"
+                              //pattern="^[a-zA-Z]+$"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1402,6 +1410,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                       </div>
                     ) : null}
+                     
+
 
                     {/* first name */}
                     {babyField ? (
@@ -1432,6 +1442,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         />
                       </div>
                     ) : (
+                      <>
+                      <br></br>
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="firstName"
@@ -1467,6 +1479,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </p>
                           )}
                       </div>
+                      </>
                     )}
                     <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -2380,7 +2393,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="pincode"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Pin code
+                        Pin code<span className="text-red-700">*</span>
                       </label>
 
                       <Combobox
@@ -3274,7 +3287,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Employee Sponsor/TPA
                       </label>
-                      <Controller
+
+                      <MedexCombobox
+                        array={sponsorsList}
+                        idKey="planId"
+                        nameKey="planName"
+                        onSelect={(e: any) => employerIdInfo(e)}
+                        />
+
+                      {/* <Controller
                         render={({ field }) => (
                           <select
                             {...field}
@@ -3300,7 +3321,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="employerName"
                         control={control}
                         rules={{ required: false }}
-                      />
+                      /> */}
                     </div>
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
