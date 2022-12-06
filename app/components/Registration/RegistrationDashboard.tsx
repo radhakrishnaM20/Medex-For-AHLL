@@ -3288,14 +3288,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         Employee Sponsor/TPA
                       </label>
 
-                      <MedexCombobox
+                      {/* <MedexCombobox
                         array={sponsorsList}
                         idKey="planId"
                         nameKey="planName"
                         onSelect={(e: any) => employerIdInfo(e)}
-                        />
+                        /> */}
 
-                      {/* <Controller
+                      <Controller
                         render={({ field }) => (
                           <select
                             {...field}
@@ -3321,7 +3321,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         name="employerName"
                         control={control}
                         rules={{ required: false }}
-                      /> */}
+                      />
                     </div>
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
