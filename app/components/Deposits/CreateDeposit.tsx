@@ -182,7 +182,7 @@ export default function CreateDeposit() {
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(res?.data?.depositData?.skus);
           setApiSchemaData(depositSchemaFormat);
-          console.log(callingPreference?.data?.preferences,'preference response')
+          // console.log(callingPreference?.data?.preferences,'preference response')
         });
 
         setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
