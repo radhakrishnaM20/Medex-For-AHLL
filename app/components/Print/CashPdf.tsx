@@ -448,7 +448,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {dateNew(payment?.paymentDate)}
+                    {dateNew(payment?.paymentlist?.paymentDate)}
                   </td>
                   <td
                     className={
@@ -457,7 +457,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentMethod}
+                    {payment?.paymentlist?.paymentMethod}
                   </td>
                   <td
                     className={
@@ -466,7 +466,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentAmount / 100}
+                    {payment?.paymentlist?.paymentAmount / 100}
                   </td>
                 </tr>
               </tbody>
