@@ -23,6 +23,7 @@ import sponsorsService from "../../services/sponsors.service";
 import axios from "axios";
 import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
+import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import { Field } from "rc-field-form";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -462,8 +463,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let registrationInfo = {
       registrationFeeStatus: paymentPreference?.preferenceInfo
         ?.isRegistrationFeeRequired
-        ? "PENDING_PAYMENT"
-        : "NOT_REQUIRED",
+        ? MedexRegistrationStatus.PENDING_PAYMENT
+        : MedexRegistrationStatus.NOT_REQUIRED,
       registrationFeeRequired: true,
       registrationFee: paymentPreference?.preferenceInfo
         ?.isRegistrationFeeRequired
@@ -472,7 +473,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     if (schemaEmployerInfo?.employerId) {
-      registrationInfo.registrationFeeStatus = "NOT_REQUIRED";
+      registrationInfo.registrationFeeStatus = MedexRegistrationStatus.NOT_REQUIRED;
     }
     if (router?.query?.prismUHId) {
       registrationInfo.registrationFeeStatus =
@@ -665,21 +666,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const employerIdInfo = (e: any) => {
+    console.log(e,'value from combo box')
     setDeleteDocStatus(false);
-    if (e.target.value == "none") {
+    if (e.employerName== "none") {
       employerNameId.name = "";
       employerNameId.id = "";
     } else {
       employerNameId.name =
-        e.target.options[e.target.options.selectedIndex].text;
-      employerNameId.id = e.target.value;
+        e?.employerName;
+      employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
       tempSchemaData.employerInfo.employerName =
-        e.target.options[e.target.options.selectedIndex].text;
-      tempSchemaData.employerInfo.employerId = e.target.value;
+        e?.employerName;
+      tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
     }
   };
+
+  // const employerIdInfo = (e: any) => {
+  //   console.log(e,'value from combo box')
+  //   setDeleteDocStatus(false);
+  //   if (e.employerName== "none") {
+  //     employerNameId.name = "";
+  //     employerNameId.id = "";
+  //   } else {
+  //     employerNameId.name =
+  //       e?.employerName;
+  //     employerNameId.id = e.employerId;
+  //     let tempSchemaData = { ...schemaData };
+  //     tempSchemaData.employerInfo.employerName =
+  //       e?.employerName;
+  //     tempSchemaData.employerInfo.employerId = e.employerId;
+  //     setSchemaData(tempSchemaData);
+  //   }
+  // };
+
+  console.log(schemaData,'schema data ');
+  
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
@@ -3307,14 +3330,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Employee Sponsor/TPA
                       </label>
-
-                      {/* <MedexCombobox
+                      {/* <div className="col-span-6 sm:col-span-3">
+                      <div >
+                      {console.log(sponsorsList,'list list ')}
+                    <MedexCombobox
                         array={sponsorsList}
-                        idKey="planId"
-                        nameKey="planName"
-                        onSelect={(e: any) => employerIdInfo(e)}
-                        /> */}
-
+                        idKey="employerId"
+                        nameKey="employerName"
+                        onSelect={employerIdInfo}
+                        />
+                      </div>
+                    </div> */}
                       <Controller
                         render={({ field }) => (
                           <select
@@ -3343,6 +3369,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
+                    
+                   
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerTpa"
@@ -3688,6 +3716,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                         </label>
                       }
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <div >
+                      {console.log(sponsorsList,'list list ')}
+                    <MedexCombobox
+                        array={sponsorsList}
+                        idKey="employerId
+                        "
+                        nameKey="employerName"
+                        onSelect={(e: any) => employerIdInfo(e)}
+                        />
+                      </div>
                     </div>
                     {loading ? (
                       <div className="mb-8 ml-4">
