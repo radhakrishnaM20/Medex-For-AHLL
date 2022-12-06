@@ -21,7 +21,9 @@ import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import axios from "axios";
+import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
+import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import { Field } from "rc-field-form";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -59,6 +61,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
+  const [sponsorDropdown, setSponsorDropdown] = useState<any>(false);
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -277,6 +280,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log(err, "err");
       });
   };
+  console.log(locationData, "locationDatalocationData");
   const onSelectedPincode = (item: any) => {
     //setSearchPincode(item.target.valu)
     setSelectedAddress(item);
@@ -456,23 +460,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       permanentAddress = temporaryAddress;
     }
 
-      let registrationInfo= {
-      registrationFeeStatus: paymentPreference?.preferenceInfo 
-        ?.isRegistrationFeeRequired 
-        ? "PENDING_PAYMENT"
-        : "NOT_REQUIRED",
-        registrationFeeRequired: true,
-        registrationFee: paymentPreference?.preferenceInfo
-          ?.isRegistrationFeeRequired
-          ? paymentPreference?.preferenceInfo?.registrationFee
-          : 0,
-      }
+    let registrationInfo = {
+      registrationFeeStatus: paymentPreference?.preferenceInfo
+        ?.isRegistrationFeeRequired
+        ? MedexRegistrationStatus.PENDING_PAYMENT
+        : MedexRegistrationStatus.NOT_REQUIRED,
+      registrationFeeRequired: true,
+      registrationFee: paymentPreference?.preferenceInfo
+        ?.isRegistrationFeeRequired
+        ? paymentPreference?.preferenceInfo?.registrationFee
+        : 0,
+    };
 
-      if(schemaEmployerInfo?.employerId){
-          registrationInfo.registrationFeeStatus="NOT_REQUIRED"
-      }
-
-
+    if (schemaEmployerInfo?.employerId) {
+      registrationInfo.registrationFeeStatus = MedexRegistrationStatus.NOT_REQUIRED;
+    }
+    if (router?.query?.prismUHId) {
+      registrationInfo.registrationFeeStatus =
+        schemaData?.registrationInfo?.registrationFeeStatus;
+    }
 
     const schemaPassing: any = {
       uhid: prismUHID,
@@ -660,21 +666,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const employerIdInfo = (e: any) => {
+    console.log(e,'value from combo box')
     setDeleteDocStatus(false);
-    if (e.target.value == "none") {
+    if (e.employerName== "none") {
       employerNameId.name = "";
       employerNameId.id = "";
     } else {
       employerNameId.name =
-        e.target.options[e.target.options.selectedIndex].text;
-      employerNameId.id = e.target.value;
+        e?.employerName;
+      employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
       tempSchemaData.employerInfo.employerName =
-        e.target.options[e.target.options.selectedIndex].text;
-      tempSchemaData.employerInfo.employerId = e.target.value;
+        e?.employerName;
+      tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
     }
   };
+
+  // const employerIdInfo = (e: any) => {
+  //   console.log(e,'value from combo box')
+  //   setDeleteDocStatus(false);
+  //   if (e.employerName== "none") {
+  //     employerNameId.name = "";
+  //     employerNameId.id = "";
+  //   } else {
+  //     employerNameId.name =
+  //       e?.employerName;
+  //     employerNameId.id = e.employerId;
+  //     let tempSchemaData = { ...schemaData };
+  //     tempSchemaData.employerInfo.employerName =
+  //       e?.employerName;
+  //     tempSchemaData.employerInfo.employerId = e.employerId;
+  //     setSchemaData(tempSchemaData);
+  //   }
+  // };
+
+  console.log(schemaData,'schema data ');
+  
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
@@ -1251,10 +1279,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   GENERAL DETAILS
                 </h3>
               </div>
-              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
+              <div className="space-y-6 md:col-span-3">
+                <div className="md:col-span-1">
+                  {router?.query?.prismUHId ? (
+                    <div className="rounded-md mb-6 h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="uhid"
+                        className="block text-s font-medium text-blue-500"
+                      >
+                        Prism UHID
+                      </label>
+                      <input
+                        type="text"
+                        name="uhid"
+                        id="uhid"
+                        className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                        placeholder="Prism UHID"
+                        value={prismUHID}
+                        disabled
+                      />
+                    </div>
+                  ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    {router?.query?.prismUHId ? (
+                    {/* {router?.query?.prismUHId ? (
                       <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="uhid"
@@ -1272,7 +1319,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           disabled
                         />
                       </div>
-                    ) : null}
+                    ) : null} */}
                     {/* title */}
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -1384,7 +1431,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="babyOf"
-                              pattern="^[a-zA-Z]+$"
+                              //pattern="^[a-zA-Z]+$"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -1432,41 +1479,44 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         />
                       </div>
                     ) : (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="firstName"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          First Name<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="firstName"
-                              pattern="^[a-zA-Z]+$"
-                              onChangeCapture={(e) => getPatientName(e)}
-                              disabled={disabled}
-                              id="firstName"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="First Name"
-                            />
-                          )}
-                          name="firstName"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.firstName &&
-                          errors.firstName.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-sm pt-3"
-                            >
-                              First Name is required
-                            </p>
-                          )}
-                      </div>
+                      <>
+                        <br></br>
+                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="firstName"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            First Name<span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="firstName"
+                                pattern="^[a-zA-Z]+$"
+                                onChangeCapture={(e) => getPatientName(e)}
+                                disabled={disabled}
+                                id="firstName"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="First Name"
+                              />
+                            )}
+                            name="firstName"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {errors.firstName &&
+                            errors.firstName.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-sm pt-3"
+                              >
+                                First Name is required
+                              </p>
+                            )}
+                        </div>
+                      </>
                     )}
                     <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -2380,19 +2430,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="pincode"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Pin code
+                        Pin code<span className="text-red-700">*</span>
                       </label>
 
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                           {
-                            console.log(item, "itemitemitemitemitemitemitemitem");
+                            console.log(
+                              item,
+                              "itemitemitemitemitemitemitemitem"
+                            );
                           }
                         }}
                         value={selectedAddress?.pincode?.toString()}
-                        {...console.log(selectedAddress?.pincode?.toString(),"selectedAddress?.pincode")}
-                         >
+                        {...console.log(
+                          selectedAddress?.pincode?.toString(),
+                          "selectedAddress?.pincode"
+                        )}
+                      >
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
@@ -3274,6 +3330,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Employee Sponsor/TPA
                       </label>
+                      {/* <div className="col-span-6 sm:col-span-3">
+                      <div >
+                      {console.log(sponsorsList,'list list ')}
+                    <MedexCombobox
+                        array={sponsorsList}
+                        idKey="employerId"
+                        nameKey="employerName"
+                        onSelect={employerIdInfo}
+                        />
+                      </div>
+                    </div> */}
                       <Controller
                         render={({ field }) => (
                           <select
@@ -3302,6 +3369,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
+                    
+                   
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerTpa"
@@ -3647,6 +3716,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                         </label>
                       }
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      <div >
+                      {console.log(sponsorsList,'list list ')}
+                    <MedexCombobox
+                        array={sponsorsList}
+                        idKey="employerId
+                        "
+                        nameKey="employerName"
+                        onSelect={(e: any) => employerIdInfo(e)}
+                        />
+                      </div>
                     </div>
                     {loading ? (
                       <div className="mb-8 ml-4">
