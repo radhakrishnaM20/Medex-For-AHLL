@@ -165,7 +165,7 @@ console.log(cancelledItems,`cancelledItems123`)
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount
+        (contest?.priceAfterDiscount>=0
           ? contest?.priceAfterDiscount
           : contest?.price) *
         (totalTaxPer / 100),
@@ -747,7 +747,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
+                                    contest?.priceAfterDiscount>=0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -1052,7 +1052,7 @@ console.log(cancelledItems,`cancelledItems123`)
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
+                            { Number(contest?.unitPrice) *
                               Number(tableItemData?.[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
@@ -1067,7 +1067,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
+                                    contest?.priceAfterDiscount>=0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -1118,11 +1118,14 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
+                            {contest?.priceAfterDiscount >=0 ? 
+                            Math.round(contest?.priceAfterDiscount)*contest?.quantity : Math.round(contest?.netVAlue)  
+                          }
+                            {/* {contest?.totalAfterDiscount>=0
                               ? Math.round(contest.totalAfterDiscount)
                               : contest?.netValue
                               ? Math.round(contest?.netValue)
-                              : "---"}
+                              : "---"} */}
                           </td>
 
                           {ApiData?.orderType ===
