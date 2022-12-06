@@ -473,7 +473,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     if (schemaEmployerInfo?.employerId) {
-      registrationInfo.registrationFeeStatus = MedexRegistrationStatus.NOT_REQUIRED;
+      registrationInfo.registrationFeeStatus =
+        MedexRegistrationStatus.NOT_REQUIRED;
     }
     if (router?.query?.prismUHId) {
       registrationInfo.registrationFeeStatus =
@@ -666,18 +667,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const employerIdInfo = (e: any) => {
-    console.log(e,'value from combo box')
+    console.log(e, "value from combo box");
     setDeleteDocStatus(false);
-    if (e.employerName== "none") {
+    if (e.employerName == "none") {
       employerNameId.name = "";
       employerNameId.id = "";
     } else {
-      employerNameId.name =
-        e?.employerName;
+      employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName =
-        e?.employerName;
+      tempSchemaData.employerInfo.employerName = e?.employerName;
       tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
     }
@@ -701,8 +700,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   }
   // };
 
-  console.log(schemaData,'schema data ');
-  
+  console.log(schemaData, "schema data ");
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
@@ -1273,31 +1271,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           className="space-y-6 pb-2 container mt-4"
         >
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid mt-8 md:grid-cols-3 md:gap-6">
+            <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
               <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                <h3 className="text-lg pb-2 font-medium leading-6 text-gray-900">
                   GENERAL DETAILS
                 </h3>
               </div>
               <div className="space-y-6 md:col-span-3">
                 <div className="md:col-span-1">
                   {router?.query?.prismUHId ? (
-                    <div className="rounded-md mb-6 h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="uhid"
-                        className="block text-s font-medium text-blue-500"
-                      >
-                        Prism UHID
-                      </label>
-                      <input
-                        type="text"
-                        name="uhid"
-                        id="uhid"
-                        className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
-                        placeholder="Prism UHID"
-                        value={prismUHID}
-                        disabled
-                      />
+                    <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="flex">
+                        <div className="flex-initial">
+                          <label
+                            htmlFor="uhid"
+                            className="block text-s font-medium text-blue-500"
+                          >
+                            Prism UHID
+                          </label>
+                        </div>
+                        <div className="flex-initial pl-2 w-40">
+                          <input
+                            type="text"
+                            name="uhid"
+                            id="uhid"
+                            className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
+                            placeholder="Prism UHID"
+                            value={prismUHID}
+                            disabled
+                          />
+                        </div>
+                      </div>
                     </div>
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
@@ -3369,8 +3373,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    
-                   
+
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerTpa"
@@ -3718,14 +3721,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       }
                     </div>
                     <div className="col-span-6 sm:col-span-3">
-                      <div >
-                      {console.log(sponsorsList,'list list ')}
-                    <MedexCombobox
-                        array={sponsorsList}
-                        idKey="employerId
+                      <div>
+                        {console.log(sponsorsList, "list list ")}
+                        <MedexCombobox
+                          array={sponsorsList}
+                          idKey="employerId
                         "
-                        nameKey="employerName"
-                        onSelect={(e: any) => employerIdInfo(e)}
+                          nameKey="employerName"
+                          onSelect={(e: any) => employerIdInfo(e)}
                         />
                       </div>
                     </div>
