@@ -95,9 +95,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
   });
-  const [selectedPermanentAddress, setSelectedPermanentAddress] = useState<any>({
-    pincode: "",
-  });
+  const [selectedPermanentAddress, setSelectedPermanentAddress] = useState<any>(
+    {
+      pincode: "",
+    }
+  );
   const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
@@ -276,14 +278,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getAddressByPincode = async (e: any) => {
     console.log(e.target.value, "setSearchPincode");
 
-    if(addressChecked){
+    if (addressChecked) {
       setPermanentAddressAsTemporaryAddress(true);
       let tempSchemaData = { ...schemaData };
       tempSchemaData.appUserInfo.permanentAddress =
         tempSchemaData?.appUserInfo?.temporaryAddress;
       setSchemaData(tempSchemaData);
-    }
-    else{
+    } else {
       setAddressChecked(false);
       setPermanentAddressAsTemporaryAddress(false);
     }
@@ -292,9 +293,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAddressSearch(e.target.value);
     setSearchArea(selectedAddress?.subDistrict);
 
-    await iamService.getPostalLocations(e.target.value).then((response: any) => {
-      setLocationData(response?.data?.postal_locations ?? []);
-    })
+    await iamService
+      .getPostalLocations(e.target.value)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      });
   };
 
   const getAddressByPincodePermanentAddress = async (e: any) => {
@@ -316,9 +319,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSelectedPermanentAddress(e.target.value);
     setSearchPermanentArea(selectedAddress?.subDistrict);
 
-    await iamService.getPostalLocations(e.target.value).then((response: any) => {
-      setLocationData(response?.data?.postal_locations ?? []);
-    })
+    await iamService
+      .getPostalLocations(e.target.value)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      });
   };
 
   console.log(locationData, "locationDatalocationData");
@@ -432,18 +437,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address:
-        e.location? e.location : " "  +
-        " " +
-        searchArea +
-        " " +
-        searchCity +
-        " " +
-        searchState +
-        " " +
-        searchCountry +
-        " " +
-        searchPincode,
+      address: e.location
+        ? e.location
+        : " " +
+          " " +
+          searchArea +
+          " " +
+          searchCity +
+          " " +
+          searchState +
+          " " +
+          searchCountry +
+          " " +
+          searchPincode,
 
       location: e.location,
       area: searchArea,
@@ -481,18 +487,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address:
-        e.permanentlocation? e.permanentlocation : " " +
-        " " +
-        searchPermanentArea +
-        " " +
-        searchPermanentCity +
-        " " +
-        searchPermanentState +
-        " " +
-        searchPermanentCountry +
-        " " +
-        searchPermanentPincode,
+      address: e.permanentlocation
+        ? e.permanentlocation
+        : " " +
+          " " +
+          searchPermanentArea +
+          " " +
+          searchPermanentCity +
+          " " +
+          searchPermanentState +
+          " " +
+          searchPermanentCountry +
+          " " +
+          searchPermanentPincode,
 
       location: e.permanentlocation,
       area: searchPermanentArea,
@@ -553,6 +560,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //post api call
     postApiCallForRegistration(schemaPassing);
+
+    //const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+    // let generateUHID: any = async (prismPreference: any) => {
+    //   const nanoId = nanoIdFun();
+    //   const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
+    //   const patient = await usersService.getUserByUHID(uhid);
+  
+    //   if (!patient) {
+    //     setPrismUHID(uhid);
+    //     return;
+    //   }
+    //   return generateUHID();
+    // };
+
   }
 
   function addressHide(e: any) {
@@ -714,17 +735,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, []);
 
   const employerIdInfo = (e: any) => {
-    console.log(e, "value from combo box");
+    console.log(e.target.value, "value from combo box");
     setDeleteDocStatus(false);
-    if (e.employerName == "none") {
+    if (e.target.value.employerName == "none") {
       employerNameId.name = "";
       employerNameId.id = "";
     } else {
-      employerNameId.name = e?.employerName;
-      employerNameId.id = e.employerId;
+      employerNameId.name = e.target.value?.employerName;
+      employerNameId.id = e.target.value.employerId;
       let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName = e?.employerName;
-      tempSchemaData.employerInfo.employerId = e.employerId;
+      tempSchemaData.employerInfo.employerName = e.target.value?.employerName;
+      tempSchemaData.employerInfo.employerId = e.target.value.employerId;
       setSchemaData(tempSchemaData);
     }
   };
@@ -1146,16 +1167,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addressValidation = (e: any) => {
-    if(addressValue == "Driving License" || addressValue == "Ration Card" || addressValue == "Pan Card" || addressValue == "Passport" || addressValue == "Passport" || addressValue == "Voter ID" || addressValue == "Aadhar Number"){
-      setValidateIdentificationNumber(true);
-    }
-    else{
-      setValidateIdentificationNumber(false);
-    }
     setAddressValue(e.target.value);
+    if (
+      e.target.value == "Driving License" ||
+      e.target.value == "Ration Card" ||
+      e.target.value == "Pan Card" ||
+      e.target.value == "Passport" ||
+      e.target.value == "Passport" ||
+      e.target.value == "Voter ID" ||
+      e.target.value == "Aadhar Number"
+    ) {
+      setValidateIdentificationNumber(false);
+      return;
+    } else if(e.target.value == "No ID Proof Available") {
+      setValidateIdentificationNumber(true);
+      return;
+    }
   };
 
-  const addressCheck = (e: any) => { 
+  const addressCheck = (e: any) => {
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -3177,6 +3207,178 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                            {
+                              console.log(
+                                item,
+                                "itemitemitemitemitemitemitemitem"
+                              );
+                            }
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                          {...console.log(
+                            selectedPermanentAddress?.pincode?.toString(),
+                            "selectedAddress?.pincode"
+                          )}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                              {console.log(item, "thisisitem")}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
                           htmlFor="area"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
@@ -3186,10 +3388,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           render={({ field }) => (
                             <input
                               {...field}
-                              value={selectedPermanentAddress?.subDistrict || field?.value}
-                            {...setSearchPermanentArea(
-                              selectedPermanentAddress?.subDistrict || field?.value
-                            )}
+                              value={
+                                selectedPermanentAddress?.subDistrict ||
+                                field?.value
+                              }
+                              {...setSearchPermanentArea(
+                                selectedPermanentAddress?.subDistrict ||
+                                  field?.value
+                              )}
                               id="area"
                               type="text"
                               name="area"
@@ -3215,9 +3421,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             render={({ field }) => (
                               <input
                                 {...field}
-                                value={selectedPermanentAddress?.district || field?.value}
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
                                 {...setSearchPermanentCity(
-                                selectedPermanentAddress?.district || field?.value
+                                  selectedPermanentAddress?.district ||
+                                    field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -3237,9 +3447,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="city"
-                                value={selectedPermanentAddress?.district || field?.value}
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
                                 {...setSearchPermanentCity(
-                                selectedPermanentAddress?.district || field?.value
+                                  selectedPermanentAddress?.district ||
+                                    field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -3268,10 +3482,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 id="state"
                                 type="text"
-                                value={selectedPermanentAddress?.state || field?.value}
-                                  {...setSearchPermanentState(
-                                    selectedPermanentAddress?.state || field?.value
-                                  )}
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentState(
+                                  selectedPermanentAddress?.state ||
+                                    field?.value
+                                )}
                                 name="state"
                                 autoComplete="state"
                                 placeholder="State"
@@ -3288,10 +3506,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 id="state"
-                                value={selectedPermanentAddress?.state || field?.value}
-                                  {...setSearchPermanentState(
-                                    selectedPermanentAddress?.state || field?.value
-                                  )}
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentState(
+                                  selectedPermanentAddress?.state ||
+                                    field?.value
+                                )}
                                 type="text"
                                 name="state"
                                 autoComplete="state"
@@ -3318,9 +3540,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               id="country"
                               type="text"
-                              value={selectedPermanentAddress?.country || field?.value}
+                              value={
+                                selectedPermanentAddress?.country ||
+                                field?.value
+                              }
                               {...setSearchPermanentCountry(
-                                selectedPermanentAddress?.country || field?.value
+                                selectedPermanentAddress?.country ||
+                                  field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -3359,176 +3585,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                       </div> */}
-                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="pincode"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Pin code<span className="text-red-700">*</span>
-                      </label>
-
-                      <Combobox
-                        onChange={(item: any) => {
-                          onSelectedPincodePermanent(item);
-                          {
-                            console.log(
-                              item,
-                              "itemitemitemitemitemitemitemitem"
-                            );
-                          }
-                        }}
-                        value={selectedPermanentAddress?.pincode?.toString()}
-                        {...console.log(
-                          selectedPermanentAddress?.pincode?.toString(),
-                          "selectedAddress?.pincode"
-                        )}
-                      >
-                        <Combobox.Input
-                          id="pincode"
-                          name="pincode"
-                          type="text"
-                          maxLength={6}
-                          placeholder="pincode"
-                          onChange={(e: any) => getAddressByPincodePermanentAddress(e)}
-                          pattern="^(\s*[0-9]+\s*)+$"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <Combobox.Options className="overflow-y-auto h-80">
-                          {locationData?.map((item: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={item}
-                              className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                  <li>
-                                    <div className="flex overflow-x-auto">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          localityName:{" "}
-                                          <span className="text-sm">
-                                            {item?.localityName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          officeName:{" "}
-                                          <span className="text-sm">
-                                            {item?.officeName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          subDistrict:{" "}
-                                          <span className="text-sm">
-                                            {item?.subDistrict}
-                                            {console.log(item, "thisisitem")}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          district:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.district}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          state:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.state}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          pincode:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.pincode}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                  )}
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))}
-                        </Combobox.Options>
-                      </Combobox>
-                    </div>
+                    
                     </div>
                   )}
                 </div>
@@ -3677,198 +3734,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="planLimit"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Plan Limit
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="planLimit"
-                            id="planLimit"
-                            placeholder="Plan Limit"
-                            autoComplete="planLimit"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="planLimit"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="availableLimit"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Available Limit
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="availableLimit"
-                            id="availableLimit"
-                            placeholder="Available Limit"
-                            autoComplete="availableLimit"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="availableLimit"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="policyNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Policy Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="policyNumber"
-                            id="policyNumber"
-                            placeholder="Policy Number"
-                            autoComplete="policyNumber"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="policyNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="policyHolder"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Policy Holder
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="policyHolder"
-                            id="policyHolder"
-                            placeholder="Policy Holder"
-                            autoComplete="policyHolder"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="policyHolder"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="policyHolderRelation"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Policy Holder Relation
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="policyHolderRelation"
-                            id="policyHolderRelation"
-                            placeholder="Policy Holder Relation"
-                            autoComplete="policyHolderRelation"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="policyHolderRelation"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="coPay"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Co Pay
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="coPay"
-                            id="coPay"
-                            placeholder="Co Pay"
-                            autoComplete="coPay"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="coPay"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="planStarted"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Plan Started
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="date"
-                            name="planStarted"
-                            id="planStarted"
-                            placeholder="Plan Started"
-                            autoComplete="planStarted"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="planStarted"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="planEnded"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Plan Ended
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="date"
-                            name="planEnded"
-                            id="planEnded"
-                            placeholder="Plan Ended"
-                            autoComplete="planEnded"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="planEnded"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
