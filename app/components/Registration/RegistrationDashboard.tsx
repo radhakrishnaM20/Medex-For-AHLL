@@ -265,7 +265,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     itemInfoEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const getAddressByPincode = (e: any) => {
+  const getAddressByPincode = async (e: any) => {
     console.log(e.target.value, "setSearchPincode");
 
     if(addressChecked){
@@ -283,15 +283,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSearchPincode(e.target.value);
     setAddressSearch(e.target.value);
     setSearchArea(selectedAddress?.subDistrict);
-    let dataUrl = `${process.env.NEXT_PUBLIC_MEDEX_IAM}/masters/postal_locations/search?text=${addressSearch}`;
-    axios
-      .get(dataUrl)
-      .then((response: any) => {
-        setLocationData(response?.data?.postal_locations ?? []);
-      })
-      .catch((err: any) => {
-        console.log(err, "err");
-      });
+
+    await iamService.getPostalLocations(e.target.value).then((response: any) => {
+      setLocationData(response?.data?.postal_locations ?? []);
+    })
   };
   console.log(locationData, "locationDatalocationData");
   const onSelectedPincode = (item: any) => {
