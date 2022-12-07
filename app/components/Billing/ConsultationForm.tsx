@@ -247,6 +247,7 @@ const ConsultationForm = ({
                               <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                                 {getDocsFromSearch?.map((items: any, idx) =>
                                   items?.doctorTariffs?.map((item) => (
+                                    items?.length ?
                                     <Combobox.Option
                                       key={idx}
                                       value={item}
@@ -297,7 +298,10 @@ const ConsultationForm = ({
                                           )}
                                         </>
                                       )}
-                                    </Combobox.Option>
+                                    </Combobox.Option> :
+                                    <div className="font-bold flex justify-center text-lg mt-4 text-gray-500">
+                                      No Doctors Available
+                                    </div>
                                   ))
                                 )}
                               </Combobox.Options>
