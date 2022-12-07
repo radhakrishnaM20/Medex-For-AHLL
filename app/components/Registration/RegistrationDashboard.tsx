@@ -24,6 +24,7 @@ import axios from "axios";
 import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
+import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -45,6 +46,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [hideParmanentAddress, setHideParmanentAddress] = useState<any>(false);
   const [docsUrl, setDocsUrl] = useState([]);
   const [sponsorsList, setSponsorsList] = useState([]);
+  const [storeSponsorList,setStoreSponsorList]=useState([])
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [editStatus] = useState(router.query?.editStatus);
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
@@ -702,6 +704,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
       setSponsorsList(sponsors?.data?.employers);
+      setStoreSponsorList(sponsors?.data?.employers)
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.USER_PRISM_INTEGRATION
@@ -752,8 +755,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // };
 
   const employerIdInfo = (e: any) => {
-    
-    setSelectedSponsor(e.target.value)
+    setSelectedSponsor(e.employerName)
     console.log(e,'value from combo box')
     setDeleteDocStatus(false);
     if (e.employerName== "none") {
@@ -817,6 +819,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
+      setSelectedSponsor(schemaData?.employerInfo?.employerName)
       setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
@@ -1330,6 +1333,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const onSelectEmployeeSponsor = (item:any) => {
     setSelectedSponsor(item);
   };
+
+
+  const filteringSerachForEmployer=(e:any)=>{
+    const usingFuse = new Fuse(storeSponsorList, {
+      keys: ["employerName"],
+      includeScore: false,
+    });
+    let result:any = usingFuse.search(e.target.value).map((search:any) => search.item);
+    console.log(result,'result data from fuse')
+    setSponsorsList(result.length? result : storeSponsorList)
+    // setStoreSponsorList(result.length ? result : sponsorsList);
+    console.log(e.target.value,'value from search for combobox')
+  }
 
   return (
     <>
@@ -3646,8 +3662,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       /> */}
 
                     <Combobox
+                    value={selectedSponsor}
                     onChange={(item: any) => {
-                      onSelectEmployeeSponsor(item);
+                      employerIdInfo(item);
                       {
                         console.log(
                           item,
@@ -3655,7 +3672,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         );
                       }
                     }}
-                    value={selectedSponsor?.employerName}
+              
                     {...console.log(selectedSponsor, "selectedSponsorselectedSponsor")}
                   >
                     <Combobox.Input
@@ -3664,7 +3681,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       type="text"
                       //maxLength={6}
                       placeholder="Sponsor"
-                      onChange={(e: any) => employerIdInfo(e)}
+                      onChange={(e: any) => filteringSerachForEmployer(e)}
                       //pattern="^(\s*[0-9]+\s*)+$"
                       className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                     />
