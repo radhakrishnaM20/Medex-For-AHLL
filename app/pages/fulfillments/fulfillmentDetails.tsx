@@ -151,8 +151,7 @@ const FulfillmentDetails = () => {
 
     const openProfile = () => {
         router.push({
-            pathname: '/registration/Info',
-            query: { appuserid: fulfillment?.customerInfo?.appUserId }
+            pathname: `/customer/${fulfillment?.customerInfo?.medexUid}`,
         })
         // return toast.info("Under construction")
     }
@@ -336,7 +335,7 @@ const FulfillmentDetails = () => {
                                     </div>
                                     <span>Date-Of-Birth</span>
                                     <div className="sm:col-span-2">
-                                        <span className="-mt-2">{fulfillment?.customerInfo?.age ? moment.unix(fulfillment?.customerInfo?.age).format('DD-MM-YYYY') : "--"}</span>
+                                        <span className="-mt-2">{fulfillment?.customerInfo?.dobInEpoch ? moment.unix(fulfillment?.customerInfo?.dobInEpoch).format('DD-MM-YYYY') : "--"}</span>
                                     </div>
                                     <span>Gender</span>
                                     <div className="sm:col-span-2">
@@ -482,7 +481,7 @@ const FulfillmentDetails = () => {
                                             <input
                                                 value={subStatus}
                                                 onChange={(e: any) => { setSubStatus(e.target.value) }}
-                                                className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                className="appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                 type="text"
                                             />
                                         </div>
@@ -629,7 +628,7 @@ const FulfillmentDetails = () => {
                                             <input
                                                 value={subStatus}
                                                 onChange={(e: any) => { setSubStatus(e.target.value) }}
-                                                className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                className=" appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                 type="text"
                                             />
                                         </div>
