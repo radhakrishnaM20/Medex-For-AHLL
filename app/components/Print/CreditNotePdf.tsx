@@ -230,7 +230,7 @@ const CreditNotePdf = ({
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Bill Of Supply
+              Credit Note
             </div>
           </div>
         </div>
