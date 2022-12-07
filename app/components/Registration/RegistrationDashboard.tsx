@@ -1113,10 +1113,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const addressValidation = (e: any) => {
+    if(addressValue == "Driving License" || addressValue == "Ration Card" || addressValue == "Pan Card" || addressValue == "Passport" || addressValue == "Passport" || addressValue == "Voter ID" || addressValue == "Aadhar Number"){
+      setValidateIdentificationNumber(true);
+    }
+    else{
+      setValidateIdentificationNumber(false);
+    }
     setAddressValue(e.target.value);
   };
 
-  const addressCheck = (e: any) => {
+  const addressCheck = (e: any) => { 
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
