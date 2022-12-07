@@ -212,6 +212,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           cancelApproval={true}
+          disable={disable}
         />
       ) : (
         ""
