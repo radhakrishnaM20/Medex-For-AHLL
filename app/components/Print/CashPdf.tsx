@@ -39,33 +39,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
       await ordersService
-        .getOrderByOrderId(
-          orderId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          authToken
-        )
-        .then((response: any) => {
-          console.log(response, `paymentlist`);
-          // const paymentlist = response?.data?.order?.payments?.find(
-          //   (paymentlist: any) => {
-          //     return (
-          //       paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-          //       paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-          //     );
-          //   }
-          // );
-          //console.log(paymentlist, response, "response");
-          setCashPdfData(response?.data?.order);
-          console.log(cashPdfData, "cashPdfDatacashPdfData")
-          // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-          //sendWindowUrl()
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    })();
-
-    const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response, "invoice data1");
@@ -78,13 +51,41 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             }
           );
           console.log(paymentlist, response, "response");
-          setPayment({ ...response?.data?.invoice, paymentlist });
+          setPayment({ ...response?.data?.order, paymentlist });
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
         console.log(err);
       });
       console.log(payment,"getPreferenceByPreferenceType")
+    })();
+
+    const data = ordersService
+    .getOrderByOrderId(
+      orderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      authToken
+    )
+    .then((response: any) => {
+      console.log(response, `paymentlist`);
+      // const paymentlist = response?.data?.order?.payments?.find(
+      //   (paymentlist: any) => {
+      //     return (
+      //       paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+      //       paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+      //     );
+      //   }
+      // );
+      //console.log(paymentlist, response, "response");
+      setCashPdfData(response?.data?.order);
+      console.log(cashPdfData, "cashPdfDatacashPdfData")
+      // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+      //sendWindowUrl()
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+
 
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
@@ -447,7 +448,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {dateNew(payment?.paymentDate)}
+                    {dateNew(payment?.paymentlist?.paymentDate)}
                   </td>
                   <td
                     className={
@@ -456,7 +457,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentMethod}
+                    {payment?.paymentlist?.paymentMethod}
                   </td>
                   <td
                     className={
@@ -465,7 +466,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentAmount / 100}
+                    {payment?.paymentlist?.paymentAmount / 100}
                   </td>
                 </tr>
               </tbody>

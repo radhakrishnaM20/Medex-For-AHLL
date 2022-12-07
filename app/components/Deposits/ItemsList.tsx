@@ -316,8 +316,11 @@ const ItemsList = ({
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td> */}
+                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {contest?.unitPrice}
+                          </td>
 
-                          <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
+                          {/* <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             <input
                               type="number"
                               disabled={
@@ -342,7 +345,7 @@ const ItemsList = ({
                                 settingTotalAmount(e, contest, idx);
                               }}
                             />
-                          </td>
+                          </td> */}
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
                             contest?.itemType === "package" ||

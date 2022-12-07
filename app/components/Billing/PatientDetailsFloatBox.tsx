@@ -12,7 +12,7 @@ function PatientDetailsFloatBox({routerDetails,patientDetails}:any) {
         
     if(routerDetails?.query?.prismUHId){
         setIsNewPatient(true)
-        setRegistrationType('Registered Patient')
+        setRegistrationType('Patient Details')
     }else{
         setIsNewPatient(false)
         setRegistrationType('New Patient Registration')

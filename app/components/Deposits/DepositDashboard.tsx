@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -11,9 +12,12 @@ function DepositDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const AllDeposits = async () => {
     setLoading(true);
-    const getAllDeposits: any = await depositservice.getAllDeposits();
+    const getAllDeposits: any = await depositservice.getAllDeposits(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setGetOrders(getAllDeposits?.data?.depositData);
     setOrderDataByFilter(getAllDeposits?.data?.depositData)
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
@@ -33,7 +37,7 @@ function DepositDashboard() {
 
   useEffect(() => {
     AllDeposits();
-  }, []);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   return (
     <>
@@ -77,12 +81,12 @@ function DepositDashboard() {
                         >
                           Sno
                         </th>
-                        <th
+                        {/* <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Deposit ID
-                        </th>
+                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -148,9 +152,9 @@ function DepositDashboard() {
                             <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
-                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.depositId}
-                            </td>
+                            </td> */}
                             <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
