@@ -333,7 +333,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {invoiceData?.invoiceDisplayId}
+                  {payment?.paymentlist?.paymentDisplayId}
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(invoiceData?.createdAt)}
