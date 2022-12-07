@@ -1374,7 +1374,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6 pb-2 container mt-4"
+          className="space-y-6 pb-8 container mt-4"
         >
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
@@ -3950,7 +3950,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-          <div className=" bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
+          <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
               onClick={cancelButtonFun}
