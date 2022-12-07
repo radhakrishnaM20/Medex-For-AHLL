@@ -1697,7 +1697,7 @@ const BillActionCenter = ({
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
             <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-              <a>{ApiData?.orderDisplayId}</a>
+              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
             </dd>
           </div>
           
@@ -1707,7 +1707,7 @@ const BillActionCenter = ({
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
                   <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-                    <a>{invoiceApiData?.invoiceDisplayId}</a>
+                    <a>{invoiceApiData?.invoiceDisplayId ? invoiceApiData?.invoiceDisplayId : "--" }</a>
                   </dd>
                 </div>
               ) : null}
