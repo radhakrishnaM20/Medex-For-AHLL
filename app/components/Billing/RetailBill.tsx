@@ -1444,7 +1444,7 @@ const RetailBill = () => {
       }
 
 
-      if(apiSchemaData?.discountInfo?.planId && (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue<items?.sku?.skuPrice) ){
+      if(apiSchemaData?.discountInfo?.planId || (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue<items?.sku?.skuPrice) ){
         discountApplicableInfo.discountType=apiSchemaData?.discountInfo?.discountInfo?.discountType,
         discountApplicableInfo.discount= !apiSchemaData?.discountInfo?.planId||
         apiSchemaData?.discountInfo?.discountStatus==DiscountStatus.rejected?items?.sku?.discountPercent
@@ -1452,7 +1452,8 @@ const RetailBill = () => {
       }else if(!apiSchemaData?.discountInfo?.planId  ){
         discountApplicableInfo.discountType=DiscountType.PERCENTAGE,
         discountApplicableInfo.discount=items?.sku?.discountPercent
-      }else if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue>items?.sku?.skuPrice){
+      }
+       if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE && apiSchemaData?.discountInfo?.discountInfo?.discountValue>items?.sku?.skuPrice){
         discountApplicableInfo.discountType=DiscountType.PERCENTAGE,
         discountApplicableInfo.discount=items?.sku?.discountPercent
       }
