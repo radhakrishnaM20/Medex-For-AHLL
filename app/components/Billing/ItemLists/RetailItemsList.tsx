@@ -570,7 +570,7 @@ const RetailItemsList = ({
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.inclusions.length  ? (
+                              {contest.inclusions?.length  ? (
                                   <a
                                     onClick={(e) => showRetailPackageSlider(contest)}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
@@ -708,7 +708,7 @@ const RetailItemsList = ({
                             disabled={!contest?.isHomeCollectionApplicable || !(ApiData.status==MedexOrderStatus.OPEN || ApiData.status==MedexOrderStatus.NEW)} 
                             defaultChecked={contest?.collectSampleFromHome}  className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"/>
                           </td> : 
-                         contest.inclusions.length ? 
+                         contest?.inclusions?.length ? 
                          <td>
                              <td className="pl-4 text-left" >
                             <a 

@@ -57,6 +57,17 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.discounts.getDiscountPlanInfo}${planId}`,
     });
   }
+
+  async getPostalLocations(text: string)  {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.addresses.postal_locations}`,
+      params: {
+        text
+      }
+    })
+     
+  }
 }
 
 const iamService = new IAM();

@@ -68,6 +68,9 @@ class CONFIG {
         },
         taxGroups: {
           listTaxGroups: "taxGroups/list"
+        },
+        addresses: {
+          postal_locations: "masters/postal_locations/search"
         }
       },
     };

@@ -289,8 +289,7 @@ const ViewCustomPage = () => {
               sponsorshipType: "",
             },
             status:
-              medexOrder?.data?.ahllVisit?.registrationInfo
-                ?.registrationFeeStatus,
+              LineItemStatus.CREATED,
             statusLog: [],
             subGroup: {
               subGroupId: "",

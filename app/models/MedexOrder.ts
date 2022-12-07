@@ -19,6 +19,13 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected"
 }
+
+export class MedexRegistrationStatus {
+  static COLLECTED='COLLECTED';
+  static NOT_REQUIRED='NOT_REQUIRED';
+  static PENDING_PAYMENT='PENDING_PAYMENT'
+}
+
 export class MedexFulfillmentStatus {
   static CREATED = "created";
   static INPROGRESS = "in_progress";

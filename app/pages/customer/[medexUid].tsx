@@ -29,6 +29,7 @@ export default function MedexUid() {
   const [MedexUid, SetMedexUid] = useState<string>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
   const [PTitle, SetPTitle] = useState<string>();
+  const [name, setName] = useState<string>();
   const [FName, SetFname] = useState<string>();
   const [MName, SetMname] = useState<string>();
   const [LName, SetLname] = useState<string>();
@@ -77,7 +78,7 @@ export default function MedexUid() {
     { name: TabNames.Appointments, href: "#", current: false },
   ]);
 
-  const [medexUser, setMedexUser] = useState<MedexUser | null>(null);
+  const [medexUser, setMedexUser] = useState<MedexUser | null>();
   const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
   // corporate
@@ -123,6 +124,7 @@ export default function MedexUid() {
     SetAppUserDisplayId(medexUser?.appUserDisplayId);
     SetMedexUid(medexUser?.medexUID);
     SetPTitle(medexUser?.appUserInfo?.title);
+    setName(medexUser?.appUserInfo?.babyOf)
     SetFname(medexUser?.appUserInfo?.firstName);
     SetMname(medexUser?.appUserInfo?.middleName);
     SetLname(medexUser?.appUserInfo?.lastName);
@@ -133,7 +135,7 @@ export default function MedexUid() {
     SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
     SetKinname(medexUser?.appUserInfo?.personalInfo?.relativeName);
     SetKinrelation(medexUser?.appUserInfo?.personalInfo?.relationType);
-    SetAddress(medexUser?.appUserInfo?.permanentAddress?.address);
+    SetAddress(medexUser?.appUserInfo?.temporaryAddress?.address);
     SetArea(medexUser?.appUserInfo?.permanentAddress?.address1);
     SetPincode(medexUser?.appUserInfo?.permanentAddress?.pincode);
     SetCity(medexUser?.appUserInfo?.city);
@@ -404,12 +406,17 @@ export default function MedexUid() {
     }
   };
 
-  console.log("customer info", medexUser?.appUserInfo);
+  console.log("customer info", medexUser);
+
+  const classNameForPaidPayment= "bg-surface border-b";
+  const classNameForPendingPayment = "bg-yellow-200 border-b";
 
   return (
     <div className="h-screen">
-      <div className="bg-background h-full">
-        <div className="bg-surface border-b">
+      <div className="bg-background h-full">{
+        console.log(medexUser,'medex user data i any')
+      }
+        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED"  ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="p-8 grid grid-cols-8 gap-2">
             <div className="sm:col-span-1">
               <img
@@ -426,7 +433,8 @@ export default function MedexUid() {
                 Customer Name
               </dt>
               <dd className="mt-1 text-2xl text-onSurface">
-                {FName + " " + LName}
+                {/* {(FName + " " + LName) || name} */}
+                {FName ? FName + " " + LName : name}
               </dd>
             </div>
             <div className="sm:col-span-2">
