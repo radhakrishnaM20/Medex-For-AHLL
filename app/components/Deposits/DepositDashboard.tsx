@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -11,9 +12,12 @@ function DepositDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const AllDeposits = async () => {
     setLoading(true);
-    const getAllDeposits: any = await depositservice.getAllDeposits();
+    const getAllDeposits: any = await depositservice.getAllDeposits(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setGetOrders(getAllDeposits?.data?.depositData);
     setOrderDataByFilter(getAllDeposits?.data?.depositData)
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
@@ -33,7 +37,7 @@ function DepositDashboard() {
 
   useEffect(() => {
     AllDeposits();
-  }, []);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   return (
     <>

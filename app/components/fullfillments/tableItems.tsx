@@ -24,6 +24,7 @@ const TableList = ({
     const [openConsultation, setOpenConsultation] = useState(false);
     const [consultationData, setConsultationData] = useState<any>({});
     const [titleDataValue, setTitleDatavalue] = useState("");
+    const [showDialog,setShowDialog] = useState(false)
     const [open, setOpen] = useState(false);
 
     const [fulfillment, setFulfillment] = useState("")
@@ -74,7 +75,7 @@ const TableList = ({
     //     else setViewPackage(false)
     // }
     const openDailog = (items: any) => {
-        setOpen(true)
+         setOpen(true)
         console.log(items)
         setFulfillment(items)
     }
@@ -126,7 +127,7 @@ const TableList = ({
 
                     if (res?.data?.status === "Success") {
                         setTitleDatavalue("Updated Successfully");
-                        setOpen(true);
+                        setShowDialog(true);
                         orderData(orderId)
                     }
                 });
@@ -144,8 +145,8 @@ const TableList = ({
         <>
             <div>
                 <DailogBox
-                    open={open}
-                    setOpen={setOpen}
+                    open={showDialog}
+                    setOpen={setShowDialog}
                     titleDataValue={titleDataValue}
                 />
             </div>

@@ -4,17 +4,20 @@ import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
+import { useAppSelector } from "../../redux/hooks";
 
 
 function DepositPanel(Mnumber: any) {
   console.log(Mnumber.Mnumber, `mobileNumberMnumber123`);
   const [depositPanel, setDepositPanel] = useState([]);
   const [loading, setLoading] = useState(false);
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
     const getDepositsByPhoneNumber: any =
-      await depositservice.getDepositsByPhoneNumber(Mnumber.Mnumber);
+      await depositservice.getDepositsByPhoneNumber(Mnumber.Mnumber ,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
     setLoading(false);
 
