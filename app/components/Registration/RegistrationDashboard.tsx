@@ -266,7 +266,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const getAddressByPincode = (e: any) => {
-    console.log(e, "setSearchPincode");
+    console.log(e.target.value, "setSearchPincode");
+
+    if(addressChecked){
+      setPermanentAddressAsTemporaryAddress(true);
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.appUserInfo.permanentAddress =
+        tempSchemaData?.appUserInfo?.temporaryAddress;
+      setSchemaData(tempSchemaData);
+    }
+    else{
+      setAddressChecked(false);
+      setPermanentAddressAsTemporaryAddress(false);
+    }
+
     setSearchPincode(e.target.value);
     setAddressSearch(e.target.value);
     setSearchArea(selectedAddress?.subDistrict);
@@ -286,29 +299,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSelectedAddress(item);
   };
 
-  const getAddressByArea = (e: any) => {
-    setSearchArea(selectedAddress?.subDistrict);
-    setAreaSearch(e.target.value);
-    let dataUrl = `${process.env.NEXT_PUBLIC_MEDEX_IAM}/masters/postal_locations/search?text=${areaSearch}`;
-    axios
-      .get(dataUrl)
-      .then((response: any) => {
-        setLocationData(response?.data?.postal_locations ?? []);
-      })
-      .catch((err: any) => {
-        console.log(err, "err");
-      });
-  };
+  // const getAddressByArea = (e: any) => {
+  //   setSearchArea(selectedAddress?.subDistrict);
+  //   setAreaSearch(e.target.value);
+  //   let dataUrl = `${process.env.NEXT_PUBLIC_MEDEX_IAM}/masters/postal_locations/search?text=${areaSearch}`;
+  //   axios
+  //     .get(dataUrl)
+  //     .then((response: any) => {
+  //       setLocationData(response?.data?.postal_locations ?? []);
+  //     })
+  //     .catch((err: any) => {
+  //       console.log(err, "err");
+  //     });
+  // };
 
   console.log(
     selectedAddress?.district,
     "selectedAddressselectedAddressselected"
   );
 
-  const onSelectedArea = (item: any) => {
-    setSelectedAddress(item);
-    setSearchArea(selectedAddress?.subDistrict);
-  };
+  // const onSelectedArea = (item: any) => {
+  //   setSelectedAddress(item);
+  //   setSearchArea(selectedAddress?.subDistrict);
+  // };
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
@@ -387,7 +400,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
       address:
-        e.location +
+        e.location? e.location : " "  +
         " " +
         searchArea +
         " " +
@@ -511,6 +524,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function addressHide(e: any) {
     if (e.target.checked) {
+      setAddressChecked(true);
       setPermanentAddressAsTemporaryAddress(true);
       setHideParmanentAddress(!hideParmanentAddress);
       let tempSchemaData = { ...schemaData };
@@ -2456,7 +2470,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
-                          type="text"
+                          type="number"
                           maxLength={6}
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
