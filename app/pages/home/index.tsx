@@ -35,7 +35,7 @@ const HomePage = () => {
                     {/* Welcome panel */}
                     <WelcomePanel/>
 
-                    <div className="max-w-3xl mx-auto py-4 lg:max-w-7xl">
+                    <div className="max-w-3xl mx-auto py-4 px-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
                         <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[40rem] overflow-y-auto">
