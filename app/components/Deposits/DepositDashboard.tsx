@@ -60,19 +60,19 @@ function DepositDashboard() {
         </div>
         {loading && <Loader />}
         <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
-          <div className=" px-2 py-5 sm:px-3">
+          <div>
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "76vh" }}
-            >
+             >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-white">
+                    <thead className="bg-gray-50">
                       <tr>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
