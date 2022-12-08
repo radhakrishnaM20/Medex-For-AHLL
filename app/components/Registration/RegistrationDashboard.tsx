@@ -530,14 +530,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? paymentPreference?.preferenceInfo?.registrationFee
         : 0,
     };
-
-    if (schemaEmployerInfo?.employerId) {
-      registrationInfo.registrationFeeStatus =
-        MedexRegistrationStatus.NOT_REQUIRED;
-    }
     if (router?.query?.prismUHId) {
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
+    }
+    if (schemaEmployerInfo?.employerId) {
+      registrationInfo.registrationFeeStatus =
+        MedexRegistrationStatus.NOT_REQUIRED;
     }
 
     const schemaPassing: any = {
@@ -565,7 +564,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaPassing, "schema passing for api");
 
     //post api call
-    postApiCallForRegistration(schemaPassing);
+    //postApiCallForRegistration(schemaPassing);
 
     //const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
     // let generateUHID: any = async (prismPreference: any) => {
