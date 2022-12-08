@@ -134,7 +134,7 @@ const CustomOrdersApproval = () => {
                 )}
                 {currentPostInPage.length
                   ? currentPostInPage.map((order: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

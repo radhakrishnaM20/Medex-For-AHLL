@@ -253,9 +253,9 @@ function OpenBill() {
   return (
     <>
       <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        {/* #f3f3f3 */}
         <div className="p-4 bg-[#d5dfd5]">
           <div className="flex">
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
@@ -335,8 +335,8 @@ function OpenBill() {
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
-              >
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+               >
                 Reset Filters
               </button>
             </div>
