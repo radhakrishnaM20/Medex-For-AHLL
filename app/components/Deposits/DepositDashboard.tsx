@@ -81,12 +81,12 @@ function DepositDashboard() {
                         >
                           Sno
                         </th>
-                        {/* <th
+                        <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
-                          Deposit ID
-                        </th> */}
+                          Service Item
+                        </th>
                         <th
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -152,9 +152,9 @@ function DepositDashboard() {
                             <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
-                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositId}
-                            </td> */}
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.itemName}
+                            </td>
                             <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
