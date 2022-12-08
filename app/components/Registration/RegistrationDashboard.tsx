@@ -530,14 +530,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? paymentPreference?.preferenceInfo?.registrationFee
         : 0,
     };
-
-    if (schemaEmployerInfo?.employerId) {
-      registrationInfo.registrationFeeStatus =
-        MedexRegistrationStatus.NOT_REQUIRED;
-    }
     if (router?.query?.prismUHId) {
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
+    }
+    if (schemaEmployerInfo?.employerId) {
+      registrationInfo.registrationFeeStatus =
+        MedexRegistrationStatus.NOT_REQUIRED;
     }
 
     const schemaPassing: any = {
