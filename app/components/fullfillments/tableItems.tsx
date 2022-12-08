@@ -110,20 +110,20 @@ const TableList = ({
     }
     const onItemSelected = async (items: any) => {
 
-        let doctorInfo = {
-            doctorName: items?.doctorName,
-            doctorId: items?.doctorId,
+        let careProviderInfo = {
+            careProviderName: items?.doctorName,
+            careProviderId: items?.doctorId,
             specialityInfo: {
                 specialityName: items?.speciality,
                 specialityId: ""
             },
             visitType: items?.typeOfVisit
         }
-        let doctorinfo = { doctorInfo }
-        ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo).then((res) => {
+        let CareProviderInfo = { careProviderInfo }
+        ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, careProviderInfo).then((res) => {
 
             if (res?.data?.status === "Success") {
-                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo).then((res) => {
+                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, CareProviderInfo).then((res) => {
 
                     if (res?.data?.status === "Success") {
                         setTitleDatavalue("Updated Successfully");
@@ -290,7 +290,7 @@ const TableList = ({
                                                 <td className="px-2 py-4  text-sm text-gray-500">
                                                     {items?.itemInfo?.itemName}
                                                     {((items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT )||  (items?.itemInfo?.itemType === Sku_Type.CONSULTATION &&items?.orderInfo?.orderType === MedexOrderType.RETAIL))&& 
-                                                    (!items?.itemInfo?.doctorInfo) ?
+                                                    (!items?.itemInfo?.careProviderInfo) ?
                                                         <div>
                                                             <button onClick={(e) => {
                                                                 setOpenConsultation(true);
@@ -306,7 +306,7 @@ const TableList = ({
 
                                                             <div>
 
-                                                                Doctor <span >{items?.itemInfo?.doctorInfo?.doctorName}</span>
+                                                                Doctor <span >{items?.itemInfo?.careProviderInfo?.careProviderName}</span>
 
                                                             </div>
                                                             : ""

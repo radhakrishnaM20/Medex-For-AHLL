@@ -43,7 +43,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   // };
   async function callItemMasterAPI() {
     const getRefferalsData: any = await referralService.listReferrals();
-    setData(getRefferalsData?.data?.referral);
+    setData(getRefferalsData?.data?.referrals);
   }
 
   useEffect(() => {
@@ -70,9 +70,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setFilteredData([]);
       return;
     }
-    const result: any = data.filter((res: any) =>
+    const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
+    console.log(data,`result123123`)
     setFilteredData(result);
   };
 

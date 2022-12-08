@@ -129,7 +129,7 @@ export const CancellationDepositsDashboard = () => {
                 {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
                 {currentPostInPage.length ? (
                   currentPostInPage.map((deposit: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}

@@ -434,7 +434,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-2xl text-onSurface">
                 {/* {(FName + " " + LName) || name} */}
-                {FName ? FName + " " + LName : name}
+                {FName ? PTitle + " " + FName + " " + LName : name}
               </dd>
             </div>
             <div className="sm:col-span-2">

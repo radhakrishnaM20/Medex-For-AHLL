@@ -57,7 +57,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-right font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
                     <h1>Actions</h1>
                   </th>

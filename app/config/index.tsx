@@ -56,6 +56,9 @@ class CONFIG {
           skuGroup: "ratecards/skuGroups",
           skuSubGroup: "ratecards/skuSubGroups",
         },
+        referrals: {
+          listReferrals: "referrals"
+        },
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -79,6 +82,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      //url: "http://localhost:3002",      
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -89,9 +93,7 @@ class CONFIG {
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
         },
-        referrals: {
-          listReferrals: "referrals/list"
-        },
+       
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",
