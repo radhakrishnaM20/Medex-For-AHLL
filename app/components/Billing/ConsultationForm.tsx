@@ -88,6 +88,7 @@ const ConsultationForm = ({
   // }, [open]);
 
   useEffect(() => {
+    setSelectedDoctorDetails("")
     getConsultationRateCards();
   }, [open]);
 
