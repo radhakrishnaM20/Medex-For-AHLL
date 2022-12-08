@@ -66,9 +66,9 @@ function CancellationOrdersDashboard() {
 
 
   return (
-    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto">
+    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto ">
      
-
+    <div className="bg-[#d5dfd5]">
     <PaginationAndFilter 
         getOrders={cancellationInProgress}
         orderDataByFilter={orderDataByFilter} 
@@ -77,6 +77,7 @@ function CancellationOrdersDashboard() {
         setCurrentPage={setCurrentPage} 
         postPerPage={postPerPage} 
     />
+    </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -154,7 +155,7 @@ function CancellationOrdersDashboard() {
                 )}
                 {currentPostInPage.length > 0
                   ? currentPostInPage.map((order: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -216,7 +217,7 @@ function CancellationOrdersDashboard() {
                     </tr>
                   ))
                   : currentPost.map((order: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

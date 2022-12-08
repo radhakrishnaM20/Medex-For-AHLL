@@ -154,8 +154,8 @@ function Pagination({
                 onClick={goNext}
                 className={
                   disableNext
-                    ? "relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-grey-100 text-sm font-medium text-gray-300 hover:bg-gray-50 pointer-events-none"
-                    : "relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+                    ? "relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-grey-100 text-sm font-medium text-gray-300 hover:bg-gray-50 pointer-events-none"
+                    : "relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
                 }
               >
                 <span className="sr-only">Next</span>
