@@ -75,12 +75,12 @@ const ConsultationForm = ({
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       "",
-      consultationData?.sku?.serviceType
+      consultationData?.sku ? consultationData?.sku?.serviceType :consultationData?.itemInfo?.serviceType
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
-    console.log(passingRateCards, "passing ratecards");
+    console.log(consultationData, "passing ratecards");
     setRateCardIds(passingRateCards);
   };
   // useEffect(() => {
@@ -103,7 +103,8 @@ const ConsultationForm = ({
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIds,
       e.target.value,
-      consultationData ? consultationData?.sku?.serviceType :""
+      consultationData?.sku ? consultationData?.sku?.serviceType :consultationData?.itemInfo?.serviceType
+
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     console.log(doctorFromIam?.data?.ratecards, "doc from iam");
