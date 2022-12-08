@@ -293,20 +293,20 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.fullName}
+                  {invoiceData?.customerInfo?.fullName ? invoiceData?.customerInfo?.fullName : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
+                  {epochAge ? epochAge : "--"} / {invoiceData?.customerInfo?.gender ? invoiceData?.customerInfo?.gender : "--"}{" "}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.phone}
+                  {invoiceData?.customerInfo?.phone ? invoiceData?.customerInfo?.phone : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.customerInfo?.address}
+                  {invoiceData?.customerInfo?.address ? invoiceData?.customerInfo?.address : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.appUserDisplayId}
+                  {invoiceData?.customerInfo?.appUserDisplayId ? invoiceData?.customerInfo?.appUserDisplayId : "--"}
                 </div>
               </div>
             </div>
@@ -333,10 +333,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {payment?.paymentlist?.paymentDisplayId}
+                  {payment?.paymentlist?.paymentDisplayId ? payment?.paymentlist?.paymentDisplayId :"--"}
                 </div>
                 <div className="text-s font-serif">
-                  {dateNew(invoiceData?.createdAt)}
+                  {dateNew(payment?.paymentlist?.paymentDate) ? dateNew(payment?.paymentlist?.paymentDate) : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -345,7 +345,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.facilityInfo?.facilityName}
+                  {invoiceData?.facilityInfo?.facilityName ? invoiceData?.facilityInfo?.facilityName :"--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -448,7 +448,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {dateNew(payment?.paymentlist?.paymentDate)}
+                    {dateNew(payment?.paymentlist?.paymentDate) ? dateNew(payment?.paymentlist?.paymentDate) : "--"}
                   </td>
                   <td
                     className={
@@ -457,7 +457,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentlist?.paymentMethod}
+                    {payment?.paymentlist?.paymentMethod ? payment?.paymentlist?.paymentMethod : "--"}
                   </td>
                   <td
                     className={
@@ -466,7 +466,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : classNameForDownload
                     }
                   >
-                    {payment?.paymentlist?.paymentAmount / 100}
+                    {payment?.paymentlist?.paymentAmount / 100 ? payment?.paymentlist?.paymentAmount / 100 : "--"}
                   </td>
                 </tr>
               </tbody>

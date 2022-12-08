@@ -51,6 +51,7 @@ const EstimatePdf = ({
           authToken
         );
         setEstimateData(res?.data?.order);
+        //window.print();
       };
       data();
     } else {
@@ -73,6 +74,7 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
+      
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
@@ -335,20 +337,20 @@ const EstimatePdf = ({
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.fullName}
+                  {estimateData?.customerInfo?.fullName ? estimateData?.customerInfo?.fullName : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge} / {estimateData?.customerInfo?.gender}{" "}
+                  {epochAge ? epochAge : "--"} / {estimateData?.customerInfo?.gender ? estimateData?.customerInfo?.gender : "--"}{" "}
                 </div>
                 <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.phone}
+                  {estimateData?.customerInfo?.phone ? estimateData?.customerInfo?.phone : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {estimateData?.customerInfo?.address}
+                  {estimateData?.customerInfo?.address ? estimateData?.customerInfo?.address : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.appUserDisplayId}
+                  {estimateData?.customerInfo?.appUserDisplayId ? estimateData?.customerInfo?.appUserDisplayId : "--"}
                 </div>
               </div>
             </div>
@@ -378,7 +380,7 @@ const EstimatePdf = ({
                   {estimateData?.invoiceDisplayId ? estimateData?.invoiceDisplayId : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {dateNew(estimateData?.changelog?.[0]?.updatedAt)}
+                  {dateNew(estimateData?.changelog?.[0]?.updatedAt) ? dateNew(estimateData?.changelog?.[0]?.updatedAt) : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -387,7 +389,7 @@ const EstimatePdf = ({
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {estimateData?.facilityInfo?.facilityName}
+                  {estimateData?.facilityInfo?.facilityName ?  estimateData?.facilityInfo?.facilityName : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -465,22 +467,22 @@ const EstimatePdf = ({
                           : classNameForDownload
                       }
                     >
-                      {item?.itemName}
+                      {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="pt-3 text-center text-s font-serif">
-                      {item?.unitPrice}
+                      {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
                     <td className="pt-3 text-center text-s font-serif">
-                      {item?.quantity}
+                      {item?.quantity ? item?.quantity : "--"}
                     </td>
                     <td className="pt-3 pl-5 text-center text-s font-serif">
-                      {item?.unitPrice * item?.quantity}
+                      {item?.unitPrice * item?.quantity ? item?.unitPrice * item?.quantity : "--"}
                     </td>
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                      {item?.taxAmount}
+                      {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
                     <td className="pt-3 text-center text-s font-serif pl-5">
-                      {item?.netValue}
+                      {item?.netValue ? item?.netValue : "--"}
                     </td>
                   </tr>
                 ))}
@@ -510,13 +512,13 @@ const EstimatePdf = ({
                       {index + 1}
                     </div>
                     <div className=" font-serif	w-52 text-s">
-                      {item?.paymentAmount / 100}
+                      {item?.paymentAmount / 100 ? item?.paymentAmount / 100 : "--"}
                     </div>
                     <div className=" font-serif w-36 text-s">
-                      {item?.paymentMethod}
+                      {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
                     <div className="font-serif text-s">
-                      {item?.paymentStatus}
+                      {item?.paymentStatus ? item?.paymentStatus : "--"}
                     </div>
                   </div>
                 ))}
@@ -551,10 +553,10 @@ const EstimatePdf = ({
                       : "--"}
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
-                    {localTotalPaidAmount}
+                    {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
-                    {estimateData?.totalAmount - localTotalPaidAmount}
+                    {estimateData?.totalAmount - localTotalPaidAmount ? estimateData?.totalAmount - localTotalPaidAmount : "--"}
                   </div>
                 </div>
                 {/* <div className="flex m-2">

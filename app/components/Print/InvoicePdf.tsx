@@ -90,10 +90,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
         }
         setPayment({ ...response?.data?.order, paymentlist });
 
-        console.log(
-          paymentlist,
-          "response?.data?.order"
-        );
+        console.log(paymentlist, "response?.data?.order");
       })
       .catch((err) => console.log(err.message));
     //setOpen(false)
@@ -302,20 +299,31 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.fullName}
+                  {invoiceData?.customerInfo?.fullName
+                    ? invoiceData?.customerInfo?.fullName
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
+                  {epochAge ? epochAge : "0"} /{" "}
+                  {invoiceData?.customerInfo?.gender
+                    ? invoiceData?.customerInfo?.gender
+                    : "--"}{" "}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.phone}
+                  {invoiceData?.customerInfo?.phone
+                    ? invoiceData?.customerInfo?.phone
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.customerInfo?.address}
+                  {invoiceData?.customerInfo?.address
+                    ? invoiceData?.customerInfo?.address
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.customerInfo?.appUserDisplayId}
+                  {invoiceData?.customerInfo?.appUserDisplayId
+                    ? invoiceData?.customerInfo?.appUserDisplayId
+                    : "--"}
                 </div>
               </div>
             </div>
@@ -342,10 +350,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {invoiceData?.invoiceDisplayId}
+                  {invoiceData?.invoiceDisplayId
+                    ? invoiceData?.invoiceDisplayId
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {dateNew(invoiceData?.createdAt)}
+                  {dateNew(invoiceData?.createdAt)
+                    ? dateNew(invoiceData?.createdAt)
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -354,7 +366,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {invoiceData?.facilityInfo?.facilityName}
+                  {invoiceData?.facilityInfo?.facilityName
+                    ? invoiceData?.facilityInfo?.facilityName
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -447,7 +461,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     Gross Value
                   </th>
                   <th className="pl-3 font-semibold text-s font-serif">
-                    Discount%
+                    Discount Amount
                   </th>
                   <th className="pl-3 font-semibold text-s font-serif">
                     Tax Amount
@@ -482,27 +496,32 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {index + 1}
                     </td>
                     <td className=" text-s text-center font-serif">
-                      {item?.departmentInfo?.departmentName}
+                      {item?.departmentInfo?.departmentName
+                        ? item?.departmentInfo?.departmentName
+                        : "--"}
                     </td>
                     <td className=" text-s text-center font-serif">
-                      {item?.itemName}
+                      {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
-                      {item?.quantity}
+                      {item?.quantity ? item?.quantity : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.unitPrice}
+                      {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
-                      {item?.unitPrice * item?.quantity}
+                      {item?.unitPrice * item?.quantity
+                        ? item?.unitPrice * item?.quantity
+                        : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.discountInfo?.discountPercent
-                        ? item?.discountInfo?.discountPercent
+                        ? (item?.discountInfo?.discountPercent / 100) *
+                          (item?.unitPrice * item?.quantity)
                         : "--"}
                     </td>
                     <td className="text-center text-s font-serif">
@@ -600,7 +619,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )} */}
                     <td className=" text-s font-serif text-center">
-                      {item?.netValue}
+                      {item?.netValue ? item?.netValue : "--"}
                     </td>
                   </tr>
                 ))}
@@ -626,16 +645,20 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
                   <div className=" w-28 text-s font-serif text-left">
-                    {dateNew(data?.paymentDate)}
+                    {dateNew(data?.paymentDate)
+                      ? dateNew(data?.paymentDate)
+                      : "--"}
                   </div>
                   <div className="w-44 ml-8 text-s font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
                   <div className=" ml-6 w-20 text-s font-serif text-left ">
-                    {data?.paymentMethod}
+                    {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
                   <div className="ml-14 text-s font-serif text-right">
-                    {data?.paymentAmount / 100}
+                    {data?.paymentAmount / 100
+                      ? data?.paymentAmount / 100
+                      : "--"}
                   </div>
                 </div>
               ))}
@@ -679,16 +702,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   </div>
                   <div>
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {invoiceData?.totalAmount}
+                      {invoiceData?.totalAmount
+                        ? invoiceData?.totalAmount
+                        : "--"}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount}
+                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount}
+                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount - localTotalPaidAmount}
