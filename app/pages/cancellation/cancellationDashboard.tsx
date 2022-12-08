@@ -10,11 +10,11 @@ import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrder
 const cancellationDashboard = () => {
   return (
     <div>
-       <div className="p-2 text-left" style={{ minHeight: "350px" }}>
+       <div className="p-2  text-left" style={{ minHeight: "350px" }}>
         <div>
           <Tabs>
-            <div className="flex justify-between items-center">
-              <TabList>
+            <div className="flex  justify-between items-center">
+              <TabList >
                 <Tab> Orders </Tab>
                 <Tab> Deposits </Tab>
                 <Tab> Custom Orders </Tab>
