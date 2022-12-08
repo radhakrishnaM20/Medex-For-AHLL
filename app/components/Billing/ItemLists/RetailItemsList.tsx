@@ -82,18 +82,22 @@ const RetailItemsList = ({
 
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    if (itemId === tableItemData[idx]?.itemId) {
+    if (itemId === tableItemData[idx]?.itemId ) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if(tableItemData[idx].discountInfo.discountPercent){
+      if(tableItemData[idx].discountInfo.discountType==DiscountType.PERCENTAGE){
         tableItemData[idx].priceAfterDiscount =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity -
         (tableItemData[idx].unitPrice *
           tableItemData[idx].quantity *
-          tableItemData[idx].discountInfo.discountPercent) /
+          tableItemData[idx].discountInfo.discount) /
         100;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
+        tableItemData[idx].price =
+        tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+        tableItemData[idx].priceAfterDiscount=(tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity)-tableItemData[idx].discountInfo.discount
       }else{
 
         tableItemData[idx].price =
@@ -138,7 +142,7 @@ const RetailItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if(tableData[idx].discountInfo.discountPercent){
+      if(tableData[idx].discountInfo.discountType==DiscountType.PERCENTAGE){
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -148,7 +152,13 @@ const RetailItemsList = ({
 
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
-      }else {
+      }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
+        tableItemData[idx].price =
+        tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+        tableItemData[idx].priceAfterDiscount=(tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity)-
+          (tableData[idx].discountInfo.discount)
+      }
+      else {
           tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
           tableData[idx].priceAfterDiscount=tableData[idx].unitPrice * tableData[idx].quantity;
