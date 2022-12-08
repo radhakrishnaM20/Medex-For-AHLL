@@ -618,7 +618,7 @@ const Mainbody = () => {
                             src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
                             alt="track"
                           /> */}
-                          <img className="w-12 h-9" src="https://as2.ftcdn.net/v2/jpg/05/15/57/55/1000_F_515575521_roxUSvBnSLkScbJ0dFPz6oOC3PnBFkie.jpg"/>
+                          <img className="w-11 h-10" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuKDnT4PHTGr-DSytAsx-nXzLFWbcHKFGLMA&usqp=CAU"/>
                         </div>
                       </button>
                     </td>

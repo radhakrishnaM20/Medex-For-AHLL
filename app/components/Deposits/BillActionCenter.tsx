@@ -582,6 +582,14 @@ const BillActionCenter = ({
               {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW}
             </div>
           </div>
+          {ApiData?.depositDisplayId ? (
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500"> Deposit No.</dt>
+                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                    <a>{ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--" }</a>
+                  </dd>
+                </div>
+              ) : null}
 
           <div className="flex">
           {ApiData?.depositId && !hidecancel   &&  ApiData?.depositStatus !== DepositStatus.CLOSED? 

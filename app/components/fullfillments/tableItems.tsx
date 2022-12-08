@@ -110,7 +110,7 @@ const TableList = ({
     }
     const onItemSelected = async (items: any) => {
 
-        let CareProviderInfo = {
+        let careProviderInfo = {
             careProviderName: items?.doctorName,
             careProviderId: items?.doctorId,
             specialityInfo: {
@@ -119,11 +119,11 @@ const TableList = ({
             },
             visitType: items?.typeOfVisit
         }
-        let careProviderInfo = { CareProviderInfo }
+        let CareProviderInfo = { careProviderInfo }
         ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, careProviderInfo).then((res) => {
 
             if (res?.data?.status === "Success") {
-                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, careProviderInfo).then((res) => {
+                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, CareProviderInfo).then((res) => {
 
                     if (res?.data?.status === "Success") {
                         setTitleDatavalue("Updated Successfully");

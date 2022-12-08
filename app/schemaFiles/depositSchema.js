@@ -2,6 +2,7 @@
 export const depositsSchema = {
   depositId: "",
   clientId: "",
+  depositDisplayId:"",
   customerInfo: {
     medexUid: '',
     appUserId: '',
