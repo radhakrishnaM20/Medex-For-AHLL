@@ -78,6 +78,12 @@ function DepositDashboard() {
                         </th>
                         <th
                           scope="col"
+                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Service Item
+                        </th>
+                        <th
+                          scope="col"
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                         >
                           Customer Name
@@ -130,28 +136,28 @@ function DepositDashboard() {
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}>
-                            <td className="px-6 py-4 text- whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
-                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositId}
-                            </td> */}
-                            <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.itemName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
                             {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                            <td className="whitespace-nowrap text- px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.serviceAmount}
                             </td>
-                            <td className="whitespace-nowrap text- px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.amount}
                             </td>
-                            <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
                             </td>
-                            <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.convertedInfo?.length
                                 ? contest?.convertedInfo?.length
                                 : "0"}
