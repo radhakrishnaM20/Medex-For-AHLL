@@ -369,7 +369,7 @@ const CustomItemsList = ({
   };
   return (
     <>
-      <div className="flex flex-col border">
+      <div className="flex flex-col border p-4">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -904,7 +904,7 @@ const CustomItemsList = ({
                               ) &&
                               // hidecancel === false &&
                               contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -934,7 +934,7 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -963,7 +963,7 @@ const CustomItemsList = ({
                             // hidecancel === false &&
                             contest?.cancelRequestRaised === true 
                             ? (
-                              <td>
+                              <td className="pr-4">
                                 <input
                                   type="checkbox"
                                   disabled={
