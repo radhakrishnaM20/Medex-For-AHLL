@@ -34,7 +34,7 @@ const cancellationDashboard = () => {
               <EmiApprovalDashboard />
             </TabPanel>
             <TabPanel>
-              <PendingDiscountOrders />
+              <PendingDiscountOrders/>
             </TabPanel>
           </Tabs>
         </div>
