@@ -1396,6 +1396,7 @@ const RetailBill = () => {
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
+      items?.sku?.skuType
       return;
     }
 
@@ -1536,9 +1537,9 @@ const RetailBill = () => {
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
 
-      const DoctorInfo = {
-        doctorId: items?.doctorId,
-        doctorName: items?.doctorName,
+      const careProviderInfo = {
+        careProviderId: items?.doctorId,
+        careProviderName: items?.doctorName,
         specialityInfo: {
           specialityId: items?.specialityInfo?.specialityId,
           specialityName: items?.specialityInfo?.specialityName
@@ -1548,7 +1549,8 @@ const RetailBill = () => {
         visitType: items?.typeOfVisit,
       };
 
-      console.log(items, "items?.inclusions");
+      console.log(consultationData, "items?.inclusions");
+     
       console.log(items?.sku, "calculation on item add");
       let lineItemsSchema = {
         rateCardInfo: {
@@ -1594,7 +1596,7 @@ const RetailBill = () => {
         filmsRequired: items?.sku?.filmsRequired,
         filmsUsed: items?.sku?.filmsUsed,
         isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
-        doctorInfo: DoctorInfo,
+        careProviderInfo: careProviderInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
 
@@ -1646,7 +1648,11 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
-
+      if(consultationData?.sku?.skuType=== Sku_Type.CONSULTATION){
+        lineItemsSchema.itemType = consultationData?.sku?.skuType
+        lineItemsSchema.itemId =  consultationData?.sku?.skuId
+        lineItemsSchema.itemName =  consultationData?.sku?.skuName
+      }
       if (items?.sku?.skuType === Sku_Type.PACKAGE) {
         let inclusions: any = [];
         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
@@ -1710,6 +1716,7 @@ const RetailBill = () => {
               : "");
           inclusions.push(objInclusionsSchema);
         }
+
         console.log("line item updated schema", inclusions);
         lineItemsSchema.inclusions = inclusions;
       }

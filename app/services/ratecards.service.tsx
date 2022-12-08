@@ -49,10 +49,11 @@ class Ratecards {
     
 
     //********************  Doctor Ratecards start *************************/
-    getDoctorsFromRatecardByText(rateCardIds: any, text: any) {
+    getDoctorsFromRatecardByText(rateCardIds: any, text: any,serviceType:any) {
+        
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}&serviceType=${serviceType}`,
         });
     }
     //********************  Doctor Ratecards end *************************/

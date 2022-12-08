@@ -38,6 +38,7 @@ const ConsultationForm = ({
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [openVisit, setOpenVisit] = useState(false);
   const [visitData, setVisitData] = useState({});
+  const [serviceType ,setServiceType] = useState(consultationData?.sku?.serviceType)
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
     useState([]);
   const [query, setQuery] = useState("");
@@ -73,7 +74,8 @@ const ConsultationForm = ({
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
-      ""
+      "",
+      consultationData?.sku?.serviceType
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
@@ -97,9 +99,11 @@ const ConsultationForm = ({
     e.preventDefault();
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
+   
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIds,
-      e.target.value
+      e.target.value,
+      consultationData ? consultationData?.sku?.serviceType :""
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     console.log(doctorFromIam?.data?.ratecards, "doc from iam");
@@ -123,7 +127,7 @@ const ConsultationForm = ({
     }
   };
 
-  console.log(getDocsFromSearch, "adoc from iam");
+  console.log(ApiData,consultationData, "adoc from iam");
 
   const close = () => {
 
