@@ -564,7 +564,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaPassing, "schema passing for api");
 
     //post api call
-    //postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
 
     //const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
     // let generateUHID: any = async (prismPreference: any) => {
