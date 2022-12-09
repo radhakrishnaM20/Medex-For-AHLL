@@ -1696,7 +1696,7 @@ const BillActionCenter = ({
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
-            <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
               <a>{ApiData?.orderDisplayId}</a>
             </dd>
           </div>
