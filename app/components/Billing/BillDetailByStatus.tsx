@@ -54,9 +54,9 @@ function OpenBill() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
-  const [getStartDateInIst,setStartDateInIst]=useState(state?.[0]?.endDate)
+  const [getStartDateInIst,setStartDateInIst]=useState(new Date())
   const [getEndDateInIst,setEndDateInIst]=useState(state?.[0]?.endDate)
-
+  console.log(state,'all dates from date picker')
   console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
@@ -68,15 +68,17 @@ function OpenBill() {
   );
 
   //==================================converting ist to yyyy-mm-dd===========================
-
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
     let fromUnix
     let passingToDate
     let toUnix
+    const setHoursForStartDate=getStartDateInIst.setHours(0,0,0,0)
+    console.log(setHoursForStartDate,'new date start epoch')
    const startDateInEpochFromIst=(Date.parse(getStartDateInIst)/1000)
-   const endDateInEpochFromIst=(Date.parse(getEndDateInIst)/1000)+ 86399
+   const endDateInEpochFromIst=(Date.parse(getEndDateInIst)/1000)
+   console.log(startDateInEpochFromIst,endDateInEpochFromIst,'startDateInEpochFromIst')
    const endDateInEpoch=
     console.log(getStartDateInIst,startDateInEpochFromIst,endDateInEpochFromIst, 'date getting in ist format')
     if(!fromUnix){
