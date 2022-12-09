@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
@@ -64,76 +65,76 @@ const userNavigation = [
 ];
 
 const navigation = [
-  { name: "Home", href: "/home", icon: HomeIcon, current: true,value:'home' },
+  { name: "Home", href: "/home", icon: HomeIcon, current: true, value: "home" },
   {
     name: "Billing",
     href: "/billing/openBill",
     icon: ShoppingCartIcon,
     current: false,
-    value:'billing'
+    value: "billing",
   },
   {
     name: "Fulfillment",
     href: "/fulfillments/dashboard",
     icon: CashIcon,
     current: false,
-    value:'fulfillments'
+    value: "fulfillments",
   },
   {
     name: "Emr Studio",
     href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
-    value:'emr_studio'
+    value: "emr_studio",
   },
   {
     name: "Scm",
     href: config.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
-    value:'scm'
+    value: "scm",
   },
   {
     name: "Masters",
     href: "https://medex-play-iam.web.app",
     icon: AcademicCapIcon,
     current: false,
-    value:'masters'
+    value: "masters",
   },
   {
     name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
-    value:'approval_desk'
+    value: "approval_desk",
   },
   {
     name: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
     icon: CollectionOutline,
     current: false,
-    value:'discount_plans'
+    value: "discount_plans",
   },
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
     icon: ReceiptRefundIcon,
     current: false,
-    value:'orders_charts'
+    value: "orders_charts",
   },
+  ,
   // {
   //   name: "Registration",
   //   href: "/Registrations/registrationDashboard",
   //   icon: PlusIcon,
   //   current: false,
   // },
-  ,
   {
     name: "Deposits",
     href: "/Deposits/depositDashboard",
     icon: CollectionOutline,
     current: false,
-    value:'deposits'
+    value: "deposits",
   },
 ];
 const secondaryNavigation = [
@@ -155,12 +156,12 @@ function MedeXAppShell({
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const preference:any=useAppSelector((state)=> state.preferences)
+  const preference: any = useAppSelector((state) => state.preferences);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
   const [searchField, setSearchField] = useState(false);
   const [show, setShow] = useState(false);
-  const [sideNavBarFromScopes,setSideNavBarFromScopes]=useState([])
+  const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [open, setOpen] = useState(true);
@@ -169,27 +170,36 @@ function MedeXAppShell({
     setShow(true);
   }
 
-  const getAhllAppScopes=async()=>{
-    const getAppScopes= await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
-    const scopesFromPreference=getAppScopes?.preferenceInfo?.appScopes;
-    console.log(getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'app scopes from preference')
-    const scopesToDisplay:any=[]
-    navigation.map((allScopes)=>{
-        scopesFromPreference?.map((preferenceScopes:any)=>{
-          if(preferenceScopes==allScopes?.value){
-            scopesToDisplay.push(allScopes)
-          }
-        })
-    })
-    setSideNavBarFromScopes(scopesToDisplay)
-    console.log(scopesToDisplay,getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'scopes to display')
-  }
+  const getAhllAppScopes = async () => {
+    const getAppScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.AHLL_APP_SCOPES
+    );
+    const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
+    console.log(
+      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      "app scopes from preference"
+    );
+    const scopesToDisplay: any = [];
+    navigation.map((allScopes) => {
+      scopesFromPreference?.map((preferenceScopes: any) => {
+        if (preferenceScopes == allScopes?.value) {
+          scopesToDisplay.push(allScopes);
+        }
+      });
+    });
+    setSideNavBarFromScopes(scopesToDisplay);
+    console.log(
+      scopesToDisplay,
+      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      "scopes to display"
+    );
+  };
 
-  useEffect(()=>{
-    if(exchangeToken){
-      getAhllAppScopes()
+  useEffect(() => {
+    if (exchangeToken) {
+      getAhllAppScopes();
     }
-  },[exchangeToken])
+  }, [exchangeToken]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -247,8 +257,8 @@ function MedeXAppShell({
     name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,
     // email: 'chelsea.hagon@example.com',
     role: `#${loggedInUser?.roles?.[0]}`,
-    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`
-  }
+    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
+  };
   console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
@@ -327,7 +337,6 @@ function MedeXAppShell({
                         <Link href={item.href} key={item.name}>
                           <a
                             key={item.name}
-
                             className={classNames(
                               item.current
                                 ? "bg-primary-800 text-onPrimary"
@@ -341,17 +350,15 @@ function MedeXAppShell({
                               aria-hidden="true"
                             />
                             {item.name}
-                          </a></Link>
+                          </a>
+                        </Link>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
                         {secondaryNavigation.map((item) => (
                           <Link href={item.href} key={item.name}>
-                            <a
-
-                              className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
-                            >
+                            <a className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600">
                               <item.icon
                                 className="mr-4 h-6 w-6 text-primary-200"
                                 aria-hidden="true"
@@ -362,13 +369,10 @@ function MedeXAppShell({
                         ))}
                       </div>
                     </div>
-
                   </nav>
-
                 </Dialog.Panel>
               </Transition.Child>
               <div className="flex-shrink-0 w-14" aria-hidden="true">
-
                 {/* Dummy element to force sidebar to shrink to fit close icon */}
               </div>
             </div>
@@ -387,34 +391,31 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-cyan-600 m-2 cursor-pointer hover:bg-sky-700 rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
-            <Link href="/resource/profile">
-            <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-
-              <h4 className="text-xl font-bold leading-7 text-white sm:leading-9 sm:truncate">
-               {loggedInUser?.firstName} {loggedInUser?.lastName}
-              </h4>
-              <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
-                <dt className="sr-only">Company</dt>
-                <dd className="flex items-center text-sm text-white	 mb-1 font-light capitalize sm:mr-6">
-                  <OfficeBuildingIcon
-                    className=" mr-1.5 h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  />
-                  {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
-                 
-                </dd>
-                <dd className="flex items-center text-sm text-white	font-light capitalize sm:mr-6">
-                <CheckCircleIcon
-                    className=" mr-1.5 h-5 w-5 text-green-400"
-                    aria-hidden="true"
-                  />
-                  {loggedInUser?.roles?.[0]}
-                </dd>
-
-              </dl>
-            </div>
-
+            <div className="bg-[#CCD5AE] m-2 cursor-pointer hover:bg-[#8FBC8F] rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
+              <Link href="/resource/profile">
+                <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
+                  <h4 className="text-xl font-bold leading-7 text-[#113900] sm:leading-9 sm:truncate">
+                    {loggedInUser?.firstName} {loggedInUser?.lastName}
+                  </h4>
+                  <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
+                    <dt className="sr-only">Company</dt>
+                    <dd className="flex items-center text-sm text-[#113900] mb-1 font-light capitalize sm:mr-6">
+                      <OfficeBuildingIcon
+                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        aria-hidden="true"
+                      />
+                      {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
+                    </dd>
+                    <dd className="flex items-center text-sm text-[#113900]	font-light capitalize sm:mr-6">
+                      <ShieldCheckIcon
+                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        aria-hidden="true"
+                        fill="none"
+                      />
+                      {loggedInUser?.roles?.[0]}
+                    </dd>
+                  </dl>
+                </div>
               </Link>
             </div>
             <nav
@@ -422,23 +423,24 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {sideNavBarFromScopes.map((item: any) => (
+                {sideNavBarFromScopes.map((item: any, idx: any) => (
                   // console.log(item.current)
-                  <Link href={item.href}>
+                  <Link key={idx} href={item.href}>
                     <a
                       key={item.name}
-
                       className={classNames(
-                        //item.current 
-                        item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
-                          :
-                          router.asPath === item.href
-                            ? "bg-primary-800 text-onPrimary shadow"
-                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                        //item.current
+                        item.current && router.asPath == "/"
+                          ? "bg-primary-800 text-onPrimary shadow"
+                          : router.asPath === item.href
+                          ? "bg-primary-800 text-onPrimary shadow"
+                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                       )}
                       // aria-current={item.current ? "page" : undefined}
-                      aria-current={router.asPath === item.href ? 'page' : undefined}
+                      aria-current={
+                        router.asPath === item.href ? "page" : undefined
+                      }
                     >
                       <item.icon
                         className="mr-4 flex-shrink-0 h-6 w-6"
@@ -453,34 +455,41 @@ function MedeXAppShell({
                 <div className="px-2 space-y-1">
                   {secondaryNavigation.map((item) => (
                     <Link href={item.href} key={item.name}>
-                      <a
-
-                        className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
-                      >
-                        <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                      <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                        <item.icon
+                          className="mr-4 h-6 w-6"
+                          aria-hidden="true"
+                        />
                         {item.name}
                       </a>
                     </Link>
                   ))}
 
                   <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
-
                     <button
                       onClick={localLogout}
                       className={classNames(
-
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800 pl-1"
-                      )}> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 mr-4 ml-1 flex-row">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-
+                      )}
+                    >
+                      {" "}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="w-6 h-6 mr-4 ml-1 flex-row"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
+                        />
                       </svg>
-
                       Logout
-
-
-                    </button></div>
-
-
+                    </button>
+                  </div>
                 </div>
               </div>
             </nav>
@@ -613,7 +622,6 @@ function MedeXAppShell({
                     </Transition>
                   </Menu>
                 </div>
-
               </div>
             </div>
 
