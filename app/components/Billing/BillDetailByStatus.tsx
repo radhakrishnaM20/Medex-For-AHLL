@@ -41,7 +41,6 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -55,6 +54,8 @@ function OpenBill() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
+  const [getStartDateInIst,setStartDateInIst]=useState(state?.[0]?.endDate)
+  const [getEndDateInIst,setEndDateInIst]=useState(state?.[0]?.endDate)
 
   console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
@@ -74,6 +75,10 @@ function OpenBill() {
     let fromUnix
     let passingToDate
     let toUnix
+   const startDateInEpochFromIst=(Date.parse(getStartDateInIst)/1000)
+   const endDateInEpochFromIst=(Date.parse(getEndDateInIst)/1000)+ 86399
+   const endDateInEpoch=
+    console.log(getStartDateInIst,startDateInEpochFromIst,endDateInEpochFromIst, 'date getting in ist format')
     if(!fromUnix){
        fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -86,8 +91,8 @@ function OpenBill() {
     console.log(fromUnix,toUnix,fromDateFilter,toDateFilter,`toDateFiltertoDateFilter`)
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      fromUnix,
-      toUnix
+      startDateInEpochFromIst,
+      endDateInEpochFromIst
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -176,6 +181,8 @@ function OpenBill() {
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false);
+    setStartDateInIst(item?.selection?.startDate)
+    setEndDateInIst(item?.selection?.endDate)
     console.log(fromDate, toDate, item, "setting to date");
   };
 
