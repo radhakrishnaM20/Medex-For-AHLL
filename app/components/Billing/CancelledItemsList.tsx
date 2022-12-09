@@ -576,7 +576,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -930,7 +930,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
