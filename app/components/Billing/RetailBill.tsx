@@ -1871,7 +1871,7 @@ const RetailBill = () => {
     orderData(objOrderId);
   }, [objOrderId]);
 
-  console.log("fulfill check", orderData);
+  console.log("fulfill check", fulfillmentData);
 
   return (
     <>

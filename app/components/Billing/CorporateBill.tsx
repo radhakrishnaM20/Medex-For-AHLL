@@ -888,7 +888,7 @@ const CorporateBill = () => {
       router.query.visitId = null;
     }
   }, [orderId, objOrderId]);
-  console.log("fulfill check", orderData);
+  console.log("fulfill check", fulfillmentData);
 
   return (
     <>

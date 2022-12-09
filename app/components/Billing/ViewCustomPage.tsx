@@ -1144,22 +1144,6 @@ const ViewCustomPage = () => {
     // });
   };
 
-  useEffect(() => {
-    getData();
-    setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
-
-  useEffect(() => {
-    if (router?.query?.visitId && orderId) {
-      console.log("calling condition");
-      router.push(
-        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
-      );
-      router.query.orderId = orderId;
-      router.query.visitId = null;
-    }
-  }, [orderId]);
-
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
@@ -1335,12 +1319,32 @@ const ViewCustomPage = () => {
     orderData(objOrderId);
   }, [objOrderId]);
 
-  console.log("fulfill check", orderData);
+  useEffect(() => {
+    getData();
+    setApiSchemaData(apiSchemaFormat);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
+      console.log("calling condition");
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
+      );
+      router.query.orderId = orderId;
+      router.query.visitId = null;
+    }
+  }, [orderId]);
+
+  
+
+  
+ 
+
+  console.log("fulfill check", fulfillmentData);
 
   return (
     <>
       {" "}
-      <div className="flex flex-col max-h-[48rem] overflow-y-auto">
         <div>
           <DailogBox
             open={open}
@@ -1388,7 +1392,9 @@ const ViewCustomPage = () => {
             setOpen={setShowEstimatePopup}
           />
         </div>
-        <div className="flex border-b">
+        {/* scroll */}
+            <div className="flex flex-col h-screen">
+        <div className = "flex border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
             updateHandler={updateHandler}
@@ -1413,6 +1419,7 @@ const ViewCustomPage = () => {
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
+        <div className = "flex-1 overflow-y-auto overflow-x-hidden mb-12">
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
@@ -1447,13 +1454,6 @@ const ViewCustomPage = () => {
             />
           ) : null}
         </div>
-        {/* <div>
-        {
-          ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
-
         <div>
           <ItemsList
             ApiData={apiSchemaData}
@@ -1487,18 +1487,6 @@ const ViewCustomPage = () => {
             cancelledItems={cancelledItems}
           />
         </div>
-
-        {/* <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-            quantity={quantity}
-            tableItemData={tableItemData}
-          />
-        ) : null}
-      </div> */}
         {apiSchemaData?.status === MedexOrderStatus.NEW ||
         apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
@@ -1508,7 +1496,8 @@ const ViewCustomPage = () => {
             orderId={objOrderId}
           />
         )}
-      </div>
+</div>
+</div>
     </>
   );
 };
