@@ -97,7 +97,7 @@ const RetailItemsList = ({
       }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
         tableItemData[idx].price =
         tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
-        tableItemData[idx].priceAfterDiscount=(tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity)-tableItemData[idx].discountInfo.discount
+        tableItemData[idx].priceAfterDiscount=((tableItemData[idx]?.unitPrice -tableItemData[idx].discountInfo.discount) *tableItemData[idx]?.quantity)
       }else{
 
         tableItemData[idx].price =
