@@ -604,7 +604,7 @@ const CorporateItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       console.log("mmm", contest)
@@ -642,7 +642,7 @@ const CorporateItemsList = ({
                                   ? true
                                   : false
                               )
-                                ? "bg-gray-100"
+                                ? "bg-onPrimary"
                                 : ""
                           }
                         >
