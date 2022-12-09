@@ -1449,8 +1449,16 @@ const BillActionCenter = ({
     // setApiSchemaData(ApiData);
     updateHandler();
   };
+
+  
+  console.log(ApiData, "check status for custom");
+
+  const fullFillmentModel = () => {
+    console.log("Popup window");
+  };
+
   const createCorporateOrder = () => {
-    console.log(ApiData);
+    console.log(ApiData, "api data corporate bill");
     if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
       let openDate = moment(new Date()).unix();
       (ApiData.openInfo.openedAt = openDate),
@@ -1466,6 +1474,7 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill ");
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1482,17 +1491,13 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill ");
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
     }
-  };
-  console.log(ApiData, "check status for custom");
-
-  const fullFillmentModel = () => {
-    console.log("Popup window");
   };
 
   const popupModel = () => {
