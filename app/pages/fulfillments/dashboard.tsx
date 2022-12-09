@@ -507,7 +507,7 @@ const Mainbody = () => {
       <>
         <div className="space-y-3  max-h-[39.5rem] overflow-y-auto">
           <table className="w-full mb-8 p-2 m-1 border-gray-200 divide-slate-200">
-            <thead className="w-full bg-gray-200">
+            <thead className="w-full bg-gray-100">
               <tr className="">
                 <th
                   scope="col"
@@ -547,9 +547,9 @@ const Mainbody = () => {
                 </th>
                 <th
                   scope="col"
-                  className="font-bold px-6 py-3 text-center  text-xs text-gray-500 uppercase tracking-wider"
+                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                 >
-                  Staus
+                  Status
                 </th>
                 <th
                   scope="col"
@@ -569,10 +569,10 @@ const Mainbody = () => {
               {fulfillments?.length > 0 &&
                 fulfillments?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="px-6 py-2 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
                       {index + 1}
                     </td>
-                    <td className="px-6 py-4 shrink whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.fulfillmentId}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -618,7 +618,10 @@ const Mainbody = () => {
                             src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
                             alt="track"
                           /> */}
-                          <img className="w-11 h-10" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuKDnT4PHTGr-DSytAsx-nXzLFWbcHKFGLMA&usqp=CAU"/>
+                          <img
+                            className="w-11 h-10"
+                            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuKDnT4PHTGr-DSytAsx-nXzLFWbcHKFGLMA&usqp=CAU"
+                          />
                         </div>
                       </button>
                     </td>
