@@ -140,7 +140,7 @@ const BillInfo = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusion");
+    console.log(skuInclusion, tableItemData,"skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -443,7 +443,7 @@ const BillInfo = ({
                                                   className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                                                   aria-hidden="true"
                                                 />
-                                                <a href={uploadedFile?.url}>
+                                                <a target="_blank" href={uploadedFile?.url}>
                                                   <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
                                                 </a>
                                                 <button

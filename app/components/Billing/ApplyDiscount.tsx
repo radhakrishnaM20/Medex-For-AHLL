@@ -3,6 +3,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import {
   DiscountStatus,
+  DiscountType,
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
@@ -116,18 +117,18 @@ function ApplyDiscount({
     
     itemsFromRateCard?.map((rateCardItem)=>{
       tempTableItemData?.map((tableItems)=>{
-        console.log(rateCardItem,'all ids getting');
+        console.log(tableItems,'all ids getting');
         console.log(rateCardItem?.sku?.discountPercent  ?
           (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
             (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
               rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice,'calculatin clrearsd');
+
         if(rateCardItem?.sku?.skuId===tableItems?.itemId  && rateCardItem?.rateCardId===tableItems?.rateCardInfo?.rateCardId){
-          
-          
           tableItems.discountInfo.discount= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:0
+          tableItems.discountInfo.discountType=DiscountType.PERCENTAGE
           tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
-          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
-            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
+          (rateCardItem?.sku?.skuPrice * tableItems?.quantity - 
+            (rateCardItem?.sku?.skuPrice * tableItems?.quantity * 
               rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
         }
       })
@@ -217,7 +218,7 @@ function ApplyDiscount({
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
-            discountInfo?.isActive &&
+            apiSchemaData?.discountInfo?.planId &&
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
               <p onClick={clearDiscount} className="py-4 cursor-pointer">

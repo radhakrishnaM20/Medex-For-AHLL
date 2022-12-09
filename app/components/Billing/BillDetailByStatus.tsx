@@ -41,7 +41,6 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -55,7 +54,9 @@ function OpenBill() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
-
+  const [getStartDateInIst,setStartDateInIst]=useState(new Date())
+  const [getEndDateInIst,setEndDateInIst]=useState(state?.[0]?.endDate)
+  console.log(state,'all dates from date picker')
   console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
@@ -67,13 +68,19 @@ function OpenBill() {
   );
 
   //==================================converting ist to yyyy-mm-dd===========================
-
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
     let fromUnix
     let passingToDate
     let toUnix
+    const setHoursForStartDate=getStartDateInIst.setHours(0,0,0,0)
+    console.log(setHoursForStartDate,'new date start epoch')
+   const startDateInEpochFromIst=(Date.parse(getStartDateInIst)/1000)
+   const endDateInEpochFromIst=(Date.parse(getEndDateInIst)/1000)
+   console.log(startDateInEpochFromIst,endDateInEpochFromIst,'startDateInEpochFromIst')
+   const endDateInEpoch=
+    console.log(getStartDateInIst,startDateInEpochFromIst,endDateInEpochFromIst, 'date getting in ist format')
     if(!fromUnix){
        fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -86,8 +93,8 @@ function OpenBill() {
     console.log(fromUnix,toUnix,fromDateFilter,toDateFilter,`toDateFiltertoDateFilter`)
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      fromUnix,
-      toUnix
+      startDateInEpochFromIst,
+      endDateInEpochFromIst
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -176,6 +183,8 @@ function OpenBill() {
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false);
+    setStartDateInIst(item?.selection?.startDate)
+    setEndDateInIst(item?.selection?.endDate)
     console.log(fromDate, toDate, item, "setting to date");
   };
 
@@ -253,9 +262,9 @@ function OpenBill() {
   return (
     <>
       <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        {/* #f3f3f3 */}
         <div className="p-4 bg-[#d5dfd5]">
           <div className="flex">
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
@@ -335,8 +344,8 @@ function OpenBill() {
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
-              >
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+               >
                 Reset Filters
               </button>
             </div>

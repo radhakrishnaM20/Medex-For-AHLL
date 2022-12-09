@@ -582,12 +582,34 @@ const BillActionCenter = ({
               {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW}
             </div>
           </div>
-{console.log(ApiData?.amount,ApiData?.amountPaid,"checkout hide")}
+          {ApiData?.depositDisplayId ? (
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500"> Deposit No.</dt>
+                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                    <a>{ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--" }</a>
+                  </dd>
+                </div>
+              ) : null}
+
           <div className="flex">
+          {ApiData?.depositId && !hidecancel   &&  ApiData?.depositStatus !== DepositStatus.CLOSED? 
+             <button
+             type="button"
+             onClick={() =>
+              router.push({
+                pathname: "/Deposits/depositToOrder",
+                query: { depositId: ApiData?.depositId },
+              })
+            }
+             // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+             className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+             Deposit To order
+           </button>
+          :null }
             {/* {hidecancel ? " " : } */}
-            {tableItemData.length > 0 && !hidecancel ? (
+            {tableItemData.length > 0 && !hidecancel   &&  ApiData?.depositStatus !== DepositStatus.CLOSED  ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED) || (ApiData?.deposistTotalDueAmount != "0") ? (
+                {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED)  || (ApiData?.deposistTotalDueAmount != "0") ? (
                   <div className=" mt-4 flex md:mt-0 md:ml-4">
                     <input
                       type="number"
@@ -609,6 +631,7 @@ const BillActionCenter = ({
                 ) : null}
               </div>
             ) : null}
+           
 
             <div>
               {console.log(DepositStatus.CONVERTED, "status")}

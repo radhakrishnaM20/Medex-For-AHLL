@@ -82,18 +82,22 @@ const RetailItemsList = ({
 
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    if (itemId === tableItemData[idx]?.itemId) {
+    if (itemId === tableItemData[idx]?.itemId ) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
-      if(tableItemData[idx].discountInfo.discountPercent){
+      if(tableItemData[idx].discountInfo.discountType==DiscountType.PERCENTAGE){
         tableItemData[idx].priceAfterDiscount =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity -
         (tableItemData[idx].unitPrice *
           tableItemData[idx].quantity *
-          tableItemData[idx].discountInfo.discountPercent) /
+          tableItemData[idx].discountInfo.discount) /
         100;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
+        tableItemData[idx].price =
+        tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+        tableItemData[idx].priceAfterDiscount=((tableItemData[idx]?.unitPrice -tableItemData[idx].discountInfo.discount) *tableItemData[idx]?.quantity)
       }else{
 
         tableItemData[idx].price =
@@ -138,7 +142,7 @@ const RetailItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if(tableData[idx].discountInfo.discountPercent){
+      if(tableData[idx].discountInfo.discountType==DiscountType.PERCENTAGE){
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -148,7 +152,13 @@ const RetailItemsList = ({
 
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
-      }else {
+      }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
+        tableItemData[idx].price =
+        tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+        tableItemData[idx].priceAfterDiscount=(tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity)-
+          (tableData[idx].discountInfo.discount)
+      }
+      else {
           tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
           tableData[idx].priceAfterDiscount=tableData[idx].unitPrice * tableData[idx].quantity;
@@ -337,7 +347,7 @@ const RetailItemsList = ({
   }
   return (
     <>
-      <div className="flex flex-col border">
+      <div className="flex flex-col border p-4">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -889,7 +899,7 @@ const RetailItemsList = ({
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
                               ) && contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -919,7 +929,7 @@ const RetailItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -945,7 +955,7 @@ const RetailItemsList = ({
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
                               ) && contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={

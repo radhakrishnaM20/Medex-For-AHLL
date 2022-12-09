@@ -108,6 +108,12 @@ function RetailPackageSlider({ show, setShow, inclusions,tableItemData,setTableI
                                     scope="col"
                                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                   >
+                                    Service Type
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
                                     Item Name
                                   </th>
                                   <th
@@ -132,6 +138,9 @@ function RetailPackageSlider({ show, setShow, inclusions,tableItemData,setTableI
                                         {item?.subGroup?.subGroupName
                                           ? item?.subGroup?.subGroupName
                                           : item?.skuSubGroup?.skuSubGroupName}
+                                      </td>
+                                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {item?.serviceType}
                                       </td>
                                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                         {item?.itemName

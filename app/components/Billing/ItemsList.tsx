@@ -84,9 +84,13 @@ const ItemsList = ({
               data.netValue = totalPackageNetAmount
                 ? totalPackageNetAmount
                 : data?.price;
-                data.totalAfterDiscount=totalPackageNetAmount
-                ? totalPackageNetAmount
-                : data?.price
+                data.totalAfterDiscount=
+                (data?.priceAfterDiscount>=0
+                  ? data?.priceAfterDiscount
+                  : data?.price
+                  ? data?.price
+                  : 0);
+                console.log(data,'data for package dataaaaaa')
             }
             if (ApiData?.orderType === MedexOrderType.CUSTOM) {
               data.netValue = data?.price ? data?.price : 0;
@@ -212,6 +216,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           cancelApproval={true}
+          disable={disable}
         />
       ) : (
         ""

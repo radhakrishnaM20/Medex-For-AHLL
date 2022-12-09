@@ -369,7 +369,7 @@ const CustomItemsList = ({
   };
   return (
     <>
-      <div className="flex flex-col border">
+      <div className="flex flex-col border p-4">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -521,7 +521,7 @@ const CustomItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-gray-100 divide-y divide-gray-200">
+                <tbody className="bg-onPrimary divide-y divide-gray-200">
                   
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
@@ -530,7 +530,7 @@ const CustomItemsList = ({
                       return (
                         <tr
                           key={idx}
-                          className="bg-gray-100"
+                          className="bg-onPrimary"
                           // {
                           //   (ApiData?.status === MedexOrderStatus.OPEN ||
                           //     ApiData?.status === MedexOrderStatus.NEW) &&
@@ -904,7 +904,7 @@ const CustomItemsList = ({
                               ) &&
                               // hidecancel === false &&
                               contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -934,7 +934,7 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -963,7 +963,7 @@ const CustomItemsList = ({
                             // hidecancel === false &&
                             contest?.cancelRequestRaised === true 
                             ? (
-                              <td>
+                              <td className="pr-4">
                                 <input
                                   type="checkbox"
                                   disabled={
