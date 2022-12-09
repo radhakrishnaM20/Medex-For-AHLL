@@ -1706,7 +1706,7 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
-      if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION) {
+      if (items?.sku?.skuType === Sku_Type.CONSULTATION ) {
         lineItemsSchema.itemType = consultationData?.sku?.skuType;
         lineItemsSchema.itemId = consultationData?.sku?.skuId;
         lineItemsSchema.itemName = consultationData?.sku?.skuName;
