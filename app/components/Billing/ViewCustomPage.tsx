@@ -33,6 +33,8 @@ import * as Handlebars from "handlebars";
 import { dateNew } from "./ReUsableFunctions";
 import communicationService from "../../services/communication.service";
 import checkoutService from "../../services/checkout.service";
+import fulfillmentService from "../../services/fulfillment.service";
+import TableList from "../fullfillments/tableItems";
 
 const initialValues = {
   clientType: "",
@@ -90,6 +92,7 @@ const ViewCustomPage = () => {
   const [qtyAlert, setQtyAlert] = useState(false);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
+  const [fulfillmentData, setFulfillmentData] = useState([]);
 
   let estimateRoutingStatus = false;
   var creditNoteID;
@@ -109,10 +112,12 @@ const ViewCustomPage = () => {
     let amountPaid = 0;
     try {
       if (router.query.orderId) {
-        const medexOrder = await ordersService.getOrderByOrderId(
-          objOrderId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        ).then((res) => res.data?.order);
+        const medexOrder = await ordersService
+          .getOrderByOrderId(
+            objOrderId,
+            loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          )
+          .then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -222,8 +227,19 @@ const ViewCustomPage = () => {
           "apiSchemaFormat order in order id func"
         );
 
-        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
-        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
+        setGetDiscountStatus(
+          (
+            await iamService.getPreferenceByPreferenceType(
+              PREFERENCE_TYPES.BILLING
+            )
+          )?.preferenceInfo?.isDiscountEnabled &&
+            medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+        );
+        setEmailConfiguration(
+          await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+          )
+        );
       }
       console.log("checking custom price remarks", apiSchemaFormat);
       console.log(amountPaid, "amount paid variable");
@@ -288,8 +304,7 @@ const ViewCustomPage = () => {
               sponsorship: 0,
               sponsorshipType: "",
             },
-            status:
-              LineItemStatus.CREATED,
+            status: LineItemStatus.CREATED,
             statusLog: [],
             subGroup: {
               subGroupId: "",
@@ -411,8 +426,19 @@ const ViewCustomPage = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
 
-        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
-        setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
+        setGetDiscountStatus(
+          (
+            await iamService.getPreferenceByPreferenceType(
+              PREFERENCE_TYPES.BILLING
+            )
+          )?.preferenceInfo?.isDiscountEnabled &&
+            medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+        );
+        setEmailConfiguration(
+          await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+          )
+        );
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
@@ -816,8 +842,9 @@ const ViewCustomPage = () => {
   };
 
   const UpdateOrdersData = () => {
-    ordersService.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
-      (res) => {
+    ordersService
+      .updateOrdersData(apiSchemaData, apiSchemaData.orderId)
+      .then((res) => {
         if (res?.data?.status == "Success") {
           if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
           } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
@@ -837,8 +864,7 @@ const ViewCustomPage = () => {
           setTitleDatavalue("something went wrong");
           setOpen(true);
         }
-      }
-    );
+      });
   };
 
   const createPaymentOrder = async () => {
@@ -862,19 +888,54 @@ const ViewCustomPage = () => {
         console.log(apiSchemaData?.checkoutId, "checkoutId ");
         console.log(paymentOrderCreate, "paymentOrderCreate");
         if (!apiSchemaData?.checkoutId) {
-          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          checkoutService
+            .paymentCheckoutCreate(paymentOrderCreate)
+            .then((res) => {
+              if (res?.data?.status === "Success") {
+                console.log(res, "OrderCreate res");
+
+                apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+                ordersService
+                  .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
+                  .then((res) => {
+                    if (res?.data?.status === "Success") {
+                      apiSchemaData.checkoutId = res?.data?.checkoutId;
+                      let razorpayLink = checkoutService.connectRazorpaygateway(
+                        apiSchemaData?.checkoutId,
+                        apiSchemaData?.customerInfo?.phone,
+                        apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId
+                      );
+                      router.push(razorpayLink);
+                    }
+                  })
+                  .catch((err) => {
+                    console.log(err);
+                  });
+              }
+            });
+        }
+      });
+    } else {
+      if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate, "paymentOrderCreate123");
+        checkoutService
+          .paymentCheckoutCreate(paymentOrderCreate)
+          .then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
-
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-              ordersService.updateCheckoutIdByOrderId(
-                orderId,
-                apiSchemaData.checkoutId
-              )
+              ordersService
+                .updateCheckoutIdByOrderId(
+                  apiSchemaData?.orderId,
+                  apiSchemaData?.checkoutId
+                )
                 .then((res) => {
                   if (res?.data?.status === "Success") {
-                    apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    console.log(res, `updateCheckoutIdByOrderId`);
+                    apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                     let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
@@ -889,38 +950,6 @@ const ViewCustomPage = () => {
                 });
             }
           });
-        }
-      });
-    } else {
-      if (!apiSchemaData?.checkoutId) {
-        console.log(paymentOrderCreate, "paymentOrderCreate123");
-        checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-          if (res?.data?.status === "Success") {
-            console.log(res, "OrderCreate res");
-            apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-            ordersService.updateCheckoutIdByOrderId(
-              apiSchemaData?.orderId,
-              apiSchemaData?.checkoutId
-            )
-              .then((res) => {
-                if (res?.data?.status === "Success") {
-                  console.log(res, `updateCheckoutIdByOrderId`);
-                  apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                  let razorpayLink = checkoutService.connectRazorpaygateway(
-                    apiSchemaData?.checkoutId,
-                    apiSchemaData?.customerInfo?.phone,
-                    apiSchemaData?.customerInfo?.email,
-                    apiSchemaData?.customerInfo?.appUserId
-                  );
-                  router.push(razorpayLink);
-                }
-              })
-              .catch((err) => {
-                console.log(err);
-              });
-          }
-        });
       } else if (
         apiSchemaData?.status === MedexOrderStatus.OPEN &&
         apiSchemaData?.checkoutId
@@ -930,10 +959,11 @@ const ViewCustomPage = () => {
           partialAmount > 0
             ? Math.round(partialAmount * 100)
             : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
-        checkoutService.updateCheckOutByCheckoutId(
-          apiSchemaData?.checkoutId,
-          paymentOrderCreate
-        )
+        checkoutService
+          .updateCheckOutByCheckoutId(
+            apiSchemaData?.checkoutId,
+            paymentOrderCreate
+          )
           .then((res) => {
             if (res?.data?.status === "Success") {
               //apiSchemaData.checkoutId = res?.data?.checkoutId;
@@ -1114,22 +1144,6 @@ const ViewCustomPage = () => {
     // });
   };
 
-  useEffect(() => {
-    getData();
-    setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
-
-  useEffect(() => {
-    if (router?.query?.visitId && orderId) {
-      console.log("calling condition");
-      router.push(
-        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
-      );
-      router.query.orderId = orderId;
-      router.query.visitId = null;
-    }
-  }, [orderId]);
-
   const onItemSelected = async (items: any) => {
     //const maxCustomPrice = items.skuPrice;
     // items.skuPrice = maxCustomPrice;
@@ -1297,10 +1311,40 @@ const ViewCustomPage = () => {
     return tableItemData;
   };
 
+  const orderData = async (objOrderId) => {
+    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    setFulfillmentData(data?.data?.fullfillmentData);
+  };
+  useEffect(() => {
+    orderData(objOrderId);
+  }, [objOrderId]);
+
+  useEffect(() => {
+    getData();
+    setApiSchemaData(apiSchemaFormat);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+
+  useEffect(() => {
+    if (router?.query?.visitId && orderId) {
+      console.log("calling condition");
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${orderId}`
+      );
+      router.query.orderId = orderId;
+      router.query.visitId = null;
+    }
+  }, [orderId]);
+
+  
+
+  
+ 
+
+  console.log("fulfill check", fulfillmentData);
+
   return (
     <>
       {" "}
-      <div className="flex flex-col max-h-[48rem] overflow-y-auto">
         <div>
           <DailogBox
             open={open}
@@ -1348,7 +1392,9 @@ const ViewCustomPage = () => {
             setOpen={setShowEstimatePopup}
           />
         </div>
-        <div className="flex border-b">
+        {/* scroll */}
+            <div className="flex flex-col h-screen">
+        <div className = "flex border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
             updateHandler={updateHandler}
@@ -1373,6 +1419,7 @@ const ViewCustomPage = () => {
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
+        <div className = "flex-1 overflow-y-auto overflow-x-hidden mb-12">
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
@@ -1407,13 +1454,6 @@ const ViewCustomPage = () => {
             />
           ) : null}
         </div>
-        {/* <div>
-        {
-          ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
-
         <div>
           <ItemsList
             ApiData={apiSchemaData}
@@ -1447,19 +1487,17 @@ const ViewCustomPage = () => {
             cancelledItems={cancelledItems}
           />
         </div>
-
-        {/* <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-            quantity={quantity}
-            tableItemData={tableItemData}
+        {apiSchemaData?.status === MedexOrderStatus.NEW ||
+        apiSchemaData.status === MedexOrderStatus.OPEN ||
+        apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+          <TableList
+            fulfillmentData={fulfillmentData}
+            orderData={orderData}
+            orderId={objOrderId}
           />
-        ) : null}
-      </div> */}
-      </div>
+        )}
+</div>
+</div>
     </>
   );
 };

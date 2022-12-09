@@ -758,7 +758,7 @@ const BillTotal = ({
         </dl>
       
       </div>
-      {apiSchemaData?.discountInfo?.planId ? <div className="mb-2 flex justify-start font-serif font-semiBold">Note: Discount is only applied for discount applicable items</div>:null}
+      {apiSchemaData?.discountInfo?.planId ? <div className="mb-2 ml-4 flex justify-start font-serif font-semiBold">Note: Discount is only applied for discount applicable items</div>:null}
       
 
       <Modal
