@@ -26,6 +26,12 @@ function ViewCorporatePackageItems({ inclusions }: any) {
               >
                 Item Name
               </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Service Type
+              </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
@@ -42,6 +48,9 @@ function ViewCorporatePackageItems({ inclusions }: any) {
                     </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                       {skus?.itemName ? skus?.itemName : skus?.skuName}
+                    </td>
+                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                      {skus?.serviceType ? skus?.serviceType : skus?.serviceType}
                     </td>
                   </tr>
               );
