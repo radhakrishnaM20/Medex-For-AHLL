@@ -2,7 +2,8 @@ export class MedexOrderType {
   static DEPOSIT = "deposit"; // Items from SKU - Overall Bill Amount
   static CUSTOM = "custom"; // Items and Price defined by the user at the time of billing
   static RETAIL = "retail"; // Items and Price Based on Rate Card
-  static CORPORATE_AGREEMENT = "corporate_agreement"; // Items and Price Based on Agreement with Coorporate
+  static CORPORATE_AGREEMENT = "corporate_agreement";
+  static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
 
 export class MedexOrderStatus {

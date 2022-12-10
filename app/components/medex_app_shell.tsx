@@ -122,6 +122,13 @@ const navigation = [
     current: false,
     value: "orders_charts",
   },
+  {
+    name: "Leads",
+    href: "/leads",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "leads",
+  }
   ,
   // {
   //   name: "Registration",
@@ -176,7 +183,7 @@ function MedeXAppShell({
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
     console.log(
-      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      scopesFromPreference,navigation,
       "app scopes from preference"
     );
     const scopesToDisplay: any = [];

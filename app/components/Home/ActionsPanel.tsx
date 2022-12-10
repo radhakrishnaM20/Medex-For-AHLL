@@ -53,6 +53,14 @@ const actions = [
     iconBackground: "bg-indigo-50",
     value: "scm",
   },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Leads",
+    href: "leads",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "leads",
+  },
 ];
 
 const secondaryActions = [
@@ -160,8 +168,8 @@ const ActionsPanel = () => {
       });
     });
     console.log(
-      firstScopesToDisplay,
-      secondaryScopesToDisplay,
+      
+      scopesFromPreference,actions,
       "action scopes to disoplay"
     );
 
@@ -233,6 +241,7 @@ const ActionsPanel = () => {
             </div>
           ))}
         </div>
+        
         {secActionList.map((action: any, actionIdx) => (
           <>
             <div className= {actionIdx === 2 ? "rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px" : "rounded-lg bg-white grid-cols-2 divide-y-none overflow-hidden border-none sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px"}>

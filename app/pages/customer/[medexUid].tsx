@@ -14,6 +14,8 @@ import { MedexUser } from "../../models/medexUser";
 import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -91,6 +93,7 @@ export default function MedexUid() {
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [patientData, setPatientData] = useState([]);
+  const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   //******Get Corporate Data API**********//
 
@@ -170,10 +173,11 @@ export default function MedexUid() {
 
   useEffect(() => {
     displayuserDetails();
+    getScopesFromPreference()
   }, [router]);
 
   const Placeorder = async (e: any) => {
-    console.log(e, "E in custom button click");
+    console.log(e.value, "E in custom button click");
     let flowName = e.value;
     console.log(flowName, "values of flow");
     let employerInfo: any = null;
@@ -199,7 +203,6 @@ export default function MedexUid() {
           medexUid: MedexUid,
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
-
           //prisamuhid: Prisamuhid,
         },
       ],
@@ -212,34 +215,42 @@ export default function MedexUid() {
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
     };
-    console.log(billingObject, "billingObject");
-    const visitdetails = await ordersService.PatientNewVisit(billingObject);
-    console.log(visitdetails, "VisitDetailssss");
-    if (flowName === MedexOrderType.DEPOSIT) {
+    if(flowName ===MedexOrderType.LEADS){
       Router.push({
-        pathname: "/Deposits/createDeposit",
-        query: { visitId: visitdetails.data.ahllVisitId },
+        pathname: "/leads/createLead",
+        query: { medexUID: MedexUid },
       });
     }
-
-    if (flowName === MedexOrderType.RETAIL) {
-      Router.push(
-        "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
-      );
+    else{
+      const visitdetails = await ordersService.PatientNewVisit(billingObject);
+      console.log(visitdetails, "VisitDetailssss");
+      if (flowName === MedexOrderType.DEPOSIT) {
+        Router.push({
+          pathname: "/Deposits/createDeposit",
+          query: { visitId: visitdetails.data.ahllVisitId },
+        });
+      }
+  
+      if (flowName === MedexOrderType.RETAIL) {
+        Router.push(
+          "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
+        );
+      }
+      // alert("AHLL Visit Id : " + flowName);
+  
+      if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+        Router.push(
+          "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
+        );
+      }
+  
+      if (flowName === MedexOrderType.CUSTOM) {
+        Router.push(
+          "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
+        );
+      }
     }
-    // alert("AHLL Visit Id : " + flowName);
-
-    if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-      Router.push(
-        "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-      );
-    }
-
-    if (flowName === MedexOrderType.CUSTOM) {
-      Router.push(
-        "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-      );
-    }
+    
   };
 
   function classNames(...classes: any) {
@@ -254,7 +265,15 @@ export default function MedexUid() {
       })
     );
   }
-
+  const getScopesFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.BILLING_BUTTONS
+    );
+    const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
+    setPreferenceButtons(getScopes?.preferenceInfo.buttons)
+   console.log(ButtonsFromPreference,`getScopesFromPreference`)
+  
+  };
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current);
     switch (selectedTab.name) {
@@ -491,7 +510,18 @@ export default function MedexUid() {
           <h3 className="text-lg font-medium leading-6 text-gray-900">
             Customer Dashboard
           </h3>
-          <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
+          {preferenceButtons ?preferenceButtons.map((butons:any)=>(
+            <button
+              value={butons}
+              onClick={(e) => {
+                Placeorder(e.target);
+              }}
+              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            >
+              {butons}
+            </button>
+          )):null}
+          {/* <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
             <button
               value={MedexOrderType.DEPOSIT}
               onClick={(e) => {
@@ -501,6 +531,7 @@ export default function MedexUid() {
             >
               Create Deposit
             </button>
+
             <button
               value={MedexOrderType.CUSTOM}
               onClick={(e) => {
@@ -535,7 +566,7 @@ export default function MedexUid() {
             >
               Retail Bill
             </button>
-          </div>
+          </div> */}
         </div>
 
         <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
