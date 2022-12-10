@@ -321,7 +321,7 @@ export default function Deposits() {
   useEffect(() => {
     getDeposit();
   }, [router?.query?.depositId]);
-
+ 
   return (
     <>
       <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
