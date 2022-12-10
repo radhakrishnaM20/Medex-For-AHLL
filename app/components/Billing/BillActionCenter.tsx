@@ -340,7 +340,8 @@ const BillActionCenter = ({
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId && cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
+          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
+           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -1473,8 +1474,8 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          // router.push("./openBill ");
+           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1490,7 +1491,8 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
           // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
