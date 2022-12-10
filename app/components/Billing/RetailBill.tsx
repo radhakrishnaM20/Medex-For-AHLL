@@ -43,7 +43,7 @@ import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
 
 const RetailBill = () => {
-  const router = useRouter();
+  const router = useRouter(); 
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
   const loggedInUser: any = useAppSelector(
