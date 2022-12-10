@@ -13,6 +13,7 @@ import iamService from "../../services/iam.service";
 
 let corpTaxAmountSum = 0;
 
+
 const CancelledItemsList = ({
   tableItemData,
   setTableItemData,
@@ -575,7 +576,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -929,7 +930,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -1078,7 +1079,7 @@ console.log(cancelledItems,`cancelledItems123`)
                           )}
                           {ApiData.orderType ===
                           MedexOrderType.CUSTOM ? null : (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                            <td className="px-2 py-4 mt-5 whitespace-nowrap text-sm text-gray-500 flex">
                               {contest.taxAfterDiscount
                                 ? Math.round(contest.taxAfterDiscount)
                                 : contest.taxAmount
@@ -1118,8 +1119,9 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.priceAfterDiscount >=0 ? 
-                            Math.round(contest?.priceAfterDiscount)*contest?.quantity : Math.round(contest?.netVAlue)  
+                            {contest?.totalAfterDiscount >=0 ? 
+                            contest?.totalAfterDiscount > 0 ? Math.round(contest?.totalAfterDiscount):
+                            Math.round((contest?.priceAfterDiscount)*contest?.quantity + contest?.taxAfterDiscount): Math.round(contest?.netVAlue)  
                           }
                             {/* {contest?.totalAfterDiscount>=0
                               ? Math.round(contest.totalAfterDiscount)

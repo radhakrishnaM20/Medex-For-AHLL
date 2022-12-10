@@ -140,7 +140,7 @@ const BillInfo = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusion");
+    console.log(skuInclusion, tableItemData,"skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId

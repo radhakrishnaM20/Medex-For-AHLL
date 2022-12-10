@@ -1222,7 +1222,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1266,45 +1266,33 @@ const BillActionCenter = ({
                   </div>
                     <hr>
                     <h5 style="font-size:16px">Additional Information:</h5>
-                    <div style="display:flex; flex-wrap: nowrap;">
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Order ID </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.orderDisplayID}} </p>
-          </div>
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                         <p>Sponsor Name </p>
-                      </div>
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                        <p>: {{orderInfo.emiSponsor}} </p>
-                      </div>
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                        <p>Remarks </p>
-                       </div>
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                        <p>: {{orderInfo.remarks}} </p>
-                      </div>
-                    </div>
-                  <div style="display:flex; flex-wrap: nowrap;">
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>EMI Request Raised At </p>
-                      </div>
-                      <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>: {{orderInfo.emiReqRaisedAt}} </p>
-                      </div>
-                  </div>
-                   <hr>
+                    <table style="width: 100%;">
+                    <thead>
+                      <tr>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID: </th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Type: </th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsor Name: </th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">EMI Request Raised At: </th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Remarks: </th>
+                        
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{orderInfo.orderDisplayID}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{orderInfo.orderType}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.emiSponsor}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.emiReqRaisedAt}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.remarks}}</td>
+                      </tr>
+                    </tbody>
+                  </table
                     <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                             </tr>
                         </thead>
@@ -1315,11 +1303,7 @@ const BillActionCenter = ({
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}
                                     {{groupName}}
                                     {{subGroupName}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                             </tr>
                             {{/each}}
@@ -1329,7 +1313,7 @@ const BillActionCenter = ({
                           <thead>
                             <tr>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
                                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
                               
@@ -1338,7 +1322,7 @@ const BillActionCenter = ({
                           <tbody>
                             <tr>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.afterDiscountAmount}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.customerToPay}}</td>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.sponsorInfo.sponsorAmount}}</td>
                             </tr>
@@ -1356,7 +1340,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1401,8 +1385,8 @@ const BillActionCenter = ({
 
             orderInfo: {
               orderID: ApiData?.orderId,
-              orderDisplayID: ApiData?.orderDisplayId,
               orderType: ApiData?.orderType,
+              orderDisplayID: ApiData?.orderDisplayId,
               orderStatus: ApiData?.status,
               emiSponsor: ApiData?.sponsorInfo?.sponsorName,
               remarks: ApiData?.sponsorInfo?.instructions,
@@ -1412,6 +1396,7 @@ const BillActionCenter = ({
               afterDiscountAmount: ApiData?.totalAfterDiscount,
               amountSponsored: ApiData?.employerToPay,
               amountPaid: ApiData?.totalPaidAmount,
+              customerToPay: ApiData?.customerToPay,
               // refundedAmount: 0,
               // refundableAmount: 0,
               sponsorInfo: {
@@ -1464,8 +1449,16 @@ const BillActionCenter = ({
     // setApiSchemaData(ApiData);
     updateHandler();
   };
+
+  
+  console.log(ApiData, "check status for custom");
+
+  const fullFillmentModel = () => {
+    console.log("Popup window");
+  };
+
   const createCorporateOrder = () => {
-    console.log(ApiData);
+    console.log(ApiData, "api data corporate bill");
     if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
       let openDate = moment(new Date()).unix();
       (ApiData.openInfo.openedAt = openDate),
@@ -1481,6 +1474,7 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill ");
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1497,17 +1491,13 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill ");
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
     }
-  };
-  console.log(ApiData, "check status for custom");
-
-  const fullFillmentModel = () => {
-    console.log("Popup window");
   };
 
   const popupModel = () => {
@@ -1696,7 +1686,7 @@ const BillActionCenter = ({
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
-            <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
               <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
             </dd>
           </div>
@@ -2006,7 +1996,7 @@ const BillActionCenter = ({
                   ) : null}
                 </div>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ||
+              {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                   ApiData?.totalAfterDiscount === paidAmount) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
@@ -2022,7 +2012,7 @@ const BillActionCenter = ({
                     Full Fillment
                   </button>
                 </div>
-              ) : null}
+              ) : null} */}
 
               {hidecancel &&
                 (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (

@@ -97,7 +97,7 @@ const RetailItemsList = ({
       }else if(tableItemData[idx].discountInfo.discountType==DiscountType.RUPEE){
         tableItemData[idx].price =
         tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
-        tableItemData[idx].priceAfterDiscount=(tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity)-tableItemData[idx].discountInfo.discount
+        tableItemData[idx].priceAfterDiscount=((tableItemData[idx]?.unitPrice -tableItemData[idx].discountInfo.discount) *tableItemData[idx]?.quantity)
       }else{
 
         tableItemData[idx].price =
@@ -347,7 +347,7 @@ const RetailItemsList = ({
   }
   return (
     <>
-      <div className="flex flex-col border">
+      <div className="flex flex-col border p-4">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -899,7 +899,7 @@ const RetailItemsList = ({
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
                               ) && contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -929,7 +929,7 @@ const RetailItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -955,7 +955,7 @@ const RetailItemsList = ({
                               ApiData?.lineItems?.some(
                                 (items: any) => items.itemId === contest?.itemId
                               ) && contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={

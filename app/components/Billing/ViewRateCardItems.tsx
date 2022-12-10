@@ -31,6 +31,12 @@ function ViewRateCardItems({ retailRateCard }: any) {
                 scope="col"
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
+                Service Type
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 RateCard Name
               </th>
             </tr>
@@ -49,8 +55,14 @@ function ViewRateCardItems({ retailRateCard }: any) {
                     {item?.sku?.skuName}
                   </td>
                   <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                    {item?.sku?.serviceType}
+                  </td>
+                  {console.log(item,'items in side bar')
+                  }
+                  <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                     {item?.rateCardName}
                   </td>
+                  
                 </tr>
               );
             })}
