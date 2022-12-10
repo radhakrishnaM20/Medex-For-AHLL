@@ -1,5 +1,5 @@
 import ordersService from "../../services/orders.service";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
@@ -166,7 +166,7 @@ const EmiApprovalDashboard = () => {
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
                       >
-                        {order?.status ? order?.status : `New Visit`}
+                        {order?.status ? medexOrderStatusDisplayName(order?.status) : `New Visit`}
                       </p>{" "}
                     </td>
                     <td

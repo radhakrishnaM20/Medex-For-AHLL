@@ -111,7 +111,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
     case MedexOrderStatus.PENDING:
       return "Pending";
     case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
-      return "Pending Cancellation";
+      return "Pending Approval";
     case MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS:
       return "Pending Approval";
     case MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS:
