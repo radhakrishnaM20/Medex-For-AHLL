@@ -560,16 +560,7 @@ function MedeXAppShell({
                   {/* Profile dropdown */}
 
                   <Menu as="div" className="flex-shrink-0 relative ml-5">
-                    <div>
-                      <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
-                        <span className="sr-only">Open user menu</span>
-                        <img
-                          className="h-8 w-8 rounded-full"
-                          src={user.imageUrl}
-                          alt=""
-                        />
-                      </Menu.Button>
-                    </div>
+                   
                     <Transition
                       as={Fragment}
                       enter="transition ease-out duration-100"

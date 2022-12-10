@@ -1,7 +1,7 @@
 
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
 import { paginateIndex } from "./ReUsableFunctions";
@@ -190,7 +190,7 @@ function CancellationOrdersDashboard() {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {order?.status ? order?.status : `New Visit`}
+                          {order?.status ? medexOrderStatusDisplayName(order?.status) : `New Visit`}
                         </p>{" "}
                       </td>
                       <td
@@ -251,7 +251,7 @@ function CancellationOrdersDashboard() {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {order?.status ? order?.status : `New Visit`}
+                          {order?.status ? medexOrderStatusDisplayName(order?.status) : `New Visit`}
                         </p>{" "}
                       </td>
                       <td

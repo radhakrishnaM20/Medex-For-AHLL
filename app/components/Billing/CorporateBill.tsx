@@ -469,10 +469,9 @@ const CorporateBill = () => {
         let orderId = res?.data?.orderId;
 
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100),
-          console.log(paymentOrderCreate.checkoutAmount, dueAmount, partialAmount, `paymentOrderCreate11`);
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`;
+        (paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100)
 
         if (!apiSchemaData?.checkoutId) {
           console.log(paymentOrderCreate, "paymentOrderCreate1");
