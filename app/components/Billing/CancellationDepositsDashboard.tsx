@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DepositStatus } from "../../models/MedexOrder";
+import { DepositStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
@@ -157,7 +157,7 @@ export const CancellationDepositsDashboard = () => {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {deposit?.depositStatus}
+                          {medexOrderStatusDisplayName(deposit?.depositStatus)}
                         </p>{" "}
                       </td>
                       <td

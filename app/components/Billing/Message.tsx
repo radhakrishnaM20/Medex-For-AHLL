@@ -22,22 +22,22 @@ const Message = ({
   // const [refundTo, setRefundTo] = useState("");
   // const [loading, setLoading] = useState(false);
 
-  const loggedInUserPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+  // const loggedInUserPreferences: any = useAppSelector(
+  //   (state: any) => state.preferences
+  // );
 
-  let preference: any = "";
-  console.log("loggedInUserPreferences", loggedInUserPreferences);
-  if (
-    loggedInUserPreferences === undefined ||
-    loggedInUserPreferences === null ||
-    JSON.stringify(loggedInUserPreferences) === "{}"
-  ) {
-  } else {
-    preference = loggedInUserPreferences?.find(
-      (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-    );
-  }
+  // let preference: any = "";
+  // console.log("loggedInUserPreferences", loggedInUserPreferences);
+  // if (
+  //   loggedInUserPreferences === undefined ||
+  //   loggedInUserPreferences === null ||
+  //   JSON.stringify(loggedInUserPreferences) === "{}"
+  // ) {
+  // } else {
+  //   preference = loggedInUserPreferences?.find(
+  //     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
+  //   );
+  // }
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);

@@ -325,76 +325,76 @@ console.log(cancelledItems,`cancelledItems123`)
     }
     setTableItemData(tableData);
   };
-  const checkBoxHandler = (e: any, context: any, idx: any) => {
-    if (e.target.checked) {
-      if (
-        cancelledItems?.some((items: any) => {
-          items.itemId === context?.itemId;
-        }).length === 0
-      ) {
-        cancelledItems.push(context);
-      } else if (cancelledItems.length === 0) {
-        cancelledItems.push(context);
-      }
-      const objcount = cancelledItems?.some((items: any) => {
-        items.itemId === context?.itemId;
-      });
+  // const checkBoxHandler = (e: any, context: any, idx: any) => {
+  //   if (e.target.checked) {
+  //     if (
+  //       cancelledItems?.some((items: any) => {
+  //         items.itemId === context?.itemId;
+  //       }).length === 0
+  //     ) {
+  //       cancelledItems.push(context);
+  //     } else if (cancelledItems.length === 0) {
+  //       cancelledItems.push(context);
+  //     }
+  //     const objcount = cancelledItems?.some((items: any) => {
+  //       items.itemId === context?.itemId;
+  //     });
 
-      cancelledItems?.map((cancelItem: any) => {
-        if (cancelItem.itemId === context.itemId) {
-          cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
-          // cancelItem.cancelRequestRaised = true;
-          cancelItem.orderId = ApiData?.orderId;
-        }
-      });
+  //     cancelledItems?.map((cancelItem: any) => {
+  //       if (cancelItem.itemId === context.itemId) {
+  //         cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
+  //         // cancelItem.cancelRequestRaised = true;
+  //         cancelItem.orderId = ApiData?.orderId;
+  //       }
+  //     });
 
-      tableItemData?.map((allItems: any) => {
-        if (allItems?.itemId === context?.itemId) {
-          allItems.status = LineItemStatus.CANCEL_REQUESTED;
-        }
-      });
-    } else {
-      cancelledItems?.map((cancelleditem: any) => {
-        // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
-        if (cancelleditem?.itemId === context?.itemId) {
-          // alert('hello');
-          //   cancelleditem.cancelRequestRaised = false;
-          cancelleditem.status = LineItemStatus.CREATED;
-          console.log(cancelledItems, "cancelItem");
-        }
-      });
+  //     tableItemData?.map((allItems: any) => {
+  //       if (allItems?.itemId === context?.itemId) {
+  //         allItems.status = LineItemStatus.CANCEL_REQUESTED;
+  //       }
+  //     });
+  //   } else {
+  //     cancelledItems?.map((cancelleditem: any) => {
+  //       // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
+  //       if (cancelleditem?.itemId === context?.itemId) {
+  //         // alert('hello');
+  //         //   cancelleditem.cancelRequestRaised = false;
+  //         cancelleditem.status = LineItemStatus.CREATED;
+  //         console.log(cancelledItems, "cancelItem");
+  //       }
+  //     });
 
-      tableItemData?.map((allItems: any) => {
-        if (allItems?.itemId === context?.itemId) {
-          allItems.status = LineItemStatus.CREATED;
-        }
-      });
+  //     tableItemData?.map((allItems: any) => {
+  //       if (allItems?.itemId === context?.itemId) {
+  //         allItems.status = LineItemStatus.CREATED;
+  //       }
+  //     });
 
-      // console.log(cancelledItems, "table item data out func");
-    }
-    // setCancelledItems([...cancelledItems]);
+  //     // console.log(cancelledItems, "table item data out func");
+  //   }
+  //   // setCancelledItems([...cancelledItems]);
 
-    setTableItemData([...tableItemData]);
-    console.log("tableitem data check at cancel progress", tableItemData);
+  //   setTableItemData([...tableItemData]);
+  //   console.log("tableitem data check at cancel progress", tableItemData);
 
-    // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
-    //   tableItemData?.map((item: any) => {
-    //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.CANCEL_REQUESTED
-    //     setTableItemData([...tableItemData])
-    //   })
+  //   // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+  //   //   tableItemData?.map((item: any) => {
+  //   //     item.cancelRequestRaised = true;
+  //   //     item.status === LineItemStatus.CANCEL_REQUESTED
+  //   //     setTableItemData([...tableItemData])
+  //   //   })
 
-    // }
+  //   // }
 
-    // else if(e.target.unChecked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
-    //   alert("check")
-    //   tableItemData?.map((item: any) => {
-    //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.CREATED
-    //     setTableItemData([...tableItemData])
-    //   })
-    // }
-  };
+  //   // else if(e.target.unChecked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+  //   //   alert("check")
+  //   //   tableItemData?.map((item: any) => {
+  //   //     item.cancelRequestRaised = true;
+  //   //     item.status === LineItemStatus.CREATED
+  //   //     setTableItemData([...tableItemData])
+  //   //   })
+  //   // }
+  // };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
@@ -576,7 +576,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -930,7 +930,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >

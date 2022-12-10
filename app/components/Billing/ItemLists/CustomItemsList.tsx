@@ -521,7 +521,7 @@ const CustomItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-gray-100 divide-y divide-gray-200">
+                <tbody className="bg-onPrimary divide-y divide-gray-200">
                   
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
@@ -530,7 +530,7 @@ const CustomItemsList = ({
                       return (
                         <tr
                           key={idx}
-                          className="bg-gray-100"
+                          className="bg-onPrimary"
                           // {
                           //   (ApiData?.status === MedexOrderStatus.OPEN ||
                           //     ApiData?.status === MedexOrderStatus.NEW) &&

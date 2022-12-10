@@ -15,6 +15,7 @@ import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import Reports from "../../components/Billing/Reports";
+import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -402,9 +403,7 @@ export default function MedexUid() {
         );
       case TabNames.Appointments:
         return (
-          <div className="divide-y divide-gray-200 bg-white px-6 py-4 text-sm font-medium text-500 text-center">
-            No Data Available
-          </div>
+         <AppointmentPanel  medexUser={medexUser}/>
         );
         case TabNames.Prescriptions :
           return(
