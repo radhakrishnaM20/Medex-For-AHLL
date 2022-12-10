@@ -14,6 +14,7 @@ import { MedexUser } from "../../models/medexUser";
 import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
+import Reports from "../../components/Billing/Reports";
 
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -21,6 +22,7 @@ class TabNames {
   static DEPOSITS = "Deposits";
   static Wallet = "Wallet";
   static Appointments = "Appointments";
+  static Prescriptions = "Prescriptions";
 }
 
 export default function MedexUid() {
@@ -76,6 +78,7 @@ export default function MedexUid() {
     { name: TabNames.DEPOSITS, href: "#", current: false },
     // { name: TabNames.Wallet, href: '#', current: false },
     { name: TabNames.Appointments, href: "#", current: false },
+    { name: TabNames.Prescriptions, href: "#", current: false },
   ]);
 
   const [medexUser, setMedexUser] = useState<MedexUser | null>();
@@ -403,6 +406,10 @@ export default function MedexUid() {
             No Data Available
           </div>
         );
+        case TabNames.Prescriptions :
+          return(
+            <Reports />
+          )
     }
   };
 
