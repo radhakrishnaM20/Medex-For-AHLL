@@ -48,7 +48,7 @@ const HomePage = () => {
                                 <section aria-labelledby="announcements-title" className="py-4 overflow-y-auto">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
-                                            <h2 className="text-base font-medium text-gray-900" id="announcements-title">
+                                            <h2 className="text-lg font-extrabold text-gray-900" id="announcements-title">
                                                 Announcements
                                             </h2>
                                             <div className="flow-root mt-6">
@@ -56,14 +56,14 @@ const HomePage = () => {
                                                     {announcements.map((announcement) => (
                                                         <li key={announcement.id} className="py-5">
                                                             <div className="relative focus-within:ring-2 focus-within:ring-cyan-500">
-                                                                <h3 className="text-sm font-semibold text-gray-800">
+                                                                <h3 className="text-sm font-bold text-gray-800">
                                                                     <a href={announcement.href} className="hover:underline focus:outline-none">
                                                                         {/* Extend touch target to entire panel */}
                                                                         <span className="absolute inset-0" aria-hidden="true" />
                                                                         {announcement.title}
                                                                     </a>
                                                                 </h3>
-                                                                <p className="mt-1 text-sm text-gray-600 line-clamp-2">{announcement.preview}</p>
+                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement.preview}</p>
                                                             </div>
                                                         </li>
                                                     ))}

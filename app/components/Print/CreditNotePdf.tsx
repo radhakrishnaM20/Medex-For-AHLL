@@ -31,14 +31,13 @@ const CreditNotePdf = ({
 
   useEffect(() => {
     const data = creditNoteService
-      .creditnoteByOrderId(
-        orderId ? orderId : creditNoteID,
-        // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
+      .getCreditNoteByCrditNoteId(
+         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+         creditNoteID,
       )
       .then((response) => {
         console.log(response?.data?.CreditNote, "response for credit not id");
-        setCreditNote({ ...response?.data?.CreditNote });
+        setCreditNote( response?.data?.CreditNote);
       })
 
       .catch((err) => {
@@ -67,6 +66,7 @@ const CreditNotePdf = ({
     }
   }, [downloadCreditNote, open]);
 
+  console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
 
   const sendWindowUrl = async () => {
@@ -102,37 +102,37 @@ const CreditNotePdf = ({
 
   var a = [
     "",
-    "one ",
-    "two ",
-    "three ",
-    "four ",
-    "five ",
-    "six ",
-    "seven ",
-    "eight ",
-    "nine ",
-    "ten ",
-    "eleven ",
-    "twelve ",
-    "thirteen ",
-    "fourteen ",
-    "fifteen ",
-    "sixteen ",
-    "seventeen ",
-    "eighteen ",
-    "nineteen ",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
   ];
   var b = [
     "",
     "",
-    "twenty",
-    "thirty",
-    "forty",
-    "fifty",
-    "sixty",
-    "seventy",
-    "eighty",
-    "ninety",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
   ];
 
   function inWords(num: any) {
