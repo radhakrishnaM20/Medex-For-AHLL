@@ -23,7 +23,7 @@ class TabNames {
   static DEPOSITS = "Deposits";
   static Wallet = "Wallet";
   static Appointments = "Appointments";
-  static Prescriptions = "Prescriptions";
+  static Reports = "Reports";
 }
 
 export default function MedexUid() {
@@ -79,7 +79,7 @@ export default function MedexUid() {
     { name: TabNames.DEPOSITS, href: "#", current: false },
     // { name: TabNames.Wallet, href: '#', current: false },
     { name: TabNames.Appointments, href: "#", current: false },
-    { name: TabNames.Prescriptions, href: "#", current: false },
+    { name: TabNames.Reports, href: "#", current: false },
   ]);
 
   const [medexUser, setMedexUser] = useState<MedexUser | null>();
@@ -405,7 +405,7 @@ export default function MedexUid() {
         return (
          <AppointmentPanel  medexUser={medexUser}/>
         );
-        case TabNames.Prescriptions :
+        case TabNames.Reports :
           return(
             <Reports />
           )
