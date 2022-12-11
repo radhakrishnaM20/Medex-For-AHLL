@@ -104,37 +104,37 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   var a = [
     "",
-    "one ",
-    "two ",
-    "three ",
-    "four ",
-    "five ",
-    "six ",
-    "seven ",
-    "eight ",
-    "nine ",
-    "ten ",
-    "eleven ",
-    "twelve ",
-    "thirteen ",
-    "fourteen ",
-    "fifteen ",
-    "sixteen ",
-    "seventeen ",
-    "eighteen ",
-    "nineteen ",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
   ];
   var b = [
     "",
     "",
-    "twenty",
-    "thirty",
-    "forty",
-    "fifty",
-    "sixty",
-    "seventy",
-    "eighty",
-    "ninety",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
   ];
 
   function inWords(num: any) {
@@ -379,64 +379,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               </div>
             </div>
           </div>
-          {/* <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Name</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.fullName}
-            </div>
-            <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.invoiceDisplayId}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-serif font-semibold text-s">Age/Gender</div>
-            <div className="text-s font-serif">
-              : {epochAge} / {invoiceData?.customerInfo?.gender}{" "}
-            </div>
-            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
-            <div className="text-s font-serif">
-              : {dateNew(invoiceData?.createdAt)}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Contact No</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.phone}
-            </div>
-            <div className="font-semibold text-s font-serif">Referred by</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {invoiceData?.referralInfo?.referrerType == "Doctor"
-                ? invoiceData?.referralInfo?.referrerName
-                : "--"}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Address</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.address}
-            </div>
-            <div className="font-semibold text-s font-serif">Center</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.facilityInfo?.facilityName}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">UHID</div>
-            <div className="text-s font-serif">
-              : {invoiceData?.customerInfo?.appUserDisplayId}
-            </div>
-            <div className="font-semibold text-s font-serif">
-              Emp No/Auth Code
-            </div>
-            <div className="text-s font-serif">
-              :{" "}
-              {invoiceData?.employerInfo?.employeeId
-                ? invoiceData?.employerInfo?.employeeId
-                : "--"}
-            </div>
-          </div> */}
           <div>
             <table className="w-full ">
               <thead className="p-3 border-t-2 border-b-2 border-gray-800">
@@ -670,18 +612,20 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
-                    <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
-                      Amount Paid
-                    </div>
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Total Discount
                     </div>
+                    <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
+                      Amount Paid
+                    </div>
+                    
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
-                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                    {localTotalPaidAmount - localTotalPaidAmount ? <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Due
-                    </div>
+                    </div> : null}
+                    
                   </div>
                   <div className="ml-2">
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
@@ -696,9 +640,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
-                    <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                      :
-                    </div>
+                    
                   </div>
                   <div>
                     <div className="text-s font-serif text-gray-600 ml-4">
@@ -707,17 +649,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                         : "--"}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
-                    </div>
-                    <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
+                    
                     <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount - localTotalPaidAmount}
+                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
+                    {localTotalPaidAmount - localTotalPaidAmount ? <div className="text-s font-serif text-gray-600 ml-4">
+                      {localTotalPaidAmount - localTotalPaidAmount}
+                    </div> : null}
+                    
                   </div>
                 </div>
                 {/* <div className="text-s font-serif font-bold text-gray-800 font-serif">
