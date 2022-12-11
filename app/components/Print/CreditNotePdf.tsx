@@ -9,11 +9,14 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import {createContext, useContext } from "react";
+
 
 const CreditNotePdf = ({
   downloadCreditNote,
   setDownloadCreditNote,
   creditNoteID,
+  selectedCreditNoteItemId
 }: any) => {
   const [creditNote, setCreditNote] = useState<any>();
   const [loading, setLoading] = useState(false);
@@ -28,15 +31,19 @@ const CreditNotePdf = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+   //creditNoteID = router?.query?.orderId
+    console.log(selectedCreditNoteItemId,localStorage,'creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID');
+   
+
 
   useEffect(() => {
     const data = creditNoteService
       .getCreditNoteByCrditNoteId(
          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-         creditNoteID,
+         creditNoteID ? creditNoteID : router?.query?.creditNoteIdDup,
       )
       .then((response) => {
-        console.log(response?.data?.CreditNote, "response for credit not id");
+        //console.log(response,creditNoteID,loggedInUser?.decodedTokenInfo?.facility?.facilityId, "response for credit not id asdf");
         setCreditNote( response?.data?.CreditNote);
       })
 
@@ -64,7 +71,7 @@ const CreditNotePdf = ({
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  }, [downloadCreditNote, open]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,downloadCreditNote, open,selectedCreditNoteItemId]);
 
   console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
@@ -207,6 +214,7 @@ const CreditNotePdf = ({
 
   return (
     <>
+
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
@@ -337,64 +345,6 @@ const CreditNotePdf = ({
               </div>
             </div>
           </div>
-          {/* <div className="grid grid-cols-4 gap-4 mt-2">
-            <div className="font-semibold text-s font-serif">Name</div>
-            <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.fullName}
-            </div>
-            <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">
-              : {creditNote?.creditNoteDisplayId}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-serif font-semibold text-s">Age/Gender</div>
-            <div className="text-s font-serif">
-              : {epochAge} / {creditNote?.customerInfo?.gender}{" "}
-            </div>
-            <div className="font-semibold text-s font-serif">Created Date</div>
-            <div className="text-s font-serif">
-              : {dateNew(creditNote?.createdAt)}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Contact No</div>
-            <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.phone}
-            </div>
-            <div className="font-semibold text-s font-serif">Referred by</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {creditNote?.referralInfo?.referrerType == "Doctor"
-                ? creditNote?.referralInfo?.referrerName
-                : "--"}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Address</div>
-            <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.address}
-            </div>
-            <div className="font-semibold text-s font-serif">Center</div>
-            <div className="text-s font-serif">
-              : {creditNote?.facilityInfo?.facilityName}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">UHID</div>
-            <div className="text-s font-serif">
-              : {creditNote?.customerInfo?.appUserDisplayId}
-            </div>
-            <div className="font-semibold text-s font-serif">
-              Emp No/Auth Code
-            </div>
-            <div className="text-s font-serif">
-              :{" "}
-              {creditNote?.employerInfo?.employeeId
-                ? creditNote?.employerInfo?.employeeId
-                : "--"}
-            </div>
-          </div> */}
           <div>
             <table className="w-full">
               <thead className=" border-t-2 border-b-2 border-gray-800">
@@ -419,6 +369,9 @@ const CreditNotePdf = ({
               </thead>
               <tbody>
                 {creditNote?.lineItems?.map((item: any, index: number) => (
+                  item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
+
+                  ?
                   <tr key={index}>
                     <td
                       className={
@@ -475,6 +428,8 @@ const CreditNotePdf = ({
                       {item?.totalAfterDiscount ? item?.totalAfterDiscount : "--"}
                     </td>
                   </tr>
+                  :
+                  null
                 ))}
               </tbody>
             </table>
