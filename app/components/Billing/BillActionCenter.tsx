@@ -11,6 +11,7 @@ import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
+import ValueTransferModal from "./ValueTransferModal";
 import router, { Router, useRouter } from "next/router";
 import moment from "moment";
 import DailogBox from "./DailogBox";
@@ -1774,16 +1775,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         </div>
       </Modal>
 
-      <Modal
-        title="Estimate"
+      <ValueTransferModal
+        title="ValueTransfer"
         onClose={() => setValueTransferModal(false)}
         show={valueTransferModal}
       >
         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
-            <h5 className="text-md leading-6 font-medium text-gray-900">
-              Select Correct Package
-            </h5>
+            <h2 className="text-md leading-6 font-large  text-gray-900">
+              Select Correct Agreement and Package
+            </h2>
           </div>
 
            <ValueTransferBillInfo
@@ -1803,7 +1804,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
 
           
         </div>
-      </Modal>
+      </ValueTransferModal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">

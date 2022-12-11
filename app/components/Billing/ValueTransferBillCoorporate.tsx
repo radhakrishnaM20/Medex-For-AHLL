@@ -379,12 +379,12 @@ const ValueTransferBillInfo = ({
                 />
               </div>
             {/* ) : ( */}
-              <label
+              {/* <label
                 htmlFor="country"
                 className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
               >
                 {apiData?.agreementInfo.agreementName}
-              </label>
+              </label> */}
             {/* )} */}
             {selectedAgreement ? (
               <div>
@@ -541,10 +541,10 @@ const ValueTransferBillInfo = ({
             ""
           )} */}
         </div>
-        <div className="flex-col col-start-2 col-span-3">
+        {/* <div className="flex-col col-start-2 col-span-3"> */}
         {/* {apiData?.status === MedexOrderStatus.NEW ||
             apiData?.status === MedexOrderStatus.OPEN ? null : ( */}
-            <div className="ml-24 col-start-2 col-span-3">
+            {/* <div className="ml-24 col-start-2 col-span-3">
               <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
                 {apiData?.supportedDocuments?.map((uploadedFile: any) => (
                   <div
@@ -562,14 +562,14 @@ const ValueTransferBillInfo = ({
                         <span className="absolute inset-0" aria-hidden="true" />
                         <p className="text-sm break-normal font-medium text-indigo-900">{uploadedFile?.documentName}</p>
                         {/* <p className="truncate text-sm text-gray-500">{person.role}</p> */}
-                      </a>
+                      {/* </a>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                  </div> */}
+                {/* ))} */}
+              {/* </div>
+            </div> */} 
           {/* )} */}
-          </div>
+          {/* </div> */}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
