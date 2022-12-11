@@ -1,7 +1,7 @@
 
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
 import { paginateIndex } from "./ReUsableFunctions";
@@ -82,62 +82,62 @@ function CancellationOrdersDashboard() {
       <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="min-w-full divide-y bg-[#d5dfd5] divide-gray-200">
+            <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     S.No
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     OrderId
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     OPEN DATE
                   </th>
 
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                   >
                     Customer Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     Mobile NO
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     OrderPrice
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     Type
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     Order Status
                   </th>
 
                   <th
                     colSpan={3}
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
                     Actions
                   </th>
@@ -190,7 +190,7 @@ function CancellationOrdersDashboard() {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {order?.status ? order?.status : `New Visit`}
+                          {order?.status ? medexOrderStatusDisplayName(order?.status) : `New Visit`}
                         </p>{" "}
                       </td>
                       <td
@@ -251,7 +251,7 @@ function CancellationOrdersDashboard() {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {order?.status ? order?.status : `New Visit`}
+                          {order?.status ? medexOrderStatusDisplayName(order?.status) : `New Visit`}
                         </p>{" "}
                       </td>
                       <td

@@ -217,10 +217,12 @@ const RetailItemsList = ({
       // });
       
       if (
-        cancelledItems?.some((value: any) => value.itemId === context?.itemId)
+        cancelledItems?.some((value: any) => value.itemId === context?.itemId && 
+        value?.rateCardInfo?.rateCardId === context?.rateCardInfo?.rateCardId)
       ) {
         cancelledItems.map((cancelItem: any) => {
-          if (cancelItem?.itemId === context?.itemId) {
+          if (cancelItem?.itemId === context?.itemId && 
+            cancelItem?.rateCardInfo?.rateCardId === context?.rateCardInfo?.rateCardId) {
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
           }
@@ -243,7 +245,8 @@ const RetailItemsList = ({
       // setCancelledItems([...cancelledItems]);
     } else {
       cancelledItems.map((cancelItem: any) => {
-        if (cancelItem?.itemId === context?.itemId) {
+        if (cancelItem?.itemId === context?.itemId && 
+          cancelItem?.rateCardInfo?.rateCardId === context?.rateCardInfo?.rateCardId) {
           context.status = LineItemStatus.CREATED;
           context.cancelRequestRaised = false;
         }

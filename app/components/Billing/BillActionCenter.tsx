@@ -359,7 +359,8 @@ const BillActionCenter = ({
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId && cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
+          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
+           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -1468,8 +1469,16 @@ const BillActionCenter = ({
     // setApiSchemaData(ApiData);
     updateHandler();
   };
+
+  
+  console.log(ApiData, "check status for custom");
+
+  const fullFillmentModel = () => {
+    console.log("Popup window");
+  };
+
   const createCorporateOrder = () => {
-    console.log(ApiData);
+    console.log(ApiData, "api data corporate bill");
     if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
       let openDate = moment(new Date()).unix();
       (ApiData.openInfo.openedAt = openDate),
@@ -1484,7 +1493,8 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
+          // router.push("./openBill ");
+           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1500,18 +1510,15 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
     }
-  };
-  console.log(ApiData, "check status for custom");
-
-  const fullFillmentModel = () => {
-    console.log("Popup window");
   };
 
   const popupModel = () => {
@@ -1704,7 +1711,7 @@ const BillActionCenter = ({
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
-            <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
               <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
             </dd>
           </div>
@@ -2014,7 +2021,7 @@ const BillActionCenter = ({
                   ) : null}
                 </div>
               ) : null}
-              {ApiData?.status === MedexOrderStatus.CLOSED ||
+              {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                   ApiData?.totalAfterDiscount === paidAmount) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
@@ -2030,7 +2037,7 @@ const BillActionCenter = ({
                     Full Fillment
                   </button>
                 </div>
-              ) : null}
+              ) : null} */}
 
               {hidecancel &&
                 (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
