@@ -24,13 +24,17 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
-
+import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
+import { ordersSchema } from "../../schemaFiles/orders";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
   static EMI_APPROVAL = "EMI Approval";
 }
 
+
+
+const apiSchemaFormat = ordersSchema;
 const checkoutOptions = [
   {
     title: CheckoutType.CHECKOUT,
@@ -66,15 +70,17 @@ const BillActionCenter = ({
   partialPayHandler,
   hidecancel,
   setHideCancel,
-  setApiSchemaData,
   tableItemData,
+  setTableItemData,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
   setOpenCommentBox,
   approveCustomOrder,
   checkoutHide,
+  
   documentsRequired,
+  setDocumentsRequired,
   orderID,
   cancelledItems,
   setCancelledItems,
@@ -84,11 +90,17 @@ const BillActionCenter = ({
   invoiceApiData,
   setInvoiceApiData,
 }: any) => {
+  const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
+  const [billInstructions, setBillInstructions] = useState("");
+// const [documentsRequired, setDocumentsRequired] = useState(false);
+const [selectedAgreement, setSelectedAgreement] = useState("");
+// const [tableItemData, setTableItemData] = useState([]);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [showModal, setShowModal] = useState(false);
+  const [valueTransferModal,setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
@@ -277,6 +289,10 @@ const BillActionCenter = ({
   };
 
   useEffect(() => {
+
+
+
+    
     if (printEstimateRoutingStatus) {
       window.open(
         `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
@@ -1757,6 +1773,37 @@ const BillActionCenter = ({
           </div> */}
         </div>
       </Modal>
+
+      <Modal
+        title="Estimate"
+        onClose={() => setValueTransferModal(false)}
+        show={valueTransferModal}
+      >
+        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          <div className="px-4 py-4">
+            <h5 className="text-md leading-6 font-medium text-gray-900">
+              Select Correct Package
+            </h5>
+          </div>
+
+           <ValueTransferBillInfo
+                  apiData={apiSchemaData}
+                  setTableItemData={setTableItemData}
+                  tableItemData={tableItemData}
+                  setSelectedAgreement={setSelectedAgreement}
+                  selectedAgreement={selectedAgreement}
+                  setApiSchemaData={setApiSchemaData}
+                  documentsRequired={documentsRequired}
+                  setDocumentsRequired={setDocumentsRequired}
+                  setBillInstructions={setBillInstructions}
+                  billInstructions={billInstructions}
+                  />
+
+         
+
+          
+        </div>
+      </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
@@ -2181,15 +2228,6 @@ const BillActionCenter = ({
                 </div>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED ? (
-                <button
-                  onClick={() => valueTransfer()}
-                  type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Value Transfer
-                </button>
-              ) : null}
 
               {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
@@ -2262,6 +2300,19 @@ const BillActionCenter = ({
               ) : null}
             </div>
           ) : null}
+
+          {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
+              {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
+                      
+                <button
+                  onClick={() => setValueTransferModal(true)}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Value Transfer
+                </button>
+              ) : null}
         </div>
       </div>
       <div>
