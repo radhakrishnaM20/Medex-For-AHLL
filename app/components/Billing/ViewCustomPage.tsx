@@ -35,6 +35,7 @@ import communicationService from "../../services/communication.service";
 import checkoutService from "../../services/checkout.service";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const initialValues = {
   clientType: "",
@@ -434,17 +435,23 @@ const ViewCustomPage = () => {
           )?.preferenceInfo?.isDiscountEnabled &&
             medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-          )
+
+        // setEmailConfiguration(
+        //   await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+        //   )
+        // );
+        const callingPreference = await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
         );
+        setEmailConfiguration(callingPreference);
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
       console.log(error.message);
     }
   };
+  console.log("email check in custom", emailConfiguration)
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -477,7 +484,7 @@ const ViewCustomPage = () => {
         <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
         <br />
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href='http://localhost:3000/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -488,7 +495,7 @@ const ViewCustomPage = () => {
         border-radius: 10px;
         margin: 4px 2px;
         cursor: pointer;">Approve</a>
-        <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -579,7 +586,7 @@ const ViewCustomPage = () => {
               <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
             </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -590,7 +597,7 @@ const ViewCustomPage = () => {
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href='http://localhost:3000/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -654,6 +661,7 @@ const ViewCustomPage = () => {
 
         let email = "";
         console.log(apiSchemaData?.orderType, "OrdertypeInBill");
+        
         email =
           apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
             ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
@@ -675,7 +683,6 @@ const ViewCustomPage = () => {
         console.log(
           email,
           emailConfiguration,
-          finalTemplateData,
           "order cancellation email triggering"
         );
 
@@ -691,6 +698,7 @@ const ViewCustomPage = () => {
           ],
         };
         communicationService.sendEmail(emailBody);
+       console.log("custom mail sent", emailBody )
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
