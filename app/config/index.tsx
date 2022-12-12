@@ -1,10 +1,10 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   getAudience() {
     return process.env.NEXT_PUBLIC_MEDEX_AUDIENCE;
   }
-  
+
   getAuth0Connection() {
     return process.env.NEXT_PUBLIC_AUTH0_CONNECTION;
   }
@@ -59,6 +59,9 @@ class CONFIG {
         referrals: {
           listReferrals: "referrals"
         },
+        facilities: {
+          getFacilities: "facilities"
+        },
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -75,14 +78,15 @@ class CONFIG {
         addresses: {
           postal_locations: "masters/postal_locations/search"
         }
+
       },
     };
   }
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //url: "http://localhost:3002",      
+      // url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      url: "http://localhost:3002",      
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -93,7 +97,10 @@ class CONFIG {
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
         },
-       
+        leads: {
+          createLead: 'leads/create',
+          leadsList:""
+        },
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",
@@ -114,7 +121,7 @@ class CONFIG {
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
-          updateInvoice:"invoices/updateInvoice/order",
+          updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
         },

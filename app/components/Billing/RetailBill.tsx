@@ -1426,13 +1426,17 @@ const RetailBill = () => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    localStorage.setItem("items", items);
+    console.log(items?.sku?.skuType,items?.skuType,`consultationData?.sku?.skuType`)
+
+    // localStorage.setItem("items", items);
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
-      items?.sku?.skuType;
+      // items?.sku?.skuType;
       return;
     }
+    console.log(items?.sku?.skuType,items?.skuType, consultationData?.sku?.skuType,`consultationData?.sku?.skuType`)
+
 
     let indx = 0;
     let itemStatus: boolean = false;
@@ -1630,7 +1634,7 @@ const RetailBill = () => {
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,
-        itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
+        itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
         serviceType: items?.sku?.serviceType
           ? items?.sku?.serviceType
           : items?.serviceType,
@@ -1706,11 +1710,13 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
-      if (items?.sku?.skuType === Sku_Type.CONSULTATION ) {
+      if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION ) {
+       
         lineItemsSchema.itemType = consultationData?.sku?.skuType;
         lineItemsSchema.itemId = consultationData?.sku?.skuId;
         lineItemsSchema.itemName = consultationData?.sku?.skuName;
       }
+
       if (items?.sku?.skuType === Sku_Type.PACKAGE) {
         let inclusions: any = [];
         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
@@ -1858,9 +1864,12 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiSchemaData);
       tableItemData.push(lineItemsSchema);
+
     }
     setTableItemData([...tableItemData]);
+    console.log(tableItemData,`tableItemDatatableItemData`)
     return tableItemData;
+
   };
 
   const orderData = async (objOrderId) => {

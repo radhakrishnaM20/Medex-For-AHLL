@@ -7,7 +7,7 @@ const LeadActionCenter = () => {
     
     return (
         <>
-                        <div>
+                        <div className="justify-end">
                             <button
                                 type="submit"
                                 // onClick={(e) => ReviewButtonHandler()}

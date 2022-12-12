@@ -26,6 +26,7 @@ const CustomerInfo = {
     facilityId: "",
     facilityName:"",
   }
+
   const CareProviderInfo = {
     careProviderId: "",
     careProviderName: "",
@@ -42,18 +43,12 @@ const CustomerInfo = {
     careProviderInfo: CareProviderInfo,
   }
 export const LeadsSchema = {
-    leadId: "",
-    clientId: "",
-
     leadSource:"" ,
     leadStatus: "",
     lineItems: [],   
-
     customerInfo: CustomerInfo,
-
     facilityInfo: FacilityInfo, // preferred facility of customer
-
-    sourceFacility: FacilityInfo,//Lead generated facility
+    // sourceFacility: sourceFacilityInfo,//Lead generated facility
 
 }
 

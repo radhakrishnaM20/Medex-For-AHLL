@@ -20,25 +20,25 @@ const patientInfo = ({ patientDetails }: any) => {
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Customer Identifier</dt>
           <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex underline">
-            {/* <button onClick={() => Router.push(`/customer/${customerDetails?.customerInfo?.medexUid}`)}>
-              {customerDetails?.customerInfo?.appUserDisplayId
-                ? customerDetails?.customerInfo?.appUserDisplayId
-                : customerDetails?.customerInfo?.uhid}
-            </button> */}
+            <button onClick={() => Router.push(`/customer/${patientDetails?.customerInfo?.medexUid}`)}>
+              {patientDetails?.customerInfo?.appUserDisplayId
+                ? patientDetails?.customerInfo?.appUserDisplayId
+                : patientDetails?.customerInfo?.uhid}
+            </button>
           </dd>
         </div>
 
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Contact Info</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            {/* +91 {customerDetails?.customerInfo?.phone} | {customerDetails?.customerInfo?.email} */}
+            +91 {patientDetails?.customerInfo?.phone} | {patientDetails?.customerInfo?.email}
           </dd>
         </div>
 
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Address</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            {/* {customerDetails?.customerInfo?.address} */}
+            {patientDetails?.customerInfo?.address}
             </dd>
         </div>
       </div>
