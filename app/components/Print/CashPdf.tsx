@@ -111,37 +111,37 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }, [download, open]);
   var a = [
     "",
-    "one ",
-    "two ",
-    "three ",
-    "four ",
-    "five ",
-    "six ",
-    "seven ",
-    "eight ",
-    "nine ",
-    "ten ",
-    "eleven ",
-    "twelve ",
-    "thirteen ",
-    "fourteen ",
-    "fifteen ",
-    "sixteen ",
-    "seventeen ",
-    "eighteen ",
-    "nineteen ",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
   ];
   var b = [
     "",
     "",
-    "twenty",
-    "thirty",
-    "forty",
-    "fifty",
-    "sixty",
-    "seventy",
-    "eighty",
-    "ninety",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
   ];
 
   function inWords(num: any) {
@@ -312,7 +312,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             <div className="mr-8 flex gap-8">
               <div>
-                <div className="font-semibold text-s font-serif">Bill No.</div>
+                <div className="font-semibold text-s font-serif">Receipt No.</div>
                 <div className="font-semibold text-s font-serif">
                   Bill/Reg Date
                 </div>

@@ -24,6 +24,9 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import CreditNoteModel from "../Print/CreditNoteModel";
+import EachCreditNote from "../Print/EachCreditNote";
+import creditNoteService from '../../services/creditNote.service';
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -88,6 +91,7 @@ const BillActionCenter = ({
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
+  const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -95,6 +99,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
+  const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   // const [blobUrl, setBlobUrl] = useState([]);
@@ -231,6 +236,8 @@ const BillActionCenter = ({
   // },
   //   0);
 
+  console.log(ApiData,"jsndhtdsbskk")
+
   refund =
     ApiData?.totalAmount - (paidAmount ? paidAmount / 100 : 0) - cancelledAmount < 0
       ? -(ApiData?.totalAmount - (paidAmount ? paidAmount / 100 : 0) - cancelledAmount)
@@ -253,6 +260,7 @@ const BillActionCenter = ({
       window.open(`/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`);
     }
     data();
+    creditNoteData();
 
   }, [router?.query?.orderId]);
 
@@ -275,6 +283,17 @@ const BillActionCenter = ({
       .catch((err) => {
         console.log(err);
       })};
+
+        const creditNoteData = () => {creditNoteService.creditnoteByOrderId(
+            orderId ? orderId : creditNoteID,
+            // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            authToken
+        ).then((response) => {
+            console.log(response?.data?.CreditNote, "response for credit not id");
+            setCreditNote([...response?.data?.CreditNote ]);
+          })};
+          console.log(creditNote, "djfeiubfuls")
+    
 
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
@@ -340,7 +359,8 @@ const BillActionCenter = ({
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId && cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
+          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
+           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -1473,8 +1493,8 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          // router.push("./openBill ");
+           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1490,7 +1510,8 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
           // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
@@ -1525,6 +1546,10 @@ const BillActionCenter = ({
       //`https://ahll.play.medeintegra.app/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}&creditNoteId=${creditNoteID}`
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
+  };
+
+  const openModel = () => {
+    setCreditNoteModelPopup(true);
   };
 
   return (
@@ -2042,7 +2067,7 @@ const BillActionCenter = ({
 
               {totalRefundedAmount > 0 ? (
                 <button
-                  onClick={canceRefund}
+                  onClick={openModel}
                   // style={{
                   //   // backgroundColor: disable ? "#6B7AA1" : "",
                   //   pointerEvents: "initial", // disable ? "none" : "initial",
@@ -2050,17 +2075,17 @@ const BillActionCenter = ({
                   // }}
                   type="submit"
                   className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                  Download Credit Note
+                  Credit Notes
                 </button>
               ) : null}
-              {totalRefundedAmount > 0 ? (
+              {/* {totalRefundedAmount > 0 ? (
                 <button
                   onClick={printCreditNote}
                   type="submit"
                   className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Print Credit Note
                 </button>
-              ) : null}
+              ) : null} */}
             </div>
           ) : null}
         </div>
@@ -2070,6 +2095,15 @@ const BillActionCenter = ({
       </div>
       <div>
         <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+      </div>
+      <div>
+        <CreditNoteModel
+        title="AddItem"
+        onClose={() => setCreditNoteModelPopup(false)}
+        show={creditNoteModelPopup}
+        >
+          <EachCreditNote creditNote={creditNote}/>
+        </CreditNoteModel>
       </div>
       <div>
         <CancelRemarksDialogBox

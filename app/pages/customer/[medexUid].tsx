@@ -16,6 +16,8 @@ import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import Reports from "../../components/Billing/Reports";
+import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -23,6 +25,7 @@ class TabNames {
   static DEPOSITS = "Deposits";
   static Wallet = "Wallet";
   static Appointments = "Appointments";
+  static Reports = "Reports";
 }
 
 export default function MedexUid() {
@@ -78,6 +81,7 @@ export default function MedexUid() {
     { name: TabNames.DEPOSITS, href: "#", current: false },
     // { name: TabNames.Wallet, href: '#', current: false },
     { name: TabNames.Appointments, href: "#", current: false },
+    { name: TabNames.Reports, href: "#", current: false },
   ]);
 
   const [medexUser, setMedexUser] = useState<MedexUser | null>();
@@ -418,10 +422,12 @@ export default function MedexUid() {
         );
       case TabNames.Appointments:
         return (
-          <div className="divide-y divide-gray-200 bg-white px-6 py-4 text-sm font-medium text-500 text-center">
-            No Data Available
-          </div>
+         <AppointmentPanel  medexUser={medexUser}/>
         );
+        case TabNames.Reports :
+          return(
+            <Reports />
+          )
     }
   };
 
