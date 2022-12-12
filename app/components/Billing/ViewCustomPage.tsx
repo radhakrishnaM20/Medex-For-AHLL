@@ -35,6 +35,7 @@ import communicationService from "../../services/communication.service";
 import checkoutService from "../../services/checkout.service";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const initialValues = {
   clientType: "",
@@ -450,6 +451,7 @@ const ViewCustomPage = () => {
       console.log(error.message);
     }
   };
+  console.log("email check in custom", emailConfiguration)
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
