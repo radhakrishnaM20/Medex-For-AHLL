@@ -434,11 +434,16 @@ const ViewCustomPage = () => {
           )?.preferenceInfo?.isDiscountEnabled &&
             medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-          )
+
+        // setEmailConfiguration(
+        //   await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+        //   )
+        // );
+        const callingPreference = await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
         );
+        setEmailConfiguration(callingPreference);
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
