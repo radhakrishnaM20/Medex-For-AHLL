@@ -3,18 +3,30 @@ import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 
 class LeadsService {
-  ordersConfig = configService.orders();
-  constructor() { }
+    ordersConfig = configService.orders();
+    constructor() { }
 
-  createLead(data: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.createLead}`,
-      data,
-    });
-  }
+    createLead(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.createLead}`,
+            data,
+        });
+    }
+    leadsList(data: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsList}?${data}`,
 
-  
+        });
+    }
+    getlead(leadId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.getLead}/${leadId}`,
+
+          });
+    }
 }
-  const leadsService = new LeadsService();
+const leadsService = new LeadsService();
 export default leadsService;

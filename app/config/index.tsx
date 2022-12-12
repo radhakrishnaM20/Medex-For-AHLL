@@ -85,8 +85,8 @@ class CONFIG {
 
   orders() {
     return {
-      // url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      url: "http://localhost:3002",      
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      // url: "http://localhost:3002",      
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -99,7 +99,8 @@ class CONFIG {
         },
         leads: {
           createLead: 'leads/create',
-          leadsList:""
+          leadsList: "leads/list",
+          getLead: "leads/get"
         },
         orders: {
           createOrder: "orders/create",

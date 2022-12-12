@@ -1,4 +1,4 @@
-import CreateLeads from "../../components/Leads/createLeads";
+import CreateLeads from "../../components/Leads/CreateLeads";
 
 
 

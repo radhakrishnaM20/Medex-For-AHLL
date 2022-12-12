@@ -124,7 +124,7 @@ const navigation = [
   },
   {
     name: "Leads",
-    href: "/leads",
+    href: "/leads/dashboard",
     icon: ReceiptRefundIcon,
     current: false,
     value: "leads",
