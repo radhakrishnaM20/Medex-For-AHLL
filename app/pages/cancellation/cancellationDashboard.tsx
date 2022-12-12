@@ -5,6 +5,8 @@ import { CancellationDepositsDashboard } from "../../components/Billing/Cancella
 import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
 import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
+import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard"
+
 
 const cancellationDashboard = () => {
   return (
@@ -17,6 +19,7 @@ const cancellationDashboard = () => {
             <Tab> Custom Orders </Tab>
             <Tab> EMI </Tab>
             <Tab> Pending Discounts </Tab>
+            <Tab> Value Transfer </Tab>
           </TabList>
         </div>
         <TabPanel>
@@ -33,6 +36,9 @@ const cancellationDashboard = () => {
         </TabPanel>
         <TabPanel>
           <PendingDiscountOrders />
+        </TabPanel>
+        <TabPanel>
+          <ValueTransferApprovalDashboard />
         </TabPanel>
       </Tabs>
     </div>
