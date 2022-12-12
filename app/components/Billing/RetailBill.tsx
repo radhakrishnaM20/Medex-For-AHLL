@@ -39,6 +39,7 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import checkoutService from "../../services/checkout.service";
+import CreditNoteModel from "../Print/CreditNoteModel";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
 
@@ -63,6 +64,7 @@ const RetailBill = () => {
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
 
   const [creditNotePopup, setCreditNotePopup] = useState(false);
+  //const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
@@ -1227,16 +1229,18 @@ const RetailBill = () => {
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
-        console.log(creditNoteData, "creditNoteData");
+        console.log(creditnote?.data?.CreditNote, "creditNoteData");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
+      console.log(creditNoteData, "kemfkefkef")
       creditNoteID = creditNoteData?.creditNoteId;
       //setCreditNotePopup(true);
     });
   };
 
   const canceRefund = () => {
-    setCreditNotePopup(true);
+    setCreditNoteModelPopup(true);
+    //setCreditNotePopup(true);
   };
 
   useEffect(() => {
@@ -1920,6 +1924,7 @@ const RetailBill = () => {
           open={creditNotePopup}
           setOpen={setCreditNotePopup}
         />
+         
       </div>
       {/* <div>
         {alertMessageStatus ? (
