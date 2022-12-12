@@ -186,8 +186,8 @@ export default function MedexUid() {
     }
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
-    medexUser?.employerInfo?.employerId !== undefined ||
-    medexUser?.employerInfo?.employerId !== ""
+      medexUser?.employerInfo?.employerId !== undefined ||
+      medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
     let billingObject = {
@@ -403,26 +403,26 @@ export default function MedexUid() {
         );
       case TabNames.Appointments:
         return (
-         <AppointmentPanel  medexUser={medexUser}/>
+          <AppointmentPanel medexUser={medexUser} />
         );
-        case TabNames.Reports :
-          return(
-            <Reports />
-          )
+      case TabNames.Reports:
+        return (
+          <Reports medexUser={medexUser} />
+        )
     }
   };
 
   console.log("customer info", medexUser);
 
-  const classNameForPaidPayment= "bg-surface border-b";
+  const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
   return (
     <div className="h-screen">
       <div className="bg-background h-full">{
-        console.log(medexUser,'medex user data i any')
+        console.log(medexUser, 'medex user data i any')
       }
-        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED"  ? classNameForPaidPayment : classNameForPendingPayment}>
+        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED" ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="p-8 grid grid-cols-8 gap-2">
             <div className="sm:col-span-1">
               <img
