@@ -1,44 +1,35 @@
-import { useEffect } from "react";
-
+import moment from "moment";
+import { useEffect, useState } from "react";
+import ahllCustomerReports from "../../services/reports.service";
+import { dateNewr } from "./ReUsableFunctions";
 
 
 const Reports = () => {
 
+    const [reportsData, setReportsData] = useState<any>();
 
-    const testData = [
-        {
-            reportId: "121212121",
-            reportType: "SUGAR",
-            createdAt: "12-10-2022",
-            doctorName: "Mark Watney"
-        },
-        {
-            reportId: "145612121",
-            reportType: "CARDIOLOGY",
-            createdAt: "12-10-2022",
-            doctorName: " Rose Dowson"
-        },
-        {
-            reportId: "134232121",
-            reportType: "DENTAL",
-            createdAt: "12-10-2022",
-            doctorName: "Rocket Rochar"
-        },
-        {
-            reportId: "121242781",
-            reportType: "GENERAL",
-            createdAt: "12-10-2022",
-            doctorName: "Hitesh Mishra"
+    const downloadReport = async (event: any, idx: any) => {
+        console.log(event, "report Data");
+        const reportIddd = {
+            reportId: event?.reportId
         }
-    ]
 
-    const downloadReport = (event: any, idx: any) => {
-        console.log(event, idx + 1, "report Data");
+        const data = await ahllCustomerReports.getReportsFilter(reportIddd);
+        console.log(data, "GetSingle Id ")
+
+    }
+
+    const getReportsHandler = async () => {
+        const reports: any = await ahllCustomerReports.getAllCustomerReports();
+        setReportsData(reports?.data?.reports);
+
     }
 
 
-    useEffect(() => {
+    console.log(dateNewr(reportsData?.[0]?.createdAt), "Dateeee")
 
+    useEffect(() => {
+        getReportsHandler();
     }, [])
     return (
         <>
@@ -91,14 +82,14 @@ const Reports = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white text-gray-600 text-sm">
-                                        {testData && testData?.map((contest: any, idx: any) => {
+                                        {reportsData && reportsData?.map((contest: any, idx: any) => {
                                             return (
                                                 <tr key={contest?.reportId}>
                                                     <td className="text-center py-4 ">{idx + 1}</td>
-                                                    <td className="text-center py-4">{contest.reportId}</td>
+                                                    <td className="text-center py-4">{contest?.customerInfo?.fullName}</td>
                                                     <td className="text-center py-4">{contest.reportType}</td>
-                                                    <td className="text-center py-4">{contest.createdAt}</td>
-                                                    <td className="text-center py-4">{contest.doctorName}</td>
+                                                    <td className="text-center py-4">{dateNewr(contest?.createdAt)}</td>
+                                                    <td className="text-center py-4">{contest?.providerInfo?.doctorName}</td>
                                                     <td className="text-center py-4">
                                                         <button className="cursor-pointer" onClick={(e) => downloadReport(contest, idx)}>
                                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-6">
