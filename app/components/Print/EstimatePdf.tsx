@@ -74,7 +74,7 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
-      
+
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
@@ -112,37 +112,37 @@ const EstimatePdf = ({
 
   var a = [
     "",
-    "one ",
-    "two ",
-    "three ",
-    "four ",
-    "five ",
-    "six ",
-    "seven ",
-    "eight ",
-    "nine ",
-    "ten ",
-    "eleven ",
-    "twelve ",
-    "thirteen ",
-    "fourteen ",
-    "fifteen ",
-    "sixteen ",
-    "seventeen ",
-    "eighteen ",
-    "nineteen ",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
   ];
   var b = [
     "",
     "",
-    "twenty",
-    "thirty",
-    "forty",
-    "fifty",
-    "sixty",
-    "seventy",
-    "eighty",
-    "ninety",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
   ];
 
   function inWords(num: any) {
@@ -315,7 +315,7 @@ const EstimatePdf = ({
                 : "--"}
             </div>
           </div> */}
-                <div className="mt-6 flex justify-between">
+          <div className="mt-6 flex justify-between">
             <div className="flex gap-8">
               <div className="">
                 <div className="font-semibold text-s font-serif">Name</div>
@@ -326,40 +326,41 @@ const EstimatePdf = ({
                   Contact No.
                 </div>
                 <div className="font-serif font-semibold text-s">Address</div>
-                <div className="font-serif font-semibold text-s">UHID</div>
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.fullName ? estimateData?.customerInfo?.fullName : "--"}
+                  {estimateData?.customerInfo?.fullName
+                    ? estimateData?.customerInfo?.fullName
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "--"} / {estimateData?.customerInfo?.gender ? estimateData?.customerInfo?.gender : "--"}{" "}
+                  {epochAge ? epochAge : "--"} /{" "}
+                  {estimateData?.customerInfo?.gender
+                    ? estimateData?.customerInfo?.gender
+                    : "--"}{" "}
                 </div>
                 <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.phone ? estimateData?.customerInfo?.phone : "--"}
+                  {estimateData?.customerInfo?.phone
+                    ? estimateData?.customerInfo?.phone
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {estimateData?.customerInfo?.address ? estimateData?.customerInfo?.address : "--"}
-                </div>
-                <div className="text-s font-serif">
-                  {estimateData?.customerInfo?.appUserDisplayId ? estimateData?.customerInfo?.appUserDisplayId : "--"}
+                  {estimateData?.customerInfo?.address
+                    ? estimateData?.customerInfo?.address
+                    : "--"}
                 </div>
               </div>
             </div>
             <div className="mr-8 flex gap-8">
               <div>
-                <div className="font-semibold text-s font-serif">Bill No.</div>
-                <div className="font-semibold text-s font-serif">
-                  Bill/Reg Date
-                </div>
+                <div className="font-serif font-semibold text-s">UHID</div>
                 <div className="font-semibold text-s font-serif">
                   Referred by
                 </div>
@@ -373,14 +374,12 @@ const EstimatePdf = ({
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {estimateData?.invoiceDisplayId ? estimateData?.invoiceDisplayId : "--"}
-                </div>
-                <div className="text-s font-serif">
-                  {dateNew(estimateData?.changelog?.[0]?.updatedAt) ? dateNew(estimateData?.changelog?.[0]?.updatedAt) : "--"}
+                  {estimateData?.customerInfo?.appUserDisplayId
+                    ? estimateData?.customerInfo?.appUserDisplayId
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -389,7 +388,9 @@ const EstimatePdf = ({
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {estimateData?.facilityInfo?.facilityName ?  estimateData?.facilityInfo?.facilityName : "--"}
+                  {estimateData?.facilityInfo?.facilityName
+                    ? estimateData?.facilityInfo?.facilityName
+                    : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -405,9 +406,15 @@ const EstimatePdf = ({
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-semibold font-serif text-s pt-1">#</th>
-                  <th className="pl-10 font-semibold text-s font-serif">
-                    Rate Card
+                  <th className="pl-5 font-semibold text-s font-serif">
+                    Department
                   </th>
+                  <th className="pl-5 font-semibold text-s font-serif">
+                    Description of Service
+                  </th>
+                  {/* <th className="pl-10 font-semibold text-s font-serif">
+                    Rate Card
+                  </th> */}
                   <th className="pl-5 font-semibold text-s font-serif">
                     Group
                   </th>
@@ -427,7 +434,7 @@ const EstimatePdf = ({
                     Quatity
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
-                    Price
+                  Gross Value
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">Tax</th>
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -441,14 +448,22 @@ const EstimatePdf = ({
                     <td className="pt-3 text-s font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-8 pt-3 text-start text-s font-serif">
+                    <td className=" text-s text-center font-serif">
+                      {item?.departmentInfo?.departmentName
+                        ? item?.departmentInfo?.departmentName
+                        : "--"}
+                    </td>
+                    <td className=" text-s text-center font-serif">
+                      {item?.itemName ? item?.itemName : "--"}
+                    </td>
+                    {/* <td className="pl-8 pt-3 text-start text-s font-serif">
                       {estimateData?.lineItems?.[0]?.rateCardInfo
                         ?.rateCardName ? (
                         estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                       ) : (
                         <span className="flex flex-start">{"--"}</span>
                       )}
-                    </td>
+                    </td> */}
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.groupName ? item?.group?.groupName : "--"}
                     </td>
@@ -476,7 +491,9 @@ const EstimatePdf = ({
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                     <td className="pt-3 pl-5 text-center text-s font-serif">
-                      {item?.unitPrice * item?.quantity ? item?.unitPrice * item?.quantity : "--"}
+                      {item?.unitPrice * item?.quantity
+                        ? item?.unitPrice * item?.quantity
+                        : "--"}
                     </td>
                     <td className="text-center pl-5 pt-3 text-s font-serif">
                       {item?.taxAmount ? item?.taxAmount : "--"}
@@ -512,7 +529,9 @@ const EstimatePdf = ({
                       {index + 1}
                     </div>
                     <div className=" font-serif	w-52 text-s">
-                      {item?.paymentAmount / 100 ? item?.paymentAmount / 100 : "--"}
+                      {item?.paymentAmount / 100
+                        ? item?.paymentAmount / 100
+                        : "--"}
                     </div>
                     <div className=" font-serif w-36 text-s">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
@@ -556,7 +575,9 @@ const EstimatePdf = ({
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
-                    {estimateData?.totalAmount - localTotalPaidAmount ? estimateData?.totalAmount - localTotalPaidAmount : "--"}
+                    {estimateData?.totalAmount - localTotalPaidAmount
+                      ? estimateData?.totalAmount - localTotalPaidAmount
+                      : "--"}
                   </div>
                 </div>
                 {/* <div className="flex m-2">

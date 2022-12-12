@@ -159,8 +159,9 @@ const BillCancelAction = ({
       },
       lineItems: ApiData?.lineItems.filter(
         (items: any) =>
-          items?.status === LineItemStatus.CANCELLED ||
-          items?.status === LineItemStatus.CANCEL_REQUESTED
+          items?.status === LineItemStatus.CANCELLED 
+          // ||
+          // items?.status === LineItemStatus.CANCEL_REQUESTED
       ),
       rateCardInfo: ApiData?.rateCardInfo,
       // creditAmount: approvalAmount,
@@ -247,23 +248,34 @@ const BillCancelAction = ({
     // };
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
+
+
       cancelledItems?.map((item: any) => {
         if (item.status === LineItemStatus.CANCEL_REQUESTED) {
           item.status = LineItemStatus.CANCELLED;
           setCancelledItems(cancelledItems, { item });
         }
       });
+
+     
+      orderTableItems.map((order: any) => {
+        cancelledItems.map((contest: any) => {
+          if (order?.itemId === contest?.itemId && order?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
+            // if(contest?.status === LineItemStatus.CANCEL_REQUESTED){
+            //   contest?.status === LineItemStatus.CANCELLED
+            //   setCancelledItems(cancelledItems, { contest });
+            // }
+            order.status = contest?.status;
+          }
+
+        });
+      });
+      console.log("cancelled items check", cancelledItems, )
+
       creditNoteShema.lineItems = cancelledItems?.filter(
         (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
       );
 
-      orderTableItems.map((order: any) => {
-        cancelledItems.map((contest: any) => {
-          if (order?.itemId === contest?.itemId) {
-            order.status = contest?.status;
-          }
-        });
-      });
 
       let orderLineItem = {
         orderLineItem: cancelledItems.filter(

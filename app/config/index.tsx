@@ -1,10 +1,10 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   getAudience() {
     return process.env.NEXT_PUBLIC_MEDEX_AUDIENCE;
   }
-  
+
   getAuth0Connection() {
     return process.env.NEXT_PUBLIC_AUTH0_CONNECTION;
   }
@@ -82,7 +82,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //url: "http://localhost:3002",      
+      // url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -93,7 +93,7 @@ class CONFIG {
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
         },
-       
+
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",
@@ -114,7 +114,7 @@ class CONFIG {
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
-          updateInvoice:"invoices/updateInvoice/order",
+          updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
         },

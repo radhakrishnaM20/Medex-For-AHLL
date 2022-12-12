@@ -27,6 +27,10 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import { ordersSchema } from "../../schemaFiles/orders";
+import CreditNoteModel from "../Print/CreditNoteModel";
+import EachCreditNote from "../Print/EachCreditNote";
+import creditNoteService from '../../services/creditNote.service';
+
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -100,6 +104,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
+  const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal,setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -108,8 +113,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
-  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
-    useState(false);
+  const [creditNote, setCreditNote] = useState<any>([]);
+  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   // const [blobUrl, setBlobUrl] = useState([]);
   const [estimateData, setEstimateData] = useState<any>("");
@@ -265,6 +270,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   // },
   //   0);
 
+  console.log(ApiData,"jsndhtdsbskk")
+
   refund =
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
@@ -300,6 +307,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       );
     }
     data();
+    creditNoteData();
+
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -322,8 +331,19 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       })
       .catch((err) => {
         console.log(err);
-      });
-  };
+      })};
+
+        const creditNoteData = () => {creditNoteService.creditnoteByOrderId(
+            orderId ? orderId : creditNoteID,
+            // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            authToken
+        ).then((response) => {
+            console.log(response?.data?.CreditNote, "response for credit not id");
+            setCreditNote([...response?.data?.CreditNote ]);
+          })};
+          console.log(creditNote, "djfeiubfuls")
+    
+
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -390,8 +410,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId &&
-          cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
+          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
+           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -1560,8 +1580,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          // router.push("./openBill ");
+           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1578,7 +1598,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
           // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
@@ -1621,6 +1642,9 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     console.log(ApiData, "value transfer status")
   };
   console.log(ApiData, "value transfer status outside")
+  const openModel = () => {
+    setCreditNoteModelPopup(true);
+  };
 
   return (
     <>
@@ -2278,19 +2302,18 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
 
               {totalRefundedAmount > 0 ? (
                 <button
-                  onClick={canceRefund}
+                  onClick={openModel}
                   // style={{
                   //   // backgroundColor: disable ? "#6B7AA1" : "",
                   //   pointerEvents: "initial", // disable ? "none" : "initial",
                   //   // color: disable ? "lightgrey" : "",
                   // }}
                   type="submit"
-                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Download Credit Note
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Credit Notes
                 </button>
               ) : null}
-              {totalRefundedAmount > 0 ? (
+              {/* {totalRefundedAmount > 0 ? (
                 <button
                   onClick={printCreditNote}
                   type="submit"
@@ -2298,7 +2321,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                 >
                   Print Credit Note
                 </button>
-              ) : null}
+              ) : null} */}
             </div>
           ) : null}
 
@@ -2325,6 +2348,15 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       </div>
       <div>
         <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+      </div>
+      <div>
+        <CreditNoteModel
+        title="AddItem"
+        onClose={() => setCreditNoteModelPopup(false)}
+        show={creditNoteModelPopup}
+        >
+          <EachCreditNote creditNote={creditNote}/>
+        </CreditNoteModel>
       </div>
       <div>
         <CancelRemarksDialogBox
