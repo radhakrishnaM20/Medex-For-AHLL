@@ -391,8 +391,9 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-[#CCD5AE] m-2 cursor-pointer hover:bg-[#8FBC8F] rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
-              <Link href="/resource/profile">
+            <div className="bg-[#CCD5AE] m-3 rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
+              {/* <Link href="/resource/profile"> */}
+              <Link href="">
                 <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
                   <h4 className="text-xl font-bold leading-7 text-[#113900] sm:leading-9 sm:truncate">
                     {loggedInUser?.firstName} {loggedInUser?.lastName}
