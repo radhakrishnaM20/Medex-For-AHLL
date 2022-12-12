@@ -654,6 +654,7 @@ const ViewCustomPage = () => {
 
         let email = "";
         console.log(apiSchemaData?.orderType, "OrdertypeInBill");
+        
         email =
           apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
             ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
@@ -675,7 +676,6 @@ const ViewCustomPage = () => {
         console.log(
           email,
           emailConfiguration,
-          finalTemplateData,
           "order cancellation email triggering"
         );
 
@@ -691,6 +691,7 @@ const ViewCustomPage = () => {
           ],
         };
         communicationService.sendEmail(emailBody);
+       console.log("custom mail sent", emailBody )
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
