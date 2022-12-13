@@ -50,11 +50,11 @@ class UsersService {
         return res?.data?.uhid;
     }
 
-    async getMedexUser(medexUid: any) {
+    async getMedexUser(medexUID: any) {
         const res = await axios({
             method: HTTP_METHODS.GET,
             //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByMedexUID}/${medexUid}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByMedexUID}/${medexUID}`,
         });
         return res.data?.user;
     }

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import Loader from "../Billing/Loader";
 
 
-function AppointmentPanel(medexUid: any) {
+function AppointmentPanel(medexUID: any) {
   
 
   return (

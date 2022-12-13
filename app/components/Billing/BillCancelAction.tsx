@@ -130,7 +130,7 @@ const BillCancelAction = ({
       clientId: ApiData?.clientId,
       status: selectedApproval.title,
       customerInfo: {
-        medexUid: ApiData?.customerInfo?.medexUid,
+        medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
@@ -428,7 +428,7 @@ const BillCancelAction = ({
       status: "Initiated",
       // createdAt:'date',
       customerInfo: {
-        medexUid: ApiData?.customerInfo?.medexUid,
+        medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
@@ -515,7 +515,7 @@ const BillCancelAction = ({
       status: "Initiated",
       // createdAt:'date',
       customerInfo: {
-        medexUid: ApiData?.customerInfo?.medexUid,
+        medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,

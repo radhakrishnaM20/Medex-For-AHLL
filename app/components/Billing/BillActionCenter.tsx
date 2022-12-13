@@ -376,7 +376,7 @@ const BillActionCenter = ({
       status: "initiated",
       // createdAt:'date',
       customerInfo: {
-        medexUid: ApiData?.customerInfo?.medexUid,
+        medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
@@ -1151,7 +1151,7 @@ const BillActionCenter = ({
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUid,
+          userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
           email: email,
           subject: "Order cancellation approval requested",
@@ -1449,7 +1449,7 @@ const BillActionCenter = ({
           let emailBody = {
             emails: [
               {
-                userReferenceId: ApiData?.customerInfo?.medexUid,
+                userReferenceId: ApiData?.customerInfo?.medexUID,
                 templateId: "ahll_discount_approval",
                 email: email,
                 subject: "Sample Email",

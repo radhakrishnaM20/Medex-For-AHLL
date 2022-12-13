@@ -9,6 +9,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
 
 
@@ -511,6 +512,11 @@ const CreditNotePdf = ({
                 ({creditNote?.facilityInfo?.facilityId ? creditNote?.facilityInfo?.facilityId : "--"})
               </span>
             </div>
+            {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
           </div>
         </div>
         <div className="mt-4 border-t-2 border-gray-800 mt-16">
