@@ -223,7 +223,7 @@ export default function MedexUid() {
     if(flowName ===MedexOrderType.LEADS){
       Router.push({
         pathname: "/leads/createLead",
-        query: { medexUID: MedexUid },
+        query: { medexUID: medexUID },
       });
     }
     else{
