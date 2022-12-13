@@ -513,20 +513,26 @@ export default function MedexUid() {
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
+          <div className="grid grid-cols-2 gap-2">
+          <h3 className="text-lg font-medium leading-6 text-gray-900 ml-4 align-middle">
             Customer Dashboard
           </h3>
+           <div className="grid grid-cols-4 gap-2">
           {preferenceButtons ?preferenceButtons.map((butons:any)=>(
-            <button
+               <button
               value={butons}
               onClick={(e) => {
                 Placeorder(e.target);
               }}
-              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              className="inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
             >
               {butons}
             </button>
           )):null}
+           </div>
+          </div>
+          
+
           {/* <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
             <button
               value={MedexOrderType.DEPOSIT}
@@ -591,7 +597,9 @@ export default function MedexUid() {
                     defaultValue={tabs.find((tab: any) => tab.current).name}
                   >
                     {tabs.map((tab: any) => (
-                      <option key={tab.name}>{tab.name}</option>
+                      <option key={tab.name}
+                      
+                      >{tab.name}</option>
                     ))}
                   </select>
                 </div>
