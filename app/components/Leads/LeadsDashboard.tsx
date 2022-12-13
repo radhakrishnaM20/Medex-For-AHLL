@@ -9,6 +9,7 @@ import Router from "next/router";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { LeadStatus } from "../../models/Lead";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 
 function LeadsDashboard(medexUid: any) {
