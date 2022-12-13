@@ -155,6 +155,10 @@ class CONFIG {
           getWalletHistoryByNumber: "wallet/getWalletHistoryByNumber",
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
+        },
+        reports: {
+          getAllReports: 'reports/allReports',
+          filterReports: 'reports/filterReports'
         }
       }
     };
