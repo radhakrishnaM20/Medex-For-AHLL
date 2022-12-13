@@ -514,7 +514,7 @@ export default function MedexUid() {
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
           <div className="grid grid-cols-2 gap-2">
-          <h3 className="text-lg font-medium leading-6 text-gray-900 ml-4 align-middle">
+          <h3 className="text-lg font-medium leading-6 text-gray-900 ml-2 inline-block align-middle">
             Customer Dashboard
           </h3>
            <div className="grid grid-cols-4 gap-2">
