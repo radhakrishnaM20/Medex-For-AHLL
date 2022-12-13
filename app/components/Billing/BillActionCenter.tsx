@@ -1213,9 +1213,11 @@ const BillActionCenter = ({
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-      ordersService.createOrdersData(ApiData).then(async (res) => {
+      await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
+          ApiData?.orderId === res?.data?.orderId;
+          setApiSchemaData(ApiData)
           var source = `<!DOCTYPE html>
           <html>
             <script>
@@ -1404,7 +1406,7 @@ const BillActionCenter = ({
             email: email,
 
             orderInfo: {
-              orderID: ApiData?.orderId,
+              orderID: res?.data?.orderId,
               orderType: ApiData?.orderType,
               orderDisplayID: ApiData?.orderDisplayId,
               orderStatus: ApiData?.status,
@@ -1459,6 +1461,13 @@ const BillActionCenter = ({
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
+          if (ApiData?.orderType === MedexOrderType.RETAIL) {
+            router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
+          } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+            router.push(`/billing/viewCustomPage?orderId=${res?.data?.orderId}`);
+          }
         }
       });
     }
