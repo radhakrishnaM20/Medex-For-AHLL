@@ -106,11 +106,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
+  const [searchLocation, setSearchLocation] = useState<any>()
   const [searchArea, setSearchArea] = useState<any>();
   const [searchCity, setSearchCity] = useState<any>();
   const [searchState, setSearchState] = useState<any>();
   const [searchCountry, setSearchCountry] = useState<any>();
   const [searchPincode, setSearchPincode] = useState<any>();
+  const [searchPermanentLocation, setSearchPermanentLocation] = useState<any>();
   const [searchPermanentArea, setSearchPermanentArea] = useState<any>();
   const [searchPermanentCity, setSearchPermanentCity] = useState<any>();
   const [searchPermanentState, setSearchPermanentState] = useState<any>();
@@ -302,6 +304,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
+  
+  console.log(searchPincode, "searchPincodesearchPincode");
 
   const getAddressByPincodePermanentAddress = async (e: any) => {
     console.log(e.target.value, "setSearchPincode");
@@ -443,9 +447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: e.location
-        ? e.location
-        : " " +
+      address: searchLocation+
           " " +
           searchArea +
           " " +
@@ -457,7 +459,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           " " +
           searchPincode,
 
-      location: e.location,
+      location: searchLocation,
       area: searchArea,
       city: searchCity,
       state: searchState,
@@ -493,9 +495,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: e.permanentlocation
-        ? e.permanentlocation
-        : " " +
+      address: searchPermanentLocation +
           " " +
           searchPermanentArea +
           " " +
@@ -507,7 +507,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           " " +
           searchPermanentPincode,
 
-      location: e.permanentlocation,
+      location: searchPermanentLocation,
       area: searchPermanentArea,
       city: searchPermanentCity,
       state: searchPermanentState,
@@ -817,6 +817,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(schemaData, "schema data from uhid");
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
+      setSearchPincode(selectedAddress.pincode)
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -2772,6 +2773,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
+                            value={field?.value}
+                            {...setSearchLocation(
+                              field?.value
+                            )}
                             id="location"
                             type="text"
                             name="location"
@@ -3143,13 +3148,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             render={({ field }) => (
                               <input
                                 {...field}
+                                value={
+                                  field?.value
+                                }
+                                {...setSearchPermanentArea(
+                                    field?.value
+                                )}
                                 id="location"
                                 type="text"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={field?.value}
+                                //value={field?.value}
                               />
                             )}
                             name="permanentlocation"

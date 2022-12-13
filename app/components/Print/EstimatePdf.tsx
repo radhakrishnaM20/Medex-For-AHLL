@@ -635,11 +635,11 @@ const EstimatePdf = ({
             </div>
             <div className="text-xs">
               <span className="font-bold text-gray-800 font-serif text-xs">
-                Authorized Signature :
+                Authorized Signature 
               </span>
-              <span className="pl-3 text-xs font-serif">
+              {/* <span className="pl-3 text-xs font-serif">
                 ({estimateData?.facilityInfo?.facilityId ? estimateData?.facilityInfo?.facilityId : "--"})
-              </span>
+              </span> */}
             </div>
           </div>
         </div>
