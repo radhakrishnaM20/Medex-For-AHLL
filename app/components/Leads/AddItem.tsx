@@ -35,7 +35,7 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
         
 
         const collectRateCardId: any = [];
-        rateCards?.[0]?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
+        rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
         console.log(collectRateCardId,rateCards,`rateCards123`)

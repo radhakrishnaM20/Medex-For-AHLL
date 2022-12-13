@@ -465,24 +465,6 @@ const CreditNotePdf = ({
                 </div>
               </div>
             </div>
-            {/* <div className="lg:mr-10">
-              <div className="flex">
-                <div className="text-s font-semibold text-gray-800 font-serif">
-                  Total Amount:
-                </div>
-                <div className="text-s font-serif text-gray-600 ml-8">
-                  {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
-                </div>
-              </div>
-              <div className="flex">
-                <div className="text-s font-semibold text-gray-800 font-serif">
-                  Credit Amount:
-                </div>
-                <div className="text-s font-serif text-gray-600 ml-6">
-                  {Math.round(creditNote?.creditAmount)}
-                </div>
-              </div>
-            </div> */}
             <div className="flex mt-6">
               <div className="">
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
@@ -521,11 +503,13 @@ const CreditNotePdf = ({
                 {inWords(Math.round(creditNote?.creditAmount))}
               </span>
             </div>
-            <div className="mr-4 text-s font-serif">
+            <div className="text-s font-serif">
               <span className="font-semibold text-gray-black font-serif text-xs">
                 Authorized Signature :
               </span>
-              (Anjali Singh)
+              <span className="pl-3 text-xs font-serif">
+                ({creditNote?.facilityInfo?.facilityId ? creditNote?.facilityInfo?.facilityId : "--"})
+              </span>
             </div>
           </div>
         </div>

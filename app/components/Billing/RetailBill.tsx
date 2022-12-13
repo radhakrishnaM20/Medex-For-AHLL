@@ -240,7 +240,7 @@ const RetailBill = () => {
       if (router?.query?.leadId) {
         const getLead = await leadsService.getlead(leadId)
         const medexOrder = await usersService.getMedexUser(getLead?.data?.lead?.customerInfo?.medexUID);
-        console.log(getLead, `getLead`)
+       
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -277,11 +277,11 @@ const RetailBill = () => {
             itemType: "Registration",
             maxCustomPrice: 0,
             netValue: Number(
-              medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
+              medexOrder?.data?.registrationInfo?.registrationFee
             ),
             orderId: "",
             price: Number(
-              medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
+              medexOrder?.data?.registrationInfo?.registrationFee
             ),
             quantity: 1,
             rateCardInfo: {
@@ -319,9 +319,9 @@ const RetailBill = () => {
           console.log(lineItemsSchema, "testLineItemsSchema");
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
-          setM
+        
         }
-
+        console.log( medexOrder, `getLead`)
         apiSchemaFormat.orderDisplayId = "";
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -336,7 +336,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.fullName =
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
-          getLead?.data?.lead?.customerInfo?.mobile;
+        medexOrder?.appUserInfo?.mobileNumber;
         apiSchemaFormat.customerInfo.email =
           getLead?.data?.lead?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
@@ -344,6 +344,16 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender =
           getLead?.data?.lead?.customerInfo?.gender;
 
+          apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.data?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.data?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.documents =
+          medexOrder?.data?.employerInfo?.documents; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.data?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employeeId =
+          medexOrder?.data?.employerInfo?.employeeId;
         apiSchemaFormat.customerInfo.address =
           getLead?.data?.lead?.customerInfo?.address;
         apiSchemaFormat.discountInfo = {};
@@ -425,12 +435,26 @@ const RetailBill = () => {
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
 
             if (items?.rateCardId === res?.rateCardInfo?.rateCardId && items?.sku?.skuId === res?.skuId) {
+              console.log(items,`itemsitemsitems`)
               onItemSelected(items)
             }
 
           })
 
         ))
+        setGetDiscountStatus(
+          (
+            await iamService.getPreferenceByPreferenceType(
+              PREFERENCE_TYPES.BILLING
+            )
+          )?.preferenceInfo?.isDiscountEnabled &&
+          medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+        );
+        setEmailConfiguration(
+          await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+          )
+        );
       }
       if (queryId) {
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -711,7 +735,7 @@ const RetailBill = () => {
     <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
     <br />
     <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
       border: none;
       color: white;
       padding: 10px 25px;
@@ -722,7 +746,7 @@ const RetailBill = () => {
       border-radius: 10px;
       margin: 4px 2px;
       cursor: pointer;">Approve</a>
-      <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
        border: none;
        color: white;
        padding: 10px 25px;
@@ -832,7 +856,7 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='http://localhost:3000/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -843,7 +867,7 @@ const RetailBill = () => {
             border-radius: 10px;
             margin: 4px 2px;
             cursor: pointer;">Approve</a>
-            <a href='http://localhost:3000/approvalTemplates/ordersEmailUpdate.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
              border: none;
              color: white;
              padding: 10px 25px;
@@ -1912,7 +1936,6 @@ const RetailBill = () => {
         remarks: "",
       };
       if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION) {
-
         lineItemsSchema.itemType = consultationData?.sku?.skuType;
         lineItemsSchema.itemId = consultationData?.sku?.skuId;
         lineItemsSchema.itemName = consultationData?.sku?.skuName;

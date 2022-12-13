@@ -408,6 +408,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <th className="pl-3 font-semibold text-s font-serif">
                     Tax Amount
                   </th>
+                  {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
+                      <th className="pl-3 font-semibold text-s font-serif">
+                      {taxItem.taxType}
+                    </th>
+                    ))} */}
                   <th className="pl-3 font-semibold text-s font-serif">
                     CGST Rate
                   </th>
@@ -420,12 +425,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <th className="pl-3 font-semibold text-s font-serif">
                     SGST/UTGST Amt
                   </th>
-                  {/* <th className="pl-4 font-semibold text-s font-serif">
-                  IGST Rate
-                  </th>
-                  <th className="pl-4 font-semibold text-s font-serif">
-                  IGST Amt
-                  </th> */}
                   <th className="pl-4 font-semibold text-s font-serif">
                     Net Value
                   </th>
@@ -470,6 +469,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       {" "}
                       {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
+                    {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
+                       <td className="text-center text-s font-serif">
+                       {" "}
+                       {taxItem?.taxPercentage ? taxItem?.taxPercentage : "--"}
+                     </td>
+                    ))} */}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
@@ -542,24 +547,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
-                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage ? (
-                      <td className="text-center text-s font-serif">
-                        {" "}
-                        {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1]?.taxPercentage}%
-                      </td>
-                    ) : (
-                      <td className="text-center text-s font-serif"> {"0"}</td>
-                    )} */}
-                    {/* {item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage ? (
-                      <td className="text-center text-s font-serif">
-                        {" "}
-                        {(item?.taxGroup?.taxes[item?.taxGroup?.taxes.length>2?(item?.taxGroup?.taxes.length-1):item?.taxGroup?.taxes.length-1].taxPercentage / 100) *
-                          item?.unitPrice *
-                          item?.quantity}
-                      </td>
-                    ) : (
-                      <td className="text-center text-s font-serif"> {"0"}</td>
-                    )} */}
                     <td className=" text-s font-serif text-center">
                       {item?.netValue ? item?.netValue : "--"}
                     </td>
@@ -618,14 +605,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
-                    
+
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
-                    {localTotalPaidAmount - localTotalPaidAmount ? <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
-                      Patient Due
-                    </div> : null}
-                    
+                    {localTotalPaidAmount - localTotalPaidAmount ? (
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                        Patient Due
+                      </div>
+                    ) : null}
                   </div>
                   <div className="ml-2">
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
@@ -640,7 +628,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
-                    
                   </div>
                   <div>
                     <div className="text-s font-serif text-gray-600 ml-4">
@@ -654,66 +641,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
-                    
+
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
-                    {localTotalPaidAmount - localTotalPaidAmount ? <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount - localTotalPaidAmount}
-                    </div> : null}
-                    
+                    {localTotalPaidAmount - localTotalPaidAmount ? (
+                      <div className="text-s font-serif text-gray-600 ml-4">
+                        {localTotalPaidAmount - localTotalPaidAmount}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
-                {/* <div className="text-s font-serif font-bold text-gray-800 font-serif">
-                  Total Amount:
-                </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
-                  {invoiceData?.totalAmount ? invoiceData?.totalAmount : "--"}
-                </div> */}
               </div>
-              {/* <div className="flex gap-8">
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                  Bill Amount <span className="ml-9">:</span>
-                </div>
-                
-                <div className="text-s font-serif text-gray-600 ml-4">
-                  {invoiceData?.totalAmount}
-                </div>
-              </div>
-              <div className="flex gap-4 ">
-                <div className="text-s font-serif  font-bold text-gray-800 font-serif">
-                  Amount Paid <span className="ml-7">:</span>
-                </div>
-                <div className="text-s font-serif text-gray-600 ml-8">
-                  {localTotalPaidAmount}
-                </div>
-              </div>
-              <div className="flex gap-12">
-                <div className="text-s ml-2 font-serif font-bold text-gray-800 font-serif">
-                  Total Discount  <span className="ml-2">:</span>
-                </div>
-                
-                <div className="text-s font-serif text-gray-600 ml-2">
-                  {invoiceData?.totalAmount - localTotalPaidAmount}
-                </div>
-              </div>
-              <div className="flex gap-12">
-                <div className="text-s font-serif font-bold text-gray-800 font-serif">
-                  Patient Payment <span>:</span>
-                </div>
-                <div className="text-s font-serif text-gray-600">
-                  {localTotalPaidAmount}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <div className="text-s ml-6 font-serif font-bold text-gray-800 font-serif">
-                  Patient Due <span className="ml-4">:</span>
-                </div>
-                
-                <div className="text-s font-serif text-gray-600 ml-14">
-                  {invoiceData?.totalAmount - localTotalPaidAmount}
-                </div>
-              </div> */}
             </div>
           </div>
           <div className="flex justify-between mt-6">
@@ -725,11 +664,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 {inWords(localTotalPaidAmount)}
               </span>
             </div>
-            <div className="mr-4 text-s font-serif">
+            <div className="text-s font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">
                 Authorized Signature :
               </span>
-              (Anjali Singh)
+              <span className="pl-3 text-xs font-serif">
+                (
+                {invoiceData?.facilityInfo?.facilityId
+                  ? invoiceData?.facilityInfo?.facilityId
+                  : "--"}
+                )
+              </span>
             </div>
           </div>
           {loading ? (

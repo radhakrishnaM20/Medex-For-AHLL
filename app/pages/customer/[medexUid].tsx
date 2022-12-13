@@ -4,7 +4,7 @@ import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import "react-tabs/style/react-tabs.css";
 
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderType, medexOrderTypeDisplayName } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
@@ -190,8 +190,8 @@ export default function MedexUid() {
     }
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
-    medexUser?.employerInfo?.employerId !== undefined ||
-    medexUser?.employerInfo?.employerId !== ""
+      medexUser?.employerInfo?.employerId !== undefined ||
+      medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
     let billingObject = {
@@ -422,26 +422,26 @@ export default function MedexUid() {
         );
       case TabNames.Appointments:
         return (
-         <AppointmentPanel  medexUser={medexUser}/>
+          <AppointmentPanel medexUser={medexUser} />
         );
-        case TabNames.Reports :
-          return(
-            <Reports />
-          )
+      case TabNames.Reports:
+        return (
+          <Reports medexUser={medexUser} />
+        )
     }
   };
 
   console.log("customer info", medexUser);
 
-  const classNameForPaidPayment= "bg-surface border-b";
+  const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
   return (
     <div className="h-screen">
       <div className="bg-background h-full">{
-        console.log(medexUser,'medex user data i any')
+        console.log(medexUser, 'medex user data i any')
       }
-        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED"  ? classNameForPaidPayment : classNameForPendingPayment}>
+        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED" ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="p-8 grid grid-cols-8 gap-2">
             <div className="sm:col-span-1">
               <img
@@ -526,7 +526,7 @@ export default function MedexUid() {
               }}
               className="inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
             >
-              {butons}
+              {medexOrderTypeDisplayName(butons) }
             </button>
           )):null}
            </div>
