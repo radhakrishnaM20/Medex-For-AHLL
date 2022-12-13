@@ -302,6 +302,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
+  
+  console.log(searchPincode, "searchPincodesearchPincode");
 
   const getAddressByPincodePermanentAddress = async (e: any) => {
     console.log(e.target.value, "setSearchPincode");
@@ -443,9 +445,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: e.location
-        ? e.location
-        : " " +
+      address: e.location+
           " " +
           searchArea +
           " " +
@@ -493,9 +493,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: e.permanentlocation
-        ? e.permanentlocation
-        : " " +
+      address: e.permanentlocation +
           " " +
           searchPermanentArea +
           " " +
@@ -817,6 +815,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(schemaData, "schema data from uhid");
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
+      setSearchPincode(selectedAddress.pincode)
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
