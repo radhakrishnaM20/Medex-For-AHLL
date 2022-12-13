@@ -51,8 +51,7 @@ const ValueTransferCancelAction = ({
   setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
-  showRejectModal, 
-  setShowRejectModal
+  
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -62,6 +61,8 @@ const ValueTransferCancelAction = ({
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+
 
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
@@ -83,9 +84,11 @@ const ValueTransferCancelAction = ({
         setShowRejectModal(true);
       }
       const approveValueTransfer = () => {
-    
+       ApiData.status = MedexOrderStatus.CANCELLED
+       delete ApiData.orderId
+       console.log(ApiData, "bfjdsn")
+    //    ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, ApiData)
     }
-
 
   return (
     <>
