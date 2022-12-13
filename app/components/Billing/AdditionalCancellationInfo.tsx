@@ -13,7 +13,6 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
           <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
             Additional Info:
           </p>
-
           <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500">
