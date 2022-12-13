@@ -100,7 +100,8 @@ class CONFIG {
         leads: {
           createLead: 'leads/create',
           leadsList: "leads/list",
-          getLead: "leads/get"
+          getLead: "leads/get",
+          leadsConvert:"leads"
         },
         orders: {
           createOrder: "orders/create",

@@ -7,6 +7,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { LeadsSchema } from "../../schemaFiles/leadSchema";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
+import DailogBox from "../Billing/DailogBox";
 import AddItem from "./AddItem";
 import ItemsList from "./ItemList";
 import LeadActionCenter from "./leadActionCenter"
@@ -16,6 +17,8 @@ import PatientInfo from "./patientInfo"
 const CreateLeads = () => {
     const [patientDetails, setPatientDetails] = useState("")
     const [tableItemData, setTableItemData] = useState([])
+    const [titleDataValue, setTitleDatavalue] = useState("")
+    const [open, setOpen] = useState(false)
     const router = useRouter();
     let apiSchemaData = LeadsSchema
     const medexUID = router?.query?.medexUID
@@ -33,7 +36,7 @@ const CreateLeads = () => {
             apiSchemaData.customerInfo.dobInEpoch = medexUser?.appUserInfo?.dobInEpoch,
             apiSchemaData.customerInfo.gender = medexUser?.appUserInfo?.gender,
             apiSchemaData.customerInfo.phone = medexUser?.appUserInfo?.mobileNumber,
-            apiSchemaData.customerInfo.email = medexUser?.appUserInfo?.email ?medexUser?.appUserInfo?.email:"",
+            apiSchemaData.customerInfo.email = medexUser?.appUserInfo?.email ? medexUser?.appUserInfo?.email : "",
             apiSchemaData.customerInfo.appUserId = medexUser?.appUserId,
             setPatientDetails(apiSchemaData)
 
@@ -45,7 +48,11 @@ const CreateLeads = () => {
             // patientDetails.sourceFacility.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             // patientDetails.sourceFacility.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName
 
-        leadsService.createLead(patientDetails).then((res) => { console.log(res, `patientDetails1231`) })
+            leadsService.createLead(patientDetails).then((res) => {
+                setTitleDatavalue("Lead Created Successfully");
+                setOpen(true);
+                router.push("./dashboard");
+            })
     }
     const selectedItem = (items: any) => {
         console.log(items, `selectedItem`)
@@ -98,10 +105,16 @@ const CreateLeads = () => {
     return (
 
         <>
+            <div>
+                <DailogBox
+                    open={open}
+                    setOpen={setOpen}
+                    titleDataValue={titleDataValue}
+                />
+            </div>
             <div className="flex flex-col h-screen overflow-y-auto">
 
-
-                <div className="float-right md:flex md:items-center md:justify-end">
+                {tableItemData?.length > 0 ? <div className="float-right md:flex md:items-center md:justify-end">
                     <div className=" mt-12 flex md:mt-0 md:ml-8">
                         <button
                             type="button"
@@ -111,9 +124,10 @@ const CreateLeads = () => {
                             Create Lead
                         </button>
                     </div>
-                </div>
+                </div> : null}
+
                 <PatientInfo patientDetails={patientDetails} />
-                <AddItem patientDetails={patientDetails} selectedItem={selectedItem} />
+                <AddItem patientDetails={patientDetails} selectedItem={selectedItem} setTableItemData={setTableItemData} />
                 <ItemsList tableItemData={tableItemData} />
             </div>
         </>

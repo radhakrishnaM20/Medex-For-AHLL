@@ -48,21 +48,7 @@ const ItemsList = ({
                                         </th>
 
 
-                                        <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            TAX AMOUNT
-                                        </th>
-
-
-                                        <th
-                                            scope="col"
-                                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                        >
-                                            NET VALUE
-                                        </th>
-                                        <th></th>
+                                        
                                     </tr>
                                 </thead>
                                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -89,10 +75,7 @@ const ItemsList = ({
                                                 >
                                                     {item?.unitPrice}
                                                 </td>
-                                                <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                                                >
-                                                    No Items Added
-                                                </td>
+                                             
                                             </tr>))
                                         :
 

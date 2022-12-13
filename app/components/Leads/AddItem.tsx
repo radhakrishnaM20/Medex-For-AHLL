@@ -6,39 +6,54 @@ import { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
+import Fuse from "fuse.js";
 
 
-    
+
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
 
-const AddItem = ({patientDetails,selectedItem}:any) => {
+const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
     const [value, onChange] = useState(new Date());
     const [availableFacilities, setAvailableFacilities] = useState([])
     const [facility, setFacility] = useState("")
     const [skuData, setSkuData] = useState([])
+    const [filterData, setFilterData] = useState([])
     const facilitiesList = async () => {
         const list = await iamService.getFacilities()
         setAvailableFacilities(list?.data?.facilities)
-       
+
     }
-    console.log(value,onChange,`datepicker`)
+    console.log(value, onChange, `datepicker`)
+    const searchItems = async (e: any) => {
+        const usingFuse = new Fuse(filterData, {
+            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            includeScore: false,
+        });
+        const result: any = usingFuse.search(e).map((search) => search.item);
+
+        setSkuData(result);
+
+
+
+    };
     const facilityHandler = async (data: any) => {
+        setTableItemData([])
         console.log(data, `e.target.value`)
         setFacility(data)
         patientDetails.facilityInfo.facilityId = data?.facilityId,
-        patientDetails.facilityInfo.facilityName = data?.facilityName
+            patientDetails.facilityInfo.facilityName = data?.facilityName
 
         const rateCards: any = await iamService.getPreferenceByPreferenceType(`${PREFERENCE_TYPES.RATE_CARDS}/sourceId/${data?.facilityId}`);
-        
+
 
         const collectRateCardId: any = [];
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
-        console.log(collectRateCardId,rateCards,`rateCards123`)
+        console.log(collectRateCardId, rateCards, `rateCards123`)
         const skuFromRateCards = await ratecardService.allRateCardSkus(
             collectRateCardId
         );
@@ -66,10 +81,11 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
         ) {
             return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
         });
+        setFilterData(sortDataByAscendingOrder)
         setSkuData(sortDataByAscendingOrder);
-        
+
     }
-    console.log(patientDetails,`patientDetails`)
+    console.log(patientDetails, `patientDetails`)
     useEffect(() => {
         facilitiesList()
     }, [])
@@ -82,7 +98,7 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
                         Search Facility
                     </h3>
                     <Combobox as="div"
-                        onChange={(item) =>facilityHandler(item)}
+                        onChange={(item) => facilityHandler(item)}
                     >
                         <div className="relative mt-1">
                             <Combobox.Input
@@ -154,16 +170,15 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
                             <div className="relative mt-1">
                                 <Combobox.Input
                                     placeholder='search Item...'
-                                    className=" rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                    className=" rounded-md border border-gray-300 bg-white py-2 pl-3 pr-20 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                     onChange={(e) =>
-                                        console.log(e)
-                                        // selectedItem(e.target.value)
+                                        searchItems(e.target.value)
                                     }
                                     name="randomComboBoxUnique"
-                                    displayValue={(item: any) => item?.sku?.skuName}
+                                // displayValue={(item: any) => item?.sku?.skuName}
 
                                 />
-                                <Combobox.Button className="absolute inset-y-0 right-5 flex items-center rounded-r-md px-2 focus:outline-none ">
+                                <Combobox.Button className="absolute inset-y-0 right-1 flex items-center rounded-r-md px-2 focus:outline-none ">
                                     <SelectorIcon
                                         className="h-5 w-5 text-gray-400"
                                         aria-hidden="true"
@@ -172,7 +187,7 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
 
                                 {skuData.length > 0 && (
                                     <Combobox.Options
-                                        className="absolute z-10 mt-1 max-h-60 
+                                        className="w-60 absolute z-10 mt-1 max-h-60 
                                             overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                                         {skuData.map((item: any) => (
                                             <Combobox.Option
@@ -181,18 +196,52 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
 
                                                 className={({ active }) =>
                                                     classNames(
-                                                        'relative cursor-default select-none py-2 pl-3 pr-9',
+                                                        'relative cursor-default select-none py-2 pl-3 ',
                                                         active ? 'bg-indigo-600 text-white' : 'text-gray-900'
                                                     )
                                                 }
                                             >
                                                 {({ active, selected }) => (
                                                     <>
-                                                        <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item?.sku?.skuName}</span>
+                                                        <li>
+                                                            <div className="flex overflow-x-auto ">
+                                                                <span
+                                                                    className={classNames(
+                                                                        "truncate",
+                                                                        selected && "font-semibold"
+                                                                    )}
+                                                                >
+                                                                    <div className="text-sm">
+                                                                        {item?.skuName}
+                                                                        <p className="text-xs">{item?.skuCode}</p>
+                                                                    </div>
+                                                                </span>
+
+                                                                {item?.rateCardId ? (
+                                                                    <span
+                                                                        className={classNames(
+                                                                            "truncate",
+                                                                            selected && "font-semibold"
+                                                                        )}
+                                                                    >
+                                                                        <div>
+                                                                            {item?.sku?.skuName}
+                                                                            <p>
+                                                                                {item?.sku?.skuCode + " "} |
+                                                                                {" " + item?.sku?.skuPrice}
+                                                                            </p>{" "}
+                                                                            <p>{item?.rateCardName}</p>
+                                                                        </div>
+                                                                    </span>
+                                                                ) : null}
+
+                                                               
+                                                            </div>
+                                                        </li>
                                                         {selected && (
                                                             <span
                                                                 className={classNames(
-                                                                    'absolute inset-y-0 right-0 flex items-center pr-4',
+                                                                    'absolute inset-y-1 right-1 flex items-center pr-4',
                                                                     active ? 'text-white' : 'text-indigo-600'
                                                                 )}
                                                             >
@@ -211,7 +260,7 @@ const AddItem = ({patientDetails,selectedItem}:any) => {
 
                     : ""}
 
-                
+
             </div>
         </>
     );

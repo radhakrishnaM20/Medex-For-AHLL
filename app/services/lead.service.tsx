@@ -27,6 +27,13 @@ class LeadsService {
 
           });
     }
+    convertLead(data: any, leadId:any) {
+        return axios({
+            method: HTTP_METHODS.PUT,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsConvert}/${leadId}/convert`,
+            data,
+        });
+    }
 }
 const leadsService = new LeadsService();
 export default leadsService;

@@ -56,7 +56,7 @@ const actions = [
   {
     icon: ReceiptRefundIcon,
     name: "Leads",
-    href: "leads",
+    href: "leads/dashboard",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
     value: "leads",
