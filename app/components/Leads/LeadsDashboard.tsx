@@ -8,7 +8,7 @@ import PatientInfo from "./patientInfo"
 import Router from "next/router";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-
+import { LeadStatus } from "../../models/Lead";
 
 
 function LeadsDashboard(medexUid: any) {
@@ -133,12 +133,23 @@ function LeadsDashboard(medexUid: any) {
                                             leadList?.length > 0 ?
                                                 leadList?.map((res: any, idx: any) => (
                                                     <tr key={idx}>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.fullName}</td>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.facilityInfo?.facilityName}</td>
-                                                        <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.leadStatus}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.fullName}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.facilityInfo?.facilityName}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                                        >
+                                                            <span
+                                                            className={
+                                                                res?.leadStatus === LeadStatus.CREATED
+                                                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                                                  : res?.leadStatus === MedexOrderStatus.CONVERTED
+                                                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                                              }
+                                                            >{res?.leadStatus} </span>
+                                                            </td>
                                                         <td
                                                             className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium"
                                                         >

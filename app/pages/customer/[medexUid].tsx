@@ -513,7 +513,7 @@ export default function MedexUid() {
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="w-full grid grid-cols-2 gap-2">
           <h3 className="text-lg font-medium leading-6 text-gray-900 ml-2 inline-block align-middle">
             Customer Dashboard
           </h3>
@@ -524,7 +524,7 @@ export default function MedexUid() {
               onClick={(e) => {
                 Placeorder(e.target);
               }}
-              className="inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
             >
               {medexOrderTypeDisplayName(butons) }
             </button>
