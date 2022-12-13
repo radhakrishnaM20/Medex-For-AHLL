@@ -130,8 +130,8 @@ const RetailBill = () => {
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
@@ -547,8 +547,8 @@ const RetailBill = () => {
 
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaData.changelog = [];
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
@@ -967,7 +967,7 @@ const RetailBill = () => {
     let emailBody = {
       emails: [
         {
-          userReferenceId: apiSchemaData?.customerInfo?.medexUid,
+          userReferenceId: apiSchemaData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
           email: email,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,

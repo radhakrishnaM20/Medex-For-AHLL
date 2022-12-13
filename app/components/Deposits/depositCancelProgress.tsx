@@ -61,8 +61,8 @@ const DepositCancelProgress = () => {
         console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaFormat.depositId = medexOrder?.depositId;
         apiSchemaFormat.depositStatus = medexOrder?.depositStatus;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =

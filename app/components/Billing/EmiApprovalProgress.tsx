@@ -68,8 +68,8 @@ const EmiApprovalProgress = () => {
           apiSchemaFormat.orderId = res.data?.order?.orderId;
           apiSchemaFormat.status = res.data?.order?.status;
 
-          apiSchemaFormat.customerInfo.medexUid =
-            res.data?.order?.customerInfo.medexUid;
+          apiSchemaFormat.customerInfo.medexUID =
+            res.data?.order?.customerInfo.medexUID;
 
           apiSchemaFormat.customerInfo.appUserId =
             res.data?.order?.customerInfo?.appUserId;

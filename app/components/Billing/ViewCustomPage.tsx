@@ -128,8 +128,8 @@ const ViewCustomPage = () => {
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
@@ -335,8 +335,8 @@ const ViewCustomPage = () => {
         }
         console.log(tableItemData, "itemDataTbale");
         apiSchemaFormat.orderDisplayId = "";
-        apiSchemaFormat.customerInfo.medexUid =
-          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
+        apiSchemaFormat.customerInfo.medexUID =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUID;
         apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
@@ -689,7 +689,7 @@ const ViewCustomPage = () => {
         let emailBody = {
           emails: [
             {
-              userReferenceId: apiSchemaData?.customerInfo?.medexUid,
+              userReferenceId: apiSchemaData?.customerInfo?.medexUID,
               templateId: "ahll_order_cancellation_approval",
               email: email,
               subject: "Approve custom order",

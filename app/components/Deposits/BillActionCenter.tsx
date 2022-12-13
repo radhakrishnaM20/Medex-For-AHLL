@@ -498,7 +498,7 @@ const BillActionCenter = ({
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUid,
+          userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_deposit_cancellation_approval",
           email: email,
           subject: "Sample Email",

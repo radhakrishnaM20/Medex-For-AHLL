@@ -9,6 +9,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
 
 
@@ -242,7 +243,7 @@ const CreditNotePdf = ({
             </div>
           </div>
         </div>
-        <div className="pt-4">
+        <div className="pt-6">
         <div className="flex justify-between">
             <div className="flex gap-8">
               <div className="">
@@ -505,12 +506,17 @@ const CreditNotePdf = ({
             </div>
             <div className="text-s font-serif">
               <span className="font-semibold text-gray-black font-serif text-xs">
-                Authorized Signature :
+                Authorized Signature 
               </span>
-              <span className="pl-3 text-xs font-serif">
+              {/* <span className="pl-3 text-xs font-serif">
                 ({creditNote?.facilityInfo?.facilityId ? creditNote?.facilityInfo?.facilityId : "--"})
-              </span>
+              </span> */}
             </div>
+            {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
           </div>
         </div>
         <div className="mt-4 border-t-2 border-gray-800 mt-16">
