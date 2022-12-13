@@ -97,5 +97,15 @@ export const ordersSchema = {
     instructions: ""
   },
   
-  customPriceRemarks : ""
+  customPriceRemarks : "",
+
+  valueTransferInfo: {
+    lineItems: []  ,
+    rejectInfo: {
+      rejectedAt: 0,
+     rejectedBy: "",
+      rejectedReason: "",
+      description: "",
+    },   
+  }
 };

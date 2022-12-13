@@ -83,7 +83,7 @@ const BillActionCenter = ({
   setOpenCommentBox,
   approveCustomOrder,
   checkoutHide,
-  
+  onClose,
   documentsRequired,
   setDocumentsRequired,
   orderID,
@@ -142,7 +142,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
 
   console.log("message", customPriceMessage);
 
-  //const orderID=ApiData?.orderId
+  //const orderID=ApiData?.orderIdVisit Id
   console.log(orderID, "PleaseGetThisOrderId");
   console.log(orderID, "myorder");
   const loggedInUser: any = useAppSelector(
@@ -1636,7 +1636,55 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
   };
+  const valueTransferItem = () => {
+   
+    console.log(ApiData, "api data corporate bill");
+    if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
+      let openDate = moment(new Date()).unix();
+      (ApiData.openInfo.openedAt = openDate),
+        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
+      ApiData.lineItems = tableItemData;
 
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      //   setApiSchemaData(ApiData);
+      console.log(ApiData);
+
+        ordersService.createOrdersData(ApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            // router.push("./openBill ");
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          }
+        });
+    } else if (documentsRequired === false || undefined) {
+      let openDate = moment(new Date()).unix();
+      (ApiData.openInfo.openedAt = openDate),
+        (ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
+        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      ApiData.lineItems = tableItemData;
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      //setApiSchemaData(ApiData);
+      console.log(ApiData);
+
+        ordersService.createOrdersData(ApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
+            // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          }
+        });
+    } else {
+      setAlertMessage("Documents Required");
+      setAlertMessageStatus(true);
+    }
+    console.log(ApiData, "value transfer api");
+  };
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus.CANCELLED;
     console.log(ApiData, "value transfer status")
@@ -1803,6 +1851,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         title="ValueTransfer"
         onClose={() => setValueTransferModal(false)}
         show={valueTransferModal}
+        valueTransferItem={valueTransferItem}
       >
         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
@@ -1812,7 +1861,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           </div>
 
            <ValueTransferBillInfo
-                  apiData={apiSchemaData}
+                  apiData={ApiData}
                   setTableItemData={setTableItemData}
                   tableItemData={tableItemData}
                   setSelectedAgreement={setSelectedAgreement}
@@ -1839,6 +1888,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               {medexOrderTypeDisplayName(ApiData?.orderType)} Order
             </dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
+              {console.log(ApiData?.status, "transfer status in billaction")}
               <div
                 className={
                   ApiData?.status === MedexOrderStatus.OPEN
@@ -1852,6 +1902,10 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                     : ApiData?.status ===
                       MedexOrderStatus.CANCELLATION_IN_PROGRESS
                     ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                
                     : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >

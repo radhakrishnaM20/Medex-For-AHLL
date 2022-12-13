@@ -27,7 +27,7 @@ function CancellationOrdersDashboard() {
 
   const routeHandler = (order: any) => {
     Router.push({
-      pathname: "../billing/BillCancelProgressPage/",
+      pathname: "../billing/valueTransferApprovalPage",
       query: { orderId: order?.orderId },
     });
   };
@@ -56,7 +56,7 @@ function CancellationOrdersDashboard() {
   const cancellationInProgressData = async () => {
     setLoading(true);
     const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
-      MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+      MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
