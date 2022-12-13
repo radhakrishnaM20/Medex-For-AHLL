@@ -92,6 +92,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
       return "Retail";
     case MedexOrderType.CORPORATE_AGREEMENT:
       return "Sponsored";
+      case MedexOrderType.LEADS:
+        return "Create lead";
   }
 }
 

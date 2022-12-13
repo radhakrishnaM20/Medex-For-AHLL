@@ -4,7 +4,7 @@ import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import "react-tabs/style/react-tabs.css";
 
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderType, medexOrderTypeDisplayName } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
@@ -517,15 +517,18 @@ export default function MedexUid() {
             Customer Dashboard
           </h3>
           {preferenceButtons ?preferenceButtons.map((butons:any)=>(
+            <div className="col-span-1 sm:col-span-1 lg:col-span-1">
             <button
               value={butons}
               onClick={(e) => {
                 Placeorder(e.target);
               }}
-              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+
             >
-              {butons}
+              {medexOrderTypeDisplayName(butons) }
             </button>
+            </div>
           )):null}
           {/* <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
             <button
