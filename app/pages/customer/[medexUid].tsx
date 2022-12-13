@@ -29,7 +29,7 @@ class TabNames {
 export default function MedexUid() {
   const [Otype, SetOtype] = useState("");
   const [AppUserId, SetAppUserId] = useState<string>();
-  const [MedexUid, SetMedexUid] = useState<string>();
+  const [medexUID, SetMedexUID] = useState<string>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
   const [PTitle, SetPTitle] = useState<string>();
   const [name, setName] = useState<string>();
@@ -112,8 +112,9 @@ export default function MedexUid() {
   console.log(router, "router");
 
   const displayuserDetails = async () => {
-    const { medexUid } = router.query;
-    const medexUser = await usersService.getMedexUser(medexUid);
+    const  medexUID  = router?.query?.medexUid;
+    // alert(medexUID);
+    const medexUser = await usersService.getMedexUser(medexUID);
     console.log(medexUser, "mdexUserData");
     setMedexUser(medexUser);
 
@@ -126,7 +127,7 @@ export default function MedexUid() {
     console.log(medexUser, "medexUser?.appUserId");
     SetAppUserId(medexUser?.appUserId);
     SetAppUserDisplayId(medexUser?.appUserDisplayId);
-    SetMedexUid(medexUser?.medexUID);
+    SetMedexUID(medexUser?.medexUID);
     SetPTitle(medexUser?.appUserInfo?.title);
     setName(medexUser?.appUserInfo?.babyOf)
     SetFname(medexUser?.appUserInfo?.firstName);
@@ -200,7 +201,7 @@ export default function MedexUid() {
           dobInEpoch: Dob,
           gender: Gender,
           address: Address,
-          medexUid: MedexUid,
+          medexUID: medexUID,
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
 

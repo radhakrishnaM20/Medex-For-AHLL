@@ -51,8 +51,8 @@ export default function CreateDeposit() {
       console.log(medexDeposit, `medexDepositmedexDeposit`),
         (depositSchemaFormat.depositId = ""),
         depositSchemaFormat.depositDisplayId="",
-        (depositSchemaFormat.customerInfo.medexUid =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUid),
+        (depositSchemaFormat.customerInfo.medexUID =
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUID),
         (depositSchemaFormat.customerInfo.appUserId =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserId),
         (depositSchemaFormat.customerInfo.appUserDisplayId =
@@ -123,8 +123,8 @@ export default function CreateDeposit() {
             (depositSchemaFormat.clientId = ""),
             (depositSchemaFormat.depositStatus =
               res?.data?.depositData?.depositStatus),
-            (depositSchemaFormat.customerInfo.medexUid =
-              res?.data?.depositData?.customerInfo?.medexUid),
+            (depositSchemaFormat.customerInfo.medexUID =
+              res?.data?.depositData?.customerInfo?.medexUID),
             (depositSchemaFormat.customerInfo.appUserId =
               res?.data?.depositData?.customerInfo?.appUserId),
             (depositSchemaFormat.customerInfo.appUserDisplayId =

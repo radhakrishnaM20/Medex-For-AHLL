@@ -271,7 +271,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
-            {invoiceData?.lineItems?.map((item: any, index: number) => (
+            {/* {invoiceData?.lineItems?.map((item: any, index: number) => ( */}
               <>
                 <div className="flex gap-8">
                   <div className="">
@@ -307,6 +307,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     <div>:</div>
                   </div>
                   <div>
+                     
+                     
                     <div className="text-s font-serif">
                       {invoiceData?.customerInfo?.fullName
                         ? invoiceData?.customerInfo?.fullName
@@ -335,13 +337,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : "--"}
                     </div>
                     <div className="text-s font-serif">
-                      {item?.departmentInfo?.departmentName
-                        ? item?.departmentInfo?.departmentName
+                      {invoiceData?.lineItems?.departmentInfo?.departmentName
+                        ? invoiceData?.lineItems?.departmentInfo?.departmentName
                         : "--"}
                     </div>
                     <div className="text-s font-serif">
-                      {item?.rateCardInfo?.rateCardName
-                        ? item?.rateCardInfo?.rateCardName
+                      {invoiceData?.lineItems?.rateCardInfo?.rateCardName
+                        ? invoiceData?.lineItems?.rateCardInfo?.rateCardName
                         : "--"}
                     </div>
                     <div className="text-s font-serif">
@@ -349,6 +351,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         ? cashPdfData?.employerInfo?.employerName
                         : "--"}
                     </div>
+                   
                   </div>
                 </div>
                 <div className="mr-8 flex gap-8">
@@ -425,7 +428,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                 </div>
               </>
-            ))}
+            {/* ))} */}
           </div>
           <div>
             <table className="w-full lg:mt-4">

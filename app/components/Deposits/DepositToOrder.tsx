@@ -51,8 +51,8 @@ export default function Deposits() {
           (depositSchemaFormat.orderType = MedexOrderType.RETAIL),
           (depositSchemaFormat.status = MedexOrderStatus.CLOSED),
           (depositSchemaFormat.clientId = loggedInUser?.appId),
-          (depositSchemaFormat.customerInfo.medexUid =
-            res?.data?.depositData?.customerInfo?.medexUid),
+          (depositSchemaFormat.customerInfo.medexUID =
+            res?.data?.depositData?.customerInfo?.medexUID),
           (depositSchemaFormat.customerInfo.appUserId =
             res?.data?.depositData?.customerInfo?.appUserId),
           (depositSchemaFormat.customerInfo.appUserDisplayId =

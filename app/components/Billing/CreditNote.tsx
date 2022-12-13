@@ -393,7 +393,7 @@ function CreditNote() {
     clientId: "",
     status: creditNoteStatus,
     customerInfo: {
-      medexUid: orderData?.customerInfo?.medexUid,
+      medexUID: orderData?.customerInfo?.medexUID,
       appUserId: orderData?.customerInfo?.appUserId,
       appUserDisplayId: orderData?.customerInfo?.appUserDisplayId,
       fullName: orderData?.customerInfo?.fullName,

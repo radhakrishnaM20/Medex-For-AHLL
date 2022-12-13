@@ -4,7 +4,7 @@ export const ordersSchema = {
   status: "",
   orderId: "",
   customerInfo: {
-    medexUid: "",
+    medexUID: "",
     appUserId: "",
     appUserDisplayId: "",
     fullName: "",

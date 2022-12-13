@@ -83,7 +83,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [addressChecked, setAddressChecked] = useState<any>(true);
   const [patientAge, setPatientAge] = useState(0);
-  const [medexUid, setMedexUid] = useState();
+  const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
   const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
     useState(false);
@@ -246,7 +246,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     communicationService.sendSMS(smsSchema);
-    setMedexUid(medexUID);
+    setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
 

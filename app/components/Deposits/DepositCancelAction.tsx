@@ -98,7 +98,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         clientId: ApiData?.clientId,
         status: selectedApproval.title,
         customerInfo: {
-          medexUid: ApiData?.customerInfo?.medexUid,
+          medexUID: ApiData?.customerInfo?.medexUID,
           appUserId: ApiData?.customerInfo?.appUserId,
           appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
           fullName: ApiData?.customerInfo?.fullName,
