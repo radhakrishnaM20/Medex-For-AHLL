@@ -128,6 +128,13 @@ const navigation = [
     icon: ReceiptRefundIcon,
     current: false,
     value: "leads",
+  },
+  {
+    name: "Leads",
+    href: "/leads/dashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value:"create_leads",
   }
   ,
   // {

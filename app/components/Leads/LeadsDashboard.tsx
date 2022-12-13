@@ -6,6 +6,8 @@ import Modal from "../Billing/Modal";
 import ItemsList from "./ItemList";
 import PatientInfo from "./patientInfo"
 import Router from "next/router";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 
 
@@ -13,18 +15,45 @@ function LeadsDashboard(medexUid: any) {
     const [leadList, setLeadList] = useState([])
     const [showModal, setShowModal] = useState(false);
     const [viewLead, setViewLead] = useState("")
-
+    const [sourceView, setSourceView] = useState(false)
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
     const list = async () => {
-        let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        // console.log(sourceFacility,`sourceFacility`)
-        const res = await leadsService.leadsList(`facilityId=${sourceFacilityId}`)
-        console.log(res?.data?.leads, `sourceFacility`)
-        setLeadList(res?.data?.leads)
+        const getAppScopes = await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.AHLL_APP_SCOPES
+          );
+          console.log(getAppScopes?.preferenceInfo?.appScopes,`getAppScopes`)
+          let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          let source = false
+          getAppScopes?.preferenceInfo?.appScopes.map((scopes:any)=>{
+            if(scopes === "create_leads"){
+            
+             return  source =true
+            }
+            else{
+            return source =false
+              }
+          })
+          setSourceView(source)
+          if(source){
+            const res = await leadsService.leadsList(`sourceFacilityId=${sourceFacilityId}`)
+            setLeadList(res?.data?.leads)
+            console.log(res,`sourceFacility`)
+          }
+          else{
+            const res = await leadsService.leadsList(`facilityId=${sourceFacilityId}`)
+            setLeadList(res?.data?.leads)
+          }
+          
+        
+       
+        
+       
+       
 
     }
+    
     useEffect(() => {
         list()
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
@@ -87,12 +116,16 @@ function LeadsDashboard(medexUid: any) {
                                             >
                                                 view
                                             </th>
-                                            <th
-                                                scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                            >
-                                                Convert
-                                            </th>
+                                            {!sourceView ? 
+                                             <th
+                                             scope="col"
+                                             className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                         >
+                                             Convert
+                                         </th>
+                                            
+                                            : null}
+                                           
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -139,28 +172,32 @@ function LeadsDashboard(medexUid: any) {
                                                                 </div>
                                                             </button>
                                                         </td>
+                                                        {!sourceView ? 
                                                         <td  className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                            <a
-                                                                href="#"
-                                                                onClick={() => {
-                                                                    Router.push({
-                                                                        pathname: "../billing/retailBill",
-                                                                        query: { leadId: res?.leadId },
-                                                                      });
-                                                                }}
-                                                                className="text-primary-600 hover:text-primary-900"
+                                                        <a
+                                                            href="#"
+                                                            onClick={() => {
+                                                                Router.push({
+                                                                    pathname: "../billing/retailBill",
+                                                                    query: { leadId: res?.leadId },
+                                                                  });
+                                                            }}
+                                                            className="text-primary-600 hover:text-primary-900"
+                                                        >
+                                                            <svg
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                className="h-6 w-6 hover:fill-slate-300 "
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke="currentColor"
                                                             >
-                                                                <svg
-                                                                    xmlns="http://www.w3.org/2000/svg"
-                                                                    className="h-6 w-6 hover:fill-slate-300 "
-                                                                    fill="none"
-                                                                    viewBox="0 0 24 24"
-                                                                    stroke="currentColor"
-                                                                >
-                                                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                </svg>
-                                                            </a>
-                                                        </td>
+                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                            </svg>
+                                                        </a>
+                                                    </td>
+                                                        
+                                                        :null}
+                                                        
                                                     </tr>
                                                 )
                                                 )
