@@ -427,7 +427,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       status: "initiated",
       // createdAt:'date',
       customerInfo: {
-        medexUid: ApiData?.customerInfo?.medexUid,
+        medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
@@ -1231,7 +1231,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUid,
+          userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
           email: email,
           subject: "Order cancellation approval requested",
@@ -1297,9 +1297,11 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-      ordersService.createOrdersData(ApiData).then(async (res) => {
+      await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
+          ApiData?.orderId === res?.data?.orderId;
+          setApiSchemaData(ApiData)
           var source = `<!DOCTYPE html>
           <html>
             <script>
@@ -1490,7 +1492,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             email: email,
 
             orderInfo: {
-              orderID: ApiData?.orderId,
+              orderID: res?.data?.orderId,
               orderType: ApiData?.orderType,
               orderDisplayID: ApiData?.orderDisplayId,
               orderStatus: ApiData?.status,
@@ -1534,7 +1536,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           let emailBody = {
             emails: [
               {
-                userReferenceId: ApiData?.customerInfo?.medexUid,
+                userReferenceId: ApiData?.customerInfo?.medexUID,
                 templateId: "ahll_discount_approval",
                 email: email,
                 subject: "Sample Email",
@@ -1546,6 +1548,13 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
+          if (ApiData?.orderType === MedexOrderType.RETAIL) {
+            router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
+          } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+            router.push(`/billing/viewCustomPage?orderId=${res?.data?.orderId}`);
+          }
         }
       });
     }

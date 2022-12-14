@@ -151,7 +151,7 @@ const FulfillmentDetails = () => {
 
     const openProfile = () => {
         router.push({
-            pathname: `/customer/${fulfillment?.customerInfo?.medexUid}`,
+            pathname: `/customer/${fulfillment?.customerInfo?.medexUID}`,
         })
         // return toast.info("Under construction")
     }
@@ -317,11 +317,11 @@ const FulfillmentDetails = () => {
                     </div>
                     <div className="mt-2 space-y-2">
                         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                            {fulfillment?.customerInfo?.medexUid ?
+                            {fulfillment?.customerInfo?.medexUID ?
                                 <>
                                     <span>Cusomter Id</span>
                                     <div className="sm:col-span-2">
-                                        <span>{fulfillment?.customerInfo?.medexUid ? fulfillment?.customerInfo?.medexUid : "--"}</span>
+                                        <span>{fulfillment?.customerInfo?.medexUID ? fulfillment?.customerInfo?.medexUid : "--"}</span>
                                     </div> </> : null}
                             {fulfillment?.customerInfo ?
                                 <>

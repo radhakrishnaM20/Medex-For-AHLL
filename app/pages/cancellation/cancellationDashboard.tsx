@@ -16,6 +16,7 @@ class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static VALUETRANSFER = "Value Transfer"
 }
 
 const cancellationDashboard = () => {
@@ -25,6 +26,7 @@ const cancellationDashboard = () => {
     { name: TabNames.CUSTOMORDERS, href: "#", current: false },
     { name: TabNames.EMI, href: "#", current: false },
     { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
+    { name: TabNames.VALUETRANSFER, href: "#", current: false },
   ]);
 
   function onTabSelected(tab: any) {
@@ -51,41 +53,13 @@ const cancellationDashboard = () => {
         return <EmiApprovalDashboard />;
       case TabNames.PENDINGDISCOUNTORDERS:
         return <PendingDiscountOrders />;
+      case TabNames.VALUETRANSFER:
+        return <ValueTransferApprovalDashboard />;
+        
     }
   };
 
   return (
-    <div className="p-6 text-left" style={{ minHeight: "350px" }}>
-      <Tabs>
-        <div className="flex justify-between items-center pb-4 pt-1">
-          <TabList>
-            <Tab> Orders </Tab>
-            <Tab> Deposits </Tab>
-            <Tab> Custom Orders </Tab>
-            <Tab> EMI </Tab>
-            <Tab> Pending Discounts </Tab>
-            <Tab> Value Transfer </Tab>
-          </TabList>
-        </div>
-        <TabPanel>
-          <CancellationOrdersDashboard />
-        </TabPanel>
-        <TabPanel>
-          <CancellationDepositsDashboard />
-        </TabPanel>
-        <TabPanel>
-          <CustomOrdersApproval />
-        </TabPanel>
-        <TabPanel>
-          <EmiApprovalDashboard />
-        </TabPanel>
-        <TabPanel>
-          <PendingDiscountOrders />
-        </TabPanel>
-        <TabPanel>
-          <ValueTransferApprovalDashboard />
-        </TabPanel>
-      </Tabs>
     <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
@@ -136,7 +110,6 @@ const cancellationDashboard = () => {
           <div className="h-full">{renderSelectedTab()}</div>
         </div>
       </div>
-    </div>
     </div>
   );
 };

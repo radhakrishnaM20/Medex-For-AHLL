@@ -611,49 +611,59 @@ const Mainbody = () => {
                           setSelectedTrackingItem(item);
                           openItemTrackDailog(item);
                         }}
-                        // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
-                        <div className="px-2 py-1 flex-nowrap ">
-                          {/* <img
-                            src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
-                            alt="track"
-                          /> */}
-                          <img
-                            className="w-11 h-10"
-                            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuKDnT4PHTGr-DSytAsx-nXzLFWbcHKFGLMA&usqp=CAU"
-                          />
-                        </div>
+                        Track
                       </button>
+                      {/* <div
+                        className="px-2 py-1 flex-nowrap"
+                        onClick={() => {
+                          setShow(true);
+                          setSelectedTrackingItem(item);
+                          openItemTrackDailog(item);
+                        }}
+                       >
+                        <img
+                          src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
+                          alt="track"
+                        />
+                      </div> */}
                     </td>
                     <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
                       <button
                         onClick={() => {
                           ViewOrder(item);
                         }}
-                        // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
-                        <div className="px-3 py-1 flex-nowrap ">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="1"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        </div>
+                        View
                       </button>
+                      {/* <div
+                        className="px-3 py-1 flex-nowrap"
+                        onClick={() => {
+                          ViewOrder(item);
+                        }}
+                       >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
+                        </svg>
+                      </div> */}
                     </td>
                   </tr>
                 ))}{" "}

@@ -83,7 +83,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [addressChecked, setAddressChecked] = useState<any>(true);
   const [patientAge, setPatientAge] = useState(0);
-  const [medexUid, setMedexUid] = useState();
+  const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
   const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
     useState(false);
@@ -106,11 +106,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
+  const [searchLocation, setSearchLocation] = useState<any>()
   const [searchArea, setSearchArea] = useState<any>();
   const [searchCity, setSearchCity] = useState<any>();
   const [searchState, setSearchState] = useState<any>();
   const [searchCountry, setSearchCountry] = useState<any>();
   const [searchPincode, setSearchPincode] = useState<any>();
+  const [searchPermanentLocation, setSearchPermanentLocation] = useState<any>();
   const [searchPermanentArea, setSearchPermanentArea] = useState<any>();
   const [searchPermanentCity, setSearchPermanentCity] = useState<any>();
   const [searchPermanentState, setSearchPermanentState] = useState<any>();
@@ -246,7 +248,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     communicationService.sendSMS(smsSchema);
-    setMedexUid(medexUID);
+    setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
 
@@ -302,6 +304,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
+  
+  console.log(searchPincode, "searchPincodesearchPincode");
 
   const getAddressByPincodePermanentAddress = async (e: any) => {
     console.log(e.target.value, "setSearchPincode");
@@ -443,9 +447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: e.location
-        ? e.location
-        : " " +
+      address: searchLocation+
           " " +
           searchArea +
           " " +
@@ -457,7 +459,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           " " +
           searchPincode,
 
-      location: e.location,
+      location: searchLocation,
       area: searchArea,
       city: searchCity,
       state: searchState,
@@ -493,9 +495,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: e.permanentlocation
-        ? e.permanentlocation
-        : " " +
+      address: searchPermanentLocation +
           " " +
           searchPermanentArea +
           " " +
@@ -507,7 +507,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           " " +
           searchPermanentPincode,
 
-      location: e.permanentlocation,
+      location: searchPermanentLocation,
       area: searchPermanentArea,
       city: searchPermanentCity,
       state: searchPermanentState,
@@ -817,6 +817,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(schemaData, "schema data from uhid");
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
+      setSearchPincode(selectedAddress.pincode)
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -2772,6 +2773,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
+                            value={field?.value}
+                            {...setSearchLocation(
+                              field?.value
+                            )}
                             id="location"
                             type="text"
                             name="location"
@@ -2961,168 +2966,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </Combobox.Options>
                       </Combobox>
                     </div>
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="area"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Area
-                      </label>
-                      <Combobox
-                        onChange={(item: any) => {
-                          onSelectedArea(item);
-                        }}
-                        value={selectedAddress?.subDistrict}
-                        //{...setSearchArea(selectedAddress?.subDistrict)}
-                      >
-                        <Combobox.Input
-                          type="text"
-                          id="area"
-                          name="area"
-                          placeholder="area"
-                          //onChange={(e: any) => getAddressByArea(e)}
-                          onChange={(item: any) => {
-                            onSelectedArea(item);
-                          }}
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <ul>
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </ul>
-                      </Combobox>
-                    </div> */}
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="area"
@@ -3246,170 +3089,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="pincode"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Pin code
-                      </label>
-
-                      <Combobox
-                        onChange={(item: any) => {
-                          onSelectedPincode(item);
-                          {
-                            console.log(item, "itemitemitemitem");
-                          }
-                        }}
-                        value={selectedAddress?.pincode.toString()}
-                      >
-                        <Combobox.Input
-                          id="pincode"
-                          name="pincode"
-                          type="text"
-                          //{...setSearchPincode(selectedAddress?.pincode.toString())}
-                          maxLength={6}
-                          placeholder="pincode"
-                          onChange={(e: any) => getAddressByPincode(e)}
-                          pattern="^(\s*[0-9]+\s*)+$"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <Combobox.Options className="overflow-y-auto h-80">
-                          {locationData?.map((item: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={item}
-                              className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                  <li>
-                                    <div className="flex overflow-x-auto">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          localityName:{" "}
-                                          <span className="text-sm">
-                                            {item?.localityName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          officeName:{" "}
-                                          <span className="text-sm">
-                                            {item?.officeName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          subDistrict:{" "}
-                                          <span className="text-sm">
-                                            {item?.subDistrict}
-                                            {console.log(item, "thisisitem")}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          district:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.district}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          state:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.state}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          pincode:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.pincode}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                  )}
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))}
-                        </Combobox.Options>
-                      </Combobox>
-                    </div> */}
                   </div>
                 </div>
               </div>
@@ -3469,13 +3148,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             render={({ field }) => (
                               <input
                                 {...field}
+                                value={
+                                  field?.value
+                                }
+                                {...setSearchPermanentArea(
+                                    field?.value
+                                )}
                                 id="location"
                                 type="text"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={field?.value}
+                                //value={field?.value}
                               />
                             )}
                             name="permanentlocation"

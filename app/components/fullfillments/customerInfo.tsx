@@ -19,7 +19,7 @@ const CustomerInfo = ({ fulfillmentData }: any) => {
                     </dt>
                     <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                         <button
-                            onClick={() => Router.push(`/customer/${fulfillmentData?.[0]?.customerInfo?.medexUid}`)}
+                            onClick={() => Router.push(`/customer/${fulfillmentData?.[0]?.customerInfo?.medexUID}`)}
                         >
                             {fulfillmentData?.[0]?.customerInfo?.appUserDisplayId}
                         </button>

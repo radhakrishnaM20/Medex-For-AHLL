@@ -580,24 +580,6 @@ const EstimatePdf = ({
                       : "--"}
                   </div>
                 </div>
-                {/* <div className="flex m-2">
-                  <div className="text-s font-bold text-gray-800 font-serif">
-                    Total Amount:
-                  </div>
-                  <div className="text-s font-serif text-gray-600">
-                    {estimateData?.totalAmount
-                      ? estimateData?.totalAmount
-                      : "--"}
-                  </div>
-                </div>
-                <div className="flex m-2">
-                  <div className="text-s font-bold text-gray-800 font-serif">
-                    Amount Paid:
-                  </div>
-                  <div className="text-s text-gray-600 ml-10 font-serif">
-                    {localTotalPaidAmount}
-                  </div>
-                </div> */}
               </div>
             </div>
           ) : (
@@ -605,6 +587,9 @@ const EstimatePdf = ({
               <div className="">
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
+                </div>
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Total Discount
                 </div>
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
@@ -617,10 +602,16 @@ const EstimatePdf = ({
                 <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
+                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                  :
+                </div>
               </div>
               <div className="">
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount ? estimateData?.totalAmount : "--"}
+                </div>
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {estimateData?.totalAmount - estimateData?.customerToPay }
                 </div>
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {estimateData?.customerToPay}
@@ -642,11 +633,13 @@ const EstimatePdf = ({
                 {inWords(estimateData?.customerToPay)}
               </span>
             </div>
-            <div className="mr-4 text-xs">
+            <div className="text-xs">
               <span className="font-bold text-gray-800 font-serif text-xs">
-                Authorized Signature :
+                Authorized Signature 
               </span>
-              (Anjali Singh)
+              {/* <span className="pl-3 text-xs font-serif">
+                ({estimateData?.facilityInfo?.facilityId ? estimateData?.facilityInfo?.facilityId : "--"})
+              </span> */}
             </div>
           </div>
         </div>

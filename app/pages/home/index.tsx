@@ -2,6 +2,7 @@
 import RecentOrders from '../../components/Home/RecentOrders'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
+import RecentLeads from '../../components/Home/RecentLeads'
 
 const announcements = [
     {
@@ -83,11 +84,14 @@ const HomePage = () => {
                             </div>
 
                             {/* Right column */}
-                            <div className="grid grid-cols-1 gap-4  max-h-[35rem] overflow-y-auto">
+                            <div className="grid grid-cols-1 gap-4  max-h-[45rem] overflow-y-auto">
                                 {/* Recent Orders */}
                                 <RecentOrders/>
+                                <RecentLeads/>
+
                                 {/* Announcements */}
                             </div>
+                          
                         </div>
                     </div>
                 </main>

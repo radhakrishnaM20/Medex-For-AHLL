@@ -50,6 +50,12 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.taxGroups.listTaxGroups}`,
     });
   }
+  async getFacilities() {
+    return await axios({
+      method: HTTP_METHODS.GET, 
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
+    });
+  }
 
   getDiscountPlanInfo(planId: any) {
     return axios({
