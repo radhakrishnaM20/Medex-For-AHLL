@@ -84,7 +84,7 @@ function LeadsDashboard(medexUid: any) {
                                         <tr>
                                             <th
                                                 scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Sno
                                             </th>
@@ -92,34 +92,34 @@ function LeadsDashboard(medexUid: any) {
 
                                             <th
                                                 scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                                             >
                                                 Customer Name
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Mobile Number
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Preffered Time
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Preffered Facility
                                             </th>
 
                                             <th
                                                 scope="col"
-                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Status
                                             </th>
@@ -146,13 +146,13 @@ function LeadsDashboard(medexUid: any) {
                                             leadList?.length > 0 ?
                                                 leadList?.map((res: any, idx: any) => (
                                                     <tr key={idx}>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.fullName}</td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.preferedTime ? moment(res?.preferedTime * 1000)
-                                                            .format('h:mm A MMMM Do, YYYY ') : ""} </td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.facilityInfo?.facilityName}</td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                                        <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
+                                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.fullName}</td>
+                                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
+                                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">{res?.preferedTime ? moment(res?.preferedTime * 1000)
+                                                            .format('h:mm A MMMM Do, YYYY ') : ""}</td>
+                                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">{res?.facilityInfo?.facilityName}</td>
+                                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500"
                                                         >
                                                             <span
                                                                 className={
@@ -165,7 +165,7 @@ function LeadsDashboard(medexUid: any) {
                                                             >{res?.leadStatus} </span>
                                                         </td>
                                                         <td
-                                                            className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium"
+                                                            className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium"
                                                         >
                                                             <button
                                                                 onClick={() => {
