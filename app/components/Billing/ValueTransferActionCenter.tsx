@@ -35,11 +35,10 @@ const ApprovalOptions = [
   },
 ];
 
-
-
 const ValueTransferCancelAction = ({
   ApiData,
-  tableItemData,onClickRejectionHandler,
+  tableItemData,
+  onClickRejectionHandler,
 
   setTableItemData,
   setApiSchemaData,
@@ -51,7 +50,6 @@ const ValueTransferCancelAction = ({
   setTotalRefundableAmount,
   approvalAmount,
   setApprovalAmount,
-  
 }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -62,7 +60,6 @@ const ValueTransferCancelAction = ({
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
-
 
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
@@ -75,20 +72,20 @@ const ValueTransferCancelAction = ({
       }, 0)
     : 0;
 
+  const rejectValueTransfer = async () => {
+    setShowRejectModal(true);
+  };
 
 
 
-
-
-    const rejectValueTransfer = async () => {
-        setShowRejectModal(true);
-      }
-      const approveValueTransfer = () => {
-       ApiData.status = MedexOrderStatus.CANCELLED
-       delete ApiData.orderId
-       console.log(ApiData, "bfjdsn")
-    //    ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, ApiData)
-    }
+  const approveValueTransfer = () => {
+    ApiData.status = MedexOrderStatus.CANCELLED;
+    ApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
+    delete ApiData.orderId;
+    delete ApiData.valueTransferInfo;
+    console.log(ApiData, "bfjdsn");
+       ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, ApiData)
+  };
 
   return (
     <>
@@ -102,10 +99,10 @@ const ValueTransferCancelAction = ({
         onClose={() => setShowModal(false)}
         show={showModal}
       >
-         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
             <h5 className="text-md leading-6 font-medium text-gray-900">
-              View Log Details 
+              View Log Details
             </h5>
           </div>
 
@@ -148,29 +145,29 @@ const ValueTransferCancelAction = ({
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
-                          {log?.status}
+                            {log?.status}
                           </td>
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                          {log?.emailId}
+                            {log?.emailId}
                           </td>
                           {log?.status !==
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  --
-                          </td>
-                           ) : (
+                          MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                    {ApiData?.cancelInfo?.cancelReason}
+                              --
                             </td>
-                             ) }
+                          ) : (
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {ApiData?.cancelInfo?.cancelReason}
+                            </td>
+                          )}
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                          {dateNew(log.updatedAt)}{" "}
-                                <span>
-                                  {" "}
-                                  {moment(new Date(log.updatedAt * 1000))
-                                    .utc(true)
-                                    .format("hh:mm:ss A")}
-                                </span>
+                            {dateNew(log.updatedAt)}{" "}
+                            <span>
+                              {" "}
+                              {moment(new Date(log.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}
+                            </span>
                           </td>
                         </tr>
                       ))}
@@ -181,14 +178,9 @@ const ValueTransferCancelAction = ({
             </div>
             {/* </div> */}
           </div>
-
-         
-
-          
         </div>
       </Modal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
-
 
       <div className="w-full">
         <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
@@ -222,30 +214,33 @@ const ValueTransferCancelAction = ({
           ) : null}
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
-          
-         
-         {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
+            {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
 
-  
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? <button
-                onClick={approveValueTransfer}
-                type="submit"
-                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Approve
-              </button> : null}
+              {ApiData?.status ===
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING &&
+              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                <button
+                  onClick={approveValueTransfer}
+                  type="submit"
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Approve
+                </button>
+              ) : null}
 
-              {ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING && ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? <button
-                onClick={rejectValueTransfer}
-                type="submit"
-                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Reject
-              </button> : null}
+              {ApiData?.status ===
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING &&
+              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                <button
+                  onClick={rejectValueTransfer}
+                  type="submit"
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Reject
+                </button>
+              ) : null}
             </div>
-      
-         
           </div>
         </div>
       </div>
@@ -271,9 +266,7 @@ const ValueTransferCancelAction = ({
             <dl>
               {
                 <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Remarks
-                  </dt>
+                  <dt className="text-sm font-medium text-gray-500">Remarks</dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
                     <input
                       onChange={(e) => setRejectRemarks(e.target.value)}
@@ -283,9 +276,7 @@ const ValueTransferCancelAction = ({
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     />
                   </dd>
-                  <dt className="text-sm font-medium text-gray-500">
-
-                  </dt>
+                  <dt className="text-sm font-medium text-gray-500"></dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                     <button
                       onClick={onClickRejectionHandler}
@@ -295,7 +286,6 @@ const ValueTransferCancelAction = ({
                     </button>
                   </dd>
                 </div>
-
               }
             </dl>
           </div>

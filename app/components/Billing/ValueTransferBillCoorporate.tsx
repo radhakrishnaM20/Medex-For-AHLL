@@ -161,15 +161,15 @@ const ValueTransferBillInfo = ({
       aggrementName: apiData?.agreementInfo.agreementName,
     };
 
-   let valueTransferInfo: {
-        lineItems: [],
-        rejectInfo: {
-          rejectedAt: 0,
-         rejectedBy: "",
-          rejectedReason: "",
-          description: "",
-        },   
-      }
+//    let valueTransferInfo: {
+//         lineItems: [],
+//         rejectInfo: {
+//           rejectedAt: 0,
+//          rejectedBy: "",
+//           rejectedReason: "",
+//           description: "",
+//         },   
+//       }
 
 
     let inclusions: any = [];
@@ -257,7 +257,9 @@ console.log(lineItemsSchema, "new line items")
     modifiedTableItemData.push(lineItemsSchema);
 
     setModifiedTableItemData([...modifiedTableItemData]);
+    console.log(apiData.valueTransfer,'apiData.valueTransfer')
     apiData.valueTransferInfo.lineItems=modifiedTableItemData;
+    console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
   };
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
 console.log(apiData, "api data in Valuetransfer")

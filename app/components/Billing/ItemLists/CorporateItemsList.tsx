@@ -1253,7 +1253,9 @@ const CorporateItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                  {ApiData?.valueTransferInfo?.lineItems ? (
+                  {console.log(ApiData?.valueTransferInfo?.lineItems,'ApiData?.valueTransferInfo?.lineItems')
+                  }
+                  {ApiData?.valueTransferInfo?.lineItems.length ? (
                     ApiData?.valueTransferInfo?.lineItems?.map((contest: any, idx: any) => {
                       console.log("mmm", contest)
                       const message = "No items Added";
@@ -1538,7 +1540,8 @@ const CorporateItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {Math.round(contest?.sponsorshipAmount)}
+                               {Number(contest?.unitPrice) *
+                              Number(tableItemData?.[idx]?.quantity)}
                               <span>
                                 ({contest?.sponsorshipInfo?.sponsorship}%)
                               </span>

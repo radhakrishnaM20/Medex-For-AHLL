@@ -115,7 +115,7 @@ const BillCancelProgress = () => {
           medexOrder?.rateCardInfo?.rateCardName;
 
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
-
+        apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.referralInfo.referrerId =
           medexOrder?.referralInfo?.referrerId;
         apiSchemaFormat.referralInfo.referrerType =
