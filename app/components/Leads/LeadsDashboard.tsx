@@ -10,9 +10,16 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { LeadStatus } from "../../models/Lead";
 import { MedexOrderStatus } from "../../models/MedexOrder";
+import moment from "moment";
+import NProgress from "nprogress";
 
 
 function LeadsDashboard(medexUid: any) {
+    const DEFAULT_DATE_RANGE: any = [
+        moment().subtract(6, "d").startOf("day"),
+        moment().endOf("day"),
+    ];
+
     const [leadList, setLeadList] = useState([])
     const [showModal, setShowModal] = useState(false);
     const [viewLead, setViewLead] = useState("")
@@ -20,41 +27,47 @@ function LeadsDashboard(medexUid: any) {
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    const [dateFilters, setDateFilters] = useState<any>({
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    const [selectedDateRanges, setSelectedDateRanges] =
+        useState<any>(DEFAULT_DATE_RANGE);
     const list = async () => {
+        let filters: any = {};
         const getAppScopes = await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.AHLL_APP_SCOPES
-          );
-          console.log(getAppScopes?.preferenceInfo?.appScopes,`getAppScopes`)
-          let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-          let source = false
-          getAppScopes?.preferenceInfo?.appScopes.map((scopes:any)=>{
-            if(scopes === "create_leads"){
-            
-             return  source =true
+        );
+        console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`)
+        let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
+            if (scopes === "create_leads") {
+                filters["sourceFacilityId"] = sourceFacilityId
+                setSourceView(true)
             }
-            else{
-            return source =false
-              }
-          })
-          setSourceView(source)
-          if(source){
-            const res = await leadsService.leadsList(`sourceFacilityId=${sourceFacilityId}`)
-            setLeadList(res?.data?.leads)
-            console.log(res,`sourceFacility`)
-          }
-          else{
-            const res = await leadsService.leadsList(`facilityId=${sourceFacilityId}`)
-            setLeadList(res?.data?.leads)
-          }
-          
-        
-       
-        
-       
-       
+            else {
+                filters["facilityId"] = sourceFacilityId
+                Object.assign(filters, dateFilters)
+                setSourceView(false)
+            }
+        })
 
+        console.log(filters, `filters123`)
+        Promise.all([
+            await leadsService.leadsList(filters)]).then(([leadsReponse]: any) => {
+                NProgress.done();
+                console.log("leadsReponse", leadsReponse?.data?.leads);
+                setLeadList(leadsReponse?.data?.leads)
+            })
+            .catch((err) => {
+                NProgress.done();
+                const message = `Error Fetching Fulfillmets`;
+                console.log(message, err);
+                // toast.error(message);
+            });
+        // setLeadList(res?.data?.leads)
     }
-    
+
     useEffect(() => {
         list()
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
@@ -95,7 +108,7 @@ function LeadsDashboard(medexUid: any) {
                                                 scope="col"
                                                 className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Amount
+                                                Preffered Time
                                             </th>
                                             <th
                                                 scope="col"
@@ -117,16 +130,15 @@ function LeadsDashboard(medexUid: any) {
                                             >
                                                 view
                                             </th>
-                                            {!sourceView ? 
-                                             <th
-                                             scope="col"
-                                             className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                         >
-                                             Convert
-                                         </th>
-                                            
-                                            : null}
-                                           
+                                            {!sourceView ?
+                                                <th
+                                                    scope="col"
+                                                    className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                >
+                                                    Convert
+                                                </th>
+
+                                                : null}
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -137,28 +149,29 @@ function LeadsDashboard(medexUid: any) {
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.fullName}</td>
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
-                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.customerInfo?.phone}</td>
+                                                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.preferedTime ? moment(res?.preferedTime * 1000)
+                                                            .format('h:mm A MMMM Do, YYYY ') : ""} </td>
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">{res?.facilityInfo?.facilityName}</td>
                                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                                                         >
                                                             <span
-                                                            className={
-                                                                res?.leadStatus === LeadStatus.CREATED
-                                                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                                                  : res?.leadStatus === MedexOrderStatus.CONVERTED
-                                                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                                              }
+                                                                className={
+                                                                    res?.leadStatus === LeadStatus.CREATED
+                                                                        ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                                                        : res?.leadStatus === MedexOrderStatus.CONVERTED
+                                                                            ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                                                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                                                }
                                                             >{res?.leadStatus} </span>
-                                                            </td>
+                                                        </td>
                                                         <td
                                                             className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium"
                                                         >
                                                             <button
-                                                               onClick={() => {
-                                                                setViewLead(res)
-                                                                setShowModal(true)
-                                                            }}
+                                                                onClick={() => {
+                                                                    setViewLead(res)
+                                                                    setShowModal(true)
+                                                                }}
                                                             // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
                                                             >
                                                                 <div className="px-3 py-1 flex-nowrap ">
@@ -184,32 +197,32 @@ function LeadsDashboard(medexUid: any) {
                                                                 </div>
                                                             </button>
                                                         </td>
-                                                        {!sourceView ? 
-                                                        <td  className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                        <a
-                                                            href="#"
-                                                            onClick={() => {
-                                                                Router.push({
-                                                                    pathname: "../billing/retailBill",
-                                                                    query: { leadId: res?.leadId },
-                                                                  });
-                                                            }}
-                                                            className="text-primary-600 hover:text-primary-900"
-                                                        >
-                                                            <svg
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                className="h-6 w-6 hover:fill-slate-300 "
-                                                                fill="none"
-                                                                viewBox="0 0 24 24"
-                                                                stroke="currentColor"
-                                                            >
-                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                            </svg>
-                                                        </a>
-                                                    </td>
-                                                        
-                                                        :null}
-                                                        
+                                                        {!sourceView ?
+                                                            <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                                <a
+                                                                    href="#"
+                                                                    onClick={() => {
+                                                                        Router.push({
+                                                                            pathname: "../billing/retailBill",
+                                                                            query: { leadId: res?.leadId },
+                                                                        });
+                                                                    }}
+                                                                    className="text-primary-600 hover:text-primary-900"
+                                                                >
+                                                                    <svg
+                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                        className="h-6 w-6 hover:fill-slate-300 "
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                    >
+                                                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                    </svg>
+                                                                </a>
+                                                            </td>
+
+                                                            : null}
+
                                                     </tr>
                                                 )
                                                 )

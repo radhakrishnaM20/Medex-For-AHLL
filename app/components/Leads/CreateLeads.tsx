@@ -3,14 +3,17 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { LeadSource, LeadStatus } from "../../models/Lead";
+import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
 import { LeadsSchema } from "../../schemaFiles/leadSchema";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
+import ConsultationForm from "../Billing/ConsultationForm";
 import DailogBox from "../Billing/DailogBox";
 import AddItem from "./AddItem";
 import ItemsList from "./ItemList";
 import LeadActionCenter from "./leadActionCenter"
+import LeadTotal from "./leadTotal";
 import PatientInfo from "./patientInfo"
 
 
@@ -27,7 +30,6 @@ const CreateLeads = () => {
     );
     const pateintDetailsByUid = async () => {
         const medexUser = await usersService.getMedexUser(medexUID);
-        console.log(medexUser, `medexUser`)
         apiSchemaData.customerInfo.fullName = medexUser?.appUserInfo?.title + " " + medexUser?.appUserInfo?.firstName + " " + medexUser?.appUserInfo?.lastName,
             apiSchemaData.customerInfo.address = medexUser?.appUserInfo?.temporaryAddress?.address,
             apiSchemaData.customerInfo.appUserDisplayId = medexUser?.appUserDisplayId,
@@ -45,9 +47,6 @@ const CreateLeads = () => {
     const createLead = () => {
         patientDetails.leadStatus = LeadStatus.CREATED,
             patientDetails.leadSource = LeadSource.CALL_CENTER,
-            // patientDetails.sourceFacility.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            // patientDetails.sourceFacility.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName
-
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -56,12 +55,12 @@ const CreateLeads = () => {
     }
     const selectedItem = (items: any) => {
         console.log(items, `selectedItem`)
-        // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-        //     // setOpenConsultation(true);
-        //     // setConsultationData(items);
-        //     items?.sku?.skuType;
-        //     return;
-        // }
+        if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
+            // setOpenConsultation(true);
+            // setConsultationData(items);
+            items?.sku?.skuType;
+            return;
+        }
         const targetFacilityInfo = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -97,7 +96,7 @@ const CreateLeads = () => {
         setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
     }
-    console.log(apiSchemaData, `apiSchemaData1`)
+
     useEffect(() => {
         pateintDetailsByUid()
     }, [medexUID])
@@ -125,13 +124,22 @@ const CreateLeads = () => {
                         </button>
                     </div>
                 </div> : null}
+                {/* <ConsultationForm
+                open={openConsultation}
+                setOpen={setOpenConsultation}
+                consultationData={consultationData}
+                onItemSelected={onItemSelected}
+            /> */}
 
                 <PatientInfo patientDetails={patientDetails} />
                 <AddItem patientDetails={patientDetails} selectedItem={selectedItem} setTableItemData={setTableItemData} />
                 <ItemsList tableItemData={tableItemData} />
+                {/* {tableItemData.length>0 ? 
+                <LeadTotal tableItemData={tableItemData}/>
+                :null} */}
+                
             </div>
         </>
-
 
 
     )

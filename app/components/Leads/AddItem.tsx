@@ -7,16 +7,20 @@ import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
 import Fuse from "fuse.js";
-
-
+import dayjs, { Dayjs } from 'dayjs';
+import TextField from '@mui/material/TextField';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { dateHandlerfunction, dateNewr } from '../Billing/ReUsableFunctions';
+import moment from 'moment';
 
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-
-const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
-    const [value, onChange] = useState(new Date());
+const AddItem = ({ patientDetails, selectedItem, setTableItemData }: any) => {
+    const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
     const [facility, setFacility] = useState("")
     const [skuData, setSkuData] = useState([])
@@ -26,7 +30,7 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
         setAvailableFacilities(list?.data?.facilities)
 
     }
-    console.log(value, onChange, `datepicker`)
+
     const searchItems = async (e: any) => {
         const usingFuse = new Fuse(filterData, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
@@ -35,20 +39,15 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
         const result: any = usingFuse.search(e).map((search) => search.item);
 
         setSkuData(result);
-
-
-
     };
+
     const facilityHandler = async (data: any) => {
         setTableItemData([])
-        console.log(data, `e.target.value`)
         setFacility(data)
         patientDetails.facilityInfo.facilityId = data?.facilityId,
-            patientDetails.facilityInfo.facilityName = data?.facilityName
+        patientDetails.facilityInfo.facilityName = data?.facilityName
 
         const rateCards: any = await iamService.getPreferenceByPreferenceType(`${PREFERENCE_TYPES.RATE_CARDS}/sourceId/${data?.facilityId}`);
-
-
         const collectRateCardId: any = [];
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
@@ -74,7 +73,6 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                 newSkuSchema.push(skuSchema);
             });
         });
-
         const sortDataByAscendingOrder = newSkuSchema.sort(function (
             a: any,
             b: any
@@ -85,7 +83,10 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
         setSkuData(sortDataByAscendingOrder);
 
     }
-    console.log(patientDetails, `patientDetails`)
+    const dateHandler = (time: any) => {
+        setValue(time)
+        patientDetails.preferedTime = moment(time?.$d).unix()
+    }
     useEffect(() => {
         facilitiesList()
     }, [])
@@ -235,7 +236,7 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                                                                     </span>
                                                                 ) : null}
 
-                                                               
+
                                                             </div>
                                                         </li>
                                                         {selected && (
@@ -255,12 +256,26 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                                     </Combobox.Options>
                                 )}
                             </div>
-                        </Combobox></div>
-
-
+                        </Combobox>
+                    </div>
                     : ""}
+                {facility ? 
+                <div className='p2 mt-4 ml-48'>
 
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DateTimePicker
+                        renderInput={(props) => <TextField {...props} />}
+                        label="DateTimePicker"
+                        value={value}
+                        onChange={(newValue) => {
+                            dateHandler(newValue)
+                        }}
+                    />
+                </LocalizationProvider>
 
+            </div>
+                
+                :""}
             </div>
         </>
     );
