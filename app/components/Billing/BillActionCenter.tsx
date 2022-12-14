@@ -1904,15 +1904,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                     ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                     : ApiData?.status ===
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 
                     : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >
                 {ApiData?.status
-                  ? ApiData?.status === ""
+                  ? ApiData?.status ===  ""
                     ? MedexOrderStatus.OPEN
-                    : medexOrderStatusDisplayName(ApiData?.status)
+                    // : medexOrderStatusDisplayName(ApiData?.status)
+                    : ApiData?.status
                   : MedexOrderStatus.NEW}
               </div>
             </dd>
