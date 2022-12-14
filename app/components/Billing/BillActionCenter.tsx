@@ -1677,8 +1677,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       ApiData.customerToPay =
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
-      console.log(ApiData);
-
+      console.log(ApiData ,`12312312312`);
+alert("alertttt");
         ordersService.createOrdersData(ApiData).then((res) => {
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");

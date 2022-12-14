@@ -257,9 +257,10 @@ console.log(lineItemsSchema, "new line items")
     modifiedTableItemData.push(lineItemsSchema);
 
     setModifiedTableItemData([...modifiedTableItemData]);
+    apiData.valueTransferInfo.lineItems=modifiedTableItemData;
   };
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
-
+console.log(apiData, "api data in Valuetransfer")
   const showSlider = (e) => {
     setShow(true);
   };

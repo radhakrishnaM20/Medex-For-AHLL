@@ -125,6 +125,8 @@ const BillCancelProgress = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
+          
+
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
         getCancelledItemsData(medexOrder?.lineItems);
@@ -185,6 +187,17 @@ const BillCancelProgress = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
+
+          // let valueTransferInfo: {
+          //   lineItems: [],
+          //   rejectInfo: {
+          //     rejectedAt: 0,
+          //    rejectedBy: "",
+          //     rejectedReason: "",
+          //     description: "",
+          //   },   
+          // }
+    
 
         setApiSchemaData(apiSchemaFormat);
 
