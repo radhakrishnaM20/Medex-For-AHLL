@@ -258,7 +258,11 @@ console.log(lineItemsSchema, "new line items")
 
     setModifiedTableItemData([...modifiedTableItemData]);
     console.log(apiData.valueTransfer,'apiData.valueTransfer')
-    apiData.valueTransferInfo.lineItems=modifiedTableItemData;
+   const objValueTrasnfer={
+        lineItems:modifiedTableItemData
+    }
+    apiData.valueTransferInfo=objValueTrasnfer;
+    // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
   };
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);

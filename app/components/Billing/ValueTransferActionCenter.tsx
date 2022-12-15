@@ -73,18 +73,23 @@ const ValueTransferCancelAction = ({
     : 0;
 
   const rejectValueTransfer = async () => {
+    
     setShowRejectModal(true);
   };
 
-
+console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facilityId");
 
   const approveValueTransfer = () => {
+    const valueTransferApiData = ApiData;
+    console.log(valueTransferApiData, "valueTransferApiData");
     ApiData.status = MedexOrderStatus.CANCELLED;
-    ApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
-    delete ApiData.orderId;
+    valueTransferApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
+    delete valueTransferApiData.orderId;
+    delete valueTransferApiData.orderDisplayId
+
     delete ApiData.valueTransferInfo;
     console.log(ApiData, "bfjdsn");
-       ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, ApiData)
+       ordersService.valueTransfer(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData)
   };
 
   return (
