@@ -16,7 +16,7 @@ import NProgress from "nprogress";
 
 function LeadsDashboard(medexUid: any) {
     const DEFAULT_DATE_RANGE: any = [
-        moment().subtract(6, "d").startOf("day"),
+        moment().startOf("day"),
         moment().endOf("day"),
     ];
 
@@ -138,7 +138,12 @@ function LeadsDashboard(medexUid: any) {
                                                     Convert
                                                 </th>
 
-                                                : null}
+                                                :  <th
+                                                scope="col"
+                                                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                                Edit
+                                            </th>}
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -199,8 +204,8 @@ function LeadsDashboard(medexUid: any) {
                                                         </td>
                                                         {!sourceView ?
                                                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                                <a
-                                                                    href="#"
+                                                                <button
+                                                                    disabled={res?.leadStatus === LeadStatus.CONVERTED}
                                                                     onClick={() => {
                                                                         Router.push({
                                                                             pathname: "../billing/retailBill",
@@ -218,10 +223,31 @@ function LeadsDashboard(medexUid: any) {
                                                                     >
                                                                         <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                                     </svg>
-                                                                </a>
+                                                                </button>
                                                             </td>
 
-                                                            : null}
+                                                            :  <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                            <button
+                                                                disabled={res?.leadStatus === LeadStatus.CONVERTED}
+                                                                onClick={() => {
+                                                                    Router.push({
+                                                                        pathname: "./createLead",
+                                                                        query: { leadId: res?.leadId },
+                                                                    });
+                                                                }}
+                                                                className="text-primary-600 hover:text-primary-900"
+                                                            >
+                                                                <svg
+                                                                    xmlns="http://www.w3.org/2000/svg"
+                                                                    className="h-6 w-6 hover:fill-slate-300 "
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                </svg>
+                                                            </button>
+                                                        </td>}
 
                                                     </tr>
                                                 )
@@ -241,9 +267,7 @@ function LeadsDashboard(medexUid: any) {
                         <div>
                             <div className="w-full h-30" style={{ backgroundColor: "#f3f4f6" }}>
                                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-                                    <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
-                                        Preffered Facility Info:
-                                    </p>
+                                        
                                     <dl className="grid grid-cols-2  gap-x-4 gap-y-4 sm:grid-cols-6">
                                         <div className="sm:col-span-1">
                                             <dt className="text-sm font-medium text-gray-500">
@@ -253,8 +277,19 @@ function LeadsDashboard(medexUid: any) {
                                                 <p>{viewLead?.facilityInfo?.facilityName}</p>
                                             </dd>
                                         </div>
+                                        <div className="sm:col-span-2">
+                                            <dt className="text-sm font-medium text-gray-500">
+                                                Time
+                                            </dt>
+                                            <dd className="mt-1 text-center mr-4 text-sm text-gray-900 inline-flex">
+                                                <p>{viewLead?.preferedTime ? moment(viewLead?.preferedTime * 1000)
+                                                    .format('h:mm A MMMM Do, YYYY ') : ""}</p>
+                                            </dd>
+                                        </div>
                                     </dl>
+
                                 </div>
+
                             </div>
                         </div>
                         <ItemsList tableItemData={viewLead?.lineItems} />

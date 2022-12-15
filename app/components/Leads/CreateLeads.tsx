@@ -1,5 +1,6 @@
 //@ts-nocheck
 
+import moment from "moment";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { LeadSource, LeadStatus } from "../../models/Lead";
@@ -21,6 +22,7 @@ const CreateLeads = () => {
     const [patientDetails, setPatientDetails] = useState("")
     const [tableItemData, setTableItemData] = useState([])
     const [titleDataValue, setTitleDatavalue] = useState("")
+    const [prefferedTime,setPreferedTime] = useState(moment().unix())
     const [open, setOpen] = useState(false)
     const router = useRouter();
     let apiSchemaData = LeadsSchema
@@ -29,6 +31,7 @@ const CreateLeads = () => {
         (state: any) => state.loggedInUserInfo
     );
     const pateintDetailsByUid = async () => {
+        if(router?.query?.medexUID){
         const medexUser = await usersService.getMedexUser(medexUID);
         apiSchemaData.customerInfo.fullName = medexUser?.appUserInfo?.title + " " + medexUser?.appUserInfo?.firstName + " " + medexUser?.appUserInfo?.lastName,
             apiSchemaData.customerInfo.address = medexUser?.appUserInfo?.temporaryAddress?.address,
@@ -41,12 +44,26 @@ const CreateLeads = () => {
             apiSchemaData.customerInfo.email = medexUser?.appUserInfo?.email ? medexUser?.appUserInfo?.email : "",
             apiSchemaData.customerInfo.appUserId = medexUser?.appUserId,
             setPatientDetails(apiSchemaData)
+        } else 
+        if(router?.query?.leadId){
+        const getLead = await leadsService.getlead(router?.query?.leadId)
+            console.log(getLead?.data?.lead,`getLead12`)
+            apiSchemaData.leadId= getLead?.data?.lead?.leadId
+            apiSchemaData.customerInfo = getLead?.data?.lead?.customerInfo
+            apiSchemaData.preferredTime = getLead?.data?.lead?.preferredTime
+            apiSchemaData.lineItems = getLead?.data?.lead?.lineItems
+            setTableItemData(apiSchemaData.lineItems)
+            setPatientDetails(apiSchemaData)
 
+        }
     }
 
     const createLead = () => {
         patientDetails.leadStatus = LeadStatus.CREATED,
-            patientDetails.leadSource = LeadSource.CALL_CENTER,
+            patientDetails.leadSource = LeadSource.CALL_CENTER
+            if(!patientDetails.preferedTime){
+                patientDetails.preferedTime = moment().unix()
+            }
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -55,12 +72,6 @@ const CreateLeads = () => {
     }
     const selectedItem = (items: any) => {
         console.log(items, `selectedItem`)
-        if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-            // setOpenConsultation(true);
-            // setConsultationData(items);
-            items?.sku?.skuType;
-            return;
-        }
         const targetFacilityInfo = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -132,7 +143,7 @@ const CreateLeads = () => {
             /> */}
 
                 <PatientInfo patientDetails={patientDetails} />
-                <AddItem patientDetails={patientDetails} selectedItem={selectedItem} setTableItemData={setTableItemData} />
+                <AddItem patientDetails={patientDetails} selectedItem={selectedItem} setTableItemData={setTableItemData} setPreferedTime={setPreferedTime}/>
                 <ItemsList tableItemData={tableItemData} />
                 {/* {tableItemData.length>0 ? 
                 <LeadTotal tableItemData={tableItemData}/>
