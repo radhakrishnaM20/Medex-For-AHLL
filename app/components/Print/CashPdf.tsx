@@ -11,6 +11,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -68,15 +69,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       )
       .then((response: any) => {
         console.log(response, `paymentlist`);
-        // const paymentlist = response?.data?.order?.payments?.find(
-        //   (paymentlist: any) => {
+        // const lineItemList = response?.data?.order?.lineItems?.find(
+        //   (lineItemList: any) => {
         //     return (
-        //       paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-        //       paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+        //       lineItemList
         //     );
         //   }
         // );
-        //console.log(paymentlist, response, "response");
+        // console.log(lineItemList, response, "edeewdwiui");
         setCashPdfData(response?.data?.order);
         console.log(cashPdfData, "cashPdfDatacashPdfData");
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
@@ -290,7 +290,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="font-serif font-semibold text-s">
                     Rate Plan
                   </div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="font-serif font-semibold text-s">Sponsor</div>
+                      ): null}
                 </div>
                 <div>
                   <div>:</div>
@@ -300,7 +303,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div>:</div>
                   <div>:</div>
                   <div>:</div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div>:</div>
+                      ): null}
                 </div>
                 <div>
                   <div className="text-s font-serif">
@@ -340,11 +346,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       ? invoiceData?.lineItems?.rateCardInfo?.rateCardName
                       : "--"}
                   </div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="text-s font-serif">
                     {cashPdfData?.employerInfo?.employerName
                       ? cashPdfData?.employerInfo?.employerName
                       : "--"}
                   </div>
+                      ): null}
                 </div>
               </div>
               <div className="mr-8 flex gap-8">
@@ -365,9 +374,12 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Registered Date
                   </div>
                   <div className="font-semibold text-s font-serif">Center</div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="font-semibold text-s font-serif">
                     Emp No/Auth Code
                   </div>
+                      ): null}
                 </div>
                 <div>
                   <div>:</div>
@@ -376,7 +388,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div>:</div>
                   <div>:</div>
                   <div>:</div>
-                  <div>:</div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div>:</div> 
+                      ): null}
                 </div>
                 <div>
                   <div className="text-s font-serif">
@@ -410,12 +425,15 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       ? invoiceData?.facilityInfo?.facilityName
                       : "--"}
                   </div>
+                  {cashPdfData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="text-s font-serif">
                     {" "}
                     {cashPdfData?.employerInfo?.employeeId
                       ? cashPdfData?.employerInfo?.employeeId
                       : "--"}
                   </div>
+                      ): null}
                 </div>
               </div>
             </>
@@ -428,6 +446,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <th className="font-serif font-semibold text-s">#</th>
                   <th className="font-semibold text-s font-serif">
                     Payment Date
+                  </th>
+                  <th className="font-semibold text-s font-serif">
+                    Bill No.
                   </th>
                   <th className="font-semibold text-s font-serif">
                     Payment Mode
@@ -457,6 +478,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   >
                     {dateNew(payment?.paymentlist?.paymentDate)
                       ? dateNew(payment?.paymentlist?.paymentDate)
+                      : "--"}
+                  </td>
+                  <td
+                    className={
+                      router.query.authToken
+                        ? classNameForPrint
+                        : classNameForDownload
+                    }
+                  >
+                    {invoiceData?.invoiceDisplayId
+                      ? invoiceData?.invoiceDisplayId
                       : "--"}
                   </td>
                   <td

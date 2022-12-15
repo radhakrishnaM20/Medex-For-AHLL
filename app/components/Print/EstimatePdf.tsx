@@ -308,15 +308,21 @@ const EstimatePdf = ({
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
+                      ): null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div>:</div>
+                      ): null}
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -335,12 +341,15 @@ const EstimatePdf = ({
                     ? estimateData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
                     : "--"}
                 </div>
+                      ): null}
               </div>
             </div>
           </div>
@@ -358,18 +367,18 @@ const EstimatePdf = ({
                   {/* <th className="pl-10 font-semibold text-s font-serif">
                     Rate Card
                   </th> */}
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  {/* <th className="pl-5 font-semibold text-s font-serif">
                     Group
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
                     Sub Group
-                  </th>
+                  </th> */}
                   <th className="pl-5 font-semibold text-s font-serif">
                     SAC Code
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  {/* <th className="pl-5 font-semibold text-s font-serif">
                     Item Details
-                  </th>
+                  </th> */}
                   <th className="pl-5 font-semibold text-s font-serif">
                     Unit Price
                   </th>
@@ -422,18 +431,18 @@ const EstimatePdf = ({
                         <span className="flex flex-start">{"--"}</span>
                       )}
                     </td> */}
-                    <td className="text-center flex-start pt-3 text-s font-serif">
+                    {/* <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.groupName ? item?.group?.groupName : "--"}
                     </td>
                     <td className=" text-center pt-3 text-s font-serif">
                       {item?.subGroup?.subGroupName
                         ? item?.subGroup?.subGroupName
                         : "--"}
-                    </td>
+                    </td> */}
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td
+                    {/* <td
                       className={
                         router.query.authToken
                           ? classNameForPrint
@@ -441,7 +450,7 @@ const EstimatePdf = ({
                       }
                     >
                       {item?.itemName ? item?.itemName : "--"}
-                    </td>
+                    </td> */}
                     <td className="pt-3 text-center text-s font-serif">
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
