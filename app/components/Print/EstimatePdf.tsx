@@ -257,64 +257,6 @@ const EstimatePdf = ({
           </div>
         </div>
         <div className="">
-          {/* <div className="grid grid-cols-4 gap-4 mt-6">
-            <div className="font-semibold text-s font-serif">Name</div>
-            <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.fullName}
-            </div>
-            <div className="font-semibold text-s font-serif">Bill No.</div>
-            <div className="text-s font-serif">
-              : {estimateData?.orderDisplayId}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-serif font-semibold text-s">Age/Gender</div>
-            <div className="text-s font-serif">
-              : {epochAge} / {estimateData?.customerInfo?.gender}{" "}
-            </div>
-            <div className="font-semibold text-s font-serif">Bill/Reg Date</div>
-            <div className="text-s font-serif">
-              : {dateNew(estimateData?.changelog?.[0]?.updatedAt)}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Contact No</div>
-            <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.phone}
-            </div>
-            <div className="font-semibold text-s font-serif">Referred by</div>
-            <div className="text-s font-serif">
-              :{" "}
-              {estimateData?.referralInfo?.referrerType == "Doctor"
-                ? estimateData?.referralInfo?.referrerName
-                : "--"}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">Address</div>
-            <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.address}
-            </div>
-            <div className="font-semibold text-s font-serif">Center</div>
-            <div className="text-s font-serif">
-              : {estimateData?.facilityInfo?.facilityName}
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="font-semibold text-s font-serif">UHID</div>
-            <div className="text-s font-serif">
-              : {estimateData?.customerInfo?.appUserDisplayId}
-            </div>
-            <div className="font-semibold text-s font-serif">
-              Emp No/Auth Code
-            </div>
-            <div className="text-s font-serif">
-              :{" "}
-              {estimateData?.employerInfo?.employeeId
-                ? estimateData?.employerInfo?.employeeId
-                : "--"}
-            </div>
-          </div> */}
           <div className="mt-6 flex justify-between">
             <div className="flex gap-8">
               <div className="">

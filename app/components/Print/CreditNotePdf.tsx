@@ -39,12 +39,12 @@ const CreditNotePdf = ({
 
   useEffect(() => {
     const data = creditNoteService
-      .getCreditNoteByCrditNoteId(
-         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      .getCreditNoteByCreditNoteId(
          creditNoteID ? creditNoteID : router?.query?.creditNoteIdDup,
+         authToken
       )
       .then((response) => {
-        //console.log(response,creditNoteID,loggedInUser?.decodedTokenInfo?.facility?.facilityId, "response for credit not id asdf");
+        console.log(response,creditNoteID, "response for credit not id asdf");
         setCreditNote( response?.data?.CreditNote);
       })
 
@@ -72,7 +72,7 @@ const CreditNotePdf = ({
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,downloadCreditNote, open,selectedCreditNoteItemId]);
+  }, [downloadCreditNote, open,selectedCreditNoteItemId]);
 
   console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
