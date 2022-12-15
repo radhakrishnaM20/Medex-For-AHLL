@@ -981,6 +981,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function getAge(dob: any) {
     var birthDate = new Date(dob);
     var today = new Date();
+    console.log(today, "todaytodayyyy")
     age = today.getFullYear() - birthDate.getFullYear();
     var m = today.getMonth() - birthDate.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
@@ -990,7 +991,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPatientAge(age);
     return age;
   }
-
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
     tempSchemaData.appUserInfo.title = e.target.value;
@@ -1336,25 +1336,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    {/* {router?.query?.prismUHId ? (
-                      <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="uhid"
-                          className="block text-s font-medium text-blue-500"
-                        >
-                          Prism UHID
-                        </label>
-                        <input
-                          type="text"
-                          name="uhid"
-                          id="uhid"
-                          className=" block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm opacity-60 "
-                          placeholder="Prism UHID"
-                          value={prismUHID}
-                          disabled
-                        />
-                      </div>
-                    ) : null} */}
                     {/* title */}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -1921,13 +1902,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   disabled
                                   id="age"
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  // onChange={(e) => {
-                                  //   setGeneralDetails({
-                                  //     ...generalDetails,
-                                  //     age: patientAge,
-                                  //   });
-                                  //   field.onChange(patientAge);
-                                  // }}
                                   value={
                                     patientAge >= 0
                                       ? patientAge
