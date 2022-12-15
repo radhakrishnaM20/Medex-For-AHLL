@@ -239,7 +239,7 @@ const CreditNotePdf = ({
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Credit Note
+            Refund Note
             </div>
           </div>
         </div>

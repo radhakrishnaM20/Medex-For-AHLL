@@ -491,7 +491,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Total Amount
               </div>
               <div className=" text-s text-right font-serif font-bold  text-gray-800 font-serif">
-                Tax After Discount
+                Discount Amount
               </div>
               <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                 Total After Discount
@@ -514,8 +514,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
               <div className="text-s font-serif text-gray-600 ml-4">
                 {Math.round(
-                  cashPdfData?.taxAfterDiscount
-                    ? cashPdfData?.taxAfterDiscount
+                  cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
+                    ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     : 0
                 )}
               </div>

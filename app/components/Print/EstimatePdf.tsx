@@ -10,6 +10,7 @@ import { Markup } from "interweave";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -378,6 +379,21 @@ const EstimatePdf = ({
                   <th className="pl-5 font-semibold text-s font-serif">
                   Gross Value
                   </th>
+                  {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                  <th className="pl-5 font-semibold text-s font-serif">
+                    Discount Amount
+                  </th>
+                  )}
+                  {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <th
+                        scope="col"
+                        className="pl-5 font-semibold text-s font-serif"
+                      >
+                        Sponsored Amount (Percent)
+                      </th>
+                    ) : null}
                   <th className="pl-5 font-semibold text-s font-serif">Tax</th>
                   <th className="pl-5 font-semibold text-s font-serif">
                     Net Value
@@ -437,6 +453,19 @@ const EstimatePdf = ({
                         ? item?.unitPrice * item?.quantity
                         : "--"}
                     </td>
+                    {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null :(
+                    <td className="text-center pl-5 pt-3 text-s font-serif">
+                        {item?.discountInfo?.discount ? (item?.price - item?.priceAfterDiscount) : "--"}
+                    </td>
+                      )}
+                    {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <td className="text-center pl-5 pt-3 text-s font-serif">
+                        {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        </td> 
+                      ): null
+                      }
                     <td className="text-center pl-5 pt-3 text-s font-serif">
                       {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
@@ -530,9 +559,18 @@ const EstimatePdf = ({
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Sponsored Amount
+                </div>
+                      ): null}
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
+                      )}
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
@@ -552,9 +590,16 @@ const EstimatePdf = ({
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount ? estimateData?.totalAmount : "--"}
                 </div>
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <div className="text-s font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
+                        ):null}
+                {estimateData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount - estimateData?.customerToPay }
                 </div>
+                      )}
                 <div className="text-s font-serif text-gray-600 ml-4">
                   {estimateData?.customerToPay}
                 </div>
