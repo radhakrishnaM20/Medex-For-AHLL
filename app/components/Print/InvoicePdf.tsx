@@ -369,11 +369,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
-                {ordersData?.orderType ===
+                {/* {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                         <div className="font-semibold text-s font-serif">
                           Rate Plan
-                        </div>): null}
+                        </div>): null} */}
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>

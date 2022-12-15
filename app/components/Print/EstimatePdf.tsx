@@ -476,7 +476,7 @@ const EstimatePdf = ({
                       ): null
                       }
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                      {item?.taxAmount ? item?.taxAmount : "--"}
+                      {Math.floor(item?.taxAmount ? item?.taxAmount : "--")}
                     </td>
                     <td className="pt-3 text-center text-s font-serif pl-5">
                       {item?.netValue ? item?.netValue : "--"}
