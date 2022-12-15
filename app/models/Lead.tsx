@@ -1,4 +1,5 @@
 export class LeadStatus {
+    static DEFAULT = "default";
     static CREATED = "CREATED";
     static CONVERTED = "CONVERTED";
 }
