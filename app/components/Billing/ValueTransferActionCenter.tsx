@@ -14,6 +14,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
+import { setTimeout } from "timers/promises";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -79,8 +80,10 @@ const ValueTransferCancelAction = ({
 
 console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facilityId");
 
-  const approveValueTransfer = () => {
+  const approveValueTransfer = async () => {
     let valueTransferApiData = {...ApiData};
+
+    
     console.log(valueTransferApiData, "valueTransferApiData");
     valueTransferApiData.status = MedexOrderStatus.CLOSED;
     valueTransferApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
@@ -89,8 +92,25 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facili
 
     delete ApiData.valueTransferInfo;
     console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
-    ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData)
+
+    await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData).then(
+      (res) => {
+        if (res?.data?.status == "Success") {
+       
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          Router.push(`/cancellation/cancellationDashboard`);        
+        } else {
+          setTitleDatavalue("Something went wrong....!");
+          setOpen(true);
+        }
+      }
+    );
+    
   };
+
+
+  
 
   return (
     <>
