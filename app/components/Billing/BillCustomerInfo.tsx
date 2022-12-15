@@ -3,7 +3,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
     
-
+console.log(customerDetails?.customerInfo,`customerDetails`)
   const getAgeFromEpoch = (date:any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   };

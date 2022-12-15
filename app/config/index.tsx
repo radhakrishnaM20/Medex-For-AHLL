@@ -59,6 +59,9 @@ class CONFIG {
         referrals: {
           listReferrals: "referrals"
         },
+        facilities: {
+          getFacilities: "facilities"
+        },
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -75,6 +78,7 @@ class CONFIG {
         addresses: {
           postal_locations: "masters/postal_locations/search"
         }
+
       },
     };
   }
@@ -82,7 +86,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",
+      // url: "http://localhost:3002",      
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -93,7 +97,12 @@ class CONFIG {
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
         },
-
+        leads: {
+          createLead: 'leads/create',
+          leadsList: "leads/list",
+          getLead: "leads/get",
+          leadsConvert:"leads"
+        },
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",

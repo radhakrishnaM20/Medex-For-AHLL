@@ -603,7 +603,7 @@ const BillTotal = ({
     sponsorshipTotalAmount,
     totalRefundableAmount,
     cancelledItems, mappedItems,
-    tableItemData,apiSchemaData.status
+    tableItemData
   ]);
 
   const totalBillData = useCallback(() => {
