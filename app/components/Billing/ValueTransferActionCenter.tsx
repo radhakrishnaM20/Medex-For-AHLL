@@ -80,16 +80,16 @@ const ValueTransferCancelAction = ({
 console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facilityId");
 
   const approveValueTransfer = () => {
-    const valueTransferApiData = ApiData;
+    let valueTransferApiData = {...ApiData};
     console.log(valueTransferApiData, "valueTransferApiData");
-    ApiData.status = MedexOrderStatus.CANCELLED;
+    valueTransferApiData.status = MedexOrderStatus.CLOSED;
     valueTransferApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
     delete valueTransferApiData.orderId;
     delete valueTransferApiData.orderDisplayId
 
     delete ApiData.valueTransferInfo;
-    console.log(ApiData, "bfjdsn");
-       ordersService.valueTransfer(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData)
+    console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
+    ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData)
   };
 
   return (
