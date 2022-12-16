@@ -85,7 +85,9 @@ const BillActionCenter = ({
   setSendingOrderIdForTemplate,
   emailConfiguration,
   invoiceApiData,
-  setInvoiceApiData
+  setInvoiceApiData,
+  // fulfillmentData,
+  // orderData
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
@@ -1502,7 +1504,9 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          // router.push("./openBill ");
+          
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
@@ -1519,9 +1523,10 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
+          // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {
@@ -1730,7 +1735,7 @@ const BillActionCenter = ({
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
-                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                  <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>{invoiceApiData?.invoiceDisplayId ? invoiceApiData?.invoiceDisplayId : "--" }</a>
                   </dd>
                 </div>
