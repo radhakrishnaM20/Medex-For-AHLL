@@ -10,6 +10,7 @@ import iamService from "../../services/iam.service";
 import AlertMesseages from "./AlertMesseages";
 import Reffered from "./Reffered";
 import BillCoorporate from "./BillCoorporate";
+import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -169,7 +170,7 @@ const CorporateBill = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
-
+        apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
@@ -958,6 +959,8 @@ const CorporateBill = () => {
             preferenceResponse={preferenceResponse}
             invoiceApiData={invoiceApiData}
             setInvoiceApiData={setInvoiceApiData}
+            setTableItemData={setTableItemData}
+            setDocumentsRequired={setDocumentsRequired}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -983,6 +986,19 @@ const CorporateBill = () => {
             setBillInstructions={setBillInstructions}
             billInstructions={billInstructions}
           />
+
+
+          {/* <ValueTransferBillInfo
+                  apiData={apiSchemaData}
+                  setTableItemData={setTableItemData}
+                  tableItemData={tableItemData}
+                  setSelectedAgreement={setSelectedAgreement}
+                  selectedAgreement={selectedAgreement}
+                  setApiSchemaData={setApiSchemaData}
+                  documentsRequired={documentsRequired}
+                  setDocumentsRequired={setDocumentsRequired}
+                  setBillInstructions={setBillInstructions}
+                  billInstructions={billInstructions}/> */}
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
           tableItemData.length > 0 ? (
