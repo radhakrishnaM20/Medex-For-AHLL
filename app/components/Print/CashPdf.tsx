@@ -588,9 +588,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               <span className="font-semibold text-gray-black font-serif text-xs">
                 Authorized Signature
               </span>
-              {/* <span className="pl-3 text-xs font-serif">
-                ({invoiceData?.facilityInfo?.facilityId ? invoiceData?.facilityInfo?.facilityId : "--"})
-              </span> */}
+              <span className="pl-3 text-xs font-serif">
+                (
+                {cashPdfData?.metaInfo?.user_metadata?.fullName
+                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                  : "--"}
+                )
+              </span>
             </div>
           </div>
         </div>

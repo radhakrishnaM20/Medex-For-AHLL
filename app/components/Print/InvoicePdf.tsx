@@ -750,13 +750,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               <span className="font-semibold text-xs text-gray-800 font-serif">
                 Authorized Signature 
               </span>
-              {/* <span className="pl-3 text-xs font-serif">
+              <span className="pl-3 text-xs font-serif">
                 (
-                {invoiceData?.facilityInfo?.facilityId
-                  ? invoiceData?.facilityInfo?.facilityId
+                {ordersData?.metaInfo?.user_metadata?.fullName
+                  ? ordersData?.metaInfo?.user_metadata?.fullName
                   : "--"}
                 )
-              </span> */}
+              </span>
             </div>
           </div>
           {loading ? (
