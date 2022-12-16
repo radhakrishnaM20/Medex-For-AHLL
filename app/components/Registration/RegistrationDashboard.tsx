@@ -118,6 +118,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentState, setSearchPermanentState] = useState<any>();
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
+  const [salutionsTitles, setSalutionsTitles] = useState([]);
 
   let personalInfo;
   let identificationDetails;
@@ -649,6 +650,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setPayamentPreference(paymentPreference);
 
+      const salutaions = await iamService.getSalutations();
+      setSalutionsTitles(salutaions?.data?.salutations);
+      console.log(salutaions?.data?.salutations,"dhcbtewgbbdj")
+
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
@@ -670,6 +675,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  console.log(salutionsTitles, "salutaionssalutaions")
+
 
   const employerIdInfo = (e: any) => {
     setSelectedSponsor(e.employerName);
@@ -1325,43 +1333,40 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="title"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Title
-                          <span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <select
-                              {...field}
-                              id="title"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //onChangeCapture={() => setGenderRadioButton(field)}
-                              onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
-                            >
-                              <option>Select</option>
-                              <option value="Mr">Mr.</option>
-                              <option value="Ms">Ms.</option>
-                              <option value="Mrs">Mrs.</option>
-                              <option value="Dr">Dr.</option>
-                              <option value="Master">Master</option>
-                              <option value="Baby">Baby</option>
-                            </select>
-                          )}
-                          name="title"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.title && errors.title.type === "required" && (
-                          <p role="alert" className="text-red-500 text-sm pt-3">
-                            Title is required
-                          </p>
+                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="title"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Title
+                        <span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="title"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            //onChangeCapture={() => setGenderRadioButton(field)}
+                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                            // value={schemaData?.appUserInfo?.title}
+                          >
+                            <option>Select</option>
+                            {salutionsTitles?.map((title:any)=>
+                            <option value={title.salutationId}>{title.salutationName}</option>
+                              )}
+                          </select>
                         )}
-                      </div>
+                        name="title"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.title && errors.title.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          Title is required
+                        </p>
+                      )}
+                    </div>
                     ) : (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -1383,12 +1388,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
-                              <option value="Mr">Mr.</option>
-                              <option value="Ms">Ms.</option>
-                              <option value="Mrs">Mrs.</option>
-                              <option value="Dr">Dr.</option>
-                              <option value="Master">Master</option>
-                              <option value="Baby">Baby</option>
+                            {salutionsTitles?.map((title:any)=>
+                            <option value={title.salutationId}>{title.salutationName}</option>
+                              )}
                             </select>
                           )}
                           name="title"
