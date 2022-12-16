@@ -258,6 +258,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   };
   console.log(epochAge, "thisaGE");
   console.log("Invoice Data", invoiceData);
+  //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
+  console.log(Math.floor(new Date(invoiceData?.createdAt).getTime()/1000.0), "bshytfffsrooogsb" )
 
   return (
     <>
@@ -398,6 +400,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   {dateNew(invoiceData?.createdAt)
                     ? dateNew(invoiceData?.createdAt)
                     : "--"}
+                    {/* {new Date(invoiceData?.createdAt)} */}
                 </div>
                 <div className="text-s font-serif">
                   {" "}

@@ -341,15 +341,12 @@ const EstimatePdf = ({
                     ? estimateData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
                     : "--"}
                 </div>
-                      ): null}
               </div>
             </div>
           </div>

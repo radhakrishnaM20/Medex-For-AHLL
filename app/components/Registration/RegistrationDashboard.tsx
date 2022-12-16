@@ -118,6 +118,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentState, setSearchPermanentState] = useState<any>();
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
+  const [salutionsTitles, setSalutionsTitles] = useState([]);
 
   console.log(searchCountry, "searchCountrysearchCountry");
 
@@ -703,6 +704,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setPayamentPreference(paymentPreference);
 
+      const salutaions = await iamService.getSalutations();
+      setSalutionsTitles(salutaions?.data?.salutations);
+      console.log(salutaions?.data?.salutations,"dhcbtewgbbdj")
+
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
@@ -725,21 +730,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  // const employerIdInfo = (e: any) => {
-  //   console.log(e.target.value, e.target.options[e.target.options.selectedIndex].text, "value from combo box");
-  //   setDeleteDocStatus(false);
-  //   if (e.employerName == "none") {
-  //     employerNameId.name = "";
-  //     employerNameId.id = "";
-  //   } else {
-  //     employerNameId.name = e.target.options[e.target.options.selectedIndex].text;
-  //     employerNameId.id = e.target.value;
-  //     let tempSchemaData = { ...schemaData };
-  //     tempSchemaData.employerInfo.employerName = e.target.options[e.target.options.selectedIndex].text;
-  //     tempSchemaData.employerInfo.employerId = e.target.value;
-  //     setSchemaData(tempSchemaData);
-  //   }
-  // };
+  console.log(salutionsTitles, "salutaionssalutaions")
+
 
   const employerIdInfo = (e: any) => {
     setSelectedSponsor(e.employerName);
@@ -1441,12 +1433,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             // value={schemaData?.appUserInfo?.title}
                           >
                             <option>Select</option>
-                            <option value="Mr">Mr.</option>
-                            <option value="Ms">Ms.</option>
-                            <option value="Mrs">Mrs.</option>
-                            <option value="Dr">Dr.</option>
-                            <option value="Master">Master</option>
-                            <option value="Baby">Baby</option>
+                            {salutionsTitles?.map((title:any)=>
+                            <option value={title.salutationId}>{title.salutationName}</option>
+                              )}
                           </select>
                         )}
                         name="title"

@@ -77,6 +77,9 @@ class CONFIG {
         },
         addresses: {
           postal_locations: "masters/postal_locations/search"
+        },
+        salutations:{
+          salutation_titles: "salutations"
         }
 
       },
