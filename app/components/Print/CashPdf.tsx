@@ -402,7 +402,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
@@ -478,7 +478,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     }
                   >
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
                       : "--"}
                   </td>
                   <td

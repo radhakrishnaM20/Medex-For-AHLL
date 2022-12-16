@@ -11,6 +11,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
+import moment from "moment";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -398,9 +399,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(invoiceData?.createdAt)
-                    ? dateNew(invoiceData?.createdAt)
+                    ? moment.unix(invoiceData?.createdAt).format(' MMM Do, YYYY, h:mm A')
                     : "--"}
-                    {/* {new Date(invoiceData?.createdAt)} */}
+                    {" "}
+                    {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
