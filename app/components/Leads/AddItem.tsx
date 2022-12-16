@@ -7,26 +7,32 @@ import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
 import Fuse from "fuse.js";
-
-
+import dayjs, { Dayjs } from 'dayjs';
+import TextField from '@mui/material/TextField';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { dateHandlerfunction, dateNewr } from '../Billing/ReUsableFunctions';
+import moment from 'moment';
 
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-
-const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
-    const [value, onChange] = useState(new Date());
+const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTime }: any) => {
+    const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
+    const [filterFacilities, setFilterFacilities] = useState([])
     const [facility, setFacility] = useState("")
     const [skuData, setSkuData] = useState([])
     const [filterData, setFilterData] = useState([])
     const facilitiesList = async () => {
         const list = await iamService.getFacilities()
         setAvailableFacilities(list?.data?.facilities)
+        setFilterFacilities(list?.data?.facilities)
 
     }
-    console.log(value, onChange, `datepicker`)
+
     const searchItems = async (e: any) => {
         const usingFuse = new Fuse(filterData, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
@@ -35,20 +41,28 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
         const result: any = usingFuse.search(e).map((search) => search.item);
 
         setSkuData(result);
-
-
-
     };
+    const faciitySearch = (e: any) => {
+        const usingFuse = new Fuse(filterFacilities, {
+            keys: ["facilityName"],
+            includeScore: false,
+        });
+        const result: any = usingFuse.search(e).map((search) => search.item);
+        console.log(result, `setAvailableFacilities`)
+        setAvailableFacilities(result);
+
+    }
+
     const facilityHandler = async (data: any) => {
-        setTableItemData([])
-        console.log(data, `e.target.value`)
+        if(!patientDetails?.leadId){
+            setTableItemData([])
+
+        }
         setFacility(data)
         patientDetails.facilityInfo.facilityId = data?.facilityId,
             patientDetails.facilityInfo.facilityName = data?.facilityName
 
         const rateCards: any = await iamService.getPreferenceByPreferenceType(`${PREFERENCE_TYPES.RATE_CARDS}/sourceId/${data?.facilityId}`);
-
-
         const collectRateCardId: any = [];
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
@@ -74,7 +88,6 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                 newSkuSchema.push(skuSchema);
             });
         });
-
         const sortDataByAscendingOrder = newSkuSchema.sort(function (
             a: any,
             b: any
@@ -85,7 +98,11 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
         setSkuData(sortDataByAscendingOrder);
 
     }
-    console.log(patientDetails, `patientDetails`)
+    const dateHandler = (time: any) => {
+        setValue(time)
+        setPreferedTime(moment(time?.$d).unix())
+        patientDetails.preferedTime = moment(time?.$d).unix()
+    }
     useEffect(() => {
         facilitiesList()
     }, [])
@@ -105,8 +122,8 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                                 placeholder='search facility...'
                                 className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                 onChange={(e) =>
-                                    console.log("target")
-                                    // facilityHandler(e.target.value)
+
+                                    faciitySearch(e.target.value)
                                 }
                                 name="randomComboBoxUnique"
                                 displayValue={(item: any) => item?.facilityName}
@@ -235,7 +252,7 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                                                                     </span>
                                                                 ) : null}
 
-                                                               
+
                                                             </div>
                                                         </li>
                                                         {selected && (
@@ -255,12 +272,26 @@ const AddItem = ({ patientDetails, selectedItem,setTableItemData }: any) => {
                                     </Combobox.Options>
                                 )}
                             </div>
-                        </Combobox></div>
+                        </Combobox>
+                    </div>
+                    : ""}
+                {facility ?
+                    <div className='p2 mt-4 ml-48'>
 
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DateTimePicker
+                                renderInput={(props) => <TextField {...props} />}
+                                label="DateTimePicker"
+                                value={value}
+                                onChange={(newValue) => {
+                                    dateHandler(newValue)
+                                }}
+                            />
+                        </LocalizationProvider>
+
+                    </div>
 
                     : ""}
-
-
             </div>
         </>
     );

@@ -13,11 +13,11 @@ class LeadsService {
             data,
         });
     }
-    leadsList(data: any) {
+    leadsList(params ={}) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsList}?${data}`,
-
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsList}`,
+            params
         });
     }
     getlead(leadId: any) {

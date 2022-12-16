@@ -126,6 +126,7 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
+          createOrderForValueTransfer:"orders/createOrderForValueTransfer"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
