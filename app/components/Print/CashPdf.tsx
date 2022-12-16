@@ -337,9 +337,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {invoiceData?.lineItems?.departmentInfo?.departmentName
+                    {"GENERAL"}
+                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                       ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"}
+                      : "--"} */}
                   </div>
                   <div className="text-s font-serif">
                     {invoiceData?.lineItems?.rateCardInfo?.rateCardName
