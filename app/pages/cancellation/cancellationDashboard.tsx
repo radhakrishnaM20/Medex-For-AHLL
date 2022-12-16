@@ -6,6 +6,8 @@ import { CancellationDepositsDashboard } from "../../components/Billing/Cancella
 import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
 import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
+import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard"
+
 import React, { useEffect, useState } from "react";
 
 class TabNames {
@@ -14,6 +16,7 @@ class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static VALUETRANSFER = "Value Transfer"
 }
 
 const cancellationDashboard = () => {
@@ -23,6 +26,7 @@ const cancellationDashboard = () => {
     { name: TabNames.CUSTOMORDERS, href: "#", current: false },
     { name: TabNames.EMI, href: "#", current: false },
     { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
+    { name: TabNames.VALUETRANSFER, href: "#", current: false },
   ]);
 
   function onTabSelected(tab: any) {
@@ -49,6 +53,9 @@ const cancellationDashboard = () => {
         return <EmiApprovalDashboard />;
       case TabNames.PENDINGDISCOUNTORDERS:
         return <PendingDiscountOrders />;
+      case TabNames.VALUETRANSFER:
+        return <ValueTransferApprovalDashboard />;
+        
     }
   };
 
