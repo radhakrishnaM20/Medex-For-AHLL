@@ -447,8 +447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: searchLocation+
-          " " +
+      address: 
           searchArea +
           " " +
           searchCity +
@@ -495,8 +494,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: searchPermanentLocation +
-          " " +
+      address: 
           searchPermanentArea +
           " " +
           searchPermanentCity +
@@ -566,18 +564,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
     postApiCallForRegistration(schemaPassing);
 
-    //const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
-    // let generateUHID: any = async (prismPreference: any) => {
-    //   const nanoId = nanoIdFun();
-    //   const uhid = prismPreference?.preferenceInfo?.prefix + nanoId;
-    //   const patient = await usersService.getUserByUHID(uhid);
-
-    //   if (!patient) {
-    //     setPrismUHID(uhid);
-    //     return;
-    //   }
-    //   return generateUHID();
-    // };
   }
 
   function addressHide(e: any) {
@@ -634,7 +620,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
-  const genders = ["male", "female", "other"];
+  const genders = ["Male", "Female", "Other"];
 
   const uploadDocuments = async (event: any) => {
     setLoading(true);
@@ -782,15 +768,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       patient?.appUserInfo?.title == "Mr" ||
       patient?.appUserInfo?.title == "Master"
     ) {
-      generalDetails.gender = "male";
-      setGender("male");
+      generalDetails.gender = "Male";
+      setGender("Male");
     }
     if (
       patient?.appUserInfo?.title == "Ms" ||
       patient?.appUserInfo?.title == "Mrs"
     ) {
-      generalDetails.gender = "female";
-      setGender("female");
+      generalDetails.gender = "Female";
+      setGender("Female");
     }
     getRegisteredData(patient);
   };
@@ -818,6 +804,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode)
+      const Permanentpincode = schemaData?.appUserInfo?.permanentAddress?.pincode;
+      selectedPermanentAddress.pincode = Permanentpincode;
+      setSearchPermanentPincode(selectedPermanentAddress.pincode)
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -831,15 +820,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         schemaData?.appUserInfo?.title == "Mr" ||
         schemaData?.appUserInfo?.title == "Master"
       ) {
-        generalDetails.gender = "male";
-        setGender("male");
+        generalDetails.gender = "Male";
+        setGender("Male");
       }
       if (
         schemaData?.appUserInfo?.title == "Ms" ||
         schemaData?.appUserInfo?.title == "Mrs"
       ) {
-        generalDetails.gender = "female";
-        setGender("female");
+        generalDetails.gender = "Female";
+        setGender("Female");
       }
       if (schemaData?.appUserInfo?.title == "Baby") {
         setGender(schemaData?.appUserInfo?.gender);
@@ -1070,15 +1059,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     tempSchemaData.appUserInfo.title = e.target.value;
     setSchemaData(tempSchemaData);
     if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
-      generalDetails.gender = "male";
+      generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
-      setGender("male");
+      setGender("Male");
       setDisableGenderRadioButtons(false);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
-      generalDetails.gender = "female";
+      generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
-      setGender("female");
+      setGender("Female");
       setDisableGenderRadioButtons(false);
     }
     if (

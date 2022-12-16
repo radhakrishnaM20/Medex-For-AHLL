@@ -10,6 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
+import { MedexOrderType } from "../../models/MedexOrder";
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
@@ -26,6 +27,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
+  const [ordersData,setOrdersData] = useState<any>();
 
   let localTotalPaidAmount = 0;
 
@@ -35,6 +37,21 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+
+      const orderdata = ordersService
+      .getOrderByOrderId(
+        orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      .then((response: any) => {
+        console.log(response, `paymentlist`);
+        setOrdersData(response?.data?.order);
+        console.log(ordersData, "cashPdfDatacashPdfData");
       })
       .catch((err) => {
         console.log(err);
@@ -288,6 +305,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   Contact No.
                 </div>
                 <div className="font-serif font-semibold text-s">Address</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? 
+                      ( <div className="font-serif font-semibold text-s">
+                        Employer
+                      </div>) : null}
                 <div className="font-serif font-semibold text-s">UHID</div>
               </div>
               <div>
@@ -295,6 +317,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (<div>:</div>):null}
                 <div>:</div>
               </div>
               <div>
@@ -320,6 +344,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ? invoiceData?.customerInfo?.address
                     : "--"}
                 </div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <div className="text-s font-serif">
+                  {ordersData?.employerInfo?.employerName
+                    ? ordersData?.employerInfo?.employerName
+                    : "--"}
+                </div>
+                      ): null}
                 <div className="text-s font-serif">
                   {invoiceData?.customerInfo?.appUserDisplayId
                     ? invoiceData?.customerInfo?.appUserDisplayId
@@ -337,6 +369,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
+                {/* {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <div className="font-semibold text-s font-serif">
+                          Rate Plan
+                        </div>): null} */}
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
@@ -346,6 +383,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <div>:</div>):null}
                 <div>:</div>
               </div>
               <div>
@@ -370,10 +410,15 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ? invoiceData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div>
+                        
+                      </div>):null}
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.employerInfo?.employeeId
-                    ? invoiceData?.employerInfo?.employeeId
+                  {ordersData?.employerInfo?.employeeId
+                    ? ordersData?.employerInfo?.employeeId
                     : "--"}
                 </div>
               </div>
@@ -402,9 +447,21 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   <th className="pl-3 font-semibold text-s font-serif">
                     Gross Value
                   </th>
+                  {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                   <th className="pl-3 font-semibold text-s font-serif">
                     Discount Amount
                   </th>
+                  )}
+                  {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <th
+                        scope="col"
+                        className="pl-3 font-semibold text-s font-serif"
+                      >
+                        Sponsored Amount (Percent)
+                      </th>
+                    ) : null}
                   <th className="pl-3 font-semibold text-s font-serif">
                     Tax Amount
                   </th>
@@ -459,12 +516,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                         ? item?.unitPrice * item?.quantity
                         : "--"}
                     </td>
+                    {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center text-s font-serif">
-                      {item?.discountInfo?.discountPercent
-                        ? (item?.discountInfo?.discountPercent / 100) *
-                          (item?.unitPrice * item?.quantity)
-                        : "--"}
+                        {item?.discountInfo?.discount? (item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
+                      )}
+                    {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <td className="text-center text-s font-serif">
+                        {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        </td> 
+                      ): null
+                      }
                     <td className="text-center text-s font-serif">
                       {" "}
                       {item?.taxAmount ? item?.taxAmount : "--"}
@@ -599,9 +663,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
+                    {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
+                      ): null
+                      }
+                      {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Total Discount
                     </div>
+                      )}
                     <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
@@ -635,9 +707,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
+                 
+                      {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
+                      )}
+                         {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="text-s font-serif text-gray-600 ml-4">
+                      {invoiceData?.totalAmount - localTotalPaidAmount}
+                    </div>
+                      ): null}
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
@@ -668,13 +750,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               <span className="font-semibold text-xs text-gray-800 font-serif">
                 Authorized Signature 
               </span>
-              {/* <span className="pl-3 text-xs font-serif">
+              <span className="pl-3 text-xs font-serif">
                 (
-                {invoiceData?.facilityInfo?.facilityId
-                  ? invoiceData?.facilityInfo?.facilityId
+                {ordersData?.metaInfo?.user_metadata?.fullName
+                  ? ordersData?.metaInfo?.user_metadata?.fullName
                   : "--"}
                 )
-              </span> */}
+              </span>
             </div>
           </div>
           {loading ? (

@@ -1678,7 +1678,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
       console.log(ApiData ,`12312312312`);
-alert("alertttt");
+
         ordersService.createOrdersData(ApiData).then((res) => {
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
@@ -1938,16 +1938,9 @@ alert("alertttt");
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    {" "}
-                    Bill No.
-                  </dt>
-                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-                    <a>
-                      {invoiceApiData?.invoiceDisplayId
-                        ? invoiceApiData?.invoiceDisplayId
-                        : "--"}
-                    </a>
+                  <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
+                  <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                    <a>{invoiceApiData?.invoiceDisplayId ? invoiceApiData?.invoiceDisplayId : "--" }</a>
                   </dd>
                 </div>
               ) : null}
