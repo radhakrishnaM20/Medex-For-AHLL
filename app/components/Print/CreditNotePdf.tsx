@@ -11,6 +11,7 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
+import moment from "moment";
 
 
 const CreditNotePdf = ({
@@ -323,7 +324,7 @@ const CreditNotePdf = ({
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(creditNote?.createdAt)
-                    ? dateNew(creditNote?.createdAt)
+                    ? moment.unix(creditNote?.createdAt).format(' MMM Do, YYYY, h:mm A')
                     : "--"}
                 </div>
                 <div className="text-s font-serif">

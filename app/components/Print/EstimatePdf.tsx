@@ -308,21 +308,18 @@ const EstimatePdf = ({
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
-                      ): null}
+                      
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                
                 <div>:</div>
-                      ): null}
+                     
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -341,15 +338,12 @@ const EstimatePdf = ({
                     ? estimateData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
                     : "--"}
                 </div>
-                      ): null}
               </div>
             </div>
           </div>
