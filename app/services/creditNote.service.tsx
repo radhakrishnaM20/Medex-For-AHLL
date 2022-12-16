@@ -28,6 +28,19 @@ class CreditNoteService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNoteByCrditNoteId}/${facilityId}?creditNoteId=${creditNoteId}`,
     });
   }
+  
+  getCreditNoteByCreditNoteId(creditNoteId: any, authToken: any = null) {
+    const axiosOptions: any = {
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNoteByCreditNoteId}/${creditNoteId}`,
+    }
+    if(authToken) {
+      axiosOptions['headers'] = {
+        Authorization: `Bearer ${authToken}`
+      }
+    }
+    return axios(axiosOptions);
+  }
 
   getCreditnoteByPatientId(facilityId: any, patientId: any) {
     return axios({
