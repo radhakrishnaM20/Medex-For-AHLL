@@ -94,6 +94,8 @@ const BillActionCenter = ({
   emailConfiguration,
   invoiceApiData,
   setInvoiceApiData,
+  // fulfillmentData,
+  // orderData
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -1589,7 +1591,9 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          // router.push("./openBill ");
+          
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
@@ -1607,9 +1611,10 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
+          // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {

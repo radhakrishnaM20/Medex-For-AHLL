@@ -89,7 +89,7 @@ const CorporateBill = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router.query.orderId) {        
         const medexOrder = await ordersService
           .getOrderByOrderId(
             objOrderId,
@@ -175,9 +175,23 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        // orderData(router.query.orderId);
+
+        if(apiSchemaData?.status !== MedexOrderStatus.NEW ||
+          apiSchemaData.status !== MedexOrderStatus.OPEN ||
+          apiSchemaData?.status !== MedexOrderStatus.PENDING){
+            const timer = setTimeout(() => {
+              orderData(router.query.orderId);
+            }, 1000);
+          }
+        
+        
+        
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
+
       }
 
       console.log(amountPaid, "amount paid variable");
@@ -872,13 +886,12 @@ const CorporateBill = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  const orderData = async (objOrderId) => {
+  const orderData = async (objOrderId: any) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData(data?.data?.fullfillmentData);
   };
 
   useEffect(() => {
-    orderData(objOrderId);
     if (router?.query?.visitId && orderId) {
       console.log("calling condition");
 
@@ -1026,7 +1039,7 @@ const CorporateBill = () => {
                 <TableList
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
-                  orderId={objOrderId}
+                  orderId={router.query.orderId}
                 />
               )}
             </div>
