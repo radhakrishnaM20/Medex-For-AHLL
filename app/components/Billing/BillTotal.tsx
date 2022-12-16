@@ -7,6 +7,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
+import { useRouter } from "next/router";
 
 const BillTotal = ({
   tableItemData,
@@ -32,21 +33,28 @@ const BillTotal = ({
   const [totalDueAmount, setTotalDueAmount] = useState(0);
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+  const [localTotalAfterDiscount,setLocalTotalAfterDiscount]=useState(0)
+  const [localTotalBillAmount,setLocalTotalBillAmount]=useState(0)
+  const router = useRouter();
 
   const openModel = () => {
     setShowModel(true);
   };
   console.log(tableItemData, mappedItems, `ApiDataApiData`);
 
-  let localTotalBillAmount = 0;
+  // let localTotalBillAmount = 0;
   let localSponshipAmount = 0;
   let localTotalPaidAmount = 0;
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
   let localTotalRefundedAmount = 0;
-  let localTotalAfterDiscount = 0;
+  // let localTotalAfterDiscount = 0;
 
   useEffect(() => {
+    setTotalBillAmount(0)
+    setTotalDueAmount(0)
+    setTotalPaidAmount(0)
+    setSponsorshipTotalAmount(0)
     console.log("Calculations Started ", tableItemData);
     console.log(
       apiSchemaData,
@@ -56,7 +64,7 @@ const BillTotal = ({
     );
     console.log(apiSchemaData?.lineItems,localTotalBillAmount,"alert1");
     if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
-      localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
+     const tempLocalTotalBillAmount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
@@ -64,10 +72,11 @@ const BillTotal = ({
         },
         0
       );
+      setLocalTotalBillAmount(tempLocalTotalBillAmount)
       
       //alert(localTotalBillAmount);
 
-      localTotalAfterDiscount = mappedItems?.reduce(
+    const tempLocalTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
@@ -76,6 +85,7 @@ const BillTotal = ({
         },
         0
       );
+      setLocalTotalAfterDiscount(tempLocalTotalAfterDiscount)
     }
 
     //   localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
@@ -103,7 +113,7 @@ const BillTotal = ({
     //   );
     // }
     else if (mappedItems && mappedItems?.length > 0) {
-      localTotalBillAmount = mappedItems?.reduce(
+     const tempLocalTotalBillAmount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
@@ -111,9 +121,10 @@ const BillTotal = ({
         },
         0
       );
+      setLocalTotalBillAmount(tempLocalTotalBillAmount)
       console.log(localTotalBillAmount,"alert2");
       //alert(localTotalBillAmount);
-      localTotalAfterDiscount = mappedItems?.reduce(
+     const  tempLocalTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
@@ -122,6 +133,7 @@ const BillTotal = ({
         },
         0
       );
+      setLocalTotalAfterDiscount(tempLocalTotalAfterDiscount)
     
       // localTotalAfterDiscount = mappedItems?.reduce(
       //   (accumulator: any, item: any) => {
@@ -159,8 +171,8 @@ const BillTotal = ({
       // );
     }
     else {
-      localTotalBillAmount = 0;
-      localTotalAfterDiscount = 0;
+      setLocalTotalBillAmount(0)
+      setLocalTotalAfterDiscount(0)
       console.log(localTotalBillAmount, localTotalAfterDiscount, "localTotalAfterDiscount");
     }
 
@@ -603,7 +615,8 @@ const BillTotal = ({
     sponsorshipTotalAmount,
     totalRefundableAmount,
     cancelledItems, mappedItems,
-    tableItemData
+    tableItemData,
+    router  
   ]);
 
   const totalBillData = useCallback(() => {
@@ -642,6 +655,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+                  {console.log(totalBillAmount,'totalBillAmount')}
                   {totalBillAmount
                     ? Math.round(totalBillAmount)
                     : Math.round(apiSchemaData?.totalAmount)}
