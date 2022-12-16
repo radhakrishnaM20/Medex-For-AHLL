@@ -52,7 +52,7 @@ const ConsultationForm = ({
       new Date(unix).getDate()
     );
   };
-
+console.log(consultationData?.sku?.serviceType,`consultationData?.sku?.serviceType`)
   const getConsultationRateCards = async () => {
     const getRateCards = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CONSULTATION_RATE_CARDS);
     console.log(
@@ -200,6 +200,7 @@ const ConsultationForm = ({
               >
                 
                 <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5   pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-3xl sm:w-full sm:p-6">
+                  <label>{consultationData?.sku?.serviceType}</label>
                 <div className="flex justify-end cursor-pointer  ">
                   <XCircle onClick={close}/>
                  </div>

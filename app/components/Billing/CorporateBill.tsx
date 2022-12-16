@@ -10,6 +10,7 @@ import iamService from "../../services/iam.service";
 import AlertMesseages from "./AlertMesseages";
 import Reffered from "./Reffered";
 import BillCoorporate from "./BillCoorporate";
+import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import {
   MedexOrderStatus,
   MedexOrderType,
@@ -88,7 +89,7 @@ const CorporateBill = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router.query.orderId) {        
         const medexOrder = await ordersService
           .getOrderByOrderId(
             objOrderId,
@@ -169,14 +170,28 @@ const CorporateBill = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
-
+        apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        // orderData(router.query.orderId);
+
+        if(apiSchemaData?.status !== MedexOrderStatus.NEW ||
+          apiSchemaData.status !== MedexOrderStatus.OPEN ||
+          apiSchemaData?.status !== MedexOrderStatus.PENDING){
+            const timer = setTimeout(() => {
+              orderData(router.query.orderId);
+            }, 1000);
+          }
+        
+        
+        
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
+
       }
 
       console.log(amountPaid, "amount paid variable");
@@ -871,13 +886,12 @@ const CorporateBill = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
-  const orderData = async (objOrderId) => {
+  const orderData = async (objOrderId: any) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData(data?.data?.fullfillmentData);
   };
 
   useEffect(() => {
-    orderData(objOrderId);
     if (router?.query?.visitId && orderId) {
       console.log("calling condition");
 
@@ -945,6 +959,8 @@ const CorporateBill = () => {
             preferenceResponse={preferenceResponse}
             invoiceApiData={invoiceApiData}
             setInvoiceApiData={setInvoiceApiData}
+            setTableItemData={setTableItemData}
+            setDocumentsRequired={setDocumentsRequired}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -970,6 +986,19 @@ const CorporateBill = () => {
             setBillInstructions={setBillInstructions}
             billInstructions={billInstructions}
           />
+
+
+          {/* <ValueTransferBillInfo
+                  apiData={apiSchemaData}
+                  setTableItemData={setTableItemData}
+                  tableItemData={tableItemData}
+                  setSelectedAgreement={setSelectedAgreement}
+                  selectedAgreement={selectedAgreement}
+                  setApiSchemaData={setApiSchemaData}
+                  documentsRequired={documentsRequired}
+                  setDocumentsRequired={setDocumentsRequired}
+                  setBillInstructions={setBillInstructions}
+                  billInstructions={billInstructions}/> */}
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
           tableItemData.length > 0 ? (
@@ -1010,7 +1039,7 @@ const CorporateBill = () => {
                 <TableList
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
-                  orderId={objOrderId}
+                  orderId={router.query.orderId}
                 />
               )}
             </div>

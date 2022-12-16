@@ -2,7 +2,7 @@ import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
   MedexOrderType,
-  DiscountStatus, 
+  DiscountStatus,
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
   LineItemStatus,
@@ -11,6 +11,7 @@ import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
+import ValueTransferModal from "./ValueTransferModal";
 import router, { Router, useRouter } from "next/router";
 import moment from "moment";
 import DailogBox from "./DailogBox";
@@ -24,6 +25,8 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
+import { ordersSchema } from "../../schemaFiles/orders";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from '../../services/creditNote.service';
@@ -34,6 +37,9 @@ class CheckoutType {
   static EMI_APPROVAL = "EMI Approval";
 }
 
+
+
+const apiSchemaFormat = ordersSchema;
 const checkoutOptions = [
   {
     title: CheckoutType.CHECKOUT,
@@ -69,15 +75,17 @@ const BillActionCenter = ({
   partialPayHandler,
   hidecancel,
   setHideCancel,
-  setApiSchemaData,
   tableItemData,
+  setTableItemData,
   approveDiscount,
   rejectDiscount,
   discountAdmin,
   setOpenCommentBox,
   approveCustomOrder,
   checkoutHide,
+  onClose,
   documentsRequired,
+  setDocumentsRequired,
   orderID,
   cancelledItems,
   setCancelledItems,
@@ -85,14 +93,22 @@ const BillActionCenter = ({
   setSendingOrderIdForTemplate,
   emailConfiguration,
   invoiceApiData,
-  setInvoiceApiData
+  setInvoiceApiData,
+  // fulfillmentData,
+  // orderData
 }: any) => {
+  const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
+  const [billInstructions, setBillInstructions] = useState("");
+// const [documentsRequired, setDocumentsRequired] = useState(false);
+const [selectedAgreement, setSelectedAgreement] = useState("");
+// const [tableItemData, setTableItemData] = useState([]);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [valueTransferModal,setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
@@ -128,10 +144,12 @@ const BillActionCenter = ({
 
   console.log("message", customPriceMessage);
 
-  //const orderID=ApiData?.orderId
+  //const orderID=ApiData?.orderIdVisit Id
   console.log(orderID, "PleaseGetThisOrderId");
   console.log(orderID, "myorder");
-  const loggedInUser: any = useAppSelector((state: any) => state.loggedInUserInfo);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   // ordersSchema.refundInfo = {
   //   refundTo:{
   //     refundTo:"",
@@ -144,7 +162,6 @@ const BillActionCenter = ({
   // const dataSet = {
 
   // }
-  
 
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -155,15 +172,15 @@ const BillActionCenter = ({
     const unixTimestamp = invoiceApiData.createdAt;
     const date = new Date(unixTimestamp * 1000);
     const dt = date.getDate();
-    console.log(dt, "thisisthedtiwant")
+    console.log(dt, "thisisthedtiwant");
 
     let todayDate = new Date().getDate();
-    console.log(todayDate, "todayDatetodayDate")
+    console.log(todayDate, "todayDatetodayDate");
 
-    if(todayDate - dt > 15){
-      setAlertMessage('Can not cancel this bill')
-      setAlertMessageStatus(true)
-      return
+    if (todayDate - dt > 15) {
+      setAlertMessage("Can not cancel this bill");
+      setAlertMessageStatus(true);
+      return;
     }
 
     setHideCancel(true);
@@ -171,11 +188,12 @@ const BillActionCenter = ({
   };
 
   const getPreferenceInfo = async () => {
-
-    const emailsPref =  await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES);
+    const emailsPref = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+    );
     console.log("email confg", emailsPref);
     return emailsPref;
-  }
+  };
 
   const ReviewButtonHandler = () => {
     let validation: any = [];
@@ -188,11 +206,17 @@ const BillActionCenter = ({
       ApiData?.lineItems?.map((items: any) => {
         items.status === LineItemStatus.CANCEL_REQUESTED;
       }).length,
-      cancelledItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED).length,
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length,
       cancelledItems,
       "Review Handler"
     );
-    if (cancelledItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED).length > 0) {
+    if (
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length > 0
+    ) {
       MedexOrderStatus.HIDDEN = true;
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
@@ -212,19 +236,31 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.paymentAmount) / 100;
-    }, 0)
+        return Number(accumulator) + Number(item?.paymentAmount) / 100;
+      }, 0)
     : 0;
 
-  let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
+  let cancelledAmount = ApiData?.lineItems?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
     return item?.status === LineItemStatus.CANCEL_REQUESTED
-      ? Number(accumulator) + Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
-  }, 0);
+  },
+  0);
 
-  let totalAmount = tableItemData?.reduce(function (accumulator: any, item: any) {
-    return Number(accumulator) + Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1);
-  }, 0);
+  let totalAmount = tableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return (
+      Number(accumulator) +
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    );
+  },
+  0);
   //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
   //   accumulator: any,
   //   item: any
@@ -239,8 +275,15 @@ const BillActionCenter = ({
   console.log(ApiData,"jsndhtdsbskk")
 
   refund =
-    ApiData?.totalAmount - (paidAmount ? paidAmount / 100 : 0) - cancelledAmount < 0
-      ? -(ApiData?.totalAmount - (paidAmount ? paidAmount / 100 : 0) - cancelledAmount)
+    ApiData?.totalAmount -
+      (paidAmount ? paidAmount / 100 : 0) -
+      cancelledAmount <
+    0
+      ? -(
+          ApiData?.totalAmount -
+          (paidAmount ? paidAmount / 100 : 0) -
+          cancelledAmount
+        )
       : 0;
 
   const { orderId } = useRouter().query;
@@ -256,8 +299,14 @@ const BillActionCenter = ({
   };
 
   useEffect(() => {
+
+
+
+    
     if (printEstimateRoutingStatus) {
-      window.open(`/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`);
+      window.open(
+        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+      );
     }
     data();
     creditNoteData();
@@ -266,15 +315,17 @@ const BillActionCenter = ({
 
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
-      window.open(`/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
+      window.open(
+        `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
+      );
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
     }
   };
 
-
-  const data = () =>{ ordersService
+  const data = () => {
+    ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
@@ -332,7 +383,9 @@ const BillActionCenter = ({
     // }
 
     if (
-      cancelledItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED).length <= 0 &&
+      cancelledItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+      ).length <= 0 &&
       ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
     ) {
       setTitleDatavalue("Please select items before submitting....!");
@@ -381,16 +434,24 @@ const BillActionCenter = ({
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
         // age: ApiData?.customerInfo?.age,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
-        gender: ApiData?.customerInfo?.gender ? ApiData?.customerInfo?.gender : "",
+        dobInEpoch: ApiData?.customerInfo?.dobInEpoch
+          ? ApiData?.customerInfo?.dobInEpoch
+          : "",
+        gender: ApiData?.customerInfo?.gender
+          ? ApiData?.customerInfo?.gender
+          : "",
         email: ApiData?.customerInfo?.email,
         phone: ApiData?.customerInfo?.phone,
         address: ApiData?.customerInfo?.address,
         uhid: "",
       },
       employerInfo: {
-        employerId: ApiData?.employerInfo?.employerId ? ApiData?.employerInfo?.employerId : "",
-        employerName: ApiData?.employerInfo?.employerName ? ApiData?.employerInfo?.employerName : "",
+        employerId: ApiData?.employerInfo?.employerId
+          ? ApiData?.employerInfo?.employerId
+          : "",
+        employerName: ApiData?.employerInfo?.employerName
+          ? ApiData?.employerInfo?.employerName
+          : "",
         employeeIdentityDocuments: ["", ""],
       },
       facilityInfo: {
@@ -398,7 +459,9 @@ const BillActionCenter = ({
         facilityName: ApiData?.facilityInfo?.facilityName,
         facilityType: "",
       },
-      lineItems: ApiData?.lineItems.filter((items: any) => items.status === LineItemStatus.CANCEL_REQUESTED),
+      lineItems: ApiData?.lineItems.filter(
+        (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
+      ),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: refund,
       creditTo: {
@@ -450,7 +513,10 @@ const BillActionCenter = ({
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
-          cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED),
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
           "cancelleditemsstatus"
         );
         // let smsSchema = {
@@ -461,17 +527,26 @@ const BillActionCenter = ({
         //   templateData: {
         //     username:ApiData?.customerInfo?.fullName,
         //     patientName:  ApiData?.customerInfo?.fullName,
-        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,   
+        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,
         //     cost: "200",
         //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
         //   }
 
         // }
-        ordersService.createLineItemsForCancellation(
-          cancelledItems?.filter((itemstatus: any) => itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED)
-        ).then((ress) => {
-          console.log("cancelleditems after submitting", ress?.status, ress?.data);
-        });
+        ordersService
+          .createLineItemsForCancellation(
+            cancelledItems?.filter(
+              (itemstatus: any) =>
+                itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+            )
+          )
+          .then((ress) => {
+            console.log(
+              "cancelleditems after submitting",
+              ress?.status,
+              ress?.data
+            );
+          });
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -1075,24 +1150,31 @@ const BillActionCenter = ({
        </body>
        
       </html>`;
-      let email = "";
-      console.log(ApiData?.orderType, "OrdertypeInBill");
-      email =
-        ApiData?.orderType !== MedexOrderType?.CUSTOM
-          ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-          : emailConfiguration?.preferenceInfo?.customOrderApprover;
-      email =
-        (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-          (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
-          ? emailConfiguration?.preferenceInfo?.emiApprover
-          : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-  
-      email =
-        ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
-          ? emailConfiguration?.preferenceInfo?.discountsApprover
-          : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-  
-      console.log(email, emailConfiguration, "order cancellation email triggering");
+    let email = "";
+    console.log(ApiData?.orderType, "OrdertypeInBill");
+    email =
+      ApiData?.orderType !== MedexOrderType?.CUSTOM
+        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    email =
+      (ApiData?.orderType === MedexOrderType?.RETAIL ||
+        ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+      (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
+        ApiData.sponsorInfo?.sponsorName?.length > 0)
+        ? emailConfiguration?.preferenceInfo?.emiApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    email =
+      ApiData?.orderType === MedexOrderType?.RETAIL &&
+      ApiData?.discountInfo?.discountStatus === "pending"
+        ? emailConfiguration?.preferenceInfo?.discountsApprover
+        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+
+    console.log(
+      email,
+      emailConfiguration,
+      "order cancellation email triggering"
+    );
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -1110,7 +1192,7 @@ const BillActionCenter = ({
         orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
-        billNo : invoiceApiData?.invoiceDisplayId,
+        billNo: invoiceApiData?.invoiceDisplayId,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -1159,9 +1241,9 @@ const BillActionCenter = ({
         },
       ],
     };
-    await communicationService.sendEmail(emailBody).then((res:any)=>{
-      console.log(res,"ResponseMail")
-    })
+    await communicationService.sendEmail(emailBody).then((res: any) => {
+      console.log(res, "ResponseMail");
+    });
   };
 
   const handleChange = async (e: any) => {
@@ -1170,12 +1252,15 @@ const BillActionCenter = ({
       setOpenEmiDialog(true);
     }
     if (e.title === CheckoutType.CHECKOUT) {
-      if (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.MEDEX_CHECKOUT)) {
+      if (
+        await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.MEDEX_CHECKOUT
+        )
+      ) {
         return partialPayHandler();
-      }
-      else {
-        setAlertMessage('Not authorised to go for checkout')
-        setAlertMessageStatus(true)
+      } else {
+        setAlertMessage("Not authorised to go for checkout");
+        setAlertMessageStatus(true);
       }
     }
   };
@@ -1185,8 +1270,10 @@ const BillActionCenter = ({
 
   const goToApprove = async () => {
     if (
-      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == null) ||
-      (ApiData?.discountInfo?.isDocumentsRequired && ApiData?.discountInfo?.documentsForDiscount == undefined)
+      (ApiData?.discountInfo?.isDocumentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == null) ||
+      (ApiData?.discountInfo?.isDocumentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
       // alert(alertMessageStatus);
       console.log(alertMessageStatus, "alertMessageStatus");
@@ -1199,7 +1286,6 @@ const BillActionCenter = ({
       setSendingOrderIdForTemplate(true);
       updateHandler();
     }
-    
   };
 
   const sponsorApprove = async () => {
@@ -1386,12 +1472,14 @@ const BillActionCenter = ({
           email =
             (ApiData?.orderType === MedexOrderType?.RETAIL ||
               ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-              (ApiData?.sponsorInfo?.emiDocuments?.length > 0 || ApiData.sponsorInfo?.sponsorName?.length > 0)
+            (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
+              ApiData.sponsorInfo?.sponsorName?.length > 0)
               ? emailConfiguration?.preferenceInfo?.emiApprover
               : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
           email =
-            ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.discountInfo?.discountStatus === "pending"
+            ApiData?.orderType === MedexOrderType?.RETAIL &&
+            ApiData?.discountInfo?.discountStatus === "pending"
               ? emailConfiguration?.preferenceInfo?.discountsApprover
               : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
@@ -1434,15 +1522,16 @@ const BillActionCenter = ({
               data?.orderInfo?.lineItems.push(lineItemsData);
               if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
                 data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-                console.log(data?.orderInfo?.cancelledLineItems, "CANCEL_REQUESTED");
+                console.log(
+                  data?.orderInfo?.cancelledLineItems,
+                  "CANCEL_REQUESTED"
+                );
               }
             });
           }
 
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
-
-          
 
           console.log(email, "888888888");
 
@@ -1479,7 +1568,6 @@ const BillActionCenter = ({
     updateHandler();
   };
 
-  
   console.log(ApiData, "check status for custom");
 
   const fullFillmentModel = () => {
@@ -1495,14 +1583,17 @@ const BillActionCenter = ({
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       ApiData.lineItems = tableItemData;
 
-      ApiData.customerToPay = Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
       console.log(ApiData);
       ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          // router.push("./openBill ");
+          
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
@@ -1512,16 +1603,18 @@ const BillActionCenter = ({
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       ApiData.lineItems = tableItemData;
-      ApiData.customerToPay = Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
       console.log(ApiData);
       ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-
-          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData(ApiData)
+          // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
       });
     } else {
@@ -1535,13 +1628,14 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
-
   // useEffect(()=> {
   //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
   // },[])
 
   const printInvoiceFun = async () => {
-    windowUrl = window.open(`/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`);
+    windowUrl = window.open(
+      `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    );
     //setPrintInvoicePdf(true)
     // window.print()
     //windowUrl?.print();
@@ -1556,14 +1650,71 @@ const BillActionCenter = ({
       `/print/creditNotePdf?orderId=${orderId}&authToken=${exchangeToken}`
     );
   };
+  const valueTransferItem = () => {
+   
+    console.log(ApiData, "api data corporate bill");
+    if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
+      let openDate = moment(new Date()).unix();
+      (ApiData.openInfo.openedAt = openDate),
+        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
+      ApiData.lineItems = tableItemData;
 
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      //   setApiSchemaData(ApiData);
+      console.log(ApiData);
+
+        ordersService.createOrdersData(ApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            // router.push("./openBill ");
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          }
+        });
+    } else if (documentsRequired === false || undefined) {
+      let openDate = moment(new Date()).unix();
+      (ApiData.openInfo.openedAt = openDate),
+        (ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
+        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      ApiData.lineItems = tableItemData;
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      //setApiSchemaData(ApiData);
+      console.log(ApiData ,`12312312312`);
+
+        ordersService.createOrdersData(ApiData).then((res) => {
+          if (res?.data?.status == "Success") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+
+            // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+          }
+        });
+    } else {
+      setAlertMessage("Documents Required");
+      setAlertMessageStatus(true);
+    }
+    console.log(ApiData, "value transfer api");
+  };
+  const valueTransfer = () => {
+    ApiData.status = MedexOrderStatus.CANCELLED;
+    console.log(ApiData, "value transfer status")
+  };
+  console.log(ApiData, "value transfer status outside")
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
 
   return (
     <>
-      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+      <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+      />
       {/* <DownloadPopupEstimate
       printEstimate={printEstimate}
       setPrintEstimate={setPrintEstimate}
@@ -1574,12 +1725,22 @@ const BillActionCenter = ({
       setPrintInvoicePdf={setPrintInvoicePdf}
       /> */}
 
-      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
-      <Modal title="Estimate" onClose={() => setShowModal(false)} show={showModal}>
+      <Modal
+        title="Estimate"
+        onClose={() => setShowModal(false)}
+        show={showModal}
+      >
         <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
-            <h5 className="text-md leading-6 font-medium text-gray-900">View Log Details</h5>
+            <h5 className="text-md leading-6 font-medium text-gray-900">
+              View Log Details
+            </h5>
           </div>
 
           {/* <div className="px-4 sm:px-6 lg:px-8"> */}
@@ -1593,16 +1754,26 @@ const BillActionCenter = ({
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
                           Order Status
                         </th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
                           Updated By
                         </th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
                           Comments
                         </th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
                           Updated At
                         </th>
                       </tr>
@@ -1616,8 +1787,11 @@ const BillActionCenter = ({
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                             {log?.emailId}
                           </td>
-                          {log?.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">--</td>
+                          {log?.status !==
+                          MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              --
+                            </td>
                           ) : (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
@@ -1686,6 +1860,38 @@ const BillActionCenter = ({
           </div> */}
         </div>
       </Modal>
+
+      <ValueTransferModal
+        title="ValueTransfer"
+        onClose={() => setValueTransferModal(false)}
+        show={valueTransferModal}
+        valueTransferItem={valueTransferItem}
+      >
+        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          <div className="px-4 py-4">
+            <h2 className="text-md leading-6 font-large  text-gray-900">
+              Select Correct Agreement and Package
+            </h2>
+          </div>
+
+           <ValueTransferBillInfo
+                  apiData={ApiData}
+                  setTableItemData={setTableItemData}
+                  tableItemData={tableItemData}
+                  setSelectedAgreement={setSelectedAgreement}
+                  selectedAgreement={selectedAgreement}
+                  setApiSchemaData={setApiSchemaData}
+                  documentsRequired={documentsRequired}
+                  setDocumentsRequired={setDocumentsRequired}
+                  setBillInstructions={setBillInstructions}
+                  billInstructions={billInstructions}
+                  />
+
+         
+
+          
+        </div>
+      </ValueTransferModal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
@@ -1696,24 +1902,32 @@ const BillActionCenter = ({
               {medexOrderTypeDisplayName(ApiData?.orderType)} Order
             </dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
+              {console.log(ApiData?.status, "transfer status in billaction")}
               <div
                 className={
                   ApiData?.status === MedexOrderStatus.OPEN
                     ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.PENDING
-                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : ApiData?.status === MedexOrderStatus.CLOSED
-                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                        : ApiData?.status === MedexOrderStatus.CANCELLED
-                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                          : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                }>
+                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                    : ApiData?.status === MedexOrderStatus.CLOSED
+                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                    : ApiData?.status === MedexOrderStatus.CANCELLED
+                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    : ApiData?.status ===
+                      MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                    ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                
+                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                }
+              >
                 {ApiData?.status
-                  ? ApiData?.status === ""
+                  ? ApiData?.status ===  ""
                     ? MedexOrderStatus.OPEN
-                    : medexOrderStatusDisplayName(ApiData?.status)
+                    // : medexOrderStatusDisplayName(ApiData?.status)
+                    : ApiData?.status
                   : MedexOrderStatus.NEW}
               </div>
             </dd>
@@ -1724,7 +1938,7 @@ const BillActionCenter = ({
               <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
             </dd>
           </div>
-          
+
           {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
             <div>
               {showPrintInvoice ? (
@@ -1741,14 +1955,16 @@ const BillActionCenter = ({
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
-              onClick={() => setShowModal(true)}>
+              onClick={() => setShowModal(true)}
+            >
               View Log
             </a>
           ) : null}
 
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
-              {ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.NEW ? (
+              {ApiData?.orderType === MedexOrderType.CUSTOM &&
+              ApiData?.status === MedexOrderStatus.NEW ? (
                 <form className=" sm:flex">
                   {/* <label htmlFor="email-address" className="sr-only">
             Email address
@@ -1762,17 +1978,18 @@ const BillActionCenter = ({
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
-                  // value={customPriceRemarks}
-                  //onChange={event => setCustomPriceRemarks(event.target.value)}
-                  //onChange={event=> customPriceMessage(event.target.value)}
+                    // value={customPriceRemarks}
+                    //onChange={event => setCustomPriceRemarks(event.target.value)}
+                    //onChange={event=> customPriceMessage(event.target.value)}
                   />
                 </form>
               ) : null}
 
-              {(ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.OPEN) &&
-                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                  ApiData?.orderType === MedexOrderType?.RETAIL) &&
-                discountAdmin !== true ? (
+              {(ApiData?.status === MedexOrderStatus.NEW ||
+                ApiData?.status === MedexOrderStatus.OPEN) &&
+              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                ApiData?.orderType === MedexOrderType?.RETAIL) &&
+              discountAdmin !== true ? (
                 // (ApiData?.status !== MedexOrderStatus.OPEN &&
                 //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                 //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
@@ -1786,13 +2003,15 @@ const BillActionCenter = ({
                       pointerEvents: "initial",
                     }}
                     type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
                     Save as draft
                   </button>
                 </div>
               ) : null}
 
-              {ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.NEW ? (
+              {ApiData?.orderType === MedexOrderType.CUSTOM &&
+              ApiData?.status === MedexOrderStatus.NEW ? (
                 <div>
                   <button
                     onClick={updateHandler}
@@ -1800,7 +2019,8 @@ const BillActionCenter = ({
                       pointerEvents: "initial",
                     }}
                     type="submit"
-                    className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                    className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  >
                     proceed for approval
                   </button>
                 </div>
@@ -1814,57 +2034,84 @@ const BillActionCenter = ({
                 "amount to pay partial"
               )}
 
-              {netAmountToPay > 0 && selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT && (
-                <div>
+              {netAmountToPay > 0 &&
+                selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT && (
                   <div>
-                    <input
-                      onChange={(e) => partialAmountChange(e)}
-                      type="text"
-                      name="partialAmount"
-                      placeholder="Amount to Checkout"
-                      className="max-w-lg block focus:ring-primary-500 focus:border-primary-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
+                    <div>
+                      <input
+                        onChange={(e) => partialAmountChange(e)}
+                        type="text"
+                        name="partialAmount"
+                        placeholder="Amount to Checkout"
+                        className="max-w-lg block focus:ring-primary-500 focus:border-primary-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
-                    ApiData?.status === MedexOrderStatus.CANCELLED ||
-                    ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                    ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-                    (ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) ||
-                    ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                    ApiData?.discountInfo?.discountStatus === DiscountStatus.pending ||
-                    (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
-                    hidecancel ? null : (
+                  ApiData?.status === MedexOrderStatus.CANCELLED ||
+                  ApiData?.status ===
+                    MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+                  ApiData?.status ===
+                    MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
+                  (ApiData?.status === MedexOrderStatus.NEW &&
+                    ApiData?.orderType === MedexOrderType.CUSTOM) ||
+                  ApiData?.status ===
+                    MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                  ApiData?.discountInfo?.discountStatus ===
+                    DiscountStatus.pending ||
+                  (discountAdmin &&
+                    ApiData?.orderType === MedexOrderType.RETAIL) ||
+                  hidecancel ? null : (
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
-                        className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
                         Download Estimate
                       </button>
                       <button
                         onClick={PrintEstimateFun}
-                        className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
                         Print Estimate
                       </button>
-                      <Listbox value={selectedCheckout} onChange={(e) => handleChange(e)}>
+                      <Listbox
+                        value={selectedCheckout}
+                        onChange={(e) => handleChange(e)}
+                      >
                         {({ open }) => (
                           <>
-                            <Listbox.Label className="sr-only">Change Checkout</Listbox.Label>
+                            <Listbox.Label className="sr-only">
+                              Change Checkout
+                            </Listbox.Label>
                             <div className="relative">
                               <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
                                 <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
                                   <div
-                                    onClick={() => handleChange(selectedCheckout)}
-                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white">
-                                    <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                                    <p className="ml-2.5 text-sm font-medium">{selectedCheckout.title}</p>
+                                    onClick={() =>
+                                      handleChange(selectedCheckout)
+                                    }
+                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                                  >
+                                    <CheckIcon
+                                      className="h-5 w-5"
+                                      aria-hidden="true"
+                                    />
+                                    <p className="ml-2.5 text-sm font-medium">
+                                      {selectedCheckout.title}
+                                    </p>
                                   </div>
                                   <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
-                                    <span className="sr-only">Change Checkout</span>
-                                    <ChevronDownIcon className="h-5 w-5 text-white" aria-hidden="true" />
+                                    <span className="sr-only">
+                                      Change Checkout
+                                    </span>
+                                    <ChevronDownIcon
+                                      className="h-5 w-5 text-white"
+                                      aria-hidden="true"
+                                    />
                                   </Listbox.Button>
                                 </div>
                               </div>
@@ -1874,33 +2121,57 @@ const BillActionCenter = ({
                                 as={Fragment}
                                 leave="transition ease-in duration-100"
                                 leaveFrom="opacity-100"
-                                leaveTo="opacity-0">
+                                leaveTo="opacity-0"
+                              >
                                 <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
                                   {checkoutOptions?.map((option: any) => (
                                     <Listbox.Option
                                       key={option.title}
                                       className={({ active }) =>
                                         classNames(
-                                          active ? "text-white bg-primary-500" : "text-gray-900",
+                                          active
+                                            ? "text-white bg-primary-500"
+                                            : "text-gray-900",
                                           "cursor-default select-none relative p-4 text-sm"
                                         )
                                       }
-                                      value={option}>
+                                      value={option}
+                                    >
                                       {({ selected, active }) => (
                                         <div className="flex flex-col">
                                           <div className="flex justify-between">
-                                            <p className={selected ? "font-semibold" : "font-normal"}>{option.title}</p>
+                                            <p
+                                              className={
+                                                selected
+                                                  ? "font-semibold"
+                                                  : "font-normal"
+                                              }
+                                            >
+                                              {option.title}
+                                            </p>
                                             {selected ? (
-                                              <span className={active ? "text-white" : "text-primary-500"}>
-                                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                              <span
+                                                className={
+                                                  active
+                                                    ? "text-white"
+                                                    : "text-primary-500"
+                                                }
+                                              >
+                                                <CheckIcon
+                                                  className="h-5 w-5"
+                                                  aria-hidden="true"
+                                                />
                                               </span>
                                             ) : null}
                                           </div>
                                           <p
                                             className={classNames(
-                                              active ? "text-primary-200" : "text-gray-500",
+                                              active
+                                                ? "text-primary-200"
+                                                : "text-gray-500",
                                               "mt-2"
-                                            )}>
+                                            )}
+                                          >
                                             {option.description}
                                           </p>
                                         </div>
@@ -1918,11 +2189,13 @@ const BillActionCenter = ({
                 </div>
               ) : ApiData?.status === MedexOrderStatus.OPEN ||
                 (ApiData?.status === MedexOrderStatus.NEW &&
-                  ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                  ApiData?.orderType ===
+                    MedexOrderType?.CORPORATE_AGREEMENT) ? (
                 <div>
                   <button
                     onClick={createCorporateOrder}
-                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize">
+                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize"
+                  >
                     {" "}
                     create order{" "}
                   </button>
@@ -1942,7 +2215,8 @@ const BillActionCenter = ({
                   <button
                     onClick={approveDiscount}
                     type="submit"
-                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
                     Approve
                   </button>
                   <button
@@ -1950,26 +2224,32 @@ const BillActionCenter = ({
                       setOpenCommentBox(true);
                     }}
                     type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
                     Reject
                   </button>
                 </div>
-              ) : ApiData?.discountInfo?.discountStatus === DiscountStatus.pending &&
-                (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW) ? (
+              ) : ApiData?.discountInfo?.discountStatus ===
+                  DiscountStatus.pending &&
+                (ApiData?.status === MedexOrderStatus.OPEN ||
+                  ApiData?.status === MedexOrderStatus.NEW) ? (
                 <button
                   onClick={goToApprove}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
                   Go To Approve
                 </button>
               ) : null}
 
-              {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) &&
-                !hidecancel ? (
+              {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.PENDING) &&
+              !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
                   Cancel
                 </button>
               ) : null}
@@ -1977,7 +2257,8 @@ const BillActionCenter = ({
                 <button
                   onClick={() => location.reload()}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
                   Reset
                 </button>
               ) : null}
@@ -2010,13 +2291,15 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED &&
+              ApiData?.payments ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
                       onClick={() => popupModel()}
                       type="submit"
-                      className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                      className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
                       Download Invoice
                     </button>
                   ) : null}
@@ -2024,12 +2307,15 @@ const BillActionCenter = ({
                     <button
                       onClick={() => printInvoiceFun()}
                       type="submit"
-                      className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                      className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
                       Print Invoice
                     </button>
                   ) : null}
                 </div>
               ) : null}
+
+
               {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                   ApiData?.totalAfterDiscount === paidAmount) ? (
@@ -2049,7 +2335,8 @@ const BillActionCenter = ({
               ) : null} */}
 
               {hidecancel &&
-                (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ? (
+              (ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.PENDING) ? (
                 <button
                   type="submit"
                   onClick={(e) => ReviewButtonHandler()}
@@ -2057,22 +2344,23 @@ const BillActionCenter = ({
                     ApiData?.cancelInfo?.cancelReason == 0
                       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  }>
+                  }
+                >
                   Review
                 </button>
               ) : // <button
-                //   type="submit"
-                //   onClick={(e) => cancelPackage(e)}
-                //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
-                //   className={
-                //     ApiData?.cancelInfo?.cancelReason == 0
-                //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-                //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                //   }
-                // >
-                //   Review & Submitg
-                // </button>
-                null}
+              //   type="submit"
+              //   onClick={(e) => cancelPackage(e)}
+              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+              //   className={
+              //     ApiData?.cancelInfo?.cancelReason == 0
+              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              //   }
+              // >
+              //   Review & Submitg
+              // </button>
+              null}
 
               {totalRefundedAmount > 0 ? (
                 <button
@@ -2091,16 +2379,34 @@ const BillActionCenter = ({
                 <button
                   onClick={printCreditNote}
                   type="submit"
-                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Print Credit Note
                 </button>
               ) : null} */}
             </div>
           ) : null}
+
+          {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
+              {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
+                      
+                <button
+                  onClick={() => setValueTransferModal(true)}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Value Transfer
+                </button>
+              ) : null}
         </div>
       </div>
       <div>
-        <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
       </div>
       <div>
         <DownloadPopup open={showPopup} setOpen={setShowPopup} />
@@ -2125,14 +2431,14 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
-        // blobUrl={blobUrl}
-        // setBlobUrl={setBlobUrl}
-        // refundDetailsBank={refundDetailsBank}
-        // setRefundDetailsBank={setRefundDetailsBank}
-        // refundDetailsUpi={refundDetailsUpi}
-        // setRefundDetailsUpi={setRefundDetailsUpi}
-        // refundMode={refundMode}
-        // setRefundMode={setRefundMode}
+          // blobUrl={blobUrl}
+          // setBlobUrl={setBlobUrl}
+          // refundDetailsBank={refundDetailsBank}
+          // setRefundDetailsBank={setRefundDetailsBank}
+          // refundDetailsUpi={refundDetailsUpi}
+          // setRefundDetailsUpi={setRefundDetailsUpi}
+          // refundMode={refundMode}
+          // setRefundMode={setRefundMode}
         />
       </div>
       <div>
