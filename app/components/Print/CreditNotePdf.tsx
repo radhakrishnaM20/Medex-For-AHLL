@@ -265,7 +265,7 @@ const CreditNotePdf = ({
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-s capitalize font-serif">
                   {creditNote?.customerInfo?.fullName
                     ? creditNote?.customerInfo?.fullName
                     : "--"}

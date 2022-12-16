@@ -521,6 +521,7 @@ export default function MedexUid() {
             <div className="grid grid-cols-4 gap-2">
               {preferenceButtons ? preferenceButtons.map((butons: any) => (
                 <button
+                // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
                   value={butons}
                   onClick={(e) => {
                     Placeorder(e.target);

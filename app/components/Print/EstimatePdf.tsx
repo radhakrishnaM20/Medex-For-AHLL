@@ -110,7 +110,7 @@ const EstimatePdf = ({
       })
       .catch((err) => console.log(err.message));
   };
-
+console.log(estimateData,`estimateData`)
   var a = [
     "",
     "One ",
@@ -277,7 +277,7 @@ const EstimatePdf = ({
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-s capitalize font-serif">
                   {estimateData?.customerInfo?.fullName
                     ? estimateData?.customerInfo?.fullName
                     : "--"}
@@ -476,7 +476,8 @@ const EstimatePdf = ({
                       ): null
                       }
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                      {Math.floor(item?.taxAmount ? item?.taxAmount : "--")}
+                    
+                      {(item?.taxAmount.value >=0 ? item?.taxAmount : "--")}
                     </td>
                     <td className="pt-3 text-center text-s font-serif pl-5">
                       {item?.netValue ? item?.netValue : "--"}
