@@ -33,8 +33,6 @@ const BillTotal = ({
   const [totalDueAmount, setTotalDueAmount] = useState(0);
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
-  const [localTotalAfterDiscount,setLocalTotalAfterDiscount]=useState(0)
-  const [localTotalBillAmount,setLocalTotalBillAmount]=useState(0)
   const router = useRouter();
 
   const openModel = () => {
@@ -42,13 +40,13 @@ const BillTotal = ({
   };
   console.log(tableItemData, mappedItems, `ApiDataApiData`);
 
-  // let localTotalBillAmount = 0;
+  let localTotalBillAmount = 0;
   let localSponshipAmount = 0;
   let localTotalPaidAmount = 0;
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
   let localTotalRefundedAmount = 0;
-  // let localTotalAfterDiscount = 0;
+  let localTotalAfterDiscount = 0;
 
   useEffect(() => {
     setTotalBillAmount(0)
@@ -64,7 +62,7 @@ const BillTotal = ({
     );
     console.log(apiSchemaData?.lineItems,localTotalBillAmount,"alert1");
     if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
-     const tempLocalTotalBillAmount = apiSchemaData?.lineItems?.reduce(
+      localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
@@ -72,11 +70,10 @@ const BillTotal = ({
         },
         0
       );
-      setLocalTotalBillAmount(tempLocalTotalBillAmount)
       
       //alert(localTotalBillAmount);
 
-    const tempLocalTotalAfterDiscount = mappedItems?.reduce(
+      localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
@@ -85,7 +82,6 @@ const BillTotal = ({
         },
         0
       );
-      setLocalTotalAfterDiscount(tempLocalTotalAfterDiscount)
     }
 
     //   localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
@@ -113,7 +109,7 @@ const BillTotal = ({
     //   );
     // }
     else if (mappedItems && mappedItems?.length > 0) {
-     const tempLocalTotalBillAmount = mappedItems?.reduce(
+      localTotalBillAmount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) + Number(item?.netValue ? item?.netValue : 0)
@@ -121,10 +117,9 @@ const BillTotal = ({
         },
         0
       );
-      setLocalTotalBillAmount(tempLocalTotalBillAmount)
       console.log(localTotalBillAmount,"alert2");
       //alert(localTotalBillAmount);
-     const  tempLocalTotalAfterDiscount = mappedItems?.reduce(
+      localTotalAfterDiscount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
@@ -133,7 +128,6 @@ const BillTotal = ({
         },
         0
       );
-      setLocalTotalAfterDiscount(tempLocalTotalAfterDiscount)
     
       // localTotalAfterDiscount = mappedItems?.reduce(
       //   (accumulator: any, item: any) => {
@@ -171,8 +165,8 @@ const BillTotal = ({
       // );
     }
     else {
-      setLocalTotalBillAmount(0)
-      setLocalTotalAfterDiscount(0)
+      localTotalBillAmount = 0;
+      localTotalAfterDiscount = 0;
       console.log(localTotalBillAmount, localTotalAfterDiscount, "localTotalAfterDiscount");
     }
 
