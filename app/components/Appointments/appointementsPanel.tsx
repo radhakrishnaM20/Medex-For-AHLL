@@ -10,12 +10,12 @@ function AppointmentPanel(medexUID: any) {
     <>
    
       <div className="overflow-hidden">
-        <div className="px-2 py-5 sm:px-3">
+        <div className="px-2 py-5 sm:px-3 -mt-[19px]">
           <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-white">
+                  <thead className="bg-gray-100 py-5">
                     <tr>
                       <th
                         scope="col"
@@ -41,13 +41,6 @@ function AppointmentPanel(medexUID: any) {
                       >
                         Customer Name
                       </th>
-
-                      {/* <th
-                        scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Mobile Number
-                      </th> */}
 
                       <th
                         scope="col"
@@ -94,11 +87,6 @@ function AppointmentPanel(medexUID: any) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    
-                
-                  
-           
-             
                   </tbody>
                 </table>
               </div>
