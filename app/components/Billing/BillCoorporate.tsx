@@ -159,7 +159,6 @@ const BillInfo = ({
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -220,10 +219,11 @@ const BillInfo = ({
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },
+      departmentInfo:skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
-      statusLog: [],
+      statusLog: [],  
       unitPrice: skuInclusion?.package?.skuPrice,
       quantity: skuInclusion?.quantity
         ? skuInclusion?.quantity
@@ -238,7 +238,9 @@ const BillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
-    }
+    } 
+  console.log(lineItemsSchema, skuInclusion,`tableItemDat12`);
+
 
     // lineItemsSchema.agreementInfo = agreementInfo;
     // lineItemsSchema.itemId = skuInclusion?.packageId;
@@ -336,11 +338,11 @@ const BillInfo = ({
     // };
     // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
     // objlineItemsSchema.agreementInfo = agreementInfo;
+
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, `tableItemDat`);
 
   const showSlider = (e) => {
     setShow(true);
