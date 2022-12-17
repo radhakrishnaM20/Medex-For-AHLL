@@ -459,7 +459,7 @@ console.log(estimateData,`estimateData`)
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                        {item?.discountInfo?.discount ? (item?.price - item?.priceAfterDiscount) : "--"}
+                        {item?.discountInfo?.discount ? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {estimateData?.orderType ===
@@ -471,10 +471,14 @@ console.log(estimateData,`estimateData`)
                       }
                     <td className="text-center pl-5 pt-3 text-s font-serif">
                     
-                      {(item?.taxAmount.value >=0 ? item?.taxAmount : "--")}
+                      {(item?.taxAfterDiscount? Math.round(item?.taxAfterDiscount) : "--")}
                     </td>
                     <td className="pt-3 text-center text-s font-serif pl-5">
-                      {item?.netValue ? item?.netValue : "--"}
+                    {item?.totalAfterDiscount>=0
+                                ? Math.round(item.totalAfterDiscount)
+                                : item?.netValue
+                                  ? Math.round(item?.netValue)
+                                  : "--"}
                     </td>
                   </tr>
                 ))}

@@ -617,7 +617,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
                     <td className=" text-s font-serif text-center">
-                      {item?.netValue ? item?.netValue : "--"}
+                    {item?.totalAfterDiscount>=0
+                                ? Math.round(item.totalAfterDiscount)
+                                : item?.netValue
+                                  ? Math.round(item?.netValue)
+                                  : "--"}
                     </td>
                   </tr>
                 ))}
