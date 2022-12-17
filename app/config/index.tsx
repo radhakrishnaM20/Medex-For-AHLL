@@ -86,7 +86,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",      
+      // url: "http://localhost:2002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -101,7 +101,7 @@ class CONFIG {
           createLead: 'leads/create',
           leadsList: "leads/list",
           getLead: "leads/get",
-          leadsConvert:"leads"
+          leadsConvert: "leads"
         },
         orders: {
           createOrder: "orders/create",
@@ -131,6 +131,8 @@ class CONFIG {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
           getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
           getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
+          getCashAcknowlegementFilter: "cashacknowledgement/filterCashAcknowledgement",
+          getOrdersByResourceId: "orders/ordersByResourceId"
         },
         creditNote: {
           createCreditNote: "credit-notes/create",
