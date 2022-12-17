@@ -78,7 +78,7 @@ class CONFIG {
         addresses: {
           postal_locations: "masters/postal_locations/search"
         },
-        salutations:{
+        salutations: {
           salutation_titles: "salutations"
         }
 
@@ -89,7 +89,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:2002",
+      // url: "http://localhost:2004",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -129,7 +129,7 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
-          createOrderForValueTransfer:"orders/createOrderForValueTransfer"
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

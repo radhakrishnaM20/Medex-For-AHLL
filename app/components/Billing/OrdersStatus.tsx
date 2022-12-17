@@ -58,7 +58,8 @@ const OrderStatus = () => {
     { varient: 100, count: 0 },
     { varient: 50, count: 0 },
     { varient: 20, count: 0 },
-    { varient: 10, count: 0 }
+    { varient: 10, count: 0 },
+    { varient: 1, count: 0 }
   ]
   const [denominations, setDenominations] = useState(intialDenominations)
   const [message, setMessage] = useState("");
@@ -69,6 +70,7 @@ const OrderStatus = () => {
   const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>(
     []
   );
+  const [open, setOpen] = useState(false);
 
   let OrderCash = 0;
   let pinelabsAmount = 0;
@@ -101,6 +103,9 @@ const OrderStatus = () => {
   );
   const epochDate = Math.floor(Date.now() / 1000);
   console.log(loggedInUser, "loggedInUser");
+
+
+
   const getData = async (
     fromDateFilter: any,
     toDateFilter: any,
@@ -128,7 +133,7 @@ const OrderStatus = () => {
         "toDate": moment().endOf('day').unix(),
       }
       const responseData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-      console.log(params, responseData, "responseDataresponseDataresponseDataresponseData")
+
       let filteredCashOrders = responseData?.data?.resourceData
         ?.map((order: any) => {
           let pays = order?.payments?.filter(
@@ -645,27 +650,54 @@ const OrderStatus = () => {
     console.log(fromDate, toDate, "rangesss");
   }
 
+
   const gettingTodayAknowledgementHandler = async () => {
-    // const responseData =
-    //   await ahllCashAcknowledgmentService.getAcknowledgementsBydayTocurrent(
-    //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    //   );
-    console.log('gettingTodayAknowledgementHandlers')
-    let params = {
+    let params = {}
+    params = {
       "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "resourceId": loggedInUser?.resourceId
+      "resourceId": loggedInUser?.resourceId,
+      'fromDate': moment().startOf('day').unix(),
+      "toDate": moment().endOf('day').unix(),
     }
-    const responseData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-    setTableFlag(false);
-    setgetAcknowledgementsState(responseData?.data?.resourceData);
+    loggedInUser?.roles?.filter((role: any) => {
+      if (role === 'fm') {
+        params = {
+          "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        }
+      }
+    })
+    console.log(params, "cashAcknowledgecashAcknowledgecashAcnowledge")
+    await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
+      if (res.status === 200) {
+        setgetAcknowledgementsState(res?.data?.cashReport);
+        setTableFlag(true);
+        // console.log(res, "cashAcknowledgecashAcknowledgecashAcnowledge")
+      }
+    });
   };
-  console.log(getAcknowledgementsState, "cashAcknowledgecashAcknowledgecashAcnowledge")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
   };
 
-  const [open, setOpen] = useState(false);
+
+
+  const [denominationCount, setDenominationCount] = useState<Number>();
+  const onChangeDenomination = (count: string, varient: number) => {
+    let currentDenominations = [...denominations];
+    let index = currentDenominations.findIndex((denomination) => denomination.varient === varient);
+    currentDenominations[index].count = Number(count);
+    setDenominations(currentDenominations);
+    calculateDenominations();
+  }
+  console.log(denominations, "currentDenominationscurrentDenominations");
+
+  const calculateDenominations = () => {
+    let totalCount = denominations.reduce((accumulator: number, denomination: any) => {
+      return accumulator + denomination.varient * denomination.count
+    }, 0);
+    setDenominationCount(totalCount);
+  }
 
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
@@ -698,8 +730,11 @@ const OrderStatus = () => {
             name: `${loggedInUser?.user_metadata?.fullName}`,
             email: `${loggedInUser?.user_metadata?.emailId}`,
           },
+          denominations: `${denominations ? denominations : []}`,
+          denominationCount: `${denominationCount ? denominationCount : ""}`
         },
       };
+      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaacknowledgementSchema")
       await ahllCashAcknowledgmentService
         .createCashAknowledgeDetails(acknowledgementSchema)
         .then(async (res: any) => {
@@ -718,25 +753,26 @@ const OrderStatus = () => {
   };
 
 
-  const onChangeDenomination = (count: string, varient: number) => {
-    let currentDenominations = [...denominations];
-    let index = currentDenominations.findIndex((denomination) => denomination.varient === varient);
-    currentDenominations[index].count = Number(count);
-    console.log(count, "currentDenominationscurrentDenominations");
-    setDenominations(currentDenominations)
-    calculateDenominations();
+  const facilityManagerHandler = async () => {
+    const data = await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(loggedInUser?.facilityInfo?.facilityId);
+    console.log(data, "FacilityManager")
   }
-  const calculateDenominations = () => {
-    let totalCount = denominations.reduce((accumulator: number, denomination: any) => {
-      return accumulator + denomination.varient * denomination.count
-    }, 0)
-    console.log(totalCount, "totalCounttotalCounttotalCounttotalCount")
-  }
-
   useEffect(() => {
     setOrdersFilter([]);
     getData(fromDateFilter, toDateFilter);
     gettingTodayAknowledgementHandler();
+    // if (loggedInUser?.roles) {
+    //   loggedInUser?.roles?.filter((res: any) => {
+    //     if (res !== 'fm') {
+    //       setOrdersFilter([]);
+    //       getData(fromDateFilter, toDateFilter);
+    //       gettingTodayAknowledgementHandler();
+    //     }
+    //     else {
+    //       facilityManagerHandler();
+    //     }
+    //   })
+    // }
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ? loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -744,6 +780,7 @@ const OrderStatus = () => {
     fromDateFilter,
     toDateFilter,
     tableFalg,
+
   ]);
 
   return (
@@ -819,7 +856,7 @@ const OrderStatus = () => {
       </div>
 
 
-      {/* Cash Denomination Starts*/}
+      {/*====================  Cash Denomination Starts ==================*/}
 
       <div className="p-5 shadow-md border mx-1 mt-10">
         <div>Cash Denominations </div>
@@ -829,7 +866,7 @@ const OrderStatus = () => {
               <div className="items-center">
                 <div className="w-21 mr-1 ">
                   <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
-                    <span className="font-semibold"> {denomination.varient} </span>Notes
+                    <span className="font-semibold"> {`${denomination.varient} ${denomination.varient === 1 ? "Coins" : "Notes"}`}  </span>
                   </label>
                 </div>
                 <input
@@ -841,16 +878,13 @@ const OrderStatus = () => {
                   onChange={(event) => { onChangeDenomination(event?.target.value, denomination.varient) }}
                   className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
-                {/* <div className="ml-2"><p className="text-sm font-medium text-gray-700">jlaskd</p></div> */}
               </div>
             ))
           }
-
-
         </div >
       </div>
 
-      {/* Cash Denomination Ends*/}
+      {/*================== Cash Denomination Ends===============*/}
 
 
 
@@ -921,7 +955,27 @@ const OrderStatus = () => {
       </div >
       {tableFalg && getAcknowledgementsState?.length > 0 ? (
         <div className="col-span-2 border  shadow-md rounded min-h-full">
-          <div className="my-0">
+          <div className="grid grid-cols-4 ml-4 mt-4 ">
+            <div className="grid">
+              <label htmlFor="country" className="block text-sm font-medium text-gray-700">
+                Filter Resource Wise Acknowlede
+              </label>
+              <select
+                id="country"
+                name="country"
+                autoComplete="country-name"
+                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+              >
+                <option>United States</option>
+                <option>Canada</option>
+                <option>Mexico</option>
+              </select>
+            </div>
+            <div className="flex items-end">
+              <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">Export CSV</button>
+            </div>
+          </div>
+          <div className="my-0 mx-4">
             <div className="flex flex-col">
               <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
