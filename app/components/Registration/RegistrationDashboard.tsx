@@ -119,6 +119,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
+  const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
+  const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
 
   let personalInfo;
   let identificationDetails;
@@ -527,6 +529,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAddressChecked(false);
       setPermanentAddressAsTemporaryAddress(false);
       setHideParmanentAddress(!hideParmanentAddress);
+    }
+  }
+
+
+  function patientDeathHide(e: any) {
+    if (e.target.checked) {
+      setPatientDeathEnable(true);
+      setHidePatientDeath(true);
+    }
+    else {
+      setPatientDeathEnable(false);
+      setHidePatientDeath(false);
     }
   }
 
@@ -3762,6 +3776,258 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
+
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-3 lg:-mt-6">
+                <div className="flex justify-between">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                   Death Details
+                  </h3>
+                  <div className=" p-1 shadow-md">
+                    <input
+                      onClick={(e) => patientDeathHide(e)}
+                      checked={patientDeathEnable}
+                      type="checkbox"
+                    />
+                    <span className="text-xs ml-2 text-gray-500">
+                      - If Patient Death
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  {!hidePatientDeath ? null : (
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="Death Date"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Death Date
+                        </label>
+                         (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                value={field?.value}
+                                id="DeathDate"
+                                type="text"
+                                name="DeathDate"
+                                autoComplete="DeathDate"
+                                placeholder="Death Date"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                
+                              />
+                            )}
+                            name="DeathDate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="Remarks"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Remarks<span className="text-red-700">*</span>
+                        </label>
+
+                        <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                value={field?.value}
+                                id="Remarks"
+                                type="text"
+                                name="Remarks"
+                                autoComplete="Remarks"
+                                placeholder="Remarks"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                
+                              />
+                            )}
+                            name="Remarks"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="area"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Death Certificate
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              value={
+                                selectedPermanentAddress?.subDistrict ||
+                                field?.value
+                              }
+                              
+                              id="area"
+                              type="text"
+                              name="area"
+                              autoComplete="area"
+                              placeholder="Area"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            />
+                          )}
+                          name="parmanentarea"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="city"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          City/Village
+                        </label>
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
+                                
+                                id="city"
+                                name="city"
+                                type="text"
+                                autoComplete="city"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="city"
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
+                                
+                                name="city"
+                                type="text"
+                                autoComplete="city"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )}
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="state"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          State/Province
+                        </label>
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                type="text"
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                
+                                name="state"
+                                autoComplete="state"
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                
+                                type="text"
+                                name="state"
+                                autoComplete="state"
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )}
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="country"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Country
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="country"
+                              type="text"
+                              value={
+                                selectedPermanentAddress?.country ||
+                                field?.value
+                              }
+                              
+                              name="country"
+                              autoComplete="country"
+                              placeholder="Country"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            />
+                          )}
+                          name="permanentCountry"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                      </div>
+                     
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
