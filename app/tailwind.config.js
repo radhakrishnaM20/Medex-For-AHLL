@@ -27,6 +27,7 @@ module.exports = {
         secondary: colors.white,
         background: '#eff2ed',
         surface: '#b8cfb5',
+        card: '#CCD5AE',
         warn: '#f7961e',
         error: '#d87e47',
         onPrimary: colors.white,

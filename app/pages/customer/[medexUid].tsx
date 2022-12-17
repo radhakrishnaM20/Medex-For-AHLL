@@ -491,7 +491,7 @@ export default function MedexUid() {
                     },
                   })
                 }
-                className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                className="text-white bg-primary-800 hover:bg-primary-500 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -525,7 +525,7 @@ export default function MedexUid() {
               onClick={(e) => {
                 Placeorder(e.target);
               }}
-              className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-800 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
             >
               {medexOrderTypeDisplayName(butons) }
             </button>

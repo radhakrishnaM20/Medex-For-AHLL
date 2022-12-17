@@ -708,7 +708,7 @@ const OrderStatus = () => {
 
   return (
     <div className="-mt-6  bg-gray-100 h-screen">
-      <div className="bg-[#d5dfd5] w-full">
+      <div className="bg-surface w-full">
       <div className="flex mb-10 mt-6  py-5 w-96 ">
         <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
           Select Date :

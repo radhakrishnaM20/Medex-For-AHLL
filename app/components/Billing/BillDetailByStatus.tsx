@@ -259,7 +259,7 @@ function OpenBill() {
   return (
     <>
       <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        <div className="p-4 bg-[#d5dfd5]">
+        <div className="p-4 bg-surface">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
               <label className="block ml-1 text-gray-700 text-sm font-bold mb-2">
