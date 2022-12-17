@@ -46,6 +46,7 @@ export const LeadsSchema = {
     leadSource:"" ,
     leadStatus: "",
     lineItems: [],   
+    preferredTime:"",
     customerInfo: CustomerInfo,
     facilityInfo: FacilityInfo, // preferred facility of customer
     // sourceFacility: sourceFacilityInfo,//Lead generated facility

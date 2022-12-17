@@ -77,6 +77,9 @@ class CONFIG {
         },
         addresses: {
           postal_locations: "masters/postal_locations/search"
+        },
+        salutations:{
+          salutation_titles: "salutations"
         }
 
       },
@@ -126,6 +129,7 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
+          createOrderForValueTransfer:"orders/createOrderForValueTransfer"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -138,6 +142,7 @@ class CONFIG {
           createCreditNote: "credit-notes/create",
           crditNoteList: "credit-notes/list",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
+          getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId"
         },

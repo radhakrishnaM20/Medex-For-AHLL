@@ -11,6 +11,7 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
+import moment from "moment";
 
 
 const CreditNotePdf = ({
@@ -39,12 +40,12 @@ const CreditNotePdf = ({
 
   useEffect(() => {
     const data = creditNoteService
-      .getCreditNoteByCrditNoteId(
-         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      .getCreditNoteByCreditNoteId(
          creditNoteID ? creditNoteID : router?.query?.creditNoteIdDup,
+         authToken
       )
       .then((response) => {
-        //console.log(response,creditNoteID,loggedInUser?.decodedTokenInfo?.facility?.facilityId, "response for credit not id asdf");
+        console.log(response,creditNoteID, "response for credit not id asdf");
         setCreditNote( response?.data?.CreditNote);
       })
 
@@ -72,7 +73,7 @@ const CreditNotePdf = ({
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,downloadCreditNote, open,selectedCreditNoteItemId]);
+  }, [downloadCreditNote, open,selectedCreditNoteItemId]);
 
   console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
@@ -239,7 +240,7 @@ const CreditNotePdf = ({
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Credit Note
+            Refund Note
             </div>
           </div>
         </div>
@@ -265,7 +266,7 @@ const CreditNotePdf = ({
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-s capitalize font-serif">
                   {creditNote?.customerInfo?.fullName
                     ? creditNote?.customerInfo?.fullName
                     : "--"}
@@ -323,7 +324,7 @@ const CreditNotePdf = ({
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(creditNote?.createdAt)
-                    ? dateNew(creditNote?.createdAt)
+                    ? moment.unix(creditNote?.createdAt).format(' MMM Do, YYYY, h:mm A')
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
@@ -508,9 +509,13 @@ const CreditNotePdf = ({
               <span className="font-semibold text-gray-black font-serif text-xs">
                 Authorized Signature 
               </span>
-              {/* <span className="pl-3 text-xs font-serif">
-                ({creditNote?.facilityInfo?.facilityId ? creditNote?.facilityInfo?.facilityId : "--"})
-              </span> */}
+              <span className="pl-3 text-xs font-serif">
+                (
+                {creditNote?.metaInfo?.user_metadata?.fullName
+                  ? creditNote?.metaInfo?.user_metadata?.fullName
+                  : "--"}
+                )
+              </span>
             </div>
             {loading ? (
             <div className="mb-8 ml-4">

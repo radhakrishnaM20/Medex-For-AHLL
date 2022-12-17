@@ -61,6 +61,14 @@ const actions = [
     iconBackground: "bg-indigo-50",
     value: "leads",
   },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Leads",
+    href: "leads/dashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "create_leads",
+  }
 ];
 
 const secondaryActions = [
