@@ -37,6 +37,7 @@ class IAM {
     return res?.data?.preference;;
   }
 
+
   async getPreferences() {
     return await axios({
       method: HTTP_METHODS.GET,
@@ -73,6 +74,12 @@ class IAM {
       }
     })
      
+  }
+  async getSalutations(){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.salutations.salutation_titles}`
+    })
   }
 }
 
