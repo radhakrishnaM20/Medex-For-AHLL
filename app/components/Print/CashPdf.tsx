@@ -309,7 +309,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       ): null}
                 </div>
                 <div>
-                  <div className="text-s font-serif">
+                  <div className="text-s capitalize font-serif">
                     {invoiceData?.customerInfo?.fullName
                       ? invoiceData?.customerInfo?.fullName
                       : "--"}
@@ -337,9 +337,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {invoiceData?.lineItems?.departmentInfo?.departmentName
+                    {"GENERAL"}
+                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                       ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"}
+                      : "--"} */}
                   </div>
                   <div className="text-s font-serif">
                     {invoiceData?.lineItems?.rateCardInfo?.rateCardName
@@ -401,7 +402,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
@@ -477,7 +478,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     }
                   >
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
                       : "--"}
                   </td>
                   <td

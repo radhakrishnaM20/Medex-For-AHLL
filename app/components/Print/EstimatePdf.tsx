@@ -110,7 +110,7 @@ const EstimatePdf = ({
       })
       .catch((err) => console.log(err.message));
   };
-
+console.log(estimateData,`estimateData`)
   var a = [
     "",
     "One ",
@@ -277,7 +277,7 @@ const EstimatePdf = ({
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-s capitalize font-serif">
                   {estimateData?.customerInfo?.fullName
                     ? estimateData?.customerInfo?.fullName
                     : "--"}
@@ -308,21 +308,18 @@ const EstimatePdf = ({
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
-                      ): null}
+                      
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                
                 <div>:</div>
-                      ): null}
+                     
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -341,15 +338,12 @@ const EstimatePdf = ({
                     ? estimateData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
                     : "--"}
                 </div>
-                      ): null}
               </div>
             </div>
           </div>
@@ -465,7 +459,7 @@ const EstimatePdf = ({
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                        {item?.discountInfo?.discount ? (item?.price - item?.priceAfterDiscount) : "--"}
+                        {item?.discountInfo?.discount ? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {estimateData?.orderType ===
@@ -476,10 +470,15 @@ const EstimatePdf = ({
                       ): null
                       }
                     <td className="text-center pl-5 pt-3 text-s font-serif">
-                      {Math.floor(item?.taxAmount ? item?.taxAmount : "--")}
+                    
+                      {(item?.taxAfterDiscount? Math.round(item?.taxAfterDiscount) : "--")}
                     </td>
                     <td className="pt-3 text-center text-s font-serif pl-5">
-                      {item?.netValue ? item?.netValue : "--"}
+                    {item?.totalAfterDiscount>=0
+                                ? Math.round(item.totalAfterDiscount)
+                                : item?.netValue
+                                  ? Math.round(item?.netValue)
+                                  : "--"}
                     </td>
                   </tr>
                 ))}

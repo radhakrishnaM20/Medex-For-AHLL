@@ -11,6 +11,7 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
+import moment from "moment";
 
 
 const CreditNotePdf = ({
@@ -76,6 +77,7 @@ const CreditNotePdf = ({
 
   console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
+
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -208,10 +210,10 @@ const CreditNotePdf = ({
     }
   };
 
-  // const classNameForPrint='pt-3 text-s font-serif lg:text-center'
-  // const classNameForDownload='text-left text-s text font-serif'
   const classNameForPrint = "text-center text-s text font-serif";
   const classNameForDownload = "text-left ml-2 text-s text font-serif";
+
+  
 
   return (
     <>
@@ -265,7 +267,7 @@ const CreditNotePdf = ({
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-s capitalize font-serif">
                   {creditNote?.customerInfo?.fullName
                     ? creditNote?.customerInfo?.fullName
                     : "--"}
@@ -323,7 +325,7 @@ const CreditNotePdf = ({
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(creditNote?.createdAt)
-                    ? dateNew(creditNote?.createdAt)
+                    ? moment.unix(creditNote?.createdAt).format(' MMM Do, YYYY, h:mm A')
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
@@ -426,7 +428,7 @@ const CreditNotePdf = ({
                           : classNameForDownload
                       }
                     >
-                      {item?.totalAfterDiscount ? item?.totalAfterDiscount : "--"}
+                      {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"}
                     </td>
                   </tr>
                   :
@@ -483,16 +485,22 @@ const CreditNotePdf = ({
                   :
                 </div>
               </div>
-              {/* {creditNote?.lineItems?.map((item: any, index: number) => ( */}
-                <div className="ml-2">
+              {creditNote?.lineItems?.map((item: any, index: number) => (
+                  item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
+
+                  ?
+                  <div className="ml-2">
                   <div className="text-s font-serif text-gray-600 ml-4">
                     {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
-                    {Math.round(creditNote?.creditAmount) ? Math.round(creditNote?.creditAmount) : "--"}
+                  {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"}
                   </div>
                 </div>
-              {/* ))} */}
+              
+           :null
+           ))}   
+
             </div>
           </div>
           <div className="flex justify-between mt-10">

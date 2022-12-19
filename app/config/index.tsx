@@ -77,6 +77,9 @@ class CONFIG {
         },
         addresses: {
           postal_locations: "masters/postal_locations/search"
+        },
+        salutations: {
+          salutation_titles: "salutations"
         }
 
       },
@@ -86,7 +89,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",      
+      // url: "http://localhost:2004",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -101,7 +104,7 @@ class CONFIG {
           createLead: 'leads/create',
           leadsList: "leads/list",
           getLead: "leads/get",
-          leadsConvert:"leads"
+          leadsConvert: "leads"
         },
         orders: {
           createOrder: "orders/create",
@@ -126,12 +129,14 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
-          createOrderForValueTransfer:"orders/createOrderForValueTransfer"
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
           getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
           getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
+          getCashAcknowlegementFilter: "cashacknowledgement/filterCashAcknowledgement",
+          getOrdersByResourceId: "orders/ordersByResourceId"
         },
         creditNote: {
           createCreditNote: "credit-notes/create",
