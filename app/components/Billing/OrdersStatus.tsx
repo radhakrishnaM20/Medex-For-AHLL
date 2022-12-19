@@ -48,6 +48,20 @@ const OrderStatus = () => {
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
   });
+  // const [denominations, setDenominations] = useState<any>({
+  //   twoThousand: 0, fiveHundreds: 0, twoHundreds: 0, hundreds: 0, fiftyNotes: 0, twentyNotes: 0, tenNotes: 0
+  // });
+  const intialDenominations = [
+    { varient: 2000, count: 0 },
+    { varient: 500, count: 0 },
+    { varient: 200, count: 0 },
+    { varient: 100, count: 0 },
+    { varient: 50, count: 0 },
+    { varient: 20, count: 0 },
+    { varient: 10, count: 0 },
+    { varient: 1, count: 0 }
+  ]
+  const [denominations, setDenominations] = useState(intialDenominations)
   const [message, setMessage] = useState("");
   const [availableCash, setAvailableCash] = useState();
   const [flag, setFlag] = useState(false);
@@ -56,6 +70,7 @@ const OrderStatus = () => {
   const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>(
     []
   );
+  const [open, setOpen] = useState(false);
 
   let OrderCash = 0;
   let pinelabsAmount = 0;
@@ -66,7 +81,8 @@ const OrderStatus = () => {
   let retailOrdersAllAmountTotal = 0;
   let customOrdersAllAmountTotal = 0;
   let corporateOrdersAllAmountTotal = 0;
-
+  let testOrder = 0;
+  console.log(denominations, "denominationsdenominations")
   const [date, setDate] = useState([
     {
       startDate: new Date(),
@@ -88,6 +104,8 @@ const OrderStatus = () => {
   const epochDate = Math.floor(Date.now() / 1000);
   console.log(loggedInUser, "loggedInUser");
 
+
+
   const getData = async (
     fromDateFilter: any,
     toDateFilter: any,
@@ -107,7 +125,16 @@ const OrderStatus = () => {
         toDateUnix
       );
 
-      let filteredCashOrders = ordersByDate?.data?.orders
+
+      let params = {
+        "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "paymentReceivedById": loggedInUser?.resourceId,
+        'fromDate': moment().startOf('day').unix(),
+        "toDate": moment().endOf('day').unix(),
+      }
+      const responseData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+
+      let filteredCashOrders = responseData?.data?.resourceData
         ?.map((order: any) => {
           let pays = order?.payments?.filter(
             (pay: any) => pay?.paymentGateway === "Cash"
@@ -115,16 +142,11 @@ const OrderStatus = () => {
           return pays;
         })
         .filter((pay: any) => pay !== undefined);
-
       filteredCashOrders = Array.prototype.concat.apply([], filteredCashOrders);
-
-      if (filteredCashOrders?.length > 0) {
-        OrderCash = filteredCashOrders?.reduce(
-          (accumulator: any, item: any) => {
-            return Number(accumulator) + Number(item?.paymentAmount / 100);
-          },
-          0
-        );
+      if (responseData?.data?.resourceData?.length > 0) {
+        OrderCash = filteredCashOrders?.reduce((accumulator: any, item: any) => {
+          return Number(accumulator) + Math.round(Number(item?.paymentAmount / 100));
+        }, 0);
         orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
         setOrderCashPerDay(orderCashPerDay);
       }
@@ -134,13 +156,13 @@ const OrderStatus = () => {
         fromUnix,
         toUnix
       );
-      console.log(orderStatus, "order data");
       setOrdersFilter(orderStatus);
+
+
       //=============Toatl Orders Paid Amount Starts=============//
       orderStatus?.data?.orders?.map((orders: any) => {
         orders?.payments?.map((payMode: any) => {
           //======== Orders Phone Pe  Total Amount=========//
-
           if (payMode?.paymentGateway === "Phone pe") {
             phonePayAmount =
               Number(phonePayAmount) + Number(payMode.paymentAmount / 100);
@@ -628,27 +650,61 @@ const OrderStatus = () => {
     console.log(fromDate, toDate, "rangesss");
   }
 
+
   const gettingTodayAknowledgementHandler = async () => {
-    const responseData =
-      await ahllCashAcknowledgmentService.getAcknowledgementsBydayTocurrent(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
-    setTableFlag(true);
-    setgetAcknowledgementsState(responseData?.data?.acknowledgeData);
+    let params = {}
+    params = {
+      "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      "resourceId": loggedInUser?.resourceId,
+      'fromDate': moment().startOf('day').unix(),
+      "toDate": moment().endOf('day').unix(),
+    }
+    loggedInUser?.roles?.filter((role: any) => {
+      if (role === 'fm') {
+        params = {
+          "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        }
+      }
+    })
+    console.log(params, "cashAcknowledgecashAcknowledgecashAcnowledge")
+    await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
+      if (res.status === 200) {
+        setgetAcknowledgementsState(res?.data?.cashReport);
+        setTableFlag(true);
+        // console.log(res, "cashAcknowledgecashAcknowledgecashAcnowledge")
+      }
+    });
   };
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
   };
 
-  const [open, setOpen] = useState(false);
+
+
+  const [denominationCount, setDenominationCount] = useState<Number>();
+  const onChangeDenomination = (count: string, varient: number) => {
+    let currentDenominations = [...denominations];
+    let index = currentDenominations.findIndex((denomination) => denomination.varient === varient);
+    currentDenominations[index].count = Number(count);
+    setDenominations(currentDenominations);
+    calculateDenominations();
+  }
+  console.log(denominations, "currentDenominationscurrentDenominations");
+
+  const calculateDenominations = () => {
+    let totalCount = denominations.reduce((accumulator: number, denomination: any) => {
+      return accumulator + denomination.varient * denomination.count
+    }, 0);
+    setDenominationCount(totalCount);
+  }
 
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
 
     if (
       Number(availableCash) ===
-        Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
       (Number(availableCash) !==
         Number(orderCashPerDay?.perDayOrdersAmountInCash) &&
         reamrks !== "")
@@ -674,8 +730,11 @@ const OrderStatus = () => {
             name: `${loggedInUser?.user_metadata?.fullName}`,
             email: `${loggedInUser?.user_metadata?.emailId}`,
           },
+          denominations: `${denominations ? denominations : []}`,
+          denominationCount: `${denominationCount ? denominationCount : ""}`
         },
       };
+      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaacknowledgementSchema")
       await ahllCashAcknowledgmentService
         .createCashAknowledgeDetails(acknowledgementSchema)
         .then(async (res: any) => {
@@ -687,16 +746,33 @@ const OrderStatus = () => {
           }
         });
     } else if (reamrks === "") {
-      setMessage("Amount is Not Same. please Enter Remarks..!");
+      setMessage("Amount is Not Same. please Enter Remarks.!");
       setOpen(true);
       return;
     }
   };
 
+
+  const facilityManagerHandler = async () => {
+    const data = await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(loggedInUser?.facilityInfo?.facilityId);
+    console.log(data, "FacilityManager")
+  }
   useEffect(() => {
     setOrdersFilter([]);
-    gettingTodayAknowledgementHandler();
     getData(fromDateFilter, toDateFilter);
+    gettingTodayAknowledgementHandler();
+    // if (loggedInUser?.roles) {
+    //   loggedInUser?.roles?.filter((res: any) => {
+    //     if (res !== 'fm') {
+    //       setOrdersFilter([]);
+    //       getData(fromDateFilter, toDateFilter);
+    //       gettingTodayAknowledgementHandler();
+    //     }
+    //     else {
+    //       facilityManagerHandler();
+    //     }
+    //   })
+    // }
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ? loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -704,34 +780,35 @@ const OrderStatus = () => {
     fromDateFilter,
     toDateFilter,
     tableFalg,
+
   ]);
 
   return (
     <div className="-mt-6  bg-gray-100 h-screen">
       <div className="bg-[#d5dfd5] w-full">
-      <div className="flex mb-10 mt-6  py-5 w-96 ">
-        <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
-          Select Date :
-        </h5>
-        <input
-          type="text"
-          onClick={() => setDisplayDatePicker(!displayDatePicker)}
-          value={fromDateFilter + "  " + toDateFilter}
-          readOnly
-          className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-          placeholder="Select a date"
-        />
-      </div>
-      {displayDatePicker && (
-        <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
-          <DateRangePicker
-            ranges={date}
-            onChange={(e: any) => handleSelect(e)}
-            months={2}
-            direction="horizontal"
+        <div className="flex mb-10 mt-6  py-5 w-96 ">
+          <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
+            Select Date :
+          </h5>
+          <input
+            type="text"
+            onClick={() => setDisplayDatePicker(!displayDatePicker)}
+            value={fromDateFilter + "  " + toDateFilter}
+            readOnly
+            className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+            placeholder="Select a date"
           />
         </div>
-      )}
+        {displayDatePicker && (
+          <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
+            <DateRangePicker
+              ranges={date}
+              onChange={(e: any) => handleSelect(e)}
+              months={2}
+              direction="horizontal"
+            />
+          </div>
+        )}
       </div>
       <div className="flex  justify-around max-h-full  mt-5 mb-4 pb-4">
         <div className="flex justify-around">
@@ -746,9 +823,8 @@ const OrderStatus = () => {
           <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">
             Total Price
           </h5>
-          <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹ ${
-            totalOrdersAmount ? totalOrdersAmount : 0
-          } `}</p>
+          <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹ ${totalOrdersAmount ? totalOrdersAmount : 0
+            } `}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 mt-10 p-0 h-2/5 ">
@@ -766,19 +842,54 @@ const OrderStatus = () => {
       <div className="text-center">
         <h1 className="text-center mt-5">ORDERS BY STATUS</h1>
       </div>
-        <div className="grid grid-cols-2 gap-4 bg-gray-100">
-          <div>
-            <ReactEcharts option={ordersStatusChart} />
-          </div>
-          <div>
-            <ReactEcharts option={ordersStatusChart1} />
-          </div>
+      <div className="grid grid-cols-2 gap-4 bg-gray-100">
+        <div>
+          <ReactEcharts option={ordersStatusChart} />
         </div>
+        <div>
+          <ReactEcharts option={ordersStatusChart1} />
+        </div>
+      </div>
       <div className="text-center">
         <h1 className="mt-8">PAYMENT MODE COLLECTION</h1>
         <ReactEcharts option={paymentModes} />
       </div>
-      <div className="grid grid-cols-3 gap-2 mx-1 pb-10 pt-4">
+
+
+      {/*====================  Cash Denomination Starts ==================*/}
+
+      <div className="p-5 shadow-md border mx-1 mt-10">
+        <div>Cash Denominations </div>
+        <div className="grid grid-cols-8 my-6 gap-2 ">
+          {
+            denominations.map((denomination) => (
+              <div className="items-center">
+                <div className="w-21 mr-1 ">
+                  <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
+                    <span className="font-semibold"> {`${denomination.varient} ${denomination.varient === 1 ? "Coins" : "Notes"}`}  </span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  name={denomination.varient.toString()}
+                  id="last-name"
+                  autoComplete="family-name"
+                  value={denomination.count !== 0 ? denomination.count : ""}
+                  onChange={(event) => { onChangeDenomination(event?.target.value, denomination.varient) }}
+                  className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                />
+              </div>
+            ))
+          }
+        </div >
+      </div>
+
+      {/*================== Cash Denomination Ends===============*/}
+
+
+
+
+      < div className="grid grid-cols-3 gap-2 mx-1 pb-10 pt-4" >
         <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
           <div>
             <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
@@ -790,60 +901,81 @@ const OrderStatus = () => {
             <button
               type="button"
               onClick={() => setFlag(true)}
-              className={`${
-                flag
-                  ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                  : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-              }`}
+              className={`${flag
+                ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                }`}
             >
               Acknowledge
             </button>
           </div>
         </div>
-        {flag && (
-          <div className=" border h-56  p-5 shadow-md rounded">
-            <div className="text-center pt-5">
-              <h1 className=" text-gray-600 text-base leading-tight font-medium ">
-                Please Enter Available Cash In Desk
-              </h1>
+        {
+          flag && (
+            <div className=" border h-56  p-5 shadow-md rounded">
+              <div className="text-center pt-5">
+                <h1 className=" text-gray-600 text-base leading-tight font-medium ">
+                  Please Enter Available Cash In Desk
+                </h1>
+              </div>
+              <div className="flex  items-center justify-center pt-5 pb-5">
+                <input
+                  onChange={(e: any) => setAvailableCash(e.target.value)}
+                  type="text"
+                  className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={acknowledgeHandler}
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                >
+                  Submit{" "}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFlag(false)}
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                >
+                  Cancle{" "}
+                </button>
+              </div>
+              <div className="text-center mt-2 ">
+                <textarea
+                  onChange={(e: any) => setRemarks(e.target.value)}
+                  id="message"
+                  rows={2}
+                  className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                  placeholder="Remarks..."
+                />
+              </div>
             </div>
-            <div className="flex  items-center justify-center pt-5 pb-5">
-              <input
-                onChange={(e: any) => setAvailableCash(e.target.value)}
-                type="text"
-                className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={acknowledgeHandler}
-                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-              >
-                Submit{" "}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFlag(false)}
-                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-              >
-                Cancle{" "}
-              </button>
-            </div>
-            <div className="text-center mt-2 ">
-              <textarea
-                onChange={(e: any) => setRemarks(e.target.value)}
-                id="message"
-                rows={2}
-                className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                placeholder="Remarks..."
-              />
-            </div>
-          </div>
-        )}
+          )
+        }
         <AlertMesseages message={message} open={open} setOpen={setOpen} />
-      </div>
+      </div >
       {tableFalg && getAcknowledgementsState?.length > 0 ? (
         <div className="col-span-2 border  shadow-md rounded min-h-full">
-          <div className="my-0">
+          <div className="grid grid-cols-4 ml-4 mt-4 ">
+            <div className="grid">
+              <label htmlFor="country" className="block text-sm font-medium text-gray-700">
+                Filter Resource Wise Acknowlede
+              </label>
+              <select
+                id="country"
+                name="country"
+                autoComplete="country-name"
+                className="mt-1 block w-full rounded-md border border-gray-300 bg-white py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+              >
+                <option>United States</option>
+                <option>Canada</option>
+                <option>Mexico</option>
+              </select>
+            </div>
+            <div className="flex items-end">
+              <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">Export CSV</button>
+            </div>
+          </div>
+          <div className="my-0 mx-4">
             <div className="flex flex-col">
               <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
@@ -927,11 +1059,13 @@ const OrderStatus = () => {
       ) : (
         ""
       )}
-    </div>
+    </div >
   );
 };
 export default OrderStatus;
 
 {
   /* <div className='col-span-2 border h-56 p-5 shadow-md rounded'>2</div> */
+
+  // 1. 2000 2.500 3.200 4.100 5.50 5.20 7.10 
 }
