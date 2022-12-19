@@ -119,8 +119,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
-  const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
-  const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
+  
 
   let personalInfo;
   let identificationDetails;
@@ -400,16 +399,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: 
-          searchArea +
-          " " +
-          searchCity +
-          " " +
-          searchState +
-          " " +
-          searchCountry +
-          " " +
-          searchPincode,
+      address:
+        searchArea +
+        " " +
+        searchCity +
+        " " +
+        searchState +
+        " " +
+        searchCountry +
+        " " +
+        searchPincode,
 
       location: searchLocation,
       area: searchArea,
@@ -447,16 +446,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: 
-          searchPermanentArea +
-          " " +
-          searchPermanentCity +
-          " " +
-          searchPermanentState +
-          " " +
-          searchPermanentCountry +
-          " " +
-          searchPermanentPincode,
+      address:
+        searchPermanentArea +
+        " " +
+        searchPermanentCity +
+        " " +
+        searchPermanentState +
+        " " +
+        searchPermanentCountry +
+        " " +
+        searchPermanentPincode,
 
       location: searchPermanentLocation,
       area: searchPermanentArea,
@@ -565,6 +564,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     },
     dp: "",
   });
+  const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "" });
 
   const [employerInfo, setEmployerInfo] = useState<any>({
     employerName: "",
@@ -624,6 +624,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
+
+  const uploadDeathDocuments = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      setPatientDeath({ ...patientDeath, deathCertificate: imageData });
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+
+    setPatientDeath({ ...patientDeath, deathCertificate: result?.data?.data?.extraInfo?.fileOriginalName, deathCerificateUrl: result?.data?.data?.blobUrl })
+    console.log(patientDeath, "patientDeath");
+    setLoading(false);
+  };
+
+
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
@@ -666,7 +694,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       const salutaions = await iamService.getSalutations();
       setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations,"dhcbtewgbbdj")
+      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj")
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -1347,40 +1375,40 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
-                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="title"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Title
-                        <span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="title"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            //onChangeCapture={() => setGenderRadioButton(field)}
-                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="title"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Title
+                          <span className="text-red-700">*</span>
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <select
+                              {...field}
+                              id="title"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              //onChangeCapture={() => setGenderRadioButton(field)}
+                              onChangeCapture={(e) => setGenderRadioButton(e)}
                             // value={schemaData?.appUserInfo?.title}
-                          >
-                            <option>Select</option>
-                            {salutionsTitles?.map((title:any)=>
-                            <option value={title.salutationId}>{title.salutationName}</option>
+                            >
+                              <option>Select</option>
+                              {salutionsTitles?.map((title: any) =>
+                                <option value={title.salutationId}>{title.salutationName}</option>
                               )}
-                          </select>
+                            </select>
+                          )}
+                          name="title"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {errors.title && errors.title.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Title is required
+                          </p>
                         )}
-                        name="title"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          Title is required
-                        </p>
-                      )}
-                    </div>
+                      </div>
                     ) : (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -1399,11 +1427,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               disabled={disabled}
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
+                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
-                            {salutionsTitles?.map((title:any)=>
-                            <option value={title.salutationId}>{title.salutationName}</option>
+                              {salutionsTitles?.map((title: any) =>
+                                <option value={title.salutationId}>{title.salutationName}</option>
                               )}
                             </select>
                           )}
@@ -1909,8 +1937,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     patientAge >= 0
                                       ? patientAge
                                       : schemaData?.appUserInfo?.patientAge >= 0
-                                      ? schemaData?.appUserInfo?.patientAge
-                                      : 0
+                                        ? schemaData?.appUserInfo?.patientAge
+                                        : 0
                                   }
                                 />
                               )}
@@ -1953,8 +1981,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     patientAge >= 0
                                       ? patientAge
                                       : schemaData?.appUserInfo?.patientAge >= 0
-                                      ? schemaData?.appUserInfo?.patientAge
-                                      : 0
+                                        ? schemaData?.appUserInfo?.patientAge
+                                        : 0
                                   }
                                 />
                               )}
@@ -2077,7 +2105,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <label
                           htmlFor="email-address"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                         >
+                        >
                           Email address
                         </label>
                         <Controller
@@ -2137,14 +2165,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {errors.firstName &&
-                            errors.firstName.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-sm pt-3"
-                              >
-                                Email Address is required
-                              </p>
-                            )}
+                          errors.firstName.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                       </div>
                     )}
                   </div>
@@ -2254,7 +2282,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               dLValidationMessage ==
-                              "Valid Driving Licence Formate"
+                                "Valid Driving Licence Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2271,7 +2299,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               panCardValidationMessage ==
-                              "Valid Pan Card Formate"
+                                "Valid Pan Card Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2288,7 +2316,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               passportValidationMessage ==
-                              "Valid Passport Format"
+                                "Valid Passport Format"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -3080,7 +3108,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                //value={field?.value}
+                              //value={field?.value}
                               />
                             )}
                             name="permanentlocation"
@@ -3267,7 +3295,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               }
                               {...setSearchPermanentArea(
                                 selectedPermanentAddress?.subDistrict ||
-                                  field?.value
+                                field?.value
                               )}
                               id="area"
                               type="text"
@@ -3300,7 +3328,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -3326,7 +3354,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -3361,7 +3389,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="state"
                                 autoComplete="state"
@@ -3385,7 +3413,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 type="text"
                                 name="state"
@@ -3419,7 +3447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               }
                               {...setSearchPermanentCountry(
                                 selectedPermanentAddress?.country ||
-                                  field?.value
+                                field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -3693,7 +3721,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </div>
                           </div>
                         ) : // ))
-                        null}
+                          null}
                       </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -3776,258 +3804,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
-
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-3 lg:-mt-6">
-                <div className="flex justify-between">
-                  <h3 className="text-lg font-medium leading-6 text-gray-900">
-                   Death Details
-                  </h3>
-                  <div className=" p-1 shadow-md">
-                    <input
-                      onClick={(e) => patientDeathHide(e)}
-                      checked={patientDeathEnable}
-                      type="checkbox"
-                    />
-                    <span className="text-xs ml-2 text-gray-500">
-                      - If Patient Death
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  {!hidePatientDeath ? null : (
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="Death Date"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Death Date
-                        </label>
-                         (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                value={field?.value}
-                                id="DeathDate"
-                                type="text"
-                                name="DeathDate"
-                                autoComplete="DeathDate"
-                                placeholder="Death Date"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                
-                              />
-                            )}
-                            name="DeathDate"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="Remarks"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Remarks<span className="text-red-700">*</span>
-                        </label>
-
-                        <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                value={field?.value}
-                                id="Remarks"
-                                type="text"
-                                name="Remarks"
-                                autoComplete="Remarks"
-                                placeholder="Remarks"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                
-                              />
-                            )}
-                            name="Remarks"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="area"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Death Certificate
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              value={
-                                selectedPermanentAddress?.subDistrict ||
-                                field?.value
-                              }
-                              
-                              id="area"
-                              type="text"
-                              name="area"
-                              autoComplete="area"
-                              placeholder="Area"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="parmanentarea"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="city"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          City/Village
-                        </label>
-                        {hideParmanentAddress ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                value={
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                }
-                                
-                                id="city"
-                                name="city"
-                                type="text"
-                                autoComplete="city"
-                                placeholder="City"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmanentcity"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="city"
-                                value={
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                }
-                                
-                                name="city"
-                                type="text"
-                                autoComplete="city"
-                                placeholder="City"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmanentcity"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )}
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="state"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          State/Province
-                        </label>
-                        {hideParmanentAddress ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="state"
-                                type="text"
-                                value={
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                }
-                                
-                                name="state"
-                                autoComplete="state"
-                                placeholder="State"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmenentstate"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="state"
-                                value={
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                }
-                                
-                                type="text"
-                                name="state"
-                                autoComplete="state"
-                                placeholder="State"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmenentstate"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )}
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="country"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Country
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="country"
-                              type="text"
-                              value={
-                                selectedPermanentAddress?.country ||
-                                field?.value
-                              }
-                              
-                              name="country"
-                              autoComplete="country"
-                              placeholder="Country"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="permanentCountry"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                      </div>
-                     
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
