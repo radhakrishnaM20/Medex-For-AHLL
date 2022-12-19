@@ -89,9 +89,12 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facili
     valueTransferApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
     delete valueTransferApiData.orderId;
     delete valueTransferApiData.orderDisplayId
+    delete valueTransferApiData.valueTransferInfo
+    valueTransferApiData.valueTransferOrderId=ApiData?.orderId
 
     delete ApiData.valueTransferInfo;
-    console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
+    console.log(valueTransferApiData,'valueTransferApiData')
+    // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
 
     await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData).then(
       (res) => {

@@ -118,7 +118,7 @@ const ItemsList = ({
             console.log(data?.price, `taxamount`);
 
             const netValue =
-              (taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0);
+              (taxAfterDiscount ? taxAfterDiscount : 0) + (data?.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount>=0
