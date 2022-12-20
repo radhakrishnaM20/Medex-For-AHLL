@@ -7,6 +7,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
+import { useRouter } from "next/router";
 
 const BillTotal = ({
   tableItemData,
@@ -32,6 +33,7 @@ const BillTotal = ({
   const [totalDueAmount, setTotalDueAmount] = useState(0);
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+  const router = useRouter();
 
   const openModel = () => {
     setShowModel(true);
@@ -47,6 +49,10 @@ const BillTotal = ({
   let localTotalAfterDiscount = 0;
 
   useEffect(() => {
+    setTotalBillAmount(0)
+    setTotalDueAmount(0)
+    setTotalPaidAmount(0)
+    setSponsorshipTotalAmount(0)
     console.log("Calculations Started ", tableItemData);
     console.log(
       apiSchemaData,
@@ -603,7 +609,8 @@ const BillTotal = ({
     sponsorshipTotalAmount,
     totalRefundableAmount,
     cancelledItems, mappedItems,
-    tableItemData
+    tableItemData,
+    router  
   ]);
 
   const totalBillData = useCallback(() => {
@@ -642,6 +649,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+                  {console.log(totalBillAmount,'totalBillAmount')}
                   {totalBillAmount
                     ? Math.round(totalBillAmount)
                     : Math.round(apiSchemaData?.totalAmount)}
