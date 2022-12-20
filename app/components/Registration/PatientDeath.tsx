@@ -44,148 +44,208 @@ const PatientDeath = () => {
         setLoading(false);
     };
     return (
-        <> <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                        <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                                htmlFor="Death Date"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                                Death Date
-                            </label>
+        <>
 
-                            <Controller
-                                render={({ field }) => (
-                                    <input
-                                        {...field}
-                                        type="date"
-                                        name="deathInEpoch"
-                                        id="deathInEpoch"
-                                        max={new Date().toISOString().split("T")[0]}
-                                        onChange={(e) => {
-                                            setPatientDeath({
-                                                ...patientDeath,
-                                                deathDate: e.target.value,
-                                                deathInEpoch: moment(
-                                                    e.target.value
-                                                ).unix(),
-                                            });
-                                            field.onChange(
-                                                moment(e.target.value).unix()
-                                            );
-                                        }}
-                                        value={dateValue}
-                                        className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                )}
-                                name="deathInEpoch"
-                                control={control}
-                                rules={{ required: true }}
-                            />
-                        </div>
-                        <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                                htmlFor="Remarks"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                                Remarks<span className="text-red-700">*</span>
-                            </label>
-
-                            <Controller
-                                render={({ field }) => (
-                                    <input
-                                        {...field}
-                                        value={field?.value}
-                                        id="Remarks"
-                                        type="text"
-                                        name="Remarks"
-                                        autoComplete="Remarks"
-                                        onChange={(e) => {
-                                            setPatientDeath({ ...patientDeath, remarks: e.target.value }); field.onChange(
-                                                e.target.value
-                                            );
-                                        }}
-                                        placeholder="Remarks"
-                                        className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                                    />
-                                )}
-                                name="Remarks"
-                                control={control}
-                                rules={{ required: false }}
-                            />
-                        </div>
-                        <div className="col-span-6 sm:col-span-3">
-                            {
-                                <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                    <svg
-                                        className=" h-6"
-                                        fill="currentColor"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 20 20"
-                                    >
-                                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                    </svg>
-                                    <span className="px-4 text-sm">Add Documents</span>
-                                    <input
-                                        type="file"
-                                        className="hidden"
-                                        onChange={(e) => uploadDeathDocuments(e)}
-                                    />
+            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+                <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                    <div className="mt-5 md:col-span-1 md:mt-0">
+                        <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <label
+                                    htmlFor="Death Date"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Death Date
                                 </label>
-                            }
-                        </div>
-                        {loading ? (
-                            <div className="mb-8 ml-4">
-                                <Loader />
-                            </div>
-                        ) : null}
-                    </div>
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                        <label
-                            htmlFor="Death Date"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                            Information Provided By
-                        </label>
-
-                        <Controller
-                            render={({ field }) => (
-                                <input
-                                    {...field}
-                                    type="date"
+                                <Controller
+                                    render={({ field }) => (
+                                        <input
+                                            {...field}
+                                            type="date"
+                                            name="deathInEpoch"
+                                            id="deathInEpoch"
+                                            max={new Date().toISOString().split("T")[0]}
+                                            onChange={(e) => {
+                                                setPatientDeath({
+                                                    ...patientDeath,
+                                                    deathDate: e.target.value,
+                                                    deathInEpoch: moment(
+                                                        e.target.value
+                                                    ).unix(),
+                                                });
+                                                field.onChange(
+                                                    moment(e.target.value).unix()
+                                                );
+                                            }}
+                                            value={dateValue}
+                                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        />
+                                    )}
                                     name="deathInEpoch"
-                                    id="deathInEpoch"
-                                    max={new Date().toISOString().split("T")[0]}
-                                    onChange={(e) => {
-                                        setPatientDeath({
-                                            ...patientDeath,
-                                            deathDate: e.target.value,
-                                            deathInEpoch: moment(
-                                                e.target.value
-                                            ).unix(),
-                                        });
-                                        field.onChange(
-                                            moment(e.target.value).unix()
-                                        );
-                                    }}
-                                    value={dateValue}
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    control={control}
+                                    rules={{ required: true }}
                                 />
-                            )}
-                            name="deathInEpoch"
-                            control={control}
-                            rules={{ required: true }}
-                        />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <label
+                                    htmlFor="deathReason"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Death Reason
+                                </label>
+                                <Controller
+                                    render={({ field }) => (
+                                        <select
+                                            {...field}
+                                            id="deathReason"
+                                            name="deathReason"
+                                            autoComplete="deathReason"
+                                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        >
+                                            <option>SELECT</option>
+                                            <option value="Clerical/Shop Owner">
+                                                Clerical/Shop Owner
+                                            </option>
+                                            <option value="Semi Professional">
+                                                Semi Professional
+                                            </option>
+                                            <option value="Skilled Worker">
+                                                Skilled Worker
+                                            </option>
+                                            <option value="Semi-Skilled Worker">
+                                                Semi-Skilled Worker
+                                            </option>
+                                            <option value="Professional (white collar)">
+                                                Professional (white collar)
+                                            </option>
+                                            <option value="Unskilled Worker">
+                                                Unskilled Worker
+                                            </option>
+                                            <option value="Unemployed">Unemployed</option>
+                                        </select>
+                                    )}
+                                    name="deathReason"
+                                    control={control}
+                                    rules={{ required: false }}
+                                />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <label
+                                    htmlFor="Remarks"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Remarks<span className="text-red-700">*</span>
+                                </label>
+
+                                <Controller
+                                    render={({ field }) => (
+                                        <input
+                                            {...field}
+                                            value={field?.value}
+                                            id="Remarks"
+                                            type="text"
+                                            name="Remarks"
+                                            autoComplete="Remarks"
+                                            onChange={(e) => {
+                                                setPatientDeath({ ...patientDeath, remarks: e.target.value }); field.onChange(
+                                                    e.target.value
+                                                );
+                                            }}
+                                            placeholder="Remarks"
+                                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+
+                                        />
+                                    )}
+                                    name="Remarks"
+                                    control={control}
+                                    rules={{ required: false }}
+                                />
+                            </div>
+
+
+                        </div>
+
+
                     </div>
 
+                    <div className="mt-5 md:col-span-1 md:mt-0">
+                        <div className="grid grid-cols-9 gap-x-20 gap-y-6">
 
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <label
+                                    htmlFor="Remarks"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Provided By<span className="text-red-700">*</span>
+                                </label>
+
+                                <Controller
+                                    render={({ field }) => (
+                                        <input
+                                            {...field}
+                                            value={field?.value}
+                                            id="ProvidedBy"
+                                            type="text"
+                                            name="ProvidedBy"
+                                            autoComplete="ProvidedBy"
+                                            onChange={(e) => {
+                                                setPatientDeath({ ...patientDeath, remarks: e.target.value }); field.onChange(
+                                                    e.target.value
+                                                );
+                                            }}
+                                            placeholder="Provided By"
+                                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+
+                                        />
+                                    )}
+                                    name="ProvidedBy"
+                                    control={control}
+                                    rules={{ required: false }}
+                                />
+                            </div>
+                            <div className="col-span-6 sm:col-span-3">
+                                {
+                                    <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                        <svg
+                                            className=" h-6"
+                                            fill="currentColor"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                        >
+                                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                        </svg>
+                                        <span className="px-4 text-sm">Add Documents</span>
+                                        <input
+                                            type="file"
+                                            className="hidden"
+                                            onChange={(e) => uploadDeathDocuments(e)}
+                                        />
+                                    </label>
+                                }
+                            </div>
+                            {loading ? (
+                                <div className="mb-8 ml-4">
+                                    <Loader />
+                                </div>
+                            ) : null}
+                        </div>
+                        <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
+                            <button
+                                type="button"
+                               
+                                className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            >
+                                Cancel
+                            </button>
+                            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                Submit
+                            </button>
+                        </div>
+
+                    </div>
                 </div>
-
             </div>
-        </div>
+
         </>
     )
 }
