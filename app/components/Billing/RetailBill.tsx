@@ -1786,89 +1786,7 @@ const RetailBill = () => {
       discount: "",
     };
 
-    if (
-      apiSchemaData?.discountInfo?.planId ||
-      (apiSchemaData?.discountInfo?.planId &&
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-        DiscountType.RUPEE &&
-        apiSchemaData?.discountInfo?.discountInfo?.discountValue <
-        items?.sku?.skuPrice)
-    ) {
-      (discountApplicableInfo.discountType =
-        apiSchemaData?.discountInfo?.discountInfo?.discountType),
-        (discountApplicableInfo.discount =
-          !apiSchemaData?.discountInfo?.planId ||
-            apiSchemaData?.discountInfo?.discountStatus == DiscountStatus.rejected
-            ? items?.sku?.discountPercent
-            : apiSchemaData?.discountInfo?.discountInfo?.discountValue);
-    } else if (!apiSchemaData?.discountInfo?.planId) {
-      (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
-        (discountApplicableInfo.discount = items?.sku?.discountPercent);
-    }
-    if (
-      apiSchemaData?.discountInfo?.planId &&
-      apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-      DiscountType.RUPEE &&
-      apiSchemaData?.discountInfo?.discountInfo?.discountValue >
-      items?.sku?.skuPrice
-    ) {
-      (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
-        (discountApplicableInfo.discount = items?.sku?.discountPercent);
-    }
-    console.log(
-      apiSchemaData?.discountInfo?.planId,
-      "api data in passing items"
-    );
-
-    console.log(
-      discountApplicableInfo,
-      "discount info passing from line items"
-    );
-
-    if (
-      apiSchemaData?.discountInfo?.planId &&
-      apiSchemaData?.discountInfo?.discountStatus == !DiscountStatus.rejected
-    ) {
-      if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-        DiscountType.PERCENTAGE
-      ) {
-        lineItemsSchema.discountInfo.discountType =
-          apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItemsSchema.discountInfo.discount =
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        lineItemsSchema.priceAfterDiscount =
-          lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-          (lineItemsSchema.unitPrice *
-            lineItemsSchema.quantity *
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-          100;
-        // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
-      } else if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-        DiscountType.RUPEE
-      ) {
-        console.log(
-          apiSchemaData?.discountInfo?.discountInfo?.discount,
-          items?.sku?.skuPrice,
-          "comming in rupee"
-        );
-        lineItemsSchema.discountInfo.discountType =
-          apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItemsSchema.discountInfo.discount =
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        const tempPriceAfterDiscount =
-          lineItemsSchema.unitPrice * lineItemsSchema.quantity -
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        if (tempPriceAfterDiscount < 0) {
-          lineItemsSchema.priceAfterDiscount = 0;
-          // lineItemsSchema.price=0
-          // lineItemsSchema.netValue=0
-        } else {
-          lineItemsSchema.priceAfterDiscount = tempPriceAfterDiscount;
-        }
-      }
-    }
+  
 
     if (!itemStatus) {
       const group: any = {
@@ -2163,6 +2081,96 @@ const RetailBill = () => {
       //   },
       //   remarks: "string",
       // };
+
+      if (
+        apiSchemaData?.discountInfo?.planId ||
+        (apiSchemaData?.discountInfo?.planId &&
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+          DiscountType.RUPEE &&
+          apiSchemaData?.discountInfo?.discountInfo?.discountValue <
+          items?.sku?.skuPrice)
+      ) {
+        (discountApplicableInfo.discountType =
+          apiSchemaData?.discountInfo?.discountInfo?.discountType),
+          (discountApplicableInfo.discount =
+            !apiSchemaData?.discountInfo?.planId ||
+              apiSchemaData?.discountInfo?.discountStatus == DiscountStatus.rejected
+              ? items?.sku?.discountPercent
+              : apiSchemaData?.discountInfo?.discountInfo?.discountValue);
+              lineItemsSchema.priceAfterDiscount =
+              lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+              (lineItemsSchema.unitPrice *
+                lineItemsSchema.quantity *
+                apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+              100;
+      } else if (!apiSchemaData?.discountInfo?.planId) {
+        (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
+          (discountApplicableInfo.discount = items?.sku?.discountPercent);
+      }
+      if (
+        apiSchemaData?.discountInfo?.planId &&
+        apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+        DiscountType.RUPEE &&
+        apiSchemaData?.discountInfo?.discountInfo?.discountValue >
+        items?.sku?.skuPrice
+      ) {
+        (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
+          (discountApplicableInfo.discount = items?.sku?.discountPercent);
+      }
+      console.log(
+        apiSchemaData?.discountInfo?.planId,
+        "api data in passing items"
+      );
+  
+      console.log(
+        discountApplicableInfo,
+        "discount info passing from line items"
+      );
+  
+      if (
+        apiSchemaData?.discountInfo?.planId &&
+        apiSchemaData?.discountInfo?.discountStatus == !DiscountStatus.rejected
+      ) {
+        if (
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType.PERCENTAGE
+        ) {
+          lineItemsSchema.discountInfo.discountType =
+            apiSchemaData?.discountInfo?.discountInfo?.discountType;
+          lineItemsSchema.discountInfo.discount =
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          lineItemsSchema.priceAfterDiscount =
+            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+            (lineItemsSchema.unitPrice *
+              lineItemsSchema.quantity *
+              apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+            100;
+          // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
+        } else if (
+          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+          DiscountType.RUPEE
+        ) {
+          console.log(
+            apiSchemaData?.discountInfo?.discountInfo?.discount,
+            items?.sku?.skuPrice,
+            "comming in rupee"
+          );
+          lineItemsSchema.discountInfo.discountType =
+            apiSchemaData?.discountInfo?.discountInfo?.discountType;
+          lineItemsSchema.discountInfo.discount =
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          const tempPriceAfterDiscount =
+            lineItemsSchema.unitPrice * lineItemsSchema.quantity -
+            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+          if (tempPriceAfterDiscount < 0) {
+            lineItemsSchema.priceAfterDiscount = 0;
+            // lineItemsSchema.price=0
+            // lineItemsSchema.netValue=0
+          } else {
+            lineItemsSchema.priceAfterDiscount = tempPriceAfterDiscount;
+          }
+        }
+      }
 
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
