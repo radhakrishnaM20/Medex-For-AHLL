@@ -401,16 +401,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: 
-          searchArea +
-          " " +
-          searchCity +
-          " " +
-          searchState +
-          " " +
-          searchCountry +
-          " " +
-          searchPincode,
+      address:
+        searchArea +
+        " " +
+        searchCity +
+        " " +
+        searchState +
+        " " +
+        searchCountry +
+        " " +
+        searchPincode,
 
       location: searchLocation,
       area: searchArea,
@@ -448,16 +448,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: 
-          searchPermanentArea +
-          " " +
-          searchPermanentCity +
-          " " +
-          searchPermanentState +
-          " " +
-          searchPermanentCountry +
-          " " +
-          searchPermanentPincode,
+      address:
+        searchPermanentArea +
+        " " +
+        searchPermanentCity +
+        " " +
+        searchPermanentState +
+        " " +
+        searchPermanentCountry +
+        " " +
+        searchPermanentPincode,
 
       location: searchPermanentLocation,
       area: searchPermanentArea,
@@ -513,7 +513,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSchemaData(schemaPassing);
     //post api call
     postApiCallForRegistration(schemaPassing);
-
   }
 
   function addressHide(e: any) {
@@ -655,7 +654,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       const salutaions = await iamService.getSalutations();
       setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations,"dhcbtewgbbdj")
+      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -679,8 +678,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  console.log(salutionsTitles, "salutaionssalutaions")
-
+  console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
     setSelectedSponsor(e.employerName);
@@ -740,10 +738,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
-      setSearchPincode(selectedAddress.pincode)
-      const Permanentpincode = schemaData?.appUserInfo?.permanentAddress?.pincode;
+      setSearchPincode(selectedAddress.pincode);
+      const Permanentpincode =
+        schemaData?.appUserInfo?.permanentAddress?.pincode;
       selectedPermanentAddress.pincode = Permanentpincode;
-      setSearchPermanentPincode(selectedPermanentAddress.pincode)
+      setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -975,44 +974,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
   var age: any;
-
-  // function getAge(dob: any) {
-  //   var birthDate = new Date(dob);
-  //   var today = new Date();
-  //   console.log(today, "todaytodayyyy")
-  //   age = today.getFullYear() - birthDate.getFullYear();
-  //   var m = today.getMonth() - birthDate.getMonth();
-  //   if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-  //     age--;
-  //   }
-  //   age = Number(age);
-  //   setPatientAge(age);
-  //   return age;
-  // }
-   const getAge = (dob: any) => {
-    var today = new Date()
-    var dd2 = today.getDate();
-    var mm2 = today.getMonth() + 1;
-    var yyyy2 = today.getFullYear();
-
+  const getAge = (dob: any) => {
+    var today = new Date();
     var pastDay = new Date(dob);
-    var dd1 = pastDay.getDate(dob);
-    var mm1 = pastDay.getMonth(dob) + 1;
-    var yyyy1 = pastDay.getFullYear(dob);
-   
     const diffDays = Math.floor(
       (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
-        Date.UTC(pastDay.getFullYear(), pastDay.getMonth(), pastDay.getDate())) /
+        Date.UTC(
+          pastDay.getFullYear(),
+          pastDay.getMonth(),
+          pastDay.getDate()
+        )) /
         (1000 * 60 * 60 * 24)
     );
-    // const diffDays = Math.abs(dd2 - dd1)
-    const diffMonths = Math.floor(diffDays/30)
-    const diffYears = Math.floor(diffMonths/ 12)
+    const diffMonths = Math.floor(diffDays / 30);
+    const diffYears = Math.floor(diffMonths / 12);
 
     setAgeDay(diffDays);
     setAgeMonth(diffMonths);
     setAgeYear(diffYears);
-
   };
 
   const setGenderRadioButton = (e: any) => {
@@ -1362,40 +1341,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
-                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="title"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Title
-                        <span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="title"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            //onChangeCapture={() => setGenderRadioButton(field)}
-                            onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
-                          >
-                            <option>Select</option>
-                            {salutionsTitles?.map((title:any, idx:any)=>
-                            <option key={idx} value={title.salutationId}>{title.salutationName}</option>
-                              )}
-                          </select>
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="title"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Title
+                          <span className="text-red-700">*</span>
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <select
+                              {...field}
+                              id="title"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              //onChangeCapture={() => setGenderRadioButton(field)}
+                              onChangeCapture={(e) => setGenderRadioButton(e)}
+                              // value={schemaData?.appUserInfo?.title}
+                            >
+                              <option>Select</option>
+                              {salutionsTitles?.map((title: any, idx: any) => (
+                                <option key={idx} value={title.salutationId}>
+                                  {title.salutationName}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          name="title"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {errors.title && errors.title.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Title is required
+                          </p>
                         )}
-                        name="title"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          Title is required
-                        </p>
-                      )}
-                    </div>
+                      </div>
                     ) : (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -1417,9 +1398,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
-                            {salutionsTitles?.map((title:any, idx:any)=>
-                            <option key={idx} value={title.salutationId}>{title.salutationName}</option>
-                              )}
+                              {salutionsTitles?.map((title: any, idx: any) => (
+                                <option key={idx} value={title.salutationId}>
+                                  {title.salutationName}
+                                </option>
+                              ))}
                             </select>
                           )}
                           name="title"
@@ -1913,43 +1896,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             <Controller
                               render={({ field }) => (
-                             <div className="flex">
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={ageMonth >= 3 
-                                  ? (ageDay-ageMonth*30) + ' days' 
-                                  : ageDay+ 'days'}
-                                  {...console.log(ageMonth >= 3 ? (ageDay-ageMonth*30) : ageDay + 'days', "dayssss")}
-                                />
-                                 <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={ageYear >= 3 
-                                  ? (ageMonth-ageYear*12) + ' months' 
-                                  : ageMonth >= 3 ? ageMonth+ ' months' : 0}
-                                />
-                                 <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-34 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={
-                                    ageYear >= 3 ?
-                                    ageYear + ' years' : 0
-                                  }
-                                />
-                              </div>
+                                <div className="flex">
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageMonth >= 3
+                                        ? ageDay - ageMonth * 30 + " days"
+                                        : ageDay + "days"
+                                    }
+                                    {...console.log(
+                                      ageMonth >= 3
+                                        ? ageDay - ageMonth * 30
+                                        : ageDay + "days",
+                                      "dayssss"
+                                    )}
+                                  />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3
+                                        ? ageMonth - ageYear * 12 + " months"
+                                        : ageMonth >= 3
+                                        ? ageMonth + " months"
+                                        : 0
+                                    }
+                                  />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-34 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
+                                </div>
                               )}
                               name="age"
                               control={control}
@@ -1979,43 +1972,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </label>
                             <Controller
                               render={({ field }) => (
-                              <div className="flex">
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={ageMonth >= 3 
-                                  ? (ageDay-ageMonth*30) + ' days' 
-                                  : ageDay+ 'days'}
-                                  {...console.log(ageMonth >= 3 ? (ageDay-ageMonth*30) : ageDay + 'days', "dayssss")}
-                                />
-                                 <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={ageYear >= 3 
-                                  ? (ageMonth-ageYear*12) + ' months' 
-                                  : ageMonth >= 3 ? ageMonth+ ' months' : 0}
-                                />
-                                 <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-34 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={
-                                    ageYear >= 3 ?
-                                    ageYear + ' years' : 0
-                                  }
-                                />
-                              </div>
+                                <div className="flex">
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageMonth >= 3
+                                        ? ageDay - ageMonth * 30 + " days"
+                                        : ageDay + "days"
+                                    }
+                                    {...console.log(
+                                      ageMonth >= 3
+                                        ? ageDay - ageMonth * 30
+                                        : ageDay + "days",
+                                      "dayssss"
+                                    )}
+                                  />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3
+                                        ? ageMonth - ageYear * 12 + " months"
+                                        : ageMonth >= 3
+                                        ? ageMonth + " months"
+                                        : 0
+                                    }
+                                  />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-34 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
+                                </div>
                               )}
                               name="age"
                               control={control}
@@ -2136,7 +2139,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <label
                           htmlFor="email-address"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                         >
+                        >
                           Email address
                         </label>
                         <Controller
@@ -2196,14 +2199,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {errors.firstName &&
-                            errors.firstName.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-sm pt-3"
-                              >
-                                Email Address is required
-                              </p>
-                            )}
+                          errors.firstName.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                       </div>
                     )}
                   </div>
