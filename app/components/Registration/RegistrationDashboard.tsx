@@ -1905,16 +1905,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
-                                      ageMonth >= 3
+                                      ageYear > 3
+                                        ? 0
+                                        : ageMonth >= 3
                                         ? ageDay - ageMonth * 30 + " days"
-                                        : ageDay + "days"
+                                        : ageDay > 0
+                                        ? ageDay + "days"
+                                        : 0
                                     }
-                                    {...console.log(
-                                      ageMonth >= 3
-                                        ? ageDay - ageMonth * 30
-                                        : ageDay + "days",
-                                      "dayssss"
-                                    )}
                                   />
                                   <input
                                     {...field}
@@ -1924,8 +1922,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
-                                      ageYear >= 3
-                                        ? ageMonth - ageYear * 12 + " months"
+                                      ageYear > 3
+                                        ? 0
                                         : ageMonth >= 3
                                         ? ageMonth + " months"
                                         : 0
@@ -1981,16 +1979,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     className="block w-30 -ml-3 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
-                                      ageMonth >= 3
+                                      ageYear > 3
+                                        ? 0
+                                        : ageMonth >= 3 && ageYear < 3
                                         ? ageDay - ageMonth * 30 + " days"
-                                        : ageDay + "days"
+                                        : ageDay > 0 && ageYear < 3
+                                        ? ageDay + "days"
+                                        : 0
                                     }
-                                    {...console.log(
-                                      ageMonth >= 3
-                                        ? ageDay - ageMonth * 30
-                                        : ageDay + "days",
-                                      "dayssss"
-                                    )}
                                   />
                                   <input
                                     {...field}
@@ -2000,9 +1996,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     className="block w-32 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
-                                      ageYear >= 3
-                                        ? ageMonth - ageYear * 12 + " months"
-                                        : ageMonth >= 3
+                                      ageYear > 3
+                                        ? 0
+                                        : ageMonth >= 3 && ageYear < 3
                                         ? ageMonth + " months"
                                         : 0
                                     }
