@@ -3059,9 +3059,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
-                            value={selectedAddress?.subDistrict || field?.value}
+                            value={selectedAddress?.localityName || field?.value}
                             {...setSearchArea(
-                              selectedAddress?.subDistrict || field?.value
+                              selectedAddress?.localityName || field?.value
                             )}
                             id="area"
                             type="text"
@@ -3420,11 +3420,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               value={
-                                selectedPermanentAddress?.subDistrict ||
+                                selectedPermanentAddress?.localityName ||
                                 field?.value
                               }
                               {...setSearchPermanentArea(
-                                selectedPermanentAddress?.subDistrict ||
+                                selectedPermanentAddress?.localityName ||
                                   field?.value
                               )}
                               id="area"
