@@ -1416,7 +1416,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       </div>
       
-      <div style="padding: 8px">
+      <div style="padding: 0px 0px 0px 0px">
 
 
 
@@ -1489,11 +1489,11 @@ if(e.target.checked){
         // valueTransferItem={valueTransferItem}
       >
         <div className="bg-background shadow sm:rounded-lg">
-          <div className="px-4 py-4">
-           Consent Form
-          </div>
+          {/* <div className="font-extrabold  px-4 pt-4 pb-0">
+          Patient Information Consent Form
+          </div> */}
 {/* {finalConsentTemplate} */}
-<iframe frameBorder="0" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+<iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
 
          
 
@@ -3968,6 +3968,8 @@ if(e.target.checked){
                 <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent  
                 <input
                 className="px-2 mx-2"
+                disabled={disabled}
+                defaultChecked={disabled}
                       onClick={(e) => submitHide(e)}
                       // checked={submitButtonHide}
                       type="checkbox"
@@ -3991,7 +3993,7 @@ if(e.target.checked){
                               </a>
                               <button
                   onClick={() => setPatientConsentModal(true)}
-                  type="submit"
+                  type="button"
                   // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
                   Consent Form
@@ -4089,13 +4091,13 @@ if(e.target.checked){
             <button 
            
             className={
-              submitButtonHide
+              submitButtonHide && !router?.query?.prismUHId
               ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
               : "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             
 
             }
-            disabled={submitButtonHide}
+            disabled={submitButtonHide && !router?.query?.prismUHId}
             >
               Submit
             </button>

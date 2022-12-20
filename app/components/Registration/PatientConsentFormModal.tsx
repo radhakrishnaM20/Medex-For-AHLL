@@ -85,7 +85,7 @@ const PatientConsentFormModal = ({
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => valueTransferItem()}
+                      // onClick={() => valueTransferItem()}
                     >
                       Save 
                     </button>
@@ -122,10 +122,9 @@ const StyledModalHeader = styled.div`
 
 const StyledModal = styled.div`
   background: white;
-  width: 900px;
-  height: 900px;
-  border-radius: 15px;
-  padding: 15px;
+  width: 100%;
+  height: 100%;
+ 
 `;
 const StyledModalOverlay = styled.div`
   position: absolute;
