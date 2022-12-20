@@ -27,6 +27,7 @@ import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
+import PatientConsentFormModal from "./PatientConsentFormModal"
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -120,6 +121,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
+  const [submitButtonHide, setSubmitButtonHide] = useState(true);
+  const [patientConsentModal, setPatientConsentModal] = useState(false);
+
 
   let personalInfo;
   let identificationDetails;
@@ -1272,12 +1276,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
   const consentTemplate = `
-  <!DOCTYPE html>
+
   <html>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <head>
         <style>
+       .body{
+width:100%
+       }
         .sub-headings{
             font-weight:bold;
         }
@@ -1301,7 +1308,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     </style> 
     </head>
    
-   <body>
+   <body class="body" style="width:100%;" >
     <p style="font-size: 20px; text-align:center;  font-weight:bold;">Patient Information Consent Form</p>
     <br />
     <div style="padding: 8px">
@@ -1460,8 +1467,39 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
+
+
+const submitHide=(e)=>{
+console.log(e.target.checked, "sxdcfg");
+if(e.target.checked){
+  setSubmitButtonHide(false);
+}else{
+  setSubmitButtonHide(true);
+}
+}
+
+
   return (
     <>
+
+<PatientConsentFormModal
+        title="ValueTransfer"
+        onClose={() => setPatientConsentModal(false)}
+        show={patientConsentModal}
+        // valueTransferItem={valueTransferItem}
+      >
+        <div className="bg-background shadow sm:rounded-lg">
+          <div className="px-4 py-4">
+           Consent Form
+          </div>
+{/* {finalConsentTemplate} */}
+<iframe frameBorder="0" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+
+         
+
+          
+        </div>
+      </PatientConsentFormModal>
       <div>
         <DailogBox
           open={open}
@@ -3927,7 +3965,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         <div className="flow-root ">
                  <div className="float-left  ">
                 
-                <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent</p>
+                <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent  
+                <input
+                className="px-2 mx-2"
+                      onClick={(e) => submitHide(e)}
+                      // checked={submitButtonHide}
+                      type="checkbox"
+                    /></p>
+               
                 </div>
                 <div className="float-right">
                             <div className="flex mt-4">
@@ -3942,8 +3987,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 target="_blank"
                                 rel="noreferrer"
                               >
-                                Patient consent
+                             
                               </a>
+                              <button
+                  onClick={() => setPatientConsentModal(true)}
+                  type="submit"
+                  // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Consent Form
+                </button>
                             </div>
                             {/* <div className="ml-8 mt-1">
                               <svg
@@ -3964,14 +4016,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 />
                               </svg>
                             </div> */}
+
                           </div>
+                          
                 </div>
                
         
             </div>
           </div>
 
-
+ 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
@@ -4031,7 +4085,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             >
               Cancel
             </button>
-            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        
+            <button 
+           
+            className={
+              submitButtonHide
+              ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              : "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            
+
+            }
+            disabled={submitButtonHide}
+            >
               Submit
             </button>
           </div>
