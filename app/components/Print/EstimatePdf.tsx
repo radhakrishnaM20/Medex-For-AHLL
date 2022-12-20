@@ -453,7 +453,7 @@ console.log(estimateData,`estimateData`)
                     </td>
                     <td className="pt-3 pl-5 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? item?.unitPrice * item?.quantity
+                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
                         : "--"}
                     </td>
                     {estimateData?.orderType ===
