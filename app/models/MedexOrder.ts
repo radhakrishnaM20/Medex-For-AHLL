@@ -128,5 +128,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      return "Pending Approval";
   }
 }
