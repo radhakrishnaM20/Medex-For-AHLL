@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
 import { useForm, Controller } from "react-hook-form";
@@ -6,6 +6,7 @@ import moment from "moment";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import DateTimePicker from 'react-datetime-picker';
 
 const PatientDeath = () => {
     const {
@@ -22,6 +23,7 @@ const PatientDeath = () => {
     const [deathReasons, setDeathReasons] = useState([]);
     const [hours, setHours] = useState<any>([]);
     const [minutes, setMinutes] = useState<any>([]);
+    const [deathDateValue, onChange] = useState(new Date());
     var dateValue: any;
 
     const uploadDeathDocuments = async (event: any) => {
@@ -73,6 +75,16 @@ const PatientDeath = () => {
         getHours();
         getMinutes();
     }, [])
+
+    const updatePatientDeath=async()=>{
+       const patientDeathSchema={
+        deathDate:'',
+        deathReason:'',
+        remarks:'',
+        providedBy:'',
+        deathCertificate:'',
+       } 
+    }
     return (
         <>
 
@@ -95,7 +107,7 @@ const PatientDeath = () => {
                                             name="deathInEpoch"
                                             id="deathInEpoch"
                                             max={new Date().toISOString().split("T")[0]}
-                                            time={true}
+
                                             onChange={(e) => {
                                                 setPatientDeath({
                                                     ...patientDeath,
@@ -116,6 +128,9 @@ const PatientDeath = () => {
                                     control={control}
                                     rules={{ required: true }}
                                 />
+
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                 <label
                                     htmlFor="deathReason"
                                     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -144,6 +159,10 @@ const PatientDeath = () => {
                                     rules={{ required: false }}
                                 />
 
+
+
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                 <label
                                     htmlFor="deathReason"
                                     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -172,6 +191,15 @@ const PatientDeath = () => {
                                     rules={{ required: false }}
                                 />
                             </div>
+
+
+                        </div>
+
+
+                    </div>
+
+                    <div className="mt-5 md:col-span-1 md:mt-0">
+                        <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                             <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                 <label
                                     htmlFor="deathReason"
@@ -202,7 +230,7 @@ const PatientDeath = () => {
                                 />
                             </div>
                             <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                                <label
+                            <label
                                     htmlFor="Remarks"
                                     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                 >
@@ -233,16 +261,6 @@ const PatientDeath = () => {
                                     rules={{ required: false }}
                                 />
                             </div>
-
-
-                        </div>
-
-
-                    </div>
-
-                    <div className="mt-5 md:col-span-1 md:mt-0">
-                        <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-
                             <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                 <label
                                     htmlFor="Remarks"
@@ -295,24 +313,24 @@ const PatientDeath = () => {
                                     </label>
                                 }
                             </div>
+                            <div className="col-span-6 sm:col-span-3">
+                            <button
+                                type="button"
+                                className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            >
+                                Cancel
+                            </button>
+                            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" onClick={updatePatientDeath}>
+                                Submit
+                            </button>
+                        </div>
                             {loading ? (
                                 <div className="mb-8 ml-4">
                                     <Loader />
                                 </div>
                             ) : null}
                         </div>
-                        <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
-                            <button
-                                type="button"
-
-                                className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                                Cancel
-                            </button>
-                            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                                Submit
-                            </button>
-                        </div>
+                       
 
                     </div>
                 </div>
