@@ -1297,13 +1297,21 @@ width:100%
 
 
 }
-.grid-item {
+.grid-item1 {
   
 
   padding: 16px;
  
   text-align: justify;
 }
+.grid-item2 {
+  
+
+  padding: 16px;
+ 
+  text-align: end;
+}
+
        
     </style> 
     </head>
@@ -1422,7 +1430,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
 <div class="grid-container">
 
-  <div class="grid-item">
+  <div class="grid-item1">
     
   <p for="Name">Customer Name:<span >{{customerFirstName}}  {{customerLastName}}</span></p><br>
   <p for="Mobile">mobile:<span >{{customerMobile}}</span></p><br><br>
@@ -1430,7 +1438,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   
   </div>
 
-  <div class="grid-item">
+  <div class="grid-item2 ">
 
   <p for="Signature">Signature:<span >{{customerSignature}}</span></p><br>
   </div>
