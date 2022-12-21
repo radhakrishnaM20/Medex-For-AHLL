@@ -429,7 +429,7 @@ const BillAddItem = ({
   console.log(filterData, "filter data value");
 
   return (
-    <div className="border-t bg-white">
+    <div className="border-t bg-onPrimary">
       <div className="py-6 px-4 grid grid-cols-4 content-center">
         <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
           Search and Add an Item
