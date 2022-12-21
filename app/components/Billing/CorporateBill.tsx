@@ -1001,7 +1001,7 @@ const CorporateBill = () => {
                   billInstructions={billInstructions}/> */}
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-          tableItemData.length > 0 ? (
+          tableItemData?.length > 0 ? (
             <div>
               <div>
                 <ItemsList
