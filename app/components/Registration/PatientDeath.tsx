@@ -4,6 +4,8 @@ import blobService from "../../services/blob.service";
 import { useForm, Controller } from "react-hook-form";
 import moment from "moment";
 import Loader from "../Billing/Loader";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const PatientDeath = () => {
     const {
@@ -17,7 +19,11 @@ const PatientDeath = () => {
     const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "" });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
+    const [deathReasons, setDeathReasons] = useState([]);
+    const [hours, setHours] = useState<any>([]);
+    const [minutes, setMinutes] = useState<any>([]);
     var dateValue: any;
+
     const uploadDeathDocuments = async (event: any) => {
         setLoading(true);
         const file = event.target.files;
@@ -43,6 +49,30 @@ const PatientDeath = () => {
         console.log(patientDeath, "patientDeath");
         setLoading(false);
     };
+    const getHours = async () => {
+        for (let i = 0; i < 24; i++) {
+            hours.push(i);
+        }
+        setHours(hours);
+    }
+    const getMinutes = async () => {
+        for (let i = 0; i < 60; i++) {
+            minutes.push(i);
+        }
+        setMinutes(minutes);
+    }
+    const getPreferencesByDeathReason = async () => {
+        const preferenceTypes = await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.DEATH_REASON
+        );
+        console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
+        setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
+    }
+    useEffect(() => {
+        getPreferencesByDeathReason();
+        getHours();
+        getMinutes();
+    }, [])
     return (
         <>
 
@@ -65,6 +95,7 @@ const PatientDeath = () => {
                                             name="deathInEpoch"
                                             id="deathInEpoch"
                                             max={new Date().toISOString().split("T")[0]}
+                                            time={true}
                                             onChange={(e) => {
                                                 setPatientDeath({
                                                     ...patientDeath,
@@ -85,6 +116,61 @@ const PatientDeath = () => {
                                     control={control}
                                     rules={{ required: true }}
                                 />
+                                <label
+                                    htmlFor="deathReason"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Hour(s)
+                                </label>
+                                <Controller
+                                    render={({ field }) => (
+                                        <select
+                                            {...field}
+                                            id="deathReason"
+                                            name="deathReason"
+                                            autoComplete="deathReason"
+                                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        >
+                                            <option>SELECT</option>
+                                            {hours?.map((list: any, idx: any) => (
+                                                <option key={idx} value={list}>
+                                                    {list}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                    name="deathReason"
+                                    control={control}
+                                    rules={{ required: false }}
+                                />
+
+                                <label
+                                    htmlFor="deathReason"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                >
+                                    Minute(s)
+                                </label>
+                                <Controller
+                                    render={({ field }) => (
+                                        <select
+                                            {...field}
+                                            id="deathReason"
+                                            name="deathReason"
+                                            autoComplete="deathReason"
+                                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                        >
+                                            <option>SELECT</option>
+                                            {minutes?.map((list: any, idx: any) => (
+                                                <option key={idx} value={list}>
+                                                    {list}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                    name="deathReason"
+                                    control={control}
+                                    rules={{ required: false }}
+                                />
                             </div>
                             <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                 <label
@@ -103,25 +189,11 @@ const PatientDeath = () => {
                                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         >
                                             <option>SELECT</option>
-                                            <option value="Clerical/Shop Owner">
-                                                Clerical/Shop Owner
-                                            </option>
-                                            <option value="Semi Professional">
-                                                Semi Professional
-                                            </option>
-                                            <option value="Skilled Worker">
-                                                Skilled Worker
-                                            </option>
-                                            <option value="Semi-Skilled Worker">
-                                                Semi-Skilled Worker
-                                            </option>
-                                            <option value="Professional (white collar)">
-                                                Professional (white collar)
-                                            </option>
-                                            <option value="Unskilled Worker">
-                                                Unskilled Worker
-                                            </option>
-                                            <option value="Unemployed">Unemployed</option>
+                                            {deathReasons?.map((list: any, idx: any) => (
+                                                <option key={idx} value={list}>
+                                                    {list}
+                                                </option>
+                                            ))}
                                         </select>
                                     )}
                                     name="deathReason"
@@ -232,7 +304,7 @@ const PatientDeath = () => {
                         <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
                             <button
                                 type="button"
-                               
+
                                 className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                             >
                                 Cancel

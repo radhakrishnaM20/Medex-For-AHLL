@@ -32,7 +32,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType/"
+          getPreferenceByPreferenceType: "preferences/preferenceType"
         },
         users: {
           addUser: "users/add",
