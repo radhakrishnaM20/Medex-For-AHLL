@@ -448,7 +448,7 @@ const BillAddItem = ({
             <div className="relative sm:col-span-1  ml-4  focus:ring-indigo-500  cursor-pointer focus:border-indigo-500 shadow-sm max-w-full  sm:text-sm border-gray-300 rounded-md">
               <Combobox.Input
                 placeholder="Search Item......"
-                className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="w-96 rounded-md border border-gray-300 bg-onPrimary py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => {
                   callingRateCardsAndSkuList(e);
                 }}
@@ -461,7 +461,7 @@ const BillAddItem = ({
               </Combobox.Button>
               <ul>
                 {filterData && (
-                  <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                  <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-onPrimary py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                     {filterData?.map((item: any, idx) => (
                       <Combobox.Option
                         key={idx}
@@ -528,7 +528,7 @@ const BillAddItem = ({
                               <span
                                 className={classNames(
                                   "absolute inset-y-0 right-0 flex items-center pr-4",
-                                  active ? "text-white" : "text-indigo-600"
+                                  active ? "text-onPrimary" : "text-indigo-600"
                                 )}
                               >
                                 <CheckIcon

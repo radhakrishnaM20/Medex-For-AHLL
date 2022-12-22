@@ -2283,7 +2283,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               } */}
 
               {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.payments ? (
+              ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
