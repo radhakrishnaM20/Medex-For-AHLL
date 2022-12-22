@@ -4138,70 +4138,206 @@ if(e.target.checked){
             <div className="">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
-                 CONSENT
+                 CONSENT 
+                <span className="text-red-700">*</span>
+
                 </h3>
               </div>
-        
-        <div className="flow-root ">
-                 <div className="float-left  ">
-                
-                <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent  
-                <input
-                className="px-2 mx-2"
-                disabled={disabled}
-                defaultChecked={disabled}
-                      onClick={(e) => submitHide(e)}
-                      // checked={submitButtonHide}
-                      type="checkbox"
-                    /></p>
-               
-                </div>
-                <div className="float-right">
-                            <div className="flex mt-4">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a
-                                // href={
-                                //   schemaData?.employerInfo.documents?.[0]?.url
-                                // }
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                             
-                              </a>
-                              <button
-                  onClick={() => setPatientConsentModal(true)}
-                  type="button"
-                  // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Consent Form
-                </button>
-                            </div>
-                            {/* <div className="ml-8 mt-1">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="currentColor"
-                                className="mt-3 w-6 h-6 cursor-pointer"
-                                onClick={() =>
-                                  deleteDoc(schemaData?.employerInfo.documents)
-                                }
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                />
-                              </svg>
-                            </div> */}
 
-                          </div>
+              {submitButtonHide  && !router?.query?.prismUHId ?   
+              
+              <div className="flow-root ">
+              <div className="float-left  ">
+             
+             <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent 
+             {/* <input
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                 /> */}
+<Controller
+                         render={({ field }) => (
+                           <input
+                           {...field}
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                   id="consent"
+                   name="consent"
+                 /> 
+                         )}
+                         name="consent"
+                         control={control}
+                         rules={{ required: true }}
+                       />
+                       {errors.consent &&
+                         errors.consent.type === "required" && (
+                           <p
+                             role="alert"
+                             className="text-red-500 text-sm px-2"
+                           >Check the box for Consent
+                           </p>
+                         )}
+
+
+                 
+                 </p>
+
+
+
+                 
+
+
+
+
+
+
+
+
+             </div>
+             <div className="float-right">
+                         <div className="flex mt-4">
+                           <PaperClipIcon
+                             className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                             aria-hidden="true"
+                           />
+                           <a
+                             // href={
+                             //   schemaData?.employerInfo.documents?.[0]?.url
+                             // }
+                             target="_blank"
+                             rel="noreferrer"
+                           >
                           
-                </div>
+                           </a>
+                           <button
+               onClick={() => setPatientConsentModal(true)}
+               type="button"
+               // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+             >
+               Consent Form
+             </button>
+                         </div>
+                         {/* <div className="ml-8 mt-1">
+                           <svg
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             strokeWidth="1.5"
+                             stroke="currentColor"
+                             className="mt-3 w-6 h-6 cursor-pointer"
+                             onClick={() =>
+                               deleteDoc(schemaData?.employerInfo.documents)
+                             }
+                           >
+                             <path
+                               strokeLinecap="round"
+                               strokeLinejoin="round"
+                               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                             />
+                           </svg>
+                         </div> */}
+
+                       </div>
+                       
+             </div>
+              :    
+              <div className="flow-root ">
+              <div className="float-left  ">
+             
+             <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent 
+             {/* <input
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                 /> */}
+                  <input
+                         
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                   id="consent"
+                   name="consent"
+                 /> 
+
+                     
+
+
+                 
+                 </p>
+
+
+
+                 
+
+
+
+
+
+
+
+
+             </div>
+             <div className="float-right">
+                         <div className="flex mt-4">
+                           <PaperClipIcon
+                             className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                             aria-hidden="true"
+                           />
+                           <a
+                             // href={
+                             //   schemaData?.employerInfo.documents?.[0]?.url
+                             // }
+                             target="_blank"
+                             rel="noreferrer"
+                           >
+                          
+                           </a>
+                           <button
+               onClick={() => setPatientConsentModal(true)}
+               type="button"
+               // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+             >
+               Consent Form
+             </button>
+                         </div>
+                         {/* <div className="ml-8 mt-1">
+                           <svg
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             strokeWidth="1.5"
+                             stroke="currentColor"
+                             className="mt-3 w-6 h-6 cursor-pointer"
+                             onClick={() =>
+                               deleteDoc(schemaData?.employerInfo.documents)
+                             }
+                           >
+                             <path
+                               strokeLinecap="round"
+                               strokeLinejoin="round"
+                               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                             />
+                           </svg>
+                         </div> */}
+
+                       </div>
+                       
+             </div>}
+        
+      
                
         
             </div>
@@ -4270,14 +4406,16 @@ if(e.target.checked){
         
             <button 
            
-            className={
-              submitButtonHide && !router?.query?.prismUHId
-              ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-              : "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className=
+            // {
+            //   submitButtonHide && !router?.query?.prismUHId
+            //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+            //   : 
+              "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             
 
-            }
-            disabled={submitButtonHide && !router?.query?.prismUHId}
+            // }
+            // disabled={submitButtonHide && !router?.query?.prismUHId}
             >
               Submit
             </button>
