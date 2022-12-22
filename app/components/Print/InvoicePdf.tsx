@@ -518,7 +518,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? item?.unitPrice * item?.quantity
+                        ? (Math.floor(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
                         : "--"}
                     </td>
                     {ordersData?.orderType ===
@@ -536,7 +536,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       }
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAmount ? item?.taxAmount : "--"}
+                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount) : "--"}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-center text-s font-serif">
@@ -560,18 +560,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
                     )}
-                    {item?.taxGroup?.taxes[
+                    { item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="text-center text-s font-serif">
-                        {(item?.taxGroup?.taxes[
+                        {Math.round ((item?.taxGroup?.taxes[
                           item?.taxGroup?.taxes.length -
                             item?.taxGroup?.taxes.length
                         ].taxPercentage /
                           100) *
                           item?.unitPrice *
-                          item?.quantity}
+                          item?.quantity)}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
@@ -617,7 +617,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
                     <td className=" text-s font-serif text-center">
-                      {item?.netValue ? item?.netValue : "--"}
+                    {item?.totalAfterDiscount>=0
+                                ? Math.round(item.totalAfterDiscount)
+                                : item?.netValue
+                                  ? Math.round(item?.netValue)
+                                  : "--"}
                     </td>
                   </tr>
                 ))}

@@ -26,6 +26,8 @@ import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
+import Handlebars from "handlebars";
+import PatientConsentFormModal from "./PatientConsentFormModal"
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -119,6 +121,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
+  const [submitButtonHide, setSubmitButtonHide] = useState(true);
+  const [patientConsentModal, setPatientConsentModal] = useState(false);
+
+  const [ageDay, setAgeDay] = useState(0);
+  const [ageMonth, setAgeMonth] = useState(0);
+  const [ageYear, setAgeYear] = useState(0);
 
   let personalInfo;
   let identificationDetails;
@@ -398,16 +406,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
-      address: 
-          searchArea +
-          " " +
-          searchCity +
-          " " +
-          searchState +
-          " " +
-          searchCountry +
-          " " +
-          searchPincode,
+      address:
+        searchArea +
+        " " +
+        searchCity +
+        " " +
+        searchState +
+        " " +
+        searchCountry +
+        " " +
+        searchPincode,
 
       location: searchLocation,
       area: searchArea,
@@ -445,16 +453,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
 
     permanentAddress = {
-      address: 
-          searchPermanentArea +
-          " " +
-          searchPermanentCity +
-          " " +
-          searchPermanentState +
-          " " +
-          searchPermanentCountry +
-          " " +
-          searchPermanentPincode,
+      address:
+        searchPermanentArea +
+        " " +
+        searchPermanentCity +
+        " " +
+        searchPermanentState +
+        " " +
+        searchPermanentCountry +
+        " " +
+        searchPermanentPincode,
 
       location: searchPermanentLocation,
       area: searchPermanentArea,
@@ -510,7 +518,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSchemaData(schemaPassing);
     //post api call
     postApiCallForRegistration(schemaPassing);
-
   }
 
   function addressHide(e: any) {
@@ -652,7 +659,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       const salutaions = await iamService.getSalutations();
       setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations,"dhcbtewgbbdj")
+      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -676,8 +683,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  console.log(salutionsTitles, "salutaionssalutaions")
-
+  console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
     setSelectedSponsor(e.employerName);
@@ -737,10 +743,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
-      setSearchPincode(selectedAddress.pincode)
-      const Permanentpincode = schemaData?.appUserInfo?.permanentAddress?.pincode;
+      setSearchPincode(selectedAddress.pincode);
+      const Permanentpincode =
+        schemaData?.appUserInfo?.permanentAddress?.pincode;
       selectedPermanentAddress.pincode = Permanentpincode;
-      setSearchPermanentPincode(selectedPermanentAddress.pincode)
+      setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -972,20 +979,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
   var age: any;
-
-  function getAge(dob: any) {
-    var birthDate = new Date(dob);
+  const getAge = (dob: any) => {
     var today = new Date();
-    console.log(today, "todaytodayyyy")
-    age = today.getFullYear() - birthDate.getFullYear();
-    var m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    age = Number(age);
-    setPatientAge(age);
-    return age;
-  }
+    var pastDay = new Date(dob);
+    const diffDays = Math.floor(
+      (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+        Date.UTC(
+          pastDay.getFullYear(),
+          pastDay.getMonth(),
+          pastDay.getDate()
+        )) /
+        (1000 * 60 * 60 * 24)
+    );
+    const diffMonths = Math.floor(diffDays / 30);
+    const diffYears = Math.floor(diffMonths / 12);
+
+    setAgeDay(diffDays);
+    setAgeMonth(diffMonths);
+    setAgeYear(diffYears);
+  };
+
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
     tempSchemaData.appUserInfo.title = e.target.value;
@@ -1267,8 +1280,242 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
+
+
+
+  const consentTemplate = `
+
+  <html>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <style>
+       .body{
+width:100%
+       }
+        .sub-headings{
+            font-weight:bold;
+        }
+        .paragraph{
+            padding-left: 16px;
+        }
+        .grid-container {
+  display: grid;
+  grid-template-columns: auto auto auto;
+
+
+}
+.grid-item1 {
+  
+
+  padding: 16px;
+ 
+  text-align: justify;
+}
+.grid-item2 {
+  
+
+  padding: 16px;
+ 
+  text-align: end;
+}
+
+       
+    </style> 
+    </head>
+   
+   <body class="body" style="width:100%;" >
+    <p style="font-size: 20px; text-align:center;  font-weight:bold;">Patient Information Consent Form</p>
+    <br />
+    <div style="padding: 8px">
+    
+   <span class="sub-headings">1. Data Collection by AHLL: </span>Apollo Clinics, a unit of Apollo Health & Lifestyle Limited (“AHLL”) shall collect and process the following information from me: 
+      <br>
+      <p class="paragraph">
+a. Contact information: Name, Address, Contact detail Email ID, Phone Number;<br>
+b. Demographic information: Gender, Age, Date of Birth, Marital Status, Nationality;<br>
+c. Other information that I provide to AHLL or is generated while availing services or interacting with AHLL employees, doctors, technicians, consultants, etc.;<br>
+d. Health information such as my medical records and history provided by me or generated by AHLL in the course of my availing of any services from AHLL;<br>
+e. Information about my insurance coverage provided by me or generated on availing any services from AHLL; <br>
+f. Information regarding my physical, physiological and mental health provided by me or generated on availing any services from AHLL, etc.;<br>
+g. Financial information (payment/billing information) that I provide for availing services from AHLL; and<br>
+h. Any other information relating to the above which I may have shared with AHLL prior to the date of this consent form for availing any services.<br>  
+      </p>
+    
+
+
+      </div>
+      <div style="padding: 8px">
+    
+      <span class="sub-headings"> 2. Purpose of Collection:  </span>I understand that AHLL may use the information mentioned above to provide me with services, or use it for other purposes, some of which are below:
+      <br>
+      <p class="paragraph">
+a. Registration to receive services, maintenance of my unified health profile/records, identification, communication, information on new services and offers, taking feedback, help and complaint resolution, other customer care related activities or issues relating to the use of my services; <br>
+b. Creation and maintenance of electronic health records for use by AHLL, Apollo group companies and affiliates, to provide relevant services;
+<br>
+c. Receiving personalised announcements/offers of various Apollo group companies;
+<br>
+d. Customising suggestions for appropriate medical products and services offered by AHLL and affiliates; 
+<br>
+e. Research for the development and improvement of our products and services including our diagnostics and  treatment protocols;
+ <br>
+f. Disclosure as required to government authorities in compliance with applicable law;
+<br>
+g. Investigating, and resolving any disputes or grievances; and
+<br>
+h. Any purpose(s) required by applicable law. 
+<br>  
+      </p>
+    
+
+
+      </div>
+ <div style="padding: 8px">
+    
+      <span class="sub-headings"> Disclosure and Transfer of Personal Information </span>
+      <br>
+      <p class="">
+3. For the above mentioned purposes, and to the extent permitted by applicable law, AHLL may share, disclose and in some cases transfer all or any information referred to above, to such entities as required to provide services to me, or for compliance with applicable laws. I understand that these entities include but are not restricted to Apollo group companies, affiliate companies, AHLL doctors, hospitals, diagnostic centres, chemists, third party service providers to AHLL, and law enforcement agencies. For these purposes, I consent to AHLL transferring my personal information to entities that may be located outside India. <br>
+4. I understand that in the event of a merger, reorganisation, acquisition, joint venture, assignment, spin-off, transfer, asset sale, or sale or disposition of all or any portion of the AHLL business, including in connection with any bankruptcy or similar proceedings, AHLL may transfer any and all personal information to the relevant third party with the same rights of access and use. 
+<br>
+
+      </p>
+    
+
+
+      </div>
+ <div style="padding: 8px">
+    
+      <span class="sub-headings"> Retention of Personal Information
+ </span>
+      <br>
+      <p class="">
+5. AHLL will keep any information collected from me for as long as necessary to provide me with services or as may be required under any law. 
+<br>
+6. AHLL may retain information related to me if needed to prevent fraud or abuse or for other legitimate purposes. AHLL may store my personal information in de-identified form for the purposes indicated in Section 2 above. 
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+  <div style="padding: 8px">
+    
+      <span class="sub-headings">My Rights </span>
+      <br>
+      <p class="">
+7. I understand that I have the right to access my personal information, and request updation, correction and deletion of such information, but not information processed in de-identified form, or any information which is retained by AHLL to comply with applicable law. <br>
+8. I understand that I am free to not share any health, financial or other information that I deem confidential. I understand that I may withdraw consent for AHLL to use data that I have already provided to it. I understand that if I exercise these rights, AHLL can limit or deny the provision of services for which it considers such information necessary.
+
+<br>
+9. I understand that I may contact cs@apollohl.com for any questions or for exercise of these rights and for any other grievances related to my personal information. 
+<br>
+
+      </p>
+    
+
+
+      </div>
+
+      <div style="padding: 8px">
+
+      <p class="">
+I hereby give my consent to AHLL to collect, use, store, share, and / or otherwise process my personal information in accordance with this consent form.
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+      
+      <div style="padding: 0px 0px 0px 0px">
+
+
+
+<div class="grid-container">
+
+  <div class="grid-item1">
+    
+  <p for="Name">Customer Name:<span >{{customerFirstName}}  {{customerLastName}}</span></p><br>
+  <p for="Mobile">mobile:<span >{{customerMobile}}</span></p><br><br>
+
+  
+  </div>
+
+  <div class="grid-item2 ">
+
+  <p for="Signature">Signature:<span >{{customerSignature}}</span></p><br>
+  </div>
+  
+
+  
+</div>
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+   </body>
+
+  </html>
+  `;
+
+  console.log(schemaData?.appUserInfo,"schema data ")
+
+  const data: any = {
+    customerFirstName : schemaData?.appUserInfo?.firstName,
+    customerLastName : schemaData?.appUserInfo?.lastName,
+    customerMobile: schemaData?.appUserInfo?.mobileNumber,
+    // customerEmail: schemaData?.appUserInfo?.communication?.emailId
+    customerSignature : schemaData?.appUserInfo?.firstName
+
+  };
+  console.log(data, "dataaaaa")
+
+  const template: any = Handlebars.compile(consentTemplate);
+  
+  let finalConsentTemplate: any = template(data);
+  console.log(finalConsentTemplate, "consentTemplate")
+
+
+const submitHide=(e:any)=>{
+console.log(e.target.checked, "sxdcfg");
+if(e.target.checked){
+  setSubmitButtonHide(false);
+}else{
+  setSubmitButtonHide(true);
+}
+}
+
+
   return (
     <>
+
+<PatientConsentFormModal
+        title="ValueTransfer"
+        onClose={() => setPatientConsentModal(false)}
+        show={patientConsentModal}
+        // valueTransferItem={valueTransferItem}
+      >
+        <div className="bg-background shadow sm:rounded-lg">
+          {/* <div className="font-extrabold  px-4 pt-4 pb-0">
+          Patient Information Consent Form
+          </div> */}
+{/* {finalConsentTemplate} */}
+<iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+
+         
+
+          
+        </div>
+      </PatientConsentFormModal>
       <div>
         <DailogBox
           open={open}
@@ -1333,40 +1580,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
-                    <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="title"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Title
-                        <span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="title"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            //onChangeCapture={() => setGenderRadioButton(field)}
-                            onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
-                          >
-                            <option>Select</option>
-                            {salutionsTitles?.map((title:any)=>
-                            <option value={title.salutationId}>{title.salutationName}</option>
-                              )}
-                          </select>
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="title"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Title
+                          <span className="text-red-700">*</span>
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <select
+                              {...field}
+                              id="title"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              //onChangeCapture={() => setGenderRadioButton(field)}
+                              onChangeCapture={(e) => setGenderRadioButton(e)}
+                              // value={schemaData?.appUserInfo?.title}
+                            >
+                              <option>Select</option>
+                              {salutionsTitles?.map((title: any, idx: any) => (
+                                <option key={idx} value={title.salutationId}>
+                                  {title.salutationName}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          name="title"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {errors.title && errors.title.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Title is required
+                          </p>
                         )}
-                        name="title"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          Title is required
-                        </p>
-                      )}
-                    </div>
+                      </div>
                     ) : (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -1388,9 +1637,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
-                            {salutionsTitles?.map((title:any)=>
-                            <option value={title.salutationId}>{title.salutationName}</option>
-                              )}
+                              {salutionsTitles?.map((title: any, idx: any) => (
+                                <option key={idx} value={title.salutationId}>
+                                  {title.salutationName}
+                                </option>
+                              ))}
                             </select>
                           )}
                           name="title"
@@ -1872,90 +2123,250 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     )}
                     {babyField ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="age"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Age<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={
-                                    patientAge >= 0
-                                      ? patientAge
-                                      : schemaData?.appUserInfo?.patientAge >= 0
-                                      ? schemaData?.appUserInfo?.patientAge
-                                      : 0
-                                  }
-                                />
-                              )}
-                              name="age"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {errors.age && errors.age.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-sm pt-3"
+                           <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-28">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Age is required
-                              </p>
-                            )}
+                                Year<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear >= 3 ? ageYear + " years" : 0
+                                      }
+                                    />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Year is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Month<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear > 3
+                                          ? 0
+                                          : ageMonth >= 3 && ageYear < 3
+                                          ? ageMonth + " months"
+                                          : 0
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Month is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Day<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear > 3
+                                          ? 0
+                                          : ageMonth >= 3 && ageYear < 3
+                                          ? ageDay - ageMonth * 30 + " days"
+                                          : ageDay > 0 && ageYear < 3
+                                          ? ageDay + "days"
+                                          : 0
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Day is required
+                                </p>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="age"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Age<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="age"
-                                  disabled
-                                  id="age"
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  value={
-                                    patientAge >= 0
-                                      ? patientAge
-                                      : schemaData?.appUserInfo?.patientAge >= 0
-                                      ? schemaData?.appUserInfo?.patientAge
-                                      : 0
-                                  }
-                                />
-                              )}
-                              name="age"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {errors.age && errors.age.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-sm pt-3"
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-28">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Age is required
-                              </p>
-                            )}
+                                Year<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear >= 3 ? ageYear + " years" : 0
+                                      }
+                                    />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Year is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Month<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear > 3
+                                          ? 0
+                                          : ageMonth >= 3 && ageYear < 3
+                                          ? ageMonth + " months"
+                                          : 0
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Month is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Day<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled
+                                      id="age"
+                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      value={
+                                        ageYear > 3
+                                          ? 0
+                                          : ageMonth >= 3 && ageYear < 3
+                                          ? ageDay - ageMonth * 30 + " days"
+                                          : ageDay > 0 && ageYear < 3
+                                          ? ageDay + "days"
+                                          : 0
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Day is required
+                                </p>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -2063,7 +2474,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <label
                           htmlFor="email-address"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                         >
+                        >
                           Email address
                         </label>
                         <Controller
@@ -2123,14 +2534,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {errors.firstName &&
-                            errors.firstName.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-sm pt-3"
-                              >
-                                Email Address is required
-                              </p>
-                            )}
+                          errors.firstName.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                       </div>
                     )}
                   </div>
@@ -2887,9 +3298,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         render={({ field }) => (
                           <input
                             {...field}
-                            value={selectedAddress?.subDistrict || field?.value}
+                            value={selectedAddress?.localityName || field?.value}
                             {...setSearchArea(
-                              selectedAddress?.subDistrict || field?.value
+                              selectedAddress?.localityName || field?.value
                             )}
                             id="area"
                             type="text"
@@ -3248,11 +3659,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               value={
-                                selectedPermanentAddress?.subDistrict ||
+                                selectedPermanentAddress?.localityName ||
                                 field?.value
                               }
                               {...setSearchPermanentArea(
-                                selectedPermanentAddress?.subDistrict ||
+                                selectedPermanentAddress?.localityName ||
                                   field?.value
                               )}
                               id="area"
@@ -3713,10 +4124,94 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
+
+
+
+
+
+
+
+
+
+
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                 CONSENT
+                </h3>
+              </div>
+        
+        <div className="flow-root ">
+                 <div className="float-left  ">
+                
+                <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent  
+                <input
+                className="px-2 mx-2"
+                disabled={disabled}
+                defaultChecked={disabled}
+                      onClick={(e) => submitHide(e)}
+                      // checked={submitButtonHide}
+                      type="checkbox"
+                    /></p>
+               
+                </div>
+                <div className="float-right">
+                            <div className="flex mt-4">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                // href={
+                                //   schemaData?.employerInfo.documents?.[0]?.url
+                                // }
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                             
+                              </a>
+                              <button
+                  onClick={() => setPatientConsentModal(true)}
+                  type="button"
+                  // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Consent Form
+                </button>
+                            </div>
+                            {/* <div className="ml-8 mt-1">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth="1.5"
+                                stroke="currentColor"
+                                className="mt-3 w-6 h-6 cursor-pointer"
+                                onClick={() =>
+                                  deleteDoc(schemaData?.employerInfo.documents)
+                                }
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                />
+                              </svg>
+                            </div> */}
+
+                          </div>
+                          
+                </div>
+               
+        
+            </div>
+          </div>
+
+ 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                <h3 className="px-4 text-lg font-medium leading-6 text-gray-900">
                   PROFILE
                 </h3>
               </div>
@@ -3762,6 +4257,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
+
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
@@ -3770,7 +4267,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             >
               Cancel
             </button>
-            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        
+            <button 
+           
+            className={
+              submitButtonHide && !router?.query?.prismUHId
+              ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              : "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            
+
+            }
+            disabled={submitButtonHide && !router?.query?.prismUHId}
+            >
               Submit
             </button>
           </div>
