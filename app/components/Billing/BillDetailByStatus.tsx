@@ -497,7 +497,7 @@ function OpenBill() {
                                         : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                             }
                           >
-                            {medexOrderTypeDisplayName(contest?.status)}
+                             {medexOrderStatusDisplayName(contest?.status)}
                           </span>
                         </td>
                         <td
