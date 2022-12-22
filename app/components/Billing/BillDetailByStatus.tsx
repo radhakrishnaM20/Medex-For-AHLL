@@ -12,7 +12,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
 
@@ -493,10 +493,11 @@ function OpenBill() {
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {contest?.status !==
+                              {/* {contest?.status !==
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS
                                 ? contest?.status?.split("_")?.join(" ")
-                                : `Pending Cancellation`}
+                                : `Pending Cancellation`} */}
+                                {medexOrderStatusDisplayName(contest?.status)}
                             </span>
                           </td>
                           <td
