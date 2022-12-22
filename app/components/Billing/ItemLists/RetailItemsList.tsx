@@ -89,22 +89,26 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
-
   const waveOffRegistrationFee=(e:any,contest:any)=>{
     let tempTableItemData=[...tableItemData]
     if(e===true){
+      tempTableItemData[0].isWaivedOff=true
+      tempTableItemData[0].isDiscountApplicable=true
       tempTableItemData[0].discountInfo.discountType=DiscountType.PERCENTAGE
       tempTableItemData[0].discountInfo.discount=100
       tempTableItemData[0].priceAfterDiscount=0
       tempTableItemData[0].totalAfterDiscount=0
     }
     else{
+      tempTableItemData[0].isWaivedOff=true
+      tempTableItemData[0].isDiscountApplicable=false
       tempTableItemData[0].discountInfo.discountType=''
       tempTableItemData[0].discountInfo.discount=0
       tempTableItemData[0].priceAfterDiscount=contest.price
       tempTableItemData[0].totalAfterDiscount=contest.price
     }
     setTableItemData(tempTableItemData)
+
   }
 
 
@@ -879,12 +883,12 @@ const RetailItemsList = ({
                             </td>
                           ) : null}
                               {console.log(contest,'contest data in item list')}
-                          {isEditable && (
+                          {isEditable || contest?.itemType===Sku_Type.REGISTRATION ?  (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              {ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                              {isEditable && ApiData?.orderType === MedexOrderType?.CUSTOM &&
                                 ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
                                   MedexOrderStatus.OPEN &&
@@ -918,16 +922,21 @@ const RetailItemsList = ({
                                     </svg>
                                   </a>
                                 </button>
-                              ) : contest?.itemType===Sku_Type.REGISTRATION && isWaiveOffEnabled ? 
+                              ) : 
+                              contest?.itemType===Sku_Type.REGISTRATION && isWaiveOffEnabled ? 
                               <td>
                                 <input className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer" 
                             type="checkbox"
-                            onChange={(e)=>waveOffRegistrationFee(e.target.checked,contest)}>
+                            disabled={!isEditable}
+                            onChange={(e)=>waveOffRegistrationFee(e.target.checked,contest)}
+                            defaultChecked={contest.isWaivedOff}
+                            >
                             </input>
                               </td>
-                              :null}
+                              :
+                              null}
                             </td>
-                          )}
+                          ):null}
                         
 
                           {contest?.itemType === Sku_Type.REGISTRATION ? <td>
