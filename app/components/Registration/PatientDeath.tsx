@@ -22,7 +22,7 @@ const PatientDeath = () => {
         formState: { errors },
     } = useForm();
     const [loading, setLoading] = useState(false);
-    const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
+    const [value, setValue] = useState<Dayjs | null>();//dayjs(new Date())
     const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "" });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
@@ -124,19 +124,32 @@ const PatientDeath = () => {
                     <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                         <div className="mt-5 md:col-span-1 md:mt-0">
                             <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                                <div className="relative col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2 shadow-sm ">
                                     <div>
-                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                            <DateTimePicker
-                                                maxDate={new Date().toISOString().split("T")[0]}
-                                                renderInput={(props) => <TextField {...props} />}
-                                                label="Death Date"
-                                                value={value}
-                                                onChange={(newValue) => {
-                                                    dateHandler(newValue)
-                                                }}
-                                            />
-                                        </LocalizationProvider>
+                                        <Controller
+                                            render={({ field }) => (
+                                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                    <DateTimePicker
+                                                        maxDate={new Date().toISOString().split("T")[0]}
+                                                        renderInput={(props) => <TextField {...props} />}
+                                                        label="Death Date"
+                                                        value={value}
+                                                        onChange={(newValue) => {
+                                                            dateHandler(newValue)
+                                                        }}
+                                                    />
+                                                </LocalizationProvider>
+                                            )}
+                                            name="deathDate"
+                                            control={control}
+                                            rules={{ required: true }}
+                                        />
+
+                                        {errors.deathDate && errors.deathDate.type === "required" && (
+                                            <p role="alert" className="text-red-500 text-sm pt-3">
+                                                death Date is required
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* <Controller
@@ -203,6 +216,11 @@ const PatientDeath = () => {
                                         control={control}
                                         rules={{ required: true }}
                                     />
+                                    {errors.deathReason && errors.deathReason.type === "required" && (
+                                        <p role="alert" className="text-red-500 text-sm pt-3">
+                                            death Reason is required
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
