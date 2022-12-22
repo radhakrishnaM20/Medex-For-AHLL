@@ -105,6 +105,19 @@ const PatientDeath = () => {
     function checkIsApproximate(e: any) {
         setPatientDeath({...patientDeath,isApproximate: e.target.checked});
     }
+    const onChangeMobileNo=async(e:any)=>{
+        var regex = /^[0-9]*$/;
+        let isValid = regex.test(e);
+    
+        if (isValid === true) {
+            setPatientDeath({ ...patientDeath, mobileNo: e });
+        }
+        else {
+            setPatientDeath({ ...patientDeath, mobileNo:'' });
+            setAlertMessage("Please Enter Numeric Values Only");
+            setAlertMessageStatus(true);
+          }
+    }
 
     useEffect(() => {
         getPreferencesByDeathReason();
@@ -113,12 +126,20 @@ const PatientDeath = () => {
         getMinutes();
     }, [])
 
+    function cancelEvent(){
+        router.push(`/customer/${patientDeath?.medexUID}`);
+        // setPatientDeath({...patientDeath, remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "",isApproximate:false })
+        // alert('cancelled');
+        // console.log(patientDeath,"cnacelled");
+    }
+
     const updatePatientDeath = async (e: any) => {
+        alert(e);
+        console.log(e,"EEE");
         setLoading(true);
         if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
             setAlertMessage("Please Select Death Date");
             setAlertMessageStatus(true);
-            return;
         }
         else{
             const patientDeathSchema = {
@@ -152,6 +173,7 @@ const PatientDeath = () => {
             }
         }
         setLoading(false);
+        router.push(`/customer/${patientDeath?.medexUID}`);
     }
     return (
         <>
@@ -293,68 +315,6 @@ const PatientDeath = () => {
                                         rules={{ required: false }}
                                     />
                                 </div>
-                                {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                                    <label
-                                        htmlFor="hours"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                    >
-                                        Hour(s)
-                                    </label>
-                                    <Controller
-                                        render={({ field }) => (
-                                            <select
-                                                {...field}
-                                                id="hours"
-                                                name="hours"
-                                                autoComplete="hours"
-                                                className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                            >
-                                                <option>SELECT</option>
-                                                {hours?.map((list: any, idx: any) => (
-                                                    <option key={idx} value={list}>
-                                                        {list}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        )}
-
-                                        name="hours"
-                                        control={control}
-                                        rules={{ required: false }}
-                                    />
-
-
-
-                                </div> */}
-                                {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                                    <label
-                                        htmlFor="minutes"
-                                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                    >
-                                        Minute(s)
-                                    </label>
-                                    <Controller
-                                        render={({ field }) => (
-                                            <select
-                                                {...field}
-                                                id="minutes"
-                                                name="minutes"
-                                                autoComplete="minutes"
-                                                className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                            >
-                                                <option>SELECT</option>
-                                                {minutes?.map((list: any, idx: any) => (
-                                                    <option key={idx} value={list}>
-                                                        {list}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        )}
-                                        name="minutes"
-                                        control={control}
-                                        rules={{ required: false }}
-                                    />
-                                </div> */}
                             </div>
                         </div>
                         <div className="mt-5 md:col-span-1 md:mt-0">
@@ -412,11 +372,12 @@ const PatientDeath = () => {
                                                 id="mobileNo"
                                                 type="text"
                                                 maxLength={10}
-                                                // pattern="/^[0-9]+$/"
+                                                // pattern="/^[0-9]*$/"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
                                                 onChange={(e) => {
-                                                    setPatientDeath({ ...patientDeath, mobileNo: e.target.value }); field.onChange(
+                                                    setPatientDeath({ ...patientDeath, mobileNo: e.target.value });
+                                                     field.onChange(
                                                         e.target.value
                                                     );
                                                 }}
@@ -542,7 +503,7 @@ const PatientDeath = () => {
                                 <div className="col-span-6 sm:col-span-3">
                                     <button
                                         type="button"
-                                        className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                        className="rounded-md p-4 mb-8 border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" onClick={cancelEvent}
                                     >
                                         Cancel
                                     </button>
