@@ -537,6 +537,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
     mobileNumber: phoneNumber,
@@ -558,6 +559,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     },
     dp: "",
   });
+  const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "" });
 
   const [employerInfo, setEmployerInfo] = useState<any>({
     employerName: "",
@@ -616,6 +618,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setApiSchemaData(apiSchemaData);
     setLoading(false);
   };
+
 
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
@@ -989,7 +992,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           pastDay.getMonth(),
           pastDay.getDate()
         )) /
-        (1000 * 60 * 60 * 24)
+      (1000 * 60 * 60 * 24)
     );
     const diffMonths = Math.floor(diffDays / 30);
     const diffYears = Math.floor(diffMonths / 12);
@@ -1467,53 +1470,53 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   </html>
   `;
 
-  console.log(schemaData?.appUserInfo,"schema data ")
+  console.log(schemaData?.appUserInfo, "schema data ")
 
   const data: any = {
-    customerFirstName : schemaData?.appUserInfo?.firstName,
-    customerLastName : schemaData?.appUserInfo?.lastName,
+    customerFirstName: schemaData?.appUserInfo?.firstName,
+    customerLastName: schemaData?.appUserInfo?.lastName,
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
-    customerSignature : schemaData?.appUserInfo?.firstName
+    customerSignature: schemaData?.appUserInfo?.firstName
 
   };
   console.log(data, "dataaaaa")
 
   const template: any = Handlebars.compile(consentTemplate);
-  
+
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
 
 
-const submitHide=(e:any)=>{
-console.log(e.target.checked, "sxdcfg");
-if(e.target.checked){
-  setSubmitButtonHide(false);
-}else{
-  setSubmitButtonHide(true);
-}
-}
+  const submitHide = (e: any) => {
+    console.log(e.target.checked, "sxdcfg");
+    if (e.target.checked) {
+      setSubmitButtonHide(false);
+    } else {
+      setSubmitButtonHide(true);
+    }
+  }
 
 
   return (
     <>
 
-<PatientConsentFormModal
+      <PatientConsentFormModal
         title="ValueTransfer"
         onClose={() => setPatientConsentModal(false)}
         show={patientConsentModal}
-        // valueTransferItem={valueTransferItem}
+      // valueTransferItem={valueTransferItem}
       >
         <div className="bg-background shadow sm:rounded-lg">
           {/* <div className="font-extrabold  px-4 pt-4 pb-0">
           Patient Information Consent Form
           </div> */}
-{/* {finalConsentTemplate} */}
-<iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+          {/* {finalConsentTemplate} */}
+          <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
 
-         
 
-          
+
+
         </div>
       </PatientConsentFormModal>
       <div>
@@ -1596,7 +1599,7 @@ if(e.target.checked){
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
+                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
@@ -1634,7 +1637,7 @@ if(e.target.checked){
                               disabled={disabled}
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
+                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
@@ -2126,7 +2129,7 @@ if(e.target.checked){
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
-                           <div className="flex -ml-3">
+                          <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-28">
                               <label
                                 htmlFor="age"
@@ -2136,17 +2139,17 @@ if(e.target.checked){
                               </label>
                               <Controller
                                 render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      disabled
-                                      id="age"
-                                      className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear >= 3 ? ageYear + " years" : 0
-                                      }
-                                    />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
                                 )}
                                 name="age"
                                 control={control}
@@ -2182,8 +2185,8 @@ if(e.target.checked){
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageMonth + " months"
-                                          : 0
+                                            ? ageMonth + " months"
+                                            : 0
                                       }
                                     />
                                   </div>
@@ -2222,10 +2225,10 @@ if(e.target.checked){
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageDay - ageMonth * 30 + " days"
-                                          : ageDay > 0 && ageYear < 3
-                                          ? ageDay + "days"
-                                          : 0
+                                            ? ageDay - ageMonth * 30 + " days"
+                                            : ageDay > 0 && ageYear < 3
+                                              ? ageDay + "days"
+                                              : 0
                                       }
                                     />
                                   </div>
@@ -2260,17 +2263,17 @@ if(e.target.checked){
                               </label>
                               <Controller
                                 render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      disabled
-                                      id="age"
-                                      className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear >= 3 ? ageYear + " years" : 0
-                                      }
-                                    />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled
+                                    id="age"
+                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
                                 )}
                                 name="age"
                                 control={control}
@@ -2306,8 +2309,8 @@ if(e.target.checked){
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageMonth + " months"
-                                          : 0
+                                            ? ageMonth + " months"
+                                            : 0
                                       }
                                     />
                                   </div>
@@ -2346,10 +2349,10 @@ if(e.target.checked){
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageDay - ageMonth * 30 + " days"
-                                          : ageDay > 0 && ageYear < 3
-                                          ? ageDay + "days"
-                                          : 0
+                                            ? ageDay - ageMonth * 30 + " days"
+                                            : ageDay > 0 && ageYear < 3
+                                              ? ageDay + "days"
+                                              : 0
                                       }
                                     />
                                   </div>
@@ -2651,7 +2654,7 @@ if(e.target.checked){
                           <div
                             className={
                               dLValidationMessage ==
-                              "Valid Driving Licence Formate"
+                                "Valid Driving Licence Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2668,7 +2671,7 @@ if(e.target.checked){
                           <div
                             className={
                               panCardValidationMessage ==
-                              "Valid Pan Card Formate"
+                                "Valid Pan Card Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2685,7 +2688,7 @@ if(e.target.checked){
                           <div
                             className={
                               passportValidationMessage ==
-                              "Valid Passport Format"
+                                "Valid Passport Format"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -3477,7 +3480,7 @@ if(e.target.checked){
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                //value={field?.value}
+                              //value={field?.value}
                               />
                             )}
                             name="permanentlocation"
@@ -3664,7 +3667,7 @@ if(e.target.checked){
                               }
                               {...setSearchPermanentArea(
                                 selectedPermanentAddress?.localityName ||
-                                  field?.value
+                                field?.value
                               )}
                               id="area"
                               type="text"
@@ -3697,7 +3700,7 @@ if(e.target.checked){
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -3723,7 +3726,7 @@ if(e.target.checked){
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -3758,7 +3761,7 @@ if(e.target.checked){
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="state"
                                 autoComplete="state"
@@ -3782,7 +3785,7 @@ if(e.target.checked){
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 type="text"
                                 name="state"
@@ -3816,7 +3819,7 @@ if(e.target.checked){
                               }
                               {...setSearchPermanentCountry(
                                 selectedPermanentAddress?.country ||
-                                  field?.value
+                                field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -4090,7 +4093,7 @@ if(e.target.checked){
                             </div>
                           </div>
                         ) : // ))
-                        null}
+                          null}
                       </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -4138,76 +4141,222 @@ if(e.target.checked){
             <div className="">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
-                 CONSENT
+                  CONSENT
+                  <span className="text-red-700">*</span>
+
                 </h3>
               </div>
-        
-        <div className="flow-root ">
-                 <div className="float-left  ">
-                
-                <p className =" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent  
-                <input
-                className="px-2 mx-2"
-                disabled={disabled}
-                defaultChecked={disabled}
-                      onClick={(e) => submitHide(e)}
-                      // checked={submitButtonHide}
-                      type="checkbox"
-                    /></p>
-               
-                </div>
-                <div className="float-right">
-                            <div className="flex mt-4">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a
-                                // href={
-                                //   schemaData?.employerInfo.documents?.[0]?.url
-                                // }
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                             
-                              </a>
-                              <button
-                  onClick={() => setPatientConsentModal(true)}
-                  type="button"
-                  // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Consent Form
-                </button>
-                            </div>
-                            {/* <div className="ml-8 mt-1">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="currentColor"
-                                className="mt-3 w-6 h-6 cursor-pointer"
-                                onClick={() =>
-                                  deleteDoc(schemaData?.employerInfo.documents)
-                                }
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                />
-                              </svg>
-                            </div> */}
 
-                          </div>
-                          
+              {submitButtonHide && router?.query?.prismUHId ?
+
+
+                <div className="flow-root ">
+                  <div className="float-left  ">
+
+                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                      {/* <input
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                 /> */}
+                      <input
+
+                        className="px-2 mx-2"
+                        disabled={disabled}
+                        defaultChecked={disabled}
+                        onClick={(e) => submitHide(e)}
+                        // checked={submitButtonHide}
+                        type="checkbox"
+                        id="consent"
+                        name="consent"
+                      />
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+
+
+
+
+
+                  </div>
+                  <div className="float-right">
+                    <div className="flex mt-4">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        // href={
+                        //   schemaData?.employerInfo.documents?.[0]?.url
+                        // }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+
+                      </a>
+                      <button
+                        onClick={() => setPatientConsentModal(true)}
+                        type="button"
+                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Consent Form
+                      </button>
+                    </div>
+                    {/* <div className="ml-8 mt-1">
+                           <svg
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             strokeWidth="1.5"
+                             stroke="currentColor"
+                             className="mt-3 w-6 h-6 cursor-pointer"
+                             onClick={() =>
+                               deleteDoc(schemaData?.employerInfo.documents)
+                             }
+                           >
+                             <path
+                               strokeLinecap="round"
+                               strokeLinejoin="round"
+                               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                             />
+                           </svg>
+                         </div> */}
+
+                  </div>
+
                 </div>
-               
-        
+
+                :
+
+
+
+
+
+
+
+                <div className="flow-root ">
+                  <div className="float-left  ">
+
+                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                      {/* <input
+className="px-2 mx-2"
+disabled={disabled}
+defaultChecked={disabled}
+     onClick={(e) => submitHide(e)}
+     // checked={submitButtonHide}
+     type="checkbox"
+   /> */}
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            className="px-2 mx-2"
+                            disabled={disabled}
+                            defaultChecked={disabled}
+                            onClick={(e) => submitHide(e)}
+                            // checked={submitButtonHide}
+                            type="checkbox"
+                            id="consent"
+                            name="consent"
+                          />
+                        )}
+                        name="consent"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.consent &&
+                        errors.consent.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-sm px-2"
+                          >Check the box for Consent
+                          </p>
+                        )}
+
+
+
+                    </p>
+
+
+
+
+
+
+
+
+
+
+
+
+                  </div>
+                  <div className="float-right">
+                    <div className="flex mt-4">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        // href={
+                        //   schemaData?.employerInfo.documents?.[0]?.url
+                        // }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+
+                      </a>
+                      <button
+                        onClick={() => setPatientConsentModal(true)}
+                        type="button"
+                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Consent Form
+                      </button>
+                    </div>
+                    {/* <div className="ml-8 mt-1">
+             <svg
+               xmlns="http://www.w3.org/2000/svg"
+               fill="none"
+               viewBox="0 0 24 24"
+               strokeWidth="1.5"
+               stroke="currentColor"
+               className="mt-3 w-6 h-6 cursor-pointer"
+               onClick={() =>
+                 deleteDoc(schemaData?.employerInfo.documents)
+               }
+             >
+               <path
+                 strokeLinecap="round"
+                 strokeLinejoin="round"
+                 d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+               />
+             </svg>
+           </div> */}
+
+                  </div>
+
+                </div>
+              }
+
+
+
+
             </div>
           </div>
 
- 
+
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
@@ -4267,17 +4416,19 @@ if(e.target.checked){
             >
               Cancel
             </button>
-        
-            <button 
-           
-            className={
-              submitButtonHide && !router?.query?.prismUHId
-              ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-              : "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-            
 
-            }
-            disabled={submitButtonHide && !router?.query?.prismUHId}
+            <button
+
+              className=
+              // {
+              //   submitButtonHide && !router?.query?.prismUHId
+              //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              //   : 
+              "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+
+
+            // }
+            // disabled={submitButtonHide && !router?.query?.prismUHId}
             >
               Submit
             </button>
