@@ -2001,8 +2001,10 @@ const RetailBill = () => {
               ? items?.sku?.inclusions?.[j].taxGroup
               : "");
           inclusions.push(objInclusionsSchema);
+         
+          
         }
-
+      
         console.log("line item updated schema", inclusions);
         lineItemsSchema.inclusions = inclusions;
       }
@@ -2081,6 +2083,7 @@ const RetailBill = () => {
       //   },
       //   remarks: "string",
       // };
+      setConsultationData({})
 
       if (
         apiSchemaData?.discountInfo?.planId ||
