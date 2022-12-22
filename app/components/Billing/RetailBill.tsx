@@ -2083,8 +2083,10 @@ const RetailBill = () => {
               ? items?.sku?.inclusions?.[j].taxGroup
               : "");
           inclusions.push(objInclusionsSchema);
+         
+          
         }
-
+      
         console.log("line item updated schema", inclusions);
         lineItemsSchema.inclusions = inclusions;
       }
@@ -2163,7 +2165,7 @@ const RetailBill = () => {
       //   },
       //   remarks: "string",
       // };
-
+      setConsultationData({})
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiSchemaData);
