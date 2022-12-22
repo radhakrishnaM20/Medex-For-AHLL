@@ -212,37 +212,6 @@ const PatientDeath = () => {
                                             </p>
                                         )}
                                     </div>
-
-                                    {/* <Controller
-                                        render={({ field }) => (
-                                            <input
-                                                {...field}
-                                                type="date"
-                                                name="deathInEpoch"
-                                                id="deathInEpoch"
-                                                max={new Date().toISOString().split("T")[0]}
-
-                                                onChange={(e) => {
-                                                    setPatientDeath({
-                                                        ...patientDeath,
-                                                        deathDate: e.target.value,
-                                                        deathInEpoch: moment(
-                                                            e.target.value
-                                                        ).unix(),
-                                                    });
-                                                    field.onChange(
-                                                        moment(e.target.value).unix()
-                                                    );
-                                                }}
-                                                value={dateValue}
-                                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                            />
-                                        )}
-                                        name="deathInEpoch"
-                                        control={control}
-                                        rules={{ required: true }}
-                                    /> */}
-
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
@@ -372,9 +341,14 @@ const PatientDeath = () => {
                                                 id="mobileNo"
                                                 type="text"
                                                 maxLength={10}
-                                                // pattern="/^[0-9]*$/"
+                                                // pattern="[0-9]*"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
+                                                onKeyPress={(event) => {
+                                                    if (!/[0-9]/.test(event.key)) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                 onChange={(e) => {
                                                     setPatientDeath({ ...patientDeath, mobileNo: e.target.value });
                                                      field.onChange(
