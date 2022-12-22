@@ -375,6 +375,11 @@ const PatientDeath = () => {
                                                 // pattern="/^[0-9]*$/"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
+                                                onKeyPress={(event) => {
+                                                    if (!/[0-9]/.test(event.key)) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                 onChange={(e) => {
                                                     setPatientDeath({ ...patientDeath, mobileNo: e.target.value });
                                                      field.onChange(
