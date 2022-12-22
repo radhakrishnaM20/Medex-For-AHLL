@@ -12,6 +12,8 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import TextField from '@mui/material/TextField';
 import dayjs, { Dayjs } from 'dayjs';
+import usersService from "../../services/users.service";
+import { useRouter } from "next/router";
 
 const PatientDeath = () => {
     const {
@@ -21,9 +23,10 @@ const PatientDeath = () => {
         reset,
         formState: { errors },
     } = useForm();
+    const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [value, setValue] = useState<Dayjs | null>();//dayjs(new Date())
-    const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "" });
+    const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "",isApproximate:false });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
     const [deathReasons, setDeathReasons] = useState([]);
@@ -32,6 +35,7 @@ const PatientDeath = () => {
     const [deathDateValue, onChange] = useState(new Date());
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+    
     var dateValue: any;
 
     const uploadDeathDocuments = async (event: any) => {
@@ -92,27 +96,62 @@ const PatientDeath = () => {
         console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
         setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
     }
+
+    const getUserDetailsByMedexID = async (medexId: any) => {
+        const getUserData = await usersService.getMedexUser(medexId);
+        setPatientDeath({ ...patientDeath, appId: getUserData?.appId, appUserId: getUserData?.appUserId, medexUID: getUserData?.medexUID });
+    }
+
+    function checkIsApproximate(e: any) {
+        setPatientDeath({...patientDeath,isApproximate: e.target.checked});
+    }
+
     useEffect(() => {
         getPreferencesByDeathReason();
+        getUserDetailsByMedexID(router?.query?.medexUid);
         getHours();
         getMinutes();
     }, [])
 
     const updatePatientDeath = async (e: any) => {
-        const patientDeathSchema = {
-            deathDate: patientDeath?.deathInEpoch,
-            deathReason: patientDeath?.deathReason,
-            remarks: patientDeath?.remarks,
-            reportedBy: {
-                name: patientDeath?.reportedBy,
-                mobileNo: patientDeath?.mobileNo,
-                address: patientDeath?.address,
-                relation: patientDeath?.relation
-            },
-            deathCertificate: patientDeath?.deathCerificateUrl,
+        setLoading(true);
+        if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
+            setAlertMessage("Please Select Death Date");
+            setAlertMessageStatus(true);
+            return;
         }
-        console.log(patientDeathSchema, 'patientDeathSchema');
-        alert(JSON.stringify(patientDeathSchema));
+        else{
+            const patientDeathSchema = {
+                appId: patientDeath?.appId,
+                appUserId: patientDeath?.appUserId,
+                medexUID: patientDeath?.medexUID,
+                deathInfo: {
+                    deathDate: patientDeath?.deathInEpoch,
+                    deathReason: patientDeath?.deathReason,
+                    remarks: patientDeath?.remarks,
+                    reportedBy: {
+                        name: patientDeath?.reportedBy,
+                        mobileNo: patientDeath?.mobileNo,
+                        address: patientDeath?.address,
+                        relation: patientDeath?.relation
+                    },
+                    isApproximate:patientDeath?.isApproximate,
+                    deathCertificate: patientDeath?.deathCerificateUrl,
+                }
+            }
+            console.log(patientDeathSchema, 'patientDeathSchema');
+            const addUser = await usersService.addUser(patientDeathSchema);
+            console.log(addUser,"addUser");
+            if(addUser?.appId===""||addUser?.appId===null||addUser?.appId===undefined){
+                setAlertMessage("Death Information Is Failed To Update.Please Try Again Once.");
+                setAlertMessageStatus(true);
+            }
+            else{
+                setAlertMessage("Death Information Updated Successfully.");
+                setAlertMessageStatus(true);
+            }
+        }
+        setLoading(false);
     }
     return (
         <>
@@ -132,7 +171,7 @@ const PatientDeath = () => {
                                                     <DateTimePicker
                                                         maxDate={new Date().toISOString().split("T")[0]}
                                                         renderInput={(props) => <TextField {...props} />}
-                                                        label="Death Date"
+                                                        label="Death Date *"
                                                         value={value}
                                                         onChange={(newValue) => {
                                                             dateHandler(newValue)
@@ -145,7 +184,7 @@ const PatientDeath = () => {
                                             rules={{ required: true }}
                                         />
 
-                                        {errors.deathDate && errors.deathDate.type === "required" && (
+                                        {(errors.deathInEpoch===null||errors.deathInEpoch) && errors.deathInEpoch.type === "required" && (
                                             <p role="alert" className="text-red-500 text-sm pt-3">
                                                 death Date is required
                                             </p>
@@ -188,7 +227,7 @@ const PatientDeath = () => {
                                         htmlFor="deathReason"
                                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                     >
-                                        Death Reason
+                                        Death Reason<span className="text-red-700">*</span>
                                     </label>
                                     <Controller
                                         render={({ field }) => (
@@ -227,7 +266,7 @@ const PatientDeath = () => {
                                         htmlFor="remarks"
                                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                     >
-                                        Remarks<span className="text-red-700">*</span>
+                                        Remarks
                                     </label>
 
                                     <Controller
@@ -351,6 +390,11 @@ const PatientDeath = () => {
                                         control={control}
                                         rules={{ required: true }}
                                     />
+                                    {errors.reportedBy && errors.reportedBy.type === "required" && (
+                                        <p role="alert" className="text-red-500 text-sm pt-3">
+                                            reported By is required
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
@@ -368,7 +412,7 @@ const PatientDeath = () => {
                                                 id="mobileNo"
                                                 type="text"
                                                 maxLength={10}
-                                                pattern="/^[0-9]+$/"
+                                                // pattern="/^[0-9]+$/"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
                                                 onChange={(e) => {
@@ -385,13 +429,18 @@ const PatientDeath = () => {
                                         control={control}
                                         rules={{ required: true }}
                                     />
+                                    {errors.mobileNo && errors.mobileNo.type === "required" && (
+                                        <p role="alert" className="text-red-500 text-sm pt-3">
+                                            mobile No is required
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
-                                        htmlFor="Remarks"
+                                        htmlFor="address"
                                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                                     >
-                                        Address<span className="text-red-700">*</span>
+                                        Address
                                     </label>
 
                                     <Controller
@@ -451,13 +500,24 @@ const PatientDeath = () => {
                                                 <option value="neighbour">Neighbour</option>
                                                 <option value="Others">Others</option>
                                                 <option value="Son">Son</option>
-                                                <option value="Son">Spouse</option>
+                                                <option value="Spouse">Spouse</option>
                                             </select>
                                         )}
                                         name="relation"
                                         control={control}
                                         rules={{ required: false }}
                                     />
+                                </div>
+                                <div className="relative rounded-md h-10  col-span-6 sm:col-span-3  px-3 py-2 ">
+                                    <input
+                                        onClick={(e) => checkIsApproximate(e)}
+                                        checked={patientDeath.isApproximate}
+                                        type="checkbox"
+                                    />
+                                    <span className="text-xs ml-2 text-gray-500">
+                                        - Check If Death Date is Approximate
+                                    </span>
+
                                 </div>
                                 <div className="col-span-6 sm:col-span-3">
                                     {

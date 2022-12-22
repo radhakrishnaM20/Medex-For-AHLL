@@ -625,33 +625,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
 
-  const uploadDeathDocuments = async (event: any) => {
-    setLoading(true);
-    const file = event.target.files;
-    let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
-    reader.onload = (e) => {
-      const imageData = { file: e.target?.result };
-      setPatientDeath({ ...patientDeath, deathCertificate: imageData });
-    };
-    const formData = new FormData();
-    formData.append("file", file[0]);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-
-    setPatientDeath({ ...patientDeath, deathCertificate: result?.data?.data?.extraInfo?.fileOriginalName, deathCerificateUrl: result?.data?.data?.blobUrl })
-    console.log(patientDeath, "patientDeath");
-    setLoading(false);
-  };
-
-
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
