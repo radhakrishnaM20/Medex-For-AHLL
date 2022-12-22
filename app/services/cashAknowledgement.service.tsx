@@ -26,6 +26,18 @@ class AHLLCASHACKNOWLEDGEMENT {
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.getAcknowledgementsBydayTocurrent}/${facilityId}`
         });
     };
+    getCashAcknowledgeFilters(params = {}) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.getCashAcknowlegementFilter}`, params
+        })
+    }
+    getOrdersByResourceId(params = {}) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.getOrdersByResourceId}`, params
+        })
+    }
 }
 
 const ahllCashAcknowledgmentService = new AHLLCASHACKNOWLEDGEMENT();
