@@ -11,6 +11,9 @@ import TaxModal from "../TaxModal";
 import CustomAttributes from "../customAtrributesSlider";
 import { Sku_Type } from "../../../models/MedexSku";
 import RetailPackageSlider from "../RetailPackageSlider";
+import iamService from "../../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../../constants";
+
 
 let corpTaxAmountSum = 0;
 
@@ -43,10 +46,21 @@ const RetailItemsList = ({
   const [customAttributes, setCustomAttributes] = useState("");
   const [retailPackageSlider,setRetailPackageSlider]=useState(false)
   const [retailPackageInclusion,setRetailPackageInclusion]=useState([])
+  const [isWaiveOffEnabled,setIsWaiveOffEnabled]=useState(false)
   const openTaxModal = () => {
     setopen(true);
   };
 
+
+  const getWaiveOffEnableStatus=async()=>{
+    const waiveOffPreference=await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.REGISTRATION_FEE_WAIVE_OFF)
+    console.log(waiveOffPreference,'data for waive of')
+    setIsWaiveOffEnabled(waiveOffPreference?.preferenceInfo?.isEnabled)
+  }
+
+  useEffect(()=>{
+    getWaiveOffEnableStatus()
+  },[])
 
   
 
@@ -75,6 +89,23 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
+
+  const waveOffRegistrationFee=(e:any,contest:any)=>{
+    let tempTableItemData=[...tableItemData]
+    if(e===true){
+      tempTableItemData[0].discountInfo.discountType=DiscountType.PERCENTAGE
+      tempTableItemData[0].discountInfo.discount=100
+      tempTableItemData[0].priceAfterDiscount=0
+      tempTableItemData[0].totalAfterDiscount=0
+    }
+    else{
+      tempTableItemData[0].discountInfo.discountType=''
+      tempTableItemData[0].discountInfo.discount=0
+      tempTableItemData[0].priceAfterDiscount=contest.price
+      tempTableItemData[0].totalAfterDiscount=contest.price
+    }
+    setTableItemData(tempTableItemData)
+  }
 
 
 
@@ -887,13 +918,21 @@ const RetailItemsList = ({
                                     </svg>
                                   </a>
                                 </button>
-                              ) : (
-                                ""
-                              )}
+                              ) : contest?.itemType===Sku_Type.REGISTRATION && isWaiveOffEnabled ? 
+                              <td>
+                                <input className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer" 
+                            type="checkbox"
+                            onChange={(e)=>waveOffRegistrationFee(e.target.checked,contest)}>
+                            </input>
+                              </td>
+                              :null}
                             </td>
                           )}
+                        
 
-                          {contest?.itemType === Sku_Type.REGISTRATION ? <td></td> :
+                          {contest?.itemType === Sku_Type.REGISTRATION ? <td>
+                            
+                          </td> :
                            hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
