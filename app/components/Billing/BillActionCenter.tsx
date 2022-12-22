@@ -1651,21 +1651,23 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     );
   };
   const valueTransferItem = () => {
-   
-    console.log(ApiData, "api data corporate bill");
-    if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
+   let tempApiData={...ApiData}
+    console.log(tempApiData, "api data corporate bill");
+    if (documentsRequired === true && tempApiData.supportedDocuments.length > 0) {
       let openDate = moment(new Date()).unix();
-      (ApiData.openInfo.openedAt = openDate),
-        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
-      ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
-      ApiData.lineItems = tableItemData;
+      (tempApiData.openInfo.openedAt = openDate),
+        (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
+      tempApiData.lineItems = tableItemData;
 
-      ApiData.customerToPay =
-        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
-      //   setApiSchemaData(ApiData);
-      console.log(ApiData);
+      tempApiData.customerToPay =
+        Math.round(tempApiData?.totalAmount) - Math.round(tempApiData?.employerToPay);
+      //   setApiSchemaData(tempApiData);
+      console.log(tempApiData,'passing data in condition 1');
 
-        ordersService.createOrdersData(ApiData).then((res) => {
+      
+
+        ordersService.createOrdersData(tempApiData).then((res) => {
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
@@ -1675,16 +1677,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         });
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
-      (ApiData.openInfo.openedAt = openDate),
-        (ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
-        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
-      ApiData.lineItems = tableItemData;
-      ApiData.customerToPay =
-        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
-      //setApiSchemaData(ApiData);
-      console.log(ApiData ,`12312312312`);
+      (tempApiData.openInfo.openedAt = openDate),
+        (tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
+        (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      tempApiData.lineItems = tableItemData;
+      tempApiData.customerToPay =
+        Math.round(tempApiData?.totalAmount) - Math.round(tempApiData?.employerToPay);
+      //setApiSchemaData(tempApiData);
+      console.log(tempApiData,'passing data in condition 2');
 
-        ordersService.createOrdersData(ApiData).then((res) => {
+        ordersService.createOrdersData(tempApiData).then((res) => {
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
