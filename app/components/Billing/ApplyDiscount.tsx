@@ -186,7 +186,7 @@ function ApplyDiscount({
   console.log(discountInfo, "employe documents");
 
   return (
-    <div className="border-t bg-white">
+    <div className="border-t bg-onPrimary">
       <div className="p-4 grid grid-cols-4">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&

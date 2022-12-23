@@ -15,7 +15,7 @@ function AppointmentPanel(medexUID: any) {
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-100 py-5">
+                  <thead className="bg-secondary-100 py-5">
                     <tr>
                       <th
                         scope="col"
@@ -86,7 +86,7 @@ function AppointmentPanel(medexUID: any) {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 bg-white">
+                  <tbody className="divide-y divide-gray-200 bg-onPrimary">
                   </tbody>
                 </table>
               </div>
