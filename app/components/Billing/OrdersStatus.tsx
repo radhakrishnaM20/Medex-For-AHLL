@@ -73,6 +73,7 @@ const OrderStatus = () => {
   const [open, setOpen] = useState(false);
   // const [orderStatus, setOrdersStatus] = useState<any>();
   let orderStatus: any;
+  let orderStatusCountData: any;
   let OrderCash = 0;
   let pinelabsAmount = 0;
   let paidOrdersAmount = 0;
@@ -160,6 +161,12 @@ const OrderStatus = () => {
             toUnix
           );
           setOrdersFilter(orderStatus);
+          const params = {
+            "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            'fromDate': moment().startOf('day').unix(),
+            "toDate": moment().endOf('day').unix(),
+          }
+          orderStatusCountData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
         }
         else {
 
@@ -169,10 +176,22 @@ const OrderStatus = () => {
             'fromDate': moment().startOf('day').unix(),
             "toDate": moment().endOf('day').unix(),
           });
-          setOrdersFilter(orderStatus)
-        }
-        console.log(orderStatus, "orderStatusorderStatusorderStatusorderStatus")
+          setOrdersFilter(orderStatus);
 
+
+          const params = {
+            "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            "resourceId": loggedInUser?.resourceId,
+            'fromDate': moment().startOf('day').unix(),
+            "toDate": moment().endOf('day').unix(),
+          }
+          orderStatusCountData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+          // console.log(orderStatusCountData, "orderStats Data ");
+          console.log(orderStatus, "orderStatusorderStatusorderStatusorderStatus")
+
+        }
+
+        console.log(orderStatusCountData, "orderStats Data ");
 
         //=============Toatl Orders Paid Amount Starts=============//
         orderStatus?.data?.orders?.map((orders: any) => {
@@ -228,60 +247,61 @@ const OrderStatus = () => {
 
         //=============Orders Payment Modes  StarEndsts=============//
 
+
         //==============This variables  Returns every Orders Data ===============//
-        const retailOrderTypeCount = orderStatus?.data?.orders?.filter(
+        const retailOrderTypeCount = orderStatusCountData?.data?.orders?.filter(
           (retailsOrders: any) =>
             retailsOrders.orderType === MedexOrderType.RETAIL
         );
-        const customOrderTypeCount = orderStatus?.data?.orders?.filter(
+        const customOrderTypeCount = orderStatusCountData?.data?.orders?.filter(
           (customOrders: any) => customOrders.orderType === MedexOrderType.CUSTOM
         );
-        const corporateOrderTypeCount = orderStatus?.data?.orders?.filter(
+        const corporateOrderTypeCount = orderStatusCountData?.data?.orders?.filter(
           (corporateOrders: any) =>
             corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
         );
 
-        const newOrdersCount = orderStatus?.data?.orders?.filter(
+        const newOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW
         );
-        const openOrdersCount = orderStatus?.data?.orders?.filter(
+        const openOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (openOrders: any) => openOrders?.status === MedexOrderStatus?.OPEN
         );
-        const closedOrdersCount = orderStatus?.data?.orders?.filter(
+        const closedOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (closedOrders: any) => closedOrders?.status === MedexOrderStatus?.CLOSED
         );
-        const partially_cancelledOrdersCount = orderStatus?.data?.orders?.filter(
+        const partially_cancelledOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (partiallyCancelledOrders: any) =>
             partiallyCancelledOrders?.status ===
             MedexOrderStatus?.PARTIALLY_CANCELLED
         );
-        const cancelledOrdersCount = orderStatus?.data?.orders?.filter(
+        const cancelledOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (cancelledOrders: any) =>
             cancelledOrders?.status === MedexOrderStatus?.CANCELLED
         );
-        const pendingdOrdersCount = orderStatus?.data?.orders?.filter(
+        const pendingdOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (pendingOrders: any) =>
             pendingOrders?.status === MedexOrderStatus?.PENDING
         );
         const cancellation_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
+          orderStatusCountData?.data?.orders?.filter(
             (cancellation_in_progress: any) =>
               cancellation_in_progress?.status ===
               MedexOrderStatus?.CANCELLATION_IN_PROGRESS
           );
         const custom_approval_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
+          orderStatusCountData?.data?.orders?.filter(
             (custom_approval_in_progress: any) =>
               custom_approval_in_progress?.status ===
               MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS
           );
         const emi_approval_in_progressOrdersCount =
-          orderStatus?.data?.orders?.filter(
+          orderStatusCountData?.data?.orders?.filter(
             (emi_approval_in_progress: any) =>
               emi_approval_in_progress?.status ===
               MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS
           );
-        const rejectedOrdersCount = orderStatus?.data?.orders?.filter(
+        const rejectedOrdersCount = orderStatusCountData?.data?.orders?.filter(
           (rejectedOrders: any) =>
             rejectedOrders?.status === MedexOrderStatus?.REJECTED
         );
