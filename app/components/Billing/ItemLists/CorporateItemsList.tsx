@@ -4,6 +4,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ValueTransferItemStatus,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
@@ -451,6 +452,21 @@ const CorporateItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+
+  const getValueTransferredPackage=(e:any,contest:any)=>{
+    let tempTableItemData=[...mappedItems]
+    if(e.target.checked){
+      tempTableItemData.map((item:any)=>{
+        if(item.itemId===contest.itemId){
+          item.valueTransfer=ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        }else if(item.itemId!==contest.itemId){
+          delete item?.valueTransfer
+        }
+      })
+    }
+    setMappedItems(tempTableItemData)
+    console.log(tempTableItemData,"data in getValueTransferredPackage")
+  }
   return (
     <>
 
@@ -604,6 +620,16 @@ const CorporateItemsList = ({
                         Actions
                       </th>
                     )}
+                    {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
+                    <th
+                    colSpan={2}
+                    scope="col"
+                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                  >
+                    Value Transfer
+                  </th>
+                    :null}
                     <th></th>
                   </tr>
                 </thead>
@@ -1082,7 +1108,16 @@ const CorporateItemsList = ({
 
 
                           }
+                          {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
+                          <td className="pl-4 items-center">
+                            <input id="default-radio-1" type="radio" value="" name="default-radio" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
+                              onChange={(e)=>getValueTransferredPackage(e,contest)}
+                            />
+                          </td>
+                          :null}
                         </tr>
+                        
                       );
                     })
                   ) : (
@@ -1104,7 +1139,7 @@ const CorporateItemsList = ({
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
-              <h1 className="pl-5 pr-5 pb-5  block text-md font-large text-gray-800 sm:mt-px sm:pt-4">Modified Line Items</h1>
+              <h1 className="pl-5 pr-5 pb-5  block text-md font-large text-gray-800 sm:mt-px sm:pt-4">Package requested for Value Transfer</h1>
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-background">
                   <tr>
@@ -1253,7 +1288,7 @@ const CorporateItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                  {console.log(ApiData?.valueTransferInfo?.lineItems,'ApiData?.valueTransferInfo?.lineItems')
+                  {console.log(ApiData,'ApiData?.valueTransferInfo?.lineItems')
                   }
                   {ApiData?.valueTransferInfo?.lineItems.length ? (
                     ApiData?.valueTransferInfo?.lineItems?.map((contest: any, idx: any) => {
