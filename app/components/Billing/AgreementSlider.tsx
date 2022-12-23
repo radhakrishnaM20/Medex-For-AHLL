@@ -36,11 +36,11 @@ console.log(
                                 leaveTo="translate-x-full"
                             >
                                 <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
-                                    <form className="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
+                                    <form className="flex h-full flex-col overflow-y-scroll bg-onPrimary shadow-xl">
                                         <div className="flex-1">
                                             {/* Header */}
-                                            <div className="bg-[#d5dfd5] px-4 py-6 sm:px-6">
-                                                <div className="flex bg-[#d5dfd5] items-start justify-between space-x-3">
+                                            <div className="bg-primary-150 px-4 py-6 sm:px-6">
+                                                <div className="flex bg-primary-150 items-start justify-between space-x-3">
                                                     <div className="space-y-1">
                                                         <Dialog.Title className="text-lg font-medium text-gray-900">{agreementData?.agreementName}</Dialog.Title>
 
@@ -191,7 +191,7 @@ console.log(
                                             <div className="flex justify-end space-x-3">
                                                 <button
                                                     type="button"
-                                                    className="rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                                    className="rounded-md border border-gray-300 bg-onPrimary py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-secondary-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                                                     onClick={() => setShow(false)}
                                                 >
                                                     Close
