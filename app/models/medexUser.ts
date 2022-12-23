@@ -16,4 +16,16 @@ export class MedexUser{
         registrationFeeRequired:boolean,
         registrationFeeStatus:string
     }
+    deathInfo?:{
+        deathDate:number;
+        deathReason:string;
+        isApproximate:boolean;
+        remarks:string;
+        reportedBy:{
+            address:string;
+            mobileNo:string;
+            name:string;
+            relation:string;
+        }
+    }
 }
