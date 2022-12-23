@@ -445,7 +445,7 @@ export default function MedexUid() {
   };
 
   console.log("customer info", medexUser);
-  console.log(patientDeathButtons?.[0],"patientDeathButtons");
+  console.log(patientDeathButtons?.[0], "patientDeathButtons");
 
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
@@ -493,68 +493,75 @@ export default function MedexUid() {
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20">
-              <button
-                type="button"
-                onClick={() =>
-                  router.push({
-                    pathname: `/Registrations/registrationDashboard`,
-                    query: {
-                      prismUHId: Prisamuhid,
-                      editStatus: true,
-                    },
-                  })
-                }
-                className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-                <span className="px-4">Edit</span>
-              </button>
               {
-                patientDeathButtons?.length > 0 ?
-                  patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
-                    <button
-                      type="button"
-                      onClick={() =>
-                        router.push({
-                          pathname: `/Registrations/patientDeath`,
-                          query: {
-                            medexUid: medexUID,
-                          },
-                        })
-                      }
-                      className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                medexUser?.deathInfo?.deathDate ? null : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push({
+                        pathname: `/Registrations/registrationDashboard`,
+                        query: {
+                          prismUHId: Prisamuhid,
+                          editStatus: true,
+                        },
+                      })
+                    }
+                    className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                        />
-                      </svg>
-                      <span className="px-4">Update Death Info</span>
-                    </button> : ""
-                  : ""
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                    <span className="px-4">Edit</span>
+                  </button>
+                )
               }
+              {
+                medexUser?.deathInfo?.deathDate ? null : (
+                  patientDeathButtons?.length > 0 ?
+                    patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push({
+                            pathname: `/Registrations/patientDeath`,
+                            query: {
+                              medexUid: medexUID,
+                            },
+                          })
+                        }
+                        className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span className="px-4">Update Death Info</span>
+                      </button> : ""
+                    : "")
+              }
+
+
 
             </div>
           </div>
@@ -566,18 +573,20 @@ export default function MedexUid() {
               Customer Dashboard
             </h3>
             <div className="grid grid-cols-4 gap-2">
-              {preferenceButtons ? preferenceButtons.map((butons: any) => (
-                <button
-                  // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
-                  value={butons}
-                  onClick={(e) => {
-                    Placeorder(e.target);
-                  }}
-                  className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
-                  {medexOrderTypeDisplayName(butons)}
-                </button>
-              )) : null}
+              {
+                medexUser?.deathInfo?.deathDate ? null :
+                  preferenceButtons ? preferenceButtons.map((butons: any) => (
+                    <button
+                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                      value={butons}
+                      onClick={(e) => {
+                        Placeorder(e.target);
+                      }}
+                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      {medexOrderTypeDisplayName(butons)}
+                    </button>
+                  )) : null}
             </div>
           </div>
 

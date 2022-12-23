@@ -134,7 +134,7 @@ const PatientDeath = () => {
     }
 
     const updatePatientDeath = async (e: any) => {
-        alert(e);
+        // alert(e);
         console.log(e,"EEE");
         setLoading(true);
         if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
