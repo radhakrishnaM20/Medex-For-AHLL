@@ -140,6 +140,26 @@ const PatientDeath = () => {
         if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
             setAlertMessage("Please Select Death Date");
             setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if(patientDeath?.deathReason===null|| patientDeath?.deathReason===undefined||patientDeath?.deathReason===""){
+            setAlertMessage("Please Select Death Reason");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if(patientDeath?.reportedBy===null|| patientDeath?.reportedBy===undefined||patientDeath?.reportedBy===""){
+            setAlertMessage("Please Enter Reported By");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if(patientDeath?.mobileNo===null|| patientDeath?.mobileNo===undefined||patientDeath?.mobileNo===""){
+            setAlertMessage("Please Enter Mobile No");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
         }
         else{
             const patientDeathSchema = {
