@@ -649,19 +649,19 @@ const CorporateItemsList = ({
                                 : ""
                           }
                         >
-                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {idx + 1}
                           </td>
 
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                             ApiData?.orderType ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               <div>
                                 {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider(contest)}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                    className="underline text-secondary-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
                                   </a>
@@ -673,13 +673,13 @@ const CorporateItemsList = ({
                           ) : null}
                           {
                             MedexOrderType.CUSTOM === ApiData?.orderType ? (
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                                 <div>
 
                                   {contest.inclusions && contest?.customAttributes ? (
                                     <a
                                       onClick={(e) => showCustomSlider(contest)}
-                                      className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                      className="underline text-secondary-700 mt-2 mr-2 cursor-pointer capitalize"
                                     >
                                       {contest?.itemName}
                                     </a>
@@ -690,7 +690,7 @@ const CorporateItemsList = ({
                               </td>
                             ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.itemName}
                             </td>
                           ) : null}
@@ -707,7 +707,7 @@ const CorporateItemsList = ({
                           ) : null} */}
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}

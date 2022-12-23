@@ -26,6 +26,7 @@ import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
+import { setYear } from "date-fns";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -179,6 +180,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       lastName: "",
       middleName: "",
       age: patientAge,
+      ageDay: ageDay,
+      ageMonth: ageMonth,
+      ageYear: ageYear,
       dobInEpoch: "",
       gender: "",
       dob: "",
@@ -432,6 +436,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       middleName: e.middleName,
       babyOf: e.babyOf,
       age: patientAge,
+      ageDay: ageDay,
+      ageMonth: ageMonth,
+      ageYear: ageYear,
       dobInEpoch: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
@@ -714,6 +721,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "Female";
       setGender("Female");
     }
+
     getRegisteredData(patient);
   };
 
@@ -746,6 +754,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
+      setAgeDay(schemaData?.appUserInfo?.ageDay);
+      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
@@ -1548,7 +1559,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                         >
                           Baby of<span className="text-red-700">*</span>
                         </label>
@@ -1794,7 +1805,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  id="dobInEpoch"
+                                  id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -1809,6 +1820,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       moment(e.target.value).unix()
                                     );
                                   }}
+                                  
                                   value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -1846,7 +1858,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  id="dobInEpoch"
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
                                   disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -1862,6 +1875,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       moment(e.target.value).unix()
                                     );
                                   }}
+                                 // onKeyDown={}
                                   value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
