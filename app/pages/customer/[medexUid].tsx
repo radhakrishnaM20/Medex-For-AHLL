@@ -494,7 +494,7 @@ export default function MedexUid() {
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20">
               {
-                medexUser?.deathInfo?.deathDate ? null : (
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   <button
                     type="button"
                     onClick={() =>
@@ -527,7 +527,7 @@ export default function MedexUid() {
                 )
               }
               {
-                medexUser?.deathInfo?.deathDate ? null : (
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   patientDeathButtons?.length > 0 ?
                     patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
                       <button
@@ -574,7 +574,7 @@ export default function MedexUid() {
             </h3>
             <div className="grid grid-cols-4 gap-2">
               {
-                medexUser?.deathInfo?.deathDate ? null :
+                medexUser?.deactivatedInfo?.deactivatedAt ? null :
                   preferenceButtons ? preferenceButtons.map((butons: any) => (
                     <button
                       // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
