@@ -373,7 +373,7 @@ const RetailItemsList = ({
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
         ApiData.status === DiscountStatus.pending ? (
-          <div className="px-4 pb-2">
+          <div className="px-1 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
               className="underline text-blue-800 mr-2 cursor-pointer"
