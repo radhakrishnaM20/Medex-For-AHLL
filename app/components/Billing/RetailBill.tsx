@@ -732,9 +732,7 @@ const RetailBill = () => {
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
-    <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
-    <br />
-    <div style="float: right; margin-right:10px; margin-top:20px">
+   <div style="float: right; margin-right:10px; margin-top:20px">
     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
       border: none;
       color: white;
@@ -758,37 +756,29 @@ const RetailBill = () => {
        margin: 4px 2px;
        cursor: pointer;">Reject</a>
       </div>
+    <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
+    <br />
+    
        <div class="customerInfo">
         <h5 style="font-size:16px">Customer Details:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>Customer Info </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>Customer Identifier(UHID) </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-             <p>: {{customerUhid}} </p>
-           </div>
-         </div>
-        <div style="display:flex; flex-wrap: nowrap;">
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Contact Info </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{customerMobile}}, {{customerEmail}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Address  </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{customerAdress}} </p>
-          </div>
-        </div>
-        <hr>
+        <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+          </tr>
+        </tbody>
+        </table>
         <h5 style="font-size:16px">Additional Information:</h5>
         <table style="width: 100%;">
         <thead>
