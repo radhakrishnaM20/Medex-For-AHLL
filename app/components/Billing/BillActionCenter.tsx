@@ -94,6 +94,7 @@ const BillActionCenter = ({
   emailConfiguration,
   invoiceApiData,
   setInvoiceApiData,
+  itemSelectedForValueTrnasfer
   // fulfillmentData,
   // orderData
 }: any) => {
@@ -1675,6 +1676,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           }
         });
+
+        setValueTransferModal(false)
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
@@ -1695,9 +1698,12 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
           }
         });
+
+        setValueTransferModal(false)
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
+      setValueTransferModal(false)
     }
     console.log(ApiData, "value transfer api");
   };
@@ -1717,15 +1723,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
-      {/* <DownloadPopupEstimate
-      printEstimate={printEstimate}
-      setPrintEstimate={setPrintEstimate}
-      /> */}
-
-      {/* <Invoicepdf
-      printInvoicePdf={printInvoicePdf}
-      setPrintInvoicePdf={setPrintInvoicePdf}
-      /> */}
 
       <AlertMesseages
         open={alertMessageStatus}
@@ -1752,7 +1749,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-secondary-50">
                       <tr>
                         <th
                           scope="col"
@@ -1780,7 +1777,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody className="divide-y divide-gray-200 bg-onPrimary">
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
@@ -1908,21 +1905,21 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               <div
                 className={
                   ApiData?.status === MedexOrderStatus.OPEN
-                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                    ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.PENDING
-                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                    ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                    ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                     : ApiData?.status === MedexOrderStatus.CANCELLED
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                     : ApiData?.status ===
                       MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                     : ApiData?.status ===
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-                    ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                    ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 
-                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                    : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >
                 {ApiData?.status
@@ -1976,7 +1973,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                     name="text"
                     type="text"
                     //required
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
@@ -2005,7 +2002,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                       pointerEvents: "initial",
                     }}
                     type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Save as draft
                   </button>
@@ -2125,7 +2122,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                               >
-                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
                                   {checkoutOptions?.map((option: any) => (
                                     <Listbox.Option
                                       key={option.title}
@@ -2294,7 +2291,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               } */}
 
               {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.payments ? (
+              ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2390,7 +2387,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           ) : null}
 
           {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
-              {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+              {ApiData?.status === MedexOrderStatus.CLOSED && itemSelectedForValueTrnasfer &&  ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
                       
                 <button
