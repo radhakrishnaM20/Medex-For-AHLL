@@ -171,7 +171,8 @@ const BillAddItem = ({
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,
-          taxInfo: items?.sku?.taxGroup?.taxGroupId,
+          taxGroupInfo:{ taxGroupId:items?.sku?.taxGroup?.taxGroupId,
+            taxGroupName:items?.sku?.taxGroup?.taxGroupName},
         };
 
         setApiSchemaData(apiData);

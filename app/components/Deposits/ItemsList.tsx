@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import DepositPackageSlider from "./DepositPackageSlider";
 import { DepositStatus } from "../../models/MedexOrder";
+import iamService from "../../services/iam.service";
+import TaxModel from "../Billing/TaxModal"
+import ConsultationForm from "../Billing/ConsultationForm";
 
 const ItemsList = ({
   tableItemData,
@@ -16,6 +19,12 @@ const ItemsList = ({
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
 
   const [sliderInclusions, setSliderInclusions] = useState([]);
+  const [open, setopen] = useState(false);
+  const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+
+  const openTaxModal = () => {
+    setopen(true);
+  };
 
   console.log(hidecancel, "hidecancel");
 
@@ -84,14 +93,80 @@ const ItemsList = ({
       });
     }
   };
+const getTaxData=async()=>{
+  if(tableItemData.length>0){
+    console.log("calling in condition")
+    let tempTableItemData=[...tableItemData]
+    const taxGroups=(await iamService.getTaxGroups())?.data?.taxGroups
+
+    console.log(taxGroups,"tax groups form iam")
+    
+          if(tempTableItemData[0].itemType==='package'){
+            let totalPackageTaxAmount = 0;
+            let totalPackageNetAmount = 0;
+
+            tempTableItemData[0].inclusions?.map((inc:any)=>{
+              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              totalPackageTaxAmount += taxAmount;
+              totalPackageNetAmount += taxAmount + inc.price;
+              tempTableItemData[0].taxGroup=taxGroup
+              tempTableItemData[0].taxAmount = totalPackageTaxAmount;
+              console.log(totalPackageNetAmount,totalPackageTaxAmount,"tax in inclusion")
+            })
+          }else{
+            const { taxAmount, taxGroup } = getTaxAmount(
+              tempTableItemData[0],
+              taxGroups
+            );
+              tempTableItemData[0].taxAmount=taxAmount
+              tempTableItemData[0].netValue=tempTableItemData[0].price+taxAmount
+              tempTableItemData[0].taxGroup=taxGroup
+              setTableItemData(tempTableItemData)
+              console.log(taxAmount,"tax amount calculatin")
+          }
+  }
+}
+
   useEffect(() => {
+    getTaxData()
+    console.log("calling in useEffect")
+    console.log("api data in useEffect ",tableItemData)
     if (ApiData?.skus) {
       ApiData.skus = tableItemData;
 
       setApiSchemaData(ApiData);
       console.log(tableItemData, "use effect table item data");
     }
-  }, [tableItemData]);
+  }, [tableItemData.length]);
+
+  const getTaxAmount = (contest: any, taxGroups: any) => {
+    console.log("getting in tax func")
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    console.log({ taxGroup });
+    console.log(totalTaxPer, "checking discount");
+    console.log(
+      contest?.priceAfterDiscount,
+      //  * (totalTaxPer / 100)
+      "getting tax amount"
+    );
+    return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount>=0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
+
+      taxGroup,
+    };
+  };
 
   console.log(tableItemData, "table item data out func");
 
@@ -201,6 +276,18 @@ const ItemsList = ({
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       PRICE
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      TAX
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      NET VALUE
                     </th>
                     {isEditable && (
                       <th
@@ -386,6 +473,32 @@ const ItemsList = ({
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                           </td>
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                           <div className=" flex">
+                            {Math.round(Number(contest?.taxAmount?contest.taxAmount:0))}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-3.5 w-3.5 ml-1"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              onClick={() => {
+                                openTaxModal();
+                                setSelectedTaxGroup(contest?.taxGroup);
+                              }}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                           </div>
+                          </td>
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {Math.round(Number(contest.netValue))}
+                          </td>
 
                           {/* <td
                             className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
@@ -477,6 +590,9 @@ const ItemsList = ({
         apiData={ApiData}
         // depositId={depositId}
       ></DepositPackageSlider>
+
+      <TaxModel open={open} setOpen={setopen} taxGroup={selectedTaxGroup}  />
+
       {/* <Slider
         show={show}
         setShow={setShow}
