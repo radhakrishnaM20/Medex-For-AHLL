@@ -28,6 +28,7 @@ const CorporateItemsList = ({
   isDiscountEnabled,
   cancelledItems,
   setCancelledItems,
+  setItemSelectedForValueTransfer,
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -465,6 +466,7 @@ const CorporateItemsList = ({
       })
     }
     setMappedItems(tempTableItemData)
+    setItemSelectedForValueTransfer(true)
     console.log(tempTableItemData,"data in getValueTransferredPackage")
   }
   return (
@@ -620,7 +622,7 @@ const CorporateItemsList = ({
                         Actions
                       </th>
                     )}
-                    {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ) &&  ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
                     <th
                     colSpan={2}
@@ -1108,11 +1110,13 @@ const CorporateItemsList = ({
 
 
                           }
-                          {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING )&&  ApiData?.orderType ===
                           MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
                           <td className="pl-4 items-center">
                             <input id="default-radio-1" type="radio" value="" name="default-radio" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
+                              defaultChecked={contest.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
                               onChange={(e)=>getValueTransferredPackage(e,contest)}
+                              disabled={disable ||  ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING }
                             />
                           </td>
                           :null}
