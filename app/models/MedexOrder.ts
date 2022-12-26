@@ -5,6 +5,9 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
+export class MedexUserAccess{
+  static DEATH_UPDATE="death_update"
+}
 
 export class MedexOrderStatus {
   static NEW = "New Visit";
@@ -77,6 +80,11 @@ export class DiscountApplyingAs {
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
 }
 
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+}
+
 export class DiscountStatus {
   static pending = "Discount_Pending";
   static approved = "Approved";
@@ -128,5 +136,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      return "Pending Approval";
   }
 }

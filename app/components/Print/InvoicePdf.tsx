@@ -264,7 +264,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className="m-2 pl-3 bg-onPrimary">
         <div className="flex justify-between">
           <img
             className="h-32 lg:-ml-16"
@@ -518,7 +518,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? (Math.floor(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
+                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
                         : "--"}
                     </td>
                     {ordersData?.orderType ===

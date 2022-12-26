@@ -7,7 +7,7 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
 
     return (
         <div>
-            <div className="w-full h-10" style={{ backgroundColor: "#f3f4f6" }}>
+            <div className="w-full bg-secondary-50 h-10">
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                     <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
                         Additional Info:
@@ -59,7 +59,7 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                                         </dt>
                                         <div className="p ">
                                             <table className="">
-                                                <tbody className="divide-y divide-gray-200 bg-white">
+                                                <tbody className="divide-y divide-gray-200 bg-onPrimary">
                                                     {apiSchemaData?.sponsorInfo?.emiDocuments?.map((uploadedFile: any) => (
                                                         <tr key={uploadedFile?.documentName}>
                                                             {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">

@@ -6,29 +6,29 @@ function ViewCorporatePackageItems({ inclusions }: any) {
     <div>
       <div className="w-52">
         <table className="w-full divide-y  divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-secondary-50">
             <tr>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider flex"
               >
                 Service Group
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider"
               >
                 Service Sub-Group Name
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider"
               >
                 Item Name
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider"
               >
                 Service Type
               </th>

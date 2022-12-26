@@ -79,6 +79,7 @@ const CorporateBill = () => {
   const [preferenceResponse, setPreferenceResponse] = useState([]);
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
 
   let estimateRoutingStatus = false;
 
@@ -961,6 +962,7 @@ const CorporateBill = () => {
             setInvoiceApiData={setInvoiceApiData}
             setTableItemData={setTableItemData}
             setDocumentsRequired={setDocumentsRequired}
+            itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1015,6 +1017,7 @@ const CorporateBill = () => {
                   setMappedItems={setMappedItems}
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
+                  setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
                 />
               </div>
               <div>
