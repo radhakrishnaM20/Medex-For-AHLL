@@ -100,30 +100,50 @@ const getTaxData=async()=>{
     const taxGroups=(await iamService.getTaxGroups())?.data?.taxGroups
 
     console.log(taxGroups,"tax groups form iam")
+  
+            tempTableItemData?.map((data:any)=>{
+              if (data?.itemType == "package") {
+                let totalPackageTaxAmount = 0,
+                  totalPackageNetAmount = 0;
     
-          if(tempTableItemData[0].itemType==='package'){
-            let totalPackageTaxAmount = 0;
-            let totalPackageNetAmount = 0;
+                data.inclusions.map((inc: any) => {
+                  console.log(inc, "inc data for inclusion");
+                  const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+                  console.log({ taxAmount, taxGroup }, `getTaxAmount`);
+                  totalPackageTaxAmount += taxAmount;
+                  totalPackageNetAmount += taxAmount + inc.skuPrice;
+    
+                  data.taxGroup = taxGroup;
+                 console.log(totalPackageNetAmount,totalPackageTaxAmount,"getting total amount dor rax")
+                  
+                });
+    
+                data.taxAmount = totalPackageTaxAmount;
+                data.netValue=totalPackageNetAmount
 
-            tempTableItemData[0].inclusions?.map((inc:any)=>{
-              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += taxAmount + inc.price;
-              tempTableItemData[0].taxGroup=taxGroup
-              tempTableItemData[0].taxAmount = totalPackageTaxAmount;
-              console.log(totalPackageNetAmount,totalPackageTaxAmount,"tax in inclusion")
-            })
-          }else{
-            const { taxAmount, taxGroup } = getTaxAmount(
-              tempTableItemData[0],
-              taxGroups
-            );
-              tempTableItemData[0].taxAmount=taxAmount
-              tempTableItemData[0].netValue=tempTableItemData[0].price+taxAmount
-              tempTableItemData[0].taxGroup=taxGroup
+
+              }  
+              else{
+                const { taxAmount, taxGroup } = getTaxAmount(
+                  data,
+                  taxGroups
+                );
+                  data.taxAmount=taxAmount
+                  data.netValue=data.price+taxAmount
+                  data.taxGroup=taxGroup
+                  console.log(taxAmount,"tax amount calculatin")
+              }
               setTableItemData(tempTableItemData)
-              console.log(taxAmount,"tax amount calculatin")
-          }
+            })
+            // data.inclusions?.map((inc:any)=>{
+            //   const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+            //   totalPackageTaxAmount += taxAmount;
+            //   totalPackageNetAmount += taxAmount + inc.price;
+            //   tempTableItemData[0].taxGroup=taxGroup
+            //   tempTableItemData[0].taxAmount = totalPackageTaxAmount;
+            //   console.log(totalPackageNetAmount,totalPackageTaxAmount,taxAmount,"tax in inclusion")
+            // })
+            
   }
 }
 
@@ -140,30 +160,21 @@ const getTaxData=async()=>{
   }, [tableItemData.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log("getting in tax func")
+    console.log(contest,"contest comming in getTaxs")
     const taxGroup = taxGroups.find(
-      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+      (group: any) => group?.taxGroupId === contest?.taxGroup?.taxGroupId
     );
+
+    console.log(taxGroup,"tax group info")
 
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log({ taxGroup });
-    console.log(totalTaxPer, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount,
-      //  * (totalTaxPer / 100)
-      "getting tax amount"
-    );
+    console.log(totalTaxPer,"total tax percentage")
+    console.log((contest?.price?contest?.price:contest?.skuPrice) * (totalTaxPer / 100),taxGroup,"total tax percentage")
     return {
-      taxAfterDiscount:
-        (contest?.priceAfterDiscount>=0
-          ? contest?.priceAfterDiscount
-          : contest?.price) *
-        (totalTaxPer / 100),
-      taxAmount: contest?.price * (totalTaxPer / 100),
-
+      taxAmount: (contest?.price?contest?.price:contest?.skuPrice )* (totalTaxPer / 100),
       taxGroup,
     };
   };
