@@ -4,6 +4,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ValueTransferItemStatus,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
@@ -28,6 +29,7 @@ const CorporateItemsList = ({
   isDiscountEnabled,
   cancelledItems,
   setCancelledItems,
+  setItemSelectedForValueTransfer,
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -453,6 +455,22 @@ const CorporateItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+
+  const getValueTransferredPackage=(e:any,contest:any)=>{
+    let tempTableItemData=[...mappedItems]
+    if(e.target.checked){
+      tempTableItemData.map((item:any)=>{
+        if(item.itemId===contest.itemId){
+          item.valueTransfer=ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+        }else if(item.itemId!==contest.itemId){
+          delete item?.valueTransfer
+        }
+      })
+    }
+    setMappedItems(tempTableItemData)
+    setItemSelectedForValueTransfer(true)
+    console.log(tempTableItemData,"data in getValueTransferredPackage")
+  }
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -614,6 +632,16 @@ const CorporateItemsList = ({
                         Actions
                       </th>
                     )}
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ) &&  ApiData?.orderType ===
+                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
+                    <th
+                    colSpan={2}
+                    scope="col"
+                    className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                  >
+                    Value Transfer
+                  </th>
+                    :null}
                     <th></th>
                   </tr>
                 </thead>
@@ -659,18 +687,18 @@ const CorporateItemsList = ({
                               : ""
                           }
                         >
-                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {idx + 1}
                           </td>
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
-                          ApiData?.orderType ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               <div>
                                 {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider(contest)}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                    className="underline text-secondary-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
                                   </a>
@@ -679,26 +707,27 @@ const CorporateItemsList = ({
                                 )}
                               </div>
                             </td>
-                          ) : null}
-                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              <div>
-                                {contest.inclusions &&
-                                contest?.customAttributes ? (
-                                  <a
-                                    onClick={(e) => showCustomSlider(contest)}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
-                                  >
-                                    {contest?.itemName}
-                                  </a>
-                                ) : (
-                                  contest?.itemName
-                                )}
-                              </div>
-                            </td>
-                          ) : null}
+                          ) : null }
+                          {
+                            MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                              <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                <div>
+
+                                  {contest.inclusions && contest?.customAttributes ? (
+                                    <a
+                                      onClick={(e) => showCustomSlider(contest)}
+                                      className="underline text-secondary-700 mt-2 mr-2 cursor-pointer capitalize"
+                                    >
+                                      {contest?.itemName}
+                                    </a>
+                                  ) : (
+                                    contest?.itemName
+                                  )}
+                                </div>
+                              </td>
+                            ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.itemName}
                             </td>
                           ) : null}
@@ -715,7 +744,7 @@ const CorporateItemsList = ({
                           ) : null} */}
 
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
                           ) : null}
@@ -1047,9 +1076,9 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : (
+                            ) : 
                               <div className="bg-gray-100"></div>
-                            )
+                            
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
@@ -1093,7 +1122,19 @@ const CorporateItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
+                          
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING )&&  ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
+                          <td className="pl-4 items-center">
+                            <input id="default-radio-1" type="radio" value="" name="default-radio" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
+                              defaultChecked={contest.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
+                              onChange={(e)=>getValueTransferredPackage(e,contest)}
+                              disabled={disable ||  ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING }
+                            />
+                          </td>
+                          :null}
                         </tr>
+                        
                       );
                     })
                   ) : (
@@ -1109,23 +1150,24 @@ const CorporateItemsList = ({
           </div>
         </div>
       </div>
-      {ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
-        <div className="flex flex-col border p-4">
-          <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-              <div className="shadow overflow-hidden border-b border-gray-200 ">
-                <h1 className="pl-5 pr-5 pb-5  block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                  Modified Line Items
-                </h1>
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-background">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        SL. NO
-                      </th>
+{  ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? 
+
+<div className="flex flex-col border p-4">
+        <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+            <div className="shadow overflow-hidden border-b border-gray-200 ">
+              <h1 className="pl-5 pr-5 pb-5  block text-md font-large text-gray-800 sm:mt-px sm:pt-4">Package requested for Value Transfer</h1>
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-background">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      SL. NO
+                    </th>
+
+                    
 
                       {ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -1148,121 +1190,123 @@ const CorporateItemsList = ({
 
                       {ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          ITEM Details
-                        </th>
-                      )}
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        ITEM Details
+                      </th>
+                    )}
 
-                      {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          Rate Card
-                        </th>
-                      ) : null}
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        Item Status
-                      </th>
-                      {ApiData?.orderType === MedexOrderType.CUSTOM ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          Maximum UnitPrice
-                        </th>
-                      ) : null}
 
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        UNIT PRICE
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        QUANTITY
-                      </th>
-                      {isDiscountEnabled ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          DISCOUNT
-                        </th>
-                      ) : null}
 
+                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Gross VALUE
+                        Rate Card
                       </th>
-                      {isDiscountEnabled ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          Discounted Gross Value
-                        </th>
-                      ) : null}
+                    ) : null}
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      Item Status
+                    </th>
+                    {ApiData?.orderType === MedexOrderType.CUSTOM ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Maximum UnitPrice
+                      </th>
+                    ) : null}
 
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      UNIT PRICE
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      QUANTITY
+                    </th>
+                    {isDiscountEnabled ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        TAX AMOUNT
+                        DISCOUNT
                       </th>
-                      {ApiData?.orderType ===
+                    ) : null}
+
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      Gross VALUE
+                    </th>
+                    {isDiscountEnabled ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Discounted Gross Value
+                      </th>
+                    ) : null}
+
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      TAX AMOUNT
+                    </th>
+                    {ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          Sponsored Amount (Percent)
-                        </th>
-                      ) : null}
-
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        NET VALUE
+                        Sponsored Amount (Percent)
                       </th>
-                      {(ApiData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT &&
-                        ApiData?.status === MedexOrderStatus.OPEN) ||
-                      (ApiData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT &&
-                        ApiData?.status === MedexOrderStatus.NEW) ? (
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          To Pay
-                        </th>
-                      ) : null}
+                    ) : null}
 
-                      {isEditable && (
-                        <th
-                          colSpan={2}
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          Actions
-                        </th>
-                      )}
-                      <th></th>
-                    </tr>
-                  </thead>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      NET VALUE
+                    </th>
+                    {(ApiData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT &&
+                      ApiData?.status === MedexOrderStatus.OPEN) ||
+                      (ApiData?.orderType ===
+                        MedexOrderType.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.NEW) ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        To Pay
+                      </th>
+                    ) : null}
+
+                    {isEditable && (
+                      <th
+                        colSpan={2}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Actions
+                      </th>
+                    )}
+                    <th></th>
+                  </tr>
+                </thead>
+                
                   <tbody className="bg-onPrimary divide-y divide-gray-200">
                     {console.log(
                       ApiData?.valueTransferInfo?.lineItems,
@@ -1783,7 +1827,7 @@ const CorporateItemsList = ({
             </div>
           </div>
         </div>
-      ) : null}
+      : null}
 
       <Slider
         show={show}
@@ -1807,6 +1851,7 @@ const CorporateItemsList = ({
           customAttributes={customAttributes}
         />
       ) : null}
+      
        <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}

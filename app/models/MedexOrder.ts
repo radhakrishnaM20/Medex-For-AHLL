@@ -5,6 +5,9 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
+export class MedexUserAccess{
+  static DEATH_UPDATE="death_update"
+}
 
 export class MedexOrderStatus {
   static NEW = "New Visit";
@@ -21,11 +24,17 @@ export class MedexOrderStatus {
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
 }
-
+export class MedexOrdertransactionType {
+  static CASH = 'cash';
+  static PHONEPAY = 'phonePay';
+  static GPAY = 'gpay';
+  static RAZORPAY = 'razorPay';
+  static PINELABS = 'pineLabs'
+}
 export class MedexRegistrationStatus {
-  static COLLECTED='COLLECTED';
-  static NOT_REQUIRED='NOT_REQUIRED';
-  static PENDING_PAYMENT='PENDING_PAYMENT'
+  static COLLECTED = 'COLLECTED';
+  static NOT_REQUIRED = 'NOT_REQUIRED';
+  static PENDING_PAYMENT = 'PENDING_PAYMENT'
 }
 
 export class MedexFulfillmentStatus {
@@ -33,7 +42,7 @@ export class MedexFulfillmentStatus {
   static INPROGRESS = "in_progress";
   static FULFILLED = "fulfilled";
   static CANCELLED = "cancelled";
-  
+
 }
 
 export enum LineItemStatus {
@@ -47,7 +56,7 @@ export enum RefundMode {
   CASH = 'cash',
   WALLET = 'wallet',
   BANK_TRANSFER = 'bank_transfer',
-  UPI ="upi"
+  UPI = "upi"
 }
 
 export class DepositStatus {
@@ -69,6 +78,11 @@ export class DiscountApplyingAs {
   static Referral = "REFERAL_DISCOUNT";
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+}
+
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
 }
 
 export class DiscountStatus {
@@ -93,8 +107,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
       return "Retail";
     case MedexOrderType.CORPORATE_AGREEMENT:
       return "Sponsored";
-      case MedexOrderType.LEADS:
-        return "Create lead";
+    case MedexOrderType.LEADS:
+      return "Create lead";
   }
 }
 
@@ -122,5 +136,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      return "Pending Approval";
   }
 }
