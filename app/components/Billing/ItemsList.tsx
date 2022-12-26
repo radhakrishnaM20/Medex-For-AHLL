@@ -22,6 +22,7 @@ const ItemsList = ({
   isDiscountEnabled,
   cancelledItems,
   setCancelledItems,
+  setItemSelectedForValueTransfer,
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -197,6 +198,7 @@ const ItemsList = ({
           setMappedItems={setMappedItems}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
         />
       ) : (
         ""

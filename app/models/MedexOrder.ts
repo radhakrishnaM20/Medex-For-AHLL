@@ -80,6 +80,11 @@ export class DiscountApplyingAs {
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
 }
 
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+}
+
 export class DiscountStatus {
   static pending = "Discount_Pending";
   static approved = "Approved";
