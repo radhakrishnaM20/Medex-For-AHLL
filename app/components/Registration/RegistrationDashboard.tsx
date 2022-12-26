@@ -9,6 +9,8 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import { DocumentTextIcon } from "@heroicons/react/outline";
+
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
@@ -1470,7 +1472,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   </div>
   <div class="row">
     <div class="col-md-12">
-       <canvas id="sig-canvas" width="250" height="50">
+       <canvas id="sig-canvas" width="250" height="100">
          Get a better browser, bro.
        </canvas>
      </div>
@@ -4304,6 +4306,10 @@ if(e.target.checked){
                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                           </svg>
                           <span className="px-4 text-sm">Add Documents</span>
+
+
+
+
                           <input
                             type="file"
                             className="hidden"
@@ -4498,9 +4504,10 @@ defaultChecked={disabled}
 
 
 </div>
+
 <div className="float-right">
            <div className="flex mt-4">
-             <PaperClipIcon
+             <DocumentTextIcon
                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                aria-hidden="true"
              />
