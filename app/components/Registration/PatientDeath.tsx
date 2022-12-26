@@ -25,7 +25,7 @@ const PatientDeath = () => {
     } = useForm();
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [value, setValue] = useState<Dayjs | null>();//dayjs(new Date())
+    const [value, setValue] = useState<Dayjs | null>(null);//dayjs(new Date())
     const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "",isApproximate:false });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
@@ -134,7 +134,7 @@ const PatientDeath = () => {
     }
 
     const updatePatientDeath = async (e: any) => {
-        alert(e);
+        // alert(e);
         console.log(e,"EEE");
         setLoading(true);
         if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
@@ -194,6 +194,7 @@ const PatientDeath = () => {
                                                         maxDate={new Date().toISOString().split("T")[0]}
                                                         renderInput={(props) => <TextField {...props} />}
                                                         label="Death Date *"
+                                                        openTo="year"
                                                         value={value}
                                                         onChange={(newValue) => {
                                                             dateHandler(newValue)
@@ -375,6 +376,11 @@ const PatientDeath = () => {
                                                 // pattern="/^[0-9]*$/"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
+                                                onKeyPress={(event) => {
+                                                    if (!/[0-9]/.test(event.key)) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                 onChange={(e) => {
                                                     setPatientDeath({ ...patientDeath, mobileNo: e.target.value });
                                                      field.onChange(
