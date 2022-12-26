@@ -76,7 +76,7 @@ const Openorders = ({ medexUserId }: any) => {
         <div className="h-screen overflow-y-scroll px-2 py-5 sm:px-3">
           <div className="h-screen overflow-y-scroll md:rounded-lg -mt-[17px]">
             <table className="w-full divide-y divide-gray-200 bg-white shadow ring-1 ring-black ring-opacity-5">
-              <thead className="bg-gray-100">
+              <thead className="table-fixed bg-gray-100">
               <tr>
                 <th
                     scope="col"
@@ -122,15 +122,15 @@ const Openorders = ({ medexUserId }: any) => {
                 </th>
               </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-200 bg-white">
               {Orderslist.sort()?.map(
                   (OpenOrdersData: any, idx: any) => (
                       <tr key={idx}>
                         <>
-                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-900">
+                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                             {idx + 1}
                           </td>
-                          <td className="text-left px-6 py-4 w-20 text-sm font-medium text-gray-900 whitespace-nowrap">
+                          <td className="text-left px-6 py-4 w-20 text-sm font-medium text-gray-500 whitespace-nowrap">
                             <div className="flex space-x-2">
                               <div>
                                 {dateNew(OpenOrdersData?.metaInfo?.createdAt)}
@@ -146,24 +146,24 @@ const Openorders = ({ medexUserId }: any) => {
                               </div>
                             </div>
                           </td>
-                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-900">
+                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                             {OpenOrdersData?.orderDisplayId}
                           </td>
-                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-900">
+                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                             {OpenOrdersData?.totalAmount}
                           </td>
-                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-900">
+                          <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                             {medexOrderTypeDisplayName(OpenOrdersData.orderType)}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-center w-20 px-14 py-4 whitespace-nowrap text-sm text-gray-500">
                             <p
                                 className={
                                   OpenOrdersData.status ===
                                   MedexOrderStatus.OPEN
-                                      ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                      ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-md font-medium bg-green-100 rounded-full"
                                       : OpenOrdersData.status ===
                                       MedexOrderStatus.CLOSED
-                                          ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-md font-medium bg-blue-100 rounded-full"
+                                          ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-md  font-medium bg-blue-100 rounded-full"
                                           : "flex-shrink-0 px-2 py-0.5 text-red-800 text-md font-medium bg-red-200 rounded-full"
                                 }
                             >

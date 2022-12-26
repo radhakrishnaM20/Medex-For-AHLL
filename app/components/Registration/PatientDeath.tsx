@@ -26,7 +26,7 @@ const PatientDeath = () => {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [value, setValue] = useState<Dayjs | null>(null);//dayjs(new Date())
-    const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "",isApproximate:false });
+    const [patientDeath, setPatientDeath] = useState<any>({ deactivateType: "", remarks: "", documents: [], deactivatedAt: "", deathInEpoch: "", reason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "", isApproximate: false });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
     const [deathReasons, setDeathReasons] = useState([]);
@@ -35,7 +35,7 @@ const PatientDeath = () => {
     const [deathDateValue, onChange] = useState(new Date());
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-    
+
     var dateValue: any;
 
     const uploadDeathDocuments = async (event: any) => {
@@ -58,8 +58,12 @@ const PatientDeath = () => {
         };
         const uploadResult = await blobService.uploadBlob(data);
         const result = JSON.parse(JSON.stringify(uploadResult));
-
-        setPatientDeath({ ...patientDeath, deathCertificate: result?.data?.data?.extraInfo?.fileOriginalName, deathCerificateUrl: result?.data?.data?.blobUrl })
+        let docSchema = {
+            name: result?.data?.data?.extraInfo?.fileOriginalName,
+            url: result?.data?.data?.blobUrl
+        }
+        patientDeath.documents.push(docSchema);
+        setPatientDeath(patientDeath);
         console.log(patientDeath, result, "patientDeath");
         setLoading(false);
         if (result?.data?.data?.blobUrl === '' || result?.data?.data?.blobUrl === undefined || result?.data?.data?.blobUrl === null) {
@@ -103,20 +107,20 @@ const PatientDeath = () => {
     }
 
     function checkIsApproximate(e: any) {
-        setPatientDeath({...patientDeath,isApproximate: e.target.checked});
+        setPatientDeath({ ...patientDeath, isApproximate: e.target.checked });
     }
-    const onChangeMobileNo=async(e:any)=>{
+    const onChangeMobileNo = async (e: any) => {
         var regex = /^[0-9]*$/;
         let isValid = regex.test(e);
-    
+
         if (isValid === true) {
             setPatientDeath({ ...patientDeath, mobileNo: e });
         }
         else {
-            setPatientDeath({ ...patientDeath, mobileNo:'' });
+            setPatientDeath({ ...patientDeath, mobileNo: '' });
             setAlertMessage("Please Enter Numeric Values Only");
             setAlertMessageStatus(true);
-          }
+        }
     }
 
     useEffect(() => {
@@ -126,7 +130,7 @@ const PatientDeath = () => {
         getMinutes();
     }, [])
 
-    function cancelEvent(){
+    function cancelEvent() {
         router.push(`/customer/${patientDeath?.medexUID}`);
         // setPatientDeath({...patientDeath, remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "", deathReason: "", reportedBy: "", mobileNo: "", address: "", relation: "",isApproximate:false })
         // alert('cancelled');
@@ -135,20 +139,47 @@ const PatientDeath = () => {
 
     const updatePatientDeath = async (e: any) => {
         // alert(e);
-        console.log(e,"EEE");
+        console.log(e, "EEE");
         setLoading(true);
-        if(patientDeath?.deathInEpoch===""||patientDeath?.deathInEpoch===null||patientDeath?.deathInEpoch===undefined){
+        if (patientDeath?.deactivateType === null || patientDeath?.deactivateType === undefined || patientDeath?.deactivateType === "") {
+            setAlertMessage("Please Select Deactivate Type");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if (patientDeath?.deathInEpoch === "" || patientDeath?.deathInEpoch === null || patientDeath?.deathInEpoch === undefined) {
             setAlertMessage("Please Select Death Date");
             setAlertMessageStatus(true);
+            setLoading(false);
+            return;
         }
-        else{
+        else if (patientDeath?.deathReason === null || patientDeath?.deathReason === undefined || patientDeath?.deathReason === "") {
+            setAlertMessage("Please Select Death Reason");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if (patientDeath?.reportedBy === null || patientDeath?.reportedBy === undefined || patientDeath?.reportedBy === "") {
+            setAlertMessage("Please Enter Reported By");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if (patientDeath?.mobileNo === null || patientDeath?.mobileNo === undefined || patientDeath?.mobileNo === "") {
+            setAlertMessage("Please Enter Mobile No");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else {
             const patientDeathSchema = {
                 appId: patientDeath?.appId,
                 appUserId: patientDeath?.appUserId,
                 medexUID: patientDeath?.medexUID,
-                deathInfo: {
-                    deathDate: patientDeath?.deathInEpoch,
-                    deathReason: patientDeath?.deathReason,
+                deactivatedInfo: {
+                    type: patientDeath?.deactiveType,
+                    deactivatedAt: patientDeath?.deathInEpoch,
+                    reason: patientDeath?.deathReason,
                     remarks: patientDeath?.remarks,
                     reportedBy: {
                         name: patientDeath?.reportedBy,
@@ -156,18 +187,18 @@ const PatientDeath = () => {
                         address: patientDeath?.address,
                         relation: patientDeath?.relation
                     },
-                    isApproximate:patientDeath?.isApproximate,
-                    deathCertificate: patientDeath?.deathCerificateUrl,
+                    isApproximate: patientDeath?.isApproximate,
+                    documents: patientDeath?.documents,
                 }
             }
             console.log(patientDeathSchema, 'patientDeathSchema');
             const addUser = await usersService.addUser(patientDeathSchema);
-            console.log(addUser,"addUser");
-            if(addUser?.appId===""||addUser?.appId===null||addUser?.appId===undefined){
+            console.log(addUser, "addUser");
+            if (addUser?.appId === "" || addUser?.appId === null || addUser?.appId === undefined) {
                 setAlertMessage("Death Information Is Failed To Update.Please Try Again Once.");
                 setAlertMessageStatus(true);
             }
-            else{
+            else {
                 setAlertMessage("Death Information Updated Successfully.");
                 setAlertMessageStatus(true);
             }
@@ -185,6 +216,42 @@ const PatientDeath = () => {
                     <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                         <div className="mt-5 md:col-span-1 md:mt-0">
                             <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                    <label
+                                        htmlFor="deactivateType"
+                                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                    >
+                                        Deactivate Type<span className="text-red-700">*</span>
+                                    </label>
+                                    <Controller
+                                        render={({ field }) => (
+                                            <select
+                                                {...field}
+                                                id="deactivateType"
+                                                name="deactivateType"
+                                                autoComplete="deactivateType"
+                                                onChange={(e) => {
+                                                    setPatientDeath({ ...patientDeath, deactivateType: e.target.value }); field.onChange(
+                                                        e.target.value
+                                                    );
+                                                }}
+                                                className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                            >
+                                                <option value="">SELECT</option>
+                                                <option value="Death">Death</option>
+                                                <option value="Others">Others</option>
+                                            </select>
+                                        )}
+                                        name="deactivateType"
+                                        control={control}
+                                        rules={{ required: true }}
+                                    />
+                                    {errors.deactivateType && errors.deactivateType.type === "required" && (
+                                        <p role="alert" className="text-red-500 text-sm pt-3">
+                                            Deactivate Type is required
+                                        </p>
+                                    )}
+                                </div>
                                 <div className="relative col-span-6 sm:col-span-3 px-3 py-2 shadow-sm ">
                                     <div>
                                         <Controller
@@ -193,7 +260,7 @@ const PatientDeath = () => {
                                                     <DateTimePicker
                                                         maxDate={new Date().toISOString().split("T")[0]}
                                                         renderInput={(props) => <TextField {...props} />}
-                                                        label="Death Date *"
+                                                        label="Deactive Date *"
                                                         openTo="year"
                                                         value={value}
                                                         onChange={(newValue) => {
@@ -202,48 +269,17 @@ const PatientDeath = () => {
                                                     />
                                                 </LocalizationProvider>
                                             )}
-                                            name="deathDate"
+                                            name="deactivateAt"
                                             control={control}
                                             rules={{ required: true }}
                                         />
 
-                                        {(errors.deathInEpoch===null||errors.deathInEpoch) && errors.deathInEpoch.type === "required" && (
+                                        {((errors.deathInEpoch) && errors.deathInEpoch?.type === "required") && (
                                             <p role="alert" className="text-red-500 text-sm pt-3">
-                                                death Date is required
+                                                deactive Date is required
                                             </p>
                                         )}
                                     </div>
-
-                                    {/* <Controller
-                                        render={({ field }) => (
-                                            <input
-                                                {...field}
-                                                type="date"
-                                                name="deathInEpoch"
-                                                id="deathInEpoch"
-                                                max={new Date().toISOString().split("T")[0]}
-
-                                                onChange={(e) => {
-                                                    setPatientDeath({
-                                                        ...patientDeath,
-                                                        deathDate: e.target.value,
-                                                        deathInEpoch: moment(
-                                                            e.target.value
-                                                        ).unix(),
-                                                    });
-                                                    field.onChange(
-                                                        moment(e.target.value).unix()
-                                                    );
-                                                }}
-                                                value={dateValue}
-                                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                            />
-                                        )}
-                                        name="deathInEpoch"
-                                        control={control}
-                                        rules={{ required: true }}
-                                    /> */}
-
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
@@ -284,7 +320,12 @@ const PatientDeath = () => {
                                         </p>
                                     )}
                                 </div>
-                                <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                
+                            </div>
+                        </div>
+                        <div className="mt-5 md:col-span-1 md:mt-0">
+                            <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
                                         htmlFor="remarks"
                                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -316,10 +357,6 @@ const PatientDeath = () => {
                                         rules={{ required: false }}
                                     />
                                 </div>
-                            </div>
-                        </div>
-                        <div className="mt-5 md:col-span-1 md:mt-0">
-                            <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
                                         htmlFor="reportedBy"
@@ -373,17 +410,17 @@ const PatientDeath = () => {
                                                 id="mobileNo"
                                                 type="text"
                                                 maxLength={10}
-                                                // pattern="/^[0-9]*$/"
+                                                // pattern="[0-9]*"
                                                 name="mobileNo"
                                                 autoComplete="mobileNo"
                                                 onKeyPress={(event) => {
                                                     if (!/[0-9]/.test(event.key)) {
-                                                      event.preventDefault();
+                                                        event.preventDefault();
                                                     }
-                                                  }}
+                                                }}
                                                 onChange={(e) => {
                                                     setPatientDeath({ ...patientDeath, mobileNo: e.target.value });
-                                                     field.onChange(
+                                                    field.onChange(
                                                         e.target.value
                                                     );
                                                 }}

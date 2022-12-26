@@ -118,62 +118,62 @@ export default function MedexUid() {
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
-    const medexUser = await usersService.getMedexUser(medexUID);
-    console.log(medexUser, "mdexUserData");
-    setMedexUser(medexUser);
+    const medexUserData = await usersService.getMedexUser(medexUID);
+    console.log(medexUserData, "mdexUserData");
+    setMedexUser(medexUserData);
 
-    if (medexUser?.employerInfo?.employerId) {
+    if (medexUserData?.employerInfo?.employerId) {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     } else {
       SetOtype(MedexOrderType.RETAIL);
     }
 
-    console.log(medexUser, "medexUser?.appUserId");
-    SetAppUserId(medexUser?.appUserId);
-    SetAppUserDisplayId(medexUser?.appUserDisplayId);
-    SetMedexUID(medexUser?.medexUID);
-    SetPTitle(medexUser?.appUserInfo?.title);
-    setName(medexUser?.appUserInfo?.babyOf)
-    SetFname(medexUser?.appUserInfo?.firstName);
-    SetMname(medexUser?.appUserInfo?.middleName);
-    SetLname(medexUser?.appUserInfo?.lastName);
-    SetDob(medexUser?.appUserInfo?.dobInEpoch);
-    SetGender(medexUser?.appUserInfo?.gender);
-    SetMnumber(medexUser?.appUserInfo?.mobileNumber);
-    console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`);
-    SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
-    SetKinname(medexUser?.appUserInfo?.personalInfo?.relativeName);
-    SetKinrelation(medexUser?.appUserInfo?.personalInfo?.relationType);
-    SetAddress(medexUser?.appUserInfo?.temporaryAddress?.address);
-    SetArea(medexUser?.appUserInfo?.permanentAddress?.address1);
-    SetPincode(medexUser?.appUserInfo?.permanentAddress?.pincode);
-    SetCity(medexUser?.appUserInfo?.city);
-    SetState(medexUser?.appUserInfo?.permanentAddress?.state);
-    SetCountry(medexUser?.appUserInfo?.permanentAddress?.country);
-    SetBloodgroup(medexUser?.appUserInfo?.bloodGroup);
-    SetMstatus(medexUser?.appUserInfo?.personalInfo?.maritalStatus);
-    SetReligion(medexUser?.appUserInfo?.personalInfo?.religion);
-    SetLanguage(medexUser?.appUserInfo?.communication);
+    console.log(medexUserData, "medexUser?.appUserId");
+    SetAppUserId(medexUserData?.appUserId);
+    SetAppUserDisplayId(medexUserData?.appUserDisplayId);
+    SetMedexUID(medexUserData?.medexUID);
+    SetPTitle(medexUserData?.appUserInfo?.title);
+    setName(medexUserData?.appUserInfo?.babyOf)
+    SetFname(medexUserData?.appUserInfo?.firstName);
+    SetMname(medexUserData?.appUserInfo?.middleName);
+    SetLname(medexUserData?.appUserInfo?.lastName);
+    SetDob(medexUserData?.appUserInfo?.dobInEpoch);
+    SetGender(medexUserData?.appUserInfo?.gender);
+    SetMnumber(medexUserData?.appUserInfo?.mobileNumber);
+    console.log(medexUserData, `medexUserData?.appUserInfo?.mobileNumber`);
+    SetAltnumber(medexUserData?.appUserInfo?.alternativeMobileNumber);
+    SetKinname(medexUserData?.appUserInfo?.personalInfo?.relativeName);
+    SetKinrelation(medexUserData?.appUserInfo?.personalInfo?.relationType);
+    SetAddress(medexUserData?.appUserInfo?.temporaryAddress?.address);
+    SetArea(medexUserData?.appUserInfo?.permanentAddress?.address1);
+    SetPincode(medexUserData?.appUserInfo?.permanentAddress?.pincode);
+    SetCity(medexUserData?.appUserInfo?.city);
+    SetState(medexUserData?.appUserInfo?.permanentAddress?.state);
+    SetCountry(medexUserData?.appUserInfo?.permanentAddress?.country);
+    SetBloodgroup(medexUserData?.appUserInfo?.bloodGroup);
+    SetMstatus(medexUserData?.appUserInfo?.personalInfo?.maritalStatus);
+    SetReligion(medexUserData?.appUserInfo?.personalInfo?.religion);
+    SetLanguage(medexUserData?.appUserInfo?.communication);
     SetEmailid(
-      medexUser?.appUserInfo?.communication?.emailId
-        ? medexUser?.appUserInfo?.communication?.emailId
-        : medexUser?.appUserInfo?.email
+      medexUserData?.appUserInfo?.communication?.emailId
+        ? medexUserData?.appUserInfo?.communication?.emailId
+        : medexUserData?.appUserInfo?.email
     );
 
     SetDpPhoto(
-      medexUser?.appUserInfo?.dp || medexUser?.appUserInfo?.capturePicture
+      medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
     );
-    console.log(medexUser, "validating date");
-    const patage = medexUser?.appUserInfo?.age?.toString().split(",");
+    console.log(medexUserData, "validating date");
+    const patage = medexUserData?.appUserInfo?.age?.toString().split(",");
     SetAge(patage?.[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
-    SetPrisamuhid(medexUser?.prismUHID);
+    SetPrisamuhid(medexUserData?.prismUHID);
     setRegistrationInfo({
       registrationFeeRequired:
-        medexUser?.registrationInfo?.registrationFeeRequired,
-      registrationFee: Number(medexUser?.registrationInfo?.registrationFee),
-      registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus,
+        medexUserData?.registrationInfo?.registrationFeeRequired,
+      registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
+      registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
     });
   };
 
@@ -494,7 +494,7 @@ export default function MedexUid() {
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20">
               {
-                medexUser?.deathInfo?.deathDate ? null : (
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   <button
                     type="button"
                     onClick={() =>
@@ -527,7 +527,7 @@ export default function MedexUid() {
                 )
               }
               {
-                medexUser?.deathInfo?.deathDate ? null : (
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   patientDeathButtons?.length > 0 ?
                     patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
                       <button
@@ -574,7 +574,7 @@ export default function MedexUid() {
             </h3>
             <div className="grid grid-cols-4 gap-2">
               {
-                medexUser?.deathInfo?.deathDate ? null :
+                medexUser?.deactivatedInfo?.deactivatedAt ? null :
                   preferenceButtons ? preferenceButtons.map((butons: any) => (
                     <button
                       // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
