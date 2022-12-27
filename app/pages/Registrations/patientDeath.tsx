@@ -1,6 +1,6 @@
 // import PatientDeath from "../../components/Registration/patientDeath"
 
-import PatientDeath from "../../components/Registration/Patientdeath"
+import PatientDeath from "../../components/Registration/PatientDeath";
 
 // import PatientDeath from '../../components/Registration/PatientDeath';
 
