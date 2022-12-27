@@ -494,35 +494,22 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           ),
           "cancelleditemsstatus"
         );
-        // let smsSchema = {
-
-        //   userReferenceId: ApiData?.customerInfo?.MedexUid ?ApiData?.customerInfo?.MedexUid :"MEDEX",
-        //   phone: ApiData?.customerInfo?.phone,
-        //   templateId: "homecare_payment_link",
-        //   templateData: {
-        //     username:ApiData?.customerInfo?.fullName,
-        //     patientName:  ApiData?.customerInfo?.fullName,
-        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,
-        //     cost: "200",
-        //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
-        //   }
-
-        // }
         
-        ordersService
-          .createLineItemsForCancellation(
-            cancelledItems?.filter(
-              (itemstatus: any) =>
-                itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-            )
-          )
-          .then((ress) => {
-            console.log(
-              "cancelleditems after submitting",
-              ress?.status,
-              ress?.data
-            );
-          });
+        
+        // ordersService
+        //   .createLineItemsForCancellation(
+        //     cancelledItems?.filter(
+        //       (itemstatus: any) =>
+        //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+        //     )
+        //   )
+        //   .then((ress) => {
+        //     console.log(
+        //       "cancelleditems after submitting",
+        //       ress?.status,
+        //       ress?.data
+        //     );
+        //   });
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -1098,7 +1085,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
        
       </html>`;
     let email = "";
-    console.log(ApiData?.orderType, "OrdertypeInBill");
     email =
       ApiData?.orderType !== MedexOrderType?.CUSTOM
         ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
