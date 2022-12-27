@@ -125,6 +125,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [salutionsTitles, setSalutionsTitles] = useState([]);
   const [submitButtonHide, setSubmitButtonHide] = useState(true);
   const [patientConsentModal, setPatientConsentModal] = useState(false);
+  const [signUrl, setSignUrl] = useState("")
 
   const [ageDay, setAgeDay] = useState(0);
   const [ageMonth, setAgeMonth] = useState(0);
@@ -139,10 +140,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let tempSchemaData;
 
   let state: any;
-
+  let bs64:any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
+  
 
+  function displayUrl(){
+    console.log(bs64,'bb')
+  }
   const declaringSchema = () => {
     personalInfo = {
       relationType: "",
@@ -1345,6 +1350,9 @@ width:100%
 .submit-buttons{
   padding: 2%;
 }
+.sig-text{
+  text-align: center;
+}
        
     </style> 
     </head>
@@ -1477,10 +1485,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   
 
   <div class="container">
-  <div class="row">
+  <div class="row sig-text" id="sig-text">
     <div class="col-md-12">
     
-      <p>Please sign below to give your consent!</p>
+      <p>Patient Signature</p>
     </div>
   </div>
   <div class="row">
@@ -1668,6 +1676,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         var dataUrl = canvas.toDataURL();
         sigText.innerHTML = dataUrl;
         sigImage.setAttribute("src", dataUrl);
+        document.getElementById("sig-canvas").style.display="none";
+        submitBtn.style.display="none";
+        clearBtn.style.display="none";
+        bs64=dataUrl;
+        console.log(dataUrl, "url of sign")
       }, false);
     
     })();
@@ -1693,7 +1706,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
-
+  const acceptConsent = async () =>{
+    const data = {
+      photoid: "123",
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: finalConsentTemplate,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+  }
 
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
@@ -1720,11 +1744,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
           </div> */}
           {/* {finalConsentTemplate} */}
           <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
-
-
-
-
         </div>
+        <div className="p-2 m-2 mt-5 sm:mt-6">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                      onClick={() => acceptConsent()}
+                  
+                    >
+                      Accept
+                    </button>
+                    </div>
       </PatientConsentFormModal>
       <div>
         <DailogBox

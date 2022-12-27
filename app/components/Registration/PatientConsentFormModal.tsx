@@ -97,7 +97,7 @@ const PatientConsentFormModal = ({
                     //   onClick={() => refreshPage()}
                     onClick={()=> onClose(true)}
                     >
-                      Accept
+                      Close
                     </button>
                   </div>
                 </div>
