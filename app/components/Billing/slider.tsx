@@ -93,15 +93,13 @@ export default function Slider({
   useEffect(() => {
     if(searchItemFrom == "sku"){
       skuList();
-      packagePrintFun();
     }
   }, [searchItemFrom]);
 
   const packagePrintFun = ()=>{
     router.push({
     pathname: "/print/printPackage",
-    query: { orderId: orderId },
-    target: "blank"
+    query: { orderId: orderId }
     });
 
   // console.log(exchangeToken, orderId, "isthisorderIdandauthtokencoming")
