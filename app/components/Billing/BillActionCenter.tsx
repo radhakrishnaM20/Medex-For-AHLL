@@ -6,6 +6,7 @@ import {
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
   LineItemStatus,
+  ApprovalType,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -94,16 +95,15 @@ const BillActionCenter = ({
   emailConfiguration,
   invoiceApiData,
   setInvoiceApiData,
-  itemSelectedForValueTrnasfer
+  itemSelectedForValueTrnasfer,
+  approvalsList,
+  setApprovalsList
   // fulfillmentData,
   // orderData
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
-// const [documentsRequired, setDocumentsRequired] = useState(false);
-const [selectedAgreement, setSelectedAgreement] = useState("");
-// const [tableItemData, setTableItemData] = useState([]);
-  // const [creditAt, setCreditAt] = useState(initialValues);
+  const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
@@ -119,18 +119,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
-  // const [blobUrl, setBlobUrl] = useState([]);
   const [estimateData, setEstimateData] = useState<any>("");
-  // const [refundDetailsBank, setRefundDetailsBank] = useState({
-  //   accountName: "",
-  //   accountNo: "",
-  //   ifsc: "",
-  //   supportingDocuments: [],
-  // });
-  // const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-  //   upiId: "",
-  // });
-  // const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
   console.log(ApiOrderId, "ApiOrderId");
@@ -141,29 +130,11 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   };
 
   var windowUrl: any;
-  // console.log( Api ,"Value Target");
-
-  console.log("message", customPriceMessage);
-
-  //const orderID=ApiData?.orderIdVisit Id
   console.log(orderID, "PleaseGetThisOrderId");
   console.log(orderID, "myorder");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  // ordersSchema.refundInfo = {
-  //   refundTo:{
-  //     refundTo:"",
-  //     refundToId:""
-  //   },
-  //   refundTypes:{
-
-  //   }
-  // }
-  // const dataSet = {
-
-  // }
-
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -183,7 +154,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       setAlertMessageStatus(true);
       return;
     }
-
     setHideCancel(true);
     setPrintInvoice(false);
   };
@@ -262,16 +232,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     );
   },
   0);
-  //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
-  //   accumulator: any,
-  //   item: any
-  // ) {
-  //   return (
-  //     Number(accumulator) +
-  //     Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //   );
-  // },
-  //   0);
+  
 
   console.log(ApiData,"jsndhtdsbskk")
 
@@ -299,11 +260,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     // });
   };
 
-  useEffect(() => {
-
-
-
-    
+  useEffect(() => {  
     if (printEstimateRoutingStatus) {
       window.open(
         `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
@@ -351,6 +308,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
+    let approverEmailId = ""
     if (reason === "" || reason === null) {
       setTitleDatavalue("Please enter reason");
       setOpen(true);
@@ -369,17 +327,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     }
 
     let refundInfoSchema = {
-      // refundMode: refundMode,
       refundAmount: 0,
-      // bankDetails: {
-      //   accountName: refundDetailsBank?.accountName,
-      //   accountNo: refundDetailsBank?.accountNo,
-      //   ifsc: refundDetailsBank?.ifsc,
-      //   supportingDocuments: blobUrl,
-      // },
-      // upiDetails: {
-      //   upiId: refundDetailsUpi?.upiId,
-      // },
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -395,20 +343,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       }
     });
 
-    // email triggering
-
     const creditNoteShema = {
       invoiceId: "",
       orderId: ApiData?.orderId,
       clientId: ApiData?.clientId,
       status: "initiated",
-      // createdAt:'date',
       customerInfo: {
         medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        // age: ApiData?.customerInfo?.age,
         dobInEpoch: ApiData?.customerInfo?.dobInEpoch
           ? ApiData?.customerInfo?.dobInEpoch
           : "",
@@ -442,8 +386,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
-        clientType: "", // creditAt?.clientType,
-        refundMode: "", // creditAt?.refundMode,
+        clientType: "", 
+        refundMode: "", 
         bankDetails: {
           accountName: "", //creditAt?.accountName,
           accountNo: "", //creditAt?.accountNo,
@@ -473,10 +417,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       ApiData,
       //   creditNote: creditNoteShema,
     };
-    // console.log(orderSchema, "api data on console");
-
-    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
-
     if (ApiData?.orderType === MedexOrderType.RETAIL) {
       router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
     } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -484,6 +424,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
       router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
     }
+
+    await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.ORDERS_APPROVAL)
+    .then((res)=>{
+     console.log(res, "get approver details for order cancellation2")
+     res.data.list.hierarchyList.map((authorityInfo:any)=> {
+      if(authorityInfo.level == 1) {
+        approverEmailId = authorityInfo.email
+      }
+     })
+    })
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -494,7 +444,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           ),
           "cancelleditemsstatus"
         );
-        
         
         // ordersService
         //   .createLineItemsForCancellation(
@@ -515,6 +464,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         setOpenCancelRemarks(false);
       }
     });
+
 
     var retailSource = `
   
@@ -1084,30 +1034,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
        </body>
        
       </html>`;
-    let email = "";
-    email =
-      ApiData?.orderType !== MedexOrderType?.CUSTOM
-        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-        : emailConfiguration?.preferenceInfo?.customOrderApprover;
-    email =
-      (ApiData?.orderType === MedexOrderType?.RETAIL ||
-        ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-      (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-        ApiData.sponsorInfo?.sponsorName?.length > 0)
-        ? emailConfiguration?.preferenceInfo?.emiApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    email =
-      ApiData?.orderType === MedexOrderType?.RETAIL &&
-      ApiData?.discountInfo?.discountStatus === "pending"
-        ? emailConfiguration?.preferenceInfo?.discountsApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    console.log(
-      email,
-      emailConfiguration,
-      "order cancellation email triggering"
-    );
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -1117,7 +1043,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       customerMobile: ApiData?.customerInfo?.phone,
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
-      email: email,
+      email: approverEmailId,
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1168,7 +1094,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         {
           userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
-          email: email,
+          email: approverEmailId,
           subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
@@ -1232,6 +1158,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
+      let approverEmailId = "";
+      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
+      .then((res)=>{
+       console.log(res, "get approver details for order cancellation2")
+       res.data.list.hierarchyList.map((authorityInfo:any)=> {
+        if(authorityInfo.level == 1) {
+          approverEmailId = authorityInfo.email
+        }
+       })
+      })
       await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
@@ -1386,25 +1322,25 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </body>
           </html>`;
 
-          let email = "";
+          // let email = "";
 
-          email =
-            ApiData?.orderType !== MedexOrderType?.CUSTOM
-              ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-              : emailConfiguration?.preferenceInfo?.customOrderApprover;
-          email =
-            (ApiData?.orderType === MedexOrderType?.RETAIL ||
-              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-            (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-              ApiData.sponsorInfo?.sponsorName?.length > 0)
-              ? emailConfiguration?.preferenceInfo?.emiApprover
-              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+          // email =
+          //   ApiData?.orderType !== MedexOrderType?.CUSTOM
+          //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+          //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
+          // email =
+          //   (ApiData?.orderType === MedexOrderType?.RETAIL ||
+          //     ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+          //   (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
+          //     ApiData.sponsorInfo?.sponsorName?.length > 0)
+          //     ? emailConfiguration?.preferenceInfo?.emiApprover
+          //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-          email =
-            ApiData?.orderType === MedexOrderType?.RETAIL &&
-            ApiData?.discountInfo?.discountStatus === "pending"
-              ? emailConfiguration?.preferenceInfo?.discountsApprover
-              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+          // email =
+          //   ApiData?.orderType === MedexOrderType?.RETAIL &&
+          //   ApiData?.discountInfo?.discountStatus === "pending"
+          //     ? emailConfiguration?.preferenceInfo?.discountsApprover
+          //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
@@ -1414,7 +1350,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             customerMobile: ApiData?.customerInfo?.phone,
             customerEmail: ApiData?.customerInfo?.email,
             customerAdress: ApiData?.customerInfo?.address,
-            email: email,
+            email: approverEmailId,
 
             orderInfo: {
               orderID: res?.data?.orderId,
@@ -1456,19 +1392,20 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
 
-          console.log(email, "888888888");
+          
 
           let emailBody = {
             emails: [
               {
                 userReferenceId: ApiData?.customerInfo?.medexUID,
                 templateId: "ahll_discount_approval",
-                email: email,
+                email: approverEmailId,
                 subject: "Sample Email",
                 content: String(finalTemplateData),
               },
             ],
           };
+          console.log(emailBody, "emi approval email")
           await communicationService.sendEmail(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);

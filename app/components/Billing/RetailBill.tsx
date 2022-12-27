@@ -16,6 +16,7 @@ import {
   DiscountType,
   DiscountStatus,
   LineItemStatus,
+  ApprovalType,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -104,6 +105,8 @@ const RetailBill = () => {
   const [preferenceResponse, setPreferenceResponse] = useState([]);
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  const [approvalsList, setApprovalsList] = useState([]);
+
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -718,6 +721,16 @@ const RetailBill = () => {
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
   const sendingOrderIdToTemplateHandler = async () => {
+    let approverEmailId = "";
+    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+    .then((res)=>{
+     console.log(res, "get approver details for order cancellation2")
+     res.data.list.hierarchyList.map((authorityInfo:any)=> {
+      if(authorityInfo.level == 1) {
+        approverEmailId = authorityInfo.email
+      }
+     })
+    })
     setSendingOrderIdForTemplate(false);
     const source = `
   <!DOCTYPE html>
@@ -733,7 +746,7 @@ const RetailBill = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
       border: none;
       color: white;
       padding: 10px 25px;
@@ -744,7 +757,7 @@ const RetailBill = () => {
       border-radius: 10px;
       margin: 4px 2px;
       cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
        border: none;
        color: white;
        padding: 10px 25px;
@@ -846,7 +859,7 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -857,7 +870,7 @@ const RetailBill = () => {
             border-radius: 10px;
             margin: 4px 2px;
             cursor: pointer;">Approve</a>
-            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
              border: none;
              color: white;
              padding: 10px 25px;
@@ -884,6 +897,8 @@ const RetailBill = () => {
       customerMobile: apiSchemaData?.customerInfo?.phone,
       customerEmail: apiSchemaData?.customerInfo?.email,
       customerAdress: apiSchemaData?.customerInfo?.address,
+      email:approverEmailId,
+
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
@@ -919,6 +934,8 @@ const RetailBill = () => {
     };
     console.log(data, "SendingData");
 
+   
+
     if (apiSchemaData?.lineItems.length > 0) {
       apiSchemaData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
@@ -927,39 +944,32 @@ const RetailBill = () => {
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
-    let email = "";
-    console.log(apiSchemaData?.orderType, "OrdertypeInBill");
-    email =
-      apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
-        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-        : emailConfiguration?.preferenceInfo?.customOrderApprover;
-    email =
-      (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
-        apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-        (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
-          apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
-        ? emailConfiguration?.preferenceInfo?.emiApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+    // let email = "";
+    // console.log(apiSchemaData?.orderType, "OrdertypeInBill");
+    // email =
+    //   apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
+    //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+    //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
+    // email =
+    //   (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
+    //     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+    //     (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
+    //       apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
+    //     ? emailConfiguration?.preferenceInfo?.emiApprover
+    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-    email =
-      apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
-        apiSchemaData?.discountInfo?.discountStatus === "pending"
-        ? emailConfiguration?.preferenceInfo?.discountsApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    console.log(
-      email,
-      emailConfiguration,
-      finalTemplateData,
-      "order cancellation email triggering"
-    );
+    // email =
+    //   apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+    //     apiSchemaData?.discountInfo?.discountStatus === "pending"
+    //     ? emailConfiguration?.preferenceInfo?.discountsApprover
+    //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
     let emailBody = {
       emails: [
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
-          email: email,
+          email: approverEmailId,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
         },
@@ -2281,6 +2291,8 @@ const RetailBill = () => {
             preferenceResponse={preferenceResponse}
             invoiceApiData={invoiceApiData}
             setInvoiceApiData={setInvoiceApiData}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -2331,6 +2343,9 @@ const RetailBill = () => {
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
+
           />
 
           {getDiscountStatus ? (

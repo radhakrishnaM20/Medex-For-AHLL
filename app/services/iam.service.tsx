@@ -81,6 +81,17 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.salutations.salutation_titles}`
     })
   }
+  async getApprovalAuthorityList(facilityId: string, approvalType: string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.approvingAuthorities.approvingAuthorityList}`,
+      params: {
+        facilityId, approvalType
+      }
+    })
+
+  }
+
 }
 
 const iamService = new IAM();

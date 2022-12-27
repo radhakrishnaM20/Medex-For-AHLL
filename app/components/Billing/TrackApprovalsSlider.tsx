@@ -4,7 +4,8 @@ import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 
-export default function TrackApprovalsSlider({ show, setShow }: any) {
+export default function TrackApprovalsSlider({ show, setShow, approvalsList,
+  setApprovalsList }: any) {
   const close = () => {
     setShow(false);
   };
@@ -98,6 +99,12 @@ export default function TrackApprovalsSlider({ show, setShow }: any) {
                             </th>
                           </tr>
                         </thead>
+                        {
+                        approvalsList?.length > 0 ? 
+                        approvalsList.map((authorityInfo: any)=>{    
+                          console.log(authorityInfo, "get approver details for order cancellation")
+
+                         }): null}
                         <tbody className = "bg-white divide-y  divide-gray-200">
                           <tr
                           // key={idx}

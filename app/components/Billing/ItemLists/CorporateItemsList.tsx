@@ -31,6 +31,8 @@ const CorporateItemsList = ({
   setCancelledItems,
   setItemSelectedForValueTransfer,
   cancelApproval,
+  approvalsList,
+  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);

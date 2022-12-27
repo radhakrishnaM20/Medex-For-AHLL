@@ -1,5 +1,6 @@
 //@no-check
 import {
+  ApprovalType,
   DepositStatus,
   MedexOrderStatus,
   RefundMode,
@@ -154,6 +155,16 @@ const BillActionCenter = ({
         return;
       }
     }
+    let approverEmailId = "";
+      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DEPOSIT_APPROVAL)
+      .then((res)=>{
+       console.log(res, "get approver details for order cancellation2")
+       res.data.list.hierarchyList.map((authorityInfo:any)=> {
+        if(authorityInfo.level == 1) {
+          approverEmailId = authorityInfo.email
+        }
+       })
+      })
 
     // if (
     //   cancelledItems.filter(
@@ -292,7 +303,7 @@ const BillActionCenter = ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <body>
     <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -303,7 +314,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
@@ -390,7 +401,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -401,7 +412,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=mahithasriarja@gmail.com" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
@@ -429,6 +440,7 @@ const BillActionCenter = ({
       customerMobile: ApiData?.customerInfo?.phone,
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
+      email:approverEmailId,
 
       orderInfo: {
         orderId: ApiData.orderId ? ApiData.orderId : ApiData.depositId,
@@ -462,18 +474,13 @@ const BillActionCenter = ({
     }
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
-
-    let email = "";
-    console.log(ApiData?.orderType, "OrdertypeInBill");
-    email =
-         emailConfiguration?.preferenceInfo?.depositCancelApprover
   
     let emailBody = {
       emails: [
         {
           userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_deposit_cancellation_approval",
-          email: email,
+          email: approverEmailId,
           subject: "Sample Email",
           content: String(finalTemplateData),
         },

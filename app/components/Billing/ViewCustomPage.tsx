@@ -15,6 +15,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   LineItemStatus,
+  ApprovalType,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -94,6 +95,7 @@ const ViewCustomPage = () => {
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  const [approvalsList, setApprovalsList] = useState<any>();
 
   let estimateRoutingStatus = false;
   var creditNoteID;
@@ -454,20 +456,30 @@ const ViewCustomPage = () => {
   console.log("email check in custom", emailConfiguration)
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.orderType = MedexOrderType.CUSTOM;
     apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
-
+    let approverEmailId = "";
+    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+    .then((res)=>{
+     console.log(res, "get approver details for order cancellation2")
+     res.data.list.hierarchyList.map((authorityInfo:any)=> {
+      if(authorityInfo.level == 1) {
+        approverEmailId = authorityInfo.email
+      }
+     })
+    })
     console.log(apiSchemaData, "api schema in create order");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+      
         const source = `
         <!DOCTYPE html>
       <html>
@@ -596,6 +608,8 @@ const ViewCustomPage = () => {
     
         </html>`;
 
+
+
         var data: any = {
           customerName: apiSchemaData?.customerInfo?.fullName,
           customerAge: apiSchemaData?.customerInfo?.age,
@@ -604,6 +618,7 @@ const ViewCustomPage = () => {
           customerMobile: apiSchemaData?.customerInfo?.phone,
           customerEmail: apiSchemaData?.customerInfo?.email,
           customerAdress: apiSchemaData?.customerInfo?.address,
+          email:approverEmailId,
 
           orderInfo: {
             // discountInfo: ApiData?.discountInfo,
@@ -642,39 +657,39 @@ const ViewCustomPage = () => {
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
 
-        let email = "";
-        console.log(apiSchemaData?.orderType, "OrdertypeInBill");
+        // let email = "";
+        // console.log(apiSchemaData?.orderType, "OrdertypeInBill");
         
-        email =
-          apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
-            ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-            : emailConfiguration?.preferenceInfo?.customOrderApprover;
-        email =
-          (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
-            apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-          (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
-            apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
-            ? emailConfiguration?.preferenceInfo?.emiApprover
-            : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+        // email =
+        //   apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
+        //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
+        // email =
+        //   (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
+        //     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+        //   (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
+        //     apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
+        //     ? emailConfiguration?.preferenceInfo?.emiApprover
+        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-        email =
-          apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
-          apiSchemaData?.discountInfo?.discountStatus === "pending"
-            ? emailConfiguration?.preferenceInfo?.discountsApprover
-            : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+        // email =
+        //   apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+        //   apiSchemaData?.discountInfo?.discountStatus === "pending"
+        //     ? emailConfiguration?.preferenceInfo?.discountsApprover
+        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-        console.log(
-          email,
-          emailConfiguration,
-          "order cancellation email triggering"
-        );
+        // console.log(
+        //   email,
+        //   emailConfiguration,
+        //   "order cancellation email triggering"
+        // );
 
         let emailBody = {
           emails: [
             {
               userReferenceId: apiSchemaData?.customerInfo?.medexUID,
               templateId: "ahll_order_cancellation_approval",
-              email: email,
+              email: approverEmailId,
               subject: "Approve custom order",
               content: String(finalTemplateData),
             },
@@ -1407,6 +1422,9 @@ const ViewCustomPage = () => {
             preferenceResponse={preferenceResponse}
             invoiceApiData={invoiceApiData}
             setInvoiceApiData={setInvoiceApiData}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
+
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
@@ -1458,6 +1476,9 @@ const ViewCustomPage = () => {
             updateHandler={updateHandler}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
+
           />
         </div>
 

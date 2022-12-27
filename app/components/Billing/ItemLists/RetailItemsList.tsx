@@ -34,6 +34,8 @@ const RetailItemsList = ({
   cancelledItems,
   setCancelledItems,
   cancelApproval,
+  approvalsList,
+  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -378,6 +380,7 @@ const RetailItemsList = ({
     setSliderInclusions(contest);
   };
   const showTrackApprovalsSlider = (e: any) => {
+    console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
   const showRetailPackageSlider = (contest: any) => {
