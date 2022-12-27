@@ -42,6 +42,8 @@ const OrderStatus = () => {
     emi_approval_in_progressOrders: 0,
     rejectedOrders: 0,
   });
+  const [fmDenominationCount, setFmDenominationCount] = useState<any>();
+  const [denominationCount, setDenominationCount] = useState<Number>();
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
@@ -61,7 +63,19 @@ const OrderStatus = () => {
     { varient: 10, count: 0 },
     { varient: 1, count: 0 }
   ]
-  const [denominations, setDenominations] = useState(intialDenominations)
+
+  const intialDenominations1 = [
+    { varient: 2000, count: 0 },
+    { varient: 500, count: 0 },
+    { varient: 200, count: 0 },
+    { varient: 100, count: 0 },
+    { varient: 50, count: 0 },
+    { varient: 20, count: 0 },
+    { varient: 10, count: 0 },
+    { varient: 1, count: 0 }
+  ]
+  const [fmAcknowledgedCash, setFmAcknowledgedCash] = useState<any>([0]);
+  const [denominations, setDenominations] = useState(intialDenominations1)
   const [message, setMessage] = useState("");
   const [availableCash, setAvailableCash] = useState();
   const [flag, setFlag] = useState(false);
@@ -104,6 +118,8 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log(loggedInUser, "loggedInUser")
+
   const epochDate = Math.floor(Date.now() / 1000);
 
   const getData = async (
@@ -661,7 +677,11 @@ const OrderStatus = () => {
   }
 
 
+
+
   const gettingTodayAknowledgementHandler = async () => {
+    let currentfmDenominationCount = [...intialDenominations]
+    // setFmDenominationCount(intialDenominations);
     let params = {}
     params = {
       "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -672,12 +692,15 @@ const OrderStatus = () => {
     loggedInUser?.roles?.filter((role: any) => {
       if (role === 'fm') {
         params = {
-          "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          'fromDate': moment().startOf('day').unix(),
+          "toDate": moment().endOf('day').unix(),
         }
         setFmFlag(true);
       }
-    })
+    });
     await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
+
       if (res.status === 200) {
         setgetAcknowledgementsState(res?.data?.cashReport);
         orderCashPerDay.perDayOrdersAmountInCash = res?.data?.cashReport?.reduce(
@@ -687,12 +710,23 @@ const OrderStatus = () => {
           0
         )
         const fdeTableData = res?.data?.cashReport?.filter((res: any) => res.metaInfo.role !== 'fm');
+
+
+        fdeTableData.forEach((report: any) => {
+          report.denominations.map((denominationC: any, idx: any) => {
+            currentfmDenominationCount?.[idx]?.varient === denominationC.varient ?
+              currentfmDenominationCount[idx].count = currentfmDenominationCount[idx].count + denominationC.count : currentfmDenominationCount[idx].count
+          })
+        })
         setgetAcknowledgementsState(fdeTableData);
         setTableFlag(true);
         setOrderCashPerDay(orderCashPerDay);
+        setFmDenominationCount(currentfmDenominationCount);
       }
     });
+
   };
+  console.log(fmDenominationCount, "currentfmDenominationCount");
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
@@ -700,7 +734,6 @@ const OrderStatus = () => {
 
 
 
-  const [denominationCount, setDenominationCount] = useState<Number>();
   const onChangeDenomination = (count: string, varient: number) => {
     let currentDenominations = [...denominations];
     let index = currentDenominations.findIndex((denomination) => denomination.varient === varient);
@@ -717,7 +750,6 @@ const OrderStatus = () => {
   }
 
 
-  const [fmAcknowledgedCash, setFmAcknowledgedCash] = useState<any>([0]);
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     fmAcknowledgedCash.push(content?.availableCash);
@@ -739,6 +771,7 @@ const OrderStatus = () => {
       receivedAmount: Number(fmCollectedCash),
       diffrenceAmount: Number(content?.expectedCash) - Number(fmCollectedCash),
       receivedRemarks: "Nope",
+      denominations: denominations ? denominations : "",
       received: true,
       acknowledgedBy: {
         resourceId: loggedInUser?.decodedTokenInfo?.sub,
@@ -747,6 +780,7 @@ const OrderStatus = () => {
       },
 
     }
+
     await ahllCashAcknowledgmentService
       .updateCashAcknowledgement(content?.acknowledgmentId, fmAcknowledgedSchema)
       .then(async (res: any) => {
@@ -754,14 +788,14 @@ const OrderStatus = () => {
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
-          const testData = fmAcknowledgedCash.reduce((accumulator: any, item: any) => Number(accumulator) + Number(item))
-          orderCashPerDay.perDayOrdersAmountInCash = testData;
+          const filterData = fmAcknowledgedCash.reduce((accumulator: any, item: any) => Number(accumulator) + Number(item));
+          orderCashPerDay.perDayOrdersAmountInCash = filterData;
           setOrderCashPerDay(orderCashPerDay);
           gettingTodayAknowledgementHandler();
         }
       });
   }
-
+  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount")
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
 
@@ -796,6 +830,7 @@ const OrderStatus = () => {
           denominationCount: denominationCount ? denominationCount : "",
         },
       };
+      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaFDE")
       await ahllCashAcknowledgmentService
         .createCashAknowledgeDetails(acknowledgementSchema)
         .then(async (res: any) => {
@@ -944,7 +979,7 @@ const OrderStatus = () => {
 
 
 
-      < div className="grid grid-cols-3 gap-2 mx-1  pt-4" >
+      <div className="grid grid-cols-3 gap-2 mx-1  pt-4" >
         <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
           <div>
             <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
@@ -1008,6 +1043,25 @@ const OrderStatus = () => {
         }
         <AlertMesseages message={message} open={open} setOpen={setOpen} />
       </div >
+
+      {tableFalg && fmFlag ? <div className=" mx-2 shadow-md rounded p-6">
+        <div className="mb-4">Cash Denominations By All Resources</div>
+        <div className="grid grid-cols-8 mb-2  ">
+          {fmDenominationCount?.map((res: any) => (
+            <div className="flex">
+              <div className="w-21 mr-1 ">
+                <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
+                  <span className="font-semibold"> {`${res.varient > 1 ? res.varient : ''} ${res.varient === 1 ? "Coins" : "Notes"}`}  </span> :
+                </label>
+              </div>
+              <div>
+                <p className="block text-sm font-medium text-gray-700">{res?.count}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div > : ""}
+
       {
         tableFalg && getAcknowledgementsState?.length > 0 ? (
           <div className="col-span-2 border  shadow-md rounded min-h-full">
