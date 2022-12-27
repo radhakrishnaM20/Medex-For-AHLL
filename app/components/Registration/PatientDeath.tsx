@@ -140,6 +140,8 @@ const PatientDeath = () => {
     const updatePatientDeath = async (e: any) => {
         // alert(e);
         console.log(e, "EEE");
+        let currentDateTime = moment().unix();
+
         setLoading(true);
         if (patientDeath?.deactivateType === null || patientDeath?.deactivateType === undefined || patientDeath?.deactivateType === "") {
             setAlertMessage("Please Select Deactivate Type");
@@ -149,6 +151,12 @@ const PatientDeath = () => {
         }
         else if (patientDeath?.deathInEpoch === "" || patientDeath?.deathInEpoch === null || patientDeath?.deathInEpoch === undefined) {
             setAlertMessage("Please Select Death Date");
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+        }
+        else if (patientDeath?.deathInEpoch > currentDateTime) {
+            setAlertMessage("Death Date Should Not Be More Then Today");
             setAlertMessageStatus(true);
             setLoading(false);
             return;
@@ -320,12 +328,12 @@ const PatientDeath = () => {
                                         </p>
                                     )}
                                 </div>
-                                
+
                             </div>
                         </div>
                         <div className="mt-5 md:col-span-1 md:mt-0">
                             <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                                <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
                                         htmlFor="remarks"
                                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
