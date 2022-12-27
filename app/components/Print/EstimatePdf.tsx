@@ -185,8 +185,6 @@ console.log(estimateData,`estimateData`)
 
   const getAgeFromEpoch = () => {
     let ageInEpoch;
-
-    //invoiceData?.customerInfo?.dobInEpoch
     if (estimateData?.customerInfo?.dobInEpoch) {
       const birthYear =
         // dateNew(invoiceData?.customerInfo?.dobInEpoch)
