@@ -118,62 +118,62 @@ export default function MedexUid() {
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
-    const medexUser = await usersService.getMedexUser(medexUID);
-    console.log(medexUser, "mdexUserData");
-    setMedexUser(medexUser);
+    const medexUserData = await usersService.getMedexUser(medexUID);
+    console.log(medexUserData, "mdexUserData");
+    setMedexUser(medexUserData);
 
-    if (medexUser?.employerInfo?.employerId) {
+    if (medexUserData?.employerInfo?.employerId) {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     } else {
       SetOtype(MedexOrderType.RETAIL);
     }
 
-    console.log(medexUser, "medexUser?.appUserId");
-    SetAppUserId(medexUser?.appUserId);
-    SetAppUserDisplayId(medexUser?.appUserDisplayId);
-    SetMedexUID(medexUser?.medexUID);
-    SetPTitle(medexUser?.appUserInfo?.title);
-    setName(medexUser?.appUserInfo?.babyOf)
-    SetFname(medexUser?.appUserInfo?.firstName);
-    SetMname(medexUser?.appUserInfo?.middleName);
-    SetLname(medexUser?.appUserInfo?.lastName);
-    SetDob(medexUser?.appUserInfo?.dobInEpoch);
-    SetGender(medexUser?.appUserInfo?.gender);
-    SetMnumber(medexUser?.appUserInfo?.mobileNumber);
-    console.log(medexUser, `medexUser?.appUserInfo?.mobileNumber`);
-    SetAltnumber(medexUser?.appUserInfo?.alternativeMobileNumber);
-    SetKinname(medexUser?.appUserInfo?.personalInfo?.relativeName);
-    SetKinrelation(medexUser?.appUserInfo?.personalInfo?.relationType);
-    SetAddress(medexUser?.appUserInfo?.temporaryAddress?.address);
-    SetArea(medexUser?.appUserInfo?.permanentAddress?.address1);
-    SetPincode(medexUser?.appUserInfo?.permanentAddress?.pincode);
-    SetCity(medexUser?.appUserInfo?.city);
-    SetState(medexUser?.appUserInfo?.permanentAddress?.state);
-    SetCountry(medexUser?.appUserInfo?.permanentAddress?.country);
-    SetBloodgroup(medexUser?.appUserInfo?.bloodGroup);
-    SetMstatus(medexUser?.appUserInfo?.personalInfo?.maritalStatus);
-    SetReligion(medexUser?.appUserInfo?.personalInfo?.religion);
-    SetLanguage(medexUser?.appUserInfo?.communication);
+    console.log(medexUserData, "medexUser?.appUserId");
+    SetAppUserId(medexUserData?.appUserId);
+    SetAppUserDisplayId(medexUserData?.appUserDisplayId);
+    SetMedexUID(medexUserData?.medexUID);
+    SetPTitle(medexUserData?.appUserInfo?.title);
+    setName(medexUserData?.appUserInfo?.babyOf)
+    SetFname(medexUserData?.appUserInfo?.firstName);
+    SetMname(medexUserData?.appUserInfo?.middleName);
+    SetLname(medexUserData?.appUserInfo?.lastName);
+    SetDob(medexUserData?.appUserInfo?.dobInEpoch);
+    SetGender(medexUserData?.appUserInfo?.gender);
+    SetMnumber(medexUserData?.appUserInfo?.mobileNumber);
+    console.log(medexUserData, `medexUserData?.appUserInfo?.mobileNumber`);
+    SetAltnumber(medexUserData?.appUserInfo?.alternativeMobileNumber);
+    SetKinname(medexUserData?.appUserInfo?.personalInfo?.relativeName);
+    SetKinrelation(medexUserData?.appUserInfo?.personalInfo?.relationType);
+    SetAddress(medexUserData?.appUserInfo?.temporaryAddress?.address);
+    SetArea(medexUserData?.appUserInfo?.permanentAddress?.address1);
+    SetPincode(medexUserData?.appUserInfo?.permanentAddress?.pincode);
+    SetCity(medexUserData?.appUserInfo?.city);
+    SetState(medexUserData?.appUserInfo?.permanentAddress?.state);
+    SetCountry(medexUserData?.appUserInfo?.permanentAddress?.country);
+    SetBloodgroup(medexUserData?.appUserInfo?.bloodGroup);
+    SetMstatus(medexUserData?.appUserInfo?.personalInfo?.maritalStatus);
+    SetReligion(medexUserData?.appUserInfo?.personalInfo?.religion);
+    SetLanguage(medexUserData?.appUserInfo?.communication);
     SetEmailid(
-      medexUser?.appUserInfo?.communication?.emailId
-        ? medexUser?.appUserInfo?.communication?.emailId
-        : medexUser?.appUserInfo?.email
+      medexUserData?.appUserInfo?.communication?.emailId
+        ? medexUserData?.appUserInfo?.communication?.emailId
+        : medexUserData?.appUserInfo?.email
     );
 
     SetDpPhoto(
-      medexUser?.appUserInfo?.dp || medexUser?.appUserInfo?.capturePicture
+      medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
     );
-    console.log(medexUser, "validating date");
-    const patage = medexUser?.appUserInfo?.age?.toString().split(",");
+    console.log(medexUserData, "validating date");
+    const patage = medexUserData?.appUserInfo?.age?.toString().split(",");
     SetAge(patage?.[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
-    SetPrisamuhid(medexUser?.prismUHID);
+    SetPrisamuhid(medexUserData?.prismUHID);
     setRegistrationInfo({
       registrationFeeRequired:
-        medexUser?.registrationInfo?.registrationFeeRequired,
-      registrationFee: Number(medexUser?.registrationInfo?.registrationFee),
-      registrationFeeStatus: medexUser?.registrationInfo?.registrationFeeStatus,
+        medexUserData?.registrationInfo?.registrationFeeRequired,
+      registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
+      registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
     });
   };
 
@@ -445,7 +445,7 @@ export default function MedexUid() {
   };
 
   console.log("customer info", medexUser);
-  console.log(patientDeathButtons?.[0],"patientDeathButtons");
+  console.log(patientDeathButtons?.[0], "patientDeathButtons");
 
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
@@ -493,68 +493,75 @@ export default function MedexUid() {
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20">
-              <button
-                type="button"
-                onClick={() =>
-                  router.push({
-                    pathname: `/Registrations/registrationDashboard`,
-                    query: {
-                      prismUHId: Prisamuhid,
-                      editStatus: true,
-                    },
-                  })
-                }
-                className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-                <span className="px-4">Edit</span>
-              </button>
               {
-                patientDeathButtons?.length > 0 ?
-                  patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
-                    <button
-                      type="button"
-                      onClick={() =>
-                        router.push({
-                          pathname: `/Registrations/patientDeath`,
-                          query: {
-                            medexUid: medexUID,
-                          },
-                        })
-                      }
-                      className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push({
+                        pathname: `/Registrations/registrationDashboard`,
+                        query: {
+                          prismUHId: Prisamuhid,
+                          editStatus: true,
+                        },
+                      })
+                    }
+                    className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                        />
-                      </svg>
-                      <span className="px-4">Update Death Info</span>
-                    </button> : ""
-                  : ""
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                    <span className="px-4">Edit</span>
+                  </button>
+                )
               }
+              {
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                  patientDeathButtons?.length > 0 ?
+                    patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push({
+                            pathname: `/Registrations/patientDeath`,
+                            query: {
+                              medexUid: medexUID,
+                            },
+                          })
+                        }
+                        className="text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span className="px-4">Update Death Info</span>
+                      </button> : ""
+                    : "")
+              }
+
+
 
             </div>
           </div>
@@ -566,18 +573,20 @@ export default function MedexUid() {
               Customer Dashboard
             </h3>
             <div className="grid grid-cols-4 gap-2">
-              {preferenceButtons ? preferenceButtons.map((butons: any) => (
-                <button
-                  // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
-                  value={butons}
-                  onClick={(e) => {
-                    Placeorder(e.target);
-                  }}
-                  className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
-                  {medexOrderTypeDisplayName(butons)}
-                </button>
-              )) : null}
+              {
+                medexUser?.deactivatedInfo?.deactivatedAt ? null :
+                  preferenceButtons ? preferenceButtons.map((butons: any) => (
+                    <button
+                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                      value={butons}
+                      onClick={(e) => {
+                        Placeorder(e.target);
+                      }}
+                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      {medexOrderTypeDisplayName(butons)}
+                    </button>
+                  )) : null}
             </div>
           </div>
 

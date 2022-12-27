@@ -764,7 +764,7 @@ const RetailItemsList = ({
                           
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.discountInfo?.isDiscountApplicable ? (
+                              {contest?.discountInfo?.isDiscountApplicable || (contest?.discountInfo?.discount>0 && contest?.discountInfo?.discountType) ? (
                                 <div className="flex">
                                   <p>{contest?.discountInfo?.discount}
                                       {contest?.discountInfo?.discountType==DiscountType.PERCENTAGE ? '%' : '₹'}
@@ -796,7 +796,7 @@ const RetailItemsList = ({
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.discountInfo?.isDiscountApplicable
+                              {contest?.discountInfo?.isDiscountApplicable || (contest?.discountInfo?.discount>0 && contest?.discountInfo?.discountType)
                                 ? Number(
                                   contest?.priceAfterDiscount>=0
                                     ? Math.round(contest?.priceAfterDiscount)
@@ -804,7 +804,7 @@ const RetailItemsList = ({
                                       ? Math.round(contest?.price)
                                       : 0
                                 )
-                                : "Not Aplicable"}
+                                : "Not Applicable"}
                             </td>
                           )}
 

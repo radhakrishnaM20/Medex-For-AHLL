@@ -22,6 +22,7 @@ const ItemsList = ({
   isDiscountEnabled,
   cancelledItems,
   setCancelledItems,
+  setItemSelectedForValueTransfer,
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -153,6 +154,7 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
+    console.log(contest,"contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -197,6 +199,7 @@ const ItemsList = ({
           setMappedItems={setMappedItems}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
         />
       ) : (
         ""

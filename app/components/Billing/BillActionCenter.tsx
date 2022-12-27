@@ -94,6 +94,7 @@ const BillActionCenter = ({
   emailConfiguration,
   invoiceApiData,
   setInvoiceApiData,
+  itemSelectedForValueTrnasfer
   // fulfillmentData,
   // orderData
 }: any) => {
@@ -1675,6 +1676,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           }
         });
+
+        setValueTransferModal(false)
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
@@ -1695,9 +1698,12 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
           }
         });
+
+        setValueTransferModal(false)
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
+      setValueTransferModal(false)
     }
     console.log(ApiData, "value transfer api");
   };
@@ -2381,7 +2387,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           ) : null}
 
           {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
-              {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
+              {ApiData?.status === MedexOrderStatus.CLOSED && itemSelectedForValueTrnasfer &&  ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
                       
                 <button
