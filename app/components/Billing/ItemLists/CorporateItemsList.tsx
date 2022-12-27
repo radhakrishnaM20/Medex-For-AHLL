@@ -39,6 +39,7 @@ const CorporateItemsList = ({
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [packageItemId, setPackageItemId] = useState();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
@@ -50,7 +51,7 @@ const CorporateItemsList = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log(tableItemData, "tableItemDatain Item list");
+  console.log(mappedItems, "mappedItems Item list");
 
   // useEffect(() => {
   //   let localSponshipAmount = 0;
@@ -688,7 +689,12 @@ const CorporateItemsList = ({
                               <div>
                                 {contest.inclusions ? (
                                   <a
-                                    onClick={(e) => showSlider(contest)}
+                                    onClick={(e) => {showSlider(contest),
+                                    localStorage.setItem("packageItemId",
+                                    contest?.itemId
+                                    ),
+                                    setPackageItemId(contest?.itemId)
+                                    }}
                                     className="underline text-secondary-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
@@ -1339,7 +1345,6 @@ const CorporateItemsList = ({
                             {idx + 1}
                           </td>
 
-
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                             ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1800,6 +1805,7 @@ const CorporateItemsList = ({
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
+        mappedItems={mappedItems}
       ></Slider>
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
       {alertMessageStatus ? (

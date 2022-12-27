@@ -536,7 +536,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       }
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount) : "--"}
+                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount)  : item?.taxAmount }
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-center text-s font-serif">
