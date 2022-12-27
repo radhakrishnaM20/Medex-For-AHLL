@@ -29,6 +29,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [ordersData,setOrdersData] = useState<any>();
+  const [grossValue, setGrossValue] = useState()
 
   let localTotalPaidAmount = 0;
 
@@ -386,9 +387,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div>:</div>):null}
                 <div>:</div>
               </div>
               <div>
@@ -570,8 +568,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                             item?.taxGroup?.taxes.length
                         ].taxPercentage /
                           100) *
-                          item?.unitPrice *
-                          item?.quantity)}
+                          ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount)))}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
@@ -609,8 +606,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                               : item?.taxGroup?.taxes.length - 2
                           ].taxPercentage /
                             100) *
-                            item?.unitPrice *
-                            item?.quantity
+                            ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
                         )}
                       </td>
                     ) : (
