@@ -30,6 +30,7 @@ const OrderStatus = () => {
     razoPay: 0,
     pineLabs: 0,
   });
+  const [tobeAck, setTobeAck] = useState<number>();
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
     openOrders: 0,
@@ -678,10 +679,12 @@ const OrderStatus = () => {
 
 
 
-
+  const [ts, setTs] = useState<any>();
+  const [ap, setAp] = useState<any>();
   const gettingTodayAknowledgementHandler = async () => {
-    let currentfmDenominationCount = [...intialDenominations]
-    // setFmDenominationCount(intialDenominations);
+    let currentfmDenominationCount = [...intialDenominations];
+    let ackByResource: any;
+    let cc: any;
     let params = {}
     params = {
       "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -700,7 +703,6 @@ const OrderStatus = () => {
       }
     });
     await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
-
       if (res.status === 200) {
         setgetAcknowledgementsState(res?.data?.cashReport);
         orderCashPerDay.perDayOrdersAmountInCash = res?.data?.cashReport?.reduce(
@@ -710,28 +712,26 @@ const OrderStatus = () => {
           0
         )
         const fdeTableData = res?.data?.cashReport?.filter((res: any) => res.metaInfo.role !== 'fm');
-
-
         fdeTableData.forEach((report: any) => {
           report.denominations.map((denominationC: any, idx: any) => {
             currentfmDenominationCount?.[idx]?.varient === denominationC.varient ?
               currentfmDenominationCount[idx].count = currentfmDenominationCount[idx].count + denominationC.count : currentfmDenominationCount[idx].count
           })
-        })
+        });
+        ackByResource = fdeTableData?.reduce((accumulator: any, item: any) => Number(accumulator) + Number(item?.totalCash), 0)
         setgetAcknowledgementsState(fdeTableData);
         setTableFlag(true);
         setOrderCashPerDay(orderCashPerDay);
         setFmDenominationCount(currentfmDenominationCount);
       }
     });
-
+    setTs(Number(ackByResource));
   };
-  console.log(fmDenominationCount, "currentfmDenominationCount");
+  console.log(ts, "akjhsdkljalksdjalsk")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
   };
-
 
 
   const onChangeDenomination = (count: string, varient: number) => {
@@ -795,56 +795,72 @@ const OrderStatus = () => {
         }
       });
   }
-  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount")
+
+
+
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
-
-    if (
-      Number(availableCash) ===
-      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-      (Number(availableCash) !==
-        Number(orderCashPerDay?.perDayOrdersAmountInCash))
-    ) {
-      const acknowledgementSchema: any = {
-        acknowledge: {
-          clientId: loggedInUser?.clientId,
-          facilityInfo: {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            facilityName:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-            facilityType:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+    if (getAcknowledgementsState.length === 0) {
+      if (
+        Number(availableCash) ===
+        Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+        (Number(availableCash) !==
+          Number(orderCashPerDay?.perDayOrdersAmountInCash))
+      ) {
+        const acknowledgementSchema: any = {
+          acknowledge: {
+            clientId: loggedInUser?.clientId,
+            facilityInfo: {
+              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              facilityName:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+              facilityType:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+            },
+            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            availableCash: Number(availableCash),
+            totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+            acknowledgeStatus: "acknowledged",
+            remarks: reamrks,
+            acknowledgedBy: {
+              resourceId: loggedInUser?.decodedTokenInfo?.sub,
+              name: `${loggedInUser?.user_metadata?.fullName}`,
+              email: `${loggedInUser?.user_metadata?.emailId}`,
+            },
+            denominations: denominations ? denominations : [],
+            denominationCount: denominationCount ? denominationCount : "",
           },
-          expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          availableCash: Number(availableCash),
-          totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-          acknowledgeStatus: "acknowledged",
-          remarks: reamrks,
-          acknowledgedBy: {
-            resourceId: loggedInUser?.decodedTokenInfo?.sub,
-            name: `${loggedInUser?.user_metadata?.fullName}`,
-            email: `${loggedInUser?.user_metadata?.emailId}`,
-          },
-          denominations: denominations ? denominations : [],
-          denominationCount: denominationCount ? denominationCount : "",
-        },
-      };
-      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaFDE")
-      await ahllCashAcknowledgmentService
-        .createCashAknowledgeDetails(acknowledgementSchema)
-        .then(async (res: any) => {
-          if (res?.data?.status === "Success") {
-            setFlag(false);
-            setMessage("Submited Success !");
-            setOpen(true);
-            gettingTodayAknowledgementHandler();
-          }
-        });
-    } else if (reamrks === "") {
-      setMessage("Amount is Not Same. please Enter Remarks.!");
-      setOpen(true);
-      return;
+        };
+        if (availableCash! > orderCashPerDay?.perDayOrdersAmountInCash) {
+          setMessage("Entered Amount is Higherthan the Cash .. please Enter Correct Amount!");
+          setOpen(true);
+          return;
+        }
+        if (availableCash !== "" && availableCash! <= orderCashPerDay?.perDayOrdersAmountInCash && reamrks !== "") {
+          await ahllCashAcknowledgmentService
+            .createCashAknowledgeDetails(acknowledgementSchema)
+            .then(async (res: any) => {
+              setFlag(false);
+              setMessage(" Succesfully  Submited!");
+              setOpen(true);
+              gettingTodayAknowledgementHandler();
+            });
+        } else {
+          setMessage("Entered Amount is Lowerthan the Cash .. please Enter Remarks Amount!");
+          setOpen(true);
+          return;
+        }
+      }
+    } else {
+      if (availableCash! >= 0 && availableCash !== "") {
+        setMessage("Success");
+        setOpen(true);
+      } else {
+        setMessage("false Entry");
+        setOpen(true);
+        return;
+      }
     }
   };
 
@@ -979,8 +995,8 @@ const OrderStatus = () => {
 
 
 
-      <div className="grid grid-cols-3 gap-2 mx-1  pt-4" >
-        <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
+      <div className="grid grid-cols-3 gap-2 mx-1  mb-10 pt-4" >
+        <div className=" border shadow-md h-56 p-10 rounded text-center mb-10">
           <div>
             <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
               Collected Cash
@@ -998,6 +1014,12 @@ const OrderStatus = () => {
             >
               Acknowledge
             </button>
+          </div>
+          <div>
+            <p className="text-gray-700 text-sm mb-4 py-4 font-bold">To be Acknowdledged Cash : {` ${ts === 0 ? orderCashPerDay?.perDayOrdersAmountInCash : Number(orderCashPerDay?.perDayOrdersAmountInCash - ts)}`}</p>
+            {/* <p className="text-gray-700 text-sm mb-4 py-4 font-bold">To be Acknowdledged Cash : {`₹  ${ts == true ? orderCashPerDay?.perDayOrdersAmountInCash : Number(orderCashPerDay?.perDayOrdersAmountInCash - ts)}`}</p> */}
+            {/* <p >To be Acknowdledged Cash</p> */}
+
           </div>
         </div>
         {
