@@ -17,12 +17,12 @@ const CorporateBillingDashBoard = () => {
     const [loading, setLoading] = useState(false);
     const [employersList, setEmployersList] = useState([]);
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
-    const [selectedEmployer, setSelectedEmployer] = useState(null);
+    const [selectedEmployer, setSelectedEmployer] = useState('none');
     const [getDataFromDates, setGetDataFromDates] = useState([]);
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [allDataFromStatus, setAllDataFromStatus] = useState([]);
     const [corporateAggrements, setCorporateAggrements] = useState([]);
-    const [selectedAggrement, setSelectedAggrement] = useState(null);
+    const [selectedAggrement, setSelectedAggrement] = useState('none');
     const [fromDateFilter, setFromDateFilter] = useState(
         state?.[0]?.startDate.toLocaleDateString()
     );
@@ -36,12 +36,17 @@ const CorporateBillingDashBoard = () => {
         setEmployersList(sponsors?.data?.employers);
         console.log(sponsors?.data?.employers, "getEmployers");
     }
-
     const getAgreementsByEmployer = async (employerId: any) => {
-        const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-        console.log(getItems?.data, `getItems`);
-        setCorporateAggrements(getItems?.data?.agreements);
+        if (employerId != 'none' || employerId != '' || employerId != null || employerId != undefined) {
+            const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
+            console.log(getItems?.data, `getItems`);
+            setCorporateAggrements(getItems?.data?.agreements);
+        }
+        else {
+            setCorporateAggrements([]);
+        }
     }
+   
     const getFromDate = (item: any) => {
         setState([item.selection]);
         let fromDate = item?.selection?.startDate.toLocaleDateString();
@@ -67,7 +72,7 @@ const CorporateBillingDashBoard = () => {
     };
 
     const filterByAggrement = (e: any) => {
-        setSelectedEmployer(e.target.value);
+        // setSelectedEmployer(e.target.value);
         if (e.target.value === "none") {
         }
         let tempData = getDataFromDates.filter(
@@ -81,8 +86,8 @@ const CorporateBillingDashBoard = () => {
 
     const clearFilter = () => {
         setOrderDataByFilter([]);
-        setSelectedEmployer(null);
-        setSelectedAggrement(null);
+        setSelectedEmployer('none');
+        setSelectedAggrement('none');
         // getData(fromDateFilter, toDateFilter);
         setAllDataFromStatus([]);
         // setCurrentPage(1);
