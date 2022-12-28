@@ -80,6 +80,9 @@ class CONFIG {
         },
         salutations: {
           salutation_titles: "salutations"
+        },
+        approvingAuthorities:{
+          approvingAuthorityList: "approval/hierarchy/list"
         }
 
       },

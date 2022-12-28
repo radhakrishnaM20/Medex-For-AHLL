@@ -69,9 +69,9 @@ const BillCancelProgress = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        const getCancelledItems = await ordersService.getCancelledLineItem(
-          objOrderId
-        );
+        // const getCancelledItems = await ordersService.getCancelledLineItem(
+        //   objOrderId
+        // );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
@@ -258,7 +258,7 @@ const BillCancelProgress = () => {
           />
         ) : null}
 
-        <div className="mb-40">
+        <div className="mb-20">
           {apiSchemaData?.status ===
           MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
             <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
