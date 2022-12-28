@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { addDays } from "date-fns";
 import sponsorsService from "../../services/sponsors.service";
+import corporateReportsService from "../../services/corporateReports.service";
 import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Loader from "../Billing/Loader";
+import moment from "moment";
 
 const CorporateBillingDashBoard = () => {
     const [state, setState] = useState([
@@ -46,7 +48,7 @@ const CorporateBillingDashBoard = () => {
             setCorporateAggrements([]);
         }
     }
-   
+
     const getFromDate = (item: any) => {
         setState([item.selection]);
         let fromDate = item?.selection?.startDate.toLocaleDateString();
@@ -81,6 +83,8 @@ const CorporateBillingDashBoard = () => {
         setSelectedAggrement(e.target.value);
     };
     const onSubmitHandler = async () => {
+        const corporateData = await corporateReportsService.getCorporateReportsData(moment(fromDateFilter, "DD/MM/YYYY").unix(), moment(toDateFilter, "DD/MM/YYYY").unix() + 86399, selectedEmployer, selectedAggrement);
+        console.log(corporateData, "corporateData");
         alert('hi');
     }
 
@@ -91,7 +95,7 @@ const CorporateBillingDashBoard = () => {
         // getData(fromDateFilter, toDateFilter);
         setAllDataFromStatus([]);
         // setCurrentPage(1);
-      };
+    };
 
     useEffect(() => {
         getEmployers();
@@ -193,15 +197,15 @@ const CorporateBillingDashBoard = () => {
                         </button>
                     </div>
                     <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-            
-              <button
-                onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-              >
-                Reset Filters
-              </button>
-            </div>
-                   
+
+                        <button
+                            onClick={clearFilter}
+                            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        >
+                            Reset Filters
+                        </button>
+                    </div>
+
                 </div>
             </div>
 
