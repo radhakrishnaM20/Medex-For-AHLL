@@ -8,6 +8,10 @@ import "react-date-range/dist/theme/default.css";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import Pagination from "../../components/Billing/Pagination";
+import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
+import React from "react";
+import Router from "next/router";
 
 const CorporateBillingDashBoard = () => {
     const [state, setState] = useState([
@@ -17,6 +21,10 @@ const CorporateBillingDashBoard = () => {
             key: "selection",
         },
     ]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [postPerPage, setPostPerPage] = useState(10);
+    const [disablePrevious, setDisablePrevious] = useState(false);
+    const [disableNext, setDisableNext] = useState(false);
     const [loading, setLoading] = useState(false);
     const [employersList, setEmployersList] = useState([]);
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
@@ -91,6 +99,30 @@ const CorporateBillingDashBoard = () => {
         console.log(e.target.value, "Byaggrement")
         setSelectedAggrement(e.target.value);
     };
+
+    /*====================== Pagination Number Logic method Starts   ====================== */
+    // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
+    const currentPost = paginateIndex(
+        currentPage,
+        postPerPage,
+        orderDataByFilter
+    );
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber),
+            setDisablePrevious(false),
+            setDisableNext(false),
+            pageNumber * postPerPage >= orderDataByFilter.length
+                ? setDisableNext(true)
+                : setDisableNext(false),
+            pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    };
+
+    let indexOfLastPost = currentPage * postPerPage;
+    let indexOfFirstPost = indexOfLastPost - postPerPage;
+    let currentPostInPage = orderDataByFilter.slice(
+        indexOfFirstPost,
+        indexOfLastPost
+    );
 
     const getData = async (fromDateFilter: any, toDateFilter: any) => {
         setLoading(true);
@@ -185,12 +217,11 @@ const CorporateBillingDashBoard = () => {
                                 </svg>
                             ) : null}
                         </div>
-
                         {displayDatePicker ? (
                             <div className="absolute z-10 shadow-lg">
                                 <DateRangePicker
+                                    // showSelectionPreview={true}
                                     onChange={(item) => getFromDate(item)}
-                                    showSelectionPreview={true}
                                     moveRangeOnFirstSelection={false}
                                     months={2}
                                     ranges={state}
@@ -260,25 +291,25 @@ const CorporateBillingDashBoard = () => {
                 </div>
             </div>
 
-            {/* <div className="mt-3 relative">
-            {orderDataByFilter?.length >= 10 ? (
-                <div className="items-end ">
-                    <Pagination
-                        postPerPage={postPerPage}
-                        totalPosts={orderDataByFilter.length}
-                        paginate={paginate}
-                        currentPage={currentPage}
-                        setCurrentPage={setCurrentPage}
-                        disablePrevious={disablePrevious}
-                        setDisablePrevious={setDisablePrevious}
-                        disableNext={disableNext}
-                        setDisableNext={setDisableNext}
-                    />
-                </div>
-            ) : (
-                ""
-            )}
-        </div> */}
+            <div className="mt-3 relative">
+                {orderDataByFilter?.length >= 10 ? (
+                    <div className="items-end ">
+                        <Pagination
+                            postPerPage={postPerPage}
+                            totalPosts={orderDataByFilter.length}
+                            paginate={paginate}
+                            currentPage={currentPage}
+                            setCurrentPage={setCurrentPage}
+                            disablePrevious={disablePrevious}
+                            setDisablePrevious={setDisablePrevious}
+                            disableNext={disableNext}
+                            setDisableNext={setDisableNext}
+                        />
+                    </div>
+                ) : (
+                    ""
+                )}
+            </div>
 
             <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1 pb-12">
                 <div className="py-2 align-middle sm:px-6 lg:px-8">
