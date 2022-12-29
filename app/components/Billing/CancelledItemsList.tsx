@@ -10,6 +10,8 @@ import Slider from "./slider";
 import TaxModal from "./TaxModal";
 import { useAppSelector } from "../../redux/hooks";
 import iamService from "../../services/iam.service";
+import TrackApprovalsSlider from "./TrackApprovalsSlider";
+
 
 let corpTaxAmountSum = 0;
 
@@ -30,6 +32,7 @@ const CancelledItemsList = ({
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -418,9 +421,20 @@ console.log(cancelledItems,`cancelledItems123`)
     setShow(true);
     setSliderInclusions(contest);
   };
+  const showTrackApprovalsSlider = (e: any) => {
+    setShowApprovalsSlider(true);
+  };
   return (
     <>
       <div className="flex flex-col border">
+      <div className="px-1 pb-2 flex justify-end">
+            <button
+              onClick={(e) => showTrackApprovalsSlider(e)}
+              className="underline text-blue-800 mr-2 cursor-pointer"
+            >
+              Track Approval
+            </button>
+          </div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -1179,6 +1193,10 @@ console.log(cancelledItems,`cancelledItems123`)
           message={alertMessage}
         />
       ) : null}
+      <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+      />
     </>
   );
 };

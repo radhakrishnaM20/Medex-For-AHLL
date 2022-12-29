@@ -310,8 +310,8 @@ const BillCancelAction = ({
             ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
-            ordersService.updateCancelledLineItems(orderLineItem);
+            // ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.updateCancelledLineItems(orderLineItem);
 
             Router.push(`/cancellation/cancellationDashboard`);
           
@@ -390,7 +390,7 @@ const BillCancelAction = ({
             
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.deleteLineItem(deletedItemsSchema);
 
             Router.push(`/cancellation/cancellationDashboard`);
           } else {
@@ -838,7 +838,7 @@ const BillCancelAction = ({
                           <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
                             <span className="sr-only">Change Approval</span>
                             <ChevronDownIcon
-                              className="h-5 w-5 text-white"
+                              className="h-5 w-5 text-onPrimary"
                               aria-hidden="true"
                             />
                           </Listbox.Button>
@@ -859,8 +859,8 @@ const BillCancelAction = ({
                               className={({ active }) =>
                                 classNames(
                                   active
-                                    ? "text-white bg-indigo-500"
-                                    : "text-gray-900",
+                                    ? "text-onPrimary bg-indigo-500"
+                                    : "text-secondary-900",
                                   "cursor-default select-none relative p-4 text-sm"
                                 )
                               }
@@ -882,7 +882,7 @@ const BillCancelAction = ({
                                       <span
                                         className={
                                           active
-                                            ? "text-white"
+                                            ? "text-onPrimary"
                                             : "text-indigo-500"
                                         }
                                       >
@@ -897,7 +897,7 @@ const BillCancelAction = ({
                                     className={classNames(
                                       active
                                         ? "text-indigo-200"
-                                        : "text-gray-500",
+                                        : "text-secondary-500",
                                       "mt-2"
                                     )}
                                   >

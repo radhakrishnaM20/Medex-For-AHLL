@@ -42,6 +42,7 @@ module.exports = {
         //secondary: colors.white,
         background: '#eff2ed',
         surface: '#b8cfb5',
+        card: '#CCD5AE',
         openStatus: '#dcfce7',
         pendingStatus: '#fef9c3',
         closedStatus: '#dbeafe',
