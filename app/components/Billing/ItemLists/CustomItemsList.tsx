@@ -41,6 +41,7 @@ const CustomItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [customSliderInclusions, setCustomSliderInclusions] = useState();
   const [customAttributes, setCustomAttributes] = useState("");
   const openTaxModal = () => {
     setopen(true);
@@ -366,6 +367,7 @@ const CustomItemsList = ({
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
     setCustomAttributes(contest);
+    setCustomSliderInclusions(contest);
   };
   return (
     <>
@@ -1037,6 +1039,7 @@ const CustomItemsList = ({
           show={customShow}
           setShow={setCustomShow}
           customAttributes={customAttributes}
+          inclusions={customSliderInclusions}
         />
       ) : null}
     </>
