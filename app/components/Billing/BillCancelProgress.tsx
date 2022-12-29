@@ -100,14 +100,20 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo?.phoneNumber;
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);

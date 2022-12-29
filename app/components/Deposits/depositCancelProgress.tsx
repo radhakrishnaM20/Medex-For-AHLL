@@ -80,7 +80,7 @@ const DepositCancelProgress = () => {
         // apiSchemaFormat.rateCardInfo.rateCardName = medexOrder?.rateCardInfo?.rateCardName;
 
         apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
+          medexOrder?.referralInfo?.referralId;
         apiSchemaFormat.referralInfo.referrerType =
           medexOrder?.referralInfo?.referrerType;
         apiSchemaFormat.referralInfo.referrerName =
