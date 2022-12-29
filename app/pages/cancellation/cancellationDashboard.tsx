@@ -7,6 +7,7 @@ import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalD
 import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
 import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard"
+import PendingPostBillDiscount from '../../components/Billing/PendingPostBillDiscount'
 
 import React, { useEffect, useState } from "react";
 

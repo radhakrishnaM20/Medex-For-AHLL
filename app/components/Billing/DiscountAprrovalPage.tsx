@@ -1,3 +1,5 @@
+
+
 //@ts-nocheck
 
 import { useState } from "react";
@@ -718,12 +720,22 @@ const RetailBill = () => {
   };
 
   const approveDiscount = () => {
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData(apiSchemaData);
-    updateHandler();
-    Router.push({
-      pathname: "../billing/pendingDiscountOrders",
-    });
+    if(apiSchemaData.status===MedexOrderStatus.OPEN ){
+      apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
+    if(apiSchemaData.status!==MedexOrderStatus.OPEN){
+      apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
   };
 
   const rejectDiscount = () => {
@@ -1039,3 +1051,4 @@ const RetailBill = () => {
   );
 };
 export default RetailBill;
+
