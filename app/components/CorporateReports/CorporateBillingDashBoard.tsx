@@ -7,6 +7,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Loader from "../Billing/Loader";
 import moment from "moment";
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 const CorporateBillingDashBoard = () => {
     const [state, setState] = useState([
@@ -19,12 +20,13 @@ const CorporateBillingDashBoard = () => {
     const [loading, setLoading] = useState(false);
     const [employersList, setEmployersList] = useState([]);
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
-    const [selectedEmployer, setSelectedEmployer] = useState('none');
+    const [selectedEmployer, setSelectedEmployer] = useState(null);
     const [getDataFromDates, setGetDataFromDates] = useState([]);
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [allDataFromStatus, setAllDataFromStatus] = useState([]);
     const [corporateAggrements, setCorporateAggrements] = useState([]);
-    const [selectedAggrement, setSelectedAggrement] = useState('none');
+    const [selectedAggrement, setSelectedAggrement] = useState(null);
+    const [storeAllData, setStoreAllData] = useState([]);
     const [fromDateFilter, setFromDateFilter] = useState(
         state?.[0]?.startDate.toLocaleDateString()
     );
@@ -64,34 +66,82 @@ const CorporateBillingDashBoard = () => {
         setSelectedEmployer(e.target.value);
         if (e.target.value === "none") {
             //   getData(fromDateFilter, toDateFilter);
+        } else {
+            let tempData = getDataFromDates?.filter(
+                (orders: any) => orders?.employerInfo.employerId === e.target.value
+            );
+            setOrderDataByFilter(tempData);
+            setAllDataFromStatus(tempData);
         }
-        let tempData = getDataFromDates.filter(
-            (orders: any) => orders?.status === e.target.value
-        );
-        setOrderDataByFilter(tempData);
-        setAllDataFromStatus(tempData);
+
         getAgreementsByEmployer(e.target.value);
     };
 
     const filterByAggrement = (e: any) => {
         // setSelectedEmployer(e.target.value);
         if (e.target.value === "none") {
+        } else {
+            let tempData = getDataFromDates?.filter(
+                (orders: any) => orders?.agreementInfo.agreementId === e.target.value
+            );
+            setOrderDataByFilter(tempData);
+            setAllDataFromStatus(tempData);
         }
-        let tempData = getDataFromDates.filter(
-            (orders: any) => orders?.status === e.target.value
-        );
+
+        console.log(e.target.value, "Byaggrement")
         setSelectedAggrement(e.target.value);
     };
+
+    const getData = async (fromDateFilter: any, toDateFilter: any) => {
+        setLoading(true);
+        setOrderDataByFilter([]);
+        let fromUnix;
+        let passingToDate;
+        let toUnix;
+        fromUnix = moment(fromDateFilter).unix();
+        if (!fromUnix) {
+            passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+            toUnix = passingToDate + 86399;
+            fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+        } else {
+            passingToDate = moment(toDateFilter).unix();
+            toUnix = passingToDate + 86399;
+        }
+        console.log(
+            fromUnix,
+            toUnix,
+            fromDateFilter,
+            toDateFilter,
+            `toDateFiltertoDateFilter`
+        );
+        const corporateData = await corporateReportsService.getCorporateReportsData(
+            fromUnix,
+            toUnix, selectedEmployer, selectedAggrement
+        );
+        console.log(corporateData, `corporateData`);
+        setOrderDataByFilter(corporateData?.data?.corporateReports);
+        setGetDataFromDates(corporateData?.data?.corporateReports);
+        setStoreAllData(corporateData?.data?.corporateReports);
+        try {
+            setLoading(true);
+            setLoading(false);
+        } catch (error: any) {
+            console.log(error.message);
+        }
+        setLoading(false);
+    };
+
     const onSubmitHandler = async () => {
         const corporateData = await corporateReportsService.getCorporateReportsData(moment(fromDateFilter, "DD/MM/YYYY").unix(), moment(toDateFilter, "DD/MM/YYYY").unix() + 86399, selectedEmployer, selectedAggrement);
         console.log(corporateData, "corporateData");
+        setAllDataFromStatus(corporateData?.data?.corporateReports)
         alert('hi');
     }
 
     const clearFilter = () => {
         setOrderDataByFilter([]);
-        setSelectedEmployer('none');
-        setSelectedAggrement('none');
+        setSelectedEmployer(null);
+        setSelectedAggrement(null);
         // getData(fromDateFilter, toDateFilter);
         setAllDataFromStatus([]);
         // setCurrentPage(1);
@@ -99,6 +149,7 @@ const CorporateBillingDashBoard = () => {
 
     useEffect(() => {
         getEmployers();
+        getData(fromDateFilter, toDateFilter);
     }, [])
 
 
@@ -158,7 +209,7 @@ const CorporateBillingDashBoard = () => {
                             className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                             value={selectedEmployer}
                         >
-                            <option value="none">Select All</option>
+                            <option value="">Select All</option>
                             {
                                 employersList?.map((employer: any, idx: any) =>
                                     <option value={employer?.employerId}>{employer?.employerName}</option>
@@ -175,9 +226,9 @@ const CorporateBillingDashBoard = () => {
                         <select
                             onChange={(e) => filterByAggrement(e)}
                             className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                            value={selectedEmployer}
+                            value={selectedAggrement}
                         >
-                            <option value="none">Select All</option>
+                            <option value="">Select All</option>
                             {
                                 corporateAggrements?.map((aggrement: any, idx: any) =>
                                     <option value={aggrement?.agreementId}>{aggrement?.agreementName}</option>
@@ -246,56 +297,156 @@ const CorporateBillingDashBoard = () => {
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Order Id
+                                        Patient Name
                                     </th>
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        OPEN DATE
+                                        UHID
                                     </th>
 
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Customer
+                                        Mobile No
                                     </th>
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Mobile NO
+                                        Facility Name
                                     </th>
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Amount
+                                        Bill Date
                                     </th>
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Order Type
+                                        Bill No
                                     </th>
                                     <th
                                         scope="col"
                                         className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Status
+                                        Service Name
                                     </th>
-
                                     <th
-                                        colSpan={3}
-                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                        scope="col"
+                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                     >
-                                        Actions
+                                        Agreement Name
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                    >
+                                        Employer Name
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                    >
+                                        Employe Id
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                    >
+                                        Total Amount
                                     </th>
                                 </tr>
                             </thead>
+                            <tbody className="w-full bg-gray-100">
+                                {
+                                    allDataFromStatus?.length > 0 ?
+                                        allDataFromStatus?.map((contest: any, idx: any) => (
+                                            <tr className="" key={idx}>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {idx + 1}
+                                                </td>
 
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.customerInfo?.fullName}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.customerInfo?.appUserDisplayId}
+                                                </td>
 
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.customerInfo?.phone}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.facilityInfo?.facilityName}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.metaInfo?.createdAt ? dateNew(contest?.metaInfo?.createdAt) : ""}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.orderId}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    Service Name
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.agreementInfo?.agreementName}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.employerInfo?.employerName}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.employerInfo?.employeeId}
+                                                </td>
+                                                <td
+                                                    scope="col"
+                                                    className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                >
+                                                    {contest?.totalAfterDiscount}
+                                                </td>
+                                            </tr>
+
+                                        )) : null
+                                }
+
+                            </tbody>
                         </table>
                     </div>
                 </div>
