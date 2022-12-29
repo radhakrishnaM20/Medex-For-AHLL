@@ -28,12 +28,12 @@ const CorporateBillingDashBoard = () => {
     const [loading, setLoading] = useState(false);
     const [employersList, setEmployersList] = useState([]);
     const [displayDatePicker, setDisplayDatePicker] = useState(false);
-    const [selectedEmployer, setSelectedEmployer] = useState(null);
+    const [selectedEmployer, setSelectedEmployer] = useState('');
     const [getDataFromDates, setGetDataFromDates] = useState([]);
     const [orderDataByFilter, setOrderDataByFilter] = useState([]);
     const [allDataFromStatus, setAllDataFromStatus] = useState([]);
     const [corporateAggrements, setCorporateAggrements] = useState([]);
-    const [selectedAggrement, setSelectedAggrement] = useState(null);
+    const [selectedAggrement, setSelectedAggrement] = useState('');
     const [storeAllData, setStoreAllData] = useState([]);
     const [fromDateFilter, setFromDateFilter] = useState(
         state?.[0]?.startDate.toLocaleDateString()
@@ -172,8 +172,8 @@ const CorporateBillingDashBoard = () => {
 
     const clearFilter = () => {
         setOrderDataByFilter([]);
-        setSelectedEmployer(null);
-        setSelectedAggrement(null);
+        setSelectedEmployer('');
+        setSelectedAggrement('');
         // getData(fromDateFilter, toDateFilter);
         setAllDataFromStatus([]);
         // setCurrentPage(1);
