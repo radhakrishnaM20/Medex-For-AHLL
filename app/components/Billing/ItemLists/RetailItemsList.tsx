@@ -45,7 +45,8 @@ const RetailItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
   const [retailPackageSlider,setRetailPackageSlider]=useState(false)
-  const [retailPackageInclusion,setRetailPackageInclusion]=useState([])
+  const [retailPackageInclusion,setRetailPackageInclusion]=useState([]);
+  const [retailPackageItemId,setRetailPackageItemId] = useState();
   const [isWaiveOffEnabled,setIsWaiveOffEnabled]=useState(false)
   const openTaxModal = () => {
     setopen(true);
@@ -610,7 +611,12 @@ const RetailItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest.inclusions?.length  ? (
                                   <a
-                                    onClick={(e) => showRetailPackageSlider(contest)}
+                                    onClick={(e) => {showRetailPackageSlider(contest),
+                                    localStorage.setItem("retailPackageItemId",
+                                    contest?.itemId
+                                    ),
+                                    setRetailPackageItemId(contest?.itemId)
+                                  }}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}

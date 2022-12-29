@@ -581,7 +581,11 @@ const CustomItemsList = ({
                                 {contest.inclusions &&
                                 contest?.customAttributes ? (
                                   <a
-                                    onClick={(e) => showCustomSlider(contest)}
+                                    onClick={(e) => {showCustomSlider(contest),
+                                      localStorage.setItem("customPackageItemId",
+                                      contest?.itemId
+                                      )
+                                    }}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
