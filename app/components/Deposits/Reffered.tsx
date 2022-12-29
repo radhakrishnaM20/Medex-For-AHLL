@@ -68,7 +68,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.referralName = context?.referralName;
     ApiData.referralInfo.clientId = context?.clientId;
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
-    ApiData.referralInfo.contactInfo.phoneNumber = context?.contactInfo?.phoneNumber;
+    ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
     setFilteredData([]);
   };
