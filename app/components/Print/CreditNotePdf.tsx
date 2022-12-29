@@ -372,9 +372,8 @@ const CreditNotePdf = ({
               </thead>
               <tbody>
                 {creditNote?.lineItems?.map((item: any, index: number) => (
-                  item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
-
-                  ?
+                  //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
+                  
                   <tr key={index}>
                     <td
                       className={
@@ -431,8 +430,7 @@ const CreditNotePdf = ({
                       {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"}
                     </td>
                   </tr>
-                  :
-                  null
+                 
                 ))}
               </tbody>
             </table>
@@ -485,21 +483,22 @@ const CreditNotePdf = ({
                   :
                 </div>
               </div>
-              {creditNote?.lineItems?.map((item: any, index: number) => (
+              {/* {creditNote?.lineItems?.map((item: any, index: number) => (
                   item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
 
-                  ?
+                  ? */}
                   <div className="ml-2">
                   <div className="text-s font-serif text-gray-600 ml-4">
                     {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
                   </div>
                   <div className="text-s font-serif text-gray-600 ml-4">
-                  {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"}
+                    {creditNote?.creditAmount ? creditNote?.creditAmount : "--"}
+                  {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                   </div>
                 </div>
               
-           :null
-           ))}   
+            {/* :null
+           ))}    */}
 
             </div>
           </div>

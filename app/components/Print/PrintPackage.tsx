@@ -102,7 +102,7 @@ const PrintPackage = () => {
       return ageInEpoch;
     }
   };
-
+  
   return (
     <div className="m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
@@ -232,7 +232,7 @@ const PrintPackage = () => {
               </thead>
               <tbody className="divide-y divide-onSecondary bg-white">
                 {ordersData?.lineItems?.map((item: any, index: number) =>
-                  item?.itemId === localStorage?.packageItemId
+                  item?.itemId === localStorage?.packageItemId 
                     ? item?.inclusions?.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="pt-3 text-s font-serif text-center">
