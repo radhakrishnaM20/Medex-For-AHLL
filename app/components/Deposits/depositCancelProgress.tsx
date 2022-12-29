@@ -87,6 +87,8 @@ const DepositCancelProgress = () => {
           medexOrder?.referralInfo?.referralName;
         apiSchemaFormat.referralInfo.clientId =
           medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralTypeId =
+          medexOrder?.referralInfo?.referralTypeId;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =

@@ -122,8 +122,8 @@ const RetailBill = () => {
           medexOrder?.referralInfo?.contactInfo.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =
           medexOrder?.referralInfo?.contactInfo.email;
-        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
-          medexOrder?.referralInfo?.contactInfo?.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.address =
+          medexOrder?.referralInfo?.contactInfo?.address;
 
 
         apiSchemaFormat.employerInfo.employerId =

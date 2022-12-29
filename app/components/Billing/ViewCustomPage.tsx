@@ -120,7 +120,9 @@ const ViewCustomPage = () => {
             objOrderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
-          .then((res) => res.data?.order);
+          .then((res) => 
+          res.data?.order
+          );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -165,6 +167,8 @@ const ViewCustomPage = () => {
           medexOrder?.referralInfo?.referralName;
         apiSchemaFormat.referralInfo.clientId =
           medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =
@@ -368,11 +372,12 @@ const ViewCustomPage = () => {
 
         apiSchemaFormat.referralInfo.referralId = "";
         apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralType = "";
         apiSchemaFormat.referralInfo.referralName = "";
         apiSchemaFormat.referralInfo.clientId = "";
         apiSchemaFormat.referralInfo.contactInfo.address = "";
         apiSchemaFormat.referralInfo.contactInfo.email = "";
-        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -381,15 +386,15 @@ const ViewCustomPage = () => {
           refundMode: "",
           refundAmount: 0,
           // refundedAmount: 0,
-          bankDetails: {
-            accountName: "",
-            accountNo: "",
-            ifsc: "",
-            supportingDocuments: [],
-          },
-          upiDetails: {
-            upiId: "",
-          },
+          // bankDetails: {
+          //   accountName: "",
+          //   accountNo: "",
+          //   ifsc: "",
+          //   supportingDocuments: [],
+          // },
+          // upiDetails: {
+          //   upiId: "",
+          // },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 

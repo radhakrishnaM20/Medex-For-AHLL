@@ -78,6 +78,8 @@ export default function Deposits() {
               res?.data?.depositData?.referralInfo?.referralName),
             (depositSchemaFormat.referralInfo.clientId =
               res?.data?.depositData?.referralInfo?.clientId),
+            (depositSchemaFormat.referralInfo.referralTypeId =
+              res?.data?.depositData?.referralInfo?.referralTypeId),
             (depositSchemaFormat.referralInfo.contactInfo.address =
               res?.data?.depositData?.referralInfo?.contactInfo?.address),
             (depositSchemaFormat.referralInfo.contactInfo.email =

@@ -115,12 +115,14 @@ const EmiApprovalProgress = () => {
           res.data?.order?.referralInfo?.referralName;
           apiSchemaFormat.referralInfo.clientId =
           res.data?.order?.referralInfo?.clientId;
+          apiSchemaFormat.referralInfo.referralType =
+          res?.data?.referralInfo?.referralType;
           apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           res.data?.order?.referralInfo?.contactInfo.phoneNumber;
           apiSchemaFormat.referralInfo.contactInfo.email =
           res.data?.order?.referralInfo?.contactInfo.email;
-          apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
-          res.data?.order?.referralInfo?.contactInfo?.phoneNumber;
+          apiSchemaFormat.referralInfo.contactInfo.address =
+          res.data?.order?.referralInfo?.contactInfo?.address;
   
           // alert('Hi-third');
 

@@ -19,6 +19,7 @@ export const depositsSchema = {
     clientId:"",
     referralId: "",
     referralType: "",
+    referralTypeId: "",
     referralName: "",
     contactInfo:{
       email: "",

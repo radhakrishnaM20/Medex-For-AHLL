@@ -108,6 +108,8 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.referralName;
         apiSchemaFormat.referralInfo.clientId =
           medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =
@@ -244,7 +246,7 @@ const BillCancelProgress = () => {
             totalRefundedAmount={totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
-          />
+          /> 
         </div>
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />

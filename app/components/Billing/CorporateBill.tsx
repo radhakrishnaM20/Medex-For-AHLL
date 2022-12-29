@@ -136,6 +136,8 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.referralName;
         apiSchemaFormat.referralInfo.clientId =
           medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =
@@ -241,26 +243,27 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referralType = "";
         apiSchemaFormat.referralInfo.referralName = "";
         apiSchemaFormat.referralInfo.clientId = "";
+        apiSchemaFormat.referralInfo.referralType = "";
         apiSchemaFormat.referralInfo.contactInfo.address = "";
         apiSchemaFormat.referralInfo.contactInfo.email = "";
-        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
 
         let refundInfoSchema = {
           refundMode: "",
-          refundAmount: 0,
+          refundAmount: 0, 
           refundedAmount: 0,
-          bankDetails: {
-            accountName: "",
-            accountNo: "",
-            ifsc: "",
-            supportingDocuments: [],
-          },
-          upiDetails: {
-            upiId: "",
-          },
+          // bankDetails: {
+          //   accountName: "",
+          //   accountNo: "",
+          //   ifsc: "",
+          //   supportingDocuments: [],
+          // },
+          // upiDetails: {
+          //   upiId: "",
+          // },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 

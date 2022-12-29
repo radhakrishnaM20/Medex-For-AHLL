@@ -75,10 +75,11 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),
         (depositSchemaFormat.referralInfo.clientId = ""),
+        (depositSchemaFormat.referralInfo.referralTypeId = ""),
         (depositSchemaFormat.referralInfo.referralName = ""),
         (depositSchemaFormat.referralInfo.contactInfo.address = ""),
         (depositSchemaFormat.referralInfo.contactInfo.email = ""),
-        (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = 0),
+        (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
         
         (depositSchemaFormat.skus = []),
         (depositSchemaFormat.depositStatus = ""),
@@ -153,6 +154,8 @@ export default function CreateDeposit() {
               res?.data?.depositData?.referralInfo?.referralId),
             (depositSchemaFormat.referralInfo.referralType =
               res?.data?.depositData?.referralInfo?.referralType),
+            (depositSchemaFormat.referralInfo.referralTypeId =
+              res?.data?.depositData?.referralInfo?.referralTypeId),
             (depositSchemaFormat.referralInfo.referralName =
               res?.data?.depositData?.referralInfo?.referralName),
             (depositSchemaFormat.referralInfo.clientId =

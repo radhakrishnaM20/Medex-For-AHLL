@@ -23,9 +23,10 @@ export const ordersSchema = {
     referralId: "",
     referralType: "",
     referralName: "",
+    referralTypeId: "",
     contactInfo:{
       email: "",
-      phoneNumber: "",
+      phoneNumber: 0,
       address: "",
     }
   },
