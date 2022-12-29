@@ -302,7 +302,7 @@ const Mainbody = () => {
   };
   return (
     <div className="-mt-6 h-screen">
-      <div className="p-4 pt-8 bg-[#d5dfd5] m-2 pb-10">
+      <div className="p-4 pt-8 bg-surface m-2 pb-10">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">

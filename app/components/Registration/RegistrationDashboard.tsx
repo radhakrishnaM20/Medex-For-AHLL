@@ -565,7 +565,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     },
     dp: "",
   });
-  const [patientDeath, setPatientDeath] = useState<any>({ remarks: "", deathCertificate: "", deathCertificateUrl: "", deathDate: "", deathInEpoch: "" });
 
   const [employerInfo, setEmployerInfo] = useState<any>({
     employerName: "",
@@ -2061,7 +2060,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       moment(e.target.value).unix()
                                     );
                                   }}
-                                  
+
                                   value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -2116,7 +2115,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       moment(e.target.value).unix()
                                     );
                                   }}
-                                 // onKeyDown={}
+                                  // onKeyDown={}
                                   value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />

@@ -80,6 +80,9 @@ class CONFIG {
         },
         salutations: {
           salutation_titles: "salutations"
+        },
+        approvingAuthorities:{
+          approvingAuthorityList: "approval/hierarchy/list"
         }
 
       },
@@ -136,7 +139,8 @@ class CONFIG {
           getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
           getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
           getCashAcknowlegementFilter: "cashacknowledgement/filterCashAcknowledgement",
-          getOrdersByResourceId: "orders/ordersByResourceId"
+          getOrdersByResourceId: "orders/ordersByResourceId",
+          updateCashAcknowledgement: 'cashacknowledgement/updateCashAcknowledgement'
         },
         creditNote: {
           createCreditNote: "credit-notes/create",
