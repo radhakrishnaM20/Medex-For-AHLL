@@ -310,8 +310,8 @@ const BillCancelAction = ({
             ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
-            ordersService.updateCancelledLineItems(orderLineItem);
+            // ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.updateCancelledLineItems(orderLineItem);
 
             Router.push(`/cancellation/cancellationDashboard`);
           
@@ -390,7 +390,7 @@ const BillCancelAction = ({
             
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.deleteLineItem(deletedItemsSchema);
 
             Router.push(`/cancellation/cancellationDashboard`);
           } else {

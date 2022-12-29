@@ -1,7 +1,7 @@
 import PatientDeath from "../../components/Registration/PatientDeath"
 
 const patientDeath = () => {
-  return <PatientDeath/>
+    return <PatientDeath />
 }
 
 export default patientDeath

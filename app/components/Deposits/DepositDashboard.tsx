@@ -42,7 +42,7 @@ function DepositDashboard() {
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-        <div className="bg-[#d5dfd5]">
+        <div className="bg-surface">
           <div className="sm:flex sm:items-center">
             <div className="sm:flex-auto">
               <h1 className="text-xl m-4 font-semibold text-gray-900">

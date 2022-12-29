@@ -405,25 +405,25 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-[#CCD5AE] m-3 rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
+            <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
               {/* <Link href="/resource/profile"> */}
               <Link href="">
                 <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-                  <h4 className="text-xl font-bold leading-7 text-[#113900] sm:leading-9 sm:truncate">
+                  <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
                     {loggedInUser?.firstName} {loggedInUser?.lastName}
                   </h4>
                   <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
                     <dt className="sr-only">Company</dt>
-                    <dd className="flex items-center text-sm text-[#113900] mb-1 font-light capitalize sm:mr-6">
+                    <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
                       <OfficeBuildingIcon
-                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
                         aria-hidden="true"
                       />
                       {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
                     </dd>
-                    <dd className="flex items-center text-sm text-[#113900]	font-light capitalize sm:mr-6">
+                    <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
                       <ShieldCheckIcon
-                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
                         aria-hidden="true"
                         fill="none"
                       />

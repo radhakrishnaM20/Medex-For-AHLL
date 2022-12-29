@@ -80,6 +80,7 @@ const CorporateBill = () => {
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
+  const [approvalsList, setApprovalsList] = useState<any>();
 
   let estimateRoutingStatus = false;
 
@@ -963,6 +964,8 @@ const CorporateBill = () => {
             setTableItemData={setTableItemData}
             setDocumentsRequired={setDocumentsRequired}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1018,6 +1021,9 @@ const CorporateBill = () => {
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
                   setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+                  approvalsList={approvalsList}
+                  setApprovalsList={setApprovalsList}
+      
                 />
               </div>
               <div>

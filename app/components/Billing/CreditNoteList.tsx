@@ -81,7 +81,7 @@ function CreditNoteList() {
 
   return (
     <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-      <div className="sm:flex bg-[#d5dfd5] sm:items-center justify-between">
+      <div className="sm:flex bg-surface sm:items-center justify-between">
         <div className="sm:flex-auto ml-2">
           <h1 className="text-xl font-semibold text-gray-900">
             Credit Note List{" "}
