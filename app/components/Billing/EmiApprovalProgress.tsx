@@ -107,14 +107,21 @@ const EmiApprovalProgress = () => {
           apiSchemaFormat.rateCardInfo.rateCardName =
             res.data?.order?.rateCardInfo?.rateCardName;
 
-          apiSchemaFormat.referralInfo.referrerId =
-            res.data?.order?.referralInfo?.referrerId;
-          apiSchemaFormat.referralInfo.referrerType =
-            res.data?.order?.referralInfo?.referrerType;
-          apiSchemaFormat.referralInfo.referrerName =
-            res.data?.order?.referralInfo?.referrerName;
-          apiSchemaFormat.referralInfo.referrerNameId =
-            res.data?.order?.referralInfo?.referrerNameId;
+            apiSchemaFormat.referralInfo.referralId =
+            res.data?.order?.referralInfo?.referralId;
+          apiSchemaFormat.referralInfo.referralType =
+          res.data?.order?.referralInfo?.referralType;
+          apiSchemaFormat.referralInfo.referralName =
+          res.data?.order?.referralInfo?.referralName;
+          apiSchemaFormat.referralInfo.clientId =
+          res.data?.order?.referralInfo?.clientId;
+          apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          res.data?.order?.referralInfo?.contactInfo.phoneNumber;
+          apiSchemaFormat.referralInfo.contactInfo.email =
+          res.data?.order?.referralInfo?.contactInfo.email;
+          apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          res.data?.order?.referralInfo?.contactInfo?.phoneNumber;
+  
           // alert('Hi-third');
 
           setTableItemData(res.data?.order?.lineItems);
