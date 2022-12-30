@@ -56,7 +56,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setFilteredData([]);
       return;
     }
-    const result: any = data.filter((res: any) =>
+    const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
     setFilteredData(result);
