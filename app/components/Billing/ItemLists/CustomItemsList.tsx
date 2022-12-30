@@ -44,6 +44,7 @@ const CustomItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [customSliderInclusions, setCustomSliderInclusions] = useState();
   const [customAttributes, setCustomAttributes] = useState("");
   const openTaxModal = () => {
     setopen(true);
@@ -368,6 +369,7 @@ const CustomItemsList = ({
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
     setCustomAttributes(contest);
+    setCustomSliderInclusions(contest);
   };
   return (
     <>
@@ -593,7 +595,11 @@ const CustomItemsList = ({
                                 {contest.inclusions &&
                                 contest?.customAttributes ? (
                                   <a
-                                    onClick={(e) => showCustomSlider(contest)}
+                                    onClick={(e) => {showCustomSlider(contest),
+                                      localStorage.setItem("customPackageItemId",
+                                      contest?.itemId
+                                      )
+                                    }}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
@@ -1044,6 +1050,7 @@ const CustomItemsList = ({
           show={customShow}
           setShow={setCustomShow}
           customAttributes={customAttributes}
+          inclusions={customSliderInclusions}
         />
       ) : null}
       <TrackApprovalsSlider
