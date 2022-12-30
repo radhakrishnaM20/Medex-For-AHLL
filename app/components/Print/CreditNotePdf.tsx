@@ -30,6 +30,7 @@ const CreditNotePdf = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [amtAfterDiscount, setAmtAfterDiscount] = useState();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );

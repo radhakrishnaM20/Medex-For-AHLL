@@ -516,7 +516,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
+                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
                     </td>
                     {ordersData?.orderType ===
