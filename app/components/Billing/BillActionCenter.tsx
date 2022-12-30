@@ -121,7 +121,6 @@ const BillActionCenter = ({
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
   const { authToken }: any = useRouter().query;
-  console.log(ApiOrderId, "ApiOrderId");
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -1448,12 +1447,13 @@ const BillActionCenter = ({
       (ApiData.openInfo.openedAt = openDate),
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+        (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
+        (ApiData.closedInfo.closedBy = loggedInUser?.resourceId)
       ApiData.lineItems = tableItemData;
-
       ApiData.customerToPay =
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
-      console.log(ApiData);
+      // console.log(ApiData);
       ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
@@ -1469,6 +1469,8 @@ const BillActionCenter = ({
       (ApiData.openInfo.openedAt = openDate),
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+        (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
+        (ApiData.closedInfo.closedBy = loggedInUser?.resourceId)
       ApiData.lineItems = tableItemData;
       ApiData.customerToPay =
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
