@@ -30,15 +30,13 @@ import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import { ordersSchema } from "../../schemaFiles/orders";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
-import creditNoteService from '../../services/creditNote.service';
+import creditNoteService from "../../services/creditNote.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
   static EMI_APPROVAL = "EMI Approval";
 }
-
-
 
 const apiSchemaFormat = ordersSchema;
 const checkoutOptions = [
@@ -109,7 +107,7 @@ const BillActionCenter = ({
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [valueTransferModal,setValueTransferModal] = useState(false);
+  const [valueTransferModal, setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
@@ -117,7 +115,8 @@ const BillActionCenter = ({
   const [reason, setReason] = useState(null);
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
-  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
+  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
+    useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
@@ -234,7 +233,7 @@ const BillActionCenter = ({
   0);
   
 
-  console.log(ApiData,"jsndhtdsbskk")
+  console.log(ApiData, "jsndhtdsbskk");
 
   refund =
     ApiData?.totalAmount -
@@ -268,7 +267,6 @@ const BillActionCenter = ({
     }
     data();
     creditNoteData();
-
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -291,19 +289,22 @@ const BillActionCenter = ({
       })
       .catch((err) => {
         console.log(err);
-      })};
+      });
+  };
 
-        const creditNoteData = () => {creditNoteService.creditnoteByOrderId(
-            orderId ? orderId : creditNoteID,
-            // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            authToken
-        ).then((response) => {
-            console.log(response?.data?.CreditNote, "response for credit not id");
-            setCreditNote([...response?.data?.CreditNote ]);
-          })};
-          console.log(creditNote, "djfeiubfuls")
-    
-
+  const creditNoteData = () => {
+    creditNoteService
+      .creditnoteByOrderId(
+        orderId ? orderId : creditNoteID,
+        // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      .then((response) => {
+        console.log(response?.data?.CreditNote, "response for credit not id");
+        setCreditNote([...response?.data?.CreditNote]);
+      });
+  };
+  console.log(creditNote, "djfeiubfuls");
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -335,8 +336,10 @@ const BillActionCenter = ({
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
-           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
+          cancelItem?.itemId === items?.itemId &&
+          cancelItem?.rateCardInfo?.rateCardId ===
+            items?.rateCardInfo?.rateCardId &&
+          cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
@@ -1172,7 +1175,7 @@ const BillActionCenter = ({
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
           ApiData?.orderId === res?.data?.orderId;
-          setApiSchemaData(ApiData)
+          setApiSchemaData(ApiData);
           var source = `<!DOCTYPE html>
           <html>
             <script>
@@ -1412,10 +1415,14 @@ const BillActionCenter = ({
           setOpenEmiDialog(false);
           if (ApiData?.orderType === MedexOrderType.RETAIL) {
             router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
-          } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+          } else if (
+            ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+          ) {
             router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-            router.push(`/billing/viewCustomPage?orderId=${res?.data?.orderId}`);
+            router.push(
+              `/billing/viewCustomPage?orderId=${res?.data?.orderId}`
+            );
           }
         }
       });
@@ -1451,10 +1458,10 @@ const BillActionCenter = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          
+
           ApiData.orderId = res?.data?.orderId;
-          setApiSchemaData(ApiData)
-           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          setApiSchemaData(ApiData);
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1472,7 +1479,7 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           ApiData.orderId = res?.data?.orderId;
-          setApiSchemaData(ApiData)
+          setApiSchemaData(ApiData);
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
@@ -1511,9 +1518,12 @@ const BillActionCenter = ({
     );
   };
   const valueTransferItem = () => {
-   let tempApiData={...ApiData}
+    let tempApiData = { ...ApiData };
     console.log(tempApiData, "api data corporate bill");
-    if (documentsRequired === true && tempApiData.supportedDocuments.length > 0) {
+    if (
+      documentsRequired === true &&
+      tempApiData.supportedDocuments.length > 0
+    ) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
         (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
@@ -1521,22 +1531,21 @@ const BillActionCenter = ({
       tempApiData.lineItems = tableItemData;
 
       tempApiData.customerToPay =
-        Math.round(tempApiData?.totalAmount) - Math.round(tempApiData?.employerToPay);
+        Math.round(tempApiData?.totalAmount) -
+        Math.round(tempApiData?.employerToPay);
       //   setApiSchemaData(tempApiData);
-      console.log(tempApiData,'passing data in condition 1');
+      console.log(tempApiData, "passing data in condition 1");
 
-      
+      ordersService.createOrdersData(tempApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          // router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+        }
+      });
 
-        ordersService.createOrdersData(tempApiData).then((res) => {
-          if (res?.data?.status == "Success") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            // router.push("./openBill ");
-            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-          }
-        });
-
-        setValueTransferModal(false)
+      setValueTransferModal(false);
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
@@ -1544,33 +1553,34 @@ const BillActionCenter = ({
         (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.lineItems = tableItemData;
       tempApiData.customerToPay =
-        Math.round(tempApiData?.totalAmount) - Math.round(tempApiData?.employerToPay);
+        Math.round(tempApiData?.totalAmount) -
+        Math.round(tempApiData?.employerToPay);
       //setApiSchemaData(tempApiData);
-      console.log(tempApiData,'passing data in condition 2');
+      console.log(tempApiData, "passing data in condition 2");
 
-        ordersService.createOrdersData(tempApiData).then((res) => {
-          if (res?.data?.status == "Success") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+      ordersService.createOrdersData(tempApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
 
-            // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-          }
-        });
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+        }
+      });
 
-        setValueTransferModal(false)
+      setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
-      setValueTransferModal(false)
+      setValueTransferModal(false);
     }
     console.log(ApiData, "value transfer api");
   };
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus.CANCELLED;
-    console.log(ApiData, "value transfer status")
+    console.log(ApiData, "value transfer status");
   };
-  console.log(ApiData, "value transfer status outside")
+  console.log(ApiData, "value transfer status outside");
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
@@ -1732,22 +1742,18 @@ const BillActionCenter = ({
             </h2>
           </div>
 
-           <ValueTransferBillInfo
-                  apiData={ApiData}
-                  setTableItemData={setTableItemData}
-                  tableItemData={tableItemData}
-                  setSelectedAgreement={setSelectedAgreement}
-                  selectedAgreement={selectedAgreement}
-                  setApiSchemaData={setApiSchemaData}
-                  documentsRequired={documentsRequired}
-                  setDocumentsRequired={setDocumentsRequired}
-                  setBillInstructions={setBillInstructions}
-                  billInstructions={billInstructions}
-                  />
-
-         
-
-          
+          <ValueTransferBillInfo
+            apiData={ApiData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setSelectedAgreement={setSelectedAgreement}
+            selectedAgreement={selectedAgreement}
+            setApiSchemaData={setApiSchemaData}
+            documentsRequired={documentsRequired}
+            setDocumentsRequired={setDocumentsRequired}
+            setBillInstructions={setBillInstructions}
+            billInstructions={billInstructions}
+          />
         </div>
       </ValueTransferModal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -1777,15 +1783,14 @@ const BillActionCenter = ({
                     : ApiData?.status ===
                       MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
                     ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                
                     : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >
                 {ApiData?.status
-                  ? ApiData?.status ===  ""
+                  ? ApiData?.status === ""
                     ? MedexOrderStatus.OPEN
-                    // : medexOrderStatusDisplayName(ApiData?.status)
-                    : ApiData?.status
+                    : // : medexOrderStatusDisplayName(ApiData?.status)
+                      ApiData?.status
                   : MedexOrderStatus.NEW}
               </div>
             </dd>
@@ -1801,9 +1806,16 @@ const BillActionCenter = ({
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
+                  <dt className="text-sm font-medium text-gray-500">
+                    {" "}
+                    Bill No.
+                  </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                    <a>{invoiceApiData?.invoiceDisplayId ? invoiceApiData?.invoiceDisplayId : "--" }</a>
+                    <a>
+                      {invoiceApiData?.invoiceDisplayId
+                        ? invoiceApiData?.invoiceDisplayId
+                        : "--"}
+                    </a>
                   </dd>
                 </div>
               ) : null}
@@ -2149,8 +2161,9 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
+              {(ApiData?.status === MedexOrderStatus.CLOSED &&
+                ApiData?.payments) ||
+              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2172,7 +2185,6 @@ const BillActionCenter = ({
                   ) : null}
                 </div>
               ) : null}
-
 
               {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
@@ -2229,7 +2241,8 @@ const BillActionCenter = ({
                   //   // color: disable ? "lightgrey" : "",
                   // }}
                   type="submit"
-                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Credit Notes
                 </button>
               ) : null}
@@ -2245,18 +2258,19 @@ const BillActionCenter = ({
             </div>
           ) : null}
 
-          {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
-              {ApiData?.status === MedexOrderStatus.CLOSED && itemSelectedForValueTrnasfer &&  ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
-                      
-                <button
-                  onClick={() => setValueTransferModal(true)}
-                  type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Value Transfer
-                </button>
-              ) : null}
+          {console.log(ApiData?.amountPaid, ApiData, "valuetransfer")}
+          {ApiData?.status === MedexOrderStatus.CLOSED &&
+          itemSelectedForValueTrnasfer &&
+          ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+          ApiData?.totalPaidAmount == "0" ? (
+            <button
+              onClick={() => setValueTransferModal(true)}
+              type="submit"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Value Transfer
+            </button>
+          ) : null}
         </div>
       </div>
       <div>
@@ -2271,11 +2285,11 @@ const BillActionCenter = ({
       </div>
       <div>
         <CreditNoteModel
-        title="AddItem"
-        onClose={() => setCreditNoteModelPopup(false)}
-        show={creditNoteModelPopup}
+          title="AddItem"
+          onClose={() => setCreditNoteModelPopup(false)}
+          show={creditNoteModelPopup}
         >
-          <EachCreditNote creditNote={creditNote}/>
+          <EachCreditNote creditNote={creditNote} />
         </CreditNoteModel>
       </div>
       <div>
