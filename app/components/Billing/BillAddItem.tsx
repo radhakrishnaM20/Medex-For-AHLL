@@ -10,6 +10,7 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -59,15 +60,17 @@ const BillAddItem = ({
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
   const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
 
+  const [hasMore, setHasMore] = useState(true);
+  const [filteredText, setFilteredText] = useState('');
 
-  console.log(serviceGroup,serviceSubGroup,"group detaisl")
+  console.log(serviceGroup, serviceSubGroup, "group detaisl")
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
 
-    
+
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -83,8 +86,8 @@ const BillAddItem = ({
     itemsFromRateCard?.map((item: any) => {
       if (cardTypeText == item?.sku?.skuGroup?.skuGroupName) {
         tempItemsFromRateCard.push(item);
-      }else if(cardTypeText=="Select All"){
-        tempItemsFromRateCard=itemsFromRateCard
+      } else if (cardTypeText == "Select All") {
+        tempItemsFromRateCard = itemsFromRateCard
       }
     });
     console.log(tempItemsFromRateCard, "itemsFromRateCard");
@@ -296,25 +299,25 @@ const BillAddItem = ({
   };
 
 
-  
+
 
   // filter based on input search
   const searchItems = async (e: any) => {
     if (e.length) {
 
-      if(serviceGroup){
-        if(serviceGroup=="Select All"){
+      if (serviceGroup) {
+        if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
           });
           const result: any = usingFuse.search(e).map((search) => search.item);
-    
+
           setFilterData(result);
           return;
         }
-        const tempItems=itemsFromRateCard.map((item:any)=>{
-          if(item.sku.skuGroup.skuGroupName==serviceGroup){
+        const tempItems = itemsFromRateCard.map((item: any) => {
+          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
             return item
           }
         })
@@ -328,9 +331,9 @@ const BillAddItem = ({
         return;
       }
 
-      if(serviceGroup && serviceSubGroup ){
-        const tempItems=itemsFromRateCard.map((item:any)=>{
-          if(item?.sku?.skuGroup?.skuGroupName==serviceGroup && item?.sku?.skuSubGroup?.skuSubGroupName==serviceSubGroup){
+      if (serviceGroup && serviceSubGroup) {
+        const tempItems = itemsFromRateCard.map((item: any) => {
+          if (item?.sku?.skuGroup?.skuGroupName == serviceGroup && item?.sku?.skuSubGroup?.skuSubGroupName == serviceSubGroup) {
             return item
           }
         })
@@ -416,17 +419,29 @@ const BillAddItem = ({
         skuList(text);
         console.log("getting called skus");
       } else {
-        searchItems(text);
+        getMorePost();
+        // searchItems(text);
       }
+      
     }
   });
   const callingRateCardsAndSkuList = (e: any) => {
     console.log("getting called ");
     e.preventDefault();
+    setFilteredText(e.target.value);
     searchTextSubject.next(e.target.value);
   };
 
   console.log(filterData, "filter data value");
+
+  const getMorePost = async () => {
+    const res = await fetch(
+      `https://iam.play.medeintegra.dev/skus/search?searchText=${filteredText}&_start=${0}&_limit=20`
+    );
+    const newPosts = await res.json();
+    console.log(newPosts,'newPosts');
+    setFilterData(newPosts);
+  };
 
   return (
     <div className="border-t bg-onPrimary">
@@ -546,6 +561,22 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox>
+          <InfiniteScroll
+            dataLength={filterData.length>0?filterData.length:0}
+            next={getMorePost}
+            hasMore={hasMore}
+            loader={<h3> Loading...</h3>}
+            endMessage={<h4>Nothing more to show</h4>}
+          >
+            {filterData.map((data:any) => (
+              <div key={data?.skuId}>
+                <div className="back">
+                  <strong> {data?.skuName}</strong> 
+                </div>
+              
+              </div>
+            ))}
+          </InfiniteScroll>
           {
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
@@ -559,9 +590,9 @@ const BillAddItem = ({
                 <option>Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
-                    serviceGroups1?.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                   : ""}
               </select>
             ) : null
@@ -582,7 +613,7 @@ const BillAddItem = ({
             //     </select>
           }
 
-          {serviceGroup && serviceGroup!=="Select All" ? (
+          {serviceGroup && serviceGroup !== "Select All" ? (
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}
@@ -594,12 +625,12 @@ const BillAddItem = ({
                 {console.log(serviceSubGroups1, "option call")}
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return (
-                        <option key={idx} value={res?.skuSubGroupId}>
-                          {res?.skuSubGroupName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option key={idx} value={res?.skuSubGroupId}>
+                        {res?.skuSubGroupName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             ) : null
@@ -641,7 +672,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         searchItemFrom={searchItemFrom}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );
