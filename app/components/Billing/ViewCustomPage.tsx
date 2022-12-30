@@ -39,6 +39,7 @@ import TableList from "../fullfillments/tableItems";
 import { PREFERENCE_TYPES } from "../../constants";
 import skuservice from "../../services/sku.service";
 
+
 const initialValues = {
   clientType: "",
   refundMode: "",
@@ -1152,9 +1153,9 @@ const ViewCustomPage = () => {
   };
 
   const onItemSelected = async (items: any) => {
-    //const maxCustomPrice = items.skuPrice;
-    // items.skuPrice = maxCustomPrice;
+
     const selectedItemData=await skuservice.viewSkudata(items?.skuId);
+
     console.log(items,selectedItemData, "items123");
     let compareId: any;
     let indx = 0;
@@ -1163,7 +1164,7 @@ const ViewCustomPage = () => {
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemId;
           if (
-            res?.itemId === items?.sku?.skuId &&
+            res?.itemId === items?.skuId &&
             res?.rateCardInfo?.rateCardId === items?.rateCardId &&
             apiSchemaData?.orderType === MedexOrderType.RETAIL
           ) {
@@ -1173,7 +1174,7 @@ const ViewCustomPage = () => {
             setQtyAlert(true);
             setQuantity(res);
           } else if (
-            res?.itemId === items?.sku?.skuId &&
+            res?.itemId === items?.skuId &&
             apiSchemaData?.orderType !== MedexOrderType.RETAIL
           ) {
             itemStatus = true;
@@ -1304,6 +1305,7 @@ const ViewCustomPage = () => {
         filmsUsed: selectedItemData?.data?.skus?.filmsUsed,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
+        taxAmount:0
       };
 
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
