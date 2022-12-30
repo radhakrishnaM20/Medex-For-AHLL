@@ -7,7 +7,7 @@ import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import AHLLBilling from "../../services/ahllbilling.service";
+import AHLLBilling from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Reffered from "./Reffered";
@@ -25,7 +25,6 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
 import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
-import ahllbillingPrefernceService from "../../services/preferenceService";
 import SkeletonInput from "antd/lib/skeleton/Input";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
@@ -183,19 +182,14 @@ const RetailBill = () => {
           "apiSchemaFormat order in order id func"
         );
 
-        const callingPreference =
-          await ahllbillingPrefernceService.getPreferences();
-
-        callingPreference?.data?.preferences?.map((res) => {
-          if (res?.preferenceType === "BILLING") {
-            let getDiscStatus =
-              res?.preferenceInfo?.isDiscountEnabled &&
-              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-                ? true
-                : false;
-            setGetDiscountStatus(getDiscStatus ? true : false);
-          }
-        });
+        setGetDiscountStatus(
+          (
+            await iamService.getPreferenceByPreferenceType(
+              PREFERENCE_TYPES.BILLING
+            )
+          )?.preferenceInfo?.isDiscountEnabled &&
+          medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+        );
       }
     } catch (error: any) {
       console.log(error.message);
@@ -285,41 +279,7 @@ const RetailBill = () => {
     objPackageList.push(packageschema);
   });
 
-  useEffect(()=>{
-    gettingAllRateCardIds()
-  },[])
 
-  const gettingAllRateCardIds=async()=>{
-    const rateCards: any = await skuservice.getRateCardFromPreference();
-    const tempAllRateCards=[]
-    rateCards?.data?.preference?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
-      tempAllRateCards.push(rateCardIds.rateCardId);
-    });
-
-    callRateCardItems(tempAllRateCards)
-  }
-
-  const callRateCardItems=async(tempAllRateCards)=>{
-    const skuFromRateCards = await skuservice.allRateCardSkus(
-      tempAllRateCards
-    );
-    const tempAllRateCardItems=[]
-    skuFromRateCards?.data?.rateCards?.map((rateCard)=>{
-        rateCard?.skus?.map((items)=>{
-          tempAllRateCardItems.push(items)
-        })
-    })
-    setAllItemsFromRateCard(tempAllRateCardItems)
-   
-    console.log(tempAllRateCardItems,'in a single array approval page')
-
-
-
-
-
-    console.log(skuFromRateCards,'all rate cards in approval page')
-    console.log(tempAllRateCardItems,'all  items in approval page')
-  }
 
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,

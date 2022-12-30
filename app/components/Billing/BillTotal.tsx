@@ -327,6 +327,7 @@ const BillTotal = ({
     } else if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
     ) {
+
       console.log(tableItemData, "corporate calculate11");
       if (
         totalAfterDiscount ===
@@ -383,6 +384,7 @@ const BillTotal = ({
             : 0;
       }
     } else {
+      console.log("corporate calculate12",localTotalPaidAmount)
       localTotalRefundableAmount =
         localTotalAfterDiscount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -

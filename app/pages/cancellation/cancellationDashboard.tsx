@@ -17,6 +17,7 @@ class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static PENDINGPOSTBILLDISOCUNT="Pending PostBill Discount orders"
   static VALUETRANSFER = "Value Transfer"
 }
 
@@ -27,6 +28,7 @@ const cancellationDashboard = () => {
     { name: TabNames.CUSTOMORDERS, href: "#", current: false },
     { name: TabNames.EMI, href: "#", current: false },
     { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
+    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false },
     { name: TabNames.VALUETRANSFER, href: "#", current: false },
   ]);
 
@@ -54,6 +56,8 @@ const cancellationDashboard = () => {
         return <EmiApprovalDashboard />;
       case TabNames.PENDINGDISCOUNTORDERS:
         return <PendingDiscountOrders />;
+      case TabNames.PENDINGPOSTBILLDISOCUNT:
+        return <PendingPostBillDiscount />
       case TabNames.VALUETRANSFER:
         return <ValueTransferApprovalDashboard />;
         

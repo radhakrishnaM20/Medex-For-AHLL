@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import AhllbillingService from "../../services/ahllbilling.service";
+import AhllbillingService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
