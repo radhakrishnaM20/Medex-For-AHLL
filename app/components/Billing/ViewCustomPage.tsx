@@ -55,6 +55,7 @@ const ViewCustomPage = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  
   console.log(loggedInUser, "loggedInUser");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -120,7 +121,9 @@ const ViewCustomPage = () => {
             objOrderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
-          .then((res) => res.data?.order);
+          .then((res) => 
+          res.data?.order
+          );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -157,14 +160,22 @@ const ViewCustomPage = () => {
         apiSchemaFormat.rateCardInfo.rateCardName =
           medexOrder?.rateCardInfo?.rateCardName;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.address =
+          medexOrder?.referralInfo?.contactInfo?.address;
 
         // apiSchemaFormat.employerInfo =
         //   medexOrder?.data?.ahllVisit?.employerInfo;
@@ -360,10 +371,14 @@ const ViewCustomPage = () => {
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.referralInfo.referrerId = "";
-        apiSchemaFormat.referralInfo.referrerType = "";
-        apiSchemaFormat.referralInfo.referrerName = "";
-        apiSchemaFormat.referralInfo.referrerNameId = "";
+        apiSchemaFormat.referralInfo.referralId = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralName = "";
+        apiSchemaFormat.referralInfo.clientId = "";
+        apiSchemaFormat.referralInfo.contactInfo.address = "";
+        apiSchemaFormat.referralInfo.contactInfo.email = "";
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -372,15 +387,15 @@ const ViewCustomPage = () => {
           refundMode: "",
           refundAmount: 0,
           // refundedAmount: 0,
-          bankDetails: {
-            accountName: "",
-            accountNo: "",
-            ifsc: "",
-            supportingDocuments: [],
-          },
-          upiDetails: {
-            upiId: "",
-          },
+          // bankDetails: {
+          //   accountName: "",
+          //   accountNo: "",
+          //   ifsc: "",
+          //   supportingDocuments: [],
+          // },
+          // upiDetails: {
+          //   upiId: "",
+          // },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
