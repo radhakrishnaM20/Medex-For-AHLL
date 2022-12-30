@@ -166,7 +166,7 @@ const CorporateBill = () => {
           medexOrder?.openInfo?.description;
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
-        apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
+        apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy; 
         apiSchemaFormat.closedInfo.description =
           medexOrder?.closedInfo?.description;
 
