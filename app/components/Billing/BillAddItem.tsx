@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
-import { debounceTime, filter, retry, Subject } from "rxjs";
+import { async, debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderType } from "../../models/MedexOrder";
@@ -47,7 +47,7 @@ const BillAddItem = ({
   itemsFromRateCard,
   setItemsFromRateCard
 }: any) => {
-  const [filterData, setFilterData] = useState([]);
+  const [filterData, setFilterData] = useState<any>([]);
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
@@ -62,6 +62,14 @@ const BillAddItem = ({
 
   const [hasMore, setHasMore] = useState(true);
   const [filteredText, setFilteredText] = useState('');
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage=20;
+  const [items, setItems] = useState<any>([]);
+  const [lastId, setLastId] = useState(0);
+  const [tempId, setTempId] = useState(0);
+  const maxPage = Math.ceil(filterData?.length / itemsPerPage);
+  const [keyword, setKeyword] = useState("");
 
   console.log(serviceGroup, serviceSubGroup, "group detaisl")
   const serviceGroupHandler = async (e: any) => {
@@ -94,11 +102,13 @@ const BillAddItem = ({
     setFilterData(tempItemsFromRateCard);
   };
 
+  
   const skuList = async (e: any) => {
     setFilterData([]);
+    setItems([]);
     // const list = await skuservice.skuDataByTextOrCode(e);
-
     // setSkuListItems(list?.data?.skus);
+
     console.log("event happend", e);
     let data: any = {};
     if (serviceGroup) {
@@ -117,10 +127,14 @@ const BillAddItem = ({
       // console.log(list?.data, "data from text and dropdowns ");
       // setFilterData(list?.data?.skus);
     } else {
-      const list = await skuservice.skuDataByTextOrCode(e);
-      console.log(list?.data?.skus, "data from text in console");
-      setFilterData(list?.data?.skus);
+        const list = await skuservice.skuDataByTextOrCode(e);
+        console.log(list?.data?.skus, "data from text in console");
+        setFilterData(list?.data?.skus);
     }
+    setKeyword(e);
+    setCurrentPage(1);
+    setItems([...items,filterData?.slice(0,itemsPerPage)]);
+    // fetchMoreData();
   };
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup);
@@ -133,9 +147,14 @@ const BillAddItem = ({
   useEffect(() => {
     groupService(rateCardId);
   }, [rateCardId, getRateCardIds]);
+
   useEffect(() => {
     settingAllRateCard();
   }, [allRateCardForFilter]);
+  
+  useEffect(() => {
+    fetchMoreData()
+  }, [currentPage]);
   //===================================getting rate card list ===================================
 
   const loggedInUser: any = useAppSelector(
@@ -303,6 +322,7 @@ const BillAddItem = ({
 
   // filter based on input search
   const searchItems = async (e: any) => {
+
     if (e.length) {
 
       if (serviceGroup) {
@@ -355,6 +375,7 @@ const BillAddItem = ({
 
       setFilterData(result);
       console.log(result, "result from fuse");
+      
     } else {
       setFilterData(itemsFromRateCard);
     }
@@ -419,9 +440,9 @@ const BillAddItem = ({
         skuList(text);
         console.log("getting called skus");
       } else {
-        getMorePost();
-        // searchItems(text);
+        searchItems(text);
       }
+      //  setItems([]);
       
     }
   });
@@ -434,13 +455,41 @@ const BillAddItem = ({
 
   console.log(filterData, "filter data value");
 
-  const getMorePost = async () => {
-    const res = await fetch(
-      `https://iam.play.medeintegra.dev/skus/search?searchText=${filteredText}&_start=${0}&_limit=20`
-    );
-    const newPosts = await res.json();
-    console.log(newPosts,'newPosts');
-    setFilterData(newPosts);
+  const [startIndex, setStartIndex] = useState({ index: 0 });
+  const [endIndex, setEndIndex] = useState({ index: 20 });
+  const style = {
+    height: 30,
+    border: "1px solid green",
+    margin: 6,
+    padding: 8
+  };
+ 
+
+  function next() {
+    setCurrentPage((currentPage) => Math.min(currentPage + 1, maxPage));
+  }
+ const onHandleScroll = async(e:any) => {
+    e.persist();
+   
+    if (e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight) {
+      // setStartIndex({ ...startIndex, index: endIndex?.index + 1 });
+      // setEndIndex({ ...endIndex, index: endIndex?.index + 20 });
+      fetchMoreData();
+    }
+
+  }
+  const fetchMoreData = async() => {
+    console.log(maxPage,items, "arrow");
+    // setLastId(tempId);
+      const begin = (currentPage - 1) * itemsPerPage;
+      const end = begin + itemsPerPage;
+     
+    if(filterData?.length>0 && begin<=filterData?.length){
+      setItems(items.concat(filterData?.slice(begin,end))); 
+       next();
+      //  alert(`hi-begin:${begin}&&end:${end}`);
+    }
+       return items;
   };
 
   return (
@@ -475,108 +524,102 @@ const BillAddItem = ({
                 />
               </Combobox.Button>
               <ul>
-                {filterData && (
+                {items && (
+                  // style={{ marginTop: "50px" }}
                   <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-onPrimary py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                    {filterData?.map((item: any, idx) => (
-                      <Combobox.Option
-                        key={idx}
-                        value={item}
-                        className={({ active }) =>
-                          classNames(
-                            "relative cursor-default select-none py-2 pl-3 pr-9",
-                            active
-                              ? "bg-indigo-600 text-onPrimary"
-                              : "text-secondary-900"
-                          )
-                        }
-                      >
-                        {({ active, selected }) => (
-                          <>
-                            {console.log(item, "item in combobox")}
-                            <li>
-                              <div className="flex overflow-x-auto ">
-                                <span
-                                  className={classNames(
-                                    "truncate",
-                                    selected && "font-semibold"
-                                  )}
-                                >
-                                  <div className="text-sm">
-                                    {item?.skuName}
-                                    <p className="text-xs">{item?.skuCode}</p>
-                                  </div>
-                                </span>
+                    {
+                      <div >
+                        <InfiniteScroll 
+                          dataLength={items?.length}
+                          next={fetchMoreData}
+                          hasMore={true}
+                          loader={filterData?.length===items?.length?"":<h3> <button onClick={fetchMoreData}>Loading... more</button></h3>}
+                          endMessage={<h4>Nothing more to show</h4>}
+                        > {
+                          items?.map((item: any, idx: any) => (
+                            // <div className="text-sm" key={idx}>
+                            //   {item?.skuName}
+                            //   <p className="text-xs">{item?.skuCode}</p>
+                            // </div>
 
-                                {item?.rateCardId ? (
-                                  <span
-                                    className={classNames(
-                                      "truncate",
-                                      selected && "font-semibold"
-                                    )}
-                                  >
-                                    <div>
-                                      {item?.sku?.skuName}
-                                      <p>
-                                        {item?.sku?.skuCode + " "} |
-                                        {" " + item?.sku?.skuPrice}
-                                      </p>{" "}
-                                      <p>{item?.rateCardName}</p>
-                                    </div>
-                                  </span>
-                                ) : null}
-
-                                {/* {rateCardId ? (
-                                  <span
-                                    className={classNames(
-                                      "ml-2 truncate text-gray-500",
-                                      active
-                                        ? "text-indigo-200"
-                                        : "text-gray-500"
-                                    )}
-                                  >
-                                    {item?.rateCardName}
-                                  </span>
-                                ) : null} */}
-                              </div>
-                            </li>
-                            {selected && (
-                              <span
-                                className={classNames(
-                                  "absolute inset-y-0 right-0 flex items-center pr-4",
-                                  active ? "text-onPrimary" : "text-indigo-600"
-                                )}
+                            <div key={idx}>
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9",
+                                    active
+                                      ? "bg-indigo-600 text-onPrimary"
+                                      : "text-secondary-900"
+                                  )
+                                }
                               >
-                                <CheckIcon
-                                  className="h-5 w-5"
-                                  aria-hidden="true"
-                                />
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </Combobox.Option>
-                    ))}
+                                {({ active, selected }) => (
+                                  <>
+                                    {console.log(item, "item in combobox")}
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm">
+                                            {item?.skuName}
+                                            <p className="text-xs">{item?.skuCode}</p>
+                                          </div>
+                                        </span>
+
+                                        {item?.rateCardId ? (
+                                          <span
+                                            className={classNames(
+                                              "truncate",
+                                              selected && "font-semibold"
+                                            )}
+                                          >
+                                            <div>
+                                              {item?.sku?.skuName}
+                                              <p>
+                                                {item?.sku?.skuCode + " "} |
+                                                {" " + item?.sku?.skuPrice}
+                                              </p>{" "}
+                                              <p>{item?.rateCardName}</p>
+                                            </div>
+                                          </span>
+                                        ) : null}
+
+
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active ? "text-onPrimary" : "text-indigo-600"
+                                        )}
+                                      >
+                                        <CheckIcon
+                                          className="h-5 w-5"
+                                          aria-hidden="true"
+                                        />
+                                      </span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            </div>
+                            ))}
+                        </InfiniteScroll>
+                      </div>
+                    }
                   </Combobox.Options>
                 )}
               </ul>
             </div>
           </Combobox>
-          <InfiniteScroll
-            dataLength={filterData.length>0?filterData.length:0}
-            next={getMorePost}
-            hasMore={hasMore}
-            loader={<h3> Loading...</h3>}
-            endMessage={<h4>Nothing more to show</h4>}
-          >
-            {filterData.map((data:any) => (
-              <div key={data?.skuId}>
-                <div className="back">
-                  <strong> {data?.skuName}</strong> 
-                </div>
-              
-              </div>
-            ))}
-          </InfiniteScroll>
+
           {
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
