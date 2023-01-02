@@ -738,7 +738,7 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
-               {apiSchemaData.status===MedexOrderStatus.CLOSED ? (
+               {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL ? (
                 <div
                   // onClick={openModel}
                   className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
