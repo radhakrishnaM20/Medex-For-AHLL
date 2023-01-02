@@ -1,3 +1,5 @@
+
+
 //@ts-nocheck
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useEffect, useState } from "react";
@@ -7,7 +9,10 @@ import ViewRateCardItems from "./ViewRateCardItems";
 import ViewCustomItems from "./viewCustomItems";
 import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
 import { Sku_Type } from "../../models/MedexSku";
+import router,{ useRouter } from "next/router";
 import skuservice from "../../services/sku.service";
+import PrintPackage from "../Print/PrintPackage";
+import { Printer } from "heroicons-react";
 
 export default function Slider({
   show,
@@ -16,6 +21,7 @@ export default function Slider({
   searchItemFrom,
   inclusions,
   retailRateCard,
+  mappedItems
 }: any) {
   const close = () => {
     setShow(false);
@@ -23,6 +29,10 @@ export default function Slider({
   const [sortingData, setSortingData] = useState(retailRateCard);
   const [filteredSku, setFilteredSku] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { orderId, authToken }: any = useRouter().query;
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [itemId, setItemId] = useState();
+
 
   const onChangeSortingDataHandler = async (e: any) => {
     if(searchItemFrom  == "sku"){
@@ -48,6 +58,7 @@ export default function Slider({
     }
   };
 
+  console.log(inclusions, "inclusions")
 
   const skuList = async () => {
     const skuData = await skuservice.getSkudata();
@@ -85,7 +96,18 @@ export default function Slider({
     }
   }, [searchItemFrom]);
 
+  const packagePrintFun = ()=>{
+    router.push({
+    pathname: "/print/printPackage",
+    query: { orderId: orderId }
+    });
+
+  // console.log(exchangeToken, orderId, "isthisorderIdandauthtokencoming")
+
+}
+
   return (
+    <>
     <Transition.Root
       show={show}
       as={Fragment}
@@ -116,10 +138,22 @@ export default function Slider({
               >
                 <Dialog.Panel className="pointer-events-auto w-screen max-w-4xl ">
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                    <div className="bg-[#d5dfd5] rounded-lg py-6 px-4 sm:px-6">
+                    <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                           {title ? title : inclusions?.itemName}
+                          {inclusions ?
+
+                          <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
+                            <Printer
+                            onClick={() => packagePrintFun()
+                            }
+                            type="submit"
+                            ></Printer>
+                          </div>
+                          : null
+                       
+                        }
                           {inclusions ? (
                             ""
                           ) : (
@@ -183,5 +217,10 @@ export default function Slider({
         </div>
       </Dialog>
     </Transition.Root>
+    {/* <PrintPackage
+    inclusions={inclusions}
+    /> */}
+    </>
   );
 }
+

@@ -24,6 +24,14 @@ export class MedexOrderStatus {
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
 }
+
+export enum ApprovalType {
+  ORDERS_APPROVAL = 'orders_approval',
+  EMI_APPROVAL = 'emi_approval',
+  DISCOUNT_APPROVAL = 'discount_approval',
+  DEPOSIT_APPROVAL = 'deposit_approval',
+  CUSTOM_APPROVAL = 'custom_approval'
+}
 export class MedexOrdertransactionType {
   static CASH = 'cash';
   static PHONEPAY = 'phonePay';

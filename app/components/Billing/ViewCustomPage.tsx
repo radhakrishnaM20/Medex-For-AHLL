@@ -15,6 +15,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   LineItemStatus,
+  ApprovalType,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -54,6 +55,7 @@ const ViewCustomPage = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  
   console.log(loggedInUser, "loggedInUser");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -94,6 +96,7 @@ const ViewCustomPage = () => {
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  const [approvalsList, setApprovalsList] = useState<any>();
 
   let estimateRoutingStatus = false;
   var creditNoteID;
@@ -118,7 +121,9 @@ const ViewCustomPage = () => {
             objOrderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
-          .then((res) => res.data?.order);
+          .then((res) => 
+          res.data?.order
+          );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -155,14 +160,22 @@ const ViewCustomPage = () => {
         apiSchemaFormat.rateCardInfo.rateCardName =
           medexOrder?.rateCardInfo?.rateCardName;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.address =
+          medexOrder?.referralInfo?.contactInfo?.address;
 
         // apiSchemaFormat.employerInfo =
         //   medexOrder?.data?.ahllVisit?.employerInfo;
@@ -358,10 +371,14 @@ const ViewCustomPage = () => {
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.referralInfo.referrerId = "";
-        apiSchemaFormat.referralInfo.referrerType = "";
-        apiSchemaFormat.referralInfo.referrerName = "";
-        apiSchemaFormat.referralInfo.referrerNameId = "";
+        apiSchemaFormat.referralInfo.referralId = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralName = "";
+        apiSchemaFormat.referralInfo.clientId = "";
+        apiSchemaFormat.referralInfo.contactInfo.address = "";
+        apiSchemaFormat.referralInfo.contactInfo.email = "";
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -370,15 +387,15 @@ const ViewCustomPage = () => {
           refundMode: "",
           refundAmount: 0,
           // refundedAmount: 0,
-          bankDetails: {
-            accountName: "",
-            accountNo: "",
-            ifsc: "",
-            supportingDocuments: [],
-          },
-          upiDetails: {
-            upiId: "",
-          },
+          // bankDetails: {
+          //   accountName: "",
+          //   accountNo: "",
+          //   ifsc: "",
+          //   supportingDocuments: [],
+          // },
+          // upiDetails: {
+          //   upiId: "",
+          // },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
@@ -454,20 +471,30 @@ const ViewCustomPage = () => {
   console.log("email check in custom", emailConfiguration)
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.orderType = MedexOrderType.CUSTOM;
     apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
-
+    let approverEmailId = "";
+    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+    .then((res)=>{
+     console.log(res, "get approver details for order cancellation2")
+     res.data.list.hierarchyList.map((authorityInfo:any)=> {
+      if(authorityInfo.level == 1) {
+        approverEmailId = authorityInfo.email
+      }
+     })
+    })
     console.log(apiSchemaData, "api schema in create order");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+      
         const source = `
         <!DOCTYPE html>
       <html>
@@ -481,72 +508,55 @@ const ViewCustomPage = () => {
       </script>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">  
       <body>
+      <div style="float: right; margin-right:10px; margin-top:20px">
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+     border: none;
+      color: white;
+      padding: 10px 25px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      border-radius: 10px;
+      margin: 4px 2px;
+      cursor: pointer;">Approve</a>
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+      border: none;
+       color: white;
+       padding: 10px 25px;
+       text-align: center;
+       text-decoration: none;
+       display: inline-block;
+       font-size: 16px;
+       border-radius: 10px;
+       margin: 4px 2px;
+       cursor: pointer;">Reject</a>
+    </div>
         <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
         <br />
-        <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
-       border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Reject</a>
-      </div>
+       
         <div class="customerInfo">
             <h5 style="font-size:16px">Customer Details:</h5>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Info </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{customerName}}, {{customerGender}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Identifier(UHID) </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerUhid}} </p>
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Contact Info </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{customerMobile}}, {{customerEmail}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Address </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerAdress}} </p>
-              </div>
-            </div>
-            <hr>
+            <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+          </tr>
+        </tbody>
+      </table
             <h5 style="font-size:16px">Additional Information:</h5>
-            <div style="display:flex; flex-wrap: nowrap;">
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Order ID </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>: {{orderInfo.orderID}} </p>
-          </div>
-         
+            <div style="display:flex; flex-wrap: nowrap;">         
               <div style="width: 24%; padding-left: 10px; text-align: start;">
                 <p>Remarks </p>
               </div>
@@ -613,6 +623,8 @@ const ViewCustomPage = () => {
     
         </html>`;
 
+
+
         var data: any = {
           customerName: apiSchemaData?.customerInfo?.fullName,
           customerAge: apiSchemaData?.customerInfo?.age,
@@ -621,6 +633,7 @@ const ViewCustomPage = () => {
           customerMobile: apiSchemaData?.customerInfo?.phone,
           customerEmail: apiSchemaData?.customerInfo?.email,
           customerAdress: apiSchemaData?.customerInfo?.address,
+          email:approverEmailId,
 
           orderInfo: {
             // discountInfo: ApiData?.discountInfo,
@@ -659,39 +672,39 @@ const ViewCustomPage = () => {
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
 
-        let email = "";
-        console.log(apiSchemaData?.orderType, "OrdertypeInBill");
+        // let email = "";
+        // console.log(apiSchemaData?.orderType, "OrdertypeInBill");
         
-        email =
-          apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
-            ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-            : emailConfiguration?.preferenceInfo?.customOrderApprover;
-        email =
-          (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
-            apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-          (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
-            apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
-            ? emailConfiguration?.preferenceInfo?.emiApprover
-            : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+        // email =
+        //   apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
+        //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
+        //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
+        // email =
+        //   (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
+        //     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
+        //   (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
+        //     apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
+        //     ? emailConfiguration?.preferenceInfo?.emiApprover
+        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-        email =
-          apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
-          apiSchemaData?.discountInfo?.discountStatus === "pending"
-            ? emailConfiguration?.preferenceInfo?.discountsApprover
-            : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
+        // email =
+        //   apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
+        //   apiSchemaData?.discountInfo?.discountStatus === "pending"
+        //     ? emailConfiguration?.preferenceInfo?.discountsApprover
+        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
-        console.log(
-          email,
-          emailConfiguration,
-          "order cancellation email triggering"
-        );
+        // console.log(
+        //   email,
+        //   emailConfiguration,
+        //   "order cancellation email triggering"
+        // );
 
         let emailBody = {
           emails: [
             {
               userReferenceId: apiSchemaData?.customerInfo?.medexUID,
               templateId: "ahll_order_cancellation_approval",
-              email: email,
+              email: approverEmailId,
               subject: "Approve custom order",
               content: String(finalTemplateData),
             },
@@ -1425,6 +1438,9 @@ const ViewCustomPage = () => {
             preferenceResponse={preferenceResponse}
             invoiceApiData={invoiceApiData}
             setInvoiceApiData={setInvoiceApiData}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
+
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
@@ -1476,6 +1492,9 @@ const ViewCustomPage = () => {
             updateHandler={updateHandler}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
+
           />
         </div>
 
