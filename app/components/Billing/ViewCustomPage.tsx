@@ -1191,6 +1191,7 @@ const ViewCustomPage = () => {
             setQtyAlert(true);
             setQuantity(res);
           }
+          console.log(items, "items in onSelectedItems")
         })
       : null;
 
