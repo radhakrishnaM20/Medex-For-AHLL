@@ -7,6 +7,7 @@ import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalD
 import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
 import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard"
+import PendingPostBillDiscount from '../../components/Billing/PendingPostBillDiscount'
 
 import React, { useEffect, useState } from "react";
 
@@ -16,6 +17,7 @@ class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static PENDINGPOSTBILLDISOCUNT="Pending PostBill Discount orders"
   static VALUETRANSFER = "Value Transfer"
 }
 
@@ -26,6 +28,7 @@ const cancellationDashboard = () => {
     { name: TabNames.CUSTOMORDERS, href: "#", current: false },
     { name: TabNames.EMI, href: "#", current: false },
     { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
+    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false },
     { name: TabNames.VALUETRANSFER, href: "#", current: false },
   ]);
 
@@ -53,6 +56,8 @@ const cancellationDashboard = () => {
         return <EmiApprovalDashboard />;
       case TabNames.PENDINGDISCOUNTORDERS:
         return <PendingDiscountOrders />;
+      case TabNames.PENDINGPOSTBILLDISOCUNT:
+        return <PendingPostBillDiscount />
       case TabNames.VALUETRANSFER:
         return <ValueTransferApprovalDashboard />;
         
