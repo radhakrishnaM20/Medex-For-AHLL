@@ -498,39 +498,40 @@ const BillAddItem = ({
         <h3 className="col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
           Search and Add an Item
         </h3>
-        <InfiniteScroll dataLength={items?.length}
-          next={fetchMoreData}
-          hasMore={true}
-          loader={filterData?.length === items?.length ? "" : <h3> <button onClick={fetchMoreData}>Loading... more</button></h3>}
-          endMessage={<h4>Nothing more to show</h4>}>
-          <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-            <Combobox
-              as="div"
-              value={selectedItem}
-              onChange={(item: any) => {
-                //alert("hi")
-                onItemSelected(item);
-                // setSelectedItem(item);
-              }}
-            >
-              {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-              <div className="relative sm:col-span-1  ml-4  focus:ring-indigo-500  cursor-pointer focus:border-indigo-500 shadow-sm max-w-full  sm:text-sm border-gray-300 rounded-md">
-                <Combobox.Input
-                  placeholder="Search Item......"
-                  className="w-96 rounded-md border border-gray-300 bg-onPrimary py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                  onChange={(e) => {
-                    callingRateCardsAndSkuList(e);
-                  }}
+
+        <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+          <Combobox
+            as="div"
+            value={selectedItem}
+            onChange={(item: any) => {
+              //alert("hi")
+              onItemSelected(item);
+              // setSelectedItem(item);
+            }}
+          >
+            {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
+            <div className="relative sm:col-span-1  ml-4  focus:ring-indigo-500  cursor-pointer focus:border-indigo-500 shadow-sm max-w-full  sm:text-sm border-gray-300 rounded-md">
+              <Combobox.Input
+                placeholder="Search Item......"
+                className="w-96 rounded-md border border-gray-300 bg-onPrimary py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                onChange={(e) => {
+                  callingRateCardsAndSkuList(e);
+                }}
+              />
+              <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none ">
+                <SelectorIcon
+                  className="h-5 w-5 text-gray-400"
+                  aria-hidden="true"
                 />
-                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none ">
-                  <SelectorIcon
-                    className="h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  />
-                </Combobox.Button>
-                <ul>
-                  {items && (
-                    // style={{ marginTop: "50px" }}
+              </Combobox.Button>
+              <ul>
+                {items && (
+                  // style={{ marginTop: "50px" }}
+                  <InfiniteScroll dataLength={items?.length}
+                    next={fetchMoreData}
+                    hasMore={true}
+                    loader={filterData?.length === items?.length ? "" : <h3> <button onClick={fetchMoreData}>Loading... more</button></h3>}
+                    endMessage={<h4>Nothing more to show</h4>}>
                     <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-onPrimary py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                       {
                         items?.map((item: any, idx: any) => (
@@ -610,69 +611,71 @@ const BillAddItem = ({
                         ))
                       }
                     </Combobox.Options>
-                  )}
-                </ul>
-              </div>
-            </Combobox>
+                  </InfiniteScroll>
+                )}
 
-            {
-              searchItemFrom === SearchItemFrom.RATE_CARD ? (
-                <select
-                  id="serviceType"
-                  onChange={(e: any) => serviceGroupHandler(e)}
-                  className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                >
-                  <option selected defaultValue="" hidden>
-                    Select Group
-                  </option>
-                  <option>Select All</option>
-                  {serviceGroups1
-                    ? //@ts-ignore
-                    serviceGroups1?.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
-                    : ""}
-                </select>
-              ) : null
-
-            }
-
-            {serviceGroup && serviceGroup !== "Select All" ? (
-              searchItemFrom === SearchItemFrom.RATE_CARD ? (
-                <select
-                  onChange={(e: any) => serviceSubGroupHandler(e)}
-                  className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                >
-                  <option value="" hidden>
-                    Select Sub-Group
-                  </option>
-                  {console.log(serviceSubGroups1, "option call")}
-                  {serviceSubGroups1
-                    ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return (
-                        <option key={idx} value={res?.skuSubGroupId}>
-                          {res?.skuSubGroupName}
-                        </option>
-                      );
-                    })
-                    : ""}
-                </select>
-              ) : null
-            ) : (
-
-              " "
-            )}
-
-            <div className="px-4">
-              <button
-                onClick={(e) => showSlider(e)}
-                className="underline text-blue-800 mr-2 cursor-pointer"
-              >
-                View Items
-              </button>
+              </ul>
             </div>
+          </Combobox>
+
+          {
+            searchItemFrom === SearchItemFrom.RATE_CARD ? (
+              <select
+                id="serviceType"
+                onChange={(e: any) => serviceGroupHandler(e)}
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              >
+                <option selected defaultValue="" hidden>
+                  Select Group
+                </option>
+                <option>Select All</option>
+                {serviceGroups1
+                  ? //@ts-ignore
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
+                  : ""}
+              </select>
+            ) : null
+
+          }
+
+          {serviceGroup && serviceGroup !== "Select All" ? (
+            searchItemFrom === SearchItemFrom.RATE_CARD ? (
+              <select
+                onChange={(e: any) => serviceSubGroupHandler(e)}
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              >
+                <option value="" hidden>
+                  Select Sub-Group
+                </option>
+                {console.log(serviceSubGroups1, "option call")}
+                {serviceSubGroups1
+                  ? serviceSubGroups1.map((res: any, idx: any) => {
+                    return (
+                      <option key={idx} value={res?.skuSubGroupId}>
+                        {res?.skuSubGroupName}
+                      </option>
+                    );
+                  })
+                  : ""}
+              </select>
+            ) : null
+          ) : (
+
+            " "
+          )}
+
+          <div className="px-4">
+            <button
+              onClick={(e) => showSlider(e)}
+              className="underline text-blue-800 mr-2 cursor-pointer"
+            >
+              View Items
+            </button>
           </div>
-        </InfiniteScroll>
+        </div>
+
       </div>
       <Slider
         show={show}
