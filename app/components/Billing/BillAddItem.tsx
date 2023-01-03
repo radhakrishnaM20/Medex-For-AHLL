@@ -49,7 +49,7 @@ const BillAddItem = ({
   setItemsFromRateCard,
 }: any) => {
   const [filterData, setFilterData] = useState([]);
-  const [subFilterData, setSubFilterData] = useState([]);
+  const [subFilterData, setSubFilterData] = useState<any>([]);
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
