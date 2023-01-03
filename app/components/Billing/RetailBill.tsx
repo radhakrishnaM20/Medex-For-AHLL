@@ -1799,6 +1799,7 @@ const RetailBill = () => {
           : "Consultation",
         sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
+      
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
