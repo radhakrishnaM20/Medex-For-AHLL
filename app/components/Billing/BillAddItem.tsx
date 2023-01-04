@@ -14,6 +14,7 @@ import ratecardService from "../../services/ratecards.service";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
