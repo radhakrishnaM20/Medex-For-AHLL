@@ -517,10 +517,10 @@ const BillAddItem = ({
                   <tbody className="border-gray-300 rounded-md shadow-2xl">
                     {subFilterData?.map((user: any, index: any) => (
                       <tr key={index} onClick={() => addItemToItemList(user)}
-                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        className=" p-4 w-full   sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-800 hover:text-white hover:border-indigo-500   "
                       >
 
-                        <td className="ml-4 tracking-wide pl-4 ">
+                        <td className="ml-4 pb-2 tracking-wide pl-4  ">
                           <div>
                             <p>
                               {user?.sku?.skuName}

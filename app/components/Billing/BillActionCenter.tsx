@@ -1798,12 +1798,14 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
+          {ApiData?.orderDisplayId ? 
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
+              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}</a>
             </dd>
-          </div>
+          </div>:null
+          }
 
           {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
             <div>
