@@ -228,7 +228,7 @@ const BillAddItem = ({
           // const data = res.skuGroups?.map(
           //   (groups: any) => groups?.skuGroupName
           // );
-          const data=res?.skuGroups;
+          const data = res?.skuGroups;
           return data;
         }
       );
@@ -315,7 +315,7 @@ const BillAddItem = ({
           return;
         }
         const tempItems = itemsFromRateCard.map((item: any) => {
-          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
+          if (item.sku?.skuGroup?.skuGroupId === serviceGroup) {
             return item;
           }
         });
@@ -363,7 +363,7 @@ const BillAddItem = ({
       setFilterData(itemsFromRateCard);
     }
     console.log(filterData, subFilterData, "yhyyhyh");
-  
+
     setTempId({ ...tempId, tempIndex: 8 });
     // setSubFilterData([...subFilterData,...filterData?.slice(0,8)]);
 
@@ -391,8 +391,8 @@ const BillAddItem = ({
   console.log(subFilterData, "sub filter data");
 
 
-  const addItemToItemList= async (items:any)=>{
-    const getSkuData=await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+  const addItemToItemList = async (items: any) => {
+    const getSkuData = await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     const skuSchema = {
       clientId: getSkuData?.data?.ratecardSku?.clientId,
       clientName: getSkuData?.data?.ratecardSku?.clientName,
@@ -404,7 +404,7 @@ const BillAddItem = ({
       sku: getSkuData?.data?.ratecardSku?.sku,
     };
     // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
-    console.log(skuSchema,getSkuData,"sku data from new service")
+    console.log(skuSchema, getSkuData, "sku data from new service")
 
     onItemSelected(skuSchema)
 
@@ -469,13 +469,14 @@ const BillAddItem = ({
 
   const fetchMore = () => {
     setLastId({ ...lastId, lastIndex: tempId?.tempIndex + 8 });
-
-    setSubFilterData(
-      subFilterData.concat(
-        filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + 8)
-      )
-    );
-    setTempId({ ...tempId, tempIndex: tempId?.tempIndex + 8 });
+    setTimeout(() => {
+      setSubFilterData(
+        subFilterData.concat(
+          filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + 8)
+        )
+      );
+      setTempId({ ...tempId, tempIndex: tempId?.tempIndex + 8 });
+    }, 1000);
 
     console.log(lastId, tempId?.tempIndex, "arrow");
   };
@@ -498,47 +499,53 @@ const BillAddItem = ({
                 value={searchKey}
               />
             </form>
-            {subFilterData?.length ? 
-            <InfiniteScroll
-              dataLength={subFilterData?.length}
-              next={fetchMore}
-              hasMore={true}
-              loader={
-                <h4>
-                  {" "}
-                  <button onClick={fetchMore}>Loading... more</button>
-                </h4>
-              }
-            >
-              <table className="table is-striped is-bordered is-full rounded-md  w-96 mt-2">
-                <thead>
-                 
-                </thead>
-                <tbody className="border-gray-300 rounded-md shadow-2xl">
-                  {subFilterData?.map((user: any, index: any) => (
-                    <tr key={index} onClick={() => addItemToItemList(user)} 
-                    className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                    >
-                    
-                      <td className="ml-4 tracking-wide pl-4 ">
-                        <div>
-                          <p>
-                            {user?.sku?.skuName}
-                          </p>
-                          <p>
-                            {user?.rateCardName}
-                          </p>
-                         
+          
+            {subFilterData?.length ?
+              <div id="divScroller" style={{height:150}} className="absolute overflow-auto md:overflow-scroll">
+              <InfiniteScroll
+                dataLength={subFilterData?.length}
+                next={fetchMore}
+                hasMore={true}
+                loader={
+                  <h4 className="text-black bg-slate-50">
+                   Loading... more
+                    {/* <button onClick={fetchMore}>Loading... more</button> */}
+                  </h4>
+                }
+                scrollableTarget="divScroller"
+              >
+                <table  className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                  <thead>
 
-                        </div>
+                  </thead>
+                  <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                    {subFilterData?.map((user: any, index: any) => (
+                      <tr key={index} onClick={() => addItemToItemList(user)}
+                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                      >
+
+                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                          <div>
+                            <p>
+                              {user?.sku?.skuName}
+                            </p>
+                            <p>
+                              {user?.rateCardName}
+                            </p>
+
+
+                          </div>
                         </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </InfiniteScroll>
-            :null
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </InfiniteScroll>
+              </div>
+              : null
+              
             }
+            
           </div>
 
           {
@@ -554,9 +561,9 @@ const BillAddItem = ({
                 <option>Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
-                    serviceGroups1?.map((res: any, idx: any) => {
-                      return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
-                    })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
+                  })
                   : ""}
               </select>
             ) : null
@@ -589,12 +596,12 @@ const BillAddItem = ({
                 {console.log(serviceSubGroups1, "option call")}
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return (
-                        <option key={idx} value={res?.skuSubGroupId}>
-                          {res?.skuSubGroupName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option key={idx} value={res?.skuSubGroupId}>
+                        {res?.skuSubGroupName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             ) : null
@@ -636,7 +643,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         searchItemFrom={searchItemFrom}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );
