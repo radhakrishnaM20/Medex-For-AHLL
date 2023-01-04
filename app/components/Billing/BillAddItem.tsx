@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
@@ -10,6 +10,12 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+
+
+//=============== testing SKU Search Starts==============//
+import UseSKUSerach from "../Billing/UseSKUSearch";
+//=============== testing SKU Search Starts==============//
+
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -46,6 +52,40 @@ const BillAddItem = ({
   itemsFromRateCard,
   setItemsFromRateCard
 }: any) => {
+
+
+  //=============== testing SKU Search Starts==============//
+
+  // const [query, setQuery] = useState<any>('');
+  // const [pageNumber, setPageNumber] = useState(1);
+  // const observer: any = useRef();
+  // // const { skus, hasMore, error, loading }: any = UseSKUSerach(query, pageNumber)
+
+  // const lastSku: any = useCallback((node: any) => {
+
+  //   if (loading) return;
+  //   if (observer.current) observer.current.disconnect();
+  //   observer.current = new IntersectionObserver(entries => {
+  //     if (entries[0].isIntersecting) {
+  //       console.log(entries[0], 'Visible');
+  //       setPageNumber(prePageNumber => prePageNumber + 1);
+  //     }
+  //   })
+  //   if (node) observer.current.observe(node);
+  //   console.log(node, "testing The data ")
+  // }, [loading, hasMore]);
+
+  // console.log(skus, hasMore, error, loading, "skushasMoreerrorloading")
+
+
+  // function handleSearchList(e: any) {
+  //   setQuery(e.target.value);
+  //   setPageNumber(1);
+
+  // }
+
+  //=============== testing SKU Search Ends==============//
+
   const [filterData, setFilterData] = useState([]);
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
@@ -60,14 +100,14 @@ const BillAddItem = ({
   const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
 
 
-  console.log(serviceGroup,serviceSubGroup,"group detaisl")
+  console.log(serviceGroup, serviceSubGroup, "group detaisl")
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
 
-    
+
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -83,8 +123,8 @@ const BillAddItem = ({
     itemsFromRateCard?.map((item: any) => {
       if (cardTypeText == item?.sku?.skuGroup?.skuGroupName) {
         tempItemsFromRateCard.push(item);
-      }else if(cardTypeText=="Select All"){
-        tempItemsFromRateCard=itemsFromRateCard
+      } else if (cardTypeText == "Select All") {
+        tempItemsFromRateCard = itemsFromRateCard
       }
     });
     console.log(tempItemsFromRateCard, "itemsFromRateCard");
@@ -296,25 +336,24 @@ const BillAddItem = ({
   };
 
 
-  
 
   // filter based on input search
   const searchItems = async (e: any) => {
     if (e.length) {
 
-      if(serviceGroup){
-        if(serviceGroup=="Select All"){
+      if (serviceGroup) {
+        if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
           });
           const result: any = usingFuse.search(e).map((search) => search.item);
-    
+
           setFilterData(result);
           return;
         }
-        const tempItems=itemsFromRateCard.map((item:any)=>{
-          if(item.sku.skuGroup.skuGroupName==serviceGroup){
+        const tempItems = itemsFromRateCard.map((item: any) => {
+          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
             return item
           }
         })
@@ -328,9 +367,9 @@ const BillAddItem = ({
         return;
       }
 
-      if(serviceGroup && serviceSubGroup ){
-        const tempItems=itemsFromRateCard.map((item:any)=>{
-          if(item?.sku?.skuGroup?.skuGroupName==serviceGroup && item?.sku?.skuSubGroup?.skuSubGroupName==serviceSubGroup){
+      if (serviceGroup && serviceSubGroup) {
+        const tempItems = itemsFromRateCard.map((item: any) => {
+          if (item?.sku?.skuGroup?.skuGroupName == serviceGroup && item?.sku?.skuSubGroup?.skuSubGroupName == serviceSubGroup) {
             return item
           }
         })
@@ -546,6 +585,18 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox>
+          {/* <div>
+            <input type="text" value={query} placeholder={"bill Add Item Component"} onChange={handleSearchList} />
+            {skus?.map((sku: any, index: number) => {
+              if (skus.length === index + 1) {
+                return <div ref={lastSku} key={sku?.skuId}>{sku?.skuName}</div>
+              } else {
+                return <div key={sku?.skuId}>{sku?.skuName}</div>
+              }
+            })}
+            <div>{loading && 'loading...'}</div>
+            <div>{error && 'Error...'}</div>
+          </div> */}
           {
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
@@ -559,9 +610,9 @@ const BillAddItem = ({
                 <option>Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
-                    serviceGroups1?.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                   : ""}
               </select>
             ) : null
@@ -582,7 +633,7 @@ const BillAddItem = ({
             //     </select>
           }
 
-          {serviceGroup && serviceGroup!=="Select All" ? (
+          {serviceGroup && serviceGroup !== "Select All" ? (
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}
@@ -594,12 +645,12 @@ const BillAddItem = ({
                 {console.log(serviceSubGroups1, "option call")}
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return (
-                        <option key={idx} value={res?.skuSubGroupId}>
-                          {res?.skuSubGroupName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option key={idx} value={res?.skuSubGroupId}>
+                        {res?.skuSubGroupName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             ) : null
@@ -641,7 +692,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         searchItemFrom={searchItemFrom}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

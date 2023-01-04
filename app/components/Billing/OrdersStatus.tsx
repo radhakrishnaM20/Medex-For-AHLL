@@ -1,3 +1,4 @@
+import * as React from 'react';
 import ReactEcharts from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
@@ -752,7 +753,6 @@ const OrderStatus = () => {
   }
 
 
-
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     fmAcknowledgedCash.push(content?.availableCash);
     setFmAcknowledgedCash(fmAcknowledgedCash);
@@ -1030,9 +1030,9 @@ const OrderStatus = () => {
           }
         </div >
         {flag && (
-          <div className={`${denominationCount === orderCashPerDay?.perDayOrdersAmountInCash ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"}`} role="alert">
+          <div className={`${denominationCount === orderCashPerDay?.perDayOrdersAmountInCash || denominationCount === Number(orderCashPerDay?.perDayOrdersAmountInCash - ts) ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"}`} role="alert">
             <h1 className="font-bold">Denominations Total :  <span className="text-xl"> ₹ {denominationCount} </span></h1>
-            {denominationCount !== orderCashPerDay?.perDayOrdersAmountInCash && (
+            {denominationCount !== orderCashPerDay?.perDayOrdersAmountInCash && denominationCount !== Number(orderCashPerDay?.perDayOrdersAmountInCash - ts) && (
               <h1 className="block sm:inline "><span>Note :</span> Denominations Count Not Matched to the Collected Total Cash </h1>
             )}
             <span className="absolute top-0 bottom-0 right-0 px-4 py-3">
@@ -1067,10 +1067,14 @@ const OrderStatus = () => {
               Acknowledge
             </button>
           </div>
-          <div>
-            <p className="text-gray-700 text-sm mb-4 py-4 font-bold">To be Acknowdledged Cash : {` ${ts === 0 ? orderCashPerDay?.perDayOrdersAmountInCash : Number(orderCashPerDay?.perDayOrdersAmountInCash - ts)}`}</p>
+          {
+            !fmFlag && (
+              <div>
+                <p className="text-gray-700 text-sm mb-4 py-4 font-bold">To be Acknowdledged Cash : {` ${ts === 0 ? orderCashPerDay?.perDayOrdersAmountInCash : Number(orderCashPerDay?.perDayOrdersAmountInCash - ts)}`}</p>
+              </div>
+            )
+          }
 
-          </div>
         </div>
         {
           flag && (
@@ -1181,6 +1185,8 @@ const OrderStatus = () => {
                             >
                               Remarks
                             </th>
+                            <th>Status</th>
+
                             {fmFlag ? <>  <th
                               scope="col"
                               className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
@@ -1221,6 +1227,8 @@ const OrderStatus = () => {
                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                   {content?.remarks}
                                 </td>
+                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.acknowledgeStatus}</td>
+
                                 {fmFlag ? <><td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                   <input value={content?.receivedAmount} onChange={(e) => setFmCollectedCash(e.target.value)} type="text" className={`${content?.acknowledgeStatus === 'Collected' ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none" : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"}`} />
                                 </td>
