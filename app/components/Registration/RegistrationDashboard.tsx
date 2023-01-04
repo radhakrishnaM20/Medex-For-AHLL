@@ -2549,8 +2549,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           control={control}
                           rules={{ required: true }}
                         />
-                        {errors.firstName &&
-                          errors.firstName.type === "required" && (
+                        {errors.emailId &&
+                          errors.emailId.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
