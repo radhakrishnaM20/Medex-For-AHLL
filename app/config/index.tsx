@@ -117,6 +117,7 @@ class CONFIG {
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
+          getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
