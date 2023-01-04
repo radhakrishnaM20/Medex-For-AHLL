@@ -360,9 +360,11 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
   return (
     <>
+
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
+      <div className="flex flex-col h-screen">
       <BillActionCenter
         // ApiData={apiSchemaData}
         // partialAmountChange={partialAmountChange}
@@ -419,6 +421,8 @@ export default function CreateDeposit() {
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
       />
+      </div>
+     
       {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
       <button
@@ -451,6 +455,7 @@ export default function CreateDeposit() {
         </button>
       </div>
     </div> */}
+
     </>
   );
 }
