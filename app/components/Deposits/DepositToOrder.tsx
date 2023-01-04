@@ -69,14 +69,25 @@ export default function Deposits() {
             res?.data?.depositData?.customerInfo?.phone),
           (depositSchemaFormat.customerInfo.address =
             res?.data?.depositData?.customerInfo?.address),
-          (depositSchemaFormat.referralInfo.referrerTypeId =
-            res?.data?.depositData?.referralInfo?.referrerTypeId),
-          (depositSchemaFormat.referralInfo.referrerType =
-            res?.data?.depositData?.referralInfo?.referrerType),
-          (depositSchemaFormat.referralInfo.referrerId =
-            res?.data?.depositData?.referralInfo?.referrerId),
-          (depositSchemaFormat.referralInfo.referrerName =
-            res?.data?.depositData?.referralInfo?.referrerName),
+
+            (depositSchemaFormat.referralInfo.referralId =
+              res?.data?.depositData?.referralInfo?.referralId),
+            (depositSchemaFormat.referralInfo.referralType =
+              res?.data?.depositData?.referralInfo?.referralType),
+            (depositSchemaFormat.referralInfo.referralName =
+              res?.data?.depositData?.referralInfo?.referralName),
+            (depositSchemaFormat.referralInfo.clientId =
+              res?.data?.depositData?.referralInfo?.clientId),
+            (depositSchemaFormat.referralInfo.referralTypeId =
+              res?.data?.depositData?.referralInfo?.referralTypeId),
+            (depositSchemaFormat.referralInfo.contactInfo.address =
+              res?.data?.depositData?.referralInfo?.contactInfo?.address),
+            (depositSchemaFormat.referralInfo.contactInfo.email =
+              res?.data?.depositData?.referralInfo?.contactInfo?.email),
+            (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
+              res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
+
+          
           (depositSchemaFormat.payments = ""),
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
@@ -223,7 +234,7 @@ export default function Deposits() {
                 selectedOrderItems[j].skuPrice /
                   selectedOrderItems[j].skuQuantity
               ),
-              group: selectedOrderItems[j].skuGroup.skuGroupName,
+              group: selectedOrderItems[j].skuGroup?.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
               //  taxGroupInfo: selectedOrderItems[j].taxInfo,
 

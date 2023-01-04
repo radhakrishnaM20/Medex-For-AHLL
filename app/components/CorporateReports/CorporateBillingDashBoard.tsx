@@ -12,6 +12,8 @@ import Pagination from "../../components/Billing/Pagination";
 import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
 import React from "react";
 import Router from "next/router";
+import * as FileSaver from "file-saver"
+import XLSX from "sheetjs-style"
 
 const CorporateBillingDashBoard = () => {
     const [state, setState] = useState([
@@ -163,12 +165,32 @@ const CorporateBillingDashBoard = () => {
         setLoading(false);
     };
 
+    const fileType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset-UTF-8';
+    const fileExtension = '.xlsx';
+
+    
+
     const onSubmitHandler = async () => {
         const corporateData = await corporateReportsService.getCorporateReportsData(moment(fromDateFilter, "DD/MM/YYYY").unix(), moment(toDateFilter, "DD/MM/YYYY").unix() + 86399, selectedEmployer, selectedAggrement);
         console.log(corporateData, "corporateData");
         setAllDataFromStatus(corporateData?.data?.corporateReports)
-        alert('hi');
+        // downloadExcelfile() 
     }
+
+    //Downloading data as an excel file - Code below
+
+    // const downloadExcelfile = () => {
+    //     console.log("download excelsheet for corporate", allDataFromStatus)
+    //     const ws = XLSX.utils.json_to_sheet(allDataFromStatus);
+    //     const wb = { Sheets: {'data': ws}, SheetNames: [`Corp Data`]};
+    //     const excelBuffer = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+    //     const data = new Blob([excelBuffer], {type: fileType});
+    //     let fileName = 'Corp data'
+    //     FileSaver.saveAs(data, fileName + fileExtension)
+    // }
+   
+
+
 
     const clearFilter = () => {
         setOrderDataByFilter([]);

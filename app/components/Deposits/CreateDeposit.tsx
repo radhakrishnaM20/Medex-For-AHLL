@@ -71,10 +71,16 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-        (depositSchemaFormat.referralInfo.referrerTypeId = ""),
-        (depositSchemaFormat.referralInfo.referrerType = ""),
-        (depositSchemaFormat.referralInfo.referrerId = ""),
-        (depositSchemaFormat.referralInfo.referrerName = ""),
+
+        (depositSchemaFormat.referralInfo.referralId = ""),
+        (depositSchemaFormat.referralInfo.referralType = ""),
+        (depositSchemaFormat.referralInfo.clientId = ""),
+        (depositSchemaFormat.referralInfo.referralTypeId = ""),
+        (depositSchemaFormat.referralInfo.referralName = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.address = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.email = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
+        
         (depositSchemaFormat.skus = []),
         (depositSchemaFormat.depositStatus = ""),
         // (depositSchemaFormat.serviceAmount = ""),
@@ -143,14 +149,24 @@ export default function CreateDeposit() {
               : res?.data?.depositData?.customerInfo?.phone),
             (depositSchemaFormat.customerInfo.address =
               res?.data?.depositData?.customerInfo?.address),
-            (depositSchemaFormat.referralInfo.referrerTypeId =
-              res?.data?.depositData?.referralInfo?.referrerTypeId),
-            (depositSchemaFormat.referralInfo.referrerType =
-              res?.data?.depositData?.referralInfo?.referrerType),
-            (depositSchemaFormat.referralInfo.referrerId =
-              res?.data?.depositData?.referralInfo?.referrerId),
-            (depositSchemaFormat.referralInfo.referrerName =
-              res?.data?.depositData?.referralInfo?.referrerName),
+              
+            (depositSchemaFormat.referralInfo.referralId =
+              res?.data?.depositData?.referralInfo?.referralId),
+            (depositSchemaFormat.referralInfo.referralType =
+              res?.data?.depositData?.referralInfo?.referralType),
+            (depositSchemaFormat.referralInfo.referralTypeId =
+              res?.data?.depositData?.referralInfo?.referralTypeId),
+            (depositSchemaFormat.referralInfo.referralName =
+              res?.data?.depositData?.referralInfo?.referralName),
+            (depositSchemaFormat.referralInfo.clientId =
+              res?.data?.depositData?.referralInfo?.clientId),
+            (depositSchemaFormat.referralInfo.contactInfo.address =
+              res?.data?.depositData?.referralInfo?.contactInfo?.address),
+            (depositSchemaFormat.referralInfo.contactInfo.email =
+              res?.data?.depositData?.referralInfo?.contactInfo?.email),
+            (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
+              res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
+
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
 
             (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),
@@ -344,9 +360,11 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
   return (
     <>
+
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
+      <div className="flex flex-col h-screen">
       <BillActionCenter
         // ApiData={apiSchemaData}
         // partialAmountChange={partialAmountChange}
@@ -403,6 +421,8 @@ export default function CreateDeposit() {
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
       />
+      </div>
+     
       {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
       <button
@@ -435,6 +455,7 @@ export default function CreateDeposit() {
         </button>
       </div>
     </div> */}
+
     </>
   );
 }
