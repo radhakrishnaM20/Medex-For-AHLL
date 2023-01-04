@@ -71,7 +71,7 @@ const BillAddItem = ({
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
-    setServiceGroup(cardTypeText);
+    setServiceGroup(e.target.value);//cardTypeText
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -225,9 +225,10 @@ const BillAddItem = ({
       const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
         (res: any) => {
           console.log(res, "rs data for mapping");
-          const data = res.skuGroups?.map(
-            (groups: any) => groups?.skuGroupName
-          );
+          // const data = res.skuGroups?.map(
+          //   (groups: any) => groups?.skuGroupName
+          // );
+          const data=res?.skuGroups;
           return data;
         }
       );
