@@ -492,7 +492,7 @@ export default function MedexUid() {
                 {Gender} | {dobInEpochToAge(Dob)} yrs
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-20">
+            <div className="sm:col-span-2 flex justify-items-end ml-10">
               {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   <button
