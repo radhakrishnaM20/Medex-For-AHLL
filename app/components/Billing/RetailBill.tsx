@@ -1,3 +1,4 @@
+
 //@ts-nocheck
 
 import { useState } from "react";
@@ -40,13 +41,12 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import checkoutService from "../../services/checkout.service";
-import CreditNoteModel from "../Print/CreditNoteModel";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
-
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -194,6 +194,8 @@ const RetailBill = () => {
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
+        apiSchemaData.postBillDiscount=medexOrder?.postBillDiscount
+
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -667,7 +669,7 @@ const RetailBill = () => {
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
@@ -1429,9 +1431,10 @@ const RetailBill = () => {
     }
 
     if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-      createPaymentOrder();
+      // createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
+      CreateOrdersData();
     }
   };
 
@@ -2300,11 +2303,15 @@ const RetailBill = () => {
           apiSchemaData?.employerInfo?.employerId === "" ? null : (
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
+          <div className="flex">
 
           <Reffered
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
           />
+
+   
+          </div>
 
           {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
 
@@ -2359,6 +2366,13 @@ const RetailBill = () => {
             />
           ) : null}
 
+          {apiSchemaData?.postBillDiscount ? 
+            <PostBillDiscountDetails 
+            apiSchemaData={apiSchemaData}
+            /> 
+            : null
+          }
+
           <BillTotal
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -2373,7 +2387,9 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
+            updateHandler={updateHandler}
           />
+
 
           <ConsultationForm
             open={openConsultation}
