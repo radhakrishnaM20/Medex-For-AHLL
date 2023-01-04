@@ -483,7 +483,7 @@ export default function MedexUid() {
                 {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
               </dd>
             </div>
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-onSurface">
                 Gender | Age
               </dt>
@@ -492,7 +492,7 @@ export default function MedexUid() {
                 {Gender} | {dobInEpochToAge(Dob)} yrs
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-20">
+            <div className="sm:col-span-1 flex justify-items-end ml-20">
               {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   <button
@@ -575,17 +575,28 @@ export default function MedexUid() {
             <div className="grid grid-cols-4 gap-2">
               {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null :
-                  preferenceButtons ? preferenceButtons.map((butons: any) => (
-                    <button
-                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
-                      value={butons}
-                      onClick={(e) => {
-                        Placeorder(e.target);
-                      }}
-                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      {medexOrderTypeDisplayName(butons)}
-                    </button>
+                  preferenceButtons ? preferenceButtons.map((butons: any) => (console.log(butons,"butons"),
+                    medexUser?.employerInfo?.employerId != null || medexUser?.employerInfo?.employerId != undefined || medexUser?.employerInfo?.employerId != "" && butons != 'corporate_agreement' ?
+                      <button
+                        // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                        value={butons}
+                        onClick={(e) => {
+                          Placeorder(e.target);
+                        }}
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        {medexOrderTypeDisplayName(butons)}
+                      </button>
+                      : butons === 'corporate_agreement' ? null : <button
+                        // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                        value={butons}
+                        onClick={(e) => {
+                          Placeorder(e.target);
+                        }}
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        {medexOrderTypeDisplayName(butons)}
+                      </button>
                   )) : null}
             </div>
           </div>
