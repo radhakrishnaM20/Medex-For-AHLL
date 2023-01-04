@@ -71,7 +71,7 @@ const BillAddItem = ({
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
-    setServiceGroup(cardTypeText);
+    setServiceGroup(e.target.value);//cardTypeText
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -225,9 +225,10 @@ const BillAddItem = ({
       const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
         (res: any) => {
           console.log(res, "rs data for mapping");
-          const data = res.skuGroups?.map(
-            (groups: any) => groups?.skuGroupName
-          );
+          // const data = res.skuGroups?.map(
+          //   (groups: any) => groups?.skuGroupName
+          // );
+          const data=res?.skuGroups;
           return data;
         }
       );
@@ -545,7 +546,7 @@ const BillAddItem = ({
               <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
-                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option selected defaultValue="" hidden>
                   Select Group
@@ -554,7 +555,7 @@ const BillAddItem = ({
                 {serviceGroups1
                   ? //@ts-ignore
                     serviceGroups1?.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
+                      return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                     })
                   : ""}
               </select>
@@ -580,7 +581,7 @@ const BillAddItem = ({
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}
-                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option value="" hidden>
                   Select Sub-Group
