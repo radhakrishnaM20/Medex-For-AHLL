@@ -1,0 +1,225 @@
+import React, { useEffect, useState } from "react";
+import AhllbillingService from "../../services/orders.service";
+import { dateNew } from "./ReUsableFunctions";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import Router from "next/router";
+import Loader from "./Loader";
+import PaginationAndFilter from "./PaginationAndFilter";
+
+function PendingDiscountForPostBill() {
+  const [getOrders, setGetOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const postPerPage = 10;
+
+  const getOrdersData = async () => {
+    setLoading(true);
+    const getPendingDiscountForPostBill =
+      await AhllbillingService.getOrderByPostBillDiscountStatus();
+    setGetOrders(getPendingDiscountForPostBill?.data?.order);
+    setOrderDataByFilter(getPendingDiscountForPostBill?.data?.order);
+    console.log(getPendingDiscountForPostBill,'pending post bill discount');
+    setLoading(false);
+  };
+
+
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPostInPage = orderDataByFilter.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  const routeHandler = (contest: any) => {
+    if (MedexOrderType.RETAIL === contest.orderType) {
+      Router.push({
+        pathname: "/billing/postBillDiscountApprovalPage",
+        query: { orderId: contest?.orderId },
+      });
+    }
+  };
+
+
+  useEffect(() => {
+    getOrdersData();
+  }, []);
+  return (
+    <div className="flex flex-col max-h-[41.5rem] overflow-y-auto">
+
+      <PaginationAndFilter 
+        getOrders={getOrders}
+        orderDataByFilter={orderDataByFilter} 
+        setOrderDataByFilter={setOrderDataByFilter} 
+        currentPage={currentPage} 
+        setCurrentPage={setCurrentPage} 
+        postPerPage={postPerPage} />
+
+      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50 p-2">
+                <tr>
+                <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    OrderId
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    OPEN DATE
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Mobile NO
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    OrderPrice
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Type
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Order Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Discount Status
+                  </th>
+
+                  <th
+                    colSpan={3}
+                    className="px-6 py-1 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
+                {currentPostInPage.length
+                  ? currentPostInPage?.map((contest: any, idx) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderDisplayId}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.openInfo?.openedAt
+                            ? // mapOrderDate(contest?.openInfo?.openedAt)
+                              dateNew(contest?.openInfo?.openedAt)
+                            : ""}
+                        </td>
+
+                        <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.fullName}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.phone}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.totalAfterDiscount
+                            ? contest?.totalAfterDiscount
+                            : contest?.totalAmount}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.orderType}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-center text-sm text-gray-500">
+                          <p
+                            className={
+                              contest?.status === MedexOrderStatus.OPEN
+                                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                : contest?.status === MedexOrderStatus.PENDING
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                                : contest?.status === MedexOrderStatus.CLOSED
+                                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                                : contest?.status === MedexOrderStatus.CANCELLED
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                : contest?.status ===
+                                  MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                            }
+                          >
+                            {contest?.status ? contest?.status : `New Visit`}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-center text-sm text-gray-500">
+                          <p className="bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize">
+                            {contest?.postBillDiscount?.discountStatus}
+                          </p>
+                        </td>
+                        <td
+                          className="px-6 py-3 whitespace-nowrap text-left text-sm font-medium"
+                          onClick={() => {
+                            routeHandler(contest);
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </a>
+                        </td>
+                      </tr>
+                    ))
+                  : null}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default PendingDiscountForPostBill;
