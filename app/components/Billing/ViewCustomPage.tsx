@@ -1477,6 +1477,7 @@ const ViewCustomPage = () => {
               searchItemFrom={SearchItemFrom.SKU}
               rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
               onItemSelected={onItemSelected}
+              orderType = {apiSchemaData?.orderType}
             />
           ) : null}
         </div>

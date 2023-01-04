@@ -119,8 +119,11 @@ const BillAddItem = ({
       // setFilterData(list?.data?.skus);
     } else {
       const list = await skuservice.skuDataByTextOrCode(e);
+      const customSkuList = [...list?.data?.skus]
       console.log(list?.data?.skus, "data from text in console");
       setFilterData(list?.data?.skus);
+      setSubFilterData([...subFilterData, ...customSkuList?.slice(0,8)]);
+      setTempId({ ...tempId, tempIndex: 8 });
     }
   };
   useEffect(() => {
@@ -391,7 +394,8 @@ const BillAddItem = ({
 
 
   const addItemToItemList= async (items:any)=>{
-    const getSkuData=await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+    if(orderType === MedexOrderType.RETAIL){
+      const getSkuData=await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     const skuSchema = {
       clientId: getSkuData?.data?.ratecardSku?.clientId,
       clientName: getSkuData?.data?.ratecardSku?.clientName,
@@ -406,7 +410,13 @@ const BillAddItem = ({
     console.log(skuSchema,getSkuData,"sku data from new service")
 
     onItemSelected(skuSchema)
-
+    }
+    if(orderType === MedexOrderType.CUSTOM){
+      const getCustomSkuData = await axios.get(`https://iam.play.medeintegra.dev/skus/sku/${items.skuId}`)
+      const selectedCustomSku = getCustomSkuData?.data?.skus
+      onItemSelected(selectedCustomSku)
+      console.log(getCustomSkuData, "custom sku list")
+    }
     setSubFilterData([])
     setFilterData([])
   }
@@ -522,10 +532,11 @@ const BillAddItem = ({
                       <td className="ml-4 tracking-wide pl-4 ">
                         <div>
                           <p>
-                            {user?.sku?.skuName}
+                            {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+
                           </p>
                           <p>
-                            {user?.rateCardName}
+                            {user?.rateCardName ? user?.rateCardName : null }
                           </p>
                          
 

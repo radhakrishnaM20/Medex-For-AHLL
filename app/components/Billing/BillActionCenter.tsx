@@ -409,8 +409,8 @@ const BillActionCenter = ({
       description: "",
     };
     if (ApiData === undefined || ApiData === null) {
-    } else {CANCELLATION_
-      ApiData.status = MedexOrderStatus.IN_PROGRESS;
+    } else {
+      ApiData.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
       ApiData.cancelInfo = cancelInfo;
       ApiData.amountPaid = paidAmount / 100;
     }
