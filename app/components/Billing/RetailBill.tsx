@@ -46,6 +46,8 @@ import TableList from "../fullfillments/tableItems";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
+import BillAddDoctors from "./BillAddDoctors";
+import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -2317,8 +2319,29 @@ const RetailBill = () => {
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
+                ApiData={apiSchemaData}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+              />
+            ) : null}
+          </div>
+          <div>
+            {(apiSchemaData.status === MedexOrderStatus.OPEN ||
+              apiSchemaData.status === MedexOrderStatus.NEW) &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved ? (
+              <BillAddDoctors
+                searchItemFrom={SearchItemFrom.RATE_CARD}
+                rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                onItemSelected={onItemSelected}
+                consultationData={consultationData}
+                orderType={apiSchemaData?.orderType}
+                ApiData={apiSchemaData}
+                itemsFromRateCard={itemsFromRateCard}
+                setItemsFromRateCard={setItemsFromRateCard}
+                open={openConsultation}
+                setOpen={setOpenConsultation}
+                open={openConsultation}
               />
             ) : null}
           </div>
@@ -2365,6 +2388,7 @@ const RetailBill = () => {
             hidecancel={hidecancel}
             setTotalAmount={setTotalAmount}
             mappedItems={mappedItems}
+            setOpen={setOpenConsultation}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
@@ -2374,12 +2398,19 @@ const RetailBill = () => {
             cancelledItems={cancelledItems}
           />
 
-          <ConsultationForm
+           <ConsultationForm
             open={openConsultation}
             setOpen={setOpenConsultation}
             consultationData={consultationData}
             onItemSelected={onItemSelected}
             ApiData={apiSchemaData}
+          /> 
+          <SelectedDoctotVisitDetailPopUp
+           open={openConsultation}
+           setOpen={setOpenConsultation}
+           consultationData={consultationData}
+           onItemSelected={onItemSelected}
+           ApiData={apiSchemaData}
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
           apiSchemaData.status === MedexOrderStatus.OPEN ||
