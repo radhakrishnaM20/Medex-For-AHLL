@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import InfiniteScroll from "react-infinite-scroll-component";
 import skuservice from "../services/sku.service";
+import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
+import { Combobox } from "@headlessui/react";
 
 const UserList = () => {
     const [users, setUsers] = useState<any>([]);
@@ -29,10 +31,18 @@ const UserList = () => {
         scrollercount = scrollercount + 20;
         setHasMore(true);
     };
+    
+    // const onEnterKeyHandler = (e: any) => {
+    //     if(e.key === 'Enter'){
+    //         console.log('onentervalcheck', e.target.value)
+    //         alert("hi")
+    //         setQuery(e.target.value)
+    //     }
+
+    // }
 
     const fetchMore = () => {
         setLastId({ ...lastId, lastIndex: (tempId?.tempIndex + 20) });
-
         // setNextUsers([...nextusers, ...users.slice(0, scrollercount)]);
         setNextUsers(
             nextusers.concat(users?.slice(tempId?.tempIndex, tempId?.tempIndex + limit))
@@ -60,6 +70,7 @@ const UserList = () => {
                                     type="text"
                                     className="input"
                                     value={query}
+                                    // onKeyDown = {(e: any) => {onEnterKeyHandler(e)} }
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="Find Something Here..."
                                 />
@@ -82,18 +93,14 @@ const UserList = () => {
                                 <thead>
                                     <tr>
                                         <th>No</th>
-
                                         <th>Name</th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {nextusers.map((user: any, index: any) => (
                                         <tr key={index}>
                                             <td>{index + 1}</td>
-
                                             <td>{user.skuName}</td>
-
                                         </tr>
                                     ))}
                                 </tbody>
@@ -102,6 +109,7 @@ const UserList = () => {
                     </div>
                 </div>
             </div>
+        
         </div>
     );
 };
