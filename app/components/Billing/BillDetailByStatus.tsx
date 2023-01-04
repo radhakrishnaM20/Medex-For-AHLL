@@ -41,8 +41,6 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-  const [getStartDateInIst,setStartDateInIst]=useState(new Date())
-  const [getEndDateInIst,setEndDateInIst]=useState(state?.[0]?.endDate)
 
   const [state, setState] = useState([
     {
@@ -76,22 +74,16 @@ function OpenBill() {
     let fromUnix;
     let passingToDate;
     let toUnix;
-    const setHoursForStartDate=getStartDateInIst.setHours(0,0,0,0)
-    console.log(setHoursForStartDate,'new date start epoch')
-   const startDateInEpochFromIst=(Date.parse(getStartDateInIst)/1000)
-   const endDateInEpochFromIst=(Date.parse(getEndDateInIst)/1000)
-   console.log(startDateInEpochFromIst,endDateInEpochFromIst,'startDateInEpochFromIst')
-   const endDateInEpoch=
-    console.log(getStartDateInIst,startDateInEpochFromIst,endDateInEpochFromIst, 'date getting in ist format')
-    if(!fromUnix){
-       fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
-       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-       toUnix = passingToDate + 86399;
-    }else{
-       passingToDate = moment(toDateFilter,"DD/MM/YYYY").unix();
-        toUnix = passingToDate + 86399;
-        fromUnix = moment(fromDateFilter).unix();
-    };
+    fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+    if (!fromUnix) {
+      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+      toUnix = passingToDate + 86399;
+      fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+    } else {
+    passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+    toUnix = passingToDate + 86399;
+
+}
     console.log(
       fromUnix,
       toUnix,
