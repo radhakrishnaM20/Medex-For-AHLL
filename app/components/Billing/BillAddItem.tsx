@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import * as React from 'react';
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
@@ -499,53 +500,53 @@ const BillAddItem = ({
                 value={searchKey}
               />
             </form>
-          
+
             {subFilterData?.length ?
-              <div id="divScroller" style={{height:150}} className="absolute overflow-auto md:overflow-scroll">
-              <InfiniteScroll
-                dataLength={subFilterData?.length}
-                next={fetchMore}
-                hasMore={true}
-                loader={
-                  <h4 className="text-black bg-slate-50">
-                   Loading... more
-                    {/* <button onClick={fetchMore}>Loading... more</button> */}
-                  </h4>
-                }
-                scrollableTarget="divScroller"
-              >
-                <table  className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
-                  <thead>
+              <div id="divScroller" style={{ height: 150 }} className="absolute overflow-auto md:overflow-scroll">
+                <InfiniteScroll
+                  dataLength={subFilterData?.length}
+                  next={fetchMore}
+                  hasMore={true}
+                  loader={
+                    <h4 className="text-black bg-slate-50">
+                      Loading... more
+                      {/* <button onClick={fetchMore}>Loading... more</button> */}
+                    </h4>
+                  }
+                  scrollableTarget="divScroller"
+                >
+                  <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                    <thead>
 
-                  </thead>
-                  <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
-                    {subFilterData?.map((user: any, index: any) => (
-                      <tr key={index} onClick={() => addItemToItemList(user)}
-                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                      >
+                    </thead>
+                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                      {subFilterData?.map((user: any, index: any) => (
+                        <tr key={index} onClick={() => addItemToItemList(user)}
+                          className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        >
 
-                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
-                          <div>
-                            <p>
-                              {user?.sku?.skuName}
-                            </p>
-                            <p>
-                              {user?.rateCardName}
-                            </p>
+                          <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                            <div>
+                              <p>
+                                {user?.sku?.skuName}
+                              </p>
+                              <p>
+                                {user?.rateCardName}
+                              </p>
 
 
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </InfiniteScroll>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </InfiniteScroll>
               </div>
               : null
-              
+
             }
-            
+
           </div>
 
           {
