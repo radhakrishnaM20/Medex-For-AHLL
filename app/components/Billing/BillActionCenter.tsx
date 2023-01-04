@@ -2059,7 +2059,9 @@ const BillActionCenter = ({
                     </div>
                   )}
                 </div>
-              ) : ApiData?.status === MedexOrderStatus.OPEN ||
+              ) : (ApiData?.status === MedexOrderStatus.OPEN&&
+                ApiData?.orderType ===
+                  MedexOrderType?.CORPORATE_AGREEMENT) ||
                 (ApiData?.status === MedexOrderStatus.NEW &&
                   ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT) ? (
