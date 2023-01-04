@@ -95,9 +95,10 @@ const BillActionCenter = ({
   setInvoiceApiData,
   itemSelectedForValueTrnasfer,
   approvalsList,
-  setApprovalsList
+  setApprovalsList,
   // fulfillmentData,
   // orderData
+  hideBillActions
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -2118,7 +2119,7 @@ const BillActionCenter = ({
 
               {(ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+              !hidecancel && !hideBillActions ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -2165,9 +2166,8 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {(ApiData?.status === MedexOrderStatus.CLOSED &&
-                ApiData?.payments) ||
-              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED && !hideBillActions &&
+              ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2178,7 +2178,7 @@ const BillActionCenter = ({
                       Download Invoice
                     </button>
                   ) : null}
-                  {showPrintInvoice ? (
+                  {showPrintInvoice && !hideBillActions ? (
                     <button
                       onClick={() => printInvoiceFun()}
                       type="submit"
