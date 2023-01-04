@@ -412,7 +412,7 @@ const BillAddItem = ({
     onItemSelected(skuSchema)
     }
     if(orderType === MedexOrderType.CUSTOM){
-      const getCustomSkuData = await axios.get(`https://iam.play.medeintegra.dev/skus/sku/${items.skuId}`)
+      const getCustomSkuData = await skuservice.viewSkudata(items.skuId)
       const selectedCustomSku = getCustomSkuData?.data?.skus
       onItemSelected(selectedCustomSku)
       console.log(getCustomSkuData, "custom sku list")
