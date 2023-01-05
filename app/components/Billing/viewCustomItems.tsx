@@ -2,12 +2,6 @@
 import Loader from "./Loader";
 
 function ViewCustomItems({filteredSku,loading,setLoading}: any) {
-
- 
-
-
-
-
   return (
     <div>
       {loading ? (
