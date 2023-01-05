@@ -132,7 +132,7 @@ const BillAddItem = ({
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
-    if (orderType === MedexOrderType.RETAIL) {
+    if (orderType === MedexOrderType?.RETAIL) {
       gettingRateCardList();
     }
   }, [orderType]);
@@ -518,9 +518,16 @@ const BillAddItem = ({
                   dataLength={subFilterData?.length}
                   next={fetchMore}
                   hasMore={true}
+                  endMessage={
+                    <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>
+                  }
                   loader={
                     <h4 className="text-black bg-slate-50">
-                      Loading... more
+                     {subFilterData?.length===filterData?.length?  <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>:"Loading... more"}
                       {/* <button onClick={fetchMore}>Loading... more</button> */}
                     </h4>
                   }
