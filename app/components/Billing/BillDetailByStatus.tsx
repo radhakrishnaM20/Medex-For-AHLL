@@ -79,11 +79,14 @@ function OpenBill() {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
       fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
-    } else {
-    passingToDate = moment(toDateFilter).unix();
-    toUnix = passingToDate + 86399;
 
-}
+
+    } else {
+
+      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+      toUnix = passingToDate + 86399;
+
+    }
     console.log(
       fromUnix,
       toUnix,
