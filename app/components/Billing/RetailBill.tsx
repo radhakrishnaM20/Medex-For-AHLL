@@ -1738,7 +1738,7 @@ const RetailBill = () => {
 
     // localStorage.setItem("items", items);
     if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-      setOpenConsultation(true);
+      // setOpenConsultation(true);
       setConsultationData(items);
       // items?.sku?.skuType;
       return;

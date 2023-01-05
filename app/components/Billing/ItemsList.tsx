@@ -54,20 +54,13 @@ const ItemsList = ({
           console.log(data, "data from table");
           if (data?.itemType == "package") {
             let totalPackageTaxAmount = 0,
-              totalPackageNetAmount = 0;
-
-            data.inclusions.map((inc: any) => {
-              console.log(inc, "inc data for inclusion");
-              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-              totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += taxAmount + inc.price;
-
+              totalPackageNetAmount = data?.netValue;
+              
+              const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
               data.taxGroup = taxGroup;
               console.log(
                 "called length",
-                tableItemData,
-                totalPackageNetAmount
+                taxGroup
               );
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
                 ? (Number(data?.sponsorshipInfo?.sponsorship) *
@@ -78,9 +71,32 @@ const ItemsList = ({
                 : 0;
 
               data.sponsorshipAmount = Math.round(localSponshipAmount);
-              //setCorporateTaxAmount(localSponshipAmount)
-              console.log(localSponshipAmount, `localSponshipAmount`);
-            });
+              setCorporateTaxAmount(localSponshipAmount)
+              console.log(totalPackageNetAmount, `localSponshipAmount`);
+            // data.inclusions.map((inc: any) => {
+            //   console.log(inc.price, "inc data for inclusion");
+            //   const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+            //   console.log({ taxAmount, taxGroup }, `getTaxAmount`);
+            //   totalPackageTaxAmount += taxAmount;
+            //   totalPackageNetAmount =  data?.netValue;
+
+            //   data.taxGroup = taxGroup;
+            //   console.log(
+            //     "called length",
+            //     totalPackageNetAmount
+            //   );
+            //   localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+            //     ? (Number(data?.sponsorshipInfo?.sponsorship) *
+            //         totalPackageNetAmount) /
+            //       100
+            //     : data?.employerToPay
+            //     ? data?.employerToPay
+            //     : 0;
+
+            //   data.sponsorshipAmount = Math.round(localSponshipAmount);
+            //   //setCorporateTaxAmount(localSponshipAmount)
+            //   console.log(totalPackageNetAmount, `localSponshipAmount`);
+            // });
 
             data.taxAmount = totalPackageTaxAmount;
             if (ApiData?.orderType === MedexOrderType.RETAIL) {
@@ -120,8 +136,8 @@ const ItemsList = ({
             );
             console.log(data?.price, `taxamount`);
 
-            const netValue =
-              (taxAfterDiscount ? taxAfterDiscount : taxAmount?taxAmount:0) + (data?.price ? data.price : 0);
+            const netValue = data?.price
+              // (taxAfterDiscount ? taxAfterDiscount : taxAmount?taxAmount:0) + (data?.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount>=0

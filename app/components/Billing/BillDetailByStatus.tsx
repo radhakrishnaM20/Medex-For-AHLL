@@ -74,7 +74,7 @@ function OpenBill() {
     let fromUnix;
     let passingToDate;
     let toUnix;
-    fromUnix = moment(fromDateFilter).unix();
+    fromUnix = moment(fromDateFilter , "DD/MM/YYYY").unix();
     if (!fromUnix) {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
@@ -82,15 +82,8 @@ function OpenBill() {
     } else {
     passingToDate = moment(toDateFilter).unix();
     toUnix = passingToDate + 86399;
-
 }
-    console.log(
-      fromUnix,
-      toUnix,
-      fromDateFilter,
-      toDateFilter,
-      `toDateFiltertoDateFilter`
-    );
+    
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,

@@ -57,122 +57,7 @@ const CorporateItemsList = ({
 
   console.log(mappedItems, "mappedItems Item list");
 
-  // useEffect(() => {
-  //   let localSponshipAmount = 0;
-  //   (async () => {
-  //     if (tableItemData?.length > 0) {
-  //       const taxGroups = (await taxGroupService.getTaxGroups())?.data
-  //         ?.taxGroups;
-  //       console.log("taxGroups: ", taxGroups);
-  //       tableItemData?.map((data: any) => {
-  //         console.log(data, "data from table")
-  //         if (data.itemType == "package") {
-  //           let totalPackageTaxAmount = 0,
-  //             totalPackageNetAmount = 0;
-
-  //           data.inclusions.map((inc: any) => {
-  //             console.log(inc, "inc data for inclusion")
-  //             const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-  //             console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-  //             totalPackageTaxAmount += taxAmount;
-  //             totalPackageNetAmount += taxAmount + inc.price;
-
-  //             data.taxGroup = taxGroup;
-  //             console.log(
-  //               "called length",
-  //               tableItemData,
-  //               totalPackageNetAmount
-  //             );
-  //             localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-  //               ? (Number(data?.sponsorshipInfo?.sponsorship) *
-  //                 totalPackageNetAmount) /
-  //               100
-  //               : data?.employerToPay
-  //                 ? data?.employerToPay
-  //                 : 0;
-
-  //             data.sponsorshipAmount = Math.round(localSponshipAmount);
-  //             //setCorporateTaxAmount(localSponshipAmount)
-  //             console.log(localSponshipAmount, `localSponshipAmount`);
-  //           });
-
-  //           data.taxAmount = totalPackageTaxAmount;
-  //           if (ApiData?.orderType === MedexOrderType.RETAIL || ApiData?.orderType === MedexOrderType.CUSTOM) {
-  //             data.netValue = totalPackageNetAmount ? totalPackageNetAmount : (data?.price)
-  //           }
-  //           if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-  //             data.netValue = totalPackageNetAmount ? totalPackageNetAmount : data?.price
-  //             data.totalAfterDiscount = data?.netValue - data?.sponsorshipAmount;
-  //             console.log("corporate totals ",
-  //               totalPackageNetAmount,
-  //               data?.price,
-  //               data?.sponsorshipAmount,
-  //               data.netValue)
-  //             console.log("checkcheckcheck", data)
-  //           }
-  //         } else {
-  //           const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
-  //             data,
-  //             taxGroups
-  //           );
-  //           console.log(data?.price, `taxamount`);
-
-  //           const netValue =
-  //             (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
-  //           const netValueAfterDiscount =
-  //             (taxAfterDiscount ? taxAfterDiscount : 0) +
-  //             (data?.priceAfterDiscount
-  //               ? data?.priceAfterDiscount
-  //               : data?.price
-  //                 ? data?.price
-  //                 : 0);
-  //           console.log({ taxAmount, netValue }, `taxamount`);
-  //           data.taxAmount = taxAmount;
-  //           data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
-  //           data.netValue = netValue;
-  //           data.taxGroup = taxGroup;
-  //           data.totalAfterDiscount = netValueAfterDiscount;
-  //         }
-  //       });
-  //       // setMappedItems(tableItemData);
-  //       updateMappedItems();
-  //     }
-  //   })();
-  // }, [tableItemData]);
-
-  // const updateMappedItems = useCallback(() => {
-  //   setMappedItems([...tableItemData]);
-  // }, [tableItemData]);
-  //  setTableItemData([...tableItemData])
-
-  // const getTaxAmount = (contest: any, taxGroups: any) => {
-  //   const taxGroup = taxGroups.find(
-  //     (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
-  //   );
-
-  //   let totalTaxPer = 0;
-  //   taxGroup?.taxes?.forEach(
-  //     (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
-  //   );
-  //   console.log({ taxGroup });
-  //   console.log(contest, "checking discount");
-  //   console.log(
-  //     contest?.priceAfterDiscount,
-  //     //  * (totalTaxPer / 100)
-  //     "getting tax amount"
-  //   );
-  //   return {
-  //     taxAfterDiscount:
-  //       (contest?.priceAfterDiscount
-  //         ? contest?.priceAfterDiscount
-  //         : contest?.price) *
-  //       (totalTaxPer / 100),
-  //     taxAmount: contest?.price * (totalTaxPer / 100),
-
-  //     taxGroup,
-  //   };
-  // };
-
+ 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM ||
@@ -414,16 +299,7 @@ const CorporateItemsList = ({
       e.target.value = 0;
     }
 
-    // tableItemData?.forEach((items: any) => {
-    //   if( items?.unitPrice >= items?.maxCustomPrice){
-    // items.unitPrice =  Number(e.target.value) ? ((items?.unitPrice <= items?.maxCustomPrice) ? Number(e.target.value): items?.maxCustomPrice ) : 10;
-    // items.price = items.quantity * items.unitPrice;
-    // items.netValue = items.quantity * items.unitPrice
-    // console.log(items, "item of changed price");
-    //   return items?.unitPrice;
-    //    }
-
-    // });
+    
 
     tableItemData?.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
@@ -1623,7 +1499,7 @@ const CorporateItemsList = ({
                                   {Number(contest?.unitPrice) *
                                     Number(tableItemData?.[idx]?.quantity)}
                                   <span>
-                                    ({contest?.sponsorshipInfo?.sponsorship}%)
+                                    {/* ({contest?.sponsorshipInfo?.sponsorship}%) */}
                                   </span>
                                 </td>
                               ) : null}
