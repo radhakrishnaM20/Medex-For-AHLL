@@ -81,7 +81,7 @@ class CONFIG {
         salutations: {
           salutation_titles: "salutations"
         },
-        approvingAuthorities:{
+        approvingAuthorities: {
           approvingAuthorityList: "approval/hierarchy/list"
         }
 
@@ -91,8 +91,8 @@ class CONFIG {
 
   orders() {
     return {
-       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //  url: "http://localhost:3002",
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      // url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -117,6 +117,7 @@ class CONFIG {
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
+          getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",

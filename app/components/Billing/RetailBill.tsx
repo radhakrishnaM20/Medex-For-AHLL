@@ -1,3 +1,4 @@
+
 //@ts-nocheck
 
 import { useState } from "react";
@@ -40,13 +41,15 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import checkoutService from "../../services/checkout.service";
-import CreditNoteModel from "../Print/CreditNoteModel";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
+import BillAddDoctors from "./BillAddDoctors";
+import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -194,6 +197,8 @@ const RetailBill = () => {
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
+        apiSchemaData.postBillDiscount=medexOrder?.postBillDiscount
+
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -667,7 +672,7 @@ const RetailBill = () => {
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
@@ -1429,9 +1434,10 @@ const RetailBill = () => {
     }
 
     if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-      createPaymentOrder();
+      // createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
+      CreateOrdersData();
     }
   };
 
@@ -1731,12 +1737,12 @@ const RetailBill = () => {
     );
 
     // localStorage.setItem("items", items);
-    if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-      setOpenConsultation(true);
-      setConsultationData(items);
-      // items?.sku?.skuType;
-      return;
-    }
+    // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
+    //   setOpenConsultation(true);
+    //   setConsultationData(items);
+    //   // items?.sku?.skuType;
+    //   return;
+    // }
     console.log(
       items?.sku?.skuType,
       items?.skuType,
@@ -1799,6 +1805,7 @@ const RetailBill = () => {
           : "Consultation",
         sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
+      
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -1927,7 +1934,7 @@ const RetailBill = () => {
                 items?.sku?.skuQuantity *
                 items?.sku?.discountPercent) /
                 100
-            : items?.sku?.skuPrice,
+            : items?.sku?.skuPrice ?items?.sku?.skuPrice  : items?.visitCharge,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
@@ -2299,13 +2306,18 @@ const RetailBill = () => {
           apiSchemaData?.employerInfo?.employerId === "" ? null : (
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
+          <div className="flex">
 
           <Reffered
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
           />
 
+   
+          </div>
+
           {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
+         
 
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
@@ -2317,12 +2329,33 @@ const RetailBill = () => {
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
+                ApiData={apiSchemaData}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
               />
             ) : null}
           </div>
-
+         
+          <div>
+            {(apiSchemaData.status === MedexOrderStatus.OPEN ||
+              apiSchemaData.status === MedexOrderStatus.NEW) &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved ? (
+              <BillAddDoctors
+                searchItemFrom={SearchItemFrom.RATE_CARD}
+                rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                onItemSelected={onItemSelected}
+                consultationData={consultationData}
+                orderType={apiSchemaData?.orderType}
+                ApiData={apiSchemaData}
+                itemsFromRateCard={itemsFromRateCard}
+                setItemsFromRateCard={setItemsFromRateCard}
+                open={openConsultation}
+                setOpen={setOpenConsultation}
+                open={openConsultation}
+              />
+            ) : null}
+          </div>
           <visitDetails />
 
           <ItemsList
@@ -2358,6 +2391,13 @@ const RetailBill = () => {
             />
           ) : null}
 
+          {apiSchemaData?.postBillDiscount ? 
+            <PostBillDiscountDetails 
+            apiSchemaData={apiSchemaData}
+            /> 
+            : null
+          }
+
           <BillTotal
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -2365,6 +2405,7 @@ const RetailBill = () => {
             hidecancel={hidecancel}
             setTotalAmount={setTotalAmount}
             mappedItems={mappedItems}
+            setOpen={setOpenConsultation}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
@@ -2372,7 +2413,9 @@ const RetailBill = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
+            updateHandler={updateHandler}
           />
+
 
           <ConsultationForm
             open={openConsultation}
@@ -2380,6 +2423,13 @@ const RetailBill = () => {
             consultationData={consultationData}
             onItemSelected={onItemSelected}
             ApiData={apiSchemaData}
+          /> 
+          <SelectedDoctotVisitDetailPopUp
+           open={openConsultation}
+           setOpen={setOpenConsultation}
+           consultationData={consultationData}
+           onItemSelected={onItemSelected}
+           ApiData={apiSchemaData}
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
           apiSchemaData.status === MedexOrderStatus.OPEN ||

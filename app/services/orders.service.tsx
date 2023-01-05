@@ -68,6 +68,13 @@ class OrdersService {
     });
   }
 
+  getOrderByPostBillDiscountStatus() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByPostBillDiscountStatus}`,
+    });
+  }
+
   getOrderList(facilityId: string, startDate: number, endDate: number) {
     return axios({
       method: HTTP_METHODS.GET,

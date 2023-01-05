@@ -65,6 +65,14 @@ class IAM {
     });
   }
 
+  async getSkuDetailsFromSkuIdAndRateCardId(rateCardId: string,skuId:string)  {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/ratecards/${rateCardId}/sku/${skuId}`,
+    })
+     
+  }
+
   async getPostalLocations(text: string)  {
     return await axios({
       method: HTTP_METHODS.GET,

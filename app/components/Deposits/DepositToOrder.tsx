@@ -234,7 +234,7 @@ export default function Deposits() {
                 selectedOrderItems[j].skuPrice /
                   selectedOrderItems[j].skuQuantity
               ),
-              group: selectedOrderItems[j].skuGroup.skuGroupName,
+              group: selectedOrderItems[j].skuGroup?.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
               //  taxGroupInfo: selectedOrderItems[j].taxInfo,
 

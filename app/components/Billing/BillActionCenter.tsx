@@ -95,9 +95,10 @@ const BillActionCenter = ({
   setInvoiceApiData,
   itemSelectedForValueTrnasfer,
   approvalsList,
-  setApprovalsList
+  setApprovalsList,
   // fulfillmentData,
   // orderData
+  hideBillActions
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -1797,12 +1798,14 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
+          {ApiData?.orderDisplayId ? 
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
+              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}</a>
             </dd>
-          </div>
+          </div>:null
+          }
 
           {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
             <div>
@@ -2116,7 +2119,7 @@ const BillActionCenter = ({
 
               {(ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+              !hidecancel && !hideBillActions ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -2163,9 +2166,8 @@ const BillActionCenter = ({
                   ) : null
               } */}
 
-              {(ApiData?.status === MedexOrderStatus.CLOSED &&
-                ApiData?.payments) ||
-              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED && !hideBillActions &&
+              ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2176,7 +2178,7 @@ const BillActionCenter = ({
                       Download Invoice
                     </button>
                   ) : null}
-                  {showPrintInvoice ? (
+                  {showPrintInvoice && !hideBillActions ? (
                     <button
                       onClick={() => printInvoiceFun()}
                       type="submit"

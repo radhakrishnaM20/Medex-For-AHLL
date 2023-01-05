@@ -881,13 +881,13 @@ const ItemsList = ({
                                   1
                                 </td>
                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {Math.round(
+                                  {console.log(contest?.price, "contest?.skuPrice / contest?.skuQuantity")}
+                                  {
                                     contest?.skuPrice / contest?.skuQuantity
-                                  )
-                                    ? Math.round(
-                                        contest?.skuPrice / contest?.skuQuantity
+                                    ? (
+                                        Math.round(contest?.skuPrice / contest?.skuQuantity ? contest?.skuPrice / contest?.skuQuantity : 0 )
                                       )
-                                    : Math.round(contest?.price)}
+                                    : Math.round(contest?.price ? contest?.price : 0)}
                                 </td>
                                 {contest?.skuPrice > 0 ? (
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
