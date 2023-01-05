@@ -2317,6 +2317,7 @@ const RetailBill = () => {
           </div>
 
           {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
+         
 
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
@@ -2334,6 +2335,7 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
+         
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
               apiSchemaData.status === MedexOrderStatus.NEW) &&
@@ -2354,7 +2356,6 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-
           <visitDetails />
 
           <ItemsList
