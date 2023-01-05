@@ -40,12 +40,12 @@ const VisitDetails = ({
   };
 
   const selectNew = () => {
-    console.log(consultationData,"consultation data in new visit")
+    console.log(consultationData,selectedDoctorDetails.serviceType,"consultation data in new visit")
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
     tempItem.skuType='consultation'
-    tempItem.serviceType=consultationData?.sku?.serviceType?consultationData?.sku?.serviceType:"consultation";
+    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
       sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
@@ -59,6 +59,7 @@ const VisitDetails = ({
       tempItem,
       "  onItemSelected(selectedDoctorDetails);"
     );
+
     onItemSelected(tempItem);
     setOpen(false);
   };

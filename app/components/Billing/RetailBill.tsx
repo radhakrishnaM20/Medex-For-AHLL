@@ -1934,7 +1934,7 @@ const RetailBill = () => {
                 items?.sku?.skuQuantity *
                 items?.sku?.discountPercent) /
                 100
-            : items?.sku?.skuPrice,
+            : items?.sku?.skuPrice ?items?.sku?.skuPrice  : items?.visitCharge,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
