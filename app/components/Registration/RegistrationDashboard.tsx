@@ -2276,6 +2276,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   type="date"
                                   name="dobInEpoch"
                                   id="dateEnd"
+                                  disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -2776,7 +2777,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                           name="emailId"
                           control={control}
-                          rules={{ required: false }}
+                          rules={{ required: true }}
                         />
                         {errors.firstName &&
                           errors.firstName.type === "required" && (
@@ -4170,6 +4171,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
                           {sponsorsList?.map((item: any, idx: any) => (
+                            <>
+                            {/* <Combobox.Option
+                             key={idx}
+                             value={"None"}
+                            //  className={({ active }) =>
+                            //    classNames(
+                            //      "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                            //      active
+                            //        ? "bg-indigo-600 text-white"
+                            //        : "text-gray-900"
+                            //    )
+                            //  }
+                            ></Combobox.Option> */}
                             <Combobox.Option
                               key={idx}
                               value={item}
@@ -4185,7 +4199,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {({ active, selected }) => (
                                 <>
                                   <li>{item?.employerName}</li>
-
                                   {selected && (
                                     <span
                                       className={classNames(
@@ -4197,8 +4210,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     ></span>
                                   )}
                                 </>
+                               
                               )}
+                       
                             </Combobox.Option>
+                            </>
                           ))}
                         </Combobox.Options>
                       </Combobox>
@@ -4372,17 +4388,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-
-
-
-
-
-
-
-
-
-
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="">
               <div className="md:col-span-1 lg:-mt-6">
@@ -4394,8 +4399,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
 
               {submitButtonHide && router?.query?.prismUHId ?
-
-
                 <div className="flow-root ">
                   <div className="float-left  ">
 
@@ -4409,7 +4412,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                    type="checkbox"
                  /> */}
                       <input
-
                         className="px-2 mx-2"
                         disabled={disabled}
                         defaultChecked={disabled}
@@ -4419,24 +4421,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         id="consent"
                         name="consent"
                       />
-
-
-
-
-
                     </p>
-
-
-
-
-
-
-
-
-
-
-
-
                   </div>
                   <div className="float-right">
                     <div className="flex mt-4">
@@ -4480,19 +4465,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                              />
                            </svg>
                          </div> */}
-
                   </div>
-
                 </div>
-
                 :
-
-
-
-
-
-
-
                 <div className="flow-root ">
                   <div className="float-left  ">
 
@@ -4531,9 +4506,6 @@ defaultChecked={disabled}
                           >Check the box for Consent
                           </p>
                         )}
-
-
-
                     </p>
 
 
@@ -4587,7 +4559,6 @@ defaultChecked={disabled}
                         target="_blank"
                         rel="noreferrer"
                       >
-
                       </a>
                       <button
                         onClick={() => setPatientConsentModal(true)}
@@ -4621,14 +4592,8 @@ defaultChecked={disabled}
 
                 </div>
               }
-
-
-
-
             </div>
           </div>
-
-
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
@@ -4679,7 +4644,6 @@ defaultChecked={disabled}
             </div>
           </div>
 
-
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
@@ -4690,15 +4654,12 @@ defaultChecked={disabled}
             </button>
 
             <button
-
               className=
               // {
               //   submitButtonHide && !router?.query?.prismUHId
               //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
               //   : 
               "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-
-
             // }
             // disabled={submitButtonHide && !router?.query?.prismUHId}
             >
