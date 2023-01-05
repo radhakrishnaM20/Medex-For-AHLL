@@ -190,7 +190,7 @@ const BillAddDoctors = ({
             >
               <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                 <Combobox.Input
-                  placeholder="Select items..."
+                  placeholder="Search by doctor or speciality..."
                   className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
                     setQuery(e.target.value);

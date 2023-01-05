@@ -98,7 +98,8 @@ const ViewCustomPage = () => {
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState<any>();
-
+  const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+  
   let estimateRoutingStatus = false;
   var creditNoteID;
 
@@ -1478,6 +1479,8 @@ const ViewCustomPage = () => {
               rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
               onItemSelected={onItemSelected}
               orderType = {apiSchemaData?.orderType}
+              itemsFromRateCard={itemsFromRateCard}
+              setItemsFromRateCard={setItemsFromRateCard}
             />
           ) : null}
         </div>

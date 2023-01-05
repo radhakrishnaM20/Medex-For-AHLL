@@ -132,7 +132,7 @@ const BillAddItem = ({
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
-    if (orderType === MedexOrderType.RETAIL) {
+    if (orderType === MedexOrderType?.RETAIL) {
       gettingRateCardList();
     }
   }, [orderType]);
@@ -501,26 +501,33 @@ const BillAddItem = ({
         <h3 className="col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
           Search and Add an Item
         </h3>
-        <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+        <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <div>
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
-                type="text"
+                type="text"  placeholder="Search by items..."
                 className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => setSearchKey(e.target.value)}
                 value={searchKey}
               />
             </form>
-
+            {/* overflow-auto md:overflow-scroll */}
             {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute overflow-auto md:overflow-scroll">
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
                   hasMore={true}
+                  endMessage={
+                    <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>
+                  }
                   loader={
                     <h4 className="text-black bg-slate-50">
-                      Loading... more
+                     {subFilterData?.length===filterData?.length?  <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>: <p className="color: #9b2c2c;">Loading... more</p>}
                       {/* <button onClick={fetchMore}>Loading... more</button> */}
                     </h4>
                   }
