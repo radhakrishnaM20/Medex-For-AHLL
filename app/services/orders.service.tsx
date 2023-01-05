@@ -208,7 +208,13 @@ class OrdersService {
     });
   }
 
-  
+  createApprovallog(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.create}`,
+      data
+    });
+  }
 }
   const ordersService = new OrdersService();
 export default ordersService;

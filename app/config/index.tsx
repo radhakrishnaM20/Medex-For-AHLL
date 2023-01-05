@@ -134,7 +134,9 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer"
-
+        },
+        approvalHierarchy: {
+          create: "approval-hierarchy/create"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
