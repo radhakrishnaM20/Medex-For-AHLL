@@ -47,6 +47,8 @@ import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import BillAddDoctors from '../../components/Billing/BillAddDoctors';
+
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
