@@ -127,7 +127,7 @@ const BillAddItem = ({
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
   useEffect(() => {
-    if (orderType === MedexOrderType.RETAIL) {
+    if (orderType === MedexOrderType?.RETAIL) {
       gettingRateCardList();
     }
   }, [orderType]);
@@ -487,56 +487,66 @@ const BillAddItem = ({
         <h3 className="col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
           Search and Add an Item
         </h3>
-        <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+        <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <div>
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
-                type="text"
+                type="text"  placeholder="Search by items..."
                 className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => setSearchKey(e.target.value)}
                 value={searchKey}
               />
             </form>
-            {subFilterData?.length ? 
-            <InfiniteScroll
-              dataLength={subFilterData?.length}
-              next={fetchMore}
-              hasMore={true}
-              loader={
-                <h4>
-                  {" "}
-                  <button onClick={fetchMore}>Loading... more</button>
-                </h4>
-              }
-            >
-              <table className="table is-striped is-bordered is-full rounded-md  w-96 mt-2">
-                <thead>
-                 
-                </thead>
-                <tbody className="border-gray-300 rounded-md shadow-2xl">
-                  {subFilterData?.map((user: any, index: any) => (
-                    <tr key={index} onClick={() => addItemToItemList(user)} 
-                    className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                    >
-                    
-                      <td className="ml-4 tracking-wide pl-4 ">
-                        <div>
-                          <p>
-                            {user?.sku?.skuName}
-                          </p>
-                          <p>
-                            {user?.rateCardName}
-                          </p>
-                         
+            {/* overflow-auto md:overflow-scroll */}
+            {subFilterData?.length ?
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+                <InfiniteScroll
+                  dataLength={subFilterData?.length}
+                  next={fetchMore}
+                  hasMore={true}
+                  endMessage={
+                    <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>
+                  }
+                  loader={
+                    <h4 className="text-black bg-slate-50">
+                     {subFilterData?.length===filterData?.length?  <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>: <p className="color: #9b2c2c;">Loading... more</p>}
+                      {/* <button onClick={fetchMore}>Loading... more</button> */}
+                    </h4>
+                  }
+                  scrollableTarget="divScroller"
+                >
+                  <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                    <thead>
 
-                        </div>
-                        </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </InfiniteScroll>
-            :null
+                    </thead>
+                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                      {subFilterData?.map((user: any, index: any) => (
+                        <tr key={index} onClick={() => addItemToItemList(user)}
+                          className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        >
+
+                          <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                            <div>
+                            <p>
+                              {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                            </p>
+                            <p>
+                              {user?.rateCardName ? user?.rateCardName : null }
+                            </p>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </InfiniteScroll>
+              </div>
+              : null
+
             }
           </div>
 
