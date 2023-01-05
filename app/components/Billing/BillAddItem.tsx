@@ -513,7 +513,7 @@ const BillAddItem = ({
             </form>
 
             {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute overflow-auto md:overflow-scroll">
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 overflow-auto md:overflow-scroll">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
