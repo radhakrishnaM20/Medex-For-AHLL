@@ -1737,12 +1737,12 @@ const RetailBill = () => {
     );
 
     // localStorage.setItem("items", items);
-    if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-      setOpenConsultation(true);
-      setConsultationData(items);
-      // items?.sku?.skuType;
-      return;
-    }
+    // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
+    //   setOpenConsultation(true);
+    //   setConsultationData(items);
+    //   // items?.sku?.skuType;
+    //   return;
+    // }
     console.log(
       items?.sku?.skuType,
       items?.skuType,

@@ -44,6 +44,7 @@ const VisitDetails = ({
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
+    tempItem.skuType='consultation'
     tempItem.serviceType=consultationData?.sku?.serviceType?consultationData?.sku?.serviceType:"consultation";
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
