@@ -1737,12 +1737,12 @@ const RetailBill = () => {
     );
 
     // localStorage.setItem("items", items);
-    if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-      setOpenConsultation(true);
-      setConsultationData(items);
-      // items?.sku?.skuType;
-      return;
-    }
+    // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
+    //   setOpenConsultation(true);
+    //   setConsultationData(items);
+    //   // items?.sku?.skuType;
+    //   return;
+    // }
     console.log(
       items?.sku?.skuType,
       items?.skuType,
@@ -1805,6 +1805,7 @@ const RetailBill = () => {
           : "Consultation",
         sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
+      
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -1933,7 +1934,7 @@ const RetailBill = () => {
                 items?.sku?.skuQuantity *
                 items?.sku?.discountPercent) /
                 100
-            : items?.sku?.skuPrice,
+            : items?.sku?.skuPrice ?items?.sku?.skuPrice  : items?.visitCharge,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
@@ -2316,6 +2317,7 @@ const RetailBill = () => {
           </div>
 
           {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
+         
 
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
@@ -2333,6 +2335,7 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
+         
           <div>
             {(apiSchemaData.status === MedexOrderStatus.OPEN ||
               apiSchemaData.status === MedexOrderStatus.NEW) &&
@@ -2353,7 +2356,6 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-
           <visitDetails />
 
           <ItemsList
