@@ -1104,7 +1104,7 @@ const BillActionCenter = ({
       ],
     };
     await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(res, "ResponseMail");
+      console.log(finalTemplateData,res, "ResponseMail");
     });
   };
 

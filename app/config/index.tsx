@@ -124,9 +124,9 @@ class CONFIG {
           updateTransactionInfoBycheckoutId: "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
-          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
-          getCancelledLineItem: "LineItems-Cancellation/getLineItem",
-          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
+          // updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          // getCancelledLineItem: "LineItems-Cancellation/getLineItem",
+          // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
@@ -134,6 +134,7 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -183,7 +184,8 @@ class CONFIG {
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
-        }
+        },
+
       }
     };
   }
@@ -220,6 +222,7 @@ class CONFIG {
       },
     };
   }
+
 }
 
 const configService = new CONFIG();

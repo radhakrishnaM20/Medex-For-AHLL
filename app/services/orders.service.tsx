@@ -60,7 +60,7 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
     });
   }
-
+ 
   getOrderByDiscountStatus() {
     return axios({
       method: HTTP_METHODS.GET,
@@ -128,21 +128,30 @@ class OrdersService {
     })
   }
 
-  updateCancelledLineItems(data: any) {
-    return axios({
-      method: HTTP_METHODS.PATCH,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancelledLineItems}`,
-      data,
-    })
-  }
+  // updateCancelledLineItems(data: any) {
+  //   return axios({
+  //     method: HTTP_METHODS.PATCH,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancelledLineItems}`,
+  //     data,
+  //   })
+  // }
 
-  getCancelledLineItem(orderId: any) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCancelledLineItem}/${orderId}`,
+  // getCancelledLineItem(orderId: any) {
+  //   return axios({
+  //     method: HTTP_METHODS.GET,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCancelledLineItem}/${orderId}`,
 
-    })
-  }
+  //   })
+  // }
+
+  // deleteLineItem(data: any) {
+  //   return axios({
+  //     method: HTTP_METHODS.DELETE,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.deleteLineItem}`,
+  //     data,
+  //   })
+  // }
+
   getOrdersByDateAndFacility(facilityId: any, toDate: any) {
     return axios({
       method: HTTP_METHODS.GET,
@@ -151,14 +160,7 @@ class OrdersService {
   }
 
 
-  deleteLineItem(data: any) {
-    return axios({
-      method: HTTP_METHODS.DELETE,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.deleteLineItem}`,
-      data,
-    })
-  }
-
+  
   updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
@@ -205,6 +207,8 @@ class OrdersService {
       data
     });
   }
+
+  
 }
   const ordersService = new OrdersService();
 export default ordersService;
