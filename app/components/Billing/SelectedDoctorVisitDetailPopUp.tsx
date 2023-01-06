@@ -17,32 +17,13 @@ const SelectedDoctotVisitDetailPopUp = ({
   selectedDoctorDetails,
   setSelectedDoctorDetails,
   ApiData,
+  visitData,
   consultationData,
   onItemSelected,
 }: any) => {
-  const router = useRouter();
-  const disableModule = () => {};
-  const [filterData, setFilterData] = useState([]);
-  const [placeholderData, setPlaceholderData] = useState("");
-  const [selectedDoctor, setSelectedDoctor] = useState("");
-  const [doctorsList, setDoctorsList] = useState([]);
-  const [tempPlan, setTempPlan] = useState([]);
-  const [selectPlan, setSelectPlan] = useState([]);
-  const [planName, setPlanName] = useState("");
-  const [specialityName, setSpecialityName] = useState("");
-  const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
-  const [getVisitType, setGetVisitType] = useState("");
-  const [rateCardIds, setRateCardIds] = useState();
-  const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-  const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [openVisit, setOpenVisit] = useState(false);
-  const [visitData, setVisitData] = useState({});
-  const [serviceType, setServiceType] = useState(
-    consultationData?.sku?.serviceType
-  );
-  const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
-    useState([]);
-  const [query, setQuery] = useState("");
+
+
 
   console.log(selectedDoctorDetails, "selectedDoctorDetails");
 
@@ -50,80 +31,7 @@ const SelectedDoctotVisitDetailPopUp = ({
     consultationData?.sku?.serviceType,
     `consultationData?.sku?.serviceType`
   );
-  const getConsultationRateCards = async () => {
-    const getRateCards = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
-    );
-    console.log(
-      getRateCards?.preferenceInfo?.rateCards,
-      "rate card info for consultation"
-    );
-    let passingRateCards: any;
-    getRateCards?.preferenceInfo?.rateCards?.map((id: any) => {
-      passingRateCards = id?.doctorRateCardId
-        ? passingRateCards?.length
-          ? passingRateCards + "," + id?.doctorRateCardId
-          : id?.doctorRateCardId
-        : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
-    });
 
-    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
-      passingRateCards,
-      "",
-      consultationData?.sku
-        ? consultationData?.sku?.serviceType
-        : consultationData?.itemInfo?.serviceType
-    );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
-
-    console.log(consultationData, "passing ratecards");
-    setRateCardIds(passingRateCards);
-  };
-  // useEffect(() => {
-  //   getPlanDetails();
-  // }, [open]);
-
-  //   useEffect(() => {
-  //     setSelectedDoctorDetails("")
-  //     getConsultationRateCards();
-  //   }, [open]);
-
-  const filterDoctor = async (e: any) => {
-    e.preventDefault();
-    setSelectedDoctor(e.target.value);
-    let tempDoctorList = activeDoctorTariffPlan;
-
-    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
-      rateCardIds,
-      e.target.value,
-      consultationData?.sku
-        ? consultationData?.sku?.serviceType
-        : consultationData?.itemInfo?.serviceType
-    );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iam");
-
-    {
-      /*
-  
-    const usingFuse = new Fuse(tempDoctorList, {
-      keys: ["doctorName"],
-      includeScore: false,
-    });
-    let result: any = usingFuse
-      .search(e.target.value)
-      .map((Search) => Search?.item);
-    if (result?.length) {
-      setActiveDoctorTariffPlan(result);
-    } else {
-      setActiveDoctorTariffPlan(storeActiveDoctorTariffPlan);
-    }
-  */
-    }
-  };
 
   console.log( consultationData, "adoc from iam");
 
@@ -131,43 +39,7 @@ const SelectedDoctotVisitDetailPopUp = ({
     setOpen(false);
   };
 
-  const addDoctorDetails = (item: any) => {
-    allDocsFromConsultation?.map((doc: any) => {
-      doc?.doctorTariffs?.map((docId: any) => {
-        if (docId?.doctorId === item?.doctorId) {
-          item.rateCardId = doc?.doctorRateCardId;
-          item.rateCardName = doc?.doctorRateCardName;
-          item.skuType = docId?.speciality
-            ? docId?.speciality
-            : docId?.specialityInfo?.specialityName;
-          console.log(doc, "getting doc details");
-        }
-      });
-    });
 
-    setSpecialityName(
-      item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
-    );
-    setSelectedDoctorDetails(item);
-  };
-
-  //   useEffect(()=>{
-  //     checkVisitType()
-  //   },[open])
-
-  const checkVisitType = async () => {
-    console.log(selectedDoctorDetails, "selected doc in getting ivist");
-    const visitData = await ordersService.getVisitType(
-      ApiData?.customerInfo?.appUserId,
-      ApiData?.clientId,
-      selectedDoctorDetails?.doctorId,
-      selectedDoctorDetails?.numberOfReviewDays,
-      selectedDoctorDetails?.numberOfReviewsAllowed
-    );
-    setVisitData(visitData?.data?.visitData);
-
-    console.log(visitData, "visit type data");
-  };
   console.log(selectedDoctorDetails, "sdf selectedDoctorDetails sdfsdfsfdfs");
 
   return (
@@ -212,6 +84,7 @@ const SelectedDoctotVisitDetailPopUp = ({
                         selectedDoctorDetails,
                         "sdfjslkdjflsjfdojsodj"
                       )}
+                      {console.log(visitData,'visit data details')}
                       <VisitDetails
                         open={openVisit}
                         //setOpen={setOpenVisit}
@@ -233,13 +106,13 @@ const SelectedDoctotVisitDetailPopUp = ({
         </Dialog>
       </Transition.Root>
 
-      <SelectVisit
+      {/* <SelectVisit
         open={openVisit}
         setOpen={setOpenVisit}
         visitData={visitData}
         selectedDoctorDetails={selectedDoctorDetails}
         setSelectedDoctorDetails={setSelectedDoctorDetails}
-      />
+      /> */}
     </div>
   );
 };
