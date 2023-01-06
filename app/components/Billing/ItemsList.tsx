@@ -225,7 +225,7 @@ const ItemsList = ({
           cancelApproval={true}
           disable={disable}
           approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
+          setApprovalsList={setApprovalsList}
         />
       ) : (
         ""
