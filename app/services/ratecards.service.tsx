@@ -49,7 +49,7 @@ class Ratecards {
     
 
     //********************  Doctor Ratecards start *************************/
-    getDoctorsFromRatecardByText(rateCardIds: any, text: any,serviceType:any) {
+    getDoctorsFromRatecardByText(rateCardIds: any, text: any,serviceType?:any) {
         
         return axios({
             method: HTTP_METHODS.GET,
