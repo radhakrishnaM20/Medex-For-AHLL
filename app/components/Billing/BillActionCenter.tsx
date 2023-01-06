@@ -448,44 +448,44 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
       changeLog:approvalsList?.hierarchyList
   }
   let approvalHierarchyId:any  = ""
-  await ordersService.createApprovallog(approvalLogBody).then((res) => {
-    console.log(res?.data?.approvalHierarchyLog, "approval log creation")
-    approvalHierarchyId= res?.data?.approvalHierarchyLog
-  }
-  )
-    // ordersService.createOrdersData(ApiData).then((res) => {
-    //   if (res?.data?.status === "Success") {
-    //     console.log(
-    //       cancelledItems?.filter(
-    //         (itemstatus: any) =>
-    //           itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-    //       ),
-    //       "cancelleditemsstatus"
-    //     );
+  
+   await ordersService.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
+          "cancelleditemsstatus"
+        );
         
 
-    //     // ordersService
-    //     //   .createLineItemsForCancellation(
-    //     //     cancelledItems?.filter(
-    //     //       (itemstatus: any) =>
-    //     //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-    //     //     )
-    //     //   )
-    //     //   .then((ress) => {
-    //     //     console.log(
-    //     //       "cancelleditems after submitting",
-    //     //       ress?.status,
-    //     //       ress?.data
-    //     //     );
-    //     //   });
-    //     setTitleDatavalue("Updated Successfully");
-    //     setOpen(true);
-    //     setOpenCancelRemarks(false);
-    //   }
-    // });
-
+        // ordersService
+        //   .createLineItemsForCancellation(
+        //     cancelledItems?.filter(
+        //       (itemstatus: any) =>
+        //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+        //     )
+        //   )
+        //   .then((ress) => {
+        //     console.log(
+        //       "cancelleditems after submitting",
+        //       ress?.status,
+        //       ress?.data
+        //     );
+        //   });
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+      approvalHierarchyId= res?.data?.approvalHierarchyLog
+    }
+    )
     
-    alert(approvalHierarchyId)
+  
 
 
     var retailSource = `
