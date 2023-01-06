@@ -7,6 +7,7 @@ import {
   medexOrderStatusDisplayName,
   LineItemStatus,
   ApprovalType,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -121,7 +122,7 @@ const BillActionCenter = ({
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
-const [currentApprover,setCurrentApprover] = useState<any>({})
+  const [currentApprover,setCurrentApprover] = useState<any>({})
   const { authToken }: any = useRouter().query;
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
@@ -441,51 +442,46 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
     }
 
     let approvalLogBody = {
-      status : "PENDING",
+      status : ApprovalStatus.PENDING,
       approvalType: approvalsList?.approvalType,
       sourceId: ApiData?.orderId,
       currentApproverInfo:currentApprover,
       changeLog:approvalsList?.hierarchyList
-  }
-  let approvalHierarchyId:any  = ""
-  await ordersService.createApprovallog(approvalLogBody).then((res) => {
-    console.log(res?.data?.approvalHierarchyLog, "approval log creation")
-    approvalHierarchyId= res?.data?.approvalHierarchyLog
-  }
+    }
+    let approvalHierarchyId:any  = ""
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+      approvalHierarchyId= res?.data?.approvalHierarchyLog
+    }
   )
-    // ordersService.createOrdersData(ApiData).then((res) => {
-    //   if (res?.data?.status === "Success") {
-    //     console.log(
-    //       cancelledItems?.filter(
-    //         (itemstatus: any) =>
-    //           itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-    //       ),
-    //       "cancelleditemsstatus"
-    //     );
-        
-
-    //     // ordersService
-    //     //   .createLineItemsForCancellation(
-    //     //     cancelledItems?.filter(
-    //     //       (itemstatus: any) =>
-    //     //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-    //     //     )
-    //     //   )
-    //     //   .then((ress) => {
-    //     //     console.log(
-    //     //       "cancelleditems after submitting",
-    //     //       ress?.status,
-    //     //       ress?.data
-    //     //     );
-    //     //   });
-    //     setTitleDatavalue("Updated Successfully");
-    //     setOpen(true);
-    //     setOpenCancelRemarks(false);
-    //   }
-    // });
-
-    
-    alert(approvalHierarchyId)
+    ordersService.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
+          "cancelleditemsstatus"
+        );
+        // ordersService
+        //   .createLineItemsForCancellation(
+        //     cancelledItems?.filter(
+        //       (itemstatus: any) =>
+        //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+        //     )
+        //   )
+        //   .then((ress) => {
+        //     console.log(
+        //       "cancelleditems after submitting",
+        //       ress?.status,
+        //       ress?.data
+        //     );
+        //   });
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
 
 
     var retailSource = `
@@ -693,7 +689,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
     
      <body>
      <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
         border: none;
         color: white;
         padding: 10px 25px;
@@ -704,7 +700,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
         border-radius: 10px;
         margin: 4px 2px;
         cursor: pointer;">Approve</a>
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -840,7 +836,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
            </tbody>
         </table>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -851,7 +847,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
           border: none;
           color: white;
           padding: 10px 25px;
@@ -891,7 +887,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
        <body>
        <div>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -902,7 +898,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
         border-radius: 10px;
         margin: 4px 2px;
         cursor: pointer;">Approve</a>
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -1030,7 +1026,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
           </tbody>
           </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -1041,7 +1037,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
            border: none;
             color: white;
             padding: 10px 25px;
