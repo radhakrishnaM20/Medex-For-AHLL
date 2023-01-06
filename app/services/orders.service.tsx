@@ -136,13 +136,13 @@ class OrdersService {
   //   })
   // }
 
-  // getCancelledLineItem(orderId: any) {
-  //   return axios({
-  //     method: HTTP_METHODS.GET,
-  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCancelledLineItem}/${orderId}`,
+  getCancelledLineItem(orderId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCancelledLineItem}/${orderId}`,
 
-  //   })
-  // }
+    })
+  }
 
   // deleteLineItem(data: any) {
   //   return axios({

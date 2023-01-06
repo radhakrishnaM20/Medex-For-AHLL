@@ -125,7 +125,7 @@ class CONFIG {
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
           // updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
-          // getCancelledLineItem: "LineItems-Cancellation/getLineItem",
+          getCancelledLineItem: "LineItems-Cancellation/getLineItem",
           // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
