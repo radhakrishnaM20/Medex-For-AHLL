@@ -10,6 +10,8 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
     setShow(false);
   };
 
+  console.log("approval list data orders", approvalsList )
+
   useEffect(() => {}, []);
 
   return (
