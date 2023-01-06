@@ -495,7 +495,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
   
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html/approvalHierarchyId=${approvalHierarchyId}/emailId={{email}}" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html/approvalHierarchyId={{approvalHierarchyId}}/emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
