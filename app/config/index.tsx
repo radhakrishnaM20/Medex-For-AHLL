@@ -136,7 +136,8 @@ class CONFIG {
           createOrderForValueTransfer: "orders/createOrderForValueTransfer"
         },
         approvalHierarchy: {
-          create: "approval-hierarchy/create"
+          create: "approval-hierarchy/create",
+          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

@@ -122,6 +122,7 @@ const BillActionCenter = ({
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+  // const [approvalListIA]
   const [currentApprover,setCurrentApprover] = useState<any>({})
   const { authToken }: any = useRouter().query;
   const customPriceMessage = (e: any) => {
@@ -448,12 +449,13 @@ const BillActionCenter = ({
       currentApproverInfo:currentApprover,
       changeLog:approvalsList?.hierarchyList
     }
+    
     let approvalHierarchyId:any  = ""
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
       approvalHierarchyId= res?.data?.approvalHierarchyLog
     }
-  )
+    )
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(

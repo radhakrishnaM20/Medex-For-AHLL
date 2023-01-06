@@ -207,12 +207,18 @@ class OrdersService {
       data
     });
   }
-
+ 
   createApprovallog(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.create}`,
       data
+    });
+  }
+  getApprovalLog(sourceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.approvalLog}?sourceId=${sourceId}`,
     });
   }
 }
