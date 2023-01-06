@@ -450,7 +450,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch,
+      dobInEpoch: e.dobInEpoch?e.dobInEpoch:generalDetails?.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: e.dob,
@@ -680,6 +680,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
         generateUHID(prismPreference);
+        if(schemaData?.appUserInfo?.firstName?.length){
+          window.location.reload()
+         }
       }
 
       //searchingHandler(phoneNumber);
@@ -2258,7 +2261,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                    {babyField ? (
+                    {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6">
@@ -2340,22 +2343,23 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                         dobInEpoch: moment(
                                           e.target.value
                                         ).unix(),
+                                     
                                       });
-                                    field.onChange(
-                                      moment(e.target.value).unix()
-                                    );
+                                    // field.onChange(
+                                    //   moment(e.target.value).unix()
+                                    // );
                                   }}
-                                  // onKeyDown={}
-                                  value={dateValue}
+                                  
+                                  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
                               name="dobInEpoch"
                               control={control}
-                              rules={{ required: true }}
+                              rules={{ required: dateValue?false :true }}
                             />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
                                 <p
                                   role="alert"
                                   className="text-red-500 text-sm pt-3"
@@ -2385,7 +2389,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    disabled
+                                    disabled={disabled}
                                     id="age"
                                     className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
@@ -2509,7 +2513,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    disabled
+                                    disabled={disabled}
                                     id="age"
                                     className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
@@ -2778,8 +2782,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           control={control}
                           rules={{ required: false }}
                         />
-                        {errors.firstName &&
-                          errors.firstName.type === "required" && (
+                        {errors.emailId &&
+                          errors.emailId.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"

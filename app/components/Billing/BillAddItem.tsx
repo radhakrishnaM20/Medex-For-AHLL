@@ -481,6 +481,14 @@ const BillAddItem = ({
 
   console.log(subFilterData, "filter data value");
 
+  const saerchingSkuFromSearchBar=(e:any)=>{
+    if(e.target.value){
+      callingRateCardsAndSkuList(e, searchKey)
+    }
+    console.log(e.target.value,e.target.value.length,"e.target.value")
+    setSearchKey(e.target.value)
+  }
+
   return (
     <div className="border-t bg-onPrimary">
       <div className="py-6 px-4 grid grid-cols-4 content-center">
@@ -493,7 +501,7 @@ const BillAddItem = ({
               <input
                 type="text"  placeholder="Search by items..."
                 className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                onChange={(e: any) => setSearchKey(e.target.value)}
+                onChange={(e: any) =>saerchingSkuFromSearchBar(e)}
                 value={searchKey}
               />
             </form>
