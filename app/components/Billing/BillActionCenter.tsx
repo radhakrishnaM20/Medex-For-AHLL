@@ -1159,6 +1159,7 @@ const BillActionCenter = ({
   };
 
   const sponsorApprove = async () => {
+    let approvalLogBody = {};
     if (
       !ApiData?.sponsorInfo?.sponsorName ||
       ApiData?.sponsorInfo?.emiDocuments?.length === 0 ||
@@ -1170,35 +1171,42 @@ const BillActionCenter = ({
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
       let approverEmailId = "";
-      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
-        .then((res) => {
-          console.log(res, "get approver details for order cancellation2")
-          res.data.list.hierarchyList.map((authorityInfo: any) => {
-            if (authorityInfo.level == 1) {
-              setCurrentApprover(authorityInfo)
-              approverEmailId = authorityInfo.email
-            }
-          })
-          setApprovalsList(res.data.list)
-        })
+
       await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
           ApiData?.orderId === res?.data?.orderId;
           setApiSchemaData(ApiData);
           
-          let approvalLogBody = {
-            status : ApprovalStatus.PENDING,
-            approvalType: approvalsList?.approvalType,
-            sourceId: res?.data?.orderId,
-            currentApproverInfo:currentApprover,
-            changeLog:approvalsList?.hierarchyList
-          }
+           
           
           let approvalHierarchyId:any  = "";
 
+          await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
+          .then((approvalRes) => {
+            console.log(approvalRes, "get approver details for order cancellation2")
+            approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+              if (authorityInfo.level == 1) {
+                setCurrentApprover(authorityInfo)
+                approverEmailId = authorityInfo.email
+
+                approvalLogBody = {
+                  status : ApprovalStatus.PENDING,
+                  approvalType : ApprovalType.EMI_APPROVAL,
+                  sourceId : res?.data?.orderId,
+                  currentApproverInfo : authorityInfo,
+                  changeLog : approvalRes?.data?.list?.hierarchyList
+                }
+              }
+            })
+            setApprovalsList(approvalRes.data.list)
+            
+          })
+
+          
+
           await ordersService.createApprovallog(approvalLogBody).then((res) => {
-            console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+            console.log(res,approvalLogBody, "approval log creation emi")
             approvalHierarchyId= res?.data?.approvalHierarchyLog
           });
 
