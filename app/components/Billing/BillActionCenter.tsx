@@ -323,7 +323,6 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-    let approverEmailId = ""
     if (reason === "" || reason === null) {
       setTitleDatavalue("Please enter reason");
       setOpen(true);
@@ -451,11 +450,7 @@ const BillActionCenter = ({
     }
     
     let approvalHierarchyId:any  = ""
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
-      approvalHierarchyId= res?.data?.approvalHierarchyLog
-    }
-    )
+    
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -466,21 +461,6 @@ const BillActionCenter = ({
           "cancelleditemsstatus"
         );
         
-
-        // ordersService
-        //   .createLineItemsForCancellation(
-        //     cancelledItems?.filter(
-        //       (itemstatus: any) =>
-        //         itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-        //     )
-        //   )
-        //   .then((ress) => {
-        //     console.log(
-        //       "cancelleditems after submitting",
-        //       ress?.status,
-        //       ress?.data
-        //     );
-        //   });
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
@@ -1195,15 +1175,33 @@ const BillActionCenter = ({
           console.log(res, "get approver details for order cancellation2")
           res.data.list.hierarchyList.map((authorityInfo: any) => {
             if (authorityInfo.level == 1) {
+              setCurrentApprover(authorityInfo)
               approverEmailId = authorityInfo.email
             }
           })
+          setApprovalsList(res.data.list)
         })
       await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
           ApiData?.orderId === res?.data?.orderId;
           setApiSchemaData(ApiData);
+          
+          let approvalLogBody = {
+            status : ApprovalStatus.PENDING,
+            approvalType: approvalsList?.approvalType,
+            sourceId: res?.data?.orderId,
+            currentApproverInfo:currentApprover,
+            changeLog:approvalsList?.hierarchyList
+          }
+          
+          let approvalHierarchyId:any  = "";
+
+          await ordersService.createApprovallog(approvalLogBody).then((res) => {
+            console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+            approvalHierarchyId= res?.data?.approvalHierarchyLog
+          });
+
           var source = `<!DOCTYPE html>
           <html>
             <script>
@@ -1217,7 +1215,7 @@ const BillActionCenter = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #4caf50;
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1228,7 +1226,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1262,7 +1260,7 @@ const BillActionCenter = ({
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
           </tr>
         </tbody>
-      </table
+        </table
                     <h5 style="font-size:16px">Additional Information:</h5>
                     <table style="width: 100%;">
                     <thead>
@@ -1327,7 +1325,7 @@ const BillActionCenter = ({
                           </tbody>
                         </table
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #4caf50;
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1338,7 +1336,7 @@ const BillActionCenter = ({
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1353,25 +1351,6 @@ const BillActionCenter = ({
             </body>
           </html>`;
 
-          // let email = "";
-
-          // email =
-          //   ApiData?.orderType !== MedexOrderType?.CUSTOM
-          //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-          //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
-          // email =
-          //   (ApiData?.orderType === MedexOrderType?.RETAIL ||
-          //     ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-          //   (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-          //     ApiData.sponsorInfo?.sponsorName?.length > 0)
-          //     ? emailConfiguration?.preferenceInfo?.emiApprover
-          //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-          // email =
-          //   ApiData?.orderType === MedexOrderType?.RETAIL &&
-          //   ApiData?.discountInfo?.discountStatus === "pending"
-          //     ? emailConfiguration?.preferenceInfo?.discountsApprover
-          //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
@@ -1381,7 +1360,8 @@ const BillActionCenter = ({
             customerMobile: ApiData?.customerInfo?.phone,
             customerEmail: ApiData?.customerInfo?.email,
             customerAdress: ApiData?.customerInfo?.address,
-            email: approverEmailId,
+            email: currentApprover.email,
+            approvalHierarchyId : '',
 
             orderInfo: {
               orderID: res?.data?.orderId,
