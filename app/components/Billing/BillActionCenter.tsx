@@ -447,10 +447,10 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
       currentApproverInfo:currentApprover,
       changeLog:approvalsList?.hierarchyList
   }
-  let approvalHierarchyId :any
-  ordersService.createApprovallog(approvalLogBody).then((res) => {
+  let approvalHierarchyId:any  = ""
+  await ordersService.createApprovallog(approvalLogBody).then((res) => {
     console.log(res?.data?.approvalHierarchyLog, "approval log creation")
-    approvalHierarchyId = res?.data?.approvalHierarchyLog
+    approvalHierarchyId= res?.data?.approvalHierarchyLog
   }
   )
     // ordersService.createOrdersData(ApiData).then((res) => {
@@ -485,6 +485,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
     // });
 
     
+    alert(approvalHierarchyId)
 
 
     var retailSource = `
@@ -495,7 +496,7 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
   
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html/approvalHierarchyId={{approvalHierarchyId}}/emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId=${approvalHierarchyId}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -1055,7 +1056,6 @@ const [currentApprover,setCurrentApprover] = useState<any>({})
        </body>
        
       </html>`;
-
     var data: any = {
 
       customerName: ApiData?.customerInfo?.fullName,

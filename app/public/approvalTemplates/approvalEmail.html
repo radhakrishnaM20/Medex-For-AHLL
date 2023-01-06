@@ -20,10 +20,12 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script>
   function myFunction() {
+    
     $.ajax({
-      url: `${process.env.NEXT_PUBLIC_ORDERS_URI}/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `http://localhost:3002/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       type: "PATCH",
       success: function (data) {
+        
         if (data?.message === "Success") {
           document.querySelector(".success").innerHTML = `Order Updated Successfully.Thanks For Accepted Trouble Order.Order Id Is ${orderId}`;
           console.log(JSON.stringify(data), "Success");
@@ -41,9 +43,11 @@
   }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <body onload="myFunction()">
+  <p> Hi Good mornings</p>
   <p class="success"></p>
 </body>
 
