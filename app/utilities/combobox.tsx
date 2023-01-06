@@ -30,9 +30,10 @@ function classNames(...classes: any) {
 export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtextKey, clearOnSelection = false }: any) {
     const [items, setItems] = useState<any>([])
     const [query, setQuery] = useState('')
-    const [selectedItem, setSelectedItem] = useState()
+    const [selectedItem, setSelectedItem] = useState('')
+    // let filteredItems:any=[];
 
-    const filteredItems =
+   const  filteredItems =
         query === ''
             ? items
             :items.filter((item: any) => {
@@ -65,7 +66,7 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
         <Combobox as="div" value={selectedItem} onChange={optionChanged}>
             {/*<Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label>*/}
             <div className="relative mt-1">
-                <Combobox.Input
+                <Combobox.Input 
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                     onChange={(event) => setQuery(event.target.value)}
                     name="randomComboBoxUnique"
