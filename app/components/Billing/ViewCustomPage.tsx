@@ -486,19 +486,19 @@ const ViewCustomPage = () => {
     let approverEmailId = "";
     let approvalHierarchyId: any = ""
     let currentApprover = ""
+    let changeLog = {}
     await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
       .then((approvalsList) => {
 
         console.log(approvalsList, "get approver details for order cancellation2")
         approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus.PENDING
-          approvalLogBody.changeLog = approvalsList?.data?.list?.hierarchyList
+          changeLog = approvalsList?.data?.list?.hierarchyList
           if (authorityInfo.level === 1) {
             approverEmailId = authorityInfo?.email
             console.log(`authorityInfo?.email`, authorityInfo?.email)
             currentApprover =authorityInfo
             // console.log("approverEmailId12",authorityInfo)
-
           }
         })
 
@@ -515,7 +515,7 @@ const ViewCustomPage = () => {
           approvalType: ApprovalType.CUSTOM_APPROVAL,
           sourceId: apiSchemaData?.orderId,
           currentApproverInfo: currentApprover,
-         
+          changeLog: changeLog,
         }
         ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
           console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
