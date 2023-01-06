@@ -22,10 +22,9 @@
   function myFunction() {
     
     $.ajax({
-      url: `http://localhost:3002/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `http://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       type: "PATCH",
       success: function (data) {
-        
         if (data?.message === "Success") {
           document.querySelector(".success").innerHTML = `Order Updated Successfully.Thanks For Accepted Trouble Order.Order Id Is ${orderId}`;
           console.log(JSON.stringify(data), "Success");

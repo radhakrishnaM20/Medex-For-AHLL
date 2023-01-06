@@ -465,6 +465,8 @@ const BillActionCenter = ({
           ),
           "cancelleditemsstatus"
         );
+        
+
         // ordersService
         //   .createLineItemsForCancellation(
         //     cancelledItems?.filter(
@@ -484,6 +486,13 @@ const BillActionCenter = ({
         setOpenCancelRemarks(false);
       }
     });
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+      approvalHierarchyId= res?.data?.approvalHierarchyLog
+    }
+    )
+    
+  
 
 
     var retailSource = `
