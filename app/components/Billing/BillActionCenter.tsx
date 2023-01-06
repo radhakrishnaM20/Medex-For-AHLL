@@ -1184,6 +1184,7 @@ const BillActionCenter = ({
           .then((approvalRes) => {
             console.log(approvalRes, "get approver details for order cancellation2")
             approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+              authorityInfo.status = ApprovalStatus.PENDING
               if (authorityInfo.level == 1) {
                 setCurrentApprover(authorityInfo)
                 approverEmailId = authorityInfo.email
@@ -1367,7 +1368,7 @@ const BillActionCenter = ({
             customerEmail: ApiData?.customerInfo?.email,
             customerAdress: ApiData?.customerInfo?.address,
             email: currentApprover.email,
-            approvalHierarchyId : '',
+            approvalHierarchyId : approvalHierarchyId,
 
             orderInfo: {
               orderID: res?.data?.orderId,

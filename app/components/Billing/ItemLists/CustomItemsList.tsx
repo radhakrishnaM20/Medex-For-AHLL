@@ -12,6 +12,7 @@ import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
 import { Sku_Type } from "../../../models/MedexSku";
 import TrackApprovalsSlider from "../TrackApprovalsSlider";
+import ordersService from "../../../services/orders.service";
 
 let corpTaxAmountSum = 0;
 
@@ -46,6 +47,7 @@ const CustomItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customSliderInclusions, setCustomSliderInclusions] = useState();
   const [customAttributes, setCustomAttributes] = useState("");
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const openTaxModal = () => {
     setopen(true);
   };
@@ -363,9 +365,16 @@ const CustomItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
-  const showTrackApprovalsSlider = (e: any) => {
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
+    console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
+
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
     setCustomAttributes(contest);
@@ -1057,7 +1066,8 @@ const CustomItemsList = ({
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
         approvalsList={approvalsList}
-        setApprovalsList={setApprovalsList}        
+        setApprovalsList={setApprovalsList}   
+        approvalListOrders={approvalListOrders}     
       />
     </>
   );

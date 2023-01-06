@@ -16,6 +16,7 @@ import {
   MedexOrderType,
   LineItemStatus,
   ApprovalType,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -480,22 +481,40 @@ const ViewCustomPage = () => {
     apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
+
+    let approvalLogBody = {};
     let approverEmailId = "";
-    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
-    .then((res)=>{
-     console.log(res, "get approver details for order cancellation2")
-     res.data.list.hierarchyList.map((authorityInfo:any)=> {
-      if(authorityInfo.level == 1) {
-        approverEmailId = authorityInfo.email
-      }
-     })
-    })
+    let approvalHierarchyId:any  = ""
+
     console.log(apiSchemaData, "api schema in create order");
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
+   await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+
+         iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+          .then((approvalsList)=>{
+          console.log(approvalsList, "get approver details for order cancellation2")
+          approvalsList.data.list.hierarchyList.map((authorityInfo:any)=> {
+            authorityInfo.status = ApprovalStatus.PENDING
+          if(authorityInfo.level == 1) {
+          approverEmailId = authorityInfo.email
+          approvalLogBody = {
+          status : ApprovalStatus.PENDING,
+          approvalType: ApprovalType.CUSTOM_APPROVAL,
+          sourceId: apiSchemaData?.orderId,
+          currentApproverInfo: authorityInfo,
+          changeLog:approvalsList?.data?.list?.hierarchyList
+          }        
+          }
+          })
+          ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
+          console.log(approvalsLog?.data?.approvalHierarchyLog,approvalLogBody,approvalsList,approverEmailId, "approval log creation")
+          approvalHierarchyId= approvalsLog?.data?.approvalHierarchyLog
+          }
+          )
+        })
       
         const source = `
         <!DOCTYPE html>
@@ -511,7 +530,7 @@ const ViewCustomPage = () => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">  
       <body>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved text="Approve" style="background-color: #4caf50;
      border: none;
       color: white;
       padding: 10px 25px;
@@ -522,7 +541,7 @@ const ViewCustomPage = () => {
       border-radius: 10px;
       margin: 4px 2px;
       cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Approve" style="background-color: #f44336;
       border: none;
        color: white;
        padding: 10px 25px;
@@ -533,7 +552,7 @@ const ViewCustomPage = () => {
        border-radius: 10px;
        margin: 4px 2px;
        cursor: pointer;">Reject</a>
-    </div>
+        </div>
         <p style="font-size: 20px;>Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
         <br />
        
@@ -556,7 +575,7 @@ const ViewCustomPage = () => {
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
           </tr>
         </tbody>
-      </table
+        </table
             <h5 style="font-size:16px">Additional Information:</h5>
             <div style="display:flex; flex-wrap: nowrap;">         
               <div style="width: 24%; padding-left: 10px; text-align: start;">
@@ -598,7 +617,18 @@ const ViewCustomPage = () => {
               <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
             </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #4caf50;
+        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved text="Approve" style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Approve</a>
+         <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Approve" style="background-color: #f44336;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -608,18 +638,7 @@ const ViewCustomPage = () => {
           font-size: 16px;
           border-radius: 10px;
           margin: 4px 2px;
-          cursor: pointer;">Approve</a>
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=hemichand.y@hng.co.in' text="Approve" style="background-color: #f44336;
-          border: none;
-           color: white;
-           padding: 10px 25px;
-           text-align: center;
-           text-decoration: none;
-           display: inline-block;
-           font-size: 16px;
-           border-radius: 10px;
-           margin: 4px 2px;
-           cursor: pointer;">Reject</a>
+          cursor: pointer;">Reject</a>
         </div>
        </body>
     
@@ -636,6 +655,7 @@ const ViewCustomPage = () => {
           customerEmail: apiSchemaData?.customerInfo?.email,
           customerAdress: apiSchemaData?.customerInfo?.address,
           email:approverEmailId,
+          approvalHierarchyId:approvalHierarchyId,
 
           orderInfo: {
             // discountInfo: ApiData?.discountInfo,
@@ -674,33 +694,6 @@ const ViewCustomPage = () => {
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
 
-        // let email = "";
-        // console.log(apiSchemaData?.orderType, "OrdertypeInBill");
-        
-        // email =
-        //   apiSchemaData?.orderType !== MedexOrderType?.CUSTOM
-        //     ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-        //     : emailConfiguration?.preferenceInfo?.customOrderApprover;
-        // email =
-        //   (apiSchemaData?.orderType === MedexOrderType?.RETAIL ||
-        //     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-        //   (apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ||
-        //     apiSchemaData.sponsorInfo?.sponsorName?.length > 0)
-        //     ? emailConfiguration?.preferenceInfo?.emiApprover
-        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-        // email =
-        //   apiSchemaData?.orderType === MedexOrderType?.RETAIL &&
-        //   apiSchemaData?.discountInfo?.discountStatus === "pending"
-        //     ? emailConfiguration?.preferenceInfo?.discountsApprover
-        //     : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-        // console.log(
-        //   email,
-        //   emailConfiguration,
-        //   "order cancellation email triggering"
-        // );
-
         let emailBody = {
           emails: [
             {
@@ -713,7 +706,7 @@ const ViewCustomPage = () => {
           ],
         };
         communicationService.sendEmail(emailBody);
-       console.log("custom mail sent", emailBody )
+       console.log("custom mail sent",data, emailBody )
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
