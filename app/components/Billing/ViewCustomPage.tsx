@@ -536,7 +536,7 @@ const ViewCustomPage = () => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">  
       <body>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved text="Approve" style="background-color: #4caf50;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
      border: none;
       color: white;
       padding: 10px 25px;
@@ -623,7 +623,7 @@ const ViewCustomPage = () => {
               <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
             </div>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved text="Approve" style="background-color: #4caf50;
+        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;

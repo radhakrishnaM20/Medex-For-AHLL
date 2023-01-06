@@ -1,5 +1,6 @@
 //@no-check
 import {
+  ApprovalStatus,
   ApprovalType,
   DepositStatus,
   MedexOrderStatus,
@@ -16,7 +17,8 @@ import * as Handlebars from "handlebars";
 import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-
+import ordersService from "../../services/orders.service";
+ 
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -132,16 +134,8 @@ const BillActionCenter = ({
   const cancelPackage = async (e: any) => {
     if (refundMode === RefundMode.BANK_TRANSFER) {
       if (
-        reason === null ||
-        blobUrl === null ||
-        refundDetailsBank.accountName === null ||
-        refundDetailsBank.accountNo === null ||
-        refundDetailsBank.ifsc === null ||
-        reason === "" ||
-        blobUrl.length === 0 ||
-        refundDetailsBank.accountName === "" ||
-        refundDetailsBank.accountNo === "" ||
-        refundDetailsBank.ifsc === ""
+        reason === null ||        
+        reason === "" 
       ) {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
@@ -156,39 +150,36 @@ const BillActionCenter = ({
       }
     }
     let approverEmailId = "";
+    let approvalHierarchyId:any  = ""
+    let approvalLogBody = {}
+
       await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DEPOSIT_APPROVAL)
       .then((res)=>{
        console.log(res, "get approver details for order cancellation2")
        res.data.list.hierarchyList.map((authorityInfo:any)=> {
+        authorityInfo.status = ApprovalStatus.PENDING
         if(authorityInfo.level == 1) {
           approverEmailId = authorityInfo.email
+            approvalLogBody = {
+            status : ApprovalStatus.PENDING,
+            approvalType: ApprovalType.DEPOSIT_APPROVAL,
+            sourceId:  ApiData.depositId,
+            currentApproverInfo:authorityInfo,
+            changeLog:res?.data?.list?.hierarchyList
+          }
         }
        })
       })
 
-    // if (
-    //   cancelledItems.filter(
-    //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
-    //   ).length <= 0 &&
-    //   ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-    // ) {
-    //   setTitleDatavalue("Please select items before submitting....!");
-    //   setOpen(true);
-    //   return;
-    // }
+      await ordersService.createApprovallog(approvalLogBody).then((res) => {
+        console.log(res?.data?.approvalHierarchyLog,approvalLogBody, "approval log creation")
+        approvalHierarchyId= res?.data?.approvalHierarchyLog
+      }
+      )
 
     let refundInfoSchema = {
-      refundMode: refundMode,
       refundAmount: 0,
-      bankDetails: {
-        accountName: refundDetailsBank?.accountName,
-        accountNo: refundDetailsBank?.accountNo,
-        ifsc: refundDetailsBank?.ifsc,
-        supportingDocuments: blobUrl,
-      },
-      upiDetails: {
-        upiId: refundDetailsUpi?.upiId,
-      },
+      
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -303,7 +294,7 @@ const BillActionCenter = ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <body>
     <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -314,7 +305,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
@@ -401,7 +392,7 @@ const BillActionCenter = ({
              <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
             </div>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -412,7 +403,7 @@ const BillActionCenter = ({
              border-radius: 10px;
              margin: 4px 2px;
              cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
+             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
              border: none;
               color: white;
               padding: 10px 25px;
@@ -441,9 +432,10 @@ const BillActionCenter = ({
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
       email:approverEmailId,
+      approvalHierarchyId : '',
 
       orderInfo: {
-        orderId: ApiData.orderId ? ApiData.orderId : ApiData.depositId,
+        orderId:  ApiData.depositId,
         depositId: ApiData.depositId,
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
 
