@@ -28,6 +28,7 @@ import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
+import { Result } from "antd";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -993,26 +994,122 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   } else {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
-  var age: any;
-  const getAge = (dob: any) => {
-    var today = new Date();
-    var pastDay = new Date(dob);
-    const diffDays = Math.floor(
-      (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
-        Date.UTC(
-          pastDay.getFullYear(),
-          pastDay.getMonth(),
-          pastDay.getDate()
-        )) /
-      (1000 * 60 * 60 * 24)
-    );
-    const diffMonths = Math.floor(diffDays / 30);
-    const diffYears = Math.floor(diffMonths / 12);
 
-    setAgeDay(diffDays);
-    setAgeMonth(diffMonths);
-    setAgeYear(diffYears);
-  };
+  //var age: any;
+  // let age = {};  
+  // let ageString = "";
+
+  // const getAge = (dob: any) => {
+  //   var today = new Date();
+  //   var pastDay = new Date(dob);
+  //   const diffDays = Math.floor(
+  //     (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+  //       Date.UTC(
+  //         pastDay.getFullYear(),
+  //         pastDay.getMonth(),
+  //         pastDay.getDate()
+  //       )) /
+  //     (1000 * 60 * 60 * 24)
+  //   );
+  //   const diffMonths = Math.floor(diffDays / 30);
+  //   const diffYears = Math.floor(diffMonths / 12);
+
+  //   setAgeDay(diffDays);
+  //   setAgeMonth(diffMonths);
+  //   setAgeYear(diffYears);
+  // };
+
+  const getAge = (dob: any) => {  
+    //collect input from HTML form and convert into date format  
+    //var dob = document.getElementById("DOB").value;  
+    var currentDate = new Date(dob);  
+      
+    //check user provide input or not  
+    if(dob==null || dob==''){  
+      //document.getElementById("message").innerHTML = "**Choose a date please!";    
+      return false;   
+    }   
+      
+    //execute if the user entered a date   
+    else {  
+    //extract the year, month, and date from user date input  
+    var diffYears = currentDate.getFullYear();  
+    var diffMonths = currentDate.getMonth();  
+    var diffDays = currentDate.getDate();  
+      
+    //get the current date from the system  
+    var now = new Date();  
+    //extract the year, month, and date from current date  
+    var currentYear = now.getFullYear();  
+    var currentMonth = now.getMonth();  
+    var currentDay = now.getDate();  
+      
+    //declare a variable to collect the age in year, month, and days  
+    
+    
+    //get years  
+    let yearAge = currentYear - diffYears;  
+      
+    //get months  
+    if (currentMonth >= diffMonths)  
+      //get months when current month is greater  
+      var monthAge = currentMonth - diffMonths;  
+    else {  
+      yearAge--;  
+      var monthAge = 12 + currentMonth - diffMonths;  
+    }  
+  
+    //get days  
+    if (currentDay >= diffDays)  
+      //get days when the current date is greater  
+      var dateAge = currentDay - diffDays;  
+    else {  
+      monthAge--;  
+      var dateAge = 31 + currentDay - diffDays;  
+  
+      if (monthAge < 0) {  
+        monthAge = 11;  
+        yearAge--;  
+      }  
+    }  
+    //group the age in a single variable  
+     let age :any = {  
+    years: yearAge,  
+    months: monthAge,  
+    days: dateAge  
+    };  
+        
+    let ageageString;
+    let ageString;
+        
+    if ( (age.years > 0) && (age.months > 0) && (age.days > 0) )  
+    ageageString = age.years + " years, " + age.months + " months, and " + age.days + " days old.";  
+    else if ( (age.years == 0) && (age.months == 0) && (age.days > 0) )  
+    ageageString = "Only " + age.days + " days old!";  
+    //when current month and date is same as birth date and month  
+    else if ( (age.years > 0) && (age.months == 0) && (age.days == 0) )  
+       ageageString = age.years +  " years old. Happy Birthday!!";  
+    else if ( (age.years > 0) && (age.months > 0) && (age.days == 0) )  
+       ageageString = age.years + " years and " + age.months + " months old.";  
+    else if ( (age.years == 0) && (age.months > 0) && (age.days > 0) )  
+       ageageString = age.months + " months and " + age.days + " days old.";  
+    else if ( (age.years > 0) && (age.months == 0) && (age.days > 0) )  
+       ageageString = age.years + " years, and" + age.days + " days old.";  
+    else if ( (age.years == 0) && (age.months > 0) && (age.days == 0) )  
+       ageageString = age.months + " months old.";  
+    //when current date is same as dob(date of birth)  
+    else ageageString = "Welcome to Earth! <br> It's first day on Earth!";   
+  
+    //display the calculated age  
+    //return document.getElementById("result").innerHTML = ageString;
+    console.log(ageageString, "thisisthenewageString")
+    setAgeDay(dateAge);
+    setAgeMonth(monthAge);
+    setAgeYear(yearAge);
+    return ageageString;   
+  }  
+}  
+console.log(ageYear, ageMonth,ageDay , "CONSOLE.LOG")
 
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -2163,9 +2260,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     disabled={disabled}
                                     id="age"
                                     className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={
-                                      ageYear >= 3 ? ageYear + " years" : 0
-                                    }
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear + " years" : 0
+                                    // }
+                                    value={ageYear}
                                   />
                                 )}
                                 name="age"
@@ -2195,16 +2293,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      
                                       id="age"
                                       className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageMonth + " months"
-                                            : 0
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth + " months"
+                                      //       : 0
+                                      // }
+                                      value={ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2238,15 +2337,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       disabled
                                       id="age"
                                       className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageDay - ageMonth * 30 + " days"
-                                            : ageDay > 0 && ageYear < 3
-                                              ? ageDay + "days"
-                                              : 0
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={ageDay}
+                                      {...console.log(ageDay, "asdfghjkl")}
+                                      
                                     />
                                   </div>
                                 )}
@@ -2287,9 +2389,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     disabled={disabled}
                                     id="age"
                                     className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={
-                                      ageYear >= 3 ? ageYear + " years" : 0
-                                    }
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear + " years" : 0
+                                    // }
+                                    value={ageYear}
                                   />
                                 )}
                                 name="age"
@@ -2322,13 +2425,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       disabled
                                       id="age"
                                       className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageMonth + " months"
-                                            : 0
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth + " months"
+                                      //       : 0
+                                      // }
+                                      value={ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2362,15 +2466,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       disabled
                                       id="age"
                                       className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageDay - ageMonth * 30 + " days"
-                                            : ageDay > 0 && ageYear < 3
-                                              ? ageDay + "days"
-                                              : 0
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={ageDay}
                                     />
                                   </div>
                                 )}
