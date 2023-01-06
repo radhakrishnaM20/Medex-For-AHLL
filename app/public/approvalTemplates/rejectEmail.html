@@ -18,7 +18,8 @@
 <script>
   function myFunction() {
     $.ajax({
-      url: `${process.env.NEXT_PUBLIC_ORDERS_URI}/approvals/updateOrderApproval/${approvalHierarchyId}/${emailid}/${status}/Approve`,
+      url: `${process.env.NEXT_PUBLIC_ORDERS_URI}/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+
       type: "PATCH",
       success: function (data) {
         if (data?.message === "Success") {

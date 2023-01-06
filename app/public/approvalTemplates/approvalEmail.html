@@ -9,17 +9,17 @@
   }
 
   const params = new URLSearchParams(document.location.search);
-//   const orderId = params.get("orderId");
-//   const emailid = params.get("emailId");
-const emailid = params.get("emailId");
+  //   const orderId = params.get("orderId");
+  //   const emailid = params.get("emailId");
+  const emailid = params.get("emailId");
   const approvalHierarchyId = params.get("approvalHierarchyId")
-  const status = params.get("status")
+
 </script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script>
   function myFunction() {
     $.ajax({
-      url: `${process.env.NEXT_PUBLIC_ORDERS_URI}/approvals/updateOrderApproval/${approvalHierarchyId}/${emailid}/${status}/Approve`,
+      url: `${process.env.NEXT_PUBLIC_ORDERS_URI}/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=Approved`,
       type: "PATCH",
       success: function (data) {
         if (data?.message === "Success") {
