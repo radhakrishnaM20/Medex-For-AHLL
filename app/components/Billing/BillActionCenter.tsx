@@ -1178,8 +1178,6 @@ const BillActionCenter = ({
           ApiData?.orderId === res?.data?.orderId;
           setApiSchemaData(ApiData);
           
-           
-          
           let approvalHierarchyId:any  = "";
 
           await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
