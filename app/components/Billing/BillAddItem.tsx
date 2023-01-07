@@ -367,7 +367,7 @@ const BillAddItem = ({
     } else {
       setFilterData(itemsFromRateCard);
     }
-    
+
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
     // setSubFilterData([...subFilterData,...filterData?.slice(0,8)]);
@@ -389,7 +389,7 @@ const BillAddItem = ({
     // }
   };
   console.log(filterData, subFilterData, "yhyyhyh");
-  
+
   useEffect(() => {
     setSubFilterData([]);
     setFilterData([]);
@@ -398,7 +398,7 @@ const BillAddItem = ({
 
 
   const addItemToItemList = async (items: any) => {
-    const getSkuData =await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     const skuSchema = {
       clientId: getSkuData?.data?.ratecardSku?.clientId,
       clientName: getSkuData?.data?.ratecardSku?.clientName,
@@ -465,25 +465,28 @@ const BillAddItem = ({
       }
     }
   });
-  const callingRateCardsAndSkuList =async(e: any, skuName: any) => {
+  const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
     console.log("getting called ", e, skuName);
     setLoading(true);
     e.preventDefault();
     setSubFilterData([]);
     setFilterData([]);
     skuName?.length >= 3 ?
-     await searchTextSubject.next(skuName) : null;
-      setLoading(false);
+      await searchTextSubject.next(skuName) : null;
+    setLoading(false);
   };
 
   const fetchMore = () => {
     setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
-    setSubFilterData(
-      subFilterData.concat(
-        filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
-      )
-    );
+    setTimeout(() => {
+      setSubFilterData(
+        subFilterData.concat(
+          filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+        )
+      );
+    }, 300);
+
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
     console.log(lastId, tempId?.tempIndex, "arrow");
@@ -528,8 +531,8 @@ const BillAddItem = ({
                   loader={
                     <h4 className="text-black bg-slate-50">
                       {subFilterData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
-                    <b>Yay! You have seen it all</b>
-                  </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                        <b>Yay! You have seen it all</b>
+                      </p> : <p className="color: #9b2c2c;">Loading... more</p>}
                     </h4>
                   }
                   scrollableTarget="divScroller"
