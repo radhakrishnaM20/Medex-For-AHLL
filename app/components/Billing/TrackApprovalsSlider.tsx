@@ -137,7 +137,7 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {log.role}
                             </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                               <span
                                 className = "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                 //{

@@ -46,10 +46,9 @@ import TableList from "../fullfillments/tableItems";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
-import BillAddDoctors from "./BillAddDoctors";
-import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
-
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import BillAddDoctors from '../../components/Billing/BillAddDoctors';
+
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -114,6 +113,11 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
+    setTableItemData([])
+    setMappedItems([])
+    // setApiSchemaData(apiSchemaFormat);
+    apiSchemaData.lineItems=[];
+    apiSchemaData.payments=[];
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
@@ -611,6 +615,7 @@ const RetailBill = () => {
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
+        apiSchemaData.postBillDiscount={}
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -1805,7 +1810,6 @@ const RetailBill = () => {
           : "Consultation",
         sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
-      
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -2329,7 +2333,6 @@ const RetailBill = () => {
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
-                ApiData={apiSchemaData}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
               />
@@ -2391,7 +2394,7 @@ const RetailBill = () => {
             />
           ) : null}
 
-          {apiSchemaData?.postBillDiscount ? 
+          {apiSchemaData?.postBillDiscount?.length ? 
             <PostBillDiscountDetails 
             apiSchemaData={apiSchemaData}
             /> 
@@ -2405,7 +2408,6 @@ const RetailBill = () => {
             hidecancel={hidecancel}
             setTotalAmount={setTotalAmount}
             mappedItems={mappedItems}
-            setOpen={setOpenConsultation}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
@@ -2423,13 +2425,6 @@ const RetailBill = () => {
             consultationData={consultationData}
             onItemSelected={onItemSelected}
             ApiData={apiSchemaData}
-          /> 
-          <SelectedDoctotVisitDetailPopUp
-           open={openConsultation}
-           setOpen={setOpenConsultation}
-           consultationData={consultationData}
-           onItemSelected={onItemSelected}
-           ApiData={apiSchemaData}
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
           apiSchemaData.status === MedexOrderStatus.OPEN ||
