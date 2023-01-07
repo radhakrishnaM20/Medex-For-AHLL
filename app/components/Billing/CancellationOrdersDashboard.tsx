@@ -1,7 +1,7 @@
 
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
 import { paginateIndex } from "./ReUsableFunctions";
@@ -19,11 +19,10 @@ function CancellationOrdersDashboard() {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
 
-
-
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log("loggedinuser", loggedInUser)
 
   const routeHandler = (order: any) => {
     Router.push({
@@ -54,15 +53,22 @@ function CancellationOrdersDashboard() {
 
   
   const cancellationInProgressData = async () => {
-    setLoading(true);
-    const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
-      MedexOrderStatus.CANCELLATION_IN_PROGRESS,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
-    setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
+  //   setLoading(true);
+  //   const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
+  //     MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  //   );
+      await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL).then((list) => {
+      console.log(list?.data?.approvalList, "cancellation list")
+      setCancellationInProgress(list?.data?.approvalList)
+      setOrderDataByFilter(list?.data?.approvalList)
+    })
+    
+    // setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
+    // setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
     setLoading(false);
-  };
+  }
+  
 
 
   return (

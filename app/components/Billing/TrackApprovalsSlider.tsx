@@ -107,10 +107,12 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           {approvalListOrders?.length > 0 ? 
                          approvalListOrders?.map((log: any)=>{ 
                           return(
+                            
                           <tr
                           // key={idx}
                           >
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
                               {log.level}
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">

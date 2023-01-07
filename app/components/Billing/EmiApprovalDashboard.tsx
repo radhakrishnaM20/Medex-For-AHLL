@@ -1,5 +1,5 @@
 import ordersService from "../../services/orders.service";
-import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
@@ -19,12 +19,17 @@ const EmiApprovalDashboard = () => {
 
   const getOrdersData = async () => {
     setLoading(true);
-    const emiToBeApproved: any = await ordersService.getOrderByStatus(
-      MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setGetOrders(emiToBeApproved.data.ahllOrder);
-    setOrderDataByFilter(emiToBeApproved.data.ahllOrder)
+    // const emiToBeApproved: any = await ordersService.getOrderByStatus(
+    //   MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS,
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    // );
+    // setGetOrders(emiToBeApproved.data.ahllOrder);
+    // setOrderDataByFilter(emiToBeApproved.data.ahllOrder)
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.EMI_APPROVAL).then((list) => {
+      console.log("emiApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
     setLoading(false);
   };
 

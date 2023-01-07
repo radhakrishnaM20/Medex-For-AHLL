@@ -427,7 +427,7 @@ console.log(cancelledItems,`cancelledItems123`)
   };
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
-    {console.log(res.data.approvalList, "approval list orders")
+    {console.log(res.data.approvalList, "approval list orders in cacellation")
     setApprovalListOrders(res.data.approvalList.changeLog)
     }
     )
@@ -439,7 +439,7 @@ console.log(cancelledItems,`cancelledItems123`)
       <div className="px-1 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
-              className="underline text-blue-800 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-2 cursor-pointer pt-2"
             >
               Track Approval
             </button>
@@ -1220,6 +1220,7 @@ console.log(cancelledItems,`cancelledItems123`)
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
+        approvalListOrders = {approvalListOrders}
       />
     </>
   );
