@@ -673,20 +673,6 @@ function PopoverWrapper() {
       router.push(message?.cta?.data?.url);
     }
   }
-
-  useEffect(() => {
-    let intervalObject = setInterval(()=>{
-  let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
-  console.log("=====>logo eleme",logoElems)
-  logoElems.forEach((ele)=>{
-    let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
-    ele.innerHTML = apolloImage;
-  })
-  if(logoElems.length>0){
-    clearInterval(intervalObject)
-  }
-},300)
-  })
   return (
     <>
       <PopoverNotificationCenter
