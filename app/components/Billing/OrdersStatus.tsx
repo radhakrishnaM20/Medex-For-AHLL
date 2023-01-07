@@ -1,4 +1,3 @@
-import * as React from 'react';
 import ReactEcharts from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
@@ -31,7 +30,6 @@ const OrderStatus = () => {
     razoPay: 0,
     pineLabs: 0,
   });
-  const [tobeAck, setTobeAck] = useState<number>();
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
     openOrders: 0,
@@ -680,12 +678,10 @@ const OrderStatus = () => {
 
 
 
-  const [ts, setTs] = useState<any>();
-  const [ap, setAp] = useState<any>();
+
   const gettingTodayAknowledgementHandler = async () => {
-    let currentfmDenominationCount = [...intialDenominations];
-    let ackByResource: any;
-    let cc: any;
+    let currentfmDenominationCount = [...intialDenominations]
+    // setFmDenominationCount(intialDenominations);
     let params = {}
     params = {
       "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -704,6 +700,7 @@ const OrderStatus = () => {
       }
     });
     await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
+
       if (res.status === 200) {
         setgetAcknowledgementsState(res?.data?.cashReport);
         orderCashPerDay.perDayOrdersAmountInCash = res?.data?.cashReport?.reduce(
@@ -713,28 +710,28 @@ const OrderStatus = () => {
           0
         )
         const fdeTableData = res?.data?.cashReport?.filter((res: any) => res.metaInfo.role !== 'fm');
+
+
         fdeTableData.forEach((report: any) => {
           report.denominations.map((denominationC: any, idx: any) => {
             currentfmDenominationCount?.[idx]?.varient === denominationC.varient ?
               currentfmDenominationCount[idx].count = currentfmDenominationCount[idx].count + denominationC.count : currentfmDenominationCount[idx].count
           })
-        });
-        ackByResource = fdeTableData?.reduce((accumulator: any, item: any) => Number(accumulator) + Number(item?.totalCash), 0)
+        })
         setgetAcknowledgementsState(fdeTableData);
         setTableFlag(true);
         setOrderCashPerDay(orderCashPerDay);
         setFmDenominationCount(currentfmDenominationCount);
-        console.log(ackByResource, "akjhsdkljalksdjalsk")
-
       }
     });
-    setTs(Number(ackByResource));
+
   };
-  // console.log(ts, "akjhsdkljalksdjalsk")
+  console.log(fmDenominationCount, "currentfmDenominationCount");
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
   };
+
 
 
   const onChangeDenomination = (count: string, varient: number) => {
@@ -751,6 +748,7 @@ const OrderStatus = () => {
     }, 0);
     setDenominationCount(totalCount);
   }
+
 
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
@@ -797,120 +795,56 @@ const OrderStatus = () => {
         }
       });
   }
-
-
-
+  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount")
   const acknowledgeHandler = async () => {
-
     let acknowledgeDateAndTime = moment().unix();
 
-    if (orderCashPerDay?.perDayOrdersAmountInCash === 0) {
-      setFlag(false);
-      return;
-    }
-    if (getAcknowledgementsState.length === 0) {
-      if (
-        Number(availableCash) ===
-        Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-        (Number(availableCash) !==
-          Number(orderCashPerDay?.perDayOrdersAmountInCash))
-      ) {
-        const acknowledgementSchema: any = {
-          acknowledge: {
-            clientId: loggedInUser?.clientId,
-            facilityInfo: {
-              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              facilityName:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-              facilityType:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-            },
-            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-            availableCash: Number(availableCash),
-            totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-            acknowledgeStatus: "acknowledged",
-            remarks: reamrks,
-            acknowledgedBy: {
-              resourceId: loggedInUser?.decodedTokenInfo?.sub,
-              name: `${loggedInUser?.user_metadata?.fullName}`,
-              email: `${loggedInUser?.user_metadata?.emailId}`,
-            },
-            denominations: denominations ? denominations : [],
-            denominationCount: denominationCount ? denominationCount : "",
+    if (
+      Number(availableCash) ===
+      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+      (Number(availableCash) !==
+        Number(orderCashPerDay?.perDayOrdersAmountInCash))
+    ) {
+      const acknowledgementSchema: any = {
+        acknowledge: {
+          clientId: loggedInUser?.clientId,
+          facilityInfo: {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityType:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
           },
-        };
-        if (availableCash! > orderCashPerDay?.perDayOrdersAmountInCash) {
-          setMessage("Entered Amount is Higherthan the Cash .. please Enter Correct Amount!");
-          setOpen(true);
-          return;
-        } if (availableCash! < orderCashPerDay?.perDayOrdersAmountInCash && reamrks === "") {
-          setMessage("Entered Amount is Lesserthan the Cash .. please Enter Remarks!");
-          setOpen(true);
-          return;
-        } else {
-          await ahllCashAcknowledgmentService
-            .createCashAknowledgeDetails(acknowledgementSchema)
-            .then(async (res: any) => {
-              setFlag(false);
-              setMessage(" Succesfully  Submited!");
-              setOpen(true);
-              gettingTodayAknowledgementHandler();
-            });
-        }
-      }
-    } else {
-      if (orderCashPerDay?.perDayOrdersAmountInCash - ts === 0) {
-        setMessage("To be Acknowledged Amount is Zero. Can not Acknowledge..!");
-        setOpen(true);
-        return;
-      }
-      if (availableCash! > (orderCashPerDay?.perDayOrdersAmountInCash - ts)) {
-        setMessage("Amount is Morethan the Acknowledge Amount Please Check Your Cash!");
-        setOpen(true);
-        return;
-      } if (availableCash! < orderCashPerDay?.perDayOrdersAmountInCash - ts && reamrks === "") {
-        setMessage("Amount is Lesserthan the Acknowledge Amount. Please Enter Remarks..!");
-        setOpen(true);
-        return;
-      }
-      else {
-        const acknowledgementSchema: any = {
-          acknowledge: {
-            clientId: loggedInUser?.clientId,
-            facilityInfo: {
-              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              facilityName:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-              facilityType:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-            },
-            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash - ts,
-            availableCash: Number(availableCash),
-            totalCash: orderCashPerDay?.perDayOrdersAmountInCash - ts,
-            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-            acknowledgeStatus: "acknowledged",
-            remarks: reamrks,
-            acknowledgedBy: {
-              resourceId: loggedInUser?.decodedTokenInfo?.sub,
-              name: `${loggedInUser?.user_metadata?.fullName}`,
-              email: `${loggedInUser?.user_metadata?.emailId}`,
-            },
-            denominations: denominations ? denominations : [],
-            denominationCount: denominationCount ? denominationCount : "",
+          expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+          availableCash: Number(availableCash),
+          totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+          cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+          acknowledgeStatus: "acknowledged",
+          remarks: reamrks,
+          acknowledgedBy: {
+            resourceId: loggedInUser?.decodedTokenInfo?.sub,
+            name: `${loggedInUser?.user_metadata?.fullName}`,
+            email: `${loggedInUser?.user_metadata?.emailId}`,
           },
-
-        };
-        await ahllCashAcknowledgmentService
-          .createCashAknowledgeDetails(acknowledgementSchema)
-          .then(async (res: any) => {
+          denominations: denominations ? denominations : [],
+          denominationCount: denominationCount ? denominationCount : "",
+        },
+      };
+      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaFDE")
+      await ahllCashAcknowledgmentService
+        .createCashAknowledgeDetails(acknowledgementSchema)
+        .then(async (res: any) => {
+          if (res?.data?.status === "Success") {
             setFlag(false);
-            setMessage(" Succesfully  Submited!");
+            setMessage("Submited Success !");
             setOpen(true);
             gettingTodayAknowledgementHandler();
-          });
-        console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaacknowledgementSchema")
-      }
+          }
+        });
+    } else if (reamrks === "") {
+      setMessage("Amount is Not Same. please Enter Remarks.!");
+      setOpen(true);
+      return;
     }
   };
 
@@ -925,8 +859,6 @@ const OrderStatus = () => {
     fromDateFilter,
     toDateFilter,
     tableFalg,
-    orderCashPerDay?.perDayOrdersAmountInCash,
-    ts
   ]);
 
 
@@ -1030,9 +962,9 @@ const OrderStatus = () => {
           }
         </div >
         {flag && (
-          <div className={`${denominationCount === orderCashPerDay?.perDayOrdersAmountInCash || denominationCount === Number(orderCashPerDay?.perDayOrdersAmountInCash - ts) ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"}`} role="alert">
+          <div className={`${denominationCount === orderCashPerDay?.perDayOrdersAmountInCash ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"}`} role="alert">
             <h1 className="font-bold">Denominations Total :  <span className="text-xl"> ₹ {denominationCount} </span></h1>
-            {denominationCount !== orderCashPerDay?.perDayOrdersAmountInCash && denominationCount !== Number(orderCashPerDay?.perDayOrdersAmountInCash - ts) && (
+            {denominationCount !== orderCashPerDay?.perDayOrdersAmountInCash && (
               <h1 className="block sm:inline "><span>Note :</span> Denominations Count Not Matched to the Collected Total Cash </h1>
             )}
             <span className="absolute top-0 bottom-0 right-0 px-4 py-3">
@@ -1047,8 +979,8 @@ const OrderStatus = () => {
 
 
 
-      <div className="grid grid-cols-3 gap-2 mx-1  mb-10 pt-4" >
-        <div className=" border shadow-md h-56 p-10 rounded text-center mb-10">
+      <div className="grid grid-cols-3 gap-2 mx-1  pt-4" >
+        <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
           <div>
             <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
               Collected Cash
@@ -1067,14 +999,6 @@ const OrderStatus = () => {
               Acknowledge
             </button>
           </div>
-          {
-            !fmFlag && (
-              <div>
-                <p className="text-gray-700 text-sm mb-4 py-4 font-bold">To be Acknowdledged Cash : {` ${ts === 0 ? orderCashPerDay?.perDayOrdersAmountInCash : Number(orderCashPerDay?.perDayOrdersAmountInCash - ts)}`}</p>
-              </div>
-            )
-          }
-
         </div>
         {
           flag && (
@@ -1185,8 +1109,6 @@ const OrderStatus = () => {
                             >
                               Remarks
                             </th>
-                            <th>Status</th>
-
                             {fmFlag ? <>  <th
                               scope="col"
                               className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
@@ -1227,8 +1149,6 @@ const OrderStatus = () => {
                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                   {content?.remarks}
                                 </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{content?.acknowledgeStatus}</td>
-
                                 {fmFlag ? <><td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                   <input value={content?.receivedAmount} onChange={(e) => setFmCollectedCash(e.target.value)} type="text" className={`${content?.acknowledgeStatus === 'Collected' ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none" : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"}`} />
                                 </td>

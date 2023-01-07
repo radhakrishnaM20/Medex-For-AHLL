@@ -1,5 +1,4 @@
 /* eslint-disable react/no-unknown-property */
-import * as React from 'react';
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
@@ -124,13 +123,6 @@ const navigation = [
     value: "orders_charts",
   },
   {
-    name: "Fulfillment Charts",
-    href: "/fulfillments/fulfillmentsCharts",
-    icon: ReceiptRefundIcon,
-    current: false,
-    value: "orders_charts",
-  },
-  {
     name: "Leads",
     href: "/leads/dashboard",
     icon: ReceiptRefundIcon,
@@ -142,7 +134,7 @@ const navigation = [
     href: "/leads/dashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "create_leads",
+    value:"create_leads",
   }
   ,
   // {
@@ -198,7 +190,7 @@ function MedeXAppShell({
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
     console.log(
-      scopesFromPreference, navigation,
+      scopesFromPreference,navigation,
       "app scopes from preference"
     );
     const scopesToDisplay: any = [];
