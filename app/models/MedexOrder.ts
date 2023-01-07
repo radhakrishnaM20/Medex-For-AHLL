@@ -111,6 +111,15 @@ export class ConsultationVisitType {
   static NewVisit = "newVisit";
   static ReviewVisit = "reviewVisit";
 }
+export class ahllServiceTypes{
+  static AHLL_LAB_TEST_SAMPLE_COLLECTION = 'AHLL_LAB_TEST_SAMPLE_COLLECTION'; // Machine Done
+  static AHLL_OP_GP_CONSULTATION = 'AHLL_OP_GP_CONSULTATION'; // Machine Done
+  static AHLL_MER_CONSULTATION = 'AHLL_MER_CONSULTATION';
+  static AHLL_RADIOLOGY_CONSULTATION = 'AHLL_RADIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
+  static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
+}
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
   switch (type) {
