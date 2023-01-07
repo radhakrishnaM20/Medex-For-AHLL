@@ -475,9 +475,7 @@ const BillActionCenter = ({
   
 
 
-    var retailSource = `
-  
-    <!DOCTYPE html>
+    var retailSource = ` <!DOCTYPE html>
     <html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
@@ -1245,7 +1243,7 @@ const BillActionCenter = ({
                        margin: 4px 2px;
                        cursor: pointer;">Reject</a>
               </div>  
-                <p style="font-size: 20px;">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
+                <p style="font-size: 20px";>Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
                 <br />
                 
                 <div class="customerInfo">
@@ -1261,13 +1259,13 @@ const BillActionCenter = ({
         </thead>
        <tbody>
           <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
           </tr>
         </tbody>
-        </table
+        </table>
                     <h5 style="font-size:16px">Additional Information:</h5>
                     <table style="width: 100%;">
                     <thead>
@@ -1289,7 +1287,7 @@ const BillActionCenter = ({
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.remarks}}</td>
                       </tr>
                     </tbody>
-                  </table
+                  </table>
                     <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
@@ -1330,7 +1328,7 @@ const BillActionCenter = ({
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.sponsorInfo.sponsorAmount}}</td>
                             </tr>
                           </tbody>
-                        </table
+                        </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
@@ -1361,13 +1359,13 @@ const BillActionCenter = ({
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
-            customerAge: ApiData?.customerInfo?.age,
+            // customerAge: ApiData?.customerInfo?.age,
             customerGender: ApiData?.customerInfo?.gender,
             customerUhid: ApiData?.customerInfo?.appUserDisplayId,
             customerMobile: ApiData?.customerInfo?.phone,
             customerEmail: ApiData?.customerInfo?.email,
             customerAdress: ApiData?.customerInfo?.address,
-            email: currentApprover.email,
+            email: approverEmailId,
             approvalHierarchyId : approvalHierarchyId,
 
             orderInfo: {
@@ -1423,7 +1421,7 @@ const BillActionCenter = ({
               },
             ],
           };
-          console.log(emailBody, "emi approval email")
+          console.log(emailBody,data, "emi approval email")
           await communicationService.sendEmail(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);

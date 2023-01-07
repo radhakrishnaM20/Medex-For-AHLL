@@ -371,7 +371,6 @@ const CustomItemsList = ({
     setApprovalListOrders(res.data.approvalList.changeLog)
     }
     )
-    console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
 
