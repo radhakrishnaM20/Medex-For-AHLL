@@ -398,7 +398,7 @@ const BillAddItem = ({
 
 
   const addItemToItemList = async (items: any) => {
-    const getSkuData = await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+    const getSkuData =await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     const skuSchema = {
       clientId: getSkuData?.data?.ratecardSku?.clientId,
       clientName: getSkuData?.data?.ratecardSku?.clientName,
