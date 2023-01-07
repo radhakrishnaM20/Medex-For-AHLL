@@ -463,7 +463,8 @@ const BillAddItem = ({
     e.preventDefault();
     setSubFilterData([]);
     setFilterData([]);
-    searchTextSubject.next(skuName);
+    skuName?.length >= 5 ?
+      searchTextSubject.next(skuName) : null;
   };
 
   const fetchMore = () => {
@@ -481,11 +482,11 @@ const BillAddItem = ({
 
   console.log(subFilterData, "filter data value");
 
-  const saerchingSkuFromSearchBar=(e:any)=>{
-    if(e.target.value){
+  const saerchingSkuFromSearchBar = (e: any) => {
+    if (e.target.value) {
       callingRateCardsAndSkuList(e, searchKey)
     }
-    console.log(e.target.value,e.target.value.length,"e.target.value")
+    console.log(e.target.value, e.target.value.length, "e.target.value")
     setSearchKey(e.target.value)
   }
 
@@ -499,9 +500,9 @@ const BillAddItem = ({
           <div>
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
-                type="text"  placeholder="Search by items..."
+                type="text" placeholder="Search by items..."
                 className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                onChange={(e: any) =>saerchingSkuFromSearchBar(e)}
+                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
               />
             </form>
@@ -519,9 +520,9 @@ const BillAddItem = ({
                   }
                   loader={
                     <h4 className="text-black bg-slate-50">
-                     {subFilterData?.length===filterData?.length?  <p style={{ textAlign: "center" }}>
-                      <b>Yay! You have seen it all</b>
-                    </p>: <p className="color: #9b2c2c;">Loading... more</p>}
+                      {subFilterData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
+                        <b>Yay! You have seen it all</b>
+                      </p> : <p className="color: #9b2c2c;">Loading... more</p>}
                       {/* <button onClick={fetchMore}>Loading... more</button> */}
                     </h4>
                   }
@@ -539,12 +540,12 @@ const BillAddItem = ({
 
                           <td className="pb-2 ml-4 tracking-wide pl-4 ">
                             <div>
-                            <p>
-                              {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
-                            </p>
-                            <p>
-                              {user?.rateCardName ? user?.rateCardName : null }
-                            </p>
+                              <p>
+                                {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                              </p>
+                              <p>
+                                {user?.rateCardName ? user?.rateCardName : null}
+                              </p>
                             </div>
                           </td>
                         </tr>

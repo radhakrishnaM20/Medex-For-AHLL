@@ -50,10 +50,16 @@ class Ratecards {
 
     //********************  Doctor Ratecards start *************************/
     getDoctorsFromRatecardByText(rateCardIds: any, text: any,serviceType?:any) {
+        const filters: any = {}
+
+        if(rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
+        if(text) filters["searchText"] = text;
+        if(serviceType) filters["serviceType"] = serviceType;
         
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}?doctorRateCardIds=${rateCardIds}&searchText=${text}&serviceType=${serviceType}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}`,
+            params: filters
         });
     }
     //********************  Doctor Ratecards end *************************/
