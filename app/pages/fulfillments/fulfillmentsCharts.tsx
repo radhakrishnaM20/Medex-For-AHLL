@@ -7,7 +7,6 @@ const fulfillmentsChart = () => {
             <div>
                 <FulfillmentsCharts />
             </div>
-
         </>
     )
 }
