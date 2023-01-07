@@ -83,7 +83,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
     useState(true);
-  const [addressChecked, setAddressChecked] = useState<any>(true);
+  const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
