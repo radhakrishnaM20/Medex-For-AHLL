@@ -432,17 +432,12 @@ const BillActionCenter = ({
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
       email:approverEmailId,
-      approvalHierarchyId : '',
+      approvalHierarchyId : approvalHierarchyId,
 
       orderInfo: {
         orderId:  ApiData.depositId,
         depositId: ApiData.depositId,
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
-
-        upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-        accountName: ApiData?.refundInfo?.bankDetails?.accountName,
-        accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
-        ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
 
         lineItems: [],
 
