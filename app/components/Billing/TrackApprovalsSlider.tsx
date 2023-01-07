@@ -3,33 +3,15 @@
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
+import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
+
 
 export default function TrackApprovalsSlider({ show, setShow, approvalsList,
   setApprovalsList,approvalListOrders }: any) {
   const close = () => {
     setShow(false);
   };
-
-  console.log("approval list data orders1111", approvalListOrders )
-//   count
-// : 
-// 1
-// email
-// : 
-// "ravikumar_shivnith@apollohospitals.com"
-// level
-// : 
-// 1
-// name
-// : 
-// "ravi"
-// role
-// : 
-// "Facility Manager"
-// status
-// : 
-// "Pending"
-
   useEffect(() => {}, []);
 
   return (
@@ -160,7 +142,16 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                               </span>
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {log.updatedAt ? log.updatedAt: "--" }
+                            {log.updatedAt ? <div> {dateNew(log.updatedAt)}
+                            <span className="pl-2"> 
+                            {
+                              moment(new Date(log.updatedAt * 1000)).utc(true).format("hh:mm:ss A")
+                              }
+                          </span>
+                          </div>
+                            : "--" }
+                            
+                            
                             </td>
                           </tr>
                           )
