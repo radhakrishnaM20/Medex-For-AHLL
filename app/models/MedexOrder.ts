@@ -5,8 +5,8 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
-export class MedexUserAccess {
-  static DEATH_UPDATE = "death_update"
+export class MedexUserAccess{
+  static DEATH_UPDATE="death_update"
 }
 
 export class MedexOrderStatus {
@@ -54,7 +54,7 @@ export class MedexRegistrationStatus {
 
 export class MedexFulfillmentStatus {
   static CREATED = "created";
-  static INPROGRESS = "in progress";
+  static INPROGRESS = "in_progress";
   static FULFILLED = "fulfilled";
   static CANCELLED = "cancelled";
 
@@ -95,9 +95,9 @@ export class DiscountApplyingAs {
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
 }
 
-export class ValueTransferItemStatus {
-  static VALUE_TRANSFER_REQUESTED = "VALUE_TRANSFER_REQUESTED";
-  static VALUE_TRANSFERRED = "VALUE_TRANSFERRED";
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
 }
 
 export class DiscountStatus {
@@ -151,19 +151,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
-    case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Pending Approval";
   }
 }
-
-
-export class ahllServiceTypes {
-  static AHLL_LAB_TEST_SAMPLE_COLLECTION = 'AHLL_LAB_TEST_SAMPLE_COLLECTION'; // Machine Done
-  static AHLL_OP_GP_CONSULTATION = 'AHLL_OP_GP_CONSULTATION'; // Machine Done
-  static AHLL_MER_CONSULTATION = 'AHLL_MER_CONSULTATION';
-  static AHLL_RADIOLOGY_CONSULTATION = 'AHLL_RADIOLOGY_CONSULTATION'; // Machine Done
-  static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
-  static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
-  static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
-}
-
