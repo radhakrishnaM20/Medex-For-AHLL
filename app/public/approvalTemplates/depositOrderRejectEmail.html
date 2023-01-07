@@ -21,7 +21,7 @@
   function myFunction() {
     $.ajax({
       // url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
-      url: `http://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
 
       type: "PATCH",
       success: function (data) {
