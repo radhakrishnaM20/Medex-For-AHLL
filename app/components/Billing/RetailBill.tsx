@@ -2229,6 +2229,8 @@ const RetailBill = () => {
     })
   }
 
+  console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue>0,"post bil discount length")
+
   return (
     <>
       <div>
@@ -2418,8 +2420,8 @@ const RetailBill = () => {
               setItemsFromRateCard={setItemsFromRateCard}
             />
           ) : null}
-
-          {apiSchemaData?.postBillDiscount?.length ? 
+            
+          {apiSchemaData?.postBillDiscount?.discountInfo?.discountValue>0 ? 
             <PostBillDiscountDetails 
             apiSchemaData={apiSchemaData}
             /> 

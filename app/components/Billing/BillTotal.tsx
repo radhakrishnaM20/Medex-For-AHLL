@@ -8,9 +8,11 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  PostBillDiscountApprovalStatus,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
 
 const BillTotal = ({
   tableItemData,
@@ -738,7 +740,7 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
-               {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL ? (
+               {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL && apiSchemaData?.postBillDiscount?.discountStatus!==DiscountStatus.approved? (
                 <div
                   // onClick={openModel}
                   className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
