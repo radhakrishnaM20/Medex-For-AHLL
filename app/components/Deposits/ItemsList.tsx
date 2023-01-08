@@ -5,6 +5,9 @@ import { DepositStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import TaxModel from "../Billing/TaxModal"
 import ConsultationForm from "../Billing/ConsultationForm";
+import ordersService from "../../services/orders.service";
+import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
+
 
 const ItemsList = ({
   tableItemData,
@@ -21,6 +24,10 @@ const ItemsList = ({
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
+
+
 
   const openTaxModal = () => {
     setopen(true);
@@ -201,13 +208,33 @@ const getTaxData=async()=>{
     setShow(true);
     setSliderInclusions(contest?.inclusions);
   };
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.depositId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
+    setShowApprovalsSlider(true);
+  };
 
   return (
     <>
-      <div className="flex flex-col border ">
+      <div className="flex flex-col border p-4">
         <div>
           <h1></h1>
         </div>
+        {ApiData.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ?
+      <div className="px-4 pb-2 flex justify-end">
+      <button
+        onClick={(e) => showTrackApprovalsSlider(e)}
+        className="underline text-blue-800 mr-2 cursor-pointer"
+      >
+        Track Approval
+      </button>
+      </div> 
+      : null   
+      }
+        
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -609,6 +636,11 @@ const getTaxData=async()=>{
         setShow={setShow}
         tableItemData={tableItemData}
       ></Slider> */}
+      <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider} 
+        approvalListOrders={approvalListOrders}     
+      />
     </>
   );
 };

@@ -752,7 +752,7 @@ const RetailBill = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
+    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
       border: none;
       color: white;
       padding: 10px 25px;
@@ -763,7 +763,7 @@ const RetailBill = () => {
       border-radius: 10px;
       margin: 4px 2px;
       cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
        border: none;
        color: white;
        padding: 10px 25px;
@@ -865,7 +865,7 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -876,7 +876,7 @@ const RetailBill = () => {
             border-radius: 10px;
             margin: 4px 2px;
             cursor: pointer;">Approve</a>
-            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
+            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
              border: none;
              color: white;
              padding: 10px 25px;
@@ -935,7 +935,7 @@ const RetailBill = () => {
           planName: apiSchemaData?.discountInfo?.planName,
         },
         // amountDue: apiSchemaData?.customerToPay,
-      },
+      }, 
     };
     console.log(data, "SendingData");
 
