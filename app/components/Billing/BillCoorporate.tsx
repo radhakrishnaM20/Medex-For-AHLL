@@ -31,7 +31,7 @@ const BillInfo = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
-  const [agreementPackages, setAgreementPackages] = useState();
+  const [agreementPackages, setAgreementPackages] = useState([]);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -69,15 +69,15 @@ const BillInfo = ({
     setAgreementData("");
     tableItemData = [];
     setBlobUrl([]);
-    setTableItemData([...tableItemData]);
+    //setTableItemData([...tableItemData]);
+    setTableItemData([]);
+    setAgreementPackages([]);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    // let filterPackages = corporateAgreements?.filter(
-    //   (agreements: any) => agreements?.agreementId === agreement?.agreementId
-    // );
+    
     setBillInstructions(
       agreement?.billingInstructions
         ? agreement?.billingInstructions
@@ -90,9 +90,8 @@ const BillInfo = ({
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      //sponsorshipPercent: "",
     };
-    // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
+    
     setAgreementPackages(getPackages?.data?.agreement);
   };
   console.log(billInstructions, `documentsRequired`);
@@ -139,6 +138,7 @@ const BillInfo = ({
   console.log(apiData, `supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
+
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(skuInclusion, tableItemData,"skuInclusion");
 

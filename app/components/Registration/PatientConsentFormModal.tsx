@@ -30,10 +30,13 @@ const PatientConsentFormModal = ({
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
+    setTitleDatavalue("Consent Captured");
+    setOpen(true);
   };
   function refreshPage() {
     window.location.reload();
   }
+
 
 
 
@@ -81,7 +84,7 @@ const PatientConsentFormModal = ({
                 </div>
 
                 <div className="flex flex-row justify-end">
-                  <div className="p-2 m-2 mt-5 sm:mt-6">
+                  {/* <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
@@ -89,15 +92,16 @@ const PatientConsentFormModal = ({
                     >
                       Save 
                     </button>
-                  </div>
+                  </div> */}
                   <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                     //   onClick={() => refreshPage()}
                     onClick={()=> onClose(true)}
+                    
                     >
-                      Close
+                      Accept
                     </button>
                   </div>
                 </div>

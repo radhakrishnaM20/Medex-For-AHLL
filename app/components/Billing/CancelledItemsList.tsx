@@ -11,8 +11,11 @@ import TaxModal from "./TaxModal";
 import { useAppSelector } from "../../redux/hooks";
 import iamService from "../../services/iam.service";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
+import { Sku_Type } from "../../models/MedexSku";
+import ordersService from "../../services/orders.service";
 
 
+ 
 let corpTaxAmountSum = 0;
 
 
@@ -41,6 +44,7 @@ const CancelledItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const openTaxModal = () => {
     setopen(true);
@@ -121,7 +125,7 @@ console.log(cancelledItems,`cancelledItems123`)
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount
+              (data?.priceAfterDiscount>=0
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price
@@ -421,7 +425,12 @@ console.log(cancelledItems,`cancelledItems123`)
     setShow(true);
     setSliderInclusions(contest);
   };
-  const showTrackApprovalsSlider = (e: any) => {
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
     setShowApprovalsSlider(true);
   };
   return (
@@ -881,6 +890,8 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           )}
 
+                          
+
                           {/* {
                             <td>
                               <input
@@ -1161,6 +1172,19 @@ console.log(cancelledItems,`cancelledItems123`)
                                 )}
                             </td>
                           ) : null}  
+
+                            {   contest?.itemType===Sku_Type.REGISTRATION && contest?.isWaivedOff ?
+                            <td>
+                            <input className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer" 
+                            type="checkbox"
+                            disabled={!isEditable}
+                            defaultChecked={contest.isWaivedOff}
+                            >
+                            </input>
+                              </td>
+                            :null
+                              }
+
                           <td> </td>
                         </tr>
                       );

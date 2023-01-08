@@ -1,5 +1,4 @@
 /* eslint-disable react/no-unknown-property */
-import * as React from 'react';
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
@@ -52,6 +51,12 @@ import {
 import config from "../config";
 import iamService from "../services/iam.service";
 import { PREFERENCE_TYPES } from "../constants";
+import {
+  NovuProvider,
+  PopoverNotificationCenter,
+  NotificationBell,
+  IMessage,
+} from '@novu/notification-center';
 
 const user = {
   name: "Chelsea Hagon",
@@ -124,13 +129,6 @@ const navigation = [
     value: "orders_charts",
   },
   {
-    name: "Fulfillment Charts",
-    href: "/fulfillments/fulfillmentsCharts",
-    icon: ReceiptRefundIcon,
-    current: false,
-    value: "orders_charts",
-  },
-  {
     name: "Leads",
     href: "/leads/dashboard",
     icon: ReceiptRefundIcon,
@@ -142,7 +140,7 @@ const navigation = [
     href: "/leads/dashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "create_leads",
+    value:"create_leads",
   }
   ,
   // {
@@ -198,7 +196,7 @@ function MedeXAppShell({
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
     console.log(
-      scopesFromPreference, navigation,
+      scopesFromPreference,navigation,
       "app scopes from preference"
     );
     const scopesToDisplay: any = [];
@@ -573,7 +571,10 @@ function MedeXAppShell({
                   </Popover.Button>
                 </div>
 
-                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4 ">
+                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-3">
+                  <NovuProvider subscriberId={loggedInUser?.resourceId} applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""} backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI} socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}>
+                    <PopoverWrapper />
+                  </NovuProvider>
                   <button
                     onClick={supportHandler}
                     className="text-sm font-medium text-gray-900 hover:underline"
@@ -663,3 +664,38 @@ function MedeXAppShell({
 }
 
 export default withAuthHoc(MedeXAppShell);
+
+
+function PopoverWrapper() {
+  const router = useRouter();
+  function handlerOnNotificationClick(message: IMessage) {
+    if (message?.cta?.data?.url) {
+      router.push(message?.cta?.data?.url);
+    }
+  }
+  return (
+    <>
+      <PopoverNotificationCenter
+        colorScheme={'light'}
+        onNotificationClick={handlerOnNotificationClick}
+      >
+        {({ unseenCount }) => {
+          return <NotificationBell unseenCount={unseenCount} />;
+        }}
+      </PopoverNotificationCenter>
+      {/* <Script  src="test-script.js"/> */}
+    </>
+  );
+}
+
+// let intervalObject = setInterval(()=>{
+//   let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
+//   console.log("=====>logo eleme",logoElems)
+//   logoElems.forEach((ele)=>{
+//     let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
+//     ele.innerHTML = apolloImage;
+//   })
+//   if(logoElems.length>0){
+//     clearInterval(intervalObject)
+//   }
+// },300)

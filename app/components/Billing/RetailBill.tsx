@@ -46,10 +46,9 @@ import TableList from "../fullfillments/tableItems";
 import leadsService from "../../services/lead.service";
 import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
-import BillAddDoctors from "./BillAddDoctors";
-import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
-
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import BillAddDoctors from '../../components/Billing/BillAddDoctors';
+
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -114,6 +113,11 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
+    setTableItemData([])
+    setMappedItems([])
+    // setApiSchemaData(apiSchemaFormat);
+    apiSchemaData.lineItems=[];
+    apiSchemaData.payments=[];
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
@@ -611,6 +615,7 @@ const RetailBill = () => {
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
+        apiSchemaData.postBillDiscount={}
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -749,7 +754,7 @@ const RetailBill = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
+    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
       border: none;
       color: white;
       padding: 10px 25px;
@@ -760,7 +765,7 @@ const RetailBill = () => {
       border-radius: 10px;
       margin: 4px 2px;
       cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
+      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
        border: none;
        color: white;
        padding: 10px 25px;
@@ -862,7 +867,7 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
+          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -873,7 +878,7 @@ const RetailBill = () => {
             border-radius: 10px;
             margin: 4px 2px;
             cursor: pointer;">Approve</a>
-            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateDiscountRejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
+            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
              border: none;
              color: white;
              padding: 10px 25px;
@@ -932,7 +937,7 @@ const RetailBill = () => {
           planName: apiSchemaData?.discountInfo?.planName,
         },
         // amountDue: apiSchemaData?.customerToPay,
-      },
+      }, 
     };
     console.log(data, "SendingData");
 
@@ -1805,7 +1810,6 @@ const RetailBill = () => {
           : "Consultation",
         sacNumber: items?.sku?.skuGroup?.sacNumber,
       };
-      
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -2329,7 +2333,6 @@ const RetailBill = () => {
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
-                ApiData={apiSchemaData}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
               />
@@ -2391,7 +2394,7 @@ const RetailBill = () => {
             />
           ) : null}
 
-          {apiSchemaData?.postBillDiscount ? 
+          {apiSchemaData?.postBillDiscount?.length ? 
             <PostBillDiscountDetails 
             apiSchemaData={apiSchemaData}
             /> 
@@ -2405,7 +2408,6 @@ const RetailBill = () => {
             hidecancel={hidecancel}
             setTotalAmount={setTotalAmount}
             mappedItems={mappedItems}
-            setOpen={setOpenConsultation}
             isDiscountEnabled={getDiscountStatus}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
@@ -2423,13 +2425,6 @@ const RetailBill = () => {
             consultationData={consultationData}
             onItemSelected={onItemSelected}
             ApiData={apiSchemaData}
-          /> 
-          <SelectedDoctotVisitDetailPopUp
-           open={openConsultation}
-           setOpen={setOpenConsultation}
-           consultationData={consultationData}
-           onItemSelected={onItemSelected}
-           ApiData={apiSchemaData}
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
           apiSchemaData.status === MedexOrderStatus.OPEN ||

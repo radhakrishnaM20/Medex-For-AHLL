@@ -3,13 +3,15 @@
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
+import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
+
 
 export default function TrackApprovalsSlider({ show, setShow, approvalsList,
-  setApprovalsList }: any) {
+  setApprovalsList,approvalListOrders }: any) {
   const close = () => {
     setShow(false);
   };
-
   useEffect(() => {}, []);
 
   return (
@@ -99,26 +101,25 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                             </th>
                           </tr>
                         </thead>
-                        {
-                        approvalsList?.length > 0 ? 
-                        approvalsList.map((authorityInfo: any)=>{    
-                          console.log(authorityInfo, "get approver details for order cancellation")
-
-                         }): null}
-                        <tbody className = "bg-white divide-y  divide-gray-200">
+                         
+                          
+                          <tbody className = "bg-white divide-y  divide-gray-200">
+                          {approvalListOrders?.length > 0 ? 
+                         approvalListOrders?.map((log: any)=>{ 
+                          return(
                           <tr
                           // key={idx}
                           >
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              1
+                              {log.level}
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              Mr. John Doe
+                            {log.name}
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              Facility Manager
+                            {log.role}
                             </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                               <span
                                 className = "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                 //{
@@ -137,14 +138,27 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                                 //   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                 //}
                               >
-                                pending
+                               {log.status}
                               </span>
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              date
+                            {log.updatedAt ? <div> {dateNew(log.updatedAt)}
+                            <span className="pl-2"> 
+                            {
+                              moment(new Date(log.updatedAt * 1000)).utc(true).format("hh:mm:ss A")
+                              }
+                          </span>
+                          </div>
+                            : "--" }
+                            
+                            
                             </td>
                           </tr>
+                          )
+                           }) : null }
                         </tbody>
+                        
+                        
                       </table>
                     </div>
                   </div>

@@ -12,6 +12,7 @@ import TaxModal from "../TaxModal";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
 import TrackApprovalsSlider from "../TrackApprovalsSlider";
+import ordersService from "../../../services/orders.service";
 
 let corpTaxAmountSum = 0;
 
@@ -47,6 +48,7 @@ const CorporateItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const openTaxModal = () => {
     setopen(true);
   };
@@ -451,7 +453,13 @@ const CorporateItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
-  const showTrackApprovalsSlider = (e: any) => {
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
+    console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
   const showCustomSlider = (contest: any) => {
@@ -1864,6 +1872,7 @@ const CorporateItemsList = ({
        <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
+        approvalListOrders={approvalListOrders}     
       />
     </>
   );

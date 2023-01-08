@@ -81,7 +81,7 @@ class CONFIG {
         salutations: {
           salutation_titles: "salutations"
         },
-        approvingAuthorities: {
+        approvingAuthorities:{
           approvingAuthorityList: "approval/hierarchy/list"
         }
 
@@ -91,8 +91,8 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",
+       url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      //  url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -124,9 +124,9 @@ class CONFIG {
           updateTransactionInfoBycheckoutId: "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
-          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          // updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
           getCancelledLineItem: "LineItems-Cancellation/getLineItem",
-          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
+          // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
@@ -134,6 +134,10 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+        },
+        approvalHierarchy: {
+          create: "approval-hierarchy/create",
+          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -183,7 +187,8 @@ class CONFIG {
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
-        }
+        },
+
       }
     };
   }
@@ -220,6 +225,7 @@ class CONFIG {
       },
     };
   }
+
 }
 
 const configService = new CONFIG();

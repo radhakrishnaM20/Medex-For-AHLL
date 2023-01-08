@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import * as React from 'react';
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
@@ -13,7 +12,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-
+import Loader from "./Loader";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -67,13 +66,14 @@ const BillAddItem = ({
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
   const [searchKey, setSearchKey] = useState("");
-
+  const [limit, setLimit] = useState(8);
+  const [loading, setLoading] = useState(false);
   console.log(serviceGroup, serviceSubGroup, "group detaisl");
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
-    setServiceGroup(e.target.value);//cardTypeText
+    setServiceGroup(cardTypeText);
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -99,6 +99,7 @@ const BillAddItem = ({
 
   const skuList = async (e: any) => {
     setFilterData([]);
+    setSubFilterData([]);
     // const list = await skuservice.skuDataByTextOrCode(e);
 
     // setSkuListItems(list?.data?.skus);
@@ -121,12 +122,12 @@ const BillAddItem = ({
       // setFilterData(list?.data?.skus);
     } else {
       const list = await skuservice.skuDataByTextOrCode(e);
-      const customSkuList = [...list?.data?.skus]
       console.log(list?.data?.skus, "data from text in console");
       setFilterData(list?.data?.skus);
-      setSubFilterData([...subFilterData, ...customSkuList?.slice(0,8)]);
-      setTempId({ ...tempId, tempIndex: 8 });
+      setSubFilterData([...subFilterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
+      setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
     }
+
   };
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup);
@@ -230,10 +231,9 @@ const BillAddItem = ({
       const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
         (res: any) => {
           console.log(res, "rs data for mapping");
-          // const data = res.skuGroups?.map(
-          //   (groups: any) => groups?.skuGroupName
-          // );
-          const data = res?.skuGroups;
+          const data = res.skuGroups?.map(
+            (groups: any) => groups?.skuGroupName
+          );
           return data;
         }
       );
@@ -320,7 +320,7 @@ const BillAddItem = ({
           return;
         }
         const tempItems = itemsFromRateCard.map((item: any) => {
-          if (item.sku?.skuGroup?.skuGroupId === serviceGroup) {
+          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
             return item;
           }
         });
@@ -362,17 +362,17 @@ const BillAddItem = ({
         .map((search) => search.item);
 
       setFilterData(result);
-      setSubFilterData([...subFilterData, ...result?.slice(0, 8)]);
+      setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
       console.log(result, "result from fuse");
     } else {
       setFilterData(itemsFromRateCard);
     }
-    console.log(filterData, subFilterData, "yhyyhyh");
 
-    setTempId({ ...tempId, tempIndex: 8 });
+
+    setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
     // setSubFilterData([...subFilterData,...filterData?.slice(0,8)]);
 
-    // if (e.length > 0) {
+    // if (e.length > 0) 
 
     //   // =============================== calling sku from rate card new api=====================
     //   const searchSkuFromRateCard = await skuservice.rateCardSkuByText(
@@ -388,6 +388,7 @@ const BillAddItem = ({
     //   setFilterData([]);
     // }
   };
+  console.log(filterData, subFilterData, "yhyyhyh");
 
   useEffect(() => {
     setSubFilterData([]);
@@ -396,9 +397,8 @@ const BillAddItem = ({
   console.log(subFilterData, "sub filter data");
 
 
-  const addItemToItemList= async (items:any)=>{
-    if(orderType === MedexOrderType.RETAIL){
-      const getSkuData=await axios.get(`https://iam.play.medeintegra.dev/ratecards/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+  const addItemToItemList = async (items: any) => {
+    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     const skuSchema = {
       clientId: getSkuData?.data?.ratecardSku?.clientId,
       clientName: getSkuData?.data?.ratecardSku?.clientName,
@@ -413,13 +413,7 @@ const BillAddItem = ({
     console.log(skuSchema, getSkuData, "sku data from new service")
 
     onItemSelected(skuSchema)
-    }
-    if(orderType === MedexOrderType.CUSTOM){
-      const getCustomSkuData = await skuservice.viewSkudata(items.skuId)
-      const selectedCustomSku = getCustomSkuData?.data?.skus
-      onItemSelected(selectedCustomSku)
-      console.log(getCustomSkuData, "custom sku list")
-    }
+
     setSubFilterData([])
     setFilterData([])
   }
@@ -471,29 +465,42 @@ const BillAddItem = ({
       }
     }
   });
-  const callingRateCardsAndSkuList = (e: any, skuName: any) => {
+  const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
     console.log("getting called ", e, skuName);
+    setLoading(true);
     e.preventDefault();
     setSubFilterData([]);
     setFilterData([]);
-    searchTextSubject.next(skuName);
+    skuName?.length >= 3 ?
+      await searchTextSubject.next(skuName) : null;
+    setLoading(false);
   };
 
   const fetchMore = () => {
-    setLastId({ ...lastId, lastIndex: tempId?.tempIndex + 8 });
+    setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
     setTimeout(() => {
       setSubFilterData(
         subFilterData.concat(
-          filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + 8)
+          filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
         )
       );
-      setTempId({ ...tempId, tempIndex: tempId?.tempIndex + 8 });
-    }, 1000);
+    }, 300);
+
+    setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
     console.log(lastId, tempId?.tempIndex, "arrow");
   };
 
-  console.log(subFilterData, "filter data value");
+  console.log(subFilterData, limit, "filter data value");
+
+  const saerchingSkuFromSearchBar = (e: any) => {
+    if (e.target.value) {
+      callingRateCardsAndSkuList(e, searchKey)
+    }
+    console.log(e.target.value, e.target.value.length, "e.target.value")
+    setSearchKey(e.target.value)
+  }
 
   return (
     <div className="border-t bg-onPrimary">
@@ -505,30 +512,27 @@ const BillAddItem = ({
           <div>
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
-                type="text"  placeholder="Search by items..."
+                type="text" placeholder="Search by items..."
                 className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                onChange={(e: any) => setSearchKey(e.target.value)}
+                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
               />
             </form>
-            {/* overflow-auto md:overflow-scroll */}
+            {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length ?
               <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
                   hasMore={true}
-                  endMessage={
-                    <p style={{ textAlign: "center" }}>
-                      <b>Yay! You have seen it all</b>
-                    </p>
-                  }
+                  endMessage={subFilterData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
+                    <b>Yay! You have seen it all</b>
+                  </p> : null}
                   loader={
                     <h4 className="text-black bg-slate-50">
-                     {subFilterData?.length===filterData?.length?  <p style={{ textAlign: "center" }}>
-                      <b>Yay! You have seen it all</b>
-                    </p>: <p className="color: #9b2c2c;">Loading... more</p>}
-                      {/* <button onClick={fetchMore}>Loading... more</button> */}
+                      {subFilterData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
+                        <b>Yay! You have seen it all</b>
+                      </p> : <p className="color: #9b2c2c;">Loading... more</p>}
                     </h4>
                   }
                   scrollableTarget="divScroller"
@@ -545,12 +549,12 @@ const BillAddItem = ({
 
                           <td className="pb-2 ml-4 tracking-wide pl-4 ">
                             <div>
-                            <p>
-                              {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
-                            </p>
-                            <p>
-                              {user?.rateCardName ? user?.rateCardName : null }
-                            </p>
+                              <p>
+                                {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                              </p>
+                              <p>
+                                {user?.rateCardName ? user?.rateCardName : null}
+                              </p>
                             </div>
                           </td>
                         </tr>
@@ -562,7 +566,6 @@ const BillAddItem = ({
               : null
 
             }
-
           </div>
 
           {
@@ -570,7 +573,7 @@ const BillAddItem = ({
               <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
-                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option selected defaultValue="" hidden>
                   Select Group
@@ -579,7 +582,7 @@ const BillAddItem = ({
                 {serviceGroups1
                   ? //@ts-ignore
                   serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
+                    return <option key={idx}>{res}</option>;
                   })
                   : ""}
               </select>
@@ -605,7 +608,7 @@ const BillAddItem = ({
             searchItemFrom === SearchItemFrom.RATE_CARD ? (
               <select
                 onChange={(e: any) => serviceSubGroupHandler(e)}
-                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option value="" hidden>
                   Select Sub-Group
