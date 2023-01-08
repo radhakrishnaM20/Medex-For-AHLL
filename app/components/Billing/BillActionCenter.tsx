@@ -97,9 +97,9 @@ const BillActionCenter = ({
   itemSelectedForValueTrnasfer,
   approvalsList,
   setApprovalsList,
-  // fulfillmentData,
-  // orderData
-  hideBillActions
+  hideBillActions,
+
+
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -1159,24 +1159,50 @@ const BillActionCenter = ({
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
 
   const goToApprove = async () => {
+ 
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == null) ||
       (ApiData?.discountInfo?.isDocumentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
-      // alert(alertMessageStatus);
-      console.log(alertMessageStatus, "alertMessageStatus");
       setAlertMessageStatus(true);
-      console.log(alertMessageStatus, "alertMessageStatus1");
-
       setAlertMessage("Please Upload The Documents");
     } else {
-      //alert(alertMessageStatus);
       setSendingOrderIdForTemplate(true);
-      updateHandler();
+      if(ApiData?.discountInfo?.planId && ApiData?.discountInfo?.isApprovalRequired && ApiData?.orderId){
+        
+        let currentAuthorityApprover:any;
+       
+        await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+        .then((res) => {
+          console.log(res, "get approver details for order cancellation2")
+          res.data.list.hierarchyList.map((authorityInfo: any) => {
+            if (authorityInfo.level == 1) {
+              currentAuthorityApprover=authorityInfo
+            }
+          })
+          createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
+        })
+
+      }
+     updateHandler()
     }
   };
+
+  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any)=>{
+    let approvalLogBody = {
+      status : ApprovalStatus.PENDING,
+      approvalType: approvalsList?.approvalType,
+      sourceId: orderId,
+      currentApproverInfo:currentAuthorityApprover,
+      changeLog:approvalsList?.hierarchyList
+    }
+    console.log("comming in create approval",approvalLogBody,ApiData?.orderId)
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+    })
+  }
 
   const sponsorApprove = async () => {
     if (
