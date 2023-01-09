@@ -482,56 +482,63 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
-    let approvalLogBody = {};
+    let approvalLogBody = {
+      status: "",
+      approvalType: "",
+      sourceId: "",
+      currentApproverInfo: "",
+      changeLog: [],
+      sourceId: ""
+    };
     let approverEmailId = "";
     let changeLog = {}
     let approvalLogList: any;
 
-    iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
-      .then((approvalsList) => {
-        // alert("hi")
-        console.log(approvalsList, "get approver details for order cancellation2")
-        approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = ApprovalStatus.PENDING
-          changeLog = approvalsList?.data?.list?.hierarchyList
-          if (authorityInfo.level === 1) {
-            approvalLogBody = {
-              status: ApprovalStatus.PENDING,
-              approvalType: ApprovalType.CUSTOM_APPROVAL,
-              sourceId: apiSchemaData.orderId,
-              currentApproverInfo: authorityInfo,
-              changeLog: changeLog,
-            }
-            approverEmailId = authorityInfo?.email
-          }
-          approvalLogList = approvalsList?.data?.list?.hierarchyList;
-  
+    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+    .then((approvalsList) => {
+      // alert("hi")
+      console.log(approvalsList, "get approver details for order cancellation2")
+      approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
+        authorityInfo.status = ApprovalStatus.PENDING
+        changeLog = approvalsList?.data?.list?.hierarchyList
+        if (authorityInfo.level === 1) {
+          approvalLogBody.status= ApprovalStatus.PENDING,
+          approvalLogBody.approvalType= ApprovalType.CUSTOM_APPROVAL,
+          approvalLogBody.sourceId= apiSchemaData.orderId,
+          approvalLogBody.currentApproverInfo= authorityInfo,
+          approvalLogBody.changeLog= changeLog,
          
-          console.log(approvalLogList, "approvalLogListapprovalLogList")
-        })
-        })
-       
+          approverEmailId = authorityInfo?.email
+        }
+        approvalLogList = approvalsList?.data?.list?.hierarchyList;
+
+
+        console.log(approvalLogList, "approvalLogListapprovalLogList")
+      })
+    })
+
     console.log(apiSchemaData, "api schema in create order");
-    
+
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
-      let approvalHierarchyId: any =""
+      let approvalHierarchyId: any = ""
 
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
-
         approvalLogBody.sourceId = res?.data?.orderId
+       
 
 
-        ordersService.createApprovallog(approvalLogBody).then((approvalsLog:any) => {
+
+        ordersService.createApprovallog(approvalLogBody).then((approvalsLog: any) => {
           approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
           console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
           console.log(approvalHierarchyId, "apppppppp")
-        
-       
 
-        const source = `<!DOCTYPE html>
+
+
+          const source = `<!DOCTYPE html>
         <html>
         <script>
           function approve(url) {
@@ -680,77 +687,77 @@ const ViewCustomPage = () => {
          </body>
         
           </html>`;
-          console.log(approvalLogBody,approverEmailId, "customapprovallogbody")
+          console.log(approvalLogBody, approverEmailId, "customapprovallogbody")
 
-        var data: any = {
-          customerName: apiSchemaData?.customerInfo?.fullName,
-          // customerAge: apiSchemaData?.customerInfo?.age,
-          customerGender: apiSchemaData?.customerInfo?.gender,
-          customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
-          customerMobile: apiSchemaData?.customerInfo?.phone,
-          customerEmail: apiSchemaData?.customerInfo?.email,
-          customerAdress: apiSchemaData?.customerInfo?.address,
-          email: approverEmailId,
-          approvalHierarchyId: approvalHierarchyId,
-          approvalLog : [],
+          var data: any = {
+            customerName: apiSchemaData?.customerInfo?.fullName,
+            // customerAge: apiSchemaData?.customerInfo?.age,
+            customerGender: apiSchemaData?.customerInfo?.gender,
+            customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+            customerMobile: apiSchemaData?.customerInfo?.phone,
+            customerEmail: apiSchemaData?.customerInfo?.email,
+            customerAdress: apiSchemaData?.customerInfo?.address,
+            email: approverEmailId,
+            approvalHierarchyId: approvalHierarchyId,
+            approvalLog: [],
 
-          orderInfo: {
-            orderID: apiSchemaData?.orderId,
-            billNo: invoiceApiData?.invoiceDisplayId,
-            orderType: apiSchemaData?.orderType,
-            orderStatus: apiSchemaData?.status,
-            cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
-            cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
+            orderInfo: {
+              orderID: apiSchemaData?.orderId,
+              billNo: invoiceApiData?.invoiceDisplayId,
+              orderType: apiSchemaData?.orderType,
+              orderStatus: apiSchemaData?.status,
+              cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
+              cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
 
-            lineItems: [],
+              lineItems: [],
 
-            customPriceRemarks: apiSchemaData?.customPriceRemarks,
+              customPriceRemarks: apiSchemaData?.customPriceRemarks,
 
-            totalAmount: apiSchemaData?.totalAmount,
-            afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
-            amountSponsored: apiSchemaData?.employerToPay,
-            amountPaid: apiSchemaData?.totalPaidAmount,
-            amountDue: apiSchemaData?.customerToPay,
-            refundedAmount: apiSchemaData?.refundableAmount,
-          },
-        };
-
-        if (apiSchemaData?.lineItems.length > 0) {
-          apiSchemaData?.lineItems?.map((lineItemsData: any) => {
-            data?.orderInfo?.lineItems.push(lineItemsData);
-          });
-        }
-
-        console.log(data,approvalLogBody, "checkkkk56765")
-
-
-        if(approvalLogList?.length >  0 ){
-          // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-          approvalLogList.map((item:any)=> {
-            data.approvalLog.push(item)
-          })
-        }
-
-
-        var template: any = Handlebars.compile(source);
-        let finalTemplateData: any = template(data);
-
-        console.log(finalTemplateData, "customTemplate")
-        let emailBody = {
-          emails: [
-            {
-              userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-              templateId: "ahll_order_cancellation_approval",
-              email: approverEmailId,
-              subject: "Approve custom order",
-              content: String(finalTemplateData),
+              totalAmount: apiSchemaData?.totalAmount,
+              afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
+              amountSponsored: apiSchemaData?.employerToPay,
+              amountPaid: apiSchemaData?.totalPaidAmount,
+              amountDue: apiSchemaData?.customerToPay,
+              refundedAmount: apiSchemaData?.refundableAmount,
             },
-          ],
-        };
-        communicationService.sendEmail(emailBody);
-      } 
-      )
-        console.log("custom mail sent", data, emailBody)
+          };
+
+          if (apiSchemaData?.lineItems.length > 0) {
+            apiSchemaData?.lineItems?.map((lineItemsData: any) => {
+              data?.orderInfo?.lineItems.push(lineItemsData);
+            });
+          }
+
+          console.log(data, approvalLogBody, "checkkkk56765")
+
+
+          if (approvalLogList?.length > 0) {
+            // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+            approvalLogList.map((item: any) => {
+              data.approvalLog.push(item)
+            })
+          }
+
+
+          var template: any = Handlebars.compile(source);
+          let finalTemplateData: any = template(data);
+
+          console.log(finalTemplateData, "customTemplate")
+          let emailBody = {
+            emails: [
+              {
+                userReferenceId: apiSchemaData?.customerInfo?.medexUID,
+                templateId: "ahll_order_cancellation_approval",
+                email: approverEmailId,
+                subject: "Approve custom order",
+                content: String(finalTemplateData),
+              },
+            ],
+          };
+           communicationService.sendEmail(emailBody);
+        }
+        )
+
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({
