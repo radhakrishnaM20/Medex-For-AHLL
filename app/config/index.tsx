@@ -137,7 +137,8 @@ class CONFIG {
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
-          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId"
+          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
+          pendingApprovalsList: "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

@@ -16,8 +16,9 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
-  LineItemStatus,
+  LineItemStatus, 
   ApprovalType,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -692,17 +693,14 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
-        //setShowPopupEstimate(true)
-        //localStorage.setItem("orderId", res?.data?.orderId);
+
+        if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired){
+          getApprovalAuthorityForDiscount(res?.data?.orderId)
+        }
+
 
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
-          //setPrintEstimate(true)
-          // router.push({
-          //   pathname: "/print/estimatePdf",
-          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          // });
-          //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
         }
 
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
@@ -726,6 +724,8 @@ const RetailBill = () => {
 
   const sendingOrderIdToTemplateHandler = async () => {
     let approverEmailId = "";
+    let approvalLogList: any;
+
     await iamService
       .getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,
@@ -2202,7 +2202,36 @@ const RetailBill = () => {
     orderData(objOrderId);
   }, [objOrderId]);
 
-  console.log("fulfill check", fulfillmentData);
+  const getApprovalAuthorityForDiscount=async(orderId:any)=>{
+      let currentAuthorityApprover:any;
+     
+      await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+      .then((res) => {
+        console.log(res, "get approver details for order cancellation2")
+        res.data.list.hierarchyList.map((authorityInfo: any) => {
+          if (authorityInfo.level == 1) {
+            currentAuthorityApprover=authorityInfo
+          }
+        })
+        createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover)
+      })
+  }
+
+  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any)=>{
+    let approvalLogBody = {
+      status : ApprovalStatus.PENDING,
+      approvalType: approvalsList?.approvalType,
+      sourceId: orderId,
+      currentApproverInfo:currentAuthorityApprover,
+      changeLog:approvalsList?.hierarchyList
+    }
+    console.log("comming in create approval",approvalLogBody)
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+    })
+  }
+
+  console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue>0,"post bil discount length")
 
   return (
     <>
@@ -2393,8 +2422,8 @@ const RetailBill = () => {
               setItemsFromRateCard={setItemsFromRateCard}
             />
           ) : null}
-
-          {apiSchemaData?.postBillDiscount?.length ? 
+            
+          {apiSchemaData?.postBillDiscount?.discountInfo?.discountValue>0 ? 
             <PostBillDiscountDetails 
             apiSchemaData={apiSchemaData}
             /> 
