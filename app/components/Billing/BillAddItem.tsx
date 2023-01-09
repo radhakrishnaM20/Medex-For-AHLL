@@ -398,22 +398,25 @@ const BillAddItem = ({
 
 
   const addItemToItemList = async (items: any) => {
-    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
-    const skuSchema = {
-      clientId: getSkuData?.data?.ratecardSku?.clientId,
-      clientName: getSkuData?.data?.ratecardSku?.clientName,
-      effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
-      effectiveTo: getSkuData?.data?.ratecardSku?.effectiveTo,
-      isActive: getSkuData?.data?.ratecardSku?.isActive,
-      rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
-      rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
-      sku: getSkuData?.data?.ratecardSku?.sku,
-    };
-    // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
-    console.log(skuSchema, getSkuData, "sku data from new service")
-
-    onItemSelected(skuSchema)
-
+    console.log(items,orderType, "customItem-orderType");
+    if (orderType === MedexOrderType?.RETAIL) {
+      const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+      const skuSchema = {
+        clientId: getSkuData?.data?.ratecardSku?.clientId,
+        clientName: getSkuData?.data?.ratecardSku?.clientName,
+        effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
+        effectiveTo: getSkuData?.data?.ratecardSku?.effectiveTo,
+        isActive: getSkuData?.data?.ratecardSku?.isActive,
+        rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
+        rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
+        sku: getSkuData?.data?.ratecardSku?.sku,
+      };
+      // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
+      console.log(skuSchema, getSkuData, "sku data from new service")
+      onItemSelected(skuSchema);
+    } else {
+      onItemSelected(items)
+    }
     setSubFilterData([])
     setFilterData([])
   }

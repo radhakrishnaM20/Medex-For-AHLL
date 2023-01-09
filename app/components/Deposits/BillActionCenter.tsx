@@ -4,7 +4,7 @@ import {
   ApprovalType,
   DepositStatus,
   MedexOrderStatus,
-  RefundMode,
+  RefundMode, 
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import router, { useRouter } from "next/router";
@@ -152,6 +152,7 @@ const BillActionCenter = ({
     let approverEmailId = "";
     let approvalHierarchyId:any  = ""
     let approvalLogBody = {}
+    let approvalLogList: any;
 
       await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DEPOSIT_APPROVAL)
       .then((res)=>{
@@ -167,6 +168,8 @@ const BillActionCenter = ({
             currentApproverInfo:authorityInfo,
             changeLog:res?.data?.list?.hierarchyList
           }
+          approvalLogList = res?.data?.list?.hierarchyList;
+
         }
        })
       })
@@ -348,7 +351,30 @@ const BillActionCenter = ({
                  <p>: {{orderInfo.cancellationReason}} </p>
                 </div>
               </div>
-          <hr>
+              <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+              {{/each}}
+              
+          </tbody>
+      </table>
+          
           <h5 style="font-size:16px">Order Line Items: </h5>
           <table style="width:100%;">
               <thead>
@@ -433,6 +459,7 @@ const BillActionCenter = ({
       customerAdress: ApiData?.customerInfo?.address,
       email:approverEmailId,
       approvalHierarchyId : approvalHierarchyId,
+      approvalLog : [],
 
       orderInfo: {
         orderId:  ApiData.depositId,
@@ -459,9 +486,18 @@ const BillActionCenter = ({
         data?.orderInfo?.lineItems.push(lineItemsData);
       });
     }
+
+    if(approvalLogList.length >  0 ){
+      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+      approvalLogList.map((item:any)=> {
+        data.approvalLog.push(item)
+      })
+    }
+
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
-  
+    console.log("depositsTemplate", finalTemplateData)
+    console.log("deposistsdata", data)
     let emailBody = {
       emails: [
         {
