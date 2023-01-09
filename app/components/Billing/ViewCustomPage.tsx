@@ -484,7 +484,6 @@ const ViewCustomPage = () => {
 
     let approvalLogBody = {};
     let approverEmailId = "";
-    let approvalHierarchyId: any = ""
     let changeLog = {}
     let approvalLogList: any;
 
@@ -512,11 +511,11 @@ const ViewCustomPage = () => {
         })
         })
        
-    
-
-    
     console.log(apiSchemaData, "api schema in create order");
+    
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      let approvalHierarchyId: any
+
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
@@ -524,13 +523,14 @@ const ViewCustomPage = () => {
 
         approvalLogBody.sourceId = res?.data?.orderId
 
+
         ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
           console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
           approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
         } 
         )
+        console.log(approvalHierarchyId, "apppppppp")
 
-       
         const source = `<!DOCTYPE html>
         <html>
         <script>
