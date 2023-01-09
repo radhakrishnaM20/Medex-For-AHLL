@@ -509,6 +509,7 @@ const ViewCustomPage = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+        let approvalLogList: any;
 
         approvalLogBody = {
           status: ApprovalStatus.PENDING,
@@ -517,10 +518,12 @@ const ViewCustomPage = () => {
           currentApproverInfo: currentApprover,
           changeLog: changeLog,
         }
+        approvalLogList = approvalRes?.data?.list?.hierarchyList;
+
         ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
           console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
           approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
-        }
+        } 
         )
         const source = `<!DOCTYPE html>
         <html>
@@ -589,8 +592,31 @@ const ViewCustomPage = () => {
                 <div style="width: 24%; padding-left: 10px; text-align: start;">
                  <p>: {{orderInfo.customPriceRemarks}} </p>
                 </div>
-              </div>  
-              <hr>
+              </div> 
+              <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 
+                          {{/each}}
+              
+          </tbody>
+      </table> 
+              
               <table style="width:100%; margin-top:20px;">
                   <thead>
                   <tr>
@@ -661,6 +687,7 @@ const ViewCustomPage = () => {
           customerAdress: apiSchemaData?.customerInfo?.address,
           email: approverEmailId,
           approvalHierarchyId: approvalHierarchyId,
+          approvalLog : [],
 
           orderInfo: {
             // discountInfo: ApiData?.discountInfo,
@@ -695,6 +722,14 @@ const ViewCustomPage = () => {
             data?.orderInfo?.lineItems.push(lineItemsData);
           });
         }
+        if(approvalLogList.length >  0 ){
+          // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+          approvalLogList.map((item:any)=> {
+            data.approvalLog.push(item)
+          })
+        }
+          console.log(data, "checkkkk56765")
+
 
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
