@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
+
 
 function PendingDiscountOrders() {
   const [getOrders, setGetOrders] = useState([]);
@@ -13,13 +15,23 @@ function PendingDiscountOrders() {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const postPerPage = 10;
 
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
   const getOrdersData = async () => {
     setLoading(true);
-    const getPendingDiscountOrders =
-      await ordersService.getOrderByDiscountStatus();
-    setGetOrders(getPendingDiscountOrders?.data?.order);
-    setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
-    console.log(getPendingDiscountOrders);
+    // const getPendingDiscountOrders =
+    //   await ordersService.getOrderByDiscountStatus();
+    // setGetOrders(getPendingDiscountOrders?.data?.order);
+    // setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
+    // console.log(getPendingDiscountOrders);
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL).then((list) => {
+      console.log("discountsApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
+
     setLoading(false);
   };
 

@@ -16,7 +16,7 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
-  LineItemStatus,
+  LineItemStatus, 
   ApprovalType,
   ApprovalStatus,
 } from "../../models/MedexOrder";
@@ -724,6 +724,8 @@ const RetailBill = () => {
 
   const sendingOrderIdToTemplateHandler = async () => {
     let approverEmailId = "";
+    let approvalLogList: any;
+
     await iamService
       .getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,

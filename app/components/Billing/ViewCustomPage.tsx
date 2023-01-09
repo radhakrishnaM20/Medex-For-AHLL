@@ -482,47 +482,63 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
-    let approvalLogBody = {};
+    let approvalLogBody = {
+      status: "",
+      approvalType: "",
+      sourceId: "",
+      currentApproverInfo: "",
+      changeLog: [],
+      sourceId: ""
+    };
     let approverEmailId = "";
-    let approvalHierarchyId: any = ""
-    let currentApprover = ""
     let changeLog = {}
+    let approvalLogList: any;
+
     await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
-      .then((approvalsList) => {
+    .then((approvalsList) => {
+      // alert("hi")
+      console.log(approvalsList, "get approver details for order cancellation2")
+      approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
+        authorityInfo.status = ApprovalStatus.PENDING
+        changeLog = approvalsList?.data?.list?.hierarchyList
+        if (authorityInfo.level === 1) {
+          approvalLogBody.status= ApprovalStatus.PENDING,
+          approvalLogBody.approvalType= ApprovalType.CUSTOM_APPROVAL,
+          approvalLogBody.sourceId= apiSchemaData.orderId,
+          approvalLogBody.currentApproverInfo= authorityInfo,
+          approvalLogBody.changeLog= changeLog,
+         
+          approverEmailId = authorityInfo?.email
+        }
+        approvalLogList = approvalsList?.data?.list?.hierarchyList;
 
-        console.log(approvalsList, "get approver details for order cancellation2")
-        approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = ApprovalStatus.PENDING
-          changeLog = approvalsList?.data?.list?.hierarchyList
-          if (authorityInfo.level === 1) {
-            approverEmailId = authorityInfo?.email
-            console.log(`authorityInfo?.email`, authorityInfo?.email)
-            currentApprover =authorityInfo
-            // console.log("approverEmailId12",authorityInfo)
-          }
-        })
 
+        console.log(approvalLogList, "approvalLogListapprovalLogList")
       })
+    })
+
     console.log(apiSchemaData, "api schema in create order");
+
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      let approvalHierarchyId: any = ""
+
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
+        approvalLogBody.sourceId = res?.data?.orderId
+       
 
-        approvalLogBody = {
-          status: ApprovalStatus.PENDING,
-          approvalType: ApprovalType.CUSTOM_APPROVAL,
-          sourceId: apiSchemaData?.orderId,
-          currentApproverInfo: currentApprover,
-          changeLog: changeLog,
-        }
-        ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
-          console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
+
+
+        ordersService.createApprovallog(approvalLogBody).then((approvalsLog: any) => {
           approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
-        }
-        )
-        const source = `<!DOCTYPE html>
+          console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
+          console.log(approvalHierarchyId, "apppppppp")
+
+
+
+          const source = `<!DOCTYPE html>
         <html>
         <script>
           function approve(url) {
@@ -535,18 +551,7 @@ const ViewCustomPage = () => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">  
         <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
-        border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-        <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Approve" style="background-color: #f44336;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -556,7 +561,18 @@ const ViewCustomPage = () => {
          font-size: 16px;
          border-radius: 10px;
          margin: 4px 2px;
-         cursor: pointer;">Reject</a>
+         cursor: pointer;">Approve</a>
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</a>
           </div>
           <p style="font-size: 20px">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
           <br />
@@ -589,8 +605,31 @@ const ViewCustomPage = () => {
                 <div style="width: 24%; padding-left: 10px; text-align: start;">
                  <p>: {{orderInfo.customPriceRemarks}} </p>
                 </div>
-              </div>  
-              <hr>
+              </div> 
+              <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+                          {{/each}}
+              
+          </tbody>
+          </table> 
+              
               <table style="width:100%; margin-top:20px;">
                   <thead>
                   <tr>
@@ -622,7 +661,7 @@ const ViewCustomPage = () => {
                 <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
               </div>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -633,7 +672,7 @@ const ViewCustomPage = () => {
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Approve" style="background-color: #f44336;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -648,70 +687,77 @@ const ViewCustomPage = () => {
          </body>
         
           </html>`;
-        
+          console.log(approvalLogBody, approverEmailId, "customapprovallogbody")
 
+          var data: any = {
+            customerName: apiSchemaData?.customerInfo?.fullName,
+            // customerAge: apiSchemaData?.customerInfo?.age,
+            customerGender: apiSchemaData?.customerInfo?.gender,
+            customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
+            customerMobile: apiSchemaData?.customerInfo?.phone,
+            customerEmail: apiSchemaData?.customerInfo?.email,
+            customerAdress: apiSchemaData?.customerInfo?.address,
+            email: approverEmailId,
+            approvalHierarchyId: approvalHierarchyId,
+            approvalLog: [],
 
-        var data: any = {
-          customerName: apiSchemaData?.customerInfo?.fullName,
-          // customerAge: apiSchemaData?.customerInfo?.age,
-          customerGender: apiSchemaData?.customerInfo?.gender,
-          customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
-          customerMobile: apiSchemaData?.customerInfo?.phone,
-          customerEmail: apiSchemaData?.customerInfo?.email,
-          customerAdress: apiSchemaData?.customerInfo?.address,
-          email: approverEmailId,
-          approvalHierarchyId: approvalHierarchyId,
+            orderInfo: {
+              orderID: apiSchemaData?.orderId,
+              billNo: invoiceApiData?.invoiceDisplayId,
+              orderType: apiSchemaData?.orderType,
+              orderStatus: apiSchemaData?.status,
+              cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
+              cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
 
-          orderInfo: {
-            // discountInfo: ApiData?.discountInfo,
-            orderID: apiSchemaData?.orderId,
-            billNo: invoiceApiData?.invoiceDisplayId,
-            orderType: apiSchemaData?.orderType,
-            orderStatus: apiSchemaData?.status,
+              lineItems: [],
 
-            cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
-            cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
+              customPriceRemarks: apiSchemaData?.customPriceRemarks,
 
-            upiId: apiSchemaData?.refundInfo?.upiDetails?.upiId,
-            accountName: apiSchemaData?.refundInfo?.bankDetails?.accountName,
-            accountNo: apiSchemaData?.refundInfo?.bankDetails?.accountNo,
-            ifsc: apiSchemaData?.refundInfo?.bankDetails?.ifsc,
-
-            lineItems: [],
-
-            customPriceRemarks: apiSchemaData?.customPriceRemarks,
-
-            totalAmount: apiSchemaData?.totalAmount,
-            afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
-            amountSponsored: apiSchemaData?.employerToPay,
-            amountPaid: apiSchemaData?.totalPaidAmount,
-            amountDue: apiSchemaData?.customerToPay,
-            refundedAmount: apiSchemaData?.refundableAmount,
-            // refundableAmount: 1180,
-          },
-        };
-        if (apiSchemaData?.lineItems.length > 0) {
-          apiSchemaData?.lineItems?.map((lineItemsData: any) => {
-            data?.orderInfo?.lineItems.push(lineItemsData);
-          });
-        }
-
-        var template: any = Handlebars.compile(source);
-        let finalTemplateData: any = template(data);
-
-        let emailBody = {
-          emails: [
-            {
-              userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-              templateId: "ahll_order_cancellation_approval",
-              email: approverEmailId,
-              subject: "Approve custom order",
-              content: String(finalTemplateData),
+              totalAmount: apiSchemaData?.totalAmount,
+              afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
+              amountSponsored: apiSchemaData?.employerToPay,
+              amountPaid: apiSchemaData?.totalPaidAmount,
+              amountDue: apiSchemaData?.customerToPay,
+              refundedAmount: apiSchemaData?.refundableAmount,
             },
-          ],
-        };
-        communicationService.sendEmail(emailBody);
-        console.log("custom mail sent", data, emailBody)
+          };
+
+          if (apiSchemaData?.lineItems.length > 0) {
+            apiSchemaData?.lineItems?.map((lineItemsData: any) => {
+              data?.orderInfo?.lineItems.push(lineItemsData);
+            });
+          }
+
+          console.log(data, approvalLogBody, "checkkkk56765")
+
+
+          if (approvalLogList?.length > 0) {
+            // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+            approvalLogList.map((item: any) => {
+              data.approvalLog.push(item)
+            })
+          }
+
+
+          var template: any = Handlebars.compile(source);
+          let finalTemplateData: any = template(data);
+
+          console.log(finalTemplateData, "customTemplate")
+          let emailBody = {
+            emails: [
+              {
+                userReferenceId: apiSchemaData?.customerInfo?.medexUID,
+                templateId: "ahll_order_cancellation_approval",
+                email: approverEmailId,
+                subject: "Approve custom order",
+                content: String(finalTemplateData),
+              },
+            ],
+          };
+           communicationService.sendEmail(emailBody);
+        }
+        )
+
         if (estimateRoutingStatus) {
           setShowEstimatePopup(true);
           // router.push({

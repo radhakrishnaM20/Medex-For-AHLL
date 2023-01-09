@@ -221,6 +221,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.approvalLog}?sourceId=${sourceId}`,
     });
   }
+  pendingApprovalsList(emailId: any, approvalType: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}?mailId=${emailId}&approvalType=${approvalType}`,
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;
