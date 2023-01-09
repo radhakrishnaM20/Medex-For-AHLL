@@ -69,9 +69,9 @@ const BillCancelProgress = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        const getCancelledItems = await ordersService.getCancelledLineItem(
-          objOrderId
-        );
+        // const getCancelledItems = await ordersService.getCancelledLineItem(
+        //   objOrderId
+        // );
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
@@ -100,14 +100,22 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo?.phoneNumber;
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -238,7 +246,7 @@ const BillCancelProgress = () => {
             totalRefundedAmount={totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
-          />
+          /> 
         </div>
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -258,7 +266,7 @@ const BillCancelProgress = () => {
           />
         ) : null}
 
-        <div className="mb-40">
+        <div className="mb-20">
           {apiSchemaData?.status ===
           MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
             <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />

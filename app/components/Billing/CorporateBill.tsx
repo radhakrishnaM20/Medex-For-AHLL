@@ -79,6 +79,8 @@ const CorporateBill = () => {
   const [preferenceResponse, setPreferenceResponse] = useState([]);
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
+  const [approvalsList, setApprovalsList] = useState<any>();
 
   let estimateRoutingStatus = false;
 
@@ -126,14 +128,22 @@ const CorporateBill = () => {
         apiSchemaFormat.rateCardInfo.rateCardName =
           medexOrder?.rateCardInfo?.rateCardName;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.address =
+          medexOrder?.referralInfo?.contactInfo?.address;
 
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
 
@@ -156,7 +166,7 @@ const CorporateBill = () => {
           medexOrder?.openInfo?.description;
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
-        apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
+        apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy; 
         apiSchemaFormat.closedInfo.description =
           medexOrder?.closedInfo?.description;
 
@@ -229,27 +239,31 @@ const CorporateBill = () => {
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.referralInfo.referrerId = "";
-        apiSchemaFormat.referralInfo.referrerType = "";
-        apiSchemaFormat.referralInfo.referrerName = "";
-        apiSchemaFormat.referralInfo.referrerNameId = "";
+        apiSchemaFormat.referralInfo.referralId = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.referralName = "";
+        apiSchemaFormat.referralInfo.clientId = "";
+        apiSchemaFormat.referralInfo.referralType = "";
+        apiSchemaFormat.referralInfo.contactInfo.address = "";
+        apiSchemaFormat.referralInfo.contactInfo.email = "";
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
 
         let refundInfoSchema = {
           refundMode: "",
-          refundAmount: 0,
+          refundAmount: 0, 
           refundedAmount: 0,
-          bankDetails: {
-            accountName: "",
-            accountNo: "",
-            ifsc: "",
-            supportingDocuments: [],
-          },
-          upiDetails: {
-            upiId: "",
-          },
+          // bankDetails: {
+          //   accountName: "",
+          //   accountNo: "",
+          //   ifsc: "",
+          //   supportingDocuments: [],
+          // },
+          // upiDetails: {
+          //   upiId: "",
+          // },
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
@@ -961,6 +975,9 @@ const CorporateBill = () => {
             setInvoiceApiData={setInvoiceApiData}
             setTableItemData={setTableItemData}
             setDocumentsRequired={setDocumentsRequired}
+            itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
+            approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1015,6 +1032,10 @@ const CorporateBill = () => {
                   setMappedItems={setMappedItems}
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
+                  setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+                  approvalsList={approvalsList}
+                  setApprovalsList={setApprovalsList}
+      
                 />
               </div>
               <div>

@@ -4,6 +4,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ValueTransferItemStatus,
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -78,22 +79,33 @@ const ValueTransferCancelAction = ({
     setShowRejectModal(true);
   };
 
-console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData,"facilityId");
+
+
 
   const approveValueTransfer = async () => {
+
     let valueTransferApiData = {...ApiData};
 
+   const getLineItemsForValueTransfer= valueTransferApiData?.lineItems?.map((items:any)=>{
+      if(items.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+       let valueTransferItem=  valueTransferApiData?.valueTransferInfo?.lineItems[0]
+       valueTransferItem.valueTransfer=ValueTransferItemStatus.VALUE_TRANSFERRED
+       return valueTransferItem
+      }else{
+        return items
+      }
+    })
     
     console.log(valueTransferApiData, "valueTransferApiData");
     valueTransferApiData.status = MedexOrderStatus.CLOSED;
-    valueTransferApiData.lineItems = ApiData?.valueTransferInfo?.lineItems
+    valueTransferApiData.lineItems = getLineItemsForValueTransfer
     delete valueTransferApiData.orderId;
     delete valueTransferApiData.orderDisplayId
     delete valueTransferApiData.valueTransferInfo
     valueTransferApiData.valueTransferOrderId=ApiData?.orderId
 
     delete ApiData.valueTransferInfo;
-    console.log(valueTransferApiData,'valueTransferApiData')
+    console.log(valueTransferApiData,'valueTransferApiData passing to api')
     // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
 
     await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData).then(

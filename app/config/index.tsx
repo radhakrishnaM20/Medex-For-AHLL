@@ -32,7 +32,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType/"
+          getPreferenceByPreferenceType: "preferences/preferenceType"
         },
         users: {
           addUser: "users/add",
@@ -80,6 +80,9 @@ class CONFIG {
         },
         salutations: {
           salutation_titles: "salutations"
+        },
+        approvingAuthorities:{
+          approvingAuthorityList: "approval/hierarchy/list"
         }
 
       },
@@ -88,8 +91,8 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:2004",
+       url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      //  url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -114,15 +117,16 @@ class CONFIG {
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
+          getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
           updateTransactionInfoBycheckoutId: "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
-          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          // updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
           getCancelledLineItem: "LineItems-Cancellation/getLineItem",
-          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
+          // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
@@ -131,12 +135,17 @@ class CONFIG {
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer"
         },
+        approvalHierarchy: {
+          create: "approval-hierarchy/create",
+          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId"
+        },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
           getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
           getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
           getCashAcknowlegementFilter: "cashacknowledgement/filterCashAcknowledgement",
-          getOrdersByResourceId: "orders/ordersByResourceId"
+          getOrdersByResourceId: "orders/ordersByResourceId",
+          updateCashAcknowledgement: 'cashacknowledgement/updateCashAcknowledgement'
         },
         creditNote: {
           createCreditNote: "credit-notes/create",
@@ -175,7 +184,11 @@ class CONFIG {
         reports: {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports'
-        }
+        },
+        corporateReports: {
+          getCorporateReportList: "corporate-reports/getCorporateReports"
+        },
+
       }
     };
   }
@@ -212,6 +225,7 @@ class CONFIG {
       },
     };
   }
+
 }
 
 const configService = new CONFIG();

@@ -1,3 +1,5 @@
+
+
 //@ts-nocheck
 
 import { useState } from "react";
@@ -110,14 +112,21 @@ const RetailBill = () => {
         apiSchemaFormat.rateCardInfo.rateCardName =
           medexOrder?.rateCardInfo?.rateCardName;
 
-        apiSchemaFormat.referralInfo.referrerId =
-          medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType =
-          medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName =
-          medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId =
-          medexOrder?.referralInfo?.referrerNameId;
+          apiSchemaFormat.referralInfo.referralId =
+          medexOrder?.referralInfo?.referralId;
+        apiSchemaFormat.referralInfo.referralType =
+          medexOrder?.referralInfo?.referralType;
+        apiSchemaFormat.referralInfo.referralName =
+          medexOrder?.referralInfo?.referralName;
+        apiSchemaFormat.referralInfo.clientId =
+          medexOrder?.referralInfo?.clientId;
+        apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
+          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+        apiSchemaFormat.referralInfo.contactInfo.email =
+          medexOrder?.referralInfo?.contactInfo.email;
+        apiSchemaFormat.referralInfo.contactInfo.address =
+          medexOrder?.referralInfo?.contactInfo?.address;
+
 
         apiSchemaFormat.employerInfo.employerId =
           medexOrder?.employerInfo?.employerId;
@@ -718,12 +727,22 @@ const RetailBill = () => {
   };
 
   const approveDiscount = () => {
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData(apiSchemaData);
-    updateHandler();
-    Router.push({
-      pathname: "../billing/pendingDiscountOrders",
-    });
+    if(apiSchemaData.status===MedexOrderStatus.OPEN ){
+      apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
+    if(apiSchemaData.status!==MedexOrderStatus.OPEN){
+      apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
+      setApiSchemaData(apiSchemaData);
+      updateHandler();
+      Router.push({
+        pathname: "../billing/pendingDiscountOrders",
+      });
+    }
   };
 
   const rejectDiscount = () => {
@@ -1039,3 +1058,4 @@ const RetailBill = () => {
   );
 };
 export default RetailBill;
+

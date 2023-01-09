@@ -185,8 +185,6 @@ console.log(estimateData,`estimateData`)
 
   const getAgeFromEpoch = () => {
     let ageInEpoch;
-
-    //invoiceData?.customerInfo?.dobInEpoch
     if (estimateData?.customerInfo?.dobInEpoch) {
       const birthYear =
         // dateNew(invoiceData?.customerInfo?.dobInEpoch)
@@ -379,9 +377,6 @@ console.log(estimateData,`estimateData`)
                   <th className="pl-5 font-semibold text-s font-serif">
                     Quatity
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                  Gross Value
-                  </th>
                   {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                   <th className="pl-5 font-semibold text-s font-serif">
@@ -397,6 +392,10 @@ console.log(estimateData,`estimateData`)
                         Sponsored Amount (Percent)
                       </th>
                     ) : null}
+                  <th className="pl-5 font-semibold text-s font-serif">
+                  Gross Value
+                  </th>
+                  
                   <th className="pl-5 font-semibold text-s font-serif">Tax</th>
                   <th className="pl-5 font-semibold text-s font-serif">
                     Net Value
@@ -451,11 +450,7 @@ console.log(estimateData,`estimateData`)
                     <td className="pt-3 text-center text-s font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                    <td className="pt-3 pl-5 text-center text-s font-serif">
-                      {item?.unitPrice * item?.quantity
-                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
-                        : "--"}
-                    </td>
+                  
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center pl-5 pt-3 text-s font-serif">
@@ -469,6 +464,11 @@ console.log(estimateData,`estimateData`)
                         </td> 
                       ): null
                       }
+                        <td className="pt-3 pl-5 text-center text-s font-serif">
+                      {item?.unitPrice * item?.quantity
+                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
+                        : "--"}
+                    </td>
                     <td className="text-center pl-5 pt-3 text-s font-serif">
                     
                       {(item?.taxAfterDiscount? Math.round(item?.taxAfterDiscount) : "--")}

@@ -19,10 +19,16 @@ export const ordersSchema = {
     facilityName: "",
   },
   referralInfo: {
-    referrerId: "",
-    referrerType: "",
-    referrerName: "",
-    referrerNameId: "",
+    clientId:"",
+    referralId: "",
+    referralType: "",
+    referralName: "",
+    referralTypeId: "",
+    contactInfo:{
+      email: "",
+      phoneNumber: 0,
+      address: "",
+    }
   },
 
   employerInfo: {

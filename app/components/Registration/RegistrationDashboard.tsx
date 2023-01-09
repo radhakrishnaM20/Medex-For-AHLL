@@ -9,6 +9,8 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import { DocumentTextIcon } from "@heroicons/react/outline";
+
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
@@ -26,6 +28,8 @@ import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
+import Handlebars from "handlebars";
+import PatientConsentFormModal from "./PatientConsentFormModal"
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -81,7 +85,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
     useState(true);
-  const [addressChecked, setAddressChecked] = useState<any>(true);
+  const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -119,6 +123,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
+  const [submitButtonHide, setSubmitButtonHide] = useState(true);
+  const [patientConsentModal, setPatientConsentModal] = useState(false);
+  const [signUrl, setSignUrl] = useState("")
+
   const [ageDay, setAgeDay] = useState(0);
   const [ageMonth, setAgeMonth] = useState(0);
   const [ageYear, setAgeYear] = useState(0);
@@ -132,10 +140,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let tempSchemaData;
 
   let state: any;
-
+  let bs64:any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
+  
 
+  function displayUrl(){
+    console.log(bs64,'bb')
+  }
   const declaringSchema = () => {
     personalInfo = {
       relationType: "",
@@ -179,6 +191,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       lastName: "",
       middleName: "",
       age: patientAge,
+      ageDay: ageDay,
+      ageMonth: ageMonth,
+      ageYear: ageYear,
       dobInEpoch: "",
       gender: "",
       dob: "",
@@ -432,7 +447,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       middleName: e.middleName,
       babyOf: e.babyOf,
       age: patientAge,
-      dobInEpoch: e.dobInEpoch,
+      ageDay: ageDay,
+      ageMonth: ageMonth,
+      ageYear: ageYear,
+      dobInEpoch: e.dobInEpoch?e.dobInEpoch:generalDetails?.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: e.dob,
@@ -532,6 +550,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+
   const [generalDetails, setGeneralDetails] = useState<any>({
     title: "",
     mobileNumber: phoneNumber,
@@ -612,6 +631,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
+
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
@@ -660,6 +680,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
         generateUHID(prismPreference);
+        if(schemaData?.appUserInfo?.firstName?.length){
+          window.location.reload()
+         }
       }
 
       //searchingHandler(phoneNumber);
@@ -714,6 +737,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "Female";
       setGender("Female");
     }
+
     getRegisteredData(patient);
   };
 
@@ -746,6 +770,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
+      setAgeDay(schemaData?.appUserInfo?.ageDay);
+      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
@@ -984,7 +1011,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           pastDay.getMonth(),
           pastDay.getDate()
         )) /
-        (1000 * 60 * 60 * 24)
+      (1000 * 60 * 60 * 24)
     );
     const diffMonths = Math.floor(diffDays / 30);
     const diffYears = Math.floor(diffMonths / 12);
@@ -1275,8 +1302,465 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
+
+
+
+  const consentTemplate = `
+
+  <html>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <style>
+       .body{
+width:100%
+       }
+        .sub-headings{
+            font-weight:bold;
+        }
+        .paragraph{
+            padding-left: 16px;
+        }
+        .grid-container {
+  display: grid;
+  grid-template-columns: auto auto auto;
+
+
+}
+.grid-item1 {
+  
+
+  padding: 16px;
+ 
+  text-align: justify;
+}
+.grid-item2 {
+  
+
+  padding: 16px;
+ 
+  text-align: end;
+}
+#sig-canvas {
+  border: 2px dotted #CCCCCC;
+  border-radius: 15px;
+  cursor: crosshair;
+}
+.display{
+  display: none;
+}
+.submit-buttons{
+  padding: 2%;
+}
+.sig-text{
+  text-align: center;
+}
+       
+    </style> 
+    </head>
+   
+   <body class="body" style="width:100%;" >
+    <p style="font-size: 20px; text-align:center;  font-weight:bold;">Patient Information Consent Form</p>
+    <br />
+    <div style="padding: 8px">
+    
+   <span class="sub-headings">1. Data Collection by AHLL: </span>Apollo Clinics, a unit of Apollo Health & Lifestyle Limited (“AHLL”) shall collect and process the following information from me: 
+      <br>
+      <p class="paragraph">
+a. Contact information: Name, Address, Contact detail Email ID, Phone Number;<br>
+b. Demographic information: Gender, Age, Date of Birth, Marital Status, Nationality;<br>
+c. Other information that I provide to AHLL or is generated while availing services or interacting with AHLL employees, doctors, technicians, consultants, etc.;<br>
+d. Health information such as my medical records and history provided by me or generated by AHLL in the course of my availing of any services from AHLL;<br>
+e. Information about my insurance coverage provided by me or generated on availing any services from AHLL; <br>
+f. Information regarding my physical, physiological and mental health provided by me or generated on availing any services from AHLL, etc.;<br>
+g. Financial information (payment/billing information) that I provide for availing services from AHLL; and<br>
+h. Any other information relating to the above which I may have shared with AHLL prior to the date of this consent form for availing any services.<br>  
+      </p>
+    
+
+
+      </div>
+      <div style="padding: 8px">
+    
+      <span class="sub-headings"> 2. Purpose of Collection:  </span>I understand that AHLL may use the information mentioned above to provide me with services, or use it for other purposes, some of which are below:
+      <br>
+      <p class="paragraph">
+a. Registration to receive services, maintenance of my unified health profile/records, identification, communication, information on new services and offers, taking feedback, help and complaint resolution, other customer care related activities or issues relating to the use of my services; <br>
+b. Creation and maintenance of electronic health records for use by AHLL, Apollo group companies and affiliates, to provide relevant services;
+<br>
+c. Receiving personalised announcements/offers of various Apollo group companies;
+<br>
+d. Customising suggestions for appropriate medical products and services offered by AHLL and affiliates; 
+<br>
+e. Research for the development and improvement of our products and services including our diagnostics and  treatment protocols;
+ <br>
+f. Disclosure as required to government authorities in compliance with applicable law;
+<br>
+g. Investigating, and resolving any disputes or grievances; and
+<br>
+h. Any purpose(s) required by applicable law. 
+<br>  
+      </p>
+    
+
+
+      </div>
+ <div style="padding: 8px">
+    
+      <span class="sub-headings"> Disclosure and Transfer of Personal Information </span>
+      <br>
+      <p class="">
+3. For the above mentioned purposes, and to the extent permitted by applicable law, AHLL may share, disclose and in some cases transfer all or any information referred to above, to such entities as required to provide services to me, or for compliance with applicable laws. I understand that these entities include but are not restricted to Apollo group companies, affiliate companies, AHLL doctors, hospitals, diagnostic centres, chemists, third party service providers to AHLL, and law enforcement agencies. For these purposes, I consent to AHLL transferring my personal information to entities that may be located outside India. <br>
+4. I understand that in the event of a merger, reorganisation, acquisition, joint venture, assignment, spin-off, transfer, asset sale, or sale or disposition of all or any portion of the AHLL business, including in connection with any bankruptcy or similar proceedings, AHLL may transfer any and all personal information to the relevant third party with the same rights of access and use. 
+<br>
+
+      </p>
+    
+
+
+      </div>
+ <div style="padding: 8px">
+    
+      <span class="sub-headings"> Retention of Personal Information
+ </span>
+      <br>
+      <p class="">
+5. AHLL will keep any information collected from me for as long as necessary to provide me with services or as may be required under any law. 
+<br>
+6. AHLL may retain information related to me if needed to prevent fraud or abuse or for other legitimate purposes. AHLL may store my personal information in de-identified form for the purposes indicated in Section 2 above. 
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+  <div style="padding: 8px">
+    
+      <span class="sub-headings">My Rights </span>
+      <br>
+      <p class="">
+7. I understand that I have the right to access my personal information, and request updation, correction and deletion of such information, but not information processed in de-identified form, or any information which is retained by AHLL to comply with applicable law. <br>
+8. I understand that I am free to not share any health, financial or other information that I deem confidential. I understand that I may withdraw consent for AHLL to use data that I have already provided to it. I understand that if I exercise these rights, AHLL can limit or deny the provision of services for which it considers such information necessary.
+
+<br>
+9. I understand that I may contact cs@apollohl.com for any questions or for exercise of these rights and for any other grievances related to my personal information. 
+<br>
+
+      </p>
+    
+
+
+      </div>
+
+      <div style="padding: 8px">
+
+      <p class="">
+I hereby give my consent to AHLL to collect, use, store, share, and / or otherwise process my personal information in accordance with this consent form.
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+      
+      <div style="padding: 0px 0px 0px 0px">
+
+
+
+<div class="grid-container">
+
+  <div class="grid-item1">
+    
+  <p for="Name">Customer Name:<span >{{customerFirstName}}  {{customerLastName}}</span></p><br>
+  <p for="Mobile">mobile:<span >{{customerMobile}}</span></p><br><br>
+
+  
+  </div>
+
+  <div class="grid-item2 ">
+
+
+  
+
+  <div class="container">
+  <div class="row sig-text" id="sig-text">
+    <div class="col-md-12">
+    
+      <p>Patient Signature: <span >{{customerFirstName}}</span></p>
+    </div>
+  </div>
+
+  
+  
+
+
+  
+  
+ 
+  </p><br>
+  </div>
+  
+
+  
+</div>
+
+<br>
+
+      </p>
+    
+
+
+      </div>
+
+
+
+    <script>
+  
+    (function() {
+      window.requestAnimFrame = (function(callback) {
+        return window.requestAnimationFrame ||
+          window.webkitRequestAnimationFrame ||
+          window.mozRequestAnimationFrame ||
+          window.oRequestAnimationFrame ||
+          window.msRequestAnimaitonFrame ||
+          function(callback) {
+            window.setTimeout(callback, 1000 / 60);
+          };
+      })();
+    
+      var canvas = document.getElementById("sig-canvas");
+      var ctx = canvas.getContext("2d");
+      ctx.strokeStyle = "#222222";
+      ctx.lineWidth = 4;
+    
+      var drawing = false;
+      var mousePos = {
+        x: 0,
+        y: 0
+      };
+      var lastPos = mousePos;
+    
+      canvas.addEventListener("mousedown", function(e) {
+        drawing = true;
+        lastPos = getMousePos(canvas, e);
+      }, false);
+    
+      canvas.addEventListener("mouseup", function(e) {
+        drawing = false;
+      }, false);
+    
+      canvas.addEventListener("mousemove", function(e) {
+        mousePos = getMousePos(canvas, e);
+      }, false);
+    
+      // Add touch event support for mobile
+      canvas.addEventListener("touchstart", function(e) {
+    
+      }, false);
+    
+      canvas.addEventListener("touchmove", function(e) {
+        var touch = e.touches[0];
+        var me = new MouseEvent("mousemove", {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        canvas.dispatchEvent(me);
+      }, false);
+    
+      canvas.addEventListener("touchstart", function(e) {
+        mousePos = getTouchPos(canvas, e);
+        var touch = e.touches[0];
+        var me = new MouseEvent("mousedown", {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        canvas.dispatchEvent(me);
+      }, false);
+    
+      canvas.addEventListener("touchend", function(e) {
+        var me = new MouseEvent("mouseup", {});
+        canvas.dispatchEvent(me);
+      }, false);
+    
+      function getMousePos(canvasDom, mouseEvent) {
+        var rect = canvasDom.getBoundingClientRect();
+        return {
+          x: mouseEvent.clientX - rect.left,
+          y: mouseEvent.clientY - rect.top
+        }
+      }
+    
+      function getTouchPos(canvasDom, touchEvent) {
+        var rect = canvasDom.getBoundingClientRect();
+        return {
+          x: touchEvent.touches[0].clientX - rect.left,
+          y: touchEvent.touches[0].clientY - rect.top
+        }
+      }
+    
+      function renderCanvas() {
+        if (drawing) {
+          ctx.moveTo(lastPos.x, lastPos.y);
+          ctx.lineTo(mousePos.x, mousePos.y);
+          ctx.stroke();
+          lastPos = mousePos;
+        }
+      }
+    
+      // Prevent scrolling when touching the canvas
+      document.body.addEventListener("touchstart", function(e) {
+        if (e.target == canvas) {
+          e.preventDefault();
+        }
+      }, false);
+      document.body.addEventListener("touchend", function(e) {
+        if (e.target == canvas) {
+          e.preventDefault();
+        }
+      }, false);
+      document.body.addEventListener("touchmove", function(e) {
+        if (e.target == canvas) {
+          e.preventDefault();
+        }
+      }, false);
+    
+      (function drawLoop() {
+        requestAnimFrame(drawLoop);
+        renderCanvas();
+      })();
+    
+      function clearCanvas() {
+        canvas.width = canvas.width;
+      }
+    
+      // Set up the UI
+      var sigText = document.getElementById("sig-dataUrl");
+      var sigImage = document.getElementById("sig-image");
+      var clearBtn = document.getElementById("sig-clearBtn");
+      var submitBtn = document.getElementById("sig-submitBtn");
+      clearBtn.addEventListener("click", function(e) {
+        clearCanvas();
+        sigText.innerHTML = "Data URL for your signature will go here!";
+        sigImage.setAttribute("src", "");
+      }, false);
+      submitBtn.addEventListener("click", function(e) {
+        var dataUrl = canvas.toDataURL();
+        sigText.innerHTML = dataUrl;
+        sigImage.setAttribute("src", dataUrl);
+        document.getElementById("sig-canvas").style.display="none";
+        submitBtn.style.display="none";
+        clearBtn.style.display="none";
+        bs64=dataUrl;
+        console.log(dataUrl, "url of sign")
+      }, false);
+    
+    })();
+    </script>
+   </body>
+
+  </html>
+  `;
+
+//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)----------------------
+//   <div class="row">
+//   <div class="col-md-12">
+//      <canvas id="sig-canvas" width="250" height="100">
+//        Get a better browser, bro.
+//      </canvas>
+//    </div>
+// </div>
+// <div class="row submit-buttons">
+//   <div class="col-md-12">
+//     <button class="btn btn-primary" id="sig-submitBtn">Submit Signature</button>
+//     <button class="btn btn-default" id="sig-clearBtn">Clear Signature</button>
+//   </div>
+// </div>
+// <br/>
+
+// <div class="row display">
+//  <div class="col-md-12">
+//     <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
+//  </div>
+// </div>
+
+// <br/>
+// <div class="row">
+//   <div class="col-md-12">
+//     <img id="sig-image" src="" />
+//   </div>
+// </div>
+// </div>
+
+  console.log(schemaData?.appUserInfo, "schema data ")
+
+  const data: any = {
+    customerFirstName: schemaData?.appUserInfo?.firstName,
+    customerLastName: schemaData?.appUserInfo?.lastName,
+    customerMobile: schemaData?.appUserInfo?.mobileNumber,
+    // customerEmail: schemaData?.appUserInfo?.communication?.emailId
+    customerSignature: schemaData?.appUserInfo?.firstName
+
+  };
+  console.log(data, "dataaaaa")
+
+  const template: any = Handlebars.compile(consentTemplate);
+
+  let finalConsentTemplate: any = template(data);
+  console.log(finalConsentTemplate, "consentTemplate")
+  const acceptConsent = async () =>{
+    const data = {
+      photoid: "123",
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: finalConsentTemplate,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+  }
+
+  const submitHide = (e: any) => {
+    console.log(e.target.checked, "sxdcfg");
+    if (e.target.checked) {
+      setSubmitButtonHide(false);
+    } else {
+      setSubmitButtonHide(true);
+    }
+  }
+
+
   return (
     <>
+
+      <PatientConsentFormModal
+        title="ValueTransfer"
+        onClose={() => setPatientConsentModal(false)}
+        show={patientConsentModal}
+      // valueTransferItem={valueTransferItem}
+      >
+        <div className="bg-background shadow sm:rounded-lg">
+          {/* <div className="font-extrabold  px-4 pt-4 pb-0">
+          Patient Information Consent Form
+          </div> */}
+          {/* {finalConsentTemplate} */}
+          <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+        </div>
+        {/* <div className="p-2 m-2 mt-5 sm:mt-6">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                      onClick={() => acceptConsent()}
+                  
+                    >
+                      Accept
+                    </button>
+                    </div> */}
+      </PatientConsentFormModal>
       <div>
         <DailogBox
           open={open}
@@ -1357,7 +1841,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
+                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
@@ -1395,7 +1879,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               disabled={disabled}
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                              // value={schemaData?.appUserInfo?.title}
+                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
@@ -1548,7 +2032,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                         >
                           Baby of<span className="text-red-700">*</span>
                         </label>
@@ -1777,7 +2261,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           )}
                       </div>
                     )}
-                    {babyField ? (
+                    {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6">
@@ -1794,7 +2278,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  id="dobInEpoch"
+                                  id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -1809,6 +2293,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       moment(e.target.value).unix()
                                     );
                                   }}
+
                                   value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -1846,7 +2331,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  id="dobInEpoch"
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
                                   disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -1857,21 +2343,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         dobInEpoch: moment(
                                           e.target.value
                                         ).unix(),
+                                     
                                       });
-                                    field.onChange(
-                                      moment(e.target.value).unix()
-                                    );
+                                    // field.onChange(
+                                    //   moment(e.target.value).unix()
+                                    // );
                                   }}
-                                  value={dateValue}
+                                  
+                                  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
                               name="dobInEpoch"
                               control={control}
-                              rules={{ required: true }}
+                              rules={{ required: dateValue?false :true }}
                             />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
                                 <p
                                   role="alert"
                                   className="text-red-500 text-sm pt-3"
@@ -1897,17 +2385,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </label>
                               <Controller
                                 render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      disabled
-                                      id="age"
-                                      className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md pl-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear >= 3 ? ageYear : 0
-                                      }
-                                    />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled={disabled}
+                                    id="age"
+                                    className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
                                 )}
                                 name="age"
                                 control={control}
@@ -1943,8 +2431,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageMonth 
-                                          : 0
+                                            ? ageMonth + " months"
+                                            : 0
                                       }
                                     />
                                   </div>
@@ -1983,10 +2471,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageDay - ageMonth * 30 
-                                          : ageDay > 0 && ageYear < 3
-                                          ? ageDay 
-                                          : 0
+                                            ? ageDay - ageMonth * 30 + " days"
+                                            : ageDay > 0 && ageYear < 3
+                                              ? ageDay + "days"
+                                              : 0
                                       }
                                     />
                                   </div>
@@ -2021,17 +2509,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </label>
                               <Controller
                                 render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      disabled
-                                      id="age"
-                                      className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md pl-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear >= 3 ? ageYear : 0
-                                      }
-                                    />
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    disabled={disabled}
+                                    id="age"
+                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    value={
+                                      ageYear >= 3 ? ageYear + " years" : 0
+                                    }
+                                  />
                                 )}
                                 name="age"
                                 control={control}
@@ -2067,8 +2555,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageMonth 
-                                          : 0
+                                            ? ageMonth + " months"
+                                            : 0
                                       }
                                     />
                                   </div>
@@ -2107,10 +2595,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ageYear > 3
                                           ? 0
                                           : ageMonth >= 3 && ageYear < 3
-                                          ? ageDay - ageMonth * 30 
-                                          : ageDay > 0 && ageYear < 3
-                                          ? ageDay 
-                                          : 0
+                                            ? ageDay - ageMonth * 30 + " days"
+                                            : ageDay > 0 && ageYear < 3
+                                              ? ageDay + "days"
+                                              : 0
                                       }
                                     />
                                   </div>
@@ -2294,8 +2782,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                        {errors.firstName &&
-                          errors.firstName.type === "required" && (
+                        {errors.emailId &&
+                          errors.emailId.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -2412,7 +2900,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               dLValidationMessage ==
-                              "Valid Driving Licence Formate"
+                                "Valid Driving Licence Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2429,7 +2917,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               panCardValidationMessage ==
-                              "Valid Pan Card Formate"
+                                "Valid Pan Card Formate"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -2446,7 +2934,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div
                             className={
                               passportValidationMessage ==
-                              "Valid Passport Format"
+                                "Valid Passport Format"
                                 ? "text-green-600 text-sm text"
                                 : "text-red-400 text-sm text"
                             }
@@ -3238,7 +3726,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 autoComplete="location"
                                 placeholder="Location"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                //value={field?.value}
+                              //value={field?.value}
                               />
                             )}
                             name="permanentlocation"
@@ -3425,7 +3913,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               }
                               {...setSearchPermanentArea(
                                 selectedPermanentAddress?.localityName ||
-                                  field?.value
+                                field?.value
                               )}
                               id="area"
                               type="text"
@@ -3458,7 +3946,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 id="city"
                                 name="city"
@@ -3484,7 +3972,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentCity(
                                   selectedPermanentAddress?.district ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="city"
                                 type="text"
@@ -3519,7 +4007,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 name="state"
                                 autoComplete="state"
@@ -3543,7 +4031,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 {...setSearchPermanentState(
                                   selectedPermanentAddress?.state ||
-                                    field?.value
+                                  field?.value
                                 )}
                                 type="text"
                                 name="state"
@@ -3577,7 +4065,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               }
                               {...setSearchPermanentCountry(
                                 selectedPermanentAddress?.country ||
-                                  field?.value
+                                field?.value
                               )}
                               name="country"
                               autoComplete="country"
@@ -3851,7 +4339,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </div>
                           </div>
                         ) : // ))
-                        null}
+                          null}
                       </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -3866,6 +4354,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                           </svg>
                           <span className="px-4 text-sm">Add Documents</span>
+
+
+
+
                           <input
                             type="file"
                             className="hidden"
@@ -3885,10 +4377,266 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
+
+
+
+
+
+
+
+
+
+
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  CONSENT
+                  <span className="text-red-700">*</span>
+
+                </h3>
+              </div>
+
+              {submitButtonHide && router?.query?.prismUHId ?
+
+
+                <div className="flow-root ">
+                  <div className="float-left  ">
+
+                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                      {/* <input
+             className="px-2 mx-2"
+             disabled={disabled}
+             defaultChecked={disabled}
+                   onClick={(e) => submitHide(e)}
+                   // checked={submitButtonHide}
+                   type="checkbox"
+                 /> */}
+                      <input
+
+                        className="px-2 mx-2"
+                        disabled={disabled}
+                        defaultChecked={disabled}
+                        onClick={(e) => submitHide(e)}
+                        // checked={submitButtonHide}
+                        type="checkbox"
+                        id="consent"
+                        name="consent"
+                      />
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+
+
+
+
+
+                  </div>
+                  <div className="float-right">
+                    <div className="flex mt-4">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        // href={
+                        //   schemaData?.employerInfo.documents?.[0]?.url
+                        // }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+
+                      </a>
+                      <button
+                        onClick={() => setPatientConsentModal(true)}
+                        type="button"
+                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Consent Form
+                      </button>
+                    </div>
+                    {/* <div className="ml-8 mt-1">
+                           <svg
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             strokeWidth="1.5"
+                             stroke="currentColor"
+                             className="mt-3 w-6 h-6 cursor-pointer"
+                             onClick={() =>
+                               deleteDoc(schemaData?.employerInfo.documents)
+                             }
+                           >
+                             <path
+                               strokeLinecap="round"
+                               strokeLinejoin="round"
+                               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                             />
+                           </svg>
+                         </div> */}
+
+                  </div>
+
+                </div>
+
+                :
+
+
+
+
+
+
+
+                <div className="flow-root ">
+                  <div className="float-left  ">
+
+                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                      {/* <input
+className="px-2 mx-2"
+disabled={disabled}
+defaultChecked={disabled}
+     onClick={(e) => submitHide(e)}
+     // checked={submitButtonHide}
+     type="checkbox"
+   /> */}
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            className="px-2 mx-2"
+                            disabled={disabled}
+                            defaultChecked={disabled}
+                            onClick={(e) => submitHide(e)}
+                            // checked={submitButtonHide}
+                            type="checkbox"
+                            id="consent"
+                            name="consent"
+                          />
+                        )}
+                        name="consent"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.consent &&
+                        errors.consent.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-sm px-2"
+                          >Check the box for Consent
+                          </p>
+                        )}
+
+
+
+                    </p>
+
+
+
+
+
+
+
+
+</div>
+
+<div className="float-right">
+           <div className="flex mt-4">
+             <DocumentTextIcon
+               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+               aria-hidden="true"
+             />
+             <a
+               // href={
+               //   schemaData?.employerInfo.documents?.[0]?.url
+               // }
+               target="_blank"
+               rel="noreferrer"
+             >
+            
+             </a>
+             <button
+ onClick={() => setPatientConsentModal(true)}
+ type="button"
+ // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+>
+ Consent Form
+</button>
+           </div>
+           {/* <div className="ml-8 mt-1">
+
+
+
+
+                  </div>
+                  <div className="float-right">
+                    <div className="flex mt-4">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        // href={
+                        //   schemaData?.employerInfo.documents?.[0]?.url
+                        // }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+
+                      </a>
+                      <button
+                        onClick={() => setPatientConsentModal(true)}
+                        type="button"
+                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Consent Form
+                      </button>
+                    </div>
+                    {/* <div className="ml-8 mt-1">
+             <svg
+               xmlns="http://www.w3.org/2000/svg"
+               fill="none"
+               viewBox="0 0 24 24"
+               strokeWidth="1.5"
+               stroke="currentColor"
+               className="mt-3 w-6 h-6 cursor-pointer"
+               onClick={() =>
+                 deleteDoc(schemaData?.employerInfo.documents)
+               }
+             >
+               <path
+                 strokeLinecap="round"
+                 strokeLinejoin="round"
+                 d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+               />
+             </svg>
+           </div> */}
+
+                  </div>
+
+                </div>
+              }
+
+
+
+
+            </div>
+          </div>
+
+
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
               <div className="md:col-span-1">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                <h3 className="px-4 text-lg font-medium leading-6 text-gray-900">
                   PROFILE
                 </h3>
               </div>
@@ -3934,6 +4682,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
+
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
@@ -3942,7 +4692,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             >
               Cancel
             </button>
-            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+
+            <button
+
+              className=
+              // {
+              //   submitButtonHide && !router?.query?.prismUHId
+              //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              //   : 
+              "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+
+
+            // }
+            // disabled={submitButtonHide && !router?.query?.prismUHId}
+            >
               Submit
             </button>
           </div>

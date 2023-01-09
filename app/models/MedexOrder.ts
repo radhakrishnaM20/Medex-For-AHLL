@@ -5,6 +5,9 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
+export class MedexUserAccess{
+  static DEATH_UPDATE="death_update"
+}
 
 export class MedexOrderStatus {
   static NEW = "New Visit";
@@ -22,10 +25,31 @@ export class MedexOrderStatus {
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
 }
 
+export class ApprovalType {
+  static ORDERS_APPROVAL = 'orders_approval';
+  static EMI_APPROVAL = 'emi_approval';
+  static DISCOUNT_APPROVAL = 'discount_approval';
+  static DEPOSIT_APPROVAL = 'deposit_approval';
+  static CUSTOM_APPROVAL = 'custom_approval'
+}
+
+export class ApprovalStatus {
+  static APPROVED = "Approved";
+  static REJECTED = "Rejected";
+  static PENDING = "Pending";
+
+}
+export class MedexOrdertransactionType {
+  static CASH = 'cash';
+  static PHONEPAY = 'phonePay';
+  static GPAY = 'gpay';
+  static RAZORPAY = 'razorPay';
+  static PINELABS = 'pineLabs'
+}
 export class MedexRegistrationStatus {
-  static COLLECTED='COLLECTED';
-  static NOT_REQUIRED='NOT_REQUIRED';
-  static PENDING_PAYMENT='PENDING_PAYMENT'
+  static COLLECTED = 'COLLECTED';
+  static NOT_REQUIRED = 'NOT_REQUIRED';
+  static PENDING_PAYMENT = 'PENDING_PAYMENT'
 }
 
 export class MedexFulfillmentStatus {
@@ -33,7 +57,7 @@ export class MedexFulfillmentStatus {
   static INPROGRESS = "in_progress";
   static FULFILLED = "fulfilled";
   static CANCELLED = "cancelled";
-  
+
 }
 
 export enum LineItemStatus {
@@ -47,7 +71,7 @@ export enum RefundMode {
   CASH = 'cash',
   WALLET = 'wallet',
   BANK_TRANSFER = 'bank_transfer',
-  UPI ="upi"
+  UPI = "upi"
 }
 
 export class DepositStatus {
@@ -71,6 +95,11 @@ export class DiscountApplyingAs {
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
 }
 
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+}
+
 export class DiscountStatus {
   static pending = "Discount_Pending";
   static approved = "Approved";
@@ -81,6 +110,15 @@ export class DiscountStatus {
 export class ConsultationVisitType {
   static NewVisit = "newVisit";
   static ReviewVisit = "reviewVisit";
+}
+export class ahllServiceTypes{
+  static AHLL_LAB_TEST_SAMPLE_COLLECTION = 'AHLL_LAB_TEST_SAMPLE_COLLECTION'; // Machine Done
+  static AHLL_OP_GP_CONSULTATION = 'AHLL_OP_GP_CONSULTATION'; // Machine Done
+  static AHLL_MER_CONSULTATION = 'AHLL_MER_CONSULTATION';
+  static AHLL_RADIOLOGY_CONSULTATION = 'AHLL_RADIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
+  static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
 }
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
@@ -93,8 +131,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
       return "Retail";
     case MedexOrderType.CORPORATE_AGREEMENT:
       return "Sponsored";
-      case MedexOrderType.LEADS:
-        return "Create lead";
+    case MedexOrderType.LEADS:
+      return "Create lead";
   }
 }
 
@@ -122,5 +160,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      return "Pending Approval";
   }
 }

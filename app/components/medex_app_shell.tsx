@@ -51,6 +51,12 @@ import {
 import config from "../config";
 import iamService from "../services/iam.service";
 import { PREFERENCE_TYPES } from "../constants";
+import {
+  NovuProvider,
+  PopoverNotificationCenter,
+  NotificationBell,
+  IMessage,
+} from '@novu/notification-center';
 
 const user = {
   name: "Chelsea Hagon",
@@ -405,25 +411,25 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-[#CCD5AE] m-3 rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
+            <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
               {/* <Link href="/resource/profile"> */}
               <Link href="">
                 <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-                  <h4 className="text-xl font-bold leading-7 text-[#113900] sm:leading-9 sm:truncate">
+                  <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
                     {loggedInUser?.firstName} {loggedInUser?.lastName}
                   </h4>
                   <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
                     <dt className="sr-only">Company</dt>
-                    <dd className="flex items-center text-sm text-[#113900] mb-1 font-light capitalize sm:mr-6">
+                    <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
                       <OfficeBuildingIcon
-                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
                         aria-hidden="true"
                       />
                       {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
                     </dd>
-                    <dd className="flex items-center text-sm text-[#113900]	font-light capitalize sm:mr-6">
+                    <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
                       <ShieldCheckIcon
-                        className=" mr-1.5 h-5 w-5 text-[#113900]"
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
                         aria-hidden="true"
                         fill="none"
                       />
@@ -565,7 +571,10 @@ function MedeXAppShell({
                   </Popover.Button>
                 </div>
 
-                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4 ">
+                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-3">
+                  <NovuProvider subscriberId={loggedInUser?.resourceId} applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""} backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI} socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}>
+                    <PopoverWrapper />
+                  </NovuProvider>
                   <button
                     onClick={supportHandler}
                     className="text-sm font-medium text-gray-900 hover:underline"
@@ -655,3 +664,38 @@ function MedeXAppShell({
 }
 
 export default withAuthHoc(MedeXAppShell);
+
+
+function PopoverWrapper() {
+  const router = useRouter();
+  function handlerOnNotificationClick(message: IMessage) {
+    if (message?.cta?.data?.url) {
+      router.push(message?.cta?.data?.url);
+    }
+  }
+  return (
+    <>
+      <PopoverNotificationCenter
+        colorScheme={'light'}
+        onNotificationClick={handlerOnNotificationClick}
+      >
+        {({ unseenCount }) => {
+          return <NotificationBell unseenCount={unseenCount} />;
+        }}
+      </PopoverNotificationCenter>
+      {/* <Script  src="test-script.js"/> */}
+    </>
+  );
+}
+
+// let intervalObject = setInterval(()=>{
+//   let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
+//   console.log("=====>logo eleme",logoElems)
+//   logoElems.forEach((ele)=>{
+//     let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
+//     ele.innerHTML = apolloImage;
+//   })
+//   if(logoElems.length>0){
+//     clearInterval(intervalObject)
+//   }
+// },300)

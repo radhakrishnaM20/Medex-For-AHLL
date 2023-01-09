@@ -16,10 +16,16 @@ export const depositsSchema = {
   },
 
   referralInfo: {
-    referrerTypeId: "",
-    referrerType: "",
-    referrerId: "",
-    referrerName: "",
+    clientId:"",
+    referralId: "",
+    referralType: "",
+    referralTypeId: "",
+    referralName: "",
+    contactInfo:{
+      email: "",
+      phoneNumber: "",
+      address: "",
+    }
   },
 
   employerInfo: {

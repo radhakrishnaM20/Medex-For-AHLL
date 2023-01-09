@@ -139,6 +139,7 @@ const RecentOrders = () => {
                           ? res?.status === ""
                             ? MedexOrderStatus.OPEN
                             : medexOrderStatusDisplayName(res?.status)
+                            // : res?.status
                           : MedexOrderStatus.NEW}
                       </a>
                     </div>

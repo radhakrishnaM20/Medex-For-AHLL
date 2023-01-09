@@ -29,6 +29,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [ordersData,setOrdersData] = useState<any>();
+  const [grossValue, setGrossValue] = useState()
 
   let localTotalPaidAmount = 0;
 
@@ -264,7 +265,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className="m-2 pl-3 bg-onPrimary">
         <div className="flex justify-between">
           <img
             className="h-32 lg:-ml-16"
@@ -386,9 +387,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div>:</div>):null}
                 <div>:</div>
               </div>
               <div>
@@ -518,7 +516,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     </td>
                     <td className="text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? (Math.floor(item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
+                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
                     </td>
                     {ordersData?.orderType ===
@@ -536,7 +534,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       }
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount) : "--"}
+                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount)  : item?.taxAmount }
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-center text-s font-serif">
@@ -570,8 +568,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                             item?.taxGroup?.taxes.length
                         ].taxPercentage /
                           100) *
-                          item?.unitPrice *
-                          item?.quantity)}
+                          ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount)))}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
@@ -609,8 +606,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                               : item?.taxGroup?.taxes.length - 2
                           ].taxPercentage /
                             100) *
-                            item?.unitPrice *
-                            item?.quantity
+                            ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
                         )}
                       </td>
                     ) : (

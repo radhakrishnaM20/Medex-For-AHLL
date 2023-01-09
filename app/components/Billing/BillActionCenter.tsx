@@ -6,6 +6,8 @@ import {
   medexOrderTypeDisplayName,
   medexOrderStatusDisplayName,
   LineItemStatus,
+  ApprovalType,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -29,15 +31,13 @@ import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import { ordersSchema } from "../../schemaFiles/orders";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
-import creditNoteService from '../../services/creditNote.service';
+import creditNoteService from "../../services/creditNote.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
   static EMI_APPROVAL = "EMI Approval";
 }
-
-
 
 const apiSchemaFormat = ordersSchema;
 const checkoutOptions = [
@@ -94,21 +94,22 @@ const BillActionCenter = ({
   emailConfiguration,
   invoiceApiData,
   setInvoiceApiData,
+  itemSelectedForValueTrnasfer,
+  approvalsList,
+  setApprovalsList,
   // fulfillmentData,
   // orderData
+  hideBillActions
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
-// const [documentsRequired, setDocumentsRequired] = useState(false);
-const [selectedAgreement, setSelectedAgreement] = useState("");
-// const [tableItemData, setTableItemData] = useState([]);
-  // const [creditAt, setCreditAt] = useState(initialValues);
+  const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [valueTransferModal,setValueTransferModal] = useState(false);
+  const [valueTransferModal, setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
@@ -116,23 +117,14 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   const [reason, setReason] = useState(null);
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
-  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] = useState(false);
+  const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
+    useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
-  // const [blobUrl, setBlobUrl] = useState([]);
   const [estimateData, setEstimateData] = useState<any>("");
-  // const [refundDetailsBank, setRefundDetailsBank] = useState({
-  //   accountName: "",
-  //   accountNo: "",
-  //   ifsc: "",
-  //   supportingDocuments: [],
-  // });
-  // const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-  //   upiId: "",
-  // });
-  // const [refundMode, setRefundMode] = useState("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
+  // const [approvalListIA]
+  const [currentApprover,setCurrentApprover] = useState<any>({})
   const { authToken }: any = useRouter().query;
-  console.log(ApiOrderId, "ApiOrderId");
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -140,29 +132,9 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   };
 
   var windowUrl: any;
-  // console.log( Api ,"Value Target");
-
-  console.log("message", customPriceMessage);
-
-  //const orderID=ApiData?.orderIdVisit Id
-  console.log(orderID, "PleaseGetThisOrderId");
-  console.log(orderID, "myorder");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  // ordersSchema.refundInfo = {
-  //   refundTo:{
-  //     refundTo:"",
-  //     refundToId:""
-  //   },
-  //   refundTypes:{
-
-  //   }
-  // }
-  // const dataSet = {
-
-  // }
-
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -182,7 +154,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       setAlertMessageStatus(true);
       return;
     }
-
     setHideCancel(true);
     setPrintInvoice(false);
   };
@@ -194,8 +165,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     console.log("email confg", emailsPref);
     return emailsPref;
   };
-
-  const ReviewButtonHandler = () => {
+  
+  const ReviewButtonHandler = async () => {
     let validation: any = [];
     tableItemData?.map((items: any) => {
       if (items?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -212,6 +183,19 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       cancelledItems,
       "Review Handler"
     );
+
+    await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.ORDERS_APPROVAL)
+      .then((res) => {
+        console.log(res, "get approver details for order cancellation2")
+       
+        res.data.list.hierarchyList.map((authorityInfo: any) => {
+          authorityInfo.status = "Pending"
+          if (authorityInfo.level == 1) {
+           setCurrentApprover(authorityInfo)
+          }
+        })
+        setApprovalsList(res.data.list)
+      })
     if (
       cancelledItems.filter(
         (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
@@ -236,8 +220,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount) / 100;
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount) / 100;
+    }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (
@@ -246,10 +230,10 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   ) {
     return item?.status === LineItemStatus.CANCEL_REQUESTED
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let totalAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -260,30 +244,21 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
   },
-  0);
-  //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
-  //   accumulator: any,
-  //   item: any
-  // ) {
-  //   return (
-  //     Number(accumulator) +
-  //     Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //   );
-  // },
-  //   0);
+    0);
 
-  console.log(ApiData,"jsndhtdsbskk")
+
+  console.log(ApiData, "jsndhtdsbskk");
 
   refund =
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
       cancelledAmount <
-    0
+      0
       ? -(
-          ApiData?.totalAmount -
-          (paidAmount ? paidAmount / 100 : 0) -
-          cancelledAmount
-        )
+        ApiData?.totalAmount -
+        (paidAmount ? paidAmount / 100 : 0) -
+        cancelledAmount
+      )
       : 0;
 
   const { orderId } = useRouter().query;
@@ -299,10 +274,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   };
 
   useEffect(() => {
-
-
-
-    
     if (printEstimateRoutingStatus) {
       window.open(
         `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
@@ -310,7 +281,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     }
     data();
     creditNoteData();
-
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -333,19 +303,22 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       })
       .catch((err) => {
         console.log(err);
-      })};
+      });
+  };
 
-        const creditNoteData = () => {creditNoteService.creditnoteByOrderId(
-            orderId ? orderId : creditNoteID,
-            // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            authToken
-        ).then((response) => {
-            console.log(response?.data?.CreditNote, "response for credit not id");
-            setCreditNote([...response?.data?.CreditNote ]);
-          })};
-          console.log(creditNote, "djfeiubfuls")
-    
-
+  const creditNoteData = () => {
+    creditNoteService
+      .creditnoteByOrderId(
+        orderId ? orderId : creditNoteID,
+        // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      .then((response) => {
+        console.log(response?.data?.CreditNote, "response for credit not id");
+        setCreditNote([...response?.data?.CreditNote]);
+      });
+  };
+  console.log(creditNote, "djfeiubfuls");
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -355,32 +328,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       setOpen(true);
       return;
     }
-
-    // if (refundMode === RefundMode.BANK_TRANSFER) {
-    //   if (
-    //     reason === null ||
-    //     blobUrl === null ||
-    //     refundDetailsBank.accountName === null ||
-    //     refundDetailsBank.accountNo === null ||
-    //     refundDetailsBank.ifsc === null ||
-    //     reason === "" ||
-    //     blobUrl?.length === 0 ||
-    //     refundDetailsBank.accountName === "" ||
-    //     refundDetailsBank.accountNo === "" ||
-    //     refundDetailsBank.ifsc === ""
-    //   ) {
-    //     setTitleDatavalue("Please Fill All the Details");
-    //     setOpen(true);
-    //     return;
-    //   }
-    // }
-    // if (refundMode === RefundMode.UPI) {
-    //   if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
-    //     setTitleDatavalue("Please Fill All the Details");
-    //     setOpen(true);
-    //     return;
-    //   }
-    // }
 
     if (
       cancelledItems.filter(
@@ -394,17 +341,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     }
 
     let refundInfoSchema = {
-      // refundMode: refundMode,
       refundAmount: 0,
-      // bankDetails: {
-      //   accountName: refundDetailsBank?.accountName,
-      //   accountNo: refundDetailsBank?.accountNo,
-      //   ifsc: refundDetailsBank?.ifsc,
-      //   supportingDocuments: blobUrl,
-      // },
-      // upiDetails: {
-      //   upiId: refundDetailsUpi?.upiId,
-      // },
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -412,28 +349,26 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
-          cancelItem?.itemId === items?.itemId && cancelItem?.rateCardInfo?.rateCardId === items?.rateCardInfo?.rateCardId &&
-           cancelItem?.status === LineItemStatus.CANCEL_REQUESTED 
+          cancelItem?.itemId === items?.itemId &&
+          cancelItem?.rateCardInfo?.rateCardId ===
+          items?.rateCardInfo?.rateCardId &&
+          cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
       );
       if (objLineItem.length > 0) {
         items.status = objLineItem?.[0]?.status;
       }
     });
 
-    // email triggering
-
     const creditNoteShema = {
       invoiceId: "",
       orderId: ApiData?.orderId,
       clientId: ApiData?.clientId,
       status: "initiated",
-      // createdAt:'date',
       customerInfo: {
         medexUID: ApiData?.customerInfo?.medexUID,
         appUserId: ApiData?.customerInfo?.appUserId,
         appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
         fullName: ApiData?.customerInfo?.fullName,
-        // age: ApiData?.customerInfo?.age,
         dobInEpoch: ApiData?.customerInfo?.dobInEpoch
           ? ApiData?.customerInfo?.dobInEpoch
           : "",
@@ -467,8 +402,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       creditTo: {
         name: ApiData?.customerInfo?.fullName,
         address: ApiData?.customerInfo?.address,
-        clientType: "", // creditAt?.clientType,
-        refundMode: "", // creditAt?.refundMode,
+        clientType: "",
+        refundMode: "",
         bankDetails: {
           accountName: "", //creditAt?.accountName,
           accountNo: "", //creditAt?.accountNo,
@@ -498,10 +433,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       ApiData,
       //   creditNote: creditNoteShema,
     };
-    // console.log(orderSchema, "api data on console");
-
-    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
-
     if (ApiData?.orderType === MedexOrderType.RETAIL) {
       router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
     } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -510,6 +441,16 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
     }
 
+    let approvalLogBody = {
+      status : ApprovalStatus.PENDING,
+      approvalType: approvalsList?.approvalType,
+      sourceId: ApiData?.orderId,
+      currentApproverInfo:currentApprover,
+      changeLog:approvalsList?.hierarchyList
+    }
+    
+    let approvalHierarchyId:any  = ""
+    
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -519,54 +460,28 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           ),
           "cancelleditemsstatus"
         );
-        // let smsSchema = {
-
-        //   userReferenceId: ApiData?.customerInfo?.MedexUid ?ApiData?.customerInfo?.MedexUid :"MEDEX",
-        //   phone: ApiData?.customerInfo?.phone,
-        //   templateId: "homecare_payment_link",
-        //   templateData: {
-        //     username:ApiData?.customerInfo?.fullName,
-        //     patientName:  ApiData?.customerInfo?.fullName,
-        //     serviceType: `Cancellation Requested for ${ApiData?.orderId}`,
-        //     cost: "200",
-        //     paymentLink: "https://communication.play.medeintegra.dev/send/sms"
-        //   }
-
-        // }
-        ordersService
-          .createLineItemsForCancellation(
-            cancelledItems?.filter(
-              (itemstatus: any) =>
-                itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-            )
-          )
-          .then((ress) => {
-            console.log(
-              "cancelleditems after submitting",
-              ress?.status,
-              ress?.data
-            );
-          });
+        
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
       }
     });
-
-    var retailSource = `
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+      approvalHierarchyId= res?.data?.approvalHierarchyLog
+    }
+    )
+    
   
-<!DOCTYPE html>
-  <html>
+
+
+    var retailSource = ` <!DOCTYPE html>
+    <html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
    <body>
-     <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-    <br />
-    <div>
-    <hr>
-     <div>
-     <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+   <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -577,7 +492,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -589,36 +504,32 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
            margin: 4px 2px;
            cursor: pointer;">Reject</a>
       </div>
+     <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+    <br />
+    <div>
+    <hr>
+     <div>
+     
        <h5 style="font-size:16px">Customer Details:</h5>
-        <div style="display:flex; flex-wrap: nowrap;">
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Customer Info </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Customer Identifier(UHID) </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{customerUhid}} </p>
-          </div>
-        </div>
-       <div style="display:flex; flex-wrap: nowrap;">
-         <div style="width: 24%; padding-left: 10px; text-align: start;">
-          <p>Contact Info </p>
-         </div>
-         <div style="width: 24%; padding-left: 10px; text-align: start;">
-        <p>: {{customerMobile}}, {{customerEmail}} </p>
-      </div>
-      <div style="width: 24%; padding-left: 10px; text-align: start;">
-       <p>Address  </p>
-      </div>
-      <div style="width: 24%; padding-left: 10px; text-align: start;">
-        <p>: {{customerAdress}} </p>
-      </div>
-       </div>
-      <hr>
+       
+       <table style="width: 100%;">
+       <thead>
+         <tr>
+             <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+             <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+             <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+             <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+         </tr>
+       </thead>
+      <tbody>
+         <tr>
+             <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+             <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+             <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+             <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+         </tr>
+       </tbody>
+       </table>
       <h5 style="font-size:16px">Additional Information:</h5>
       <table style="width: 100%;">
         <thead>
@@ -638,7 +549,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
           </tr>
         </tbody>
-</table>
+    </table>
       <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table style="width: 100%;">
           <thead>
@@ -717,7 +628,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
           color: white;
           padding: 10px 25px;
@@ -728,7 +639,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           border-radius: 10px;
           margin: 4px 2px;
           cursor: pointer;">Approve</a>
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/retailOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -742,11 +653,11 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       </div>
    </body>
    
-  </html>`;
+    </html>`;
 
     var corporateSource = `
   
-  <!DOCTYPE html>
+    <!DOCTYPE html>
     <html>
       <script>
         function approve(url) {
@@ -766,13 +677,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
      <body>
-       <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-      <br />
-      <div>
-      <hr>
-       <div>
-       <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+     <div style="float: right; margin-right:10px; margin-top:20px">
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
         border: none;
         color: white;
         padding: 10px 25px;
@@ -783,7 +689,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         border-radius: 10px;
         margin: 4px 2px;
         cursor: pointer;">Approve</a>
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -795,36 +701,31 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
          margin: 4px 2px;
          cursor: pointer;">Reject</a>
        </div>
+       <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
+      <br />
+      <div>
+      <hr>
+       <div>
+       
          <h5 style="font-size:16px">Customer Details:</h5>
-          <div style="display:flex; flex-wrap: nowrap;">
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>Customer Info </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>Customer Identifier(UHID) </p>
-            </div>
-            <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>: {{customerUhid}} </p>
-            </div>
-          </div>
-         <div style="display:flex; flex-wrap: nowrap;">
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>Contact Info </p>
-           </div>
-           <div style="width: 24%; padding-left: 10px; text-align: start;">
-          <p>: {{customerMobile}}, {{customerEmail}} </p>
-        </div>
-        <div style="width: 24%; padding-left: 10px; text-align: start;">
-         <p>Address  </p>
-        </div>
-        <div style="width: 24%; padding-left: 10px; text-align: start;">
-          <p>: {{customerAdress}} </p>
-        </div>
-         </div>
-        <hr>
+         <table style="width: 100%;">
+         <thead>
+           <tr>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+           </tr>
+         </thead>
+        <tbody>
+           <tr>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+           </tr>
+         </tbody>
+       </table
         <h5 style="font-size:16px">Additional Information:</h5>
         <table style="width: 100%;">
         <thead>
@@ -845,7 +746,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           </tr>
         </tbody>
       </table>
-        <hr>
+        
         <h5 style="font-size:16px">Cancellation Requested:</h5>
         <table style="width: 100%;">
             <thead>
@@ -924,7 +825,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
            </tbody>
         </table>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
          color: white;
          padding: 10px 25px;
@@ -935,7 +836,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/corporateOrderRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
           border: none;
           color: white;
           padding: 10px 25px;
@@ -973,65 +874,55 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
       
        <body>
+       <div>
+       <div style="float: right; margin-right:10px; margin-top:20px">
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Approve</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Reject</a>
+       </div>
          <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
         <br />
         <div>
         <hr>
-         <div>
-         <div style="float: right; margin-right:10px; margin-top:20px">
-         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
-         border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Approve</a>
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
-          border: none;
-           color: white;
-           padding: 10px 25px;
-           text-align: center;
-           text-decoration: none;
-           display: inline-block;
-           font-size: 16px;
-           border-radius: 10px;
-           margin: 4px 2px;
-           cursor: pointer;">Reject</a>
-         </div>
+        
            <h5 style="font-size:16px">Customer Details:</h5>
-            <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Info </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Customer Identifier(UHID) </p>
-              </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>: {{customerUhid}} </p>
-              </div>
-            </div>
-           <div style="display:flex; flex-wrap: nowrap;">
-             <div style="width: 24%; padding-left: 10px; text-align: start;">
-              <p>Contact Info </p>
-             </div>
-             <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{customerMobile}}, {{customerEmail}} </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-           <p>Address  </p>
-          </div>
-          <div style="width: 24%; padding-left: 10px; text-align: start;">
-            <p>: {{customerAdress}} </p>
-          </div>
-           </div>
-          <hr>
+           <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+          </tr>
+        </tbody>
+      </table
           <h5 style="font-size:16px">Additional Information:</h5>
           <table style="width: 100%;">
           <thead>
@@ -1052,7 +943,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </tr>
           </tbody>
         </table>
-          <hr>
+         
           <h5 style="font-size:16px">Cancellation Requested:</h5>
           <table style="width: 100%;">
               <thead>
@@ -1124,7 +1015,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           </tbody>
           </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -1135,7 +1026,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
            border-radius: 10px;
            margin: 4px 2px;
            cursor: pointer;">Approve</a>
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/updateCustomCancellationRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}" text="Approve" style="background-color: #f44336;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={[approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1150,33 +1041,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
        </body>
        
       </html>`;
-    let email = "";
-    console.log(ApiData?.orderType, "OrdertypeInBill");
-    email =
-      ApiData?.orderType !== MedexOrderType?.CUSTOM
-        ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-        : emailConfiguration?.preferenceInfo?.customOrderApprover;
-    email =
-      (ApiData?.orderType === MedexOrderType?.RETAIL ||
-        ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-      (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-        ApiData.sponsorInfo?.sponsorName?.length > 0)
-        ? emailConfiguration?.preferenceInfo?.emiApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    email =
-      ApiData?.orderType === MedexOrderType?.RETAIL &&
-      ApiData?.discountInfo?.discountStatus === "pending"
-        ? emailConfiguration?.preferenceInfo?.discountsApprover
-        : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-    console.log(
-      email,
-      emailConfiguration,
-      "order cancellation email triggering"
-    );
-
     var data: any = {
+
       customerName: ApiData?.customerInfo?.fullName,
       customerAge: ApiData?.customerInfo?.age,
       customerGender: ApiData?.customerInfo?.gender,
@@ -1184,7 +1050,9 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       customerMobile: ApiData?.customerInfo?.phone,
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
-      email: email,
+      email: currentApprover?.email,
+      approvalHierarchyId: approvalHierarchyId,
+      
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1235,14 +1103,14 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         {
           userReferenceId: ApiData?.customerInfo?.medexUID,
           templateId: "ahll_order_cancellation_approval",
-          email: email,
+          email: currentApprover?.email,
           subject: "Order cancellation approval requested",
           content: String(finalTemplateData),
         },
       ],
     };
     await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(res, "ResponseMail");
+      console.log(finalTemplateData, res, "ResponseMail");
     });
   };
 
@@ -1289,6 +1157,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
   };
 
   const sponsorApprove = async () => {
+    let approvalLogBody = {};
     if (
       !ApiData?.sponsorInfo?.sponsorName ||
       ApiData?.sponsorInfo?.emiDocuments?.length === 0 ||
@@ -1299,11 +1168,45 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     } else {
       ApiData.lineItems = tableItemData;
       ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
+      let approverEmailId = "";
+
       await ordersService.createOrdersData(ApiData).then(async (res) => {
         if (res?.data?.status === "Success") {
           setTitleDatavalue("Updated Successfully");
           ApiData?.orderId === res?.data?.orderId;
-          setApiSchemaData(ApiData)
+          setApiSchemaData(ApiData);
+          
+          let approvalHierarchyId:any  = "";
+
+          await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
+          .then((approvalRes) => {
+            console.log(approvalRes, "get approver details for order cancellation2")
+            approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+              authorityInfo.status = ApprovalStatus.PENDING
+              if (authorityInfo.level == 1) {
+                setCurrentApprover(authorityInfo)
+                approverEmailId = authorityInfo.email
+
+                approvalLogBody = {
+                  status : ApprovalStatus.PENDING,
+                  approvalType : ApprovalType.EMI_APPROVAL,
+                  sourceId : res?.data?.orderId,
+                  currentApproverInfo : authorityInfo,
+                  changeLog : approvalRes?.data?.list?.hierarchyList
+                }
+              }
+            })
+            setApprovalsList(approvalRes.data.list)
+            
+          })
+
+          
+
+          await ordersService.createApprovallog(approvalLogBody).then((res) => {
+            console.log(res,approvalLogBody, "approval log creation emi")
+            approvalHierarchyId= res?.data?.approvalHierarchyLog
+          });
+
           var source = `<!DOCTYPE html>
           <html>
             <script>
@@ -1316,10 +1219,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </script>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
-                <p style="font-size: 20px;">Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
-                <br />
-                <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #4caf50;
+           <div style="float: right; margin-right:10px; margin-top:20px">
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1330,7 +1231,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1342,37 +1243,29 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                        margin: 4px 2px;
                        cursor: pointer;">Reject</a>
               </div>  
+                <p style="font-size: 20px";>Dear Authoriser, EMI approval is required for the following order. Kindly do the needful. </p>
+                <br />
+                
                 <div class="customerInfo">
                   <h5 style="font-size:16px">Customer Details:</h5>
-                  <div style="display:flex; flex-wrap: nowrap;">
-                     <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>Customer Info </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>: {{customerName}}, {{customerAge}} ,{{customerGender}} </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>Customer Identifier(UHID) </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>: {{customerUhid}} </p>
-                    </div>
-                  </div>
-                  <div style="display:flex; flex-wrap: nowrap;">
-                     <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>Contact Info </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>: {{customerMobile}}, {{customerEmail}} </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>Address </p>
-                    </div>
-                    <div style="width: 24%; padding-left: 10px; text-align: start;">
-                      <p>: {{customerAdress}} </p>
-                    </div>
-                  </div>
-                    <hr>
+                  <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+          </tr>
+        </tbody>
+        </table>
                     <h5 style="font-size:16px">Additional Information:</h5>
                     <table style="width: 100%;">
                     <thead>
@@ -1394,7 +1287,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                           <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.remarks}}</td>
                       </tr>
                     </tbody>
-                  </table
+                  </table>
                     <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
@@ -1435,9 +1328,9 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.sponsorInfo.sponsorAmount}}</td>
                             </tr>
                           </tbody>
-                        </table
+                        </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiApprovalEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Approve" style="background-color: #4caf50;
+                     <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
                       color: white;
                       padding: 10px 25px;
@@ -1448,7 +1341,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                       border-radius: 10px;
                       margin: 4px 2px;
                       cursor: pointer;">Approve</a>
-                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/emiRejectEmail.html?orderId={{orderInfo.orderID}}&emailId={{email}}' text="Reject" style="background-color: #f44336;
+                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected' text="Reject" style="background-color: #f44336;
                       border: none;
                        color: white;
                        padding: 10px 25px;
@@ -1463,35 +1356,17 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </body>
           </html>`;
 
-          let email = "";
-
-          email =
-            ApiData?.orderType !== MedexOrderType?.CUSTOM
-              ? emailConfiguration?.preferenceInfo?.orderCancellationApprover
-              : emailConfiguration?.preferenceInfo?.customOrderApprover;
-          email =
-            (ApiData?.orderType === MedexOrderType?.RETAIL ||
-              ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-            (ApiData?.sponsorInfo?.emiDocuments?.length > 0 ||
-              ApiData.sponsorInfo?.sponsorName?.length > 0)
-              ? emailConfiguration?.preferenceInfo?.emiApprover
-              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
-
-          email =
-            ApiData?.orderType === MedexOrderType?.RETAIL &&
-            ApiData?.discountInfo?.discountStatus === "pending"
-              ? emailConfiguration?.preferenceInfo?.discountsApprover
-              : emailConfiguration?.preferenceInfo?.orderCancellationApprover;
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
-            customerAge: ApiData?.customerInfo?.age,
+            // customerAge: ApiData?.customerInfo?.age,
             customerGender: ApiData?.customerInfo?.gender,
             customerUhid: ApiData?.customerInfo?.appUserDisplayId,
             customerMobile: ApiData?.customerInfo?.phone,
             customerEmail: ApiData?.customerInfo?.email,
             customerAdress: ApiData?.customerInfo?.address,
-            email: email,
+            email: approverEmailId,
+            approvalHierarchyId : approvalHierarchyId,
 
             orderInfo: {
               orderID: res?.data?.orderId,
@@ -1533,29 +1408,34 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
 
-          console.log(email, "888888888");
+
 
           let emailBody = {
             emails: [
               {
                 userReferenceId: ApiData?.customerInfo?.medexUID,
                 templateId: "ahll_discount_approval",
-                email: email,
+                email: approverEmailId,
                 subject: "Sample Email",
                 content: String(finalTemplateData),
               },
             ],
           };
+          console.log(emailBody,data, "emi approval email")
           await communicationService.sendEmail(emailBody);
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
           if (ApiData?.orderType === MedexOrderType.RETAIL) {
             router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
-          } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+          } else if (
+            ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
+          ) {
             router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-            router.push(`/billing/viewCustomPage?orderId=${res?.data?.orderId}`);
+            router.push(
+              `/billing/viewCustomPage?orderId=${res?.data?.orderId}`
+            );
           }
         }
       });
@@ -1581,20 +1461,21 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       (ApiData.openInfo.openedAt = openDate),
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
+        (ApiData.closedInfo.closedBy = loggedInUser?.resourceId)
       ApiData.lineItems = tableItemData;
-
       ApiData.customerToPay =
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
       //setApiSchemaData(ApiData);
-      console.log(ApiData);
+      // console.log(ApiData);
       ordersService.createOrdersData(ApiData).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          
+
           ApiData.orderId = res?.data?.orderId;
-          setApiSchemaData(ApiData)
-           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+          setApiSchemaData(ApiData);
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
     } else if (documentsRequired === false || undefined) {
@@ -1602,6 +1483,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       (ApiData.openInfo.openedAt = openDate),
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
+        (ApiData.closedInfo.closedBy = loggedInUser?.resourceId)
       ApiData.lineItems = tableItemData;
       ApiData.customerToPay =
         Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
@@ -1612,7 +1495,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           ApiData.orderId = res?.data?.orderId;
-          setApiSchemaData(ApiData)
+          setApiSchemaData(ApiData);
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
           router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
         }
@@ -1651,59 +1534,69 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
     );
   };
   const valueTransferItem = () => {
-   
-    console.log(ApiData, "api data corporate bill");
-    if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
+    let tempApiData = { ...ApiData };
+    console.log(tempApiData, "api data corporate bill");
+    if (
+      documentsRequired === true &&
+      tempApiData.supportedDocuments.length > 0
+    ) {
       let openDate = moment(new Date()).unix();
-      (ApiData.openInfo.openedAt = openDate),
-        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
-      ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
-      ApiData.lineItems = tableItemData;
+      (tempApiData.openInfo.openedAt = openDate),
+        (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
+      tempApiData.lineItems = tableItemData;
 
-      ApiData.customerToPay =
-        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
-      //   setApiSchemaData(ApiData);
-      console.log(ApiData);
+      tempApiData.customerToPay =
+        Math.round(tempApiData?.totalAmount) -
+        Math.round(tempApiData?.employerToPay);
+      //   setApiSchemaData(tempApiData);
+      console.log(tempApiData, "passing data in condition 1");
 
-        ordersService.createOrdersData(ApiData).then((res) => {
-          if (res?.data?.status == "Success") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            // router.push("./openBill ");
-            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-          }
-        });
+      ordersService.createOrdersData(tempApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          // router.push("./openBill ");
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+        }
+      });
+
+      setValueTransferModal(false);
     } else if (documentsRequired === false || undefined) {
       let openDate = moment(new Date()).unix();
-      (ApiData.openInfo.openedAt = openDate),
-        (ApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
-        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
-      ApiData.lineItems = tableItemData;
-      ApiData.customerToPay =
-        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
-      //setApiSchemaData(ApiData);
-      console.log(ApiData ,`12312312312`);
+      (tempApiData.openInfo.openedAt = openDate),
+        (tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
+        (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      tempApiData.lineItems = tableItemData;
+      tempApiData.customerToPay =
+        Math.round(tempApiData?.totalAmount) -
+        Math.round(tempApiData?.employerToPay);
+      //setApiSchemaData(tempApiData);
+      console.log(tempApiData, "passing data in condition 2");
 
-        ordersService.createOrdersData(ApiData).then((res) => {
-          if (res?.data?.status == "Success") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+      ordersService.createOrdersData(tempApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
 
-            // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-          }
-        });
+          // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+        }
+      });
+
+      setValueTransferModal(false);
     } else {
       setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
+      setValueTransferModal(false);
     }
     console.log(ApiData, "value transfer api");
   };
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus.CANCELLED;
-    console.log(ApiData, "value transfer status")
+    console.log(ApiData, "value transfer status");
   };
-  console.log(ApiData, "value transfer status outside")
+  console.log(ApiData, "value transfer status outside");
   const openModel = () => {
     setCreditNoteModelPopup(true);
   };
@@ -1715,15 +1608,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
-      {/* <DownloadPopupEstimate
-      printEstimate={printEstimate}
-      setPrintEstimate={setPrintEstimate}
-      /> */}
-
-      {/* <Invoicepdf
-      printInvoicePdf={printInvoicePdf}
-      setPrintInvoicePdf={setPrintInvoicePdf}
-      /> */}
 
       <AlertMesseages
         open={alertMessageStatus}
@@ -1750,7 +1634,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-secondary-50">
                       <tr>
                         <th
                           scope="col"
@@ -1778,7 +1662,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody className="divide-y divide-gray-200 bg-onPrimary">
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
@@ -1788,7 +1672,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                             {log?.emailId}
                           </td>
                           {log?.status !==
-                          MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               --
                             </td>
@@ -1874,22 +1758,18 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </h2>
           </div>
 
-           <ValueTransferBillInfo
-                  apiData={ApiData}
-                  setTableItemData={setTableItemData}
-                  tableItemData={tableItemData}
-                  setSelectedAgreement={setSelectedAgreement}
-                  selectedAgreement={selectedAgreement}
-                  setApiSchemaData={setApiSchemaData}
-                  documentsRequired={documentsRequired}
-                  setDocumentsRequired={setDocumentsRequired}
-                  setBillInstructions={setBillInstructions}
-                  billInstructions={billInstructions}
-                  />
-
-         
-
-          
+          <ValueTransferBillInfo
+            apiData={ApiData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setSelectedAgreement={setSelectedAgreement}
+            selectedAgreement={selectedAgreement}
+            setApiSchemaData={setApiSchemaData}
+            documentsRequired={documentsRequired}
+            setDocumentsRequired={setDocumentsRequired}
+            setBillInstructions={setBillInstructions}
+            billInstructions={billInstructions}
+          />
         </div>
       </ValueTransferModal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -1906,46 +1786,54 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               <div
                 className={
                   ApiData?.status === MedexOrderStatus.OPEN
-                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                    ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                     : ApiData?.status === MedexOrderStatus.PENDING
-                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                    : ApiData?.status === MedexOrderStatus.CANCELLED
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : ApiData?.status ===
-                      MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                    : ApiData?.status ===
-                      MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-                    ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                
-                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                      ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                      : ApiData?.status === MedexOrderStatus.CLOSED
+                        ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                        : ApiData?.status === MedexOrderStatus.CANCELLED
+                          ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                          : ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                            ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                            : ApiData?.status ===
+                              MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                              ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >
                 {ApiData?.status
-                  ? ApiData?.status ===  ""
+                  ? ApiData?.status === ""
                     ? MedexOrderStatus.OPEN
-                    // : medexOrderStatusDisplayName(ApiData?.status)
-                    : ApiData?.status
+                    : // : medexOrderStatusDisplayName(ApiData?.status)
+                    ApiData?.status
                   : MedexOrderStatus.NEW}
               </div>
             </dd>
           </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
-            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-              <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : "--"}</a>
-            </dd>
-          </div>
+          {ApiData?.orderDisplayId ?
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>{ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}</a>
+              </dd>
+            </div> : null
+          }
 
           {ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments ? (
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500"> Bill No.</dt>
+                  <dt className="text-sm font-medium text-gray-500">
+                    {" "}
+                    Bill No.
+                  </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                    <a>{invoiceApiData?.invoiceDisplayId ? invoiceApiData?.invoiceDisplayId : "--" }</a>
+                    <a>
+                      {invoiceApiData?.invoiceDisplayId
+                        ? invoiceApiData?.invoiceDisplayId
+                        : "--"}
+                    </a>
                   </dd>
                 </div>
               ) : null}
@@ -1964,7 +1852,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           {tableItemData?.length > 0 ? (
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
-              ApiData?.status === MedexOrderStatus.NEW ? (
+                ApiData?.status === MedexOrderStatus.NEW ? (
                 <form className=" sm:flex">
                   {/* <label htmlFor="email-address" className="sr-only">
             Email address
@@ -1974,22 +1862,22 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                     name="text"
                     type="text"
                     //required
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     placeholder="Approval Remarks"
                     onChange={customPriceMessage}
                     value={customPriceRemarks}
-                    // value={customPriceRemarks}
-                    //onChange={event => setCustomPriceRemarks(event.target.value)}
-                    //onChange={event=> customPriceMessage(event.target.value)}
+                  // value={customPriceRemarks}
+                  //onChange={event => setCustomPriceRemarks(event.target.value)}
+                  //onChange={event=> customPriceMessage(event.target.value)}
                   />
                 </form>
               ) : null}
 
               {(ApiData?.status === MedexOrderStatus.NEW ||
                 ApiData?.status === MedexOrderStatus.OPEN) &&
-              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                ApiData?.orderType === MedexOrderType?.RETAIL) &&
-              discountAdmin !== true ? (
+                (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
+                  ApiData?.orderType === MedexOrderType?.RETAIL) &&
+                discountAdmin !== true ? (
                 // (ApiData?.status !== MedexOrderStatus.OPEN &&
                 //   ApiData?.orderType !== MedexOrderType?.CUSTOM &&
                 //   ApiData?.status !== MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS &&
@@ -2003,7 +1891,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                       pointerEvents: "initial",
                     }}
                     type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Save as draft
                   </button>
@@ -2011,7 +1899,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               ) : null}
 
               {ApiData?.orderType === MedexOrderType.CUSTOM &&
-              ApiData?.status === MedexOrderStatus.NEW ? (
+                ApiData?.status === MedexOrderStatus.NEW ? (
                 <div>
                   <button
                     onClick={updateHandler}
@@ -2051,20 +1939,20 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               {checkoutHide === true ? (
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
+                    ApiData?.status === MedexOrderStatus.CANCELLED ||
+                    ApiData?.status ===
                     MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-                  ApiData?.status ===
+                    ApiData?.status ===
                     MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-                  (ApiData?.status === MedexOrderStatus.NEW &&
-                    ApiData?.orderType === MedexOrderType.CUSTOM) ||
-                  ApiData?.status ===
+                    (ApiData?.status === MedexOrderStatus.NEW &&
+                      ApiData?.orderType === MedexOrderType.CUSTOM) ||
+                    ApiData?.status ===
                     MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                  ApiData?.discountInfo?.discountStatus ===
+                    ApiData?.discountInfo?.discountStatus ===
                     DiscountStatus.pending ||
-                  (discountAdmin &&
-                    ApiData?.orderType === MedexOrderType.RETAIL) ||
-                  hidecancel ? null : (
+                    (discountAdmin &&
+                      ApiData?.orderType === MedexOrderType.RETAIL) ||
+                    hidecancel ? null : (
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
                       <button
                         onClick={PrintEstimatePdf}
@@ -2123,7 +2011,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                               >
-                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
                                   {checkoutOptions?.map((option: any) => (
                                     <Listbox.Option
                                       key={option.title}
@@ -2187,10 +2075,12 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                     </div>
                   )}
                 </div>
-              ) : ApiData?.status === MedexOrderStatus.OPEN ||
+              ) : (ApiData?.status === MedexOrderStatus.OPEN&&
+                ApiData?.orderType ===
+                  MedexOrderType?.CORPORATE_AGREEMENT) ||
                 (ApiData?.status === MedexOrderStatus.NEW &&
                   ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT) ? (
+                  MedexOrderType?.CORPORATE_AGREEMENT) ? (
                 <div>
                   <button
                     onClick={createCorporateOrder}
@@ -2230,7 +2120,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                   </button>
                 </div>
               ) : ApiData?.discountInfo?.discountStatus ===
-                  DiscountStatus.pending &&
+                DiscountStatus.pending &&
                 (ApiData?.status === MedexOrderStatus.OPEN ||
                   ApiData?.status === MedexOrderStatus.NEW) ? (
                 <button
@@ -2244,7 +2134,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
 
               {(ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.PENDING) &&
-              !hidecancel ? (
+                !hidecancel && !hideBillActions ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
@@ -2291,8 +2181,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                   ) : null
               } */}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
-              ApiData?.payments ? (
+              {ApiData?.status === MedexOrderStatus.CLOSED && !hideBillActions &&
+                ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2303,7 +2193,7 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                       Download Invoice
                     </button>
                   ) : null}
-                  {showPrintInvoice ? (
+                  {showPrintInvoice && !hideBillActions ? (
                     <button
                       onClick={() => printInvoiceFun()}
                       type="submit"
@@ -2314,7 +2204,6 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                   ) : null}
                 </div>
               ) : null}
-
 
               {/* {ApiData?.status === MedexOrderStatus.CLOSED ||
                 (ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
@@ -2335,8 +2224,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
               ) : null} */}
 
               {hidecancel &&
-              (ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.PENDING) ? (
+                (ApiData?.status === MedexOrderStatus.CLOSED ||
+                  ApiData?.status === MedexOrderStatus.PENDING) ? (
                 <button
                   type="submit"
                   onClick={(e) => ReviewButtonHandler()}
@@ -2349,18 +2238,18 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                   Review
                 </button>
               ) : // <button
-              //   type="submit"
-              //   onClick={(e) => cancelPackage(e)}
-              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
-              //   className={
-              //     ApiData?.cancelInfo?.cancelReason == 0
-              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              //   }
-              // >
-              //   Review & Submitg
-              // </button>
-              null}
+                //   type="submit"
+                //   onClick={(e) => cancelPackage(e)}
+                //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+                //   className={
+                //     ApiData?.cancelInfo?.cancelReason == 0
+                //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                //   }
+                // >
+                //   Review & Submitg
+                // </button>
+                null}
 
               {totalRefundedAmount > 0 ? (
                 <button
@@ -2371,7 +2260,8 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
                   //   // color: disable ? "lightgrey" : "",
                   // }}
                   type="submit"
-                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Credit Notes
                 </button>
               ) : null}
@@ -2387,18 +2277,19 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
             </div>
           ) : null}
 
-          {console.log(ApiData?.amountPaid,ApiData,"valuetransfer")}
-              {ApiData?.status === MedexOrderStatus.CLOSED &&  ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0"  ? (
-                      
-                <button
-                  onClick={() => setValueTransferModal(true)}
-                  type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Value Transfer
-                </button>
-              ) : null}
+          {console.log(ApiData?.amountPaid, ApiData, "valuetransfer")}
+          {ApiData?.status === MedexOrderStatus.CLOSED &&
+            itemSelectedForValueTrnasfer &&
+            ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+            ApiData?.totalPaidAmount == "0" ? (
+            <button
+              onClick={() => setValueTransferModal(true)}
+              type="submit"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Value Transfer
+            </button>
+          ) : null}
         </div>
       </div>
       <div>
@@ -2413,11 +2304,11 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
       </div>
       <div>
         <CreditNoteModel
-        title="AddItem"
-        onClose={() => setCreditNoteModelPopup(false)}
-        show={creditNoteModelPopup}
+          title="AddItem"
+          onClose={() => setCreditNoteModelPopup(false)}
+          show={creditNoteModelPopup}
         >
-          <EachCreditNote creditNote={creditNote}/>
+          <EachCreditNote creditNote={creditNote} />
         </CreditNoteModel>
       </div>
       <div>
@@ -2431,14 +2322,14 @@ const [selectedAgreement, setSelectedAgreement] = useState("");
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
-          // blobUrl={blobUrl}
-          // setBlobUrl={setBlobUrl}
-          // refundDetailsBank={refundDetailsBank}
-          // setRefundDetailsBank={setRefundDetailsBank}
-          // refundDetailsUpi={refundDetailsUpi}
-          // setRefundDetailsUpi={setRefundDetailsUpi}
-          // refundMode={refundMode}
-          // setRefundMode={setRefundMode}
+        // blobUrl={blobUrl}
+        // setBlobUrl={setBlobUrl}
+        // refundDetailsBank={refundDetailsBank}
+        // setRefundDetailsBank={setRefundDetailsBank}
+        // refundDetailsUpi={refundDetailsUpi}
+        // setRefundDetailsUpi={setRefundDetailsUpi}
+        // refundMode={refundMode}
+        // setRefundMode={setRefundMode}
         />
       </div>
       <div>

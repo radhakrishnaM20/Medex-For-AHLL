@@ -182,7 +182,7 @@ function LeadsDashboard(medexUid: any) {
   return (
     <>
       <div className="overflow-hidden">
-        <div className="p-4 pt-8 bg-[#d5dfd5] m-2 pb-10">
+        <div className="p-4 pt-8 bg-surface m-2 pb-10">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -479,7 +479,7 @@ function LeadsDashboard(medexUid: any) {
                               {res?.leadStatus}{" "}
                             </span>
                           </td>
-                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
+                          {/* <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
                             <button
                               onClick={() => {
                                 setViewLead(res);
@@ -509,7 +509,18 @@ function LeadsDashboard(medexUid: any) {
                                 </svg>
                               </div>
                             </button>
-                          </td>
+                          </td> */}
+                          <td className="px-6 py-4 flex-nowrap text-center text-sm font-medium">
+                          <button
+                              onClick={() => {
+                                setViewLead(res);
+                                setShowModal(true);
+                              }}
+                               className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
+                            >
+                        View
+                      </button>
+                    </td>
                           {!sourceView ? (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <button

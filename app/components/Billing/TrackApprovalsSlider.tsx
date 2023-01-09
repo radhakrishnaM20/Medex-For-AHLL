@@ -1,0 +1,173 @@
+//@ts-nocheck
+/* This example requires Tailwind CSS v2.0+ */
+import { Fragment, useEffect, useState } from "react";
+import { Dialog, Transition } from "@headlessui/react";
+import { XIcon } from "@heroicons/react/outline";
+import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
+
+
+export default function TrackApprovalsSlider({ show, setShow, approvalsList,
+  setApprovalsList,approvalListOrders }: any) {
+  const close = () => {
+    setShow(false);
+  };
+  useEffect(() => {}, []);
+
+  return (
+    <Transition.Root
+      show={show}
+      as={Fragment}
+      leave="transition ease-in duration-100"
+      leaveFrom="opacity-100"
+      leaveTo="opacity-0"
+    >
+      <Dialog
+        as="div"
+        className="relative z-10"
+        onClose={() => {
+          close();
+        }}
+      >
+        <div className="fixed inset-0" />
+
+        <div className="fixed inset-0 overflow-hidden">
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-fullrounded-lg pl-10">
+              <Transition.Child
+                as={Fragment}
+                enter="transform transition ease-in-out duration-500 sm:duration-700"
+                enterFrom="translate-x-full"
+                enterTo="translate-x-0"
+                leave="transform transition ease-in-out duration-500 sm:duration-700"
+                leaveFrom="translate-x-0"
+                leaveTo="translate-x-full"
+              >
+                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl ">
+                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
+                    <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
+                      <div className="flex items-center justify-between">
+                        <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
+                          <h3 className="text-lg leading-6 font-medium text-gray-900">
+                            Approvals Tracker
+                          </h3>
+                        </Dialog.Title>
+                        <div className="ml-3 flex h-7 items-center">
+                          <button
+                            type="button"
+                            className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            onClick={() => close()}
+                          >
+                            <span className="sr-only">Close panel</span>
+                            <XIcon className="h-6 w-6" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="w-full">
+                      <table className="w-full divide-y  divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                            >
+                              Level
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Approver Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Role
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Status
+                            </th>
+                            <th
+                              scope="col"
+                              className = "px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Acted On
+                            </th>
+                          </tr>
+                        </thead>
+                         
+                          
+                          <tbody className = "bg-white divide-y  divide-gray-200">
+                          {approvalListOrders?.length > 0 ? 
+                         approvalListOrders?.map((log: any)=>{ 
+                          return(
+                          <tr
+                          // key={idx}
+                          >
+                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {log.level}
+                            </td>
+                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            {log.name}
+                            </td>
+                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            {log.role}
+                            </td>
+                            <td className = "text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                              <span
+                                className = "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                //{
+                                // contest?.status === MedexOrderStatus.OPEN
+                                //   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                //   : contest?.status === MedexOrderStatus.PENDING
+                                //   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                //   : contest?.status === MedexOrderStatus.CLOSED
+                                //   ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                //   : contest?.status ===
+                                //     MedexOrderStatus.CANCELLED
+                                //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                //   : contest?.status ===
+                                //     MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                //   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                //}
+                              >
+                               {log.status}
+                              </span>
+                            </td>
+                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            {log.updatedAt ? <div> {dateNew(log.updatedAt)}
+                            <span className="pl-2"> 
+                            {
+                              moment(new Date(log.updatedAt * 1000)).utc(true).format("hh:mm:ss A")
+                              }
+                          </span>
+                          </div>
+                            : "--" }
+                            
+                            
+                            </td>
+                          </tr>
+                          )
+                           }) : null }
+                        </tbody>
+                        
+                        
+                      </table>
+                    </div>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </div>
+      </Dialog>
+    </Transition.Root>
+  );
+}

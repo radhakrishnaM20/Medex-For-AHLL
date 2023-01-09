@@ -6,11 +6,13 @@
   }
   function reject(url) {
     window.open(url);
-  }
+  } 
 
   const params = new URLSearchParams(document.location.search);
-  const depositId = params.get("depositId");
-  const emailId = params.get("emailId");
+  const emailid = params.get("emailId");
+  const approvalHierarchyId = params.get("approvalHierarchyId")
+  const status = params.get("status")
+
   console.log(orderId, emailid, "custom Order and Email Id ");
 </script>
 
@@ -19,7 +21,7 @@
   function myFunction() {
     $.ajax({
       // url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
-      url: `https://orders.play.medeintegra.dev/approvals/updateDepositApproval/${depositId}/${emailId}/Reject`,
+      url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
 
       type: "PATCH",
       success: function (data) {

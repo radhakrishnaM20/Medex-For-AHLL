@@ -31,7 +31,7 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className=" bg-[#fafbfc] max-h-[49rem]">
+            <div className=" bg-background max-h-[49rem]">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>

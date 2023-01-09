@@ -310,8 +310,8 @@ const BillCancelAction = ({
             ordersService.updateInvoiceByOrderId(creditNoteShema?.orderId)
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
-            ordersService.updateCancelledLineItems(orderLineItem);
+            // ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.updateCancelledLineItems(orderLineItem);
 
             Router.push(`/cancellation/cancellationDashboard`);
           
@@ -390,7 +390,7 @@ const BillCancelAction = ({
             
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            ordersService.deleteLineItem(deletedItemsSchema);
+            // ordersService.deleteLineItem(deletedItemsSchema);
 
             Router.push(`/cancellation/cancellationDashboard`);
           } else {
@@ -588,8 +588,8 @@ const BillCancelAction = ({
       >
          <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
-            <h5 className="text-md leading-6 font-medium text-gray-900">
-              View Log Details 
+            <h5 className="text-md leading-6 font-medium text-secondary-900">
+              View Log Details
             </h5>
           </div>
 
@@ -600,54 +600,54 @@ const BillCancelAction = ({
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-secondary-50">
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-secondary-900 sm:pl-6"
                         >
                           Order Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-secondary-900"
                         >
                           Updated By
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-secondary-900"
                         >
                           Comments
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-secondary-900"
                         >
                           Updated At
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody className="divide-y divide-gray-200 bg-onPrimary">
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
-                          <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
+                          <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-secondary-500 sm:pl-6">
                           {log?.status}
                           </td>
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-secondary-500">
                           {log?.emailId}
                           </td>
                           {log?.status !==
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-secondary-500">
                                   --
                           </td>
                            ) : (
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-secondary-500">
                                     {ApiData?.cancelInfo?.cancelReason}
                             </td>
                              ) }
-                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-secondary-500">
                           {dateNew(log.updatedAt)}{" "}
                                 <span>
                                   {" "}
@@ -716,7 +716,7 @@ const BillCancelAction = ({
 
       <div className="w-full">
         <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
+          <h3 className="text-lg leading-6 font-medium text-secondary-900">
             {/* #AKJ2014671 */}
           </h3>
           <div
@@ -738,7 +738,7 @@ const BillCancelAction = ({
 
           {ApiData?.orderId ? (
             <a
-              className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
+              className="mt-1 max-w-2xl text-sm underline text-secondary-500 cursor-pointer"
               onClick={() => setShowModal(true)}
             >
               View Log
@@ -751,7 +751,7 @@ const BillCancelAction = ({
                 <div className=" ">
                   <button
                     onClick={emiApprovalHandler}
-                    className=" mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className=" mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-onPrimary bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Approve EMI
                   </button>
@@ -763,14 +763,14 @@ const BillCancelAction = ({
                     type="text"
                     name="remarks"
                     placeholder="Remarks for rejection"
-                    className="flex max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    className="flex max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
                   />
                 </div>
                 <div className=" ">
                   {" "}
                   <button
                     onClick={emiRejectionHandler}
-                    className="flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className="flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-onPrimary bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Reject EMI
                   </button>
@@ -810,7 +810,7 @@ const BillCancelAction = ({
                       type="text"
                       name="remarks"
                       placeholder="Remarks for reject"
-                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
                     />
                   </div>
                 </div>
@@ -828,17 +828,17 @@ const BillCancelAction = ({
                         <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                           <div
                             onClick={(e) => cancelPackage(e)}
-                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
                           >
                             <CheckIcon className="h-5 w-5" aria-hidden="true" />
                             <p className="ml-2.5 text-sm font-medium">
                               {selectedApproval.title}
                             </p>
                           </div>
-                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
                             <span className="sr-only">Change Approval</span>
                             <ChevronDownIcon
-                              className="h-5 w-5 text-white"
+                              className="h-5 w-5 text-onPrimary"
                               aria-hidden="true"
                             />
                           </Listbox.Button>
@@ -852,15 +852,15 @@ const BillCancelAction = ({
                         leaveFrom="opacity-100"
                         leaveTo="opacity-0"
                       >
-                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
                           {ApprovalOptions.map((option) => (
                             <Listbox.Option
                               key={option.title}
                               className={({ active }) =>
                                 classNames(
                                   active
-                                    ? "text-white bg-indigo-500"
-                                    : "text-gray-900",
+                                    ? "text-onPrimary bg-indigo-500"
+                                    : "text-secondary-900",
                                   "cursor-default select-none relative p-4 text-sm"
                                 )
                               }
@@ -882,7 +882,7 @@ const BillCancelAction = ({
                                       <span
                                         className={
                                           active
-                                            ? "text-white"
+                                            ? "text-onPrimary"
                                             : "text-indigo-500"
                                         }
                                       >
@@ -897,7 +897,7 @@ const BillCancelAction = ({
                                     className={classNames(
                                       active
                                         ? "text-indigo-200"
-                                        : "text-gray-500",
+                                        : "text-secondary-500",
                                       "mt-2"
                                     )}
                                   >
