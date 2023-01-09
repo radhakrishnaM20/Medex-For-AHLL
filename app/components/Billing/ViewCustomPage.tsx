@@ -482,12 +482,7 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
-    let approvalLogBody = {};
-    let approverEmailId = "";
-    let approvalHierarchyId: any = ""
-    let currentApprover = ""
-    let changeLog = {}
-    let approvalLogList: any;
+    
 
     
     console.log(apiSchemaData, "api schema in create order");
@@ -497,18 +492,20 @@ const ViewCustomPage = () => {
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
 
-      iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+    let approvalLogBody = {};
+    let approverEmailId = "";
+    let approvalHierarchyId: any = ""
+    let changeLog = {}
+    let approvalLogList: any;
+
+       iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
       .then((approvalsList) => {
+        // alert("hi")
         console.log(approvalsList, "get approver details for order cancellation2")
         approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus.PENDING
           changeLog = approvalsList?.data?.list?.hierarchyList
           if (authorityInfo.level === 1) {
-            approverEmailId = authorityInfo?.email
-            console.log(`authorityInfo?.email`, authorityInfo?.email)
-            currentApprover = authorityInfo
-            // console.log("approverEmailId12",authorityInfo)
-
             approvalLogBody = {
               status: ApprovalStatus.PENDING,
               approvalType: ApprovalType.CUSTOM_APPROVAL,
@@ -516,9 +513,9 @@ const ViewCustomPage = () => {
               currentApproverInfo: authorityInfo,
               changeLog: changeLog,
             }
+            approverEmailId = authorityInfo?.email
           }
           approvalLogList = approvalsList?.data?.list?.hierarchyList;
-          console.log(approvalLogBody, "customapprovallogbody")
   
           ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
             console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
@@ -527,9 +524,7 @@ const ViewCustomPage = () => {
           )
           console.log(approvalLogList, "approvalLogListapprovalLogList")
         })
-
-      })
-
+        })
        
         const source = `<!DOCTYPE html>
         <html>
@@ -680,8 +675,7 @@ const ViewCustomPage = () => {
          </body>
         
           </html>`;
-        
-
+          console.log(approvalLogBody,approverEmailId, "customapprovallogbody")
 
         var data: any = {
           customerName: apiSchemaData?.customerInfo?.fullName,
