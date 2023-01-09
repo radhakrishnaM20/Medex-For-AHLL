@@ -489,7 +489,15 @@ const ViewCustomPage = () => {
     let changeLog = {}
     let approvalLogList: any;
 
-    await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
+    
+    console.log(apiSchemaData, "api schema in create order");
+    await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.orderId = res?.data?.orderId;
+        setOrderId(res?.data?.orderId);
+        setEstimateOrderId(res?.data?.orderId);
+
+      iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
       .then((approvalsList) => {
         console.log(approvalsList, "get approver details for order cancellation2")
         approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
@@ -504,13 +512,13 @@ const ViewCustomPage = () => {
             approvalLogBody = {
               status: ApprovalStatus.PENDING,
               approvalType: ApprovalType.CUSTOM_APPROVAL,
-              sourceId: apiSchemaData?.orderId,
+              sourceId: res?.data?.orderId,
               currentApproverInfo: authorityInfo,
               changeLog: changeLog,
             }
           }
-
           approvalLogList = approvalsList?.data?.list?.hierarchyList;
+          console.log(approvalLogBody, "customapprovallogbody")
   
           ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
             console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
@@ -521,12 +529,7 @@ const ViewCustomPage = () => {
         })
 
       })
-    console.log(apiSchemaData, "api schema in create order");
-    await ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        apiSchemaData.orderId = res?.data?.orderId;
-        setOrderId(res?.data?.orderId);
-        setEstimateOrderId(res?.data?.orderId);
+
        
         const source = `<!DOCTYPE html>
         <html>
@@ -718,13 +721,14 @@ const ViewCustomPage = () => {
             data?.orderInfo?.lineItems.push(lineItemsData);
           });
         }
-        if(approvalLogList.length >  0 ){
+        console.log(approvalLogList?.length, "approvalLogListapprovalLogList")
+        if(approvalLogList?.length >  0 ){
           // console.log("logggg1", approvalLogList,ApiData?.lineItems)
           approvalLogList.map((item:any)=> {
             data.approvalLog.push(item)
           })
         }
-          console.log(data, "checkkkk56765")
+          console.log(data,approvalLogList, "checkkkk56765")
 
 
         var template: any = Handlebars.compile(source);
