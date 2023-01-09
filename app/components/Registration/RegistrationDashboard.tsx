@@ -1856,21 +1856,21 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   console.log(disabled,'disableddisabled')
 
-  const setAgeToCalender=(e:any)=>{
-    const Age=e.target.value
-    const todayYear=new Date().getFullYear()
-    const ageDifference=todayYear-Age
-    setAgeYear(Age)
-    dateValue=`${ageDifference}-01-01`
+  // const setAgeToCalender=(e:any)=>{
+  //   const Age=e.target.value
+  //   const todayYear=new Date().getFullYear()
+  //   const ageDifference=todayYear-Age
+  //   setAgeYear(Age)
+  //   dateValue=`${ageDifference}-01-01`
     
 
 
 
-    console.log(dateValue,"age in function");
+  //   console.log(dateValue,"age in function");
 
-    console.log(todayYear,"year in function");
+  //   console.log(todayYear,"year in function");
     
-  }
+  // }
 
   console.log(dateValue,"date  value data");
   
@@ -2673,7 +2673,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 name="age"
                                 disabled={disabled}
                                 id="age"
-                                onChange={(e)=>setAgeToCalender(e)}
+                                //onChange={(e)=>setAgeToCalender(e)}
                                 className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 // value={
                                 //   ageYear >= 3 ? ageYear + " years" : 0
@@ -2800,7 +2800,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               name="age"
                               disabled={disabled}
                               id="age"
-                              onChange={(e)=>setAgeToCalender(e)}
+                              //onChange={(e)=>setAgeToCalender(e)}
                               className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               value={
                                 ageYear >= 3 ? ageYear + " years" : 0
