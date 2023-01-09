@@ -395,6 +395,7 @@ const BillActionCenter = ({
                <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
                <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
               </div>
+              <h5 style="font-size:16px">Approval Information:</h5>
               <table style="width: 100%;">
               <thead>
                   <tr>

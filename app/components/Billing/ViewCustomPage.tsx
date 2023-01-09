@@ -638,6 +638,7 @@ const ViewCustomPage = () => {
                 <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">Total Amount</div>
                 <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
               </div>
+              <h5 style="font-size:16px">Approval Information:</h5>
               <table style="width: 100%;">
               <thead>
                   <tr>

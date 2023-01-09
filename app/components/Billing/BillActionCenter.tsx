@@ -629,6 +629,7 @@ const BillActionCenter = ({
           </tr>
         </tbody>
       </table>
+      <h5 style="font-size:16px">Approval Information:</h5>
       <table style="width: 100%;">
           <thead>
               <tr>
@@ -848,6 +849,7 @@ const BillActionCenter = ({
             </tr>
            </tbody>
         </table>
+        <h5 style="font-size:16px">Approval Information:</h5>
         <table style="width: 100%;">
           <thead>
               <tr>
@@ -1060,6 +1062,7 @@ const BillActionCenter = ({
             </tr>
           </tbody>
           </table>
+          <h5 style="font-size:16px">Approval Information:</h5>
           <table style="width: 100%;">
           <thead>
               <tr>
@@ -1438,6 +1441,7 @@ const BillActionCenter = ({
                             </tr>
                           </tbody>
                         </table>
+                        <h5 style="font-size:16px">Approval Information:</h5>
                         <table style="width: 100%;">
                         <thead>
                             <tr>
