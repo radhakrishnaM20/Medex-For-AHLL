@@ -8,7 +8,6 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
-  PostBillDiscountApprovalStatus,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
