@@ -369,8 +369,8 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
-                          {{/each}}
+                 </tr>
+              {{/each}}
               
           </tbody>
       </table>
@@ -496,7 +496,8 @@ const BillActionCenter = ({
 
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
-  
+    console.log("depositsTemplate", finalTemplateData)
+    console.log("deposistsdata", data)
     let emailBody = {
       emails: [
         {

@@ -562,15 +562,15 @@ const BillActionCenter = ({
               </tr>
           </thead>
           <tbody>
-                        {{#each approvalLogList}}
+                        {{#each approvalLog}}
 
               <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
-                          {{/each}}
+                 </tr>
+              {{/each}}
               
           </tbody>
       </table>
@@ -786,7 +786,7 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
+                 </tr>
                           {{/each}}
               
           </tbody>
@@ -1004,7 +1004,7 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
+                 </tr>
                           {{/each}}
               
           </tbody>
@@ -1107,6 +1107,7 @@ const BillActionCenter = ({
        </body>
        
       </html>`;
+
     var data: any = {
 
       customerName: ApiData?.customerInfo?.fullName,
@@ -1143,24 +1144,22 @@ const BillActionCenter = ({
         refundableAmount: ApiData?.refundableAmount,
       },
     };
-    console.log(data, "Corporatejalsdjlasjldk");
-    if (ApiData?.lineItems.length > 0) {
-      ApiData?.lineItems?.map((lineItemsData: any) => {
-        data?.orderInfo?.lineItems.push(lineItemsData);
-        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
-          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-          console.log(data?.orderInfo?.cancelledLineItems, "CANCEL_REQUESTED");
-        }
-      });
-    }
 
     if(approvalLogList.length >  0 ){
       approvalLogList.map((item:any)=> {
         data.approvalLog.push(item)
       })
     }
-              console.log(data, "checkkkk56765")
 
+    if (ApiData?.lineItems.length > 0) {
+      ApiData?.lineItems?.map((lineItemsData: any) => {
+        data?.orderInfo?.lineItems.push(lineItemsData);
+        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
+          console.log(data?.orderInfo?.cancelledLineItems, ApiData?.lineItems, "CANCEL_REQUESTED");
+        }
+      });
+    }
 
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
@@ -1170,7 +1169,12 @@ const BillActionCenter = ({
     } else if (ApiData.orderType === MedexOrderType.CUSTOM) {
       template = Handlebars.compile(customSource);
     }
+
+    console.log(data, "checkkkk56765")
+
     let finalTemplateData: any = template(data);
+
+    console.log("ordersTemplate", finalTemplateData)
 
     let emailBody = {
       emails: [
@@ -1381,7 +1385,7 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
+                 </tr>
                           {{/each}}
               
           </tbody>
@@ -1515,7 +1519,7 @@ const BillActionCenter = ({
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
 
-
+          console.log("emitemplatte", finalTemplateData)
 
           let emailBody = {
             emails: [

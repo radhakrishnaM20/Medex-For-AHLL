@@ -500,6 +500,22 @@ const ViewCustomPage = () => {
             currentApprover =authorityInfo
             // console.log("approverEmailId12",authorityInfo)
           }
+          let approvalLogList: any;
+
+          approvalLogBody = {
+            status: ApprovalStatus.PENDING,
+            approvalType: ApprovalType.CUSTOM_APPROVAL,
+            sourceId: apiSchemaData?.orderId,
+            currentApproverInfo: currentApprover,
+            changeLog: changeLog,
+          }
+          approvalLogList = res?.data?.list?.hierarchyList;
+  
+          ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
+            console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
+            approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
+          } 
+          )
         })
 
       })
@@ -509,22 +525,7 @@ const ViewCustomPage = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId(res?.data?.orderId);
         setEstimateOrderId(res?.data?.orderId);
-        let approvalLogList: any;
-
-        approvalLogBody = {
-          status: ApprovalStatus.PENDING,
-          approvalType: ApprovalType.CUSTOM_APPROVAL,
-          sourceId: apiSchemaData?.orderId,
-          currentApproverInfo: currentApprover,
-          changeLog: changeLog,
-        }
-        approvalLogList = approvalRes?.data?.list?.hierarchyList;
-
-        ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
-          console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
-          approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
-        } 
-        )
+       
         const source = `<!DOCTYPE html>
         <html>
         <script>
@@ -615,7 +616,7 @@ const ViewCustomPage = () => {
                           {{/each}}
               
           </tbody>
-      </table> 
+          </table> 
               
               <table style="width:100%; margin-top:20px;">
                   <thead>
@@ -734,6 +735,7 @@ const ViewCustomPage = () => {
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
 
+        console.log(finalTemplate, "customTemplate")
         let emailBody = {
           emails: [
             {
