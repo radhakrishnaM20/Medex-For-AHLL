@@ -487,9 +487,10 @@ const ViewCustomPage = () => {
     let approvalHierarchyId: any = ""
     let currentApprover = ""
     let changeLog = {}
+    let approvalLogList: any;
+
     await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.CUSTOM_APPROVAL)
       .then((approvalsList) => {
-
         console.log(approvalsList, "get approver details for order cancellation2")
         approvalsList?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus.PENDING
@@ -497,25 +498,26 @@ const ViewCustomPage = () => {
           if (authorityInfo.level === 1) {
             approverEmailId = authorityInfo?.email
             console.log(`authorityInfo?.email`, authorityInfo?.email)
-            currentApprover =authorityInfo
+            currentApprover = authorityInfo
             // console.log("approverEmailId12",authorityInfo)
-          }
-          let approvalLogList: any;
 
-          approvalLogBody = {
-            status: ApprovalStatus.PENDING,
-            approvalType: ApprovalType.CUSTOM_APPROVAL,
-            sourceId: apiSchemaData?.orderId,
-            currentApproverInfo: currentApprover,
-            changeLog: changeLog,
+            approvalLogBody = {
+              status: ApprovalStatus.PENDING,
+              approvalType: ApprovalType.CUSTOM_APPROVAL,
+              sourceId: apiSchemaData?.orderId,
+              currentApproverInfo: authorityInfo,
+              changeLog: changeLog,
+            }
           }
-          approvalLogList = res?.data?.list?.hierarchyList;
+
+          approvalLogList = approvalsList?.data?.list?.hierarchyList;
   
           ordersService.createApprovallog(approvalLogBody).then((approvalsLog) => {
             console.log(approvalsLog?.data?.approvalHierarchyLog, approvalLogBody, approvalsList, approverEmailId, "approval log creation")
             approvalHierarchyId = approvalsLog?.data?.approvalHierarchyLog
           } 
           )
+          console.log(approvalLogList, "approvalLogListapprovalLogList")
         })
 
       })
@@ -612,7 +614,7 @@ const ViewCustomPage = () => {
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 
+                 </tr>
                           {{/each}}
               
           </tbody>
@@ -691,19 +693,12 @@ const ViewCustomPage = () => {
           approvalLog : [],
 
           orderInfo: {
-            // discountInfo: ApiData?.discountInfo,
             orderID: apiSchemaData?.orderId,
             billNo: invoiceApiData?.invoiceDisplayId,
             orderType: apiSchemaData?.orderType,
             orderStatus: apiSchemaData?.status,
-
             cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,
             cancelReqRaisedAt: dateNew(apiSchemaData?.cancelInfo?.cancelledAt),
-
-            upiId: apiSchemaData?.refundInfo?.upiDetails?.upiId,
-            accountName: apiSchemaData?.refundInfo?.bankDetails?.accountName,
-            accountNo: apiSchemaData?.refundInfo?.bankDetails?.accountNo,
-            ifsc: apiSchemaData?.refundInfo?.bankDetails?.ifsc,
 
             lineItems: [],
 
@@ -715,9 +710,9 @@ const ViewCustomPage = () => {
             amountPaid: apiSchemaData?.totalPaidAmount,
             amountDue: apiSchemaData?.customerToPay,
             refundedAmount: apiSchemaData?.refundableAmount,
-            // refundableAmount: 1180,
           },
         };
+
         if (apiSchemaData?.lineItems.length > 0) {
           apiSchemaData?.lineItems?.map((lineItemsData: any) => {
             data?.orderInfo?.lineItems.push(lineItemsData);
@@ -735,7 +730,7 @@ const ViewCustomPage = () => {
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
 
-        console.log(finalTemplate, "customTemplate")
+        console.log(finalTemplateData, "customTemplate")
         let emailBody = {
           emails: [
             {
