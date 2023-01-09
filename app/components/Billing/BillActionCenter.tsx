@@ -551,29 +551,7 @@ const BillActionCenter = ({
           </tr>
         </tbody>
     </table>
-    <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-              {{/each}}
-              
-          </tbody>
-      </table>
+    
       <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table style="width: 100%;">
           <thead>
@@ -650,6 +628,29 @@ const BillActionCenter = ({
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}</td>
           </tr>
         </tbody>
+      </table>
+      <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+              {{/each}}
+              
+          </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
@@ -768,29 +769,7 @@ const BillActionCenter = ({
           </tr>
         </tbody>
       </table>
-      <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLogList}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+      
         
         <h5 style="font-size:16px">Cancellation Requested:</h5>
         <table style="width: 100%;">
@@ -869,6 +848,29 @@ const BillActionCenter = ({
             </tr>
            </tbody>
         </table>
+        <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLogList}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+                          {{/each}}
+              
+          </tbody>
+      </table>
         <div style="float: right; margin-right:10px; margin-top:20px">
         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
@@ -986,29 +988,7 @@ const BillActionCenter = ({
             </tr>
           </tbody>
         </table>
-        <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+        
          
           <h5 style="font-size:16px">Cancellation Requested:</h5>
           <table style="width: 100%;">
@@ -1080,6 +1060,29 @@ const BillActionCenter = ({
             </tr>
           </tbody>
           </table>
+          <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+                          {{/each}}
+              
+          </tbody>
+      </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
@@ -1393,29 +1396,7 @@ const BillActionCenter = ({
                       </tr>
                     </tbody>
                   </table>
-                  <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+         
                     <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
@@ -1457,6 +1438,29 @@ const BillActionCenter = ({
                             </tr>
                           </tbody>
                         </table>
+                        <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                                      {{#each approvalLog}}
+              
+                            <tr>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                               </tr>
+                                        {{/each}}
+                            
+                        </tbody>
+                    </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
