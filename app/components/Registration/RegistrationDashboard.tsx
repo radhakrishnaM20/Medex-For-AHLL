@@ -123,10 +123,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [salutionsTitles, setSalutionsTitles] = useState([]);
   const [submitButtonHide, setSubmitButtonHide] = useState(true);
   const [patientConsentModal, setPatientConsentModal] = useState(false);
+  const [isCustomerInternational, setIsCustomerInternational] = useState(false);
+  const [isCustomerMlc, setIsCustomerMlc] = useState(false);
+  const [isCustomerDomestic, setIsCustomerDomestic] = useState(false);
+  const [isCustomerVip, setIsCustomerVip] = useState(false);
+  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false)
+  const [ageDay, setAgeDay] = useState<any>();
+  const [ageMonth, setAgeMonth] = useState<any>();
+  const [ageYear, setAgeYear] = useState<any>();
+  const [signUrl, setSignUrl] = useState("")
 
-  const [ageDay, setAgeDay] = useState(0);
-  const [ageMonth, setAgeMonth] = useState(0);
-  const [ageYear, setAgeYear] = useState(0);
+  let dateValue: any;
+  var birthDate:any ;
+
 
   let personalInfo;
   let identificationDetails;
@@ -137,9 +146,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let tempSchemaData;
 
   let state: any;
-
+  let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
+
+
+  function displayUrl() {
+    console.log(bs64, 'bb')
+  }
 
   const declaringSchema = () => {
     personalInfo = {
@@ -443,7 +457,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch,
+      dobInEpoch: e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: e.dob,
@@ -523,6 +537,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(schemaPassing);
     //post api call
+    postApiCallForRegistration(schemaPassing);
     postApiCallForRegistration(schemaPassing);
   }
 
@@ -743,7 +758,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return generateUHID();
   };
 
-  var dateValue: any;
+  
 
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
@@ -1506,6 +1521,72 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     }
   }
 
+  useEffect(() => {
+
+    birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
+    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
+    const date = dateNewc(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
+    dateValue = moment(date).format('DD-MM-YYYY');
+    console.log("birthday", birthDate.format("DD-MM-YYYY"));
+    // dateValue = birthDate.format("YYYY-MM-DD");
+  }, [ageYear, ageMonth, ageDay])
+
+
+  const calculateDOBByYear = async (e: any) => {
+
+    var todayDate = new Date();
+    console.log("inside dob", todayDate)
+    var ageyear = todayDate.getFullYear() - e.target.value;
+    console.log("ageYear", ageyear)
+  }
+
+  const calculateDOBByMonth = async (e: any) => {
+    var todayDate = new Date();
+
+    var agemonth = todayDate.getMonth() - e.target.value;
+    console.log("ageMonth", agemonth)
+  }
+
+  const calculateDOBByDay = async (e: any) => {
+    var todayDate = new Date();
+    var ageday = todayDate.getDate() - e.target.value;
+    console.log("ageDay", ageday)
+  }
+
+
+  console.log(disabled, 'disableddisabled')
+
+  // const setAgeToCalender=(e:any)=>{
+  //   const Age=e.target.value
+  //   const todayYear=new Date().getFullYear()
+  //   const ageDifference=todayYear-Age
+  //   setAgeYear(Age)
+  //   dateValue=`${ageDifference}-01-01`
+
+
+
+
+  //   console.log(dateValue,"age in function");
+
+  //   console.log(todayYear,"year in function");
+
+  // }
+
+  console.log(dateValue, "date  value data");
+
+  const customerIsInterational = () => {
+    setIsCustomerInternational(true);
+    setIsCustomerMlc(false);
+    return;
+  }
+  const customerIsMlc = () => {
+    setIsCustomerMlc(true);
+    setIsCustomerInternational(false);
+    return;
+  }
+  console.log(isCustomerInternational, "isCustomerInternational")
 
   return (
     <>
@@ -2045,6 +2126,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
+                                  
                                   id="dateEnd"
                                   disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
@@ -2061,8 +2143,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       moment(e.target.value).unix()
                                     );
                                   }}
-
-                                  value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -2099,9 +2179,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
+                                  value={dateValue}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled}
+                                  // disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -2156,7 +2237,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    disabled
+                                    // disabled
+                                    onChange={(e) => calculateDOBByDay(e)}
                                     id="age"
                                     className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={
@@ -2191,7 +2273,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      onChange={(e) => calculateDOBByMonth(e)}
                                       id="age"
                                       className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       value={
@@ -2231,18 +2313,22 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      // disabled
+                                      onChange={(e) => calculateDOBByDay(e)}
                                       id="age"
                                       className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageDay - ageMonth * 30 + " days"
-                                            : ageDay > 0 && ageYear < 3
-                                              ? ageDay + "days"
-                                              : 0
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={ageDay}
+                                     
+
                                     />
                                   </div>
                                 )}
@@ -2387,6 +2473,287 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         </div>
                       </div>
                     )}
+                    ) : isThreeYearsOlder ?
+                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6">
+                          {/* age */}
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-28">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Year<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                   
+                                    // disabled={disabled}
+                                    id="age"
+                                    onChange={(e: any) => {
+                                      setAgeYear(e.target.value),
+                                        calculateDOBByYear(e);
+                                    }}
+                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear + " years" : 0
+                                    // }
+                                    value={
+                                      !ageYear ? '' : ageYear
+                                    }
+                                  />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Year is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Month<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      onChange={(e: any) => {
+                                        setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e);
+                                      }}
+                                      id="age"
+                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth + " months"
+                                      //       : 0
+                                      // }
+                                      value={
+                                        !ageMonth ? '' : ageMonth
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Month is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Day<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      onChange={(e: any) => {
+                                        setAgeDay(e.target.value),
+                                          calculateDOBByDay(e);
+                                      }}
+                                      id="age"
+                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={
+                                        !ageDay ? '' : ageDay
+                                      }
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Day is required
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div> :
+                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6">
+                          {/* age */}
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-28">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Year<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    // disabled={disabled}
+                                    id="age"
+                                    onChange={(e: any) => {
+                                      setAgeYear(e.target.value),
+                                        calculateDOBByYear(e);
+                                    }}
+                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear  : 0
+                                    // }
+                                  value={!ageYear?'':ageYear}
+                                  />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Year is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Month<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      onChange={(e: any) => {
+                                        setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e);
+                                      }}
+                                      id="age"
+                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? ''
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth
+                                      //       : 0
+                                      // }
+                                     value={!ageMonth ? '':ageMonth}
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Month is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Day<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      onChange={(e: any) => {
+                                        setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)
+                                      }}
+                                      id="age"
+                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay
+                                      //         : 0
+                                      // }
+                                    value={!ageDay? '':ageDay}
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Day is required
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -2737,6 +3104,343 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  TYPE OF CUSTOMER
+                </h3>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="internationalCustomer"
+                            name="internationalCustomer"
+                            type="radio"
+                            onClick={customerIsInterational}
+                            value={field.value}
+                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="internationalCustomer"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.internationalCustomer &&
+                        errors.internationalCustomer.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="internationalCustomer" className="ml-4 block text-sm font-medium text-gray-700">
+                        International/NRI
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="mlc"
+                            name="mlc"
+                            type="radio"
+                            onClick={customerIsMlc}
+                            value={field.value}
+                            className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="mlc"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.mlc &&
+                        errors.mlc.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                        MLC
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="domestic"
+                            name="domestic"
+                            type="radio"
+                            value={field.value}
+                            className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="domestic"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.domestic &&
+                        errors.domestic.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                        Domestic
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="vip"
+                            name="vip"
+                            type="radio"
+                            value={field.value}
+                            className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="vip"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.vip &&
+                        errors.vip.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                        VIP
+                      </label>
+                    </div>
+                  </div>
+                  {isCustomerInternational ?
+                    <>
+                      <div className="mt-8 space-y-6 md:col-span-3 ">
+                        <div className="mt-8 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Number
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportNumber"
+                                    type="text"
+                                    name="passportNumber"
+                                    autoComplete="passportNumber"
+                                    value={field.value}
+                                    //pattern="^[a-zA-Z]+$"
+                                    placeholder="Passport Number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportExpiryDate"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Expiry Date
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportExpiryDate"
+                                    type="date"
+                                    name="passportExpiryDate"
+                                    //pattern="^[a-zA-Z]+$"
+                                    autoComplete="passportExpiryDate"
+                                    value={field.value}
+                                    placeholder="Passport Expiry Date"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportExpiryDate"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="addressasPerPassport"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Address as per Passport
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="addressasPerPassport"
+                                    type="text"
+                                    name="addressasPerPassport"
+                                    //pattern="^[0-9]+$"
+                                    autoComplete="addressasPerPassport"
+                                    value={field.value}
+                                    placeholder="Address as per Passport"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="addressasPerPassport"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                    : null
+                  }
+                  {isCustomerMlc ?
+                    <>
+                      <div className="mt-8 space-y-6 md:col-span-3 ">
+                        <div className="mt-8 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="accompaniedBy"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Accompanied By
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="accompaniedBy"
+                                    type="text"
+                                    name="accompaniedBy"
+                                    autoComplete="accompaniedBy"
+                                    pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    placeholder="Accompanied By"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="accompaniedBy"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="policeBatchNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Police batch number
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="policeBatchNumber"
+                                    type="text"
+                                    name="policeBatchNumber"
+                                    //pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    autoComplete="policeBatchNumber"
+                                    placeholder="Police batch number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="policeBatchNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </> : null
+                  }
+                  {/* {isCustomerDomestic ? 
+            <>
+            <div className="mt-8 space-y-6 md:col-span-3 ">
+                <div className="mt-8 md:col-span-1 ">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Accompanied By
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="Accompanied By"
+                            type="text"
+                            name="Accompanied By"
+                            autoComplete="Accompanied By"
+                            pattern="^[a-zA-Z]+$"
+                            placeholder="Accompanied By"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="Accompanied By"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinRelation"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Police batch number
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="Police batch number"
+                            type="text"
+                            name="Police batch number"
+                            //pattern="^[a-zA-Z]+$"
+                            autoComplete="Police batch number"
+                            placeholder="Police batch number"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="Police batch number"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>  : null
+          } */}
+                </div>
+              </div>
+
             </div>
           </div>
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
@@ -4273,6 +4977,44 @@ defaultChecked={disabled}
                           </p>
                         )}
                     </p>
+
+
+
+
+
+
+
+
+                  </div>
+
+                  <div className="float-right">
+                    <div className="flex mt-4">
+                      <DocumentTextIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        // href={
+                        //   schemaData?.employerInfo.documents?.[0]?.url
+                        // }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+
+                      </a>
+                      <button
+                        onClick={() => setPatientConsentModal(true)}
+                        type="button"
+                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Consent Form
+                      </button>
+                    </div>
+                    {/* <div className="ml-8 mt-1">
+
+
+
+
                   </div>
                   <div className="float-right">
                     <div className="flex mt-4">
