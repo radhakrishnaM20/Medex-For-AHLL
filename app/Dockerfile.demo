@@ -40,7 +40,7 @@ RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
-RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=http://13.71.70.152:3002 >> .env.local
+RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://13.71.70.152:3002 >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 
 
