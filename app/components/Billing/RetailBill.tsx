@@ -49,6 +49,7 @@ import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillAddDoctors from '../../components/Billing/BillAddDoctors';
+import { PatientTypeTags } from "../../models/medexUser";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -144,7 +145,7 @@ const RetailBill = () => {
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.customerInfo.medexUID;
-        apiSchemaFormat.customerInfo.appUserId =
+        apiSchemaFormat.customerInfo.appUserId = 
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
           medexOrder?.customerInfo?.appUserDisplayId;
@@ -157,6 +158,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.customerInfo.customerType = PatientTypeTags.INTERNATIONAL;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
