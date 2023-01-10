@@ -30,7 +30,7 @@ function OpenBill() {
 
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().subtract(0, "d").startOf("day"),
     moment().endOf("day"),
   ];
   const [loading, setLoading] = useState(false);
