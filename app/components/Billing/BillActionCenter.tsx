@@ -443,7 +443,7 @@ const BillActionCenter = ({
       ApiData.cancelInfo = cancelInfo;
       ApiData.amountPaid = paidAmount / 100;
     }
-    console.log(ApiData, "ApiData while cancelled");
+    
 
     const orderSchema = {
       ApiData,
@@ -1167,13 +1167,8 @@ const BillActionCenter = ({
       },
     };
 
-    if(approvalLogList.length >  0 ){
-      approvalLogList.map((item:any)=> {
-        data.approvalLog.push(item)
-      })
-    }
-    console.log("ApiDatalineItems", ApiData)
-    if (ApiData?.lineItems.length > 0) {
+    console.log("mmmmmmm1", ApiData?.lineItems )
+     if (ApiData?.lineItems?.length > 0) {
       ApiData?.lineItems?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -1183,6 +1178,13 @@ const BillActionCenter = ({
       });
     }
 
+    if(approvalLogList.length >  0 ){
+      approvalLogList.map((item:any)=> {
+        data.approvalLog.push(item)
+      })
+    }
+    console.log(data, "checkkkk56765")
+   
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
       template = Handlebars.compile(retailSource);
@@ -1192,7 +1194,6 @@ const BillActionCenter = ({
       template = Handlebars.compile(customSource);
     }
 
-    console.log(data, "checkkkk56765")
 
     let finalTemplateData: any = template(data);
 
@@ -1604,7 +1605,7 @@ const BillActionCenter = ({
                 email: approverEmailId,
                 subject: "EMI email approval",
                 // content: String(finalTemplateData),
-                content: finalTemplateData,
+                templateData: finalTemplateData,
 
               },
             ],

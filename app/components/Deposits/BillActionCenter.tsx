@@ -500,21 +500,37 @@ const BillActionCenter = ({
     let finalTemplateData: any = template(data);
     console.log("depositsTemplate", finalTemplateData)
     console.log("deposistsdata", data)
+    // let emailBody = {
+    //   emails: [
+    //     {
+    //       userReferenceId: ApiData?.customerInfo?.medexUID,
+    //       templateId: "ahll_deposit_cancellation_approval",
+    //       email: approverEmailId,
+    //       subject: "Sample Email",
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+    // console.log("88888", emailBody)
+    // await communicationService.sendEmail(emailBody).then((res: any) => {
+    //   console.log(res,finalTemplateData,data, "remailResponse");
+    // });
+
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUID,
-          templateId: "ahll_deposit_cancellation_approval",
+          templateId: "email_trigger",
           email: approverEmailId,
           subject: "Sample Email",
-          content: String(finalTemplateData),
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    console.log("88888", emailBody)
-    await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(res,finalTemplateData,data, "remailResponse");
-    });
+
+    await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+      console.log("depositsMailRes", res, emailBody.emails)
+    })
+
   };
 
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),

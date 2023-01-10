@@ -764,7 +764,7 @@ const ViewCustomPage = () => {
                 templateId: "email_trigger",
                 email: approverEmailId,
                 subject: "Approve custom order",
-                content: String(finalTemplateData),
+                templateData: String(finalTemplateData),
               },
             ],
           };
