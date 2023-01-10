@@ -160,7 +160,7 @@ export default function MedexUid() {
         ? medexUserData?.appUserInfo?.communication?.emailId
         : medexUserData?.appUserInfo?.email
     );
-      setCustomerType(PatientTypeTags.INTERNATIONAL);
+      setCustomerType(PatientTypeTags.DOMESTIC);
     SetDpPhoto(
       medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
     );

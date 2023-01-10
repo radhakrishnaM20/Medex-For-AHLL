@@ -6,7 +6,7 @@ import { PatientTypeTags } from "../../models/medexUser";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
 // const [customerType, setCustomerType] = useState("")
-let customerType = PatientTypeTags.INTERNATIONAL
+let customerType = PatientTypeTags.DOMESTIC
   
 console.log(customerDetails?.customerInfo,`customerDetails`)
   const getAgeFromEpoch = (date:any) => {
