@@ -110,6 +110,7 @@ const RetailBill = () => {
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState([]);
+  const [approvalHierarchyIdForDiscount,setApprovalHirarchyIdForDiscount]=useState("")
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -725,6 +726,7 @@ const RetailBill = () => {
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
   const sendingOrderIdToTemplateHandler = async () => {
+    console.log(approvalHierarchyIdForDiscount,'approvalHierarchyIdForDiscount')
     let approverEmailId = "";
     let approvalLogList: any;
 
@@ -740,6 +742,7 @@ const RetailBill = () => {
             approverEmailId = authorityInfo.email;
           }
         });
+       approvalLogList= res.data.list
       });
     setSendingOrderIdForTemplate(false);
     const source = `
@@ -756,28 +759,28 @@ const RetailBill = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
-      border: none;
-      color: white;
-      padding: 10px 25px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      border-radius: 10px;
-      margin: 4px 2px;
-      cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
-       border: none;
-       color: white;
-       padding: 10px 25px;
-       text-align: center;
-       text-decoration: none;
-       display: inline-block;
-       font-size: 16px;
-       border-radius: 10px;
-       margin: 4px 2px;
-       cursor: pointer;">Reject</a>
+   <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+   border: none;
+    color: white;
+    padding: 10px 25px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    border-radius: 10px;
+    margin: 4px 2px;
+    cursor: pointer;">Approve</a>
+    <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+    border: none;
+     color: white;
+     padding: 10px 25px;
+     text-align: center;
+     text-decoration: none;
+     display: inline-block;
+     font-size: 16px;
+     border-radius: 10px;
+     margin: 4px 2px;
+     cursor: pointer;">Reject</a>
       </div>
     <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
     <br />
@@ -869,28 +872,28 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
-            border: none;
-            color: white;
-            padding: 10px 25px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            border-radius: 10px;
-            margin: 4px 2px;
-            cursor: pointer;">Approve</a>
-            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
-             border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Approve</a>
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</a>
     </div>
    </body>
 
@@ -908,6 +911,8 @@ const RetailBill = () => {
       customerEmail: apiSchemaData?.customerInfo?.email,
       customerAdress: apiSchemaData?.customerInfo?.address,
       email: approverEmailId,
+      approvalHierarchyId: approvalHierarchyIdForDiscount,
+      approvalLog : approvalLogList,
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
@@ -975,7 +980,7 @@ const RetailBill = () => {
       emails: [
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-          templateId: "ahll_order_cancellation_approval",
+          templateId: "ahll_discount_approval",
           email: approverEmailId,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
@@ -1552,10 +1557,11 @@ const RetailBill = () => {
   };
 
   useEffect(() => {
-    if (sendingOrderIdFortemplate && (orderId || router?.query?.orderId)) {
+
+    if (sendingOrderIdFortemplate && (orderId || router?.query?.orderId ) && approvalHierarchyIdForDiscount) {
       sendingOrderIdToTemplateHandler();
     }
-  }, [updateHandler, orderId, router]);
+  }, [updateHandler, orderId, router,approvalHierarchyIdForDiscount]);
 
   useEffect(() => {
     getData();
@@ -2229,6 +2235,7 @@ const RetailBill = () => {
     }
     console.log("comming in create approval",approvalLogBody)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
   }
@@ -2330,6 +2337,7 @@ const RetailBill = () => {
             setInvoiceApiData={setInvoiceApiData}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            setApprovalHirarchyIdForDiscount={setApprovalHirarchyIdForDiscount}
           />
           {loading ? <Loader /> : null}
         </div>
