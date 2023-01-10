@@ -1168,8 +1168,8 @@ const BillActionCenter = ({
     };
 
     console.log("mmmmmmm1", ApiData?.lineItems )
-     if (ApiData?.lineItems?.length > 0) {
-      ApiData?.lineItems?.map((lineItemsData: any) => {
+     if (tableItemData?.length > 0) {
+      tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
           data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
@@ -1184,6 +1184,8 @@ const BillActionCenter = ({
       })
     }
     console.log(data, "checkkkk56765")
+    console.log(ApiData, "checkdataa")
+
    
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
