@@ -1355,14 +1355,6 @@ const BillActionCenter = ({
    
           var source = `<!DOCTYPE html>
           <html>
-            <script>
-                function approve(url) {
-                    window.open(url);
-                }
-                function reject(url) {
-                    window.open(url);
-                }
-            </script>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
