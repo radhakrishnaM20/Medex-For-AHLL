@@ -15,6 +15,7 @@ import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType, medexOrderTypeDisplayName } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
+import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 const { RangePicker } = DatePicker;
 
@@ -29,7 +30,7 @@ function OpenBill() {
 
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().subtract(0, "d").startOf("day"),
     moment().endOf("day"),
   ];
   const [loading, setLoading] = useState(false);
@@ -318,14 +319,14 @@ function OpenBill() {
 
   return (
     <>
-      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        <div className="p-4 bg-primary-150">
+      <div className="-mt-6 h-screen">
+        <div className="p-4 pt-8 bg-surface m-2 pb-10">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="block ml-1 text-secondary-700 text-sm font-bold mb-2">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-              <div >
+              
               <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
@@ -389,7 +390,7 @@ function OpenBill() {
                     <path d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 ) : null} */}
-              </div>
+              
 
               {/* {displayDatePicker ? (
                 <div className="absolute z-10 shadow-lg">
