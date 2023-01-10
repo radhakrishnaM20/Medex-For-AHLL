@@ -98,6 +98,7 @@ const BillActionCenter = ({
   approvalsList,
   setApprovalsList,
   hideBillActions,
+  setApprovalHirarchyIdForDiscount
 
 
 }: any) => {
@@ -1238,6 +1239,7 @@ const BillActionCenter = ({
               currentAuthorityApprover=authorityInfo
             }
           })
+          setApprovalsList(res.data.list)
           createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
         })
 
@@ -1256,6 +1258,7 @@ const BillActionCenter = ({
     }
     console.log("comming in create approval",approvalLogBody,ApiData?.orderId)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
   }
