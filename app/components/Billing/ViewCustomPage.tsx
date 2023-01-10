@@ -745,18 +745,34 @@ const ViewCustomPage = () => {
           let finalTemplateData: any = template(data);
 
           console.log(finalTemplateData, "customTemplate")
+          // let emailBody = {
+          //   emails: [
+          //     {
+          //       userReferenceId: apiSchemaData?.customerInfo?.medexUID,
+          //       templateId: "ahll_order_cancellation_approval",
+          //       email: approverEmailId,
+          //       subject: "Approve custom order",
+          //       content: String(finalTemplateData),
+          //     },
+          //   ],
+          // };
+          //  communicationService.sendEmail(emailBody);
+
           let emailBody = {
             emails: [
               {
-                userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-                templateId: "ahll_order_cancellation_approval",
+                templateId: "email_trigger",
                 email: approverEmailId,
                 subject: "Approve custom order",
                 content: String(finalTemplateData),
               },
             ],
           };
-           communicationService.sendEmail(emailBody);
+
+          ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+            console.log(res,emailBody.emails, "custom orders approval mail triggered")
+          })
+
         }
         )
 
