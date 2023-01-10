@@ -120,6 +120,7 @@ const BillActionCenter = ({
   const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
     useState(false);
+    const [cancellationDays, setCancellationDays] = useState<any>();
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
@@ -139,6 +140,19 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+  const getCancellationDateFun = async () => {
+    const getCancellationDate : any = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.ORDER_CANCEL_ALLOWED_DAYS
+    );
+    setCancellationDays(getCancellationDate?.preferenceInfo?.numberOfDays);
+    console.log(
+      getCancellationDate?.preferenceInfo?.numberOfDays,
+      "getCancellationDate card info for consultation"
+    );
+    };
+
+    console.log(cancellationDays, "cancellationDays card info for consultation")
+
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
 
@@ -150,7 +164,7 @@ const BillActionCenter = ({
     let todayDate = new Date().getDate();
     console.log(todayDate, "todayDatetodayDate");
 
-    if (todayDate - dt > 15) {
+    if (todayDate - dt > cancellationDays) {
       setAlertMessage("Can not cancel this bill");
       setAlertMessageStatus(true);
       return;
@@ -282,6 +296,7 @@ const BillActionCenter = ({
     }
     data();
     creditNoteData();
+    getCancellationDateFun();
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -1651,9 +1666,6 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
-  // useEffect(()=> {
-  //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
-  // },[])
 
   const printInvoiceFun = async () => {
     windowUrl = window.open(
@@ -1663,9 +1675,6 @@ const BillActionCenter = ({
     // window.print()
     //windowUrl?.print();
   };
-  // useEffect(() => {
-  //   windowUrl?.print();
-  // },printInvoicePdf)
 
   const printCreditNote = () => {
     window.open(
