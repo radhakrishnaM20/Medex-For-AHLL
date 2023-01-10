@@ -44,11 +44,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // const [phoneNumber] = useState(router.query?.phoneNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [internationalCustomerTypeDocuments, setInternationalCustomerTypeDocumets] = useState({});
+  const [domesticCustomerTypeDocument, setDomesticCustomerTypeDocument] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
   const [passUrlForMedex, setPassUrlForMedex] = useState(
     apiSchemaData?.discountInfo?.documentsForDiscount
   );
   const [hideParmanentAddress, setHideParmanentAddress] = useState<any>(false);
+  const [docsUrlForInternationalCustomerType, setDocsUrlForInternationalCustomerType] = useState<any>([]);
+  const [docsUrlForDomesticCustomerType, setDocsUrlForDomesticCustomerType] = useState<any>([]);
   const [docsUrl, setDocsUrl] = useState([]);
   const [sponsorsList, setSponsorsList] = useState([]);
   const [storeSponsorList, setStoreSponsorList] = useState([]);
@@ -66,6 +70,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
+  const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
+  const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
@@ -128,16 +134,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [isCustomerInternational, setIsCustomerInternational] = useState(false);
   const [isCustomerMlc, setIsCustomerMlc] = useState(false);
-  const [isCustomerDomestic, setIsCustomerDomestic] = useState(false);
+  const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
   const [isThreeYearsOlder,setIsThreeYearsOlder]=useState(false)
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
   const [signUrl, setSignUrl] = useState("")
+  const [yearDob, setYearDob] = useState();
+  const [monthDob, setMonthDob] = useState();
+  const [dateDob, setDateDob] = useState();
 
   let personalInfo;
-  let identificationDetails;
+  let identificationDetails : any;
   let schemaEmployerInfo;
   let temporaryAddress;
   let schemaGeneralDetails;
@@ -173,7 +182,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       passportExpiryDate: "",
       addressAsPerPassportNumber: "",
       accompaniedBy: "",
-      policeBatchNumber: ""
+      policeBatchNumber: "",
+      additionalIformation: "",
+      isCustomerDomestic:isCustomerDomestic,
+      isCustomerInternational:isCustomerInternational,
+      isCustomerVip:isCustomerVip,
+      isCustomerMlc:isCustomerMlc,
+      docsForInterationalCustomer:docsUrlForInternationalCustomerType,
+      docsForDomesticCustomer:docsUrlForDomesticCustomerType
     };
 
     schemaEmployerInfo = {
@@ -361,16 +377,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     console.log(e,'value of form')
-    // personalInfo = {
-    //   relationType: e.relationType,
-    //   relativeName: e.relativeName,
-    //   mothersName: e.mothersName,
-    //   religion: e.religion,
-    //   caste: "",
-    //   maritalStatus: e.MaritalStatus,
-    //   occupation: e.occupation,
-    //   education: e.education,
-    // };
+    console.log(docsUrlForInternationalCustomerType,"bdcygcjndocsUrlForInternationalCustomerType")
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -391,9 +398,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       addressProofNumber: e.IdentificationNumber,
       passportNumber: e.passportNumber,
       passportExpiryDate: e.passportExpiryDate,
-      addressAsPerPassportNumber: e.AddressAsPerPassportNumber,
+      addressAsPerPassportNumber: e.addressAsPerPassportNumber,
       accompaniedBy: e.accompaniedBy,
-      policeBatchNumber: e.policeBatchNumber
+      policeBatchNumber: e.policeBatchNumber,
+      additionalIformation: e.additionalIformation,
+      docsForInterationalCustomer:docsUrlForInternationalCustomerType,
+      isCustomerDomestic:isCustomerDomestic,
+      isCustomerInternational:isCustomerInternational,
+      isCustomerVip:isCustomerVip,
+      isCustomerMlc:isCustomerMlc,
+      docsForDomesticCustomer:docsUrlForDomesticCustomerType
     };
     if (deleteDocStatus) {
       schemaEmployerInfo = {
@@ -430,7 +444,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
-    //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
       address:
         searchArea +
@@ -545,10 +558,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     console.log(schemaPassing,"schema passing")
+    console.log(docsUrlForInternationalCustomerType,"docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
      postApiCallForRegistration(schemaPassing);
   }
+
+  console.log(docsUrlForInternationalCustomerType,'docsUrlForInternationalCustomerType')
 
   function addressHide(e: any) {
     if (e.target.checked) {
@@ -597,6 +613,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     documents: [],
   });
 
+  const [documentsForCustomerType, setDocumetsForCustomerType] = useState<any>({
+    internationalCustomerDocument: "",
+    DomesticCustomerDocument: ""
+  });
+
   const videoConstraints = {
     width: 3000,
     height: 1000,
@@ -606,6 +627,93 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const genders = ["Male", "Female", "Other"];
+
+  const uploadDocumentsForInternationalCustomerType = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageDataForCustomerType = { file: e.target?.result };
+      setInternationalCustomerTypeDocumets(imageDataForCustomerType);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResultForCustomerType = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResultForCustomerType));
+    setBlobUrl(result.data.data.blobUrl);
+
+    let passUrlToMedex: any = {
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    // setEmployerInfo(employerInfo);
+
+    setPassUrlForMedex(passUrlToMedex);
+    const tempDocsDataForInternationalCustomerType: any = [passUrlToMedex];
+    documentsForCustomerType.internationalCustomerDocument = tempDocsDataForInternationalCustomerType;
+    setDocsUrlForInternationalCustomerType(tempDocsDataForInternationalCustomerType);
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.identificationDetails = documentsForCustomerType;
+    setSchemaData(tempSchemaData);
+
+    // setApiSchemaData(apiSchemaData);
+    setLoading(false);
+    console.log(tempDocsDataForInternationalCustomerType,"tempDocsDataForInternationalCustomerType")
+  }
+
+  console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
+  
+
+  const uploadDocumentsForDomesticCustomerType = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageDataForCustomerType = { file: e.target?.result };
+      setDomesticCustomerTypeDocument(imageDataForCustomerType);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResultForCustomerType = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResultForCustomerType));
+    setBlobUrl(result.data.data.blobUrl);
+
+    let passUrlToMedex: any = {
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    // setEmployerInfo(employerInfo);
+
+    setPassUrlForMedex(passUrlToMedex);
+    const tempDocsDataForDomesticCustomerType: any = [passUrlToMedex];
+    documentsForCustomerType.DomesticCustomerDocument = tempDocsDataForDomesticCustomerType;
+    setDocsUrlForDomesticCustomerType(tempDocsDataForDomesticCustomerType);
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.identificationDetails = documentsForCustomerType;
+    setSchemaData(tempSchemaData);
+
+    // setApiSchemaData(apiSchemaData);
+    setLoading(false);
+  };
+  console.log(docsUrlForDomesticCustomerType,"docsUrlForDomesticCustomerType")
 
   const uploadDocuments = async (event: any) => {
     setLoading(true);
@@ -671,6 +779,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setEmployerInfo(employerInfo);
     tempSchemaData.employerInfo = employerInfo;
     setSchemaData(tempSchemaData);
+  };
+
+  const deleteDocForInternationalCustomerType = (docsUrlForInternationalCustomerType: any) => {
+    console.log('calling ',docsUrlForInternationalCustomerType)
+    // setDeleteDocStatusForInternationalCustomerType(true);
+    // let tempSchemaData = { ...schemaData };
+    // documentsForCustomerType.internationalCustomerDocument = [];
+    // console.log(documentsForCustomerType,'documentsForCustomerType')
+    // setDocumetsForCustomerType(documentsForCustomerType);
+    // tempSchemaData.identificationDetails = documentsForCustomerType;
+    // setSchemaData(tempSchemaData);
+
+    setDocsUrlForInternationalCustomerType([]);
+  };
+
+  const deleteDocForDomesticCustomerType = (e: any) => {
+    // setDeleteDocStatusForInternationalCustomerType(true);
+    // let tempSchemaData = { ...schemaData };
+    // documentsForCustomerType.internationalCustomerDocument = [];
+    // setDocumetsForCustomerType(documentsForCustomerType);
+    // tempSchemaData.identificationDetails = documentsForCustomerType;
+    // setSchemaData(tempSchemaData);
+    setDocsUrlForDomesticCustomerType([]);
   };
 
   useEffect(() => {
@@ -775,7 +906,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
     const schemaData = patient;
-
+    console.log(schemaData,'schemaData in edit')
     if (router?.query?.prismUHId) {
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
@@ -791,6 +922,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
+      setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
+      setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
+      setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
+      setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
+      setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
+      setDocsUrlForDomesticCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForDomesticCustomer)
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
@@ -824,6 +961,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
+
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
         babyOf: editStatus === "true" ? schemaData?.appUserInfo?.babyOf : null,
@@ -916,6 +1054,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
             : null,
+        addressAsPerPassportNumber:
+            editStatus === "true"
+              ? schemaData?.appUserInfo?.identificationDetails?.addressAsPerPassportNumber
+              : null,
+        passportExpiryDate:
+              editStatus === "true"
+                ? schemaData?.appUserInfo?.identificationDetails?.passportExpiryDate
+                : null,
+        passportNumber:
+                editStatus === "true"
+                  ? schemaData?.appUserInfo?.identificationDetails?.passportNumber
+                  : null,
+        policeBatchNumber:
+              editStatus === "true"
+              ? schemaData?.appUserInfo?.identificationDetails?.policeBatchNumber
+              : null,
+        accompaniedBy: 
+              editStatus === "true"
+              ? schemaData?.appUserInfo?.identificationDetails?.accompaniedBy
+              : null,
+        additionalIformation:
+               editStatus === "true"
+              ? schemaData?.appUserInfo?.identificationDetails?.additionalIformation
+              : null,
         area:
           editStatus === "true"
             ? schemaData?.appUserInfo?.temporaryAddress?.area
@@ -1856,35 +2018,59 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   console.log(disabled,'disableddisabled')
 
-  // const setAgeToCalender=(e:any)=>{
-  //   const Age=e.target.value
-  //   const todayYear=new Date().getFullYear()
-  //   const ageDifference=todayYear-Age
-  //   setAgeYear(Age)
-  //   dateValue=`${ageDifference}-01-01`
-    
-
-
-
-  //   console.log(dateValue,"age in function");
-
-  //   console.log(todayYear,"year in function");
-    
-  // }
 
   console.log(dateValue,"date  value data");
   
     const customerIsInterational = () => {
+      reset({domestic:false})
+      setIsCustomerDomestic(false);
       setIsCustomerInternational(true); 
       setIsCustomerMlc(false);
+      setIsCustomerInternational(!isCustomerInternational);
       return;
     }
     const customerIsMlc = () => {
       setIsCustomerMlc(true);
-      setIsCustomerInternational(false); 
+      setIsCustomerVip(false)
+      setIsCustomerMlc(!isCustomerMlc);
+      //setIsCustomerInternational(false); 
       return;
     }                  
-    console.log(isCustomerInternational, "isCustomerInternational")
+    console.log(isCustomerMlc, "isCustomerInternational")
+
+    const VipCustomer = () => {
+      setIsCustomerMlc(false);
+      setIsCustomerVip(true)
+    }
+
+    const setDomesticCustomerFun = (value:any) =>{
+      reset({domestic:true})
+      console.log(value,'value after domestic')
+      setIsCustomerDomestic(true);
+      setIsCustomerInternational(false);
+      // setIsCustomerDomestic(!isCustomerDomestic);
+      // setIsCustomerMlc(false);
+    }
+
+    
+  const calculateDOBByYear = async (e: any) => {
+    var todayDateForDob = new Date();
+    console.log("inside dob", todayDateForDob)
+    var ageyearForDob = todayDateForDob.getFullYear() - e.target.value;
+    console.log("ageYear", ageyearForDob)
+  }
+
+  const calculateDOBByMonth = async (e: any) => {
+    var todayDateForDob = new Date();
+    var agemonthForDob = todayDateForDob.getMonth() - e.target.value;
+    console.log("ageMonth", agemonthForDob)
+  }
+
+  const calculateDOBByDay = async (e: any) => {
+    var todayDateForDob = new Date();
+    var agedayForDob = todayDateForDob.getDate() - e.target.value;
+    console.log("ageDay", agedayForDob);
+  }
 
   return (
     <>
@@ -1893,25 +2079,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         title="ValueTransfer"
         onClose={() => setPatientConsentModal(false)}
         show={patientConsentModal}
-      // valueTransferItem={valueTransferItem}
       >
         <div className="bg-background shadow sm:rounded-lg">
-          {/* <div className="font-extrabold  px-4 pt-4 pb-0">
-          Patient Information Consent Form
-          </div> */}
-          {/* {finalConsentTemplate} */}
           <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
         </div>
-        {/* <div className="p-2 m-2 mt-5 sm:mt-6">
-                    <button
-                      type="button"
-                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => acceptConsent()}
-                  
-                    >
-                      Accept
-                    </button>
-                    </div> */}
+        
       </PatientConsentFormModal>
       <div>
         <DailogBox
@@ -1921,7 +2093,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
           routingPath={route}
         />
       </div>
-      {/* {displayPatientDetails &&  */}
       <div>
         <PatientDetailsFloatBox
           routerDetails={router}
@@ -1932,9 +2103,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       <div className="flex flex-col h-screen">
         <div>
-          {/* <h1 className="p-6 text-2xl text-cyan-600">
-            {disabled ? "Patient Registration" : "  New Patient Registration"}
-          </h1> */}
+         
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
@@ -2675,9 +2844,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 id="age"
                                 //onChange={(e)=>setAgeToCalender(e)}
                                 className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                // value={
-                                //   ageYear >= 3 ? ageYear + " years" : 0
-                                // }
                                 value={ageYear}
                               />
                             )}
@@ -2711,13 +2877,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   
                                   id="age"
                                   className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  // value={
-                                  //   ageYear > 3
-                                  //     ? 0
-                                  //     : ageMonth >= 3 && ageYear < 3
-                                  //       ? ageMonth + " months"
-                                  //       : 0
-                                  // }
                                   value={ageMonth}
                                 />
                               </div>
@@ -2749,18 +2908,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="text"
                                   name="age"
-                                  
                                   id="age"
                                   className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  // value={
-                                  //   ageYear > 3
-                                  //     ? 0
-                                  //     : ageMonth >= 3 && ageYear < 3
-                                  //       ? ageDay - ageMonth * 30 + " days"
-                                  //       : ageDay > 0 && ageYear < 3
-                                  //         ? ageDay + "days"
-                                  //         : 0
-                                  // }
                                   value={ageDay}
                                 />
                               </div>
@@ -2803,7 +2952,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               //onChange={(e)=>setAgeToCalender(e)}
                               className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               value={
-                                ageYear >= 3 ? ageYear + " years" : 0
+                                ageYear >= 3 ? ageYear  : " "
                               }
                               //value={ageYear}
                             />
@@ -2835,15 +2984,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...field}
                                 type="text"
                                 name="age"
-                                
                                 id="age"
                                 className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={
                                   ageYear > 3
                                     ? 0
                                     : ageMonth >= 3 && ageYear < 3
-                                      ? ageMonth + " months"
-                                      : 0
+                                      ? ageMonth 
+                                      : " "
                                 }
                                // value={ageMonth}
                               />
@@ -2876,17 +3024,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...field}
                                 type="text"
                                 name="age"
-                                
+                                disabled={disabled}
                                 id="age"
                                 className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={
                                   ageYear > 3
                                     ? 0
                                     : ageMonth >= 3 && ageYear < 3
-                                      ? ageDay - ageMonth * 30 + " days"
+                                      ? ageDay - ageMonth * 30
                                       : ageDay > 0 && ageYear < 3
-                                        ? ageDay + "days"
-                                        : 0
+                                        ? ageDay
+                                        : " "
                                 }
                                 //value={ageDay}
                               />
@@ -3270,9 +3418,40 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   TYPE OF CUSTOMER
                 </h3>
               </div>
+              
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="flex items-center">
+                  <Controller
+                    render={({ field }) => (
+                      <input
+                      {...field}
+                      id="domestic"
+                      name="domestic"
+                      type="radio"
+                      onClick={()=>setDomesticCustomerFun(field.value)}
+                      value={field.value}
+                      checked={isCustomerDomestic}
+                      className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    
+                    )}
+                    name="domestic"
+                    control={control}
+                    rules={{ required: false }}
+                  />
+                  {console.log(isCustomerDomestic,'isCustomerDomestic')}
+                  {errors.domestic &&
+                    errors.domestic.type === "required" && (
+                      <p role="alert" className="text-red-500 text-sm pt-3">
+                        Type of Customer is required
+                      </p>
+                    )}
+                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                        Domestic
+                      </label>
+                </div>
                     <div className="flex items-center">
                       <Controller
                         render={({ field }) => (
@@ -3283,6 +3462,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           type="radio"
                           onClick={customerIsInterational}
                           value={field.value}
+                          checked={isCustomerInternational}
                           className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
                         />
                         
@@ -3302,90 +3482,76 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </label>
                     </div>
                     <div className="flex items-center">
-                  <Controller
-                    render={({ field }) => (
-                      <input
-                      {...field}
-                      id="mlc"
-                      name="mlc"
-                      type="radio"
-                      onClick={customerIsMlc}
-                      value={field.value}
-                      className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    
-                    )}
-                    name="mlc"
-                    control={control}
-                    rules={{ required: false }}
-                  />
-                  {errors.mlc &&
-                    errors.mlc.type === "required" && (
-                      <p role="alert" className="text-red-500 text-sm pt-3">
-                        Type of Customer is required
-                      </p>
-                    )}
-                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
-                        MLC         
+                    <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="mlc"
+                            type="checkBox"
+                            name="mlc"
+                            onClick={customerIsMlc}
+                            autoComplete="mlc"
+                            checked={isCustomerMlc}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="MLC"
+                            className="h-3 ml-10 w-3"
+                          />
+                        )}
+                        name="mlc"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                        <label
+                        htmlFor="mlc"
+                        className="pl-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                      >
+                        MLC
                       </label>
-                </div>
-                <div className="flex items-center">
-                  <Controller
-                    render={({ field }) => (
-                      <input
-                      {...field}
-                      id="domestic"
-                      name="domestic"
-                      type="radio"
-                      value={field.value}
-                      className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    
-                    )}
-                    name="domestic"
-                    control={control}
-                    rules={{ required: false }}
-                  />
-                  {errors.domestic &&
-                    errors.domestic.type === "required" && (
-                      <p role="alert" className="text-red-500 text-sm pt-3">
-                        Type of Customer is required
-                      </p>
-                    )}
-                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
-                        Domestic
-                      </label>
-                </div>
-                <div className="flex items-center">
-                  <Controller
-                    render={({ field }) => (
-                      <input
-                      {...field}
-                      id="vip"
-                      name="vip"
-                      type="radio"
-                      value={field.value}
-                      className="pb-4 ml-16 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    
-                    )}
-                    name="vip"
-                    control={control}
-                    rules={{ required: false }}
-                  />
-                  {errors.vip &&
-                    errors.vip.type === "required" && (
-                      <p role="alert" className="text-red-500 text-sm pt-3">
-                        Type of Customer is required
-                      </p>
-                    )}
-                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                    </div>
+                    <div className="flex items-center"> 
+                    <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="vip"
+                            type="checkBox"
+                            name="vip"
+                            autoComplete="vip"
+                            onClick={VipCustomer}
+                            checked={isCustomerVip}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="vip"
+                            className="h-3 w-3"
+                          />
+                        )}
+                        name="vip"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                        <label
+                        htmlFor="vip"
+                        className="pl-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                      >
                         VIP
                       </label>
-                </div>
-                  </div>
+                    </div>
+                    </div>
                   {isCustomerInternational ? 
                   <>
+                  <div className="mt-6 space-y-6 md:col-span-3 ">
+                <div className="mt-6 ml-4 md:col-span-1 ">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="flex items-center">
+                    
+                      
+                    </div>
+                    <div className="flex items-center">
+                    
+                     
+                    </div>
+                  </div>
+                </div>
+              </div>
                 <div className="mt-8 space-y-6 md:col-span-3 ">
                 <div className="mt-8 md:col-span-1 ">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
@@ -3443,7 +3609,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
-                        htmlFor="addressasPerPassport"
+                        htmlFor="addressAsPerPassportNumber"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Address as per Passport
@@ -3452,21 +3618,110 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         render={({ field }) => (
                           <input
                             {...field}
-                            id="addressasPerPassport"
+                            id="addressAsPerPassportNumber"
                             type="text"
-                            name="addressasPerPassport"
+                            name="addressAsPerPassportNumber"
                             //pattern="^[0-9]+$"
-                            autoComplete="addressasPerPassport"
+                            autoComplete="addressAsPerPassportNumber"
                             value={field.value}
                             placeholder="Address as per Passport"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
-                        name="addressasPerPassport"
+                        name="addressAsPerPassportNumber"
                         control={control}
                         rules={{ required: false }}
                       />
                     </div>
+                    <div>
+                    <div className="">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                      <label
+                        htmlFor="customerTypeDocumentName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Document Name
+                      </label>
+                      <div>
+                      {docsUrlForInternationalCustomerType?.[0]?.url ? (
+                          <div className="flex">
+                            <div className="flex mt-4">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                href={
+                                  docsUrlForInternationalCustomerType?.[0]?.url
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {docsUrlForInternationalCustomerType?.[0]?.name}
+                              </a>
+                            </div>
+                            <div className="ml-8 mt-1">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth="1.5"
+                                stroke="currentColor"
+                                className="mt-3 w-6 h-6 cursor-pointer"
+                                onClick={() =>
+                                  deleteDocForInternationalCustomerType(docsUrlForInternationalCustomerType)
+                                }
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+                      ): null }
+                      </div>
+                    </div>
+                    <div className="col-span-6 sm:col-span-3">
+                      {
+                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-48 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                          <svg
+                            className=" h-6"
+                            fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                          >
+                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                          </svg>
+                          <span className="px-4 pt-1 text-xs">Add Documents</span>
+
+
+
+
+                          <input
+                            type="file"
+                            className="hidden"
+                            onChange={(e) => uploadDocumentsForInternationalCustomerType(e)}
+                          />
+                        </label>
+                      }
+                    </div>
+                    {loading ? (
+                      <div className="mb-8 ml-4">
+                        <Loader />
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+                      </div>
                   </div>
                 </div>
               </div>
@@ -3504,6 +3759,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
+                    
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="policeBatchNumber"
@@ -3530,71 +3786,133 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="additionalIformation"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Additional Information
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="additionalIformation"
+                            type="text"
+                            name="additionalIformation"
+                            //pattern="^[a-zA-Z]+$"
+                            value={field.value}
+                            autoComplete="additionalIformation"
+                            placeholder="Additional Information"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="additionalIformation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </>  : null
             }
-            {/* {isCustomerDomestic ? 
+            {isCustomerDomestic ? 
             <>
-            <div className="mt-8 space-y-6 md:col-span-3 ">
-                <div className="mt-8 md:col-span-1 ">
+            <div className="mt-6 space-y-6 md:col-span-3 ">
+                <div className="mt-6 ml-4 md:col-span-1 ">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Accompanied By
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="Accompanied By"
-                            type="text"
-                            name="Accompanied By"
-                            autoComplete="Accompanied By"
-                            pattern="^[a-zA-Z]+$"
-                            placeholder="Accompanied By"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="Accompanied By"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinRelation"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Police batch number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="Police batch number"
-                            type="text"
-                            name="Police batch number"
-                            //pattern="^[a-zA-Z]+$"
-                            autoComplete="Police batch number"
-                            placeholder="Police batch number"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="Police batch number"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
+                    
                   </div>
                 </div>
               </div>
+              <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-2 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                      <label
+                        htmlFor="customerTypeDocumentName"
+                        className="absolute left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Document Name
+                      </label>
+                      <div>
+                      {docsUrlForDomesticCustomerType?.[0]?.url ? (
+                          <div className="flex">
+                            <div className="flex mt-4">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                href={
+                                  docsUrlForDomesticCustomerType?.[0]?.url
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {docsUrlForDomesticCustomerType?.[0]?.name}
+                              </a>
+                            </div>
+                            <div className="ml-8 mt-1">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth="1.5"
+                                stroke="currentColor"
+                                className="mt-3 w-6 h-6 cursor-pointer"
+                                onClick={() =>
+                                  deleteDocForDomesticCustomerType(docsUrlForDomesticCustomerType)
+                                }
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+                      ): null }
+                      </div>
+                    </div>
+                    <div className="pr-8 col-span-6 sm:col-span-3">
+                      {
+                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-48 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                          <svg
+                            className=" h-6"
+                            fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                          >
+                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                          </svg>
+                          <span className="px-4 pt-1 text-xs">Add Documents</span>
+
+
+
+
+                          <input
+                            type="file"
+                            className="hidden"
+                            onChange={(e) => uploadDocumentsForDomesticCustomerType(e)}
+                          />
+                        </label>
+                      }
+                    </div>
+                    {loading ? (
+                      <div className="mb-8 ml-4">
+                        <Loader />
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </div>
             </>  : null
-          } */}
+          }
                 </div>
               </div>
               
