@@ -326,7 +326,6 @@ function OpenBill() {
                 Filter By Date
               </label>
               <div >
-
               <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
