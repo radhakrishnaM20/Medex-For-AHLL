@@ -1181,21 +1181,38 @@ const BillActionCenter = ({
     let finalTemplateData: any = template(data);
 
     console.log("ordersTemplate", finalTemplateData)
+    console.log("ordersTemplate22", String(finalTemplateData))
+
+    // let emailBody = {
+    //   emails: [
+    //     {
+    //       userReferenceId: ApiData?.customerInfo?.medexUID,
+    //       templateId: "ahll_order_cancellation_approval",
+    //       email: currentApprover?.email,
+    //       subject: "Order cancellation approval requested",
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+    // await communicationService.sendEmail(emailBody).then((res: any) => {
+    //   console.log(finalTemplateData, res, "ResponseMail");
+    // });
 
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUID,
-          templateId: "ahll_order_cancellation_approval",
+          templateId: "email_trigger",
           email: currentApprover?.email,
           subject: "Order cancellation approval requested",
-          content: String(finalTemplateData),
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(finalTemplateData, res, "ResponseMail");
-    });
+
+    await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
+
   };
 
   const handleChange = async (e: any) => {
@@ -1554,20 +1571,39 @@ const BillActionCenter = ({
           let finalTemplateData: any = template(data);
 
           console.log("emitemplatte", finalTemplateData)
+          console.log("emi string", typeof(finalTemplateData))
+
+          // let emailBody = {
+          //   emails: [
+          //     {
+          //       userReferenceId: ApiData?.customerInfo?.medexUID,
+          //       templateId: "ahll_discount_approval",
+          //       email: approverEmailId,
+          //       subject: "Sample Email",
+          //       content: String(finalTemplateData),
+          //     },
+          //   ],
+          // };
+          // console.log(emailBody,data, "emi approval email")
+          // await communicationService.sendEmail(emailBody);
 
           let emailBody = {
             emails: [
               {
-                userReferenceId: ApiData?.customerInfo?.medexUID,
-                templateId: "ahll_discount_approval",
+                templateId: "email_trigger",
                 email: approverEmailId,
-                subject: "Sample Email",
-                content: String(finalTemplateData),
+                subject: "EMI email approval",
+                // content: String(finalTemplateData),
+                content: finalTemplateData,
+
               },
             ],
           };
-          console.log(emailBody,data, "emi approval email")
-          await communicationService.sendEmail(emailBody);
+
+          await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+            console.log(res, emailBody.emails, "emi email response")
+          })
+
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
