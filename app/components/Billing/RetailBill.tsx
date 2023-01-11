@@ -135,7 +135,7 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder, `medexOrdermedexOrder`);
+        console.log(medexOrder, `medexOrdermedexOrder222`);
         apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
@@ -159,7 +159,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
-          apiSchemaFormat.customerInfo.customerType = PatientTypeTags.INTERNATIONAL;
+        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -262,6 +262,7 @@ const RetailBill = () => {
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
+        console.log(medexOrder, "user while billing")
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -355,6 +356,8 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
           medexOrder?.appUserInfo?.mobileNumber;
+        // apiSchemaFormat.customerInfo.fdeFeedback =
+        //   medexOrder?.appUserInfo?.fdeFeedback;
         apiSchemaFormat.customerInfo.email =
           getLead?.data?.lead?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
@@ -581,6 +584,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback
 
         apiSchemaFormat.discountInfo = {};
 
@@ -649,7 +653,7 @@ const RetailBill = () => {
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
-          apiSchemaData,
+          apiSchemaData, 
           medexOrder,
           tableItemData,
           "apiSchemaFormat-apiSchemaData"

@@ -71,7 +71,8 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-
+          (depositSchemaFormat.customerInfo.fdeFeedback = medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback),
+        
         (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),
         (depositSchemaFormat.referralInfo.clientId = ""),
@@ -149,6 +150,8 @@ export default function CreateDeposit() {
               : res?.data?.depositData?.customerInfo?.phone),
             (depositSchemaFormat.customerInfo.address =
               res?.data?.depositData?.customerInfo?.address),
+              (depositSchemaFormat.customerInfo.fdeFeedback =
+                res?.data?.depositData?.customerInfo?.fdeFeedback),
               
             (depositSchemaFormat.referralInfo.referralId =
               res?.data?.depositData?.referralInfo?.referralId),

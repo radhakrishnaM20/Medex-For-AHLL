@@ -3,18 +3,68 @@
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
-import moment from "moment";
-import { dateNew } from "./ReUsableFunctions";
-
-export default function CustomerFeedbackSlider({ show, setShow }: any) {
+import { PatientTypeTags } from "../../models/medexUser";
+import usersService from "../../services/users.service";
+import DailogBox from "../Registration/DailogBox";
+export default function CustomerFeedbackSlider(
+  { show, setShow, fdeFeedback, setFdeFeedback, medexUser,
+    setMedexUser }: any,
+ 
+) {
+  const [openDialogbox, setOpenDialogbox] = useState<any>()
+  const [titleDataValue, setTitleDataValue] = useState("")
   const close = () => {
     setShow(false);
   };
-  useEffect(() => {}, []);
 
+  let selectedFeedback = [];
+
+  let feedBackOptions = [
+    {
+      id: PatientTypeTags.GREEDY,
+      title: PatientTypeTags.GREEDY,
+      description: "greedy customer",
+      //   current: false, //true
+    },
+    {
+      id: PatientTypeTags.ARROGANT,
+      title: PatientTypeTags.ARROGANT,
+      description: "Arrogant customer",
+      //   current: false,
+    },
+  ];
+
+  const checkboxHandler = (e, options) => {
+    console.log(e.target.value, options, "checked value");
+    if (e.target.checked) {
+      selectedFeedback.push(options);
+      console.log(options, "feedback");
+    } else {
+      if (selectedFeedback.length > 0) {
+        selectedFeedback.splice(e);
+      }
+    }
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
+    setMedexUser(medexUser)
+
+  };
+
+  const submitHandler = async (e) => {
+    console.log(medexUser, "selected feedback");
+    await usersService.addUser(medexUser)
+    close();
+    // setOpenDialogbox(true)
+    // setTitleDataValue("Updated Successfully")
+  };
+
+
+  useEffect(() => {
+
+  }, []);
 
   return (
-    <Transition.Root
+    <div>
+       <Transition.Root
       show={show}
       as={Fragment}
       leave="transition ease-in duration-100"
@@ -64,67 +114,51 @@ export default function CustomerFeedbackSlider({ show, setShow }: any) {
                       </div>
                     </div>
                     <div className="pl-5">
-                        <fieldset className="space-y-5">
+                      <fieldset className="space-y-5">
                         <legend className="sr-only">Notifications</legend>
-                        <div className="relative flex items-start">
-                            <div className="flex h-5 items-center">
-                            <input
-                                id="greedy"
-                                aria-describedby="greedy-description"
-                                name="greedy"
-                                type="checkbox"
-                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                            />
+
+                        <div className="relative flex items-start grid grid-rows-2">
+                          {feedBackOptions.map((options: any) => (
+                            <div className="relative flex items-start px-2 py-2">
+                              <div className="flex h-5 items-center">
+                                <input
+                                  value={options.title}
+                                  id={options.id}
+                                  aria-describedby="greedy-description"
+                                  name={options.title}
+                                  type="checkbox"
+                                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                  onClick={(e) => checkboxHandler(e, options)}
+                                />
+                              </div>
+                              <div className="ml-3 text-l">
+                                <label
+                                  htmlFor="greedy"
+                                  className="font-medium text-gray-700"
+                                >
+                                  {options.title}
+                                </label>
+                                {/* <p
+                                    id="comments-description"
+                                    className="text-gray-500"
+                                >
+                                    Get notified when someones posts a comment on a
+                                    posting.
+                                </p> */}
+                              </div>
                             </div>
-                            <div className="ml-3 text-xl">
-                            <label
-                                htmlFor="greedy"
-                                className="font-medium text-gray-700"
-                            >
-                                Greedy
-                            </label>
-                            {/* <p
-                                id="comments-description"
-                                className="text-gray-500"
-                            >
-                                Get notified when someones posts a comment on a
-                                posting.
-                            </p> */}
-                            </div>
+                          ))}
                         </div>
-                        <div className="relative flex items-start">
-                            <div className="flex h-5 items-center">
-                            <input
-                                id="arrogant"
-                                aria-describedby="arrogant-description"
-                                name="arrogant"
-                                type="checkbox"
-                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                            />
-                            </div>
-                            <div className="ml-3 text-xl">
-                            <label
-                                htmlFor="arrogant"
-                                className="font-medium text-gray-700"
-                            >
-                                Arrogant
-                            </label>
-                            {/* <p id="offers-description" className="text-gray-500">
-                                Get notified when a candidate accepts or rejects an
-                                offer.
-                            </p> */}
-                            </div>
-                        </div>
-                        </fieldset>
-                        <button
-                        // value = "submit"
-                    //   onClick={(e) => {
-                    //     Placeorder(e.target);
-                    //   }}
-                      className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-lg font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      Submit
-                    </button>
+                      </fieldset>
+                      <button
+                        value="submit"
+                        onClick={(e) => {
+                          submitHandler(e);
+                        }}
+                        className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        Submit
+                      </button>
                     </div>
                   </div>
                 </Dialog.Panel>
@@ -134,5 +168,13 @@ export default function CustomerFeedbackSlider({ show, setShow }: any) {
         </div>
       </Dialog>
     </Transition.Root>
+    {/* <DailogBox
+    open={openDialogbox}
+    setOpen={setOpenDialogbox}
+    titleDataValue={titleDataValue}
+    
+    /> */}
+    </div>
+   
   );
 }
