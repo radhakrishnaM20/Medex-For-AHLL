@@ -351,29 +351,7 @@ const BillActionCenter = ({
                  <p>: {{orderInfo.cancellationReason}} </p>
                 </div>
               </div>
-              <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-              {{/each}}
-              
-          </tbody>
-      </table>
+          
           
           <h5 style="font-size:16px">Order Line Items: </h5>
           <table style="width:100%;">
@@ -417,6 +395,30 @@ const BillActionCenter = ({
                <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
                <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
               </div>
+              <h5 style="font-size:16px">Approval Information:</h5>
+              <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                     
+                  </tr>
+              </thead>
+              <tbody>
+                            {{#each approvalLog}}
+    
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                     </tr>
+                  {{/each}}
+                  
+              </tbody>
+          </table>
               <div style="float: right; margin-right:10px; margin-top:20px">
               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
               border: none;
@@ -498,21 +500,37 @@ const BillActionCenter = ({
     let finalTemplateData: any = template(data);
     console.log("depositsTemplate", finalTemplateData)
     console.log("deposistsdata", data)
+    // let emailBody = {
+    //   emails: [
+    //     {
+    //       userReferenceId: ApiData?.customerInfo?.medexUID,
+    //       templateId: "ahll_deposit_cancellation_approval",
+    //       email: approverEmailId,
+    //       subject: "Sample Email",
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+    // console.log("88888", emailBody)
+    // await communicationService.sendEmail(emailBody).then((res: any) => {
+    //   console.log(res,finalTemplateData,data, "remailResponse");
+    // });
+
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUID,
-          templateId: "ahll_deposit_cancellation_approval",
+          templateId: "email_trigger",
           email: approverEmailId,
           subject: "Sample Email",
-          content: String(finalTemplateData),
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    console.log("88888", emailBody)
-    await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(res,finalTemplateData,data, "remailResponse");
-    });
+
+    await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+      console.log("depositsMailRes", res, emailBody.emails)
+    })
+
   };
 
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
