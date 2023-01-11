@@ -189,6 +189,9 @@ class CONFIG {
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
         },
+        emails: {
+          triggerApprovalEmail: "novu/mail/send"
+        }
 
       }
     };

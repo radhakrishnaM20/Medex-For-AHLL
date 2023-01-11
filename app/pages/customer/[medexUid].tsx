@@ -10,7 +10,7 @@ import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 import { dobInEpochToAge } from "../../utilities/commons";
-import { MedexUser } from "../../models/medexUser";
+import { MedexUser, PatientTypeTags } from "../../models/medexUser";
 import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
@@ -18,7 +18,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
-
+import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -64,11 +64,13 @@ export default function MedexUid() {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+  const [customerType, setCustomerType] = useState<any>()
   const [Prisamuhid, SetPrisamuhid] = useState("");
   const [getFlowType, setGetFlowType] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [fdeFeedback, setFdeFeedback] = useState<any>();
 
   //router check
   const routerNew = useRouter();
@@ -84,7 +86,7 @@ export default function MedexUid() {
     { name: TabNames.Reports, href: "#", current: false },
   ]);
 
-  const [medexUser, setMedexUser] = useState<MedexUser | null>();
+  const [medexUser, setMedexUser] = useState<any>();
   const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
   // corporate
@@ -100,6 +102,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientDeathButtons, setPatientDeathButtons] = useState([]);
+  const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -159,7 +162,7 @@ export default function MedexUid() {
         ? medexUserData?.appUserInfo?.communication?.emailId
         : medexUserData?.appUserInfo?.email
     );
-
+      setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
     SetDpPhoto(
       medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
     );
@@ -211,6 +214,8 @@ export default function MedexUid() {
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
           //prisamuhid: Prisamuhid,
+          fdeFeedback : medexUser.appUserInfo.fdeFeedback
+          
         },
       ],
       orderType: flowName,
@@ -290,6 +295,10 @@ export default function MedexUid() {
     console.log(ButtonsFromPreference, `getPatientDeathButtonsFromPreference`);
 
   };
+  const feedbackSliderHandler = (e: any) => {
+    setShowFeedbackSlider(true)
+
+  }
 
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current);
@@ -416,7 +425,16 @@ export default function MedexUid() {
                 </div>
               </div>
             ) : null}
+        <div className="py-2 ml-2 flex">
+          <button
+            onClick={(e) => feedbackSliderHandler(e)}
+            className="underline text-blue-800 mr-2 cursor-pointer"
+          >
+            Give Customer Feedback
+        </button>
+      </div> 
           </div>
+          
         );
       case TabNames.ORDERS:
         return (
@@ -475,6 +493,27 @@ export default function MedexUid() {
                 {/* {(FName + " " + LName) || name} */}
                 {FName ? PTitle + " " + FName + " " + LName : name}
               </dd>
+              <div className="relative flex items-start grid grid-cols-6">
+                {
+                customerType?.map((feedbackType: any) => (
+                  feedbackType?.title === PatientTypeTags.GREEDY ? 
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-8 h-8 mt-1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                    </svg>
+                    :
+                  feedbackType?.title === PatientTypeTags.ARROGANT ?
+                  <div className="flex-shrink-0 flex items-center">
+                  <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/arrogant.png"
+                    alt="AHLL"
+                  />
+                </div>
+                :null
+                ))
+                } 
+              </div>
+            
             </div>
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
@@ -702,6 +741,17 @@ export default function MedexUid() {
           </div>
         </div>
       </div>
+
+      <CustomerFeedbackSlider 
+
+      show={showFeedbackSlider}
+      setShow={setShowFeedbackSlider}
+      fdeFeedback = {fdeFeedback}
+      setFdeFeedback = {setFdeFeedback}
+      medexUser = {medexUser}
+      setMedexUser = {setMedexUser}
+      
+      />
     </div>
   );
 }
