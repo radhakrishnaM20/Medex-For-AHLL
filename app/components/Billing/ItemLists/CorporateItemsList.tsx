@@ -1168,7 +1168,7 @@ const CorporateItemsList = ({
       </div>
       {  ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? 
 
-      <div className="flex flex-col border p-4">
+        <div className="flex flex-col border p-4">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
