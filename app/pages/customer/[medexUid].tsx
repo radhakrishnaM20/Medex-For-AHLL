@@ -18,7 +18,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
-
+import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -101,6 +101,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientDeathButtons, setPatientDeathButtons] = useState([]);
+  const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -291,6 +292,10 @@ export default function MedexUid() {
     console.log(ButtonsFromPreference, `getPatientDeathButtonsFromPreference`);
 
   };
+  const feedbackSliderHandler = (e: any) => {
+    setShowFeedbackSlider(true)
+
+  }
 
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current);
@@ -417,7 +422,16 @@ export default function MedexUid() {
                 </div>
               </div>
             ) : null}
+        <div className="py-2 ml-2 flex">
+          <button
+            onClick={(e) => feedbackSliderHandler(e)}
+            className="underline text-blue-800 mr-2 cursor-pointer"
+          >
+            Give Customer Feedback
+        </button>
+      </div> 
           </div>
+          
         );
       case TabNames.ORDERS:
         return (
@@ -506,7 +520,7 @@ export default function MedexUid() {
               null  
             }
               
-
+ 
 
             </div>
             <div className="sm:col-span-2">
@@ -735,6 +749,10 @@ export default function MedexUid() {
           </div>
         </div>
       </div>
+      <CustomerFeedbackSlider 
+      show={showFeedbackSlider}
+      setShow={setShowFeedbackSlider}
+      />
     </div>
   );
 }
