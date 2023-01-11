@@ -2328,7 +2328,7 @@ const BillActionCenter = ({
               } */}
 
               {ApiData?.status === MedexOrderStatus.CLOSED && !hideBillActions &&
-                ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
+                ApiData?.payments || (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData.status == MedexOrderStatus.CLOSED) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2446,7 +2446,7 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+        <DownloadPopup open={showPopup} setOpen={setShowPopup} ApiData={ApiData}/>
       </div>
       <div>
         <CreditNoteModel

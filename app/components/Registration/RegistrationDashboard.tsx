@@ -187,10 +187,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       accompaniedBy: "",
       policeBatchNumber: "",
       additionalIformation: "",
-      isCustomerDomestic:isCustomerDomestic,
-      isCustomerInternational:isCustomerInternational,
-      isCustomerVip:isCustomerVip,
-      isCustomerMlc:isCustomerMlc,
+      isCustomerDomestic: isCustomerDomestic ,
+      isCustomerInternational:isCustomerInternational ,
+      isCustomerVip:isCustomerVip ,
+      isCustomerMlc:isCustomerMlc ,
       docsForInterationalCustomer:docsUrlForInternationalCustomerType,
       docsForDomesticCustomer:docsUrlForDomesticCustomerType
     };
@@ -2052,8 +2052,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   console.log(dateValue,"date  value data");
   
-    const customerIsInterational = () => {
-      reset({domestic:false})
+    const customerIsInterational = (e: any) => {
+      //reset({domestic:false})
       setIsCustomerDomestic(false);
       setIsCustomerInternational(true); 
       setIsCustomerMlc(false);
@@ -2062,7 +2062,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     }
     const customerIsMlc = () => {
       setIsCustomerMlc(true);
-      setIsCustomerVip(false)
+      //setIsCustomerVip(false)
       setIsCustomerMlc(!isCustomerMlc);
       //setIsCustomerInternational(false); 
       return;
@@ -2070,16 +2070,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     console.log(isCustomerMlc, "isCustomerInternational")
 
     const VipCustomer = () => {
-      setIsCustomerMlc(false);
+      //setIsCustomerMlc(false);
       setIsCustomerVip(true)
     }
 
     const setDomesticCustomerFun = (value:any) =>{
-      reset({domestic:true})
+      //reset({domestic:true})
       console.log(value,'value after domestic')
       setIsCustomerDomestic(true);
       setIsCustomerInternational(false);
-      // setIsCustomerDomestic(!isCustomerDomestic);
+       setIsCustomerDomestic(!isCustomerDomestic);
       // setIsCustomerMlc(false);
     }
 
@@ -2631,6 +2631,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   type="date"
                                   name="dobInEpoch"
                                   id="dateEnd"
+                                  disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -3461,7 +3462,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       id="domestic"
                       name="domestic"
                       type="radio"
-                      onClick={()=>setDomesticCustomerFun(field.value)}
+                      onClick={(e)=>setDomesticCustomerFun(field.value)}
                       value={field.value}
                       checked={isCustomerDomestic}
                       className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
@@ -3479,7 +3480,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         Type of Customer is required
                       </p>
                     )}
-                      <label htmlFor="push-everything" className="ml-4 block text-sm font-medium text-gray-700">
+                      <label htmlFor="domestic" className="ml-4 block text-sm font-medium text-gray-700">
                         Domestic
                       </label>
                 </div>
@@ -3491,7 +3492,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           id="internationalCustomer"
                           name="internationalCustomer"
                           type="radio"
-                          onClick={customerIsInterational}
+                          onClick={(e) => customerIsInterational(e)}
                           value={field.value}
                           checked={isCustomerInternational}
                           className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
@@ -3522,7 +3523,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="mlc"
                             onClick={customerIsMlc}
                             autoComplete="mlc"
-                            checked={isCustomerMlc}
+                            //checked={isCustomerMlc}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="MLC"
                             className="h-3 ml-10 w-3"
@@ -3534,7 +3535,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                         <label
                         htmlFor="mlc"
-                        className="pl-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
                       >
                         MLC
                       </label>
@@ -3549,7 +3550,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="vip"
                             autoComplete="vip"
                             onClick={VipCustomer}
-                            checked={isCustomerVip}
+                           // checked={isCustomerVip}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="vip"
                             className="h-3 w-3"
@@ -3561,7 +3562,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                         <label
                         htmlFor="vip"
-                        className="pl-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
                       >
                         VIP
                       </label>
@@ -3850,14 +3851,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             }
             {isCustomerDomestic ? 
             <>
-            <div className="mt-6 space-y-6 md:col-span-3 ">
+            {/* <div className="mt-6 space-y-6 md:col-span-3 ">
                 <div className="mt-6 ml-4 md:col-span-1 ">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     
                   </div>
                 </div>
-              </div>
-              <div className="md:grid md:grid-cols-3 md:gap-6">
+              </div> */}
+              {/* <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-2 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
@@ -3941,7 +3942,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
             </>  : null
           }
                 </div>
