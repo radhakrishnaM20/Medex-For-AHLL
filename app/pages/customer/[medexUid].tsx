@@ -491,8 +491,7 @@ export default function MedexUid() {
                 {/* {(FName + " " + LName) || name} */}
                 {FName ? PTitle + " " + FName + " " + LName : name}
               </dd>
-              
-            {/* {
+            {
               customerType?.map((feedbackType: any) => (
                 feedbackType?.title === PatientTypeTags.GREEDY ? 
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-6">
@@ -507,15 +506,9 @@ export default function MedexUid() {
                   alt="AHLL"
                 />
               </div>
-              )
-              )
-              )
-            }  */}
-              
-            
-              
- 
-
+              :null
+              ))
+            } 
             </div>
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
