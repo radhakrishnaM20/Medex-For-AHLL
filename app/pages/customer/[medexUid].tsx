@@ -70,6 +70,7 @@ export default function MedexUid() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [fdeFeedback, setFdeFeedback] = useState<any>();
 
   //router check
   const routerNew = useRouter();
@@ -752,6 +753,8 @@ export default function MedexUid() {
       <CustomerFeedbackSlider 
       show={showFeedbackSlider}
       setShow={setShowFeedbackSlider}
+      fdeFeedback = {fdeFeedback}
+      setFdeFeedback = {setFdeFeedback}
       />
     </div>
   );
