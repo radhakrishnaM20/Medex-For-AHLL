@@ -493,7 +493,7 @@ export default function MedexUid() {
                 {/* {(FName + " " + LName) || name} */}
                 {FName ? PTitle + " " + FName + " " + LName : name}
               </dd>
-              <div className="relative flex items-start grid grid-cols-9">
+              <div className="relative flex items-start grid grid-cols-6">
                 {
                 customerType?.map((feedbackType: any) => (
                   feedbackType?.title === PatientTypeTags.GREEDY ? 
@@ -504,7 +504,7 @@ export default function MedexUid() {
                   feedbackType?.title === PatientTypeTags.ARROGANT ?
                   <div className="flex-shrink-0 flex items-center">
                   <img
-                    className="h-8 w-auto"
+                    className="h-8 w-auto px-1"
                     src="/customerType/arrogant.png"
                     alt="AHLL"
                   />

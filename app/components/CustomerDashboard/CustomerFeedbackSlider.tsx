@@ -5,12 +5,14 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import { PatientTypeTags } from "../../models/medexUser";
 import usersService from "../../services/users.service";
-
+import DailogBox from "../Registration/DailogBox";
 export default function CustomerFeedbackSlider(
   { show, setShow, fdeFeedback, setFdeFeedback, medexUser,
     setMedexUser }: any,
  
 ) {
+  const [openDialogbox, setOpenDialogbox] = useState<any>()
+  const [titleDataValue, setTitleDataValue] = useState("")
   const close = () => {
     setShow(false);
   };
@@ -50,6 +52,9 @@ export default function CustomerFeedbackSlider(
   const submitHandler = async (e) => {
     console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser)
+    close();
+    // setOpenDialogbox(true)
+    // setTitleDataValue("Updated Successfully")
   };
 
 
@@ -58,7 +63,8 @@ export default function CustomerFeedbackSlider(
   }, []);
 
   return (
-    <Transition.Root
+    <div>
+       <Transition.Root
       show={show}
       as={Fragment}
       leave="transition ease-in duration-100"
@@ -125,7 +131,7 @@ export default function CustomerFeedbackSlider(
                                   onClick={(e) => checkboxHandler(e, options)}
                                 />
                               </div>
-                              <div className="ml-3 text-xl">
+                              <div className="ml-3 text-l">
                                 <label
                                   htmlFor="greedy"
                                   className="font-medium text-gray-700"
@@ -149,7 +155,7 @@ export default function CustomerFeedbackSlider(
                         onClick={(e) => {
                           submitHandler(e);
                         }}
-                        className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-lg font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       >
                         Submit
                       </button>
@@ -162,5 +168,13 @@ export default function CustomerFeedbackSlider(
         </div>
       </Dialog>
     </Transition.Root>
+    {/* <DailogBox
+    open={openDialogbox}
+    setOpen={setOpenDialogbox}
+    titleDataValue={titleDataValue}
+    
+    /> */}
+    </div>
+   
   );
 }
