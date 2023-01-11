@@ -4,13 +4,13 @@ import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import { PatientTypeTags } from "../../models/medexUser";
+import usersService from "../../services/users.service";
 
-export default function CustomerFeedbackSlider({
-  show,
-  setShow,
-  fdeFeedback,
-  setFdeFeedback,
-}: any) {
+export default function CustomerFeedbackSlider(
+  { show, setShow, fdeFeedback, setFdeFeedback, medexUser,
+    setMedexUser }: any,
+ 
+) {
   const close = () => {
     setShow(false);
   };
@@ -34,23 +34,29 @@ export default function CustomerFeedbackSlider({
 
   const checkboxHandler = (e, options) => {
     console.log(e.target.value, options, "checked value");
-    if(e.target.checked){
-        selectedFeedback.push(options)
-        console.log(options, "feedback")
+    if (e.target.checked) {
+      selectedFeedback.push(options);
+      console.log(options, "feedback");
+    } else {
+      if (selectedFeedback.length > 0) {
+        selectedFeedback.splice(e);
+      }
     }
-    else {
-        if(selectedFeedback.length > 0 ){
-            selectedFeedback.splice(e)
-        }
-    }
-    setFdeFeedback(selectedFeedback)
+    // setFdeFeedback(selectedFeedback);
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
+    setMedexUser(medexUser)
+
   };
 
-  const submitHandler = (e) => {
-    console.log(fdeFeedback, "selected feedback")
+  const submitHandler = async (e) => {
+    console.log(medexUser, "selected feedback");
+    await usersService.addUser(medexUser)
   };
 
-  useEffect(() => {}, []);
+
+  useEffect(() => {
+
+  }, []);
 
   return (
     <Transition.Root
@@ -105,27 +111,27 @@ export default function CustomerFeedbackSlider({
                     <div className="pl-5">
                       <fieldset className="space-y-5">
                         <legend className="sr-only">Notifications</legend>
-                        
+
                         <div className="relative flex items-start grid grid-rows-2">
                           {feedBackOptions.map((options: any) => (
                             <div className="relative flex items-start px-2 py-2">
-                                <div className="flex h-5 items-center">
-                                    <input
-                                    value={options.title}
-                                    id={options.id}
-                                    aria-describedby="greedy-description"
-                                    name={options.title}
-                                    type="checkbox"
-                                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                    onClick={(e) => checkboxHandler(e, options)}
-                                    />
-                                </div>
-                                <div className="ml-3 text-xl">
+                              <div className="flex h-5 items-center">
+                                <input
+                                  value={options.title}
+                                  id={options.id}
+                                  aria-describedby="greedy-description"
+                                  name={options.title}
+                                  type="checkbox"
+                                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                  onClick={(e) => checkboxHandler(e, options)}
+                                />
+                              </div>
+                              <div className="ml-3 text-xl">
                                 <label
-                                    htmlFor="greedy"
-                                    className="font-medium text-gray-700"
+                                  htmlFor="greedy"
+                                  className="font-medium text-gray-700"
                                 >
-                                    {options.title}
+                                  {options.title}
                                 </label>
                                 {/* <p
                                     id="comments-description"
@@ -134,16 +140,16 @@ export default function CustomerFeedbackSlider({
                                     Get notified when someones posts a comment on a
                                     posting.
                                 </p> */}
-                                </div>
-                          </div>
+                              </div>
+                            </div>
                           ))}
                         </div>
                       </fieldset>
                       <button
-                        value = "submit"
-                          onClick={(e) => {
-                            submitHandler(e);
-                          }}
+                        value="submit"
+                        onClick={(e) => {
+                          submitHandler(e);
+                        }}
                         className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-lg font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       >
                         Submit

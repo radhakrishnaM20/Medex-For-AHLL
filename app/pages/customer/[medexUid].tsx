@@ -86,7 +86,7 @@ export default function MedexUid() {
     { name: TabNames.Reports, href: "#", current: false },
   ]);
 
-  const [medexUser, setMedexUser] = useState<MedexUser | null>();
+  const [medexUser, setMedexUser] = useState<any>();
   const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
   // corporate
@@ -750,11 +750,16 @@ export default function MedexUid() {
           </div>
         </div>
       </div>
+
       <CustomerFeedbackSlider 
+
       show={showFeedbackSlider}
       setShow={setShowFeedbackSlider}
       fdeFeedback = {fdeFeedback}
       setFdeFeedback = {setFdeFeedback}
+      medexUser = {medexUser}
+      setMedexUser = {setMedexUser}
+      
       />
     </div>
   );
