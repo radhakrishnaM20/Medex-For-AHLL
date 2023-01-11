@@ -42,7 +42,6 @@ export default function CustomerFeedbackSlider(
         selectedFeedback.splice(e);
       }
     }
-    // setFdeFeedback(selectedFeedback);
     medexUser.appUserInfo.fdeFeedback = selectedFeedback;
     setMedexUser(medexUser)
 
