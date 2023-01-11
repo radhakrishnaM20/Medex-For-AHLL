@@ -20,13 +20,13 @@ export default function CustomerFeedbackSlider(
   let feedBackOptions = [
     {
       id: PatientTypeTags.GREEDY,
-      title: "Greedy",
+      title: PatientTypeTags.GREEDY,
       description: "greedy customer",
       //   current: false, //true
     },
     {
       id: PatientTypeTags.ARROGANT,
-      title: "Arrogant",
+      title: PatientTypeTags.ARROGANT,
       description: "Arrogant customer",
       //   current: false,
     },
