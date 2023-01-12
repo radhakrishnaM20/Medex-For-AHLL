@@ -3251,7 +3251,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                           name="emailId"
                           control={control}
-                          rules={{ required: false }}
+                          rules={{ required: true }}
                         />
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
