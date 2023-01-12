@@ -98,6 +98,7 @@ const BillActionCenter = ({
   approvalsList,
   setApprovalsList,
   hideBillActions,
+  setApprovalHirarchyIdForDiscount
 
 
 }: any) => {
@@ -119,6 +120,7 @@ const BillActionCenter = ({
   const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
     useState(false);
+    const [cancellationDays, setCancellationDays] = useState<any>();
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [estimateData, setEstimateData] = useState<any>("");
   const [customPriceRemarks, setCustomPriceRemarks] = useState("");
@@ -138,6 +140,19 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+  const getCancellationDateFun = async () => {
+    const getCancellationDate : any = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.ORDER_CANCEL_ALLOWED_DAYS
+    );
+    setCancellationDays(getCancellationDate?.preferenceInfo?.numberOfDays);
+    console.log(
+      getCancellationDate?.preferenceInfo?.numberOfDays,
+      "getCancellationDate card info for consultation"
+    );
+    };
+
+    console.log(cancellationDays, "cancellationDays card info for consultation")
+
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
 
@@ -149,7 +164,7 @@ const BillActionCenter = ({
     let todayDate = new Date().getDate();
     console.log(todayDate, "todayDatetodayDate");
 
-    if (todayDate - dt > 15) {
+    if (todayDate - dt > cancellationDays) {
       setAlertMessage("Can not cancel this bill");
       setAlertMessageStatus(true);
       return;
@@ -281,6 +296,7 @@ const BillActionCenter = ({
     }
     data();
     creditNoteData();
+    getCancellationDateFun();
   }, [router?.query?.orderId]);
 
   const PrintEstimateFun = () => {
@@ -427,7 +443,7 @@ const BillActionCenter = ({
       ApiData.cancelInfo = cancelInfo;
       ApiData.amountPaid = paidAmount / 100;
     }
-    console.log(ApiData, "ApiData while cancelled");
+    
 
     const orderSchema = {
       ApiData,
@@ -551,29 +567,7 @@ const BillActionCenter = ({
           </tr>
         </tbody>
     </table>
-    <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-              {{/each}}
-              
-          </tbody>
-      </table>
+    
       <h5 style="font-size:16px">Cancellation Requested:</h5>
       <table style="width: 100%;">
           <thead>
@@ -650,6 +644,30 @@ const BillActionCenter = ({
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}</td>
           </tr>
         </tbody>
+      </table>
+      <h5 style="font-size:16px">Approval Information:</h5>
+      <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+              {{/each}}
+              
+          </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
@@ -768,29 +786,7 @@ const BillActionCenter = ({
           </tr>
         </tbody>
       </table>
-      <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLogList}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+      
         
         <h5 style="font-size:16px">Cancellation Requested:</h5>
         <table style="width: 100%;">
@@ -869,6 +865,30 @@ const BillActionCenter = ({
             </tr>
            </tbody>
         </table>
+        <h5 style="font-size:16px">Approval Information:</h5>
+        <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLogList}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+                          {{/each}}
+              
+          </tbody>
+      </table>
         <div style="float: right; margin-right:10px; margin-top:20px">
         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
          border: none;
@@ -986,29 +1006,7 @@ const BillActionCenter = ({
             </tr>
           </tbody>
         </table>
-        <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+        
          
           <h5 style="font-size:16px">Cancellation Requested:</h5>
           <table style="width: 100%;">
@@ -1080,6 +1078,30 @@ const BillActionCenter = ({
             </tr>
           </tbody>
           </table>
+          <h5 style="font-size:16px">Approval Information:</h5>
+          <table style="width: 100%;">
+          <thead>
+              <tr>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                 
+              </tr>
+          </thead>
+          <tbody>
+                        {{#each approvalLog}}
+
+              <tr>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                 </tr>
+                          {{/each}}
+              
+          </tbody>
+      </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
@@ -1145,14 +1167,9 @@ const BillActionCenter = ({
       },
     };
 
-    if(approvalLogList.length >  0 ){
-      approvalLogList.map((item:any)=> {
-        data.approvalLog.push(item)
-      })
-    }
-    console.log("ApiDatalineItems", ApiData)
-    if (ApiData?.lineItems.length > 0) {
-      ApiData?.lineItems?.map((lineItemsData: any) => {
+    console.log("mmmmmmm1", ApiData?.lineItems )
+     if (tableItemData?.length > 0) {
+      tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
           data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
@@ -1161,6 +1178,15 @@ const BillActionCenter = ({
       });
     }
 
+    if(approvalLogList.length >  0 ){
+      approvalLogList.map((item:any)=> {
+        data.approvalLog.push(item)
+      })
+    }
+    console.log(data, "checkkkk56765")
+    console.log(ApiData, "checkdataa")
+
+   
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
       template = Handlebars.compile(retailSource);
@@ -1170,26 +1196,42 @@ const BillActionCenter = ({
       template = Handlebars.compile(customSource);
     }
 
-    console.log(data, "checkkkk56765")
 
     let finalTemplateData: any = template(data);
 
     console.log("ordersTemplate", finalTemplateData)
+    console.log("ordersTemplate22", String(finalTemplateData))
+
+    // let emailBody = {
+    //   emails: [
+    //     {
+    //       userReferenceId: ApiData?.customerInfo?.medexUID,
+    //       templateId: "ahll_order_cancellation_approval",
+    //       email: currentApprover?.email,
+    //       subject: "Order cancellation approval requested",
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+    // await communicationService.sendEmail(emailBody).then((res: any) => {
+    //   console.log(finalTemplateData, res, "ResponseMail");
+    // });
 
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUID,
-          templateId: "ahll_order_cancellation_approval",
+          templateId: "email_trigger",
           email: currentApprover?.email,
           subject: "Order cancellation approval requested",
-          content: String(finalTemplateData),
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(finalTemplateData, res, "ResponseMail");
-    });
+
+    await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
+
   };
 
   const handleChange = async (e: any) => {
@@ -1238,6 +1280,7 @@ const BillActionCenter = ({
               currentAuthorityApprover=authorityInfo
             }
           })
+          setApprovalsList(res.data.list)
           createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
         })
 
@@ -1256,6 +1299,7 @@ const BillActionCenter = ({
     }
     console.log("comming in create approval",approvalLogBody,ApiData?.orderId)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
   }
@@ -1314,14 +1358,6 @@ const BillActionCenter = ({
    
           var source = `<!DOCTYPE html>
           <html>
-            <script>
-                function approve(url) {
-                    window.open(url);
-                }
-                function reject(url) {
-                    window.open(url);
-                }
-            </script>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
@@ -1393,29 +1429,7 @@ const BillActionCenter = ({
                       </tr>
                     </tbody>
                   </table>
-                  <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-      </table>
+         
                     <table style="margin-top:20px; width: 100%; ">
                         <thead>
                             <tr>
@@ -1457,6 +1471,30 @@ const BillActionCenter = ({
                             </tr>
                           </tbody>
                         </table>
+                        <h5 style="font-size:16px">Approval Information:</h5>
+                        <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                                      {{#each approvalLog}}
+              
+                            <tr>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                               </tr>
+                                        {{/each}}
+                            
+                        </tbody>
+                    </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
                      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved' text="Approve" style="background-color: #4caf50;
                      border: none;
@@ -1546,20 +1584,39 @@ const BillActionCenter = ({
           let finalTemplateData: any = template(data);
 
           console.log("emitemplatte", finalTemplateData)
+          console.log("emi string", typeof(finalTemplateData))
+
+          // let emailBody = {
+          //   emails: [
+          //     {
+          //       userReferenceId: ApiData?.customerInfo?.medexUID,
+          //       templateId: "ahll_discount_approval",
+          //       email: approverEmailId,
+          //       subject: "Sample Email",
+          //       content: String(finalTemplateData),
+          //     },
+          //   ],
+          // };
+          // console.log(emailBody,data, "emi approval email")
+          // await communicationService.sendEmail(emailBody);
 
           let emailBody = {
             emails: [
               {
-                userReferenceId: ApiData?.customerInfo?.medexUID,
-                templateId: "ahll_discount_approval",
+                templateId: "email_trigger",
                 email: approverEmailId,
-                subject: "Sample Email",
-                content: String(finalTemplateData),
+                subject: "EMI email approval",
+                // content: String(finalTemplateData),
+                templateData: finalTemplateData,
+
               },
             ],
           };
-          console.log(emailBody,data, "emi approval email")
-          await communicationService.sendEmail(emailBody);
+
+          await ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+            console.log(res, emailBody.emails, "emi email response")
+          })
+
           setOpen(true);
           setOpenCancelRemarks(false);
           setOpenEmiDialog(false);
@@ -1648,9 +1705,6 @@ const BillActionCenter = ({
     setShowPopup(true);
   };
 
-  // useEffect(()=> {
-  //   var windowUrl = window.open(`https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`);
-  // },[])
 
   const printInvoiceFun = async () => {
     windowUrl = window.open(
@@ -1660,9 +1714,6 @@ const BillActionCenter = ({
     // window.print()
     //windowUrl?.print();
   };
-  // useEffect(() => {
-  //   windowUrl?.print();
-  // },printInvoicePdf)
 
   const printCreditNote = () => {
     window.open(
@@ -2319,7 +2370,7 @@ const BillActionCenter = ({
               } */}
 
               {ApiData?.status === MedexOrderStatus.CLOSED && !hideBillActions &&
-                ApiData?.payments || ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? (
+                ApiData?.payments || (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData.status == MedexOrderStatus.CLOSED) ? (
                 <div className="flex-auto flex gap-x-1 items-center justify-end">
                   {showPrintInvoice ? (
                     <button
@@ -2437,7 +2488,7 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <DownloadPopup open={showPopup} setOpen={setShowPopup} />
+        <DownloadPopup open={showPopup} setOpen={setShowPopup} ApiData={ApiData}/>
       </div>
       <div>
         <CreditNoteModel

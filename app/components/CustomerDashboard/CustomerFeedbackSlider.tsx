@@ -1,0 +1,180 @@
+//@ts-nocheck
+/* This example requires Tailwind CSS v2.0+ */
+import { Fragment, useEffect, useState } from "react";
+import { Dialog, Transition } from "@headlessui/react";
+import { XIcon } from "@heroicons/react/outline";
+import { PatientTypeTags } from "../../models/medexUser";
+import usersService from "../../services/users.service";
+import DailogBox from "../Registration/DailogBox";
+export default function CustomerFeedbackSlider(
+  { show, setShow, fdeFeedback, setFdeFeedback, medexUser,
+    setMedexUser }: any,
+ 
+) {
+  const [openDialogbox, setOpenDialogbox] = useState<any>()
+  const [titleDataValue, setTitleDataValue] = useState("")
+  const close = () => {
+    setShow(false);
+  };
+
+  let selectedFeedback = [];
+
+  let feedBackOptions = [
+    {
+      id: PatientTypeTags.GREEDY,
+      title: PatientTypeTags.GREEDY,
+      description: "greedy customer",
+      //   current: false, //true
+    },
+    {
+      id: PatientTypeTags.ARROGANT,
+      title: PatientTypeTags.ARROGANT,
+      description: "Arrogant customer",
+      //   current: false,
+    },
+  ];
+
+  const checkboxHandler = (e, options) => {
+    console.log(e.target.value, options, "checked value");
+    if (e.target.checked) {
+      selectedFeedback.push(options);
+      console.log(options, "feedback");
+    } else {
+      if (selectedFeedback.length > 0) {
+        selectedFeedback.splice(e);
+      }
+    }
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
+    setMedexUser(medexUser)
+
+  };
+
+  const submitHandler = async (e) => {
+    console.log(medexUser, "selected feedback");
+    await usersService.addUser(medexUser)
+    close();
+    // setOpenDialogbox(true)
+    // setTitleDataValue("Updated Successfully")
+  };
+
+
+  useEffect(() => {
+
+  }, []);
+
+  return (
+    <div>
+       <Transition.Root
+      show={show}
+      as={Fragment}
+      leave="transition ease-in duration-100"
+      leaveFrom="opacity-100"
+      leaveTo="opacity-0"
+    >
+      <Dialog
+        as="div"
+        className="relative z-10"
+        onClose={() => {
+          close();
+        }}
+      >
+        <div className="fixed inset-0" />
+
+        <div className="fixed inset-0 overflow-hidden">
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full rounded-lg pl-10">
+              <Transition.Child
+                as={Fragment}
+                enter="transform transition ease-in-out duration-500 sm:duration-700"
+                enterFrom="translate-x-full"
+                enterTo="translate-x-0"
+                leave="transform transition ease-in-out duration-500 sm:duration-700"
+                leaveFrom="translate-x-0"
+                leaveTo="translate-x-full"
+              >
+                <Dialog.Panel className="pointer-events-auto w-screen max-w-xl ">
+                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
+                    <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
+                      <div className="flex items-center justify-between">
+                        <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
+                          <h3 className="text-lg leading-6 font-medium text-gray-900">
+                            Customer Feedback
+                          </h3>
+                        </Dialog.Title>
+                        <div className="ml-3 flex h-7 items-center">
+                          <button
+                            type="button"
+                            className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            onClick={() => close()}
+                          >
+                            <span className="sr-only">Close panel</span>
+                            <XIcon className="h-6 w-6" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="pl-5">
+                      <fieldset className="space-y-5">
+                        <legend className="sr-only">Notifications</legend>
+
+                        <div className="relative flex items-start grid grid-rows-2">
+                          {feedBackOptions.map((options: any) => (
+                            <div className="relative flex items-start px-2 py-2">
+                              <div className="flex h-5 items-center">
+                                <input
+                                  value={options.title}
+                                  id={options.id}
+                                  aria-describedby="greedy-description"
+                                  name={options.title}
+                                  type="checkbox"
+                                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                  onClick={(e) => checkboxHandler(e, options)}
+                                />
+                              </div>
+                              <div className="ml-3 text-l">
+                                <label
+                                  htmlFor="greedy"
+                                  className="font-medium text-gray-700"
+                                >
+                                  {options.title}
+                                </label>
+                                {/* <p
+                                    id="comments-description"
+                                    className="text-gray-500"
+                                >
+                                    Get notified when someones posts a comment on a
+                                    posting.
+                                </p> */}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <button
+                        value="submit"
+                        onClick={(e) => {
+                          submitHandler(e);
+                        }}
+                        className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </div>
+      </Dialog>
+    </Transition.Root>
+    {/* <DailogBox
+    open={openDialogbox}
+    setOpen={setOpenDialogbox}
+    titleDataValue={titleDataValue}
+    
+    /> */}
+    </div>
+   
+  );
+}

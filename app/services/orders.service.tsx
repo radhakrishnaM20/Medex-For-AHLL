@@ -228,6 +228,14 @@ class OrdersService {
     });
   }
 
+  approvalEmailTriggering(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.emails.triggerApprovalEmail}`,
+      data
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

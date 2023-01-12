@@ -49,6 +49,7 @@ import usersService from "../../services/users.service";
 import ratecardService from "../../services/ratecards.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillAddDoctors from '../../components/Billing/BillAddDoctors';
+import { PatientTypeTags } from "../../models/medexUser";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -110,6 +111,7 @@ const RetailBill = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState([]);
   const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDisocunt]=useState(false)
+  const [approvalHierarchyIdForDiscount,setApprovalHirarchyIdForDiscount]=useState("")
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -134,7 +136,7 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder, `medexOrdermedexOrder`);
+        console.log(medexOrder, `medexOrdermedexOrder222`);
         apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
@@ -145,7 +147,7 @@ const RetailBill = () => {
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.customerInfo.medexUID;
-        apiSchemaFormat.customerInfo.appUserId =
+        apiSchemaFormat.customerInfo.appUserId = 
           medexOrder?.customerInfo?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
           medexOrder?.customerInfo?.appUserDisplayId;
@@ -158,6 +160,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -260,6 +263,7 @@ const RetailBill = () => {
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
+        console.log(medexOrder, "user while billing")
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -353,6 +357,8 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
           medexOrder?.appUserInfo?.mobileNumber;
+        // apiSchemaFormat.customerInfo.fdeFeedback =
+        //   medexOrder?.appUserInfo?.fdeFeedback;
         apiSchemaFormat.customerInfo.email =
           getLead?.data?.lead?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
@@ -579,6 +585,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback
 
         apiSchemaFormat.discountInfo = {};
 
@@ -647,7 +654,7 @@ const RetailBill = () => {
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
-          apiSchemaData,
+          apiSchemaData, 
           medexOrder,
           tableItemData,
           "apiSchemaFormat-apiSchemaData"
@@ -724,6 +731,7 @@ const RetailBill = () => {
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
   const sendingOrderIdToTemplateHandler = async () => {
+    console.log(approvalHierarchyIdForDiscount,'approvalHierarchyIdForDiscount')
     let approverEmailId = "";
     let approvalLogList: any;
 
@@ -739,6 +747,7 @@ const RetailBill = () => {
             approverEmailId = authorityInfo.email;
           }
         });
+       approvalLogList= res.data.list
       });
     setSendingOrderIdForTemplate(false);
     const source = `
@@ -755,28 +764,28 @@ const RetailBill = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <body>
    <div style="float: right; margin-right:10px; margin-top:20px">
-    <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
-      border: none;
-      color: white;
-      padding: 10px 25px;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 16px;
-      border-radius: 10px;
-      margin: 4px 2px;
-      cursor: pointer;">Approve</a>
-      <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
-       border: none;
-       color: white;
-       padding: 10px 25px;
-       text-align: center;
-       text-decoration: none;
-       display: inline-block;
-       font-size: 16px;
-       border-radius: 10px;
-       margin: 4px 2px;
-       cursor: pointer;">Reject</a>
+   <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+   border: none;
+    color: white;
+    padding: 10px 25px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    border-radius: 10px;
+    margin: 4px 2px;
+    cursor: pointer;">Approve</a>
+    <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+    border: none;
+     color: white;
+     padding: 10px 25px;
+     text-align: center;
+     text-decoration: none;
+     display: inline-block;
+     font-size: 16px;
+     border-radius: 10px;
+     margin: 4px 2px;
+     cursor: pointer;">Reject</a>
       </div>
     <p style="font-size: 20px;">Dear Authoriser, Discount approval is required for the following order. Kindly do the needful.</p>
     <br />
@@ -868,28 +877,28 @@ const RetailBill = () => {
         </tbody>
       </table
         <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #4caf50;
-            border: none;
-            color: white;
-            padding: 10px 25px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            border-radius: 10px;
-            margin: 4px 2px;
-            cursor: pointer;">Approve</a>
-            <a href='${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?orderId={{orderInfo.orderID}}&emailId=email' text="Approve" style="background-color: #f44336;
-             border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Approve</a>
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+         border: none;
+          color: white;
+          padding: 10px 25px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 16px;
+          border-radius: 10px;
+          margin: 4px 2px;
+          cursor: pointer;">Reject</a>
     </div>
    </body>
 
@@ -907,6 +916,8 @@ const RetailBill = () => {
       customerEmail: apiSchemaData?.customerInfo?.email,
       customerAdress: apiSchemaData?.customerInfo?.address,
       email: approverEmailId,
+      approvalHierarchyId: approvalHierarchyIdForDiscount,
+      approvalLog : approvalLogList,
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
@@ -974,7 +985,7 @@ const RetailBill = () => {
       emails: [
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-          templateId: "ahll_order_cancellation_approval",
+          templateId: "ahll_discount_approval",
           email: approverEmailId,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
@@ -1551,10 +1562,11 @@ const RetailBill = () => {
   };
 
   useEffect(() => {
-    if (sendingOrderIdFortemplate && (orderId || router?.query?.orderId)) {
+
+    if (sendingOrderIdFortemplate && (orderId || router?.query?.orderId ) && approvalHierarchyIdForDiscount) {
       sendingOrderIdToTemplateHandler();
     }
-  }, [updateHandler, orderId, router]);
+  }, [updateHandler, orderId, router,approvalHierarchyIdForDiscount]);
 
   useEffect(() => {
     getData();
@@ -2285,6 +2297,7 @@ const RetailBill = () => {
     }
     console.log("comming in create approval",approvalLogBody)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
   }
@@ -2386,6 +2399,7 @@ const RetailBill = () => {
             setInvoiceApiData={setInvoiceApiData}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            setApprovalHirarchyIdForDiscount={setApprovalHirarchyIdForDiscount}
           />
           {loading ? <Loader /> : null}
         </div>

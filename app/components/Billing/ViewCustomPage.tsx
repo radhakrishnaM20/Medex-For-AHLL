@@ -606,29 +606,7 @@ const ViewCustomPage = () => {
                  <p>: {{orderInfo.customPriceRemarks}} </p>
                 </div>
               </div> 
-              <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                 
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                 </tr>
-                          {{/each}}
-              
-          </tbody>
-          </table> 
+         
               
               <table style="width:100%; margin-top:20px;">
                   <thead>
@@ -660,6 +638,30 @@ const ViewCustomPage = () => {
                 <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">Total Amount</div>
                 <div style="padding:5px 0 5px 10px;width: 50%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
               </div>
+              <h5 style="font-size:16px">Approval Information:</h5>
+              <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                     
+                  </tr>
+              </thead>
+              <tbody>
+                            {{#each approvalLog}}
+    
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                     </tr>
+                              {{/each}}
+                  
+              </tbody>
+              </table> 
           <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
           border: none;
@@ -743,18 +745,34 @@ const ViewCustomPage = () => {
           let finalTemplateData: any = template(data);
 
           console.log(finalTemplateData, "customTemplate")
+          // let emailBody = {
+          //   emails: [
+          //     {
+          //       userReferenceId: apiSchemaData?.customerInfo?.medexUID,
+          //       templateId: "ahll_order_cancellation_approval",
+          //       email: approverEmailId,
+          //       subject: "Approve custom order",
+          //       content: String(finalTemplateData),
+          //     },
+          //   ],
+          // };
+          //  communicationService.sendEmail(emailBody);
+
           let emailBody = {
             emails: [
               {
-                userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-                templateId: "ahll_order_cancellation_approval",
+                templateId: "email_trigger",
                 email: approverEmailId,
                 subject: "Approve custom order",
-                content: String(finalTemplateData),
+                templateData: String(finalTemplateData),
               },
             ],
           };
-           communicationService.sendEmail(emailBody);
+
+          ordersService.approvalEmailTriggering(emailBody.emails).then((res: any) => {
+            console.log(res,emailBody.emails, "custom orders approval mail triggered")
+          })
+
         }
         )
 
