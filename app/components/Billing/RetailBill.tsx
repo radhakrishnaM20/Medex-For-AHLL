@@ -109,6 +109,7 @@ const RetailBill = () => {
   const [invoiceApiData, setInvoiceApiData] = useState<any>();
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState([]);
+  const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDisocunt]=useState(false)
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -1572,6 +1573,22 @@ const RetailBill = () => {
 
   const applyDiscount = (item: any) => {
     let isAvailableDiscountItems = false;
+    let isTableItemDataEmpty=false
+
+    if(tableItemData.length==0){
+      isTableItemDataEmpty=true
+    }
+    
+    if(isTableItemDataEmpty){
+      setAlertMessageForDisocunt(
+        "Please add items "
+      );
+      setAlertMessageStatusForDisocunt(true);
+      document.getElementsByName("randomComboBoxUnique")[0].value = "";
+      return;
+    }
+
+
 
     tableItemData?.map((items) => {
       console.log(items, "items in apply discount");
@@ -1580,6 +1597,38 @@ const RetailBill = () => {
         isAvailableDiscountItems = true;
       }
     });
+
+    if(item.planCategory=="DISCRETIONARY_DISCOUNT"){
+      let tempTotalAfterDiscount=apiSchemaData?.totalAfterDiscount
+      apiSchemaData.discountInfo = {
+        planId: item?.planId,
+        planCategory: item?.planCategory,
+        planName: item?.planName,
+        discountInfo: {
+          discountType: item?.discountInfo?.discountType,
+          discountValue: item?.discountInfo?.discountValue,
+        },
+        isApprovalRequired: item?.isApprovalRequired,
+        isDocumentsRequired: item?.isDocumentsRequired,
+      };
+      setDiscountInfo(item);
+      setIsSelectedDiscretionaryDisocunt(true)
+      
+      if(item.discountInfo.discountType===DiscountType.PERCENTAGE){
+        tempTotalAfterDiscount=apiSchemaData.totalAfterDiscount- (apiSchemaData.totalAfterDiscount*item.discountInfo.discountValue/100)
+      }
+      if(item.discountInfo.discountType===DiscountType.RUPEE){
+        tempTotalAfterDiscount=apiSchemaData.totalAfterDiscount-item.discountInfo.discountValue
+      }
+      apiSchemaData.totalAfterDiscount=Math.round(tempTotalAfterDiscount)
+      apiSchemaData.customerToPay=Math.round(tempTotalAfterDiscount)
+      setApiSchemaData(apiSchemaData)
+
+      console.log(apiSchemaData,tempTotalAfterDiscount,'temp api schema data')
+      return;
+    }
+
+    console.log(apiSchemaData,'api schema after ')
 
     if (isAvailableDiscountItems === false) {
       setAlertMessageForDisocunt(
@@ -1699,6 +1748,8 @@ const RetailBill = () => {
 
     setApiSchemaData(apiSchemaData);
   };
+
+
 
   console.log(apiSchemaData, "SchemaDataApi");
   const approveDiscount = () => {
@@ -2092,8 +2143,15 @@ const RetailBill = () => {
       //   remarks: "string",
       // };
       setConsultationData({});
-
-      if (
+      console.log(apiSchemaData?.discountInfo?.planId&& apiSchemaData?.discountInfo?.planCategory=="DISCRETIONARY_DISCOUNT",'checking status"');
+      
+      if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory=="DISCRETIONARY_DISCOUNT"){
+        apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
+        apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
+        setApiSchemaData(apiSchemaData);
+        tableItemData.push(lineItemsSchema);
+        alert('comming in condition')
+      }else if (
         apiSchemaData?.discountInfo?.planId ||
         (apiSchemaData?.discountInfo?.planId &&
           apiSchemaData?.discountInfo?.discountInfo?.discountType ==
@@ -2139,7 +2197,7 @@ const RetailBill = () => {
         "discount info passing from line items"
       );
 
-      if (
+  if (
         apiSchemaData?.discountInfo?.planId &&
         apiSchemaData?.discountInfo?.discountStatus == !DiscountStatus.rejected
       ) {
@@ -2445,6 +2503,7 @@ const RetailBill = () => {
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
             updateHandler={updateHandler}
+            isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
           />
 
 
