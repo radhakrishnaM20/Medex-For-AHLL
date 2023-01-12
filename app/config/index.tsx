@@ -91,8 +91,8 @@ class CONFIG {
 
   orders() {
     return {
-       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //  url: "http://localhost:3002",
+      //  url: process.env.NEXT_PUBLIC_ORDERS_URI,
+       url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -133,7 +133,8 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
-          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer",
+          cashRestrictByPatientId:'orders/cashRestrictByPatientId'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -167,6 +168,7 @@ class CONFIG {
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
+          cashRestrictByDepositId:'deposits/cashRestrictByDepositId',
         },
         walletApi: {
           createWallet: "wallet/create",

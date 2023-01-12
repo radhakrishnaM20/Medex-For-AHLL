@@ -82,6 +82,13 @@ class DepositService {
   successCallback() {
     return `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.successCallBackByCheckoutId}`
   }
+  cashRestrictByDepositId(depositid: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.cashRestrictByDepositId}/${depositid}`,
+    });
+
+  }
 }
 
 const depositservice = new DepositService();
