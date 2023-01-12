@@ -2,6 +2,7 @@
 import React from "react";
 import { useState, useEffect } from "react";
 import {
+  ApprovalType,
   DiscountStatus,
   DiscountType,
   MedexOrderStatus,
@@ -43,7 +44,8 @@ function ApplyDiscount({
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
   const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDiscount]=useState(false)
-
+  const [discretionaryDiscountApprovers,setDiscretionaryDiscountApprovers]=useState([])
+  
   const discretionaryDiscount = [
     {
       clientId: "a20c97a2-1da4-4a3b-98e5-3cca6058f18c",
@@ -66,11 +68,11 @@ function ApplyDiscount({
     },
   ];
 
-  const discretionaryDiscountApprovers=
-  [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
-   {name:'Ravi',email:"ravi@gmail.com"},
-   {name:'RK',email:"radhaKrishna@gmail.com"}
-  ]
+  // const discretionaryDiscountApprovers=
+  // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
+  //  {name:'Ravi',email:"ravi@gmail.com"},
+  //  {name:'RK',email:"radhaKrishna@gmail.com"}
+  // ]
 
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
       console.log(item,'selected discretionary discount approver')
@@ -240,6 +242,9 @@ function ApplyDiscount({
   const getDiscountPlan=async(item:any)=>{
     setIsSelectedDiscretionaryDiscount(false)
     if(item.planCategory=="DISCRETIONARY_DISCOUNT"){
+      const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
+      console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
+      setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)
       applyDiscount(item)
       setIsSelectedDiscretionaryDiscount(true)
       return
@@ -293,7 +298,6 @@ function ApplyDiscount({
                 Clear Discount
               </p>
             ) : null}
-
             <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&

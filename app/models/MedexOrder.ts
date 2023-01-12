@@ -31,6 +31,7 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval'
+  static DISCRETIONARY_DISCOUNT='discretionary_10_approval'
 }
 
 export class ApprovalStatus {

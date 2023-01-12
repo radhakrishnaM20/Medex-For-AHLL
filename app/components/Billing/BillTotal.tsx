@@ -698,6 +698,9 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+                  {console.log(totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount ?Math.round(totalAfterDiscount):
+                  apiSchemaData?.totalAfterDiscount,apiSchemaData?.totalAfterDiscount,apiSchemaData
+                  ,'totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount')}
                   {totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount
                     ? Math.round(totalAfterDiscount)
                     :apiSchemaData?.totalAfterDiscount?
