@@ -21,6 +21,15 @@ export class MedexUser{
     additionalInfo?: any;  //{docEngageId: string}
 }
 
+export class PatientTypeTags{
+    static DOMESTIC='domestic';
+    static INTERNATIONAL='international';
+    static ARROGANT='arrogant';
+    static GREEDY = 'greedy';
+    static MLC='mlc';
+    static VIP='vip';
+}
+
 
 class DeactivateType {
     static DEATH = "DEATH";

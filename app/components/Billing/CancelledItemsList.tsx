@@ -12,8 +12,10 @@ import { useAppSelector } from "../../redux/hooks";
 import iamService from "../../services/iam.service";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import { Sku_Type } from "../../models/MedexSku";
+import ordersService from "../../services/orders.service";
 
 
+ 
 let corpTaxAmountSum = 0;
 
 
@@ -42,6 +44,7 @@ const CancelledItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const openTaxModal = () => {
     setopen(true);
@@ -422,7 +425,12 @@ console.log(cancelledItems,`cancelledItems123`)
     setShow(true);
     setSliderInclusions(contest);
   };
-  const showTrackApprovalsSlider = (e: any) => {
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders in cacellation")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
     setShowApprovalsSlider(true);
   };
   return (
@@ -431,7 +439,7 @@ console.log(cancelledItems,`cancelledItems123`)
       <div className="px-1 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
-              className="underline text-blue-800 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-2 cursor-pointer pt-2"
             >
               Track Approval
             </button>
@@ -1212,6 +1220,7 @@ console.log(cancelledItems,`cancelledItems123`)
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
+        approvalListOrders = {approvalListOrders}
       />
     </>
   );

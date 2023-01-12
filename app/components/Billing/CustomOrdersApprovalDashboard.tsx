@@ -1,5 +1,5 @@
 import ordersService from "../../services/orders.service";
-import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
@@ -20,12 +20,18 @@ const CustomOrdersApproval = () => {
   const getOrdersData = async () => {
     setLoading(true);
 
-    const customOrdersToBeApproved: any = await ordersService.getOrderByStatus(
-      MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setGetOrders(customOrdersToBeApproved.data.ahllOrder);
-    setOrderDataByFilter(customOrdersToBeApproved.data.ahllOrder)
+    // const customOrdersToBeApproved: any = await ordersService.getOrderByStatus(
+    //   MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    // );
+    // setGetOrders(customOrdersToBeApproved.data.ahllOrder);
+    // setOrderDataByFilter(customOrdersToBeApproved.data.ahllOrder)
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.CUSTOM_APPROVAL).then((list) => {
+      console.log("customApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
+
     setLoading(false);
   };
 

@@ -172,7 +172,7 @@ const BillAddDoctors = ({
           <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
             Search Doctor
           </h3>
-          <div className="col-span-3 pl-4 w-full items-center flex justify-between sm:grid-cols-3">
+          <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
               className=" w-96 "
               as="div"

@@ -15,6 +15,9 @@ import { dateNew } from "./ReUsableFunctions";
 import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType, medexOrderTypeDisplayName } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
+import "antd/dist/antd.css";
+import { DatePicker, Button } from "antd";
+const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
@@ -25,6 +28,11 @@ function OpenBill() {
     billStatus = MedexOrderStatus.OPEN;
   }
 
+  // Default date range - Last week
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(0, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -41,6 +49,14 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   const [state, setState] = useState([
     {
@@ -74,11 +90,11 @@ function OpenBill() {
     let fromUnix;
     let passingToDate;
     let toUnix;
-    fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+    fromUnix = moment(fromDateFilter).unix();
     if (!fromUnix) {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+      fromUnix = moment(fromDateFilter).unix();
 
 
     } else {
@@ -96,8 +112,8 @@ function OpenBill() {
     );
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      fromUnix,
-      toUnix
+      dateFilters?.from,
+      dateFilters?.to
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -137,18 +153,17 @@ function OpenBill() {
 
   useEffect(() => {
     if (
-      fromDateFilter && toDateFilter && loggedInUser?.facilites?.facilityId
+      dateFilters  && loggedInUser?.facilites?.facilityId
         ? loggedInUser?.facilites?.facilityId
         : loggedInUser?.decodedTokenInfo?.facility?.facilityId
     ) {
-      getData(fromDateFilter, toDateFilter);
+      getData(dateFilters);
     }
   }, [
     loggedInUser?.facilites?.facilityId
       ? loggedInUser?.facilites?.facilityId
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    fromDateFilter,
-    toDateFilter,
+      dateFilters
   ]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
@@ -260,17 +275,102 @@ function OpenBill() {
   };
   console.log(currentPost, "all data");
 
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  // dates -> [Moment, Moment],  dateStrings: [string, string]
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
   return (
     <>
-      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        <div className="p-4 bg-primary-150">
+      <div className="-mt-6 h-screen">
+        <div className="p-4 pt-8 bg-surface m-2 pb-10">
           <div className="flex">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
-              <label className="block ml-1 text-secondary-700 text-sm font-bold mb-2">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-              <div className="datepicker relative form-floating mb-3 xl:w-64 flex">
-                <input
+              
+              <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+                {/* <input
                   type="text"
                   onClick={() => setDisplayDatePicker(true)}
                   value={fromDateFilter + " - " + toDateFilter}
@@ -289,10 +389,10 @@ function OpenBill() {
                   >
                     <path d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                ) : null}
-              </div>
+                ) : null} */}
+              
 
-              {displayDatePicker ? (
+              {/* {displayDatePicker ? (
                 <div className="absolute z-10 shadow-lg">
                   <DateRangePicker
                     onChange={(item) => getFromDate(item)}
@@ -303,7 +403,7 @@ function OpenBill() {
                     direction="horizontal"
                   />
                 </div>
-              ) : null}
+              ) : null} */}
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">

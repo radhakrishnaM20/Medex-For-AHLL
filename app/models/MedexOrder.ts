@@ -25,18 +25,18 @@ export class MedexOrderStatus {
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
 }
 
-export enum ApprovalType {
-  ORDERS_APPROVAL = 'orders_approval',
-  EMI_APPROVAL = 'emi_approval',
-  DISCOUNT_APPROVAL = 'discount_approval',
-  DEPOSIT_APPROVAL = 'deposit_approval',
-  CUSTOM_APPROVAL = 'custom_approval'
+export class ApprovalType {
+  static ORDERS_APPROVAL = 'orders_approval';
+  static EMI_APPROVAL = 'emi_approval';
+  static DISCOUNT_APPROVAL = 'discount_approval';
+  static DEPOSIT_APPROVAL = 'deposit_approval';
+  static CUSTOM_APPROVAL = 'custom_approval'
 }
 
-export enum ApprovalStatus {
-   APPROVED = "Approved",
-   REJECTED = "Rejected",
-   PENDING = "Pending",
+export class ApprovalStatus {
+  static APPROVED = "Approved";
+  static REJECTED = "Rejected";
+  static PENDING = "Pending";
 
 }
 export class MedexOrdertransactionType {
@@ -110,6 +110,15 @@ export class DiscountStatus {
 export class ConsultationVisitType {
   static NewVisit = "newVisit";
   static ReviewVisit = "reviewVisit";
+}
+export class ahllServiceTypes{
+  static AHLL_LAB_TEST_SAMPLE_COLLECTION = 'AHLL_LAB_TEST_SAMPLE_COLLECTION'; // Machine Done
+  static AHLL_OP_GP_CONSULTATION = 'AHLL_OP_GP_CONSULTATION'; // Machine Done
+  static AHLL_MER_CONSULTATION = 'AHLL_MER_CONSULTATION';
+  static AHLL_RADIOLOGY_CONSULTATION = 'AHLL_RADIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
+  static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
+  static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
 }
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
