@@ -129,6 +129,7 @@ const BillAddDoctors = ({
         if (docId?.doctorId === item?.doctorId) {
           item.rateCardId = doc?.doctorRateCardId;
           item.rateCardName = doc?.doctorRateCardName;
+          item.serviceType=doc?.serviceType;
           item.skuType = docId?.speciality
             ? docId?.speciality
             : docId?.specialityInfo?.specialityName;

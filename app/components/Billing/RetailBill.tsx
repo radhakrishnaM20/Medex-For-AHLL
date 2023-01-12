@@ -113,6 +113,11 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
+    setTableItemData([])
+    setMappedItems([])
+    // setApiSchemaData(apiSchemaFormat);
+    apiSchemaData.lineItems=[];
+    apiSchemaData.payments=[];
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
@@ -610,6 +615,7 @@ const RetailBill = () => {
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
+        apiSchemaData.postBillDiscount={}
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -1736,12 +1742,12 @@ const RetailBill = () => {
     );
 
     // localStorage.setItem("items", items);
-    if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-      setOpenConsultation(true);
-      setConsultationData(items);
-      // items?.sku?.skuType;
-      return;
-    }
+    // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
+    //   setOpenConsultation(true);
+    //   setConsultationData(items);
+    //   // items?.sku?.skuType;
+    //   return;
+    // }
     console.log(
       items?.sku?.skuType,
       items?.skuType,
@@ -1932,7 +1938,7 @@ const RetailBill = () => {
                 items?.sku?.skuQuantity *
                 items?.sku?.discountPercent) /
                 100
-            : items?.sku?.skuPrice,
+            : items?.sku?.skuPrice ?items?.sku?.skuPrice  : items?.visitCharge,
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
@@ -2388,7 +2394,7 @@ const RetailBill = () => {
             />
           ) : null}
 
-          {apiSchemaData?.postBillDiscount ? 
+          {apiSchemaData?.postBillDiscount?.length ? 
             <PostBillDiscountDetails 
             apiSchemaData={apiSchemaData}
             /> 

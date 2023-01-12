@@ -15,6 +15,7 @@ import RetailPackageSlider from "../RetailPackageSlider";
 import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import iamService from "../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../constants";
+import ordersService from "../../../services/orders.service";
 
 
 let corpTaxAmountSum = 0;
@@ -53,6 +54,7 @@ const RetailItemsList = ({
   const [retailPackageInclusion,setRetailPackageInclusion]=useState([]);
   const [retailPackageItemId,setRetailPackageItemId] = useState();
   const [isWaiveOffEnabled,setIsWaiveOffEnabled]=useState(false)
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const openTaxModal = () => {
     setopen(true);
   };
@@ -380,7 +382,15 @@ const RetailItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
-  const showTrackApprovalsSlider = (e: any) => {
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+
+  }
+    )
+
+
     console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
@@ -1156,6 +1166,9 @@ const RetailItemsList = ({
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
+        approvalsList={approvalsList}
+        setApprovalsList={setApprovalsList}
+        approvalListOrders={approvalListOrders}
       />
     </>
   );

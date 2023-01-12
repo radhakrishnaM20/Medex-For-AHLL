@@ -32,6 +32,13 @@ export enum ApprovalType {
   DEPOSIT_APPROVAL = 'deposit_approval',
   CUSTOM_APPROVAL = 'custom_approval'
 }
+
+export enum ApprovalStatus {
+   APPROVED = "Approved",
+   REJECTED = "Rejected",
+   PENDING = "Pending",
+
+}
 export class MedexOrdertransactionType {
   static CASH = 'cash';
   static PHONEPAY = 'phonePay';
