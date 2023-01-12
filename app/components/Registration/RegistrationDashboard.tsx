@@ -147,6 +147,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
 
   let personalInfo;
   let identificationDetails : any;
@@ -2103,12 +2104,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     console.log("ageDay", agedayForDob);
   }
 
+  const onClosed = (e:any) =>{
+    SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+  }
+
   return (
     <>
 
       <PatientConsentFormModal
         title="ValueTransfer"
-        onClose={() => setPatientConsentModal(false)}
+        onClose={onClosed}
+        
         show={patientConsentModal}
       >
         <div className="bg-background shadow sm:rounded-lg">
@@ -5804,11 +5811,14 @@ defaultChecked={disabled}
                             className="px-2 mx-2"
                             disabled={disabled}
                             defaultChecked={disabled}
-                            onClick={(e) => submitHide(e)}
+                            onClick={(e) => submitHide(e)
+                            
+                            }
                             // checked={submitButtonHide}
                             type="checkbox"
                             id="consent"
                             name="consent"
+                            checked={consentAcceptCheck}
                           />
                         )}
                         name="consent"
