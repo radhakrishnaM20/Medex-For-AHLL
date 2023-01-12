@@ -88,7 +88,8 @@ export const lineItemsSchema ={
   statusLog: [],
   remarks: "",
   cancellationInfo: cancellationInfo,
-  
+
+ 
   
   // rateCardId:"",
   // rateCardName:"",

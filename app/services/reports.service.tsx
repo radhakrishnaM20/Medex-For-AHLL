@@ -1,0 +1,28 @@
+import axios from "axios";
+import configService from "../config/index";
+import { HTTP_METHODS } from "../constants";
+
+class REPORTS {
+
+    reportsConfig
+    constructor() {
+        this.reportsConfig = configService.orders();
+    }
+
+    getAllCustomerReports() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.getAllReports}`
+        });
+    }
+    getReportsFilter(params = {}) {
+        console.log('paramsss', params)
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.filterReports}`,
+            params
+        });
+    }
+}
+const ahllCustomerReports = new REPORTS();
+export default ahllCustomerReports;

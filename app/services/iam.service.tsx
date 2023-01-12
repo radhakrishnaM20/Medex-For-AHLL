@@ -37,6 +37,7 @@ class IAM {
     return res?.data?.preference;;
   }
 
+
   async getPreferences() {
     return await axios({
       method: HTTP_METHODS.GET,
@@ -50,12 +51,26 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.taxGroups.listTaxGroups}`,
     });
   }
+  async getFacilities() {
+    return await axios({
+      method: HTTP_METHODS.GET, 
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
+    });
+  }
 
   getDiscountPlanInfo(planId: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.discounts.getDiscountPlanInfo}${planId}`,
     });
+  }
+
+  async getSkuDetailsFromSkuIdAndRateCardId(rateCardId: string,skuId:string)  {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/ratecards/${rateCardId}/sku/${skuId}`,
+    })
+     
   }
 
   async getPostalLocations(text: string)  {
@@ -68,6 +83,23 @@ class IAM {
     })
      
   }
+  async getSalutations(){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.salutations.salutation_titles}`
+    })
+  }
+  async getApprovalAuthorityList(facilityId: string, approvalType: string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.approvingAuthorities.approvingAuthorityList}`,
+      params: {
+        facilityId, approvalType
+      }
+    })
+
+  }
+
 }
 
 const iamService = new IAM();

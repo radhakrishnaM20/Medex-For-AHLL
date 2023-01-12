@@ -68,7 +68,7 @@ export default function Slider({
               >
                 <Dialog.Panel className="pointer-events-auto w-screen max-w-4xl ">
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                    <div className="bg-[#d5dfd5] rounded-lg py-6 px-4 sm:px-6">
+                    <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                           {title ? title : inclusions?.itemName}

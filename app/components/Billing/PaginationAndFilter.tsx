@@ -45,14 +45,14 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
 
     return (
         <div>
-            <div className="flex justify-between  p-4">
+            <div className="flex bg-surface justify-between  p-4">
                 <div className="flex justify-start">
-                    <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
+                    <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
                         Filter By
                         <input
                             placeholder="Name/PhoneNo/Email"
                             value={patientName}
-                            className="w-48 ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                            className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                             onChange={(e) => filterOrderByName(e)}
                             type="text"
                         />
@@ -60,7 +60,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
                     <div>
                         <button
                             onClick={clearFilter}
-                            className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
+                            className="bg-transparent hover:bg-blue-500 text-blue-700 font-normal hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1 ml-3"
                         >
                             Clear
                         </button>

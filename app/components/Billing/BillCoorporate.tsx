@@ -31,7 +31,7 @@ const BillInfo = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
-  const [agreementPackages, setAgreementPackages] = useState();
+  const [agreementPackages, setAgreementPackages] = useState([]);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -69,15 +69,15 @@ const BillInfo = ({
     setAgreementData("");
     tableItemData = [];
     setBlobUrl([]);
-    setTableItemData([...tableItemData]);
+    //setTableItemData([...tableItemData]);
+    setTableItemData([]);
+    setAgreementPackages([]);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    // let filterPackages = corporateAgreements?.filter(
-    //   (agreements: any) => agreements?.agreementId === agreement?.agreementId
-    // );
+    
     setBillInstructions(
       agreement?.billingInstructions
         ? agreement?.billingInstructions
@@ -90,9 +90,8 @@ const BillInfo = ({
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      //sponsorshipPercent: "",
     };
-    // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
+    
     setAgreementPackages(getPackages?.data?.agreement);
   };
   console.log(billInstructions, `documentsRequired`);
@@ -139,8 +138,9 @@ const BillInfo = ({
   console.log(apiData, `supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
+
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusion");
+    console.log(skuInclusion, tableItemData,"skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -159,7 +159,6 @@ const BillInfo = ({
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -211,7 +210,7 @@ const BillInfo = ({
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
-      itemId: skuInclusion?.packageId,
+      itemId: skuInclusion?.package?.skuId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
@@ -220,10 +219,11 @@ const BillInfo = ({
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },
+      departmentInfo:skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
-      statusLog: [],
+      statusLog: [],  
       unitPrice: skuInclusion?.package?.skuPrice,
       quantity: skuInclusion?.quantity
         ? skuInclusion?.quantity
@@ -238,7 +238,9 @@ const BillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
-    }
+    } 
+  console.log(lineItemsSchema, skuInclusion,`tableItemDat12`);
+
 
     // lineItemsSchema.agreementInfo = agreementInfo;
     // lineItemsSchema.itemId = skuInclusion?.packageId;
@@ -336,11 +338,11 @@ const BillInfo = ({
     // };
     // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
     // objlineItemsSchema.agreementInfo = agreementInfo;
+
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
   };
-  console.log(tableItemData, `tableItemDat`);
 
   const showSlider = (e) => {
     setShow(true);
@@ -364,13 +366,13 @@ const BillInfo = ({
           <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
             <label
               htmlFor="country"
-              className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+              className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
             >
               Agreement Name:
             </label>
             {apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN ? (
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-secondary-900">
                 <MedexCombobox
                   array={corporateAgreements}
                   idKey="agreementId"
@@ -381,7 +383,7 @@ const BillInfo = ({
             ) : (
               <label
                 htmlFor="country"
-                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-2 flex text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
               >
                 {apiData?.agreementInfo.agreementName}
               </label>
@@ -409,7 +411,7 @@ const BillInfo = ({
                 </div>
                 <div
                   as="h3"
-                  className="text-lg font-medium leading-6 text-gray-900"
+                  className="text-lg font-medium leading-6 text-secondary-900"
                 >
                   Instructions for Billing
                 </div>
@@ -420,16 +422,16 @@ const BillInfo = ({
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                           <table className="min-w-full divide-y divide-gray-300">
-                            <tbody className="divide-y divide-gray-200 bg-white">
+                            <tbody className="divide-y divide-gray-200 bg-onPrimary">
                               {billInstructions.map((docsInfo: any) => (
                                 <tr key={docsInfo?.name}>
-                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-900 sm:pl-6">
                                     {docsInfo?.title}
                                     {docsInfo?.isDocumentRequired === true ? (
                                       <span>*</span>
                                     ) : null}
                                   </td>
-                                  <td className="w-4 px-3 py-4 text-sm text-gray-500">
+                                  <td className="w-4 px-3 py-4 text-sm text-secondary-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
                                         (uploadedFile: any) => {
@@ -440,10 +442,10 @@ const BillInfo = ({
                                             return (
                                               <div className="flex">
                                                 <PaperClipIcon
-                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                  className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
                                                   aria-hidden="true"
                                                 />
-                                                <a href={uploadedFile?.url}>
+                                                <a target="_blank" href={uploadedFile?.url}>
                                                   <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
                                                 </a>
                                                 <button
@@ -475,9 +477,9 @@ const BillInfo = ({
                                       )
                                       : null}
                                   </td>
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-secondary-500"></td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-secondary-500">
+                                    <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-onPrimary px-4 py-2 text-base font-medium text-secondary-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
                                       <svg
                                         className="w-6 h-6"
                                         fill="currentColor"
@@ -549,7 +551,7 @@ const BillInfo = ({
                 {apiData?.supportedDocuments?.map((uploadedFile: any) => (
                   <div
                     key={uploadedFile?.documentName}
-                    className="relative space-x-4 items-center  bg-white px-3 py-3  focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400"
+                    className="relative space-x-4 items-center  bg-onPrimary px-3 py-3  focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400"
                   >
                     <div className="flex flex-shrink-0">
                       <PaperClipIcon
@@ -575,12 +577,12 @@ const BillInfo = ({
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
               >
                 Add Package
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-secondary-900">
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"

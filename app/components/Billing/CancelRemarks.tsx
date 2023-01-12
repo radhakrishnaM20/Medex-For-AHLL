@@ -28,6 +28,19 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
+  const reasonHandler = (e: any) => {
+    setReason(e.target.value);
+    // setApiSchemaData(apiSchemaData);
+  };
+
+  if (
+    ApiData?.cancelInfo === undefined ||
+    ApiData?.cancelInfo === null
+  ) {
+  } else {
+    ApiData.cancelInfo.cancelReason = reason;
+    // apiSchemaData.closedInfo.cancelReason = reason;
+  }
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>
@@ -63,7 +76,18 @@ const CancelRemarksDialogBox = ({
                       className="text-lg leading-6 font-medium text-gray-900"
                     >
                       <div>
-                        {ApiData?.status === MedexOrderStatus.PENDING ||
+                      <div className="w-full">
+        <textarea
+          maxLength={200}
+          cols={50}
+          rows={2}
+          value={reason}
+          placeholder="Enter reason for cancellation..."
+          onChange={(e) => reasonHandler(e)}
+          className="rounded-md w-full"
+        />
+      </div>
+                        {/* {ApiData?.status === MedexOrderStatus.PENDING ||
                         ApiData?.status === MedexOrderStatus?.CLOSED ? (
                           <Message
                             apiSchemaData={ApiData}
@@ -81,7 +105,7 @@ const CancelRemarksDialogBox = ({
                             // refundMode={refundMode}
                             // setRefundMode={setRefundMode}
                           />
-                        ) : null}
+                        ) : null} */}
                       </div>
                     </Dialog.Title>
                   </div>

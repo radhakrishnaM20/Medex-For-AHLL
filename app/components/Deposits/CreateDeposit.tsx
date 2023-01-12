@@ -50,8 +50,9 @@ export default function CreateDeposit() {
       );
       console.log(medexDeposit, `medexDepositmedexDeposit`),
         (depositSchemaFormat.depositId = ""),
-        (depositSchemaFormat.customerInfo.medexUid =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUid),
+        depositSchemaFormat.depositDisplayId="",
+        (depositSchemaFormat.customerInfo.medexUID =
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUID),
         (depositSchemaFormat.customerInfo.appUserId =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserId),
         (depositSchemaFormat.customerInfo.appUserDisplayId =
@@ -70,10 +71,17 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-        (depositSchemaFormat.referralInfo.referrerTypeId = ""),
-        (depositSchemaFormat.referralInfo.referrerType = ""),
-        (depositSchemaFormat.referralInfo.referrerId = ""),
-        (depositSchemaFormat.referralInfo.referrerName = ""),
+          (depositSchemaFormat.customerInfo.fdeFeedback = medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback),
+        
+        (depositSchemaFormat.referralInfo.referralId = ""),
+        (depositSchemaFormat.referralInfo.referralType = ""),
+        (depositSchemaFormat.referralInfo.clientId = ""),
+        (depositSchemaFormat.referralInfo.referralTypeId = ""),
+        (depositSchemaFormat.referralInfo.referralName = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.address = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.email = ""),
+        (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
+        
         (depositSchemaFormat.skus = []),
         (depositSchemaFormat.depositStatus = ""),
         // (depositSchemaFormat.serviceAmount = ""),
@@ -118,11 +126,12 @@ export default function CreateDeposit() {
           console.log(res?.data?.depositData, `Deposit data api call`);
 
           (depositSchemaFormat.depositId = depositId),
+          depositSchemaFormat.depositDisplayId = res?.data?.depositData?.depositDisplayId,
             (depositSchemaFormat.clientId = ""),
             (depositSchemaFormat.depositStatus =
               res?.data?.depositData?.depositStatus),
-            (depositSchemaFormat.customerInfo.medexUid =
-              res?.data?.depositData?.customerInfo?.medexUid),
+            (depositSchemaFormat.customerInfo.medexUID =
+              res?.data?.depositData?.customerInfo?.medexUID),
             (depositSchemaFormat.customerInfo.appUserId =
               res?.data?.depositData?.customerInfo?.appUserId),
             (depositSchemaFormat.customerInfo.appUserDisplayId =
@@ -141,14 +150,26 @@ export default function CreateDeposit() {
               : res?.data?.depositData?.customerInfo?.phone),
             (depositSchemaFormat.customerInfo.address =
               res?.data?.depositData?.customerInfo?.address),
-            (depositSchemaFormat.referralInfo.referrerTypeId =
-              res?.data?.depositData?.referralInfo?.referrerTypeId),
-            (depositSchemaFormat.referralInfo.referrerType =
-              res?.data?.depositData?.referralInfo?.referrerType),
-            (depositSchemaFormat.referralInfo.referrerId =
-              res?.data?.depositData?.referralInfo?.referrerId),
-            (depositSchemaFormat.referralInfo.referrerName =
-              res?.data?.depositData?.referralInfo?.referrerName),
+              (depositSchemaFormat.customerInfo.fdeFeedback =
+                res?.data?.depositData?.customerInfo?.fdeFeedback),
+              
+            (depositSchemaFormat.referralInfo.referralId =
+              res?.data?.depositData?.referralInfo?.referralId),
+            (depositSchemaFormat.referralInfo.referralType =
+              res?.data?.depositData?.referralInfo?.referralType),
+            (depositSchemaFormat.referralInfo.referralTypeId =
+              res?.data?.depositData?.referralInfo?.referralTypeId),
+            (depositSchemaFormat.referralInfo.referralName =
+              res?.data?.depositData?.referralInfo?.referralName),
+            (depositSchemaFormat.referralInfo.clientId =
+              res?.data?.depositData?.referralInfo?.clientId),
+            (depositSchemaFormat.referralInfo.contactInfo.address =
+              res?.data?.depositData?.referralInfo?.contactInfo?.address),
+            (depositSchemaFormat.referralInfo.contactInfo.email =
+              res?.data?.depositData?.referralInfo?.contactInfo?.email),
+            (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
+              res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
+
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
 
             (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),

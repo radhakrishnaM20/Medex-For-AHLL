@@ -1,5 +1,5 @@
 import ordersService from "../../services/orders.service";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import { dateNew } from "./ReUsableFunctions";
@@ -20,12 +20,18 @@ const CustomOrdersApproval = () => {
   const getOrdersData = async () => {
     setLoading(true);
 
-    const customOrdersToBeApproved: any = await ordersService.getOrderByStatus(
-      MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setGetOrders(customOrdersToBeApproved.data.ahllOrder);
-    setOrderDataByFilter(customOrdersToBeApproved.data.ahllOrder)
+    // const customOrdersToBeApproved: any = await ordersService.getOrderByStatus(
+    //   MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS,
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    // );
+    // setGetOrders(customOrdersToBeApproved.data.ahllOrder);
+    // setOrderDataByFilter(customOrdersToBeApproved.data.ahllOrder)
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.CUSTOM_APPROVAL).then((list) => {
+      console.log("customApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
+
     setLoading(false);
   };
 
@@ -134,7 +140,7 @@ const CustomOrdersApproval = () => {
                 )}
                 {currentPostInPage.length
                   ? currentPostInPage.map((order: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -168,7 +174,7 @@ const CustomOrdersApproval = () => {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {order?.status ? order?.status : `New Visit`}
+                          {order?.status ?  medexOrderStatusDisplayName(order?.status) : `New Visit`}
                         </p>{" "}
                       </td>
                       <td

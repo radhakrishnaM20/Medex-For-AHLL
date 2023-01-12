@@ -10,8 +10,14 @@ import Slider from "./slider";
 import TaxModal from "./TaxModal";
 import { useAppSelector } from "../../redux/hooks";
 import iamService from "../../services/iam.service";
+import TrackApprovalsSlider from "./TrackApprovalsSlider";
+import { Sku_Type } from "../../models/MedexSku";
+import ordersService from "../../services/orders.service";
 
+
+ 
 let corpTaxAmountSum = 0;
+
 
 const CancelledItemsList = ({
   tableItemData,
@@ -29,6 +35,7 @@ const CancelledItemsList = ({
   cancelApproval,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -37,6 +44,7 @@ const CancelledItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const openTaxModal = () => {
     setopen(true);
@@ -117,7 +125,7 @@ console.log(cancelledItems,`cancelledItems123`)
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount
+              (data?.priceAfterDiscount>=0
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price
@@ -165,7 +173,7 @@ console.log(cancelledItems,`cancelledItems123`)
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount
+        (contest?.priceAfterDiscount>=0
           ? contest?.priceAfterDiscount
           : contest?.price) *
         (totalTaxPer / 100),
@@ -324,76 +332,76 @@ console.log(cancelledItems,`cancelledItems123`)
     }
     setTableItemData(tableData);
   };
-  const checkBoxHandler = (e: any, context: any, idx: any) => {
-    if (e.target.checked) {
-      if (
-        cancelledItems?.some((items: any) => {
-          items.itemId === context?.itemId;
-        }).length === 0
-      ) {
-        cancelledItems.push(context);
-      } else if (cancelledItems.length === 0) {
-        cancelledItems.push(context);
-      }
-      const objcount = cancelledItems?.some((items: any) => {
-        items.itemId === context?.itemId;
-      });
+  // const checkBoxHandler = (e: any, context: any, idx: any) => {
+  //   if (e.target.checked) {
+  //     if (
+  //       cancelledItems?.some((items: any) => {
+  //         items.itemId === context?.itemId;
+  //       }).length === 0
+  //     ) {
+  //       cancelledItems.push(context);
+  //     } else if (cancelledItems.length === 0) {
+  //       cancelledItems.push(context);
+  //     }
+  //     const objcount = cancelledItems?.some((items: any) => {
+  //       items.itemId === context?.itemId;
+  //     });
 
-      cancelledItems?.map((cancelItem: any) => {
-        if (cancelItem.itemId === context.itemId) {
-          cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
-          // cancelItem.cancelRequestRaised = true;
-          cancelItem.orderId = ApiData?.orderId;
-        }
-      });
+  //     cancelledItems?.map((cancelItem: any) => {
+  //       if (cancelItem.itemId === context.itemId) {
+  //         cancelItem.status = LineItemStatus.CANCEL_REQUESTED;
+  //         // cancelItem.cancelRequestRaised = true;
+  //         cancelItem.orderId = ApiData?.orderId;
+  //       }
+  //     });
 
-      tableItemData?.map((allItems: any) => {
-        if (allItems?.itemId === context?.itemId) {
-          allItems.status = LineItemStatus.CANCEL_REQUESTED;
-        }
-      });
-    } else {
-      cancelledItems?.map((cancelleditem: any) => {
-        // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
-        if (cancelleditem?.itemId === context?.itemId) {
-          // alert('hello');
-          //   cancelleditem.cancelRequestRaised = false;
-          cancelleditem.status = LineItemStatus.CREATED;
-          console.log(cancelledItems, "cancelItem");
-        }
-      });
+  //     tableItemData?.map((allItems: any) => {
+  //       if (allItems?.itemId === context?.itemId) {
+  //         allItems.status = LineItemStatus.CANCEL_REQUESTED;
+  //       }
+  //     });
+  //   } else {
+  //     cancelledItems?.map((cancelleditem: any) => {
+  //       // console.log(cancelleditem.itemId, context.itemId, "cancelItem");
+  //       if (cancelleditem?.itemId === context?.itemId) {
+  //         // alert('hello');
+  //         //   cancelleditem.cancelRequestRaised = false;
+  //         cancelleditem.status = LineItemStatus.CREATED;
+  //         console.log(cancelledItems, "cancelItem");
+  //       }
+  //     });
 
-      tableItemData?.map((allItems: any) => {
-        if (allItems?.itemId === context?.itemId) {
-          allItems.status = LineItemStatus.CREATED;
-        }
-      });
+  //     tableItemData?.map((allItems: any) => {
+  //       if (allItems?.itemId === context?.itemId) {
+  //         allItems.status = LineItemStatus.CREATED;
+  //       }
+  //     });
 
-      // console.log(cancelledItems, "table item data out func");
-    }
-    // setCancelledItems([...cancelledItems]);
+  //     // console.log(cancelledItems, "table item data out func");
+  //   }
+  //   // setCancelledItems([...cancelledItems]);
 
-    setTableItemData([...tableItemData]);
-    console.log("tableitem data check at cancel progress", tableItemData);
+  //   setTableItemData([...tableItemData]);
+  //   console.log("tableitem data check at cancel progress", tableItemData);
 
-    // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
-    //   tableItemData?.map((item: any) => {
-    //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.CANCEL_REQUESTED
-    //     setTableItemData([...tableItemData])
-    //   })
+  //   // else if(e.target.checked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+  //   //   tableItemData?.map((item: any) => {
+  //   //     item.cancelRequestRaised = true;
+  //   //     item.status === LineItemStatus.CANCEL_REQUESTED
+  //   //     setTableItemData([...tableItemData])
+  //   //   })
 
-    // }
+  //   // }
 
-    // else if(e.target.unChecked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
-    //   alert("check")
-    //   tableItemData?.map((item: any) => {
-    //     item.cancelRequestRaised = true;
-    //     item.status === LineItemStatus.CREATED
-    //     setTableItemData([...tableItemData])
-    //   })
-    // }
-  };
+  //   // else if(e.target.unChecked && ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS){
+  //   //   alert("check")
+  //   //   tableItemData?.map((item: any) => {
+  //   //     item.cancelRequestRaised = true;
+  //   //     item.status === LineItemStatus.CREATED
+  //   //     setTableItemData([...tableItemData])
+  //   //   })
+  //   // }
+  // };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
@@ -417,9 +425,25 @@ console.log(cancelledItems,`cancelledItems123`)
     setShow(true);
     setSliderInclusions(contest);
   };
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders in cacellation")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
+    setShowApprovalsSlider(true);
+  };
   return (
     <>
       <div className="flex flex-col border">
+      <div className="px-1 pb-2 flex justify-end">
+            <button
+              onClick={(e) => showTrackApprovalsSlider(e)}
+              className="underline text-blue-800 mr-2 cursor-pointer pt-2"
+            >
+              Track Approval
+            </button>
+          </div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -575,7 +599,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -747,7 +771,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
+                                    contest?.priceAfterDiscount>=0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -866,6 +890,8 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           )}
 
+                          
+
                           {/* {
                             <td>
                               <input
@@ -929,7 +955,7 @@ console.log(cancelledItems,`cancelledItems123`)
                                     ? true
                                     : false
                                 )
-                              ? "bg-gray-100"
+                              ? "bg-onPrimary"
                               : ""
                           }
                         >
@@ -1052,7 +1078,7 @@ console.log(cancelledItems,`cancelledItems123`)
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
+                            { Number(contest?.unitPrice) *
                               Number(tableItemData?.[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
@@ -1067,7 +1093,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount
+                                    contest?.priceAfterDiscount>=0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -1078,7 +1104,7 @@ console.log(cancelledItems,`cancelledItems123`)
                           )}
                           {ApiData.orderType ===
                           MedexOrderType.CUSTOM ? null : (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                            <td className="px-2 py-4 mt-5 whitespace-nowrap text-sm text-gray-500 flex">
                               {contest.taxAfterDiscount
                                 ? Math.round(contest.taxAfterDiscount)
                                 : contest.taxAmount
@@ -1118,11 +1144,15 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
+                            {contest?.totalAfterDiscount >=0 ? 
+                            contest?.totalAfterDiscount > 0 ? Math.round(contest?.totalAfterDiscount):
+                            Math.round((contest?.priceAfterDiscount)*contest?.quantity + contest?.taxAfterDiscount): Math.round(contest?.netVAlue)  
+                          }
+                            {/* {contest?.totalAfterDiscount>=0
                               ? Math.round(contest.totalAfterDiscount)
                               : contest?.netValue
                               ? Math.round(contest?.netValue)
-                              : "---"}
+                              : "---"} */}
                           </td>
 
                           {ApiData?.orderType ===
@@ -1142,6 +1172,19 @@ console.log(cancelledItems,`cancelledItems123`)
                                 )}
                             </td>
                           ) : null}  
+
+                            {   contest?.itemType===Sku_Type.REGISTRATION && contest?.isWaivedOff ?
+                            <td>
+                            <input className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer" 
+                            type="checkbox"
+                            disabled={!isEditable}
+                            defaultChecked={contest.isWaivedOff}
+                            >
+                            </input>
+                              </td>
+                            :null
+                              }
+
                           <td> </td>
                         </tr>
                       );
@@ -1174,6 +1217,11 @@ console.log(cancelledItems,`cancelledItems123`)
           message={alertMessage}
         />
       ) : null}
+      <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+        approvalListOrders = {approvalListOrders}
+      />
     </>
   );
 };

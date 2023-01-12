@@ -60,11 +60,18 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
     });
   }
-
+ 
   getOrderByDiscountStatus() {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByDiscountStatus}`,
+    });
+  }
+
+  getOrderByPostBillDiscountStatus() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByPostBillDiscountStatus}`,
     });
   }
 
@@ -121,13 +128,13 @@ class OrdersService {
     })
   }
 
-  updateCancelledLineItems(data: any) {
-    return axios({
-      method: HTTP_METHODS.PATCH,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancelledLineItems}`,
-      data,
-    })
-  }
+  // updateCancelledLineItems(data: any) {
+  //   return axios({
+  //     method: HTTP_METHODS.PATCH,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancelledLineItems}`,
+  //     data,
+  //   })
+  // }
 
   getCancelledLineItem(orderId: any) {
     return axios({
@@ -136,6 +143,15 @@ class OrdersService {
 
     })
   }
+
+  // deleteLineItem(data: any) {
+  //   return axios({
+  //     method: HTTP_METHODS.DELETE,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.deleteLineItem}`,
+  //     data,
+  //   })
+  // }
+
   getOrdersByDateAndFacility(facilityId: any, toDate: any) {
     return axios({
       method: HTTP_METHODS.GET,
@@ -144,14 +160,7 @@ class OrdersService {
   }
 
 
-  deleteLineItem(data: any) {
-    return axios({
-      method: HTTP_METHODS.DELETE,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.deleteLineItem}`,
-      data,
-    })
-  }
-
+  
   updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
@@ -191,6 +200,42 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
     });
   }
+  valueTransfer(facilityId :any,orderId: any , data:any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${facilityId}/${orderId}`,
+      data
+    });
+  }
+ 
+  createApprovallog(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.create}`,
+      data
+    });
+  }
+  getApprovalLog(sourceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.approvalLog}?sourceId=${sourceId}`,
+    });
+  }
+  pendingApprovalsList(emailId: any, approvalType: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}?mailId=${emailId}&approvalType=${approvalType}`,
+    });
+  }
+
+  approvalEmailTriggering(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.emails.triggerApprovalEmail}`,
+      data
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

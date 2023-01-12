@@ -46,7 +46,7 @@ const OrderInfo = ({ fulfillmentData }: any) => {
                         Order Closed At
                     </dt>
                     {fulfillmentData?.[0]?.orderInfo?.orderClosedAt ?  <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                        {/* {moment} */}{moment(fulfillmentData?.[0]?.orderInfo?.orderClosedAt)
+                        {/* {moment} */}{moment(fulfillmentData?.[0]?.orderInfo?.orderClosedAt * 1000)
                             .format(' MMMM Do, YYYY h:mm:ss A')}
                     </dd>  : null}
                    

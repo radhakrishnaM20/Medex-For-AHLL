@@ -22,7 +22,10 @@ const ItemsList = ({
   isDiscountEnabled,
   cancelledItems,
   setCancelledItems,
+  setItemSelectedForValueTransfer,
   cancelApproval,
+  approvalsList,
+  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -84,9 +87,13 @@ const ItemsList = ({
               data.netValue = totalPackageNetAmount
                 ? totalPackageNetAmount
                 : data?.price;
-                data.totalAfterDiscount=totalPackageNetAmount
-                ? totalPackageNetAmount
-                : data?.price
+                data.totalAfterDiscount=
+                (data?.priceAfterDiscount>=0
+                  ? data?.priceAfterDiscount
+                  : data?.price
+                  ? data?.price
+                  : 0);
+                console.log(data,'data for package dataaaaaa')
             }
             if (ApiData?.orderType === MedexOrderType.CUSTOM) {
               data.netValue = data?.price ? data?.price : 0;
@@ -114,7 +121,7 @@ const ItemsList = ({
             console.log(data?.price, `taxamount`);
 
             const netValue =
-              (taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0);
+              (taxAfterDiscount ? taxAfterDiscount : taxAmount?taxAmount:0) + (data?.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount>=0
@@ -149,6 +156,7 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
+    console.log(contest,"contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -193,6 +201,9 @@ const ItemsList = ({
           setMappedItems={setMappedItems}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+          approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
         />
       ) : (
         ""
@@ -212,6 +223,9 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           cancelApproval={true}
+          disable={disable}
+          approvalsList={approvalsList}
+          setApprovalsList={setApprovalsList}
         />
       ) : (
         ""
@@ -230,6 +244,8 @@ const ItemsList = ({
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
+          approvalsList={approvalsList}
+            setApprovalsList={setApprovalsList}
         />
       ) : (
         ""

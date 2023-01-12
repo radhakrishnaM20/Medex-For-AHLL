@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -11,9 +12,12 @@ function DepositDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const AllDeposits = async () => {
     setLoading(true);
-    const getAllDeposits: any = await depositservice.getAllDeposits();
+    const getAllDeposits: any = await depositservice.getAllDeposits(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setGetOrders(getAllDeposits?.data?.depositData);
     setOrderDataByFilter(getAllDeposits?.data?.depositData)
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
@@ -33,21 +37,18 @@ function DepositDashboard() {
 
   useEffect(() => {
     AllDeposits();
-  }, []);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-        <div className="bg-[#d5dfd5]">
+        <div className="bg-surface">
           <div className="sm:flex sm:items-center">
             <div className="sm:flex-auto">
               <h1 className="text-xl m-4 font-semibold text-gray-900">
                 Deposits Dashboard
-              </h1>
-             
+              </h1>           
             </div>
-
-            
           </div>
           <PaginationAndFilter
             getOrders={getOrders}
@@ -56,86 +57,82 @@ function DepositDashboard() {
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             postPerPage={postPerPage} />
-
-
         </div>
         {loading && <Loader />}
         <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
-          <div className=" px-2 py-5 sm:px-3">
+          <div>
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "76vh" }}
-            >
+             >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-white">
+                    <thead className="bg-gray-100">
                       <tr>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
-                        {/* <th
-                          scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                          Deposit ID
-                        </th> */}
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Deposit Id
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Service Item
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
                         >
                           Customer Name
                         </th>
-
-                        {/* <th
-                        scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Mobile Number
-                      </th> */}
-
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Amount
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Deposited Amount
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Quantity
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Services Used
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Deposit Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Deposit
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Create Order
                         </th>
@@ -145,33 +142,36 @@ function DepositDashboard() {
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}>
-                            <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
-                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositId}
-                            </td> */}
-                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositDisplayId}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.itemName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
-                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.serviceAmount}
                             </td>
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.amount}
                             </td>
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
                             </td>
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.convertedInfo?.length
                                 ? contest?.convertedInfo?.length
                                 : "0"}
                             </td>
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
                               {/* className={
                             (contest?.depositStatus === DepositStatus.DEPOSITED )
                             ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs  shadow-sm text-black "
@@ -185,7 +185,7 @@ function DepositDashboard() {
                               {contest?.depositStatus}
                             </td>
 
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
                               <a
                                 href="#"
                                 className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
@@ -198,18 +198,19 @@ function DepositDashboard() {
                                   })
                                 }
                               >
-                                <svg
-                                  className="h-6 w-6"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                </svg>
+                               <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 hover:fill-slate-300 "
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
                               </a>
                             </td>
 
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
                               <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"

@@ -24,6 +24,7 @@ const TableList = ({
     const [openConsultation, setOpenConsultation] = useState(false);
     const [consultationData, setConsultationData] = useState<any>({});
     const [titleDataValue, setTitleDatavalue] = useState("");
+    const [showDialog,setShowDialog] = useState(false)
     const [open, setOpen] = useState(false);
 
     const [fulfillment, setFulfillment] = useState("")
@@ -74,7 +75,7 @@ const TableList = ({
     //     else setViewPackage(false)
     // }
     const openDailog = (items: any) => {
-        setOpen(true)
+         setOpen(true)
         console.log(items)
         setFulfillment(items)
     }
@@ -109,24 +110,24 @@ const TableList = ({
     }
     const onItemSelected = async (items: any) => {
 
-        let doctorInfo = {
-            doctorName: items?.doctorName,
-            doctorId: items?.doctorId,
+        let careProviderInfo = {
+            careProviderName: items?.doctorName,
+            careProviderId: items?.doctorId,
             specialityInfo: {
                 specialityName: items?.speciality,
                 specialityId: ""
             },
             visitType: items?.typeOfVisit
         }
-        let doctorinfo = { doctorInfo }
-        ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, doctorinfo).then((res) => {
+        let CareProviderInfo = { careProviderInfo }
+        ordersService.updateConsultionInfo(consultationData?.orderInfo?.orderId, consultationData?.lineItemInfo?.lineItemId, consultationData?.itemInfo?.itemId, careProviderInfo).then((res) => {
 
             if (res?.data?.status === "Success") {
-                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, doctorinfo).then((res) => {
+                fulfillmentService.addDoctorInfoToFulfillment(consultationData?.fulfillmentId, CareProviderInfo).then((res) => {
 
                     if (res?.data?.status === "Success") {
                         setTitleDatavalue("Updated Successfully");
-                        setOpen(true);
+                        setShowDialog(true);
                         orderData(orderId)
                     }
                 });
@@ -144,8 +145,8 @@ const TableList = ({
         <>
             <div>
                 <DailogBox
-                    open={open}
-                    setOpen={setOpen}
+                    open={showDialog}
+                    setOpen={setShowDialog}
                     titleDataValue={titleDataValue}
                 />
             </div>
@@ -155,7 +156,12 @@ const TableList = ({
                 consultationData={consultationData}
                 onItemSelected={onItemSelected}
             />
-            <div className="flex flex-col border overflow-hidden">
+
+            <div className="pl-4 pb-2 text-lg">
+                Fulfillment:
+            </div>
+          
+            <div className="flex flex-col border max-h-auto  overflow-hidden p-4 mb-4">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                         <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -164,9 +170,9 @@ const TableList = ({
                                     <tr>
                                         <th
                                             scope="col"
-                                            className="px-4 py-3 text-left text-xs font-medium  tracking-wider uppercase"
+                                            className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                                         >
-                                            S. NO
+                                            SL. NO
                                         </th>
 
 
@@ -221,7 +227,6 @@ const TableList = ({
                                 <tbody className="bg-white divide-y divide-gray-200">
 
                                     {fulfillmentData ? fulfillmentData.map((items: any, idx: any) => (
-
                                         items?.itemInfo?.itemType === 'package' ?
                                             items?.itemInfo?.inclusions.map((res: any, idx: any) => (
 
@@ -245,7 +250,7 @@ const TableList = ({
                                                             : ""}
                                                     </td>
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {res?.itemCode}
+                                                        {res?.itemCode ? res?.itemCode : "--"}
                                                     </td>
 
                                                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -277,9 +282,6 @@ const TableList = ({
 
 
                                             ))
-
-
-
                                             :
 
                                             <tr>
@@ -289,7 +291,7 @@ const TableList = ({
                                                 <td className="px-2 py-4  text-sm text-gray-500">
                                                     {items?.itemInfo?.itemName}
                                                     {((items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT )||  (items?.itemInfo?.itemType === Sku_Type.CONSULTATION &&items?.orderInfo?.orderType === MedexOrderType.RETAIL))&& 
-                                                    (!items?.itemInfo?.doctorInfo) ?
+                                                    (!items?.itemInfo?.careProviderInfo) ?
                                                         <div>
                                                             <button onClick={(e) => {
                                                                 setOpenConsultation(true);
@@ -305,7 +307,7 @@ const TableList = ({
 
                                                             <div>
 
-                                                                Doctor <span >{items?.itemInfo?.doctorInfo?.doctorName}</span>
+                                                                Doctor <span >{items?.itemInfo?.careProviderInfo?.careProviderName}</span>
 
                                                             </div>
                                                             : ""
@@ -313,7 +315,7 @@ const TableList = ({
                                                     }
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {items?.itemInfo?.itemCode}
+                                                    {items?.itemInfo?.itemCode ? items?.itemInfo?.itemCode : "--"}
                                                 </td>
 
                                                 <td
@@ -368,13 +370,6 @@ const TableList = ({
                                                 {/* <div ref={itemInfoEndRef} /> */}
 
                                             </tr>
-
-
-
-
-
-
-
                                     )) : null}
 
 

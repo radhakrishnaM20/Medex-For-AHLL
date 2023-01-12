@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { DepositStatus } from "../../models/MedexOrder";
+import { ApprovalType, DepositStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
+import ordersService from "../../services/orders.service";
 
 export const CancellationDepositsDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -21,13 +22,18 @@ export const CancellationDepositsDashboard = () => {
 
   const getDepositsData = async () => {
     setLoading(true);
-    const depositsToBeCancelled = await depositservice.getDepositsByStatus(
-      DepositStatus.CANCELLATION_IN_PROGRESS,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-
-    setGetOrders(depositsToBeCancelled?.data?.depositData);
-    setOrderDataByFilter(depositsToBeCancelled.data.depositData);
+    // const depositsToBeCancelled = await depositservice.getDepositsByStatus(
+    //   DepositStatus.CANCELLATION_IN_PROGRESS,
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    // );
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL).then((list) => {
+      console.log("depositApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
+    // setGetOrders();
+    // setGetOrders(depositsToBeCancelled?.data?.depositData);
+    // setOrderDataByFilter(depositsToBeCancelled.data.depositData);
     setLoading(false);
   };
 
@@ -129,7 +135,7 @@ export const CancellationDepositsDashboard = () => {
                 {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
                 {currentPostInPage.length ? (
                   currentPostInPage.map((deposit: any, idx: any) => (
-                    <tr>
+                    <tr key={idx}>
                       {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -157,7 +163,7 @@ export const CancellationDepositsDashboard = () => {
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
                         >
-                          {deposit?.depositStatus}
+                          {medexOrderStatusDisplayName(deposit?.depositStatus)}
                         </p>{" "}
                       </td>
                       <td

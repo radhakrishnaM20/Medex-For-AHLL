@@ -17,16 +17,13 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [referralBy, setReferralBy] = useState({
-    referralId: ApiData?.referralInfo?.referrerId
-      ? ApiData?.referralInfo?.referrerId
+    referralTypeId: ApiData?.referralInfo?.referralTypeId
+      ? ApiData?.referralInfo?.referralTypeId
       : 101,
-    // ? ApiData?.referralInfo?.referrerId
-    // : 101,
-    referralBy: ApiData?.referralInfo?.referrerType
-      ? ApiData?.referralInfo?.referrerType
+    
+    referralBy: ApiData?.referralInfo?.referralType
+      ? ApiData?.referralInfo?.referralType
       : "Self",
-    // ? ApiData?.referralInfo?.referrerType
-    // : "Self",
   });
 
 
@@ -39,18 +36,16 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   useEffect(() => {
     callItemMasterAPI();
-  }, [ApiData?.referralInfo?.referrerId]);
+  }, [ApiData?.referralInfo?.referralId]);
 
   const getRefferdBy = (e: any) => {
     const optionsData = optionHandler(e);
-    // referralSchema.referrerId = optionsData[1];
-    // referralSchema.referrerType = optionsData[0];
-    setReferralBy({ referralId: optionsData[1], referralBy: optionsData[0] });
+    setReferralBy({ referralTypeId: optionsData[1], referralBy: optionsData[0] });
     setSearchedValue("");
     if (ApiData?.referralInfo === undefined || ApiData?.referralInfo === null) {
     } else {
-      ApiData.referralInfo.referrerId = optionsData[1];
-      ApiData.referralInfo.referrerType = optionsData[0];
+      ApiData.referralInfo.referralTypeId = optionsData[1];
+      ApiData.referralInfo.referralType = optionsData[0];
       setApiSchemaData(ApiData);
     }
   };
@@ -61,7 +56,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setFilteredData([]);
       return;
     }
-    const result: any = data.filter((res: any) =>
+    const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
     setFilteredData(result);
@@ -69,8 +64,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const doctorResulthandler = (context: any) => {
     setSearchedValue(context?.referralName);
-    ApiData.referralInfo.referrerNameId = context?.referralId;
-    ApiData.referralInfo.referrerName = context?.referralName;
+    ApiData.referralInfo.referralId = context?.referralId;
+    ApiData.referralInfo.referralName = context?.referralName;
+    ApiData.referralInfo.clientId = context?.clientId;
+    ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
+    ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
+    ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
     setFilteredData([]);
   };
 
@@ -101,14 +100,14 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               id="payment"
               name="payment"
               defaultValue={
-                referralBy?.referralId
-                  ? referralBy?.referralId
-                  : ApiData?.referralInfo?.referrerId
+                referralBy?.referralTypeId
+                  ? referralBy?.referralTypeId
+                  : ApiData?.referralInfo?.referralTypeId
               }
               value={
-                ApiData?.referralInfo?.referrerId
-                  ? ApiData?.referralInfo?.referrerId
-                  : referralBy?.referralId
+                ApiData?.referralInfo?.referralId
+                  ? ApiData?.referralInfo?.referralTypeId
+                  : referralBy?.referralTypeId
               }
               autoComplete="payment-status"
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -119,8 +118,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
-        {(ApiData?.referralInfo?.referrerType
-          ? ApiData?.referralInfo?.referrerType
+        {(ApiData?.referralInfo?.referralType
+          ? ApiData?.referralInfo?.referralType
           : referralBy?.referralBy) === "Doctor" ? (
           <div className="sm:col-span-2">
             <Combobox
@@ -133,7 +132,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.depositStatus === DepositStatus.DEPOSITED
               }
               as="div"
-              value={ApiData?.referralInfo?.referrerName}
+              value={ApiData?.referralInfo?.referralName}
               onChange={(context: any) => doctorResulthandler(context)}
             >
               <div className="relative">

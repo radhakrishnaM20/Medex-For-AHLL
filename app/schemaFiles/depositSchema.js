@@ -2,8 +2,9 @@
 export const depositsSchema = {
   depositId: "",
   clientId: "",
+  depositDisplayId:"",
   customerInfo: {
-    medexUid: '',
+    medexUID: '',
     appUserId: '',
     appUserDisplayId: '',
     fullName: '',
@@ -15,10 +16,16 @@ export const depositsSchema = {
   },
 
   referralInfo: {
-    referrerTypeId: "",
-    referrerType: "",
-    referrerId: "",
-    referrerName: "",
+    clientId:"",
+    referralId: "",
+    referralType: "",
+    referralTypeId: "",
+    referralName: "",
+    contactInfo:{
+      email: "",
+      phoneNumber: "",
+      address: "",
+    }
   },
 
   employerInfo: {

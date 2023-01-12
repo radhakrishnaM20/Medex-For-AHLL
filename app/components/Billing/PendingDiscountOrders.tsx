@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
+
 
 function PendingDiscountOrders() {
   const [getOrders, setGetOrders] = useState([]);
@@ -13,6 +15,11 @@ function PendingDiscountOrders() {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const postPerPage = 10;
 
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+
   const getOrdersData = async () => {
     setLoading(true);
     const getPendingDiscountOrders =
@@ -20,6 +27,12 @@ function PendingDiscountOrders() {
     setGetOrders(getPendingDiscountOrders?.data?.order);
     setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
     console.log(getPendingDiscountOrders);
+    // await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL).then((list) => {
+    //   console.log("discountsApprovalList", list?.data?.approvalList)
+    //   setGetOrders(list?.data?.approvalList);
+    //   setOrderDataByFilter(list?.data?.approvalList);
+    // })
+
     setLoading(false);
   };
 
@@ -39,6 +52,8 @@ function PendingDiscountOrders() {
       });
     }
   };
+
+  console.log('calling pending discount')
 
 
   useEffect(() => {
@@ -63,63 +78,63 @@ function PendingDiscountOrders() {
                 <tr>
                 <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     S.No
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     OrderId
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     OPEN DATE
                   </th>
 
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Customer Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Mobile NO
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     OrderPrice
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Type
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Order Status
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-1 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Discount Status
                   </th>
 
                   <th
                     colSpan={3}
-                    className="px-6 py-1 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
                   >
                     Actions
                   </th>

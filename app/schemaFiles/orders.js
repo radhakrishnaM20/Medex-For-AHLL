@@ -4,7 +4,7 @@ export const ordersSchema = {
   status: "",
   orderId: "",
   customerInfo: {
-    medexUid: "",
+    medexUID: "",
     appUserId: "",
     appUserDisplayId: "",
     fullName: "",
@@ -13,16 +13,23 @@ export const ordersSchema = {
     email: "",
     phone: "",
     address: "",
+    // fdeFeedback:"",
   },
   facilityInfo: {
     facilityId: "",
     facilityName: "",
   },
   referralInfo: {
-    referrerId: "",
-    referrerType: "",
-    referrerName: "",
-    referrerNameId: "",
+    clientId:"",
+    referralId: "",
+    referralType: "",
+    referralName: "",
+    referralTypeId: "",
+    contactInfo:{
+      email: "",
+      phoneNumber: 0,
+      address: "",
+    }
   },
 
   employerInfo: {
@@ -97,5 +104,15 @@ export const ordersSchema = {
     instructions: ""
   },
   
-  customPriceRemarks : ""
+  customPriceRemarks : "",
+
+  valueTransferInfo: {
+    lineItems: []  ,
+    rejectInfo: {
+      rejectedAt: 0,
+     rejectedBy: "",
+      rejectedReason: "",
+      description: "",
+    },   
+  }
 };

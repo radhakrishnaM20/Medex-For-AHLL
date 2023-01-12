@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/alt-text */
+/* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useRef, useState } from "react";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import Router from "next/router";
@@ -300,14 +302,14 @@ const Mainbody = () => {
   };
   return (
     <div className="-mt-6 h-screen">
-      <div className="p-4 pt-8 flex flex-row bg-[#d5dfd5] justify-between m-2 pb-10">
+      <div className="p-4 pt-8 bg-surface m-2 pb-10">
         <div className="flex">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
-            <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
               Filter By Date
             </label>
-            {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
             <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
                 Today: [moment().startOf("day"), moment().endOf("day")],
                 "Last Week": [
@@ -323,10 +325,6 @@ const Mainbody = () => {
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 console.log({ value });
-                /*
-                 * we are not closing the calendar even though value is false.
-                 * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
-                 */
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}
@@ -354,64 +352,36 @@ const Mainbody = () => {
               }}
             />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-4 ">
-            <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
               Filter By Status
             </label>
             <select
               onChange={addStatusFilter}
-              className="max-w-sm ml-2 h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              //  value={orderStatus}
+              className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
               {" "}
               <option value={Status.DEFAULT}>Filter By Status</option>
               <option value={Status.CREATED}>Created</option>
-              {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
               <option value={Status.IN_PROGRESS}>In Progress</option>
               <option value={Status.FULFILLED}>Fulfilled</option>
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-68 ">
-          <label className="block ml-4 text-gray-700 text-sm font-bold mb-2">
-          Search by UHID
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+              Search by UHID
             </label>
-            <Combobox
-            // onChange={(person) =>
-            //   (window.location = person.url)}
-            >
+            <Combobox>
               <Combobox.Input
-                className="w-full rounded-md border-0 px-4 py-2.5 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 placeholder="Enter UHID..."
                 onChange={(e: any) => searchByUHIDHandler(e)}
               />
-              {/* {query !== '' && filteredPeople.length === 0 && ( */}
-              {/* <div className="py-14 px-4 text-center sm:px-14">
-                    <UsersIcon className="mx-auto h-6 w-6 text-gray-400" aria-hidden="true" />
-                    <p className="mt-4 text-sm text-gray-900">No people found using that search term.</p>
-                  </div> */}
-              {/* )} */}
             </Combobox>
           </div>
-
-          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-4">
-                        <label className="block text-gray-700 text-sm font-bold mb-2">
-                            Filter By User
-                        </label>
-                        <input
-                            placeholder="Name/PhoneNo/Email"
-                            //  value={patientName}
-                            className="max-w-sm ml-2 w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                            onChange={(e) => filterOrderByName(e)}
-                            type="text"
-                        />
-                    </div> */}
-          <div className="sm:mt-0 sm:col-span-1 sm:pl-72 right-0 pt-4 ">
-            {/* <label class="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
-            <button
-              //  onClick={clearFilter()}
-              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1"
-            >
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
+            <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
               Reset Filters
             </button>
           </div>
@@ -537,7 +507,7 @@ const Mainbody = () => {
       <>
         <div className="space-y-3  max-h-[39.5rem] overflow-y-auto">
           <table className="w-full mb-8 p-2 m-1 border-gray-200 divide-slate-200">
-            <thead className="w-full bg-gray-200">
+            <thead className="w-full bg-gray-100">
               <tr className="">
                 <th
                   scope="col"
@@ -545,20 +515,12 @@ const Mainbody = () => {
                 >
                   S.No
                 </th>
-
                 <th
                   scope="col"
                   className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                 >
                   Fulfillment Id
                 </th>
-                {/* <th
-                                    scope="col"
-                                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                                >
-                                    Order DATE
-                                </th> */}
-
                 <th
                   scope="col"
                   className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
@@ -585,9 +547,9 @@ const Mainbody = () => {
                 </th>
                 <th
                   scope="col"
-                  className="font-bold px-6 py-3 text-center  text-xs text-gray-500 uppercase tracking-wider"
+                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                 >
-                  Staus
+                  Status
                 </th>
                 <th
                   scope="col"
@@ -607,16 +569,12 @@ const Mainbody = () => {
               {fulfillments?.length > 0 &&
                 fulfillments?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="px-6 py-2 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
                       {index + 1}
                     </td>
-                    <td className="px-6 py-4 shrink whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.fulfillmentId}
                     </td>
-                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        
-                                    </td> */}
-
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.customerInfo?.fullName}
                     </td>
@@ -653,45 +611,59 @@ const Mainbody = () => {
                           setSelectedTrackingItem(item);
                           openItemTrackDailog(item);
                         }}
-                        // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
-                        <div className="px-2 py-1 flex-nowrap ">
-                          <img
-                            src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
-                            alt="track"
-                          />
-                        </div>
+                        Track
                       </button>
+                      {/* <div
+                        className="px-2 py-1 flex-nowrap"
+                        onClick={() => {
+                          setShow(true);
+                          setSelectedTrackingItem(item);
+                          openItemTrackDailog(item);
+                        }}
+                       >
+                        <img
+                          src="https://blob.play.medeintegra.dev/blob/WvWP4t-xrwS6N03pPWV2zthumbnail.png"
+                          alt="track"
+                        />
+                      </div> */}
                     </td>
                     <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
                       <button
                         onClick={() => {
                           ViewOrder(item);
                         }}
-                        // className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-20"
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
-                        <div className="px-3 py-1 flex-nowrap ">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="1"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        </div>
+                        View
                       </button>
+                      {/* <div
+                        className="px-3 py-1 flex-nowrap"
+                        onClick={() => {
+                          ViewOrder(item);
+                        }}
+                       >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
+                        </svg>
+                      </div> */}
                     </td>
                   </tr>
                 ))}{" "}

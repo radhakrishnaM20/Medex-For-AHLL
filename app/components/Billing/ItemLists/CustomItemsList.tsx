@@ -1,4 +1,4 @@
-  import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   DiscountType,
   LineItemStatus,
@@ -11,7 +11,8 @@ import TaxModal from "../TaxModal";
 import { useAppSelector } from "../../../redux/hooks";
 import CustomAttributes from "../customAtrributesSlider";
 import { Sku_Type } from "../../../models/MedexSku";
-
+import TrackApprovalsSlider from "../TrackApprovalsSlider";
+import ordersService from "../../../services/orders.service";
 
 let corpTaxAmountSum = 0;
 
@@ -30,8 +31,11 @@ const CustomItemsList = ({
   cancelledItems,
   setCancelledItems,
   cancelApproval,
+  approvalsList,
+  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [customShow, setCustomShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -41,7 +45,9 @@ const CustomItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [customSliderInclusions, setCustomSliderInclusions] = useState();
   const [customAttributes, setCustomAttributes] = useState("");
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const openTaxModal = () => {
     setopen(true);
   };
@@ -52,10 +58,6 @@ const CustomItemsList = ({
 
   console.log(tableItemData, "tableItemDatain Item list");
 
-
-  
-
-  
   //  setTableItemData([...tableItemData])
 
   // const getTaxAmount = (contest: any, taxGroups: any) => {
@@ -363,13 +365,36 @@ const CustomItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
+  const showTrackApprovalsSlider = async (e: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
+    {console.log(res.data.approvalList, "approval list orders")
+    setApprovalListOrders(res.data.approvalList.changeLog)
+    }
+    )
+    setShowApprovalsSlider(true);
+  };
+
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
     setCustomAttributes(contest);
+    setCustomSliderInclusions(contest);
   };
   return (
     <>
-      <div className="flex flex-col border">
+      <div className="flex flex-col border p-4">
+        {ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
+        ApiData.status === MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ? (
+          <div className="px-4 pb-2 flex justify-end">
+            <button
+              onClick={(e) => showTrackApprovalsSlider(e)}
+              className="underline text-blue-800 mr-2 cursor-pointer"
+            >
+              
+              Track Approval
+            </button>
+          </div>
+        ) : null}
+
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -380,6 +405,7 @@ const CustomItemsList = ({
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
+                      
                       SL. NO
                     </th>
 
@@ -521,16 +547,15 @@ const CustomItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                <tbody className="bg-gray-100 divide-y divide-gray-200">
-                  
+                <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       const message = "No items Added";
-                     
+
                       return (
                         <tr
                           key={idx}
-                          className="bg-gray-100"
+                          className="bg-onPrimary"
                           // {
                           //   (ApiData?.status === MedexOrderStatus.OPEN ||
                           //     ApiData?.status === MedexOrderStatus.NEW) &&
@@ -552,7 +577,6 @@ const CustomItemsList = ({
                           //     ? "bg-gray-100"
                           //     : ""
                           //}
-                          
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -581,7 +605,11 @@ const CustomItemsList = ({
                                 {contest.inclusions &&
                                 contest?.customAttributes ? (
                                   <a
-                                    onClick={(e) => showCustomSlider(contest)}
+                                    onClick={(e) => {showCustomSlider(contest),
+                                      localStorage.setItem("customPackageItemId",
+                                      contest?.itemId
+                                      )
+                                    }}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
@@ -622,8 +650,8 @@ const CustomItemsList = ({
                                 // contest?.status === LineItemStatus.CREATED &&
                                 // contest?.cancelRequestRaised === true
                                 //   ? "px-2 py-4 whitespace-nowrap text-md text-yellow-500"
-                                //   : 
-                                  contest?.status === LineItemStatus.CANCELLED
+                                //   :
+                                contest?.status === LineItemStatus.CANCELLED
                                   ? "px-2 py-4 whitespace-nowrap text-md text-red-500"
                                   : contest?.status === LineItemStatus.CREATED
                                   ? "px-2 py-4 whitespace-nowrap text-md text-green-600"
@@ -891,8 +919,9 @@ const CustomItemsList = ({
                             </td>
                           )}
 
-                          {contest?.itemType === Sku_Type.REGISTRATION ? <td></td> :
-                           hidecancel === true ? (
+                          {contest?.itemType === Sku_Type.REGISTRATION ? (
+                            <td></td>
+                          ) : hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
@@ -904,7 +933,7 @@ const CustomItemsList = ({
                               ) &&
                               // hidecancel === false &&
                               contest?.cancelRequestRaised === true ? (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -915,12 +944,11 @@ const CustomItemsList = ({
                                           MedexOrderStatus?.CLOSED ||
                                         ApiData?.status ===
                                           MedexOrderStatus?.CANCELLED) &&
-                                      (contest?.status ===
-                                        LineItemStatus.CANCELLED 
-                                        // ||
-                                        // contest?.status ===
-                                        //   LineItemStatus.CREATED
-                                          )
+                                      contest?.status ===
+                                        LineItemStatus.CANCELLED
+                                      // ||
+                                      // contest?.status ===
+                                      //   LineItemStatus.CREATED
                                     }
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
@@ -934,7 +962,7 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td>
+                                <td className="pr-4">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -949,9 +977,10 @@ const CustomItemsList = ({
                                   />
                                 </td>
                               )
-                            ) : 
-                            <div className="bg-gray-100"></div>
-                            ) : ApiData?.status === MedexOrderStatus.PENDING ||
+                            ) : (
+                              <div className="bg-gray-100"></div>
+                            )
+                          ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -961,9 +990,8 @@ const CustomItemsList = ({
                               // items.status === LineItemStatus.CANCEL_REQUESTED
                             ) &&
                             // hidecancel === false &&
-                            contest?.cancelRequestRaised === true 
-                            ? (
-                              <td>
+                            contest?.cancelRequestRaised === true ? (
+                              <td className="pr-4">
                                 <input
                                   type="checkbox"
                                   disabled={
@@ -974,12 +1002,10 @@ const CustomItemsList = ({
                                         MedexOrderStatus?.CLOSED ||
                                       ApiData?.status ===
                                         MedexOrderStatus?.CANCELLED) &&
-                                    (contest?.status ===
-                                      LineItemStatus.CANCELLED 
-                                      // ||
-                                      // contest?.status ===
-                                      //   LineItemStatus.CREATED
-                                      )
+                                    contest?.status === LineItemStatus.CANCELLED
+                                    // ||
+                                    // contest?.status ===
+                                    //   LineItemStatus.CREATED
                                   }
                                   // checked={
                                   //   contest?.status !== LineItemStatus.CREATED
@@ -992,11 +1018,12 @@ const CustomItemsList = ({
                                   }
                                 />
                               </td>
-                            ) : 
+                            ) : (
+                              <div className="bg-gray-100"></div>
+                            )
+                          ) : (
                             <div className="bg-gray-100"></div>
-                            ) : 
-                            <div className="bg-gray-100"></div>
-                          }
+                          )}
                         </tr>
                       );
                     })
@@ -1033,8 +1060,16 @@ const CustomItemsList = ({
           show={customShow}
           setShow={setCustomShow}
           customAttributes={customAttributes}
+          inclusions={customSliderInclusions}
         />
       ) : null}
+      <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+        approvalsList={approvalsList}
+        setApprovalsList={setApprovalsList}   
+        approvalListOrders={approvalListOrders}     
+      />
     </>
   );
 };

@@ -1,10 +1,10 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   getAudience() {
     return process.env.NEXT_PUBLIC_MEDEX_AUDIENCE;
   }
-  
+
   getAuth0Connection() {
     return process.env.NEXT_PUBLIC_AUTH0_CONNECTION;
   }
@@ -32,7 +32,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType/"
+          getPreferenceByPreferenceType: "preferences/preferenceType"
         },
         users: {
           addUser: "users/add",
@@ -56,6 +56,12 @@ class CONFIG {
           skuGroup: "ratecards/skuGroups",
           skuSubGroup: "ratecards/skuSubGroups",
         },
+        referrals: {
+          listReferrals: "referrals"
+        },
+        facilities: {
+          getFacilities: "facilities"
+        },
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -71,14 +77,22 @@ class CONFIG {
         },
         addresses: {
           postal_locations: "masters/postal_locations/search"
+        },
+        salutations: {
+          salutation_titles: "salutations"
+        },
+        approvingAuthorities:{
+          approvingAuthorityList: "approval/hierarchy/list"
         }
+
       },
     };
   }
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+       url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      //  url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -89,8 +103,11 @@ class CONFIG {
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
         },
-        referrals: {
-          listReferrals: "referrals/list"
+        leads: {
+          createLead: 'leads/create',
+          leadsList: "leads/list",
+          getLead: "leads/get",
+          leadsConvert: "leads"
         },
         orders: {
           createOrder: "orders/create",
@@ -100,31 +117,42 @@ class CONFIG {
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
+          getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
           updateTransactionInfoBycheckoutId: "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId",
           createLineItemsForCancellation: "LineItems-Cancellation/create",
-          updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
+          // updateCancelledLineItems: "LineItems-Cancellation/updateLineItem",
           getCancelledLineItem: "LineItems-Cancellation/getLineItem",
-          deleteLineItem: "LineItems-Cancellation/deleteLineItem",
+          // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
           getVisitType: "doctorTariffPlan/visitType",
-          updateInvoice:"invoices/updateInvoice/order",
+          updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+        },
+        approvalHierarchy: {
+          create: "approval-hierarchy/create",
+          approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
+          pendingApprovalsList: "approval-hierarchy/pendingApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
           getCashAcknowledgements: "cashacknowledgement/getAcknowledgements",
           getAcknowledgementsBydayTocurrent: "cashacknowledgement/getAcknowledgementsBydayTocurrent",
+          getCashAcknowlegementFilter: "cashacknowledgement/filterCashAcknowledgement",
+          getOrdersByResourceId: "orders/ordersByResourceId",
+          updateCashAcknowledgement: 'cashacknowledgement/updateCashAcknowledgement'
         },
         creditNote: {
           createCreditNote: "credit-notes/create",
           crditNoteList: "credit-notes/list",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
+          getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId"
         },
@@ -153,7 +181,18 @@ class CONFIG {
           getWalletHistoryByNumber: "wallet/getWalletHistoryByNumber",
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
+        },
+        reports: {
+          getAllReports: 'reports/allReports',
+          filterReports: 'reports/filterReports'
+        },
+        corporateReports: {
+          getCorporateReportList: "corporate-reports/getCorporateReports"
+        },
+        emails: {
+          triggerApprovalEmail: "novu/mail/send"
         }
+
       }
     };
   }
@@ -190,6 +229,7 @@ class CONFIG {
       },
     };
   }
+
 }
 
 const configService = new CONFIG();

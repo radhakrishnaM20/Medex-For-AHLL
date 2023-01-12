@@ -4,7 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/outline";
 import CreditNotePdf from "../Print/CreditNotePdf";
 
-export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
+export default function CreditNotePopup({ open, setOpen, creditNoteID, selectedCreditNoteItemId }: any) {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [downloadCreditNote, setDownloadCreditNote] = useState(false);
   const [isBrowser, setIsBrowser] = useState(false);
@@ -13,6 +13,9 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
   const sendWindowUrl = () => {
     setDownloadCreditNote(true);
   };
+
+  console.log(creditNoteID,'creditNoteID');
+  
 
 //  alert(creditNoteID)
 
@@ -53,6 +56,7 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID }: any) {
                     downloadCreditNote={downloadCreditNote}
                     setDownloadCreditNote={setDownloadCreditNote}
                     creditNoteID={creditNoteID}
+                    selectedCreditNoteItemId={selectedCreditNoteItemId}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">

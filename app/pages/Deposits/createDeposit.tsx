@@ -1,17 +1,11 @@
 import CreateDeposit from "../../components/Deposits/CreateDeposit";
 
-
 export default function createDeposit() {
   return (
     <div className="">
-      
-     
-
       <main>
-        <CreateDeposit />
-      
+        <CreateDeposit />    
       </main>
-      <div>{/* Player */}</div>
     </div>
   );
 };

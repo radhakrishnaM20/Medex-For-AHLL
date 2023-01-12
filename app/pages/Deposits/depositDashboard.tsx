@@ -3,7 +3,7 @@ import DepositDashboard from "../../components/Deposits/DepositDashboard";
 
 export default function depositDashboard() {
   return (
-    <div className="">
+    <div className="-ml-10 -mr-10">
       
      
 

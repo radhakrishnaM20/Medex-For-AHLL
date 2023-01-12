@@ -26,38 +26,40 @@ const RecentOrders = () => {
     // const res = await axios.get(
     //   `https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`
     // );
-    const res = await ordersService.getOrderList(
-      loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      startTimeStamp,
-      currentTimeStamp
-    );
-    dt = res?.data?.orders;
-    const filtered = dt.filter(
-      (order) =>
-        order?.openInfo?.openedAt <= currentTimeStamp &&
-        order?.openInfo?.openedAt >= startTimeStamp
-    );
-    const top = filtered.sort();
+    if(loggedInUser?.decodedTokenInfo?.facility?.facilityId === undefined){
+      return
+    }else{
+      const res = await ordersService.getOrderList(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+         startTimeStamp,
+         currentTimeStamp
+       );
+       dt = res?.data?.orders;
+       const filtered = dt.filter(
+         (order) =>
+           order?.openInfo?.openedAt <= currentTimeStamp &&
+           order?.openInfo?.openedAt >= startTimeStamp
+       );
+       const top = filtered.sort();
     // console.log('abc',top)
     let arr = [];
     for (let i = 0; i < 6; i++) {
       if (top[i]) arr.push(top[i]);
     }
     setOrdersData(arr);
+    }
+   
+    
+    
     // console.log('xyz',arr)
-    console.log(arr, "order data in func");
+    // console.log(arr, "order data in func");
   };
 
   console.log("order data", ordersData);
 
   useEffect(() => {
     callAPI();
-  }, [
-    loggedInUser?.facilites?.facilityId
-        ? loggedInUser?.facilites?.facilityId
-        : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId
   ]);
 
   const routeHandler = (contest) => {
@@ -137,6 +139,7 @@ const RecentOrders = () => {
                           ? res?.status === ""
                             ? MedexOrderStatus.OPEN
                             : medexOrderStatusDisplayName(res?.status)
+                            // : res?.status
                           : MedexOrderStatus.NEW}
                       </a>
                     </div>

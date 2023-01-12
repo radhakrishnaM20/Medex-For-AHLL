@@ -14,12 +14,11 @@ import {
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
 import { CollectionOutline } from "heroicons-react";
-import { useRouter } from 'next/router'
+import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import config from "../../config";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-
 
 const actions = [
   {
@@ -28,7 +27,7 @@ const actions = [
     href: "/billing/openBill",
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",
-    value:'billing'
+    value: "billing",
   },
   {
     icon: CashIcon,
@@ -36,7 +35,7 @@ const actions = [
     href: "/fulfillments/dashboard",
     iconForeground: "text-yellow-700",
     iconBackground: "bg-yellow-50",
-    value:'fulfillments'
+    value: "fulfillments",
   },
   {
     icon: CalendarIcon,
@@ -44,7 +43,7 @@ const actions = [
     href: config.getEmrStudioUrl(),
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value:'emr_studio'
+    value: "emr_studio",
   },
   {
     icon: ReceiptRefundIcon,
@@ -52,8 +51,24 @@ const actions = [
     href: config.getScmUrl(),
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value:'scm'
+    value: "scm",
   },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Leads",
+    href: "leads/dashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "leads",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Leads",
+    href: "leads/dashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "create_leads",
+  }
 ];
 
 const secondaryActions = [
@@ -63,7 +78,7 @@ const secondaryActions = [
     href: "https://medex-play-iam.web.app",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
-    value:'masters'
+    value: "masters",
   },
   {
     icon: ExclamationCircleIcon,
@@ -71,7 +86,7 @@ const secondaryActions = [
     href: "/cancellation/cancellationDashboard",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
-    value:'approval_desk'
+    value: "approval_desk",
   },
   {
     icon: CollectionOutline,
@@ -79,7 +94,7 @@ const secondaryActions = [
     href: "/discountPlan/getAllDiscountPlans",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
-    value:'discounts'
+    value: "discounts",
   },
   {
     name: "Doctor Tariff Plan",
@@ -100,8 +115,8 @@ const secondaryActions = [
     href: "/billing/creditNoteList",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
-    value:'credit_notes'
-  }
+    value: "credit_notes",
+  },
 ];
 
 function classNames(...classes: any) {
@@ -114,13 +129,12 @@ const ActionsPanel = () => {
   const [open, setOpen] = useState(true);
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.preferences);
-  const [firstActionList,setFirstActionList]=useState([])
-  const [secActionList,setSecondActionList]=useState([])
+  const [firstActionList, setFirstActionList] = useState([]);
+  const [secActionList, setSecondActionList] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-
   function SearchModalViewHandler(action: any) {
-    console.log(action,"action data")
+    console.log(action, "action data");
     console.log(action.name, action.name === "Registration");
     switch (action.name) {
       case "Registration":
@@ -133,37 +147,43 @@ const ActionsPanel = () => {
         break;
     }
   }
-console.log(loggedInUser,'loggedInUserloggedInUser')
-  useEffect(()=>{
-    if(exchangeToken){
-      getScopesFromPreference()
+  console.log(loggedInUser, "loggedInUserloggedInUser");
+  useEffect(() => {
+    if (exchangeToken) {
+      getScopesFromPreference();
     }
-  },[exchangeToken])
+  }, [exchangeToken]);
 
-  const getScopesFromPreference=async()=>{
-    const getScopes=await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
-    const scopesFromPreference=getScopes?.preferenceInfo?.appScopes
-    const firstScopesToDisplay:any=[]
-    const secondaryScopesToDisplay:any=[]
-    actions.map((frstAction)=>{
-      scopesFromPreference?.map((preferenceScopes:any)=>{
-        if(preferenceScopes==frstAction?.value){
-          firstScopesToDisplay.push(frstAction)
+  const getScopesFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.AHLL_APP_SCOPES
+    );
+    const scopesFromPreference = getScopes?.preferenceInfo?.appScopes;
+    const firstScopesToDisplay: any = [];
+    const secondaryScopesToDisplay: any = [];
+    actions.map((frstAction) => {
+      scopesFromPreference?.map((preferenceScopes: any) => {
+        if (preferenceScopes == frstAction?.value) {
+          firstScopesToDisplay.push(frstAction);
         }
-      })
-  })
-  secondaryActions.map((secAction)=>{
-    scopesFromPreference?.map((preferenceScopes:any)=>{
-      if(preferenceScopes==secAction?.value){
-        secondaryScopesToDisplay.push(secAction)
-      }
-    })
-  })
-  console.log(firstScopesToDisplay,secondaryScopesToDisplay,'action scopes to disoplay');
-  
-  setFirstActionList(firstScopesToDisplay)
-  setSecondActionList(secondaryScopesToDisplay)
-  }
+      });
+    });
+    secondaryActions.map((secAction) => {
+      scopesFromPreference?.map((preferenceScopes: any) => {
+        if (preferenceScopes == secAction?.value) {
+          secondaryScopesToDisplay.push(secAction);
+        }
+      });
+    });
+    console.log(
+      
+      scopesFromPreference,actions,
+      "action scopes to disoplay"
+    );
+
+    setFirstActionList(firstScopesToDisplay);
+    setSecondActionList(secondaryScopesToDisplay);
+  };
   return (
     <div>
       <SearchCommandPalette
@@ -188,7 +208,9 @@ console.log(loggedInUser,'loggedInUserloggedInUser')
                   ? "rounded-tl-lg rounded-tr-lg sm:rounded-tr-none"
                   : "",
                 actionIdx === 1 ? "sm:rounded-tr-lg" : "",
-                actionIdx === firstActionList.length - 2 ? "sm:rounded-bl-lg" : "",
+                actionIdx === firstActionList.length - 2
+                  ? "sm:rounded-bl-lg"
+                  : "",
                 actionIdx === firstActionList.length - 1
                   ? "rounded-bl-lg rounded-br-lg sm:rounded-bl-none"
                   : "",
@@ -227,56 +249,58 @@ console.log(loggedInUser,'loggedInUserloggedInUser')
             </div>
           ))}
         </div>
-
-        <div className="rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-          {secActionList.map((action: any, actionIdx) => (
-            <div
-              onClick={() => SearchModalViewHandler(action)}
-              key={action.name}
-              className={classNames(
-                actionIdx === 0
-                  ? "rounded-tl-lg rounded-tr-lg sm:rounded-tr-none"
-                  : "",
-                actionIdx === 1 ? "sm:rounded-tr-lg" : "",
-                actionIdx === actions.length - 2 ? "sm:rounded-bl-lg" : "",
-                actionIdx === actions.length - 1
-                  ? "rounded-bl-lg rounded-br-lg sm:rounded-bl-none"
-                  : "",
-                "flex flex-row justify-between items-center cursor-pointer group bg-white p-6 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cyan-500"
-              )}
-            >
-              <div className="flex flex-row items-center gap-4">
-                <div>
-                  <span
-                    className={classNames(
-                      action.iconBackground,
-                      action.iconForeground,
-                      "rounded-lg inline-flex p-3 ring-4 ring-white"
-                    )}
-                  >
-                    <action.icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium">{action.name}</h3>
-                </div>
-              </div>
+        
+        {secActionList.map((action: any, actionIdx) => (
+          <>
+            <div className= {actionIdx === 2 ? "rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px" : "rounded-lg bg-white grid-cols-2 divide-y-none overflow-hidden border-none sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px"}>
               <div
-                className="pointer-events-none top-6 right-6 text-gray-300 group-hover:text-gray-400"
-                aria-hidden="true"
+                onClick={() => SearchModalViewHandler(action)}
+                key={action.name}
+                className={classNames(
+                  actionIdx === 0
+                    ? "rounded-tl-lg rounded-tr-lg sm:rounded-tr-none"
+                    : "",
+                  actionIdx === 1 ? "sm:rounded-tr-lg" : "",
+                  actionIdx === actions.length - 2 ? "sm:rounded-bl-lg" : "",
+                  actionIdx === actions.length - 1
+                    ? "rounded-bl-lg rounded-br-lg sm:rounded-bl-none"
+                    : "",
+                  "flex flex-row justify-between items-center cursor-pointer group bg-white p-6 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cyan-500"
+                )}
               >
-                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
+                <div className="flex flex-row items-center gap-4">
+                  <div>
+                    <span
+                      className={classNames(
+                        action.iconBackground,
+                        action.iconForeground,
+                        "rounded-lg inline-flex p-3 ring-4 ring-white"
+                      )}
+                    >
+                      <action.icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-medium">{action.name}</h3>
+                  </div>
+                </div>
+                <div
+                  className="pointer-events-none top-6 right-6 text-gray-300 group-hover:text-gray-400"
+                  aria-hidden="true"
                 >
-                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                </svg>
+                  <svg
+                    className="h-6 w-6"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                  </svg>
+                </div>
               </div>
             </div>
-          ))}
-        </div>
+          </>
+        ))}
       </section>
     </div>
   );

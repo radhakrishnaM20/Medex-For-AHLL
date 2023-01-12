@@ -38,6 +38,7 @@ const ConsultationForm = ({
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [openVisit, setOpenVisit] = useState(false);
   const [visitData, setVisitData] = useState({});
+  const [serviceType ,setServiceType] = useState(consultationData?.sku?.serviceType)
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
     useState([]);
   const [query, setQuery] = useState("");
@@ -51,7 +52,7 @@ const ConsultationForm = ({
       new Date(unix).getDate()
     );
   };
-
+console.log(consultationData?.sku?.serviceType,`consultationData?.sku?.serviceType`)
   const getConsultationRateCards = async () => {
     const getRateCards = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CONSULTATION_RATE_CARDS);
     console.log(
@@ -73,12 +74,13 @@ const ConsultationForm = ({
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
-      ""
+      "",
+      consultationData?.sku ? consultationData?.sku?.serviceType :consultationData?.itemInfo?.serviceType
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
-    console.log(passingRateCards, "passing ratecards");
+    console.log(consultationData, "passing ratecards");
     setRateCardIds(passingRateCards);
   };
   // useEffect(() => {
@@ -86,6 +88,7 @@ const ConsultationForm = ({
   // }, [open]);
 
   useEffect(() => {
+    setSelectedDoctorDetails("")
     getConsultationRateCards();
   }, [open]);
 
@@ -97,9 +100,12 @@ const ConsultationForm = ({
     e.preventDefault();
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
+   
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIds,
-      e.target.value
+      e.target.value,
+      consultationData?.sku ? consultationData?.sku?.serviceType :consultationData?.itemInfo?.serviceType
+
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     console.log(doctorFromIam?.data?.ratecards, "doc from iam");
@@ -123,7 +129,7 @@ const ConsultationForm = ({
     }
   };
 
-  console.log(getDocsFromSearch, "adoc from iam");
+  console.log(ApiData,consultationData, "adoc from iam");
 
   const close = () => {
 
@@ -194,6 +200,7 @@ const ConsultationForm = ({
               >
                 
                 <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5   pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-3xl sm:w-full sm:p-6">
+                  <label>{consultationData?.sku?.serviceType}</label>
                 <div className="flex justify-end cursor-pointer  ">
                   <XCircle onClick={close}/>
                  </div>

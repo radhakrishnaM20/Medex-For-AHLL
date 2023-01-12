@@ -7,10 +7,10 @@ class DepositService {
 
   constructor() { }
 
-  getAllDeposits() {
+  getAllDeposits(facilityId:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDeposits}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDeposits}?facilityId=${facilityId}`,
     });
   }
 
@@ -21,10 +21,10 @@ class DepositService {
     });
 
   }
-  getDepositsByPhoneNumber(phoneNumber: any) {
+  getDepositsByPhoneNumber(phoneNumber: any,facilityId:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByPhoneNumber}/${phoneNumber}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByPhoneNumber}/${phoneNumber}?facilityId=${facilityId}`,
     });
 
   }

@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
@@ -50,6 +51,12 @@ import {
 import config from "../config";
 import iamService from "../services/iam.service";
 import { PREFERENCE_TYPES } from "../constants";
+import {
+  NovuProvider,
+  PopoverNotificationCenter,
+  NotificationBell,
+  IMessage,
+} from '@novu/notification-center';
 
 const user = {
   name: "Chelsea Hagon",
@@ -64,80 +71,94 @@ const userNavigation = [
 ];
 
 const navigation = [
-  { name: "Home", href: "/home", icon: HomeIcon, current: true,value:'home' },
+  { name: "Home", href: "/home", icon: HomeIcon, current: true, value: "home" },
   {
     name: "Billing",
     href: "/billing/openBill",
     icon: ShoppingCartIcon,
     current: false,
-    value:'billing'
+    value: "billing",
   },
   {
     name: "Fulfillment",
     href: "/fulfillments/dashboard",
     icon: CashIcon,
     current: false,
-    value:'fulfillments'
+    value: "fulfillments",
   },
   {
     name: "Emr Studio",
     href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
-    value:'emr_studio'
+    value: "emr_studio",
   },
   {
     name: "Scm",
     href: config.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
-    value:'scm'
+    value: "scm",
   },
   {
     name: "Masters",
     href: "https://medex-play-iam.web.app",
     icon: AcademicCapIcon,
     current: false,
-    value:'masters'
+    value: "masters",
   },
   {
     name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
-    value:'approval_desk'
+    value: "approval_desk",
   },
   {
     name: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
     icon: CollectionOutline,
     current: false,
-    value:'discount_plans'
+    value: "discount_plans",
   },
   {
     name: "Orders Charts",
     href: "/billing/OrdersStatusPage",
     icon: ReceiptRefundIcon,
     current: false,
-    value:'orders_charts'
+    value: "orders_charts",
   },
+  {
+    name: "Leads",
+    href: "/leads/dashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "leads",
+  },
+  {
+    name: "Leads",
+    href: "/leads/dashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value:"create_leads",
+  }
+  ,
   // {
   //   name: "Registration",
   //   href: "/Registrations/registrationDashboard",
   //   icon: PlusIcon,
   //   current: false,
   // },
-  ,
   {
     name: "Deposits",
     href: "/Deposits/depositDashboard",
     icon: CollectionOutline,
     current: false,
-    value:'deposits'
+    value: "deposits",
   },
 ];
 const secondaryNavigation = [
-  { name: "Settings", href: "#", icon: CogIcon },
+  { name: "Settings", href: "/resource/profile", icon: CogIcon },
   { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
   { name: "Privacy", href: "#", icon: ShieldCheckIcon },
 ];
@@ -155,12 +176,12 @@ function MedeXAppShell({
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const preference:any=useAppSelector((state)=> state.preferences)
+  const preference: any = useAppSelector((state) => state.preferences);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
   const [searchField, setSearchField] = useState(false);
   const [show, setShow] = useState(false);
-  const [sideNavBarFromScopes,setSideNavBarFromScopes]=useState([])
+  const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [open, setOpen] = useState(true);
@@ -169,27 +190,36 @@ function MedeXAppShell({
     setShow(true);
   }
 
-  const getAhllAppScopes=async()=>{
-    const getAppScopes= await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APP_SCOPES)
-    const scopesFromPreference=getAppScopes?.preferenceInfo?.appScopes;
-    console.log(getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'app scopes from preference')
-    const scopesToDisplay:any=[]
-    navigation.map((allScopes)=>{
-        scopesFromPreference?.map((preferenceScopes:any)=>{
-          if(preferenceScopes==allScopes?.value){
-            scopesToDisplay.push(allScopes)
-          }
-        })
-    })
-    setSideNavBarFromScopes(scopesToDisplay)
-    console.log(scopesToDisplay,getAppScopes?.data?.preference?.preferenceInfo?.appScopes,'scopes to display')
-  }
+  const getAhllAppScopes = async () => {
+    const getAppScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.AHLL_APP_SCOPES
+    );
+    const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
+    console.log(
+      scopesFromPreference,navigation,
+      "app scopes from preference"
+    );
+    const scopesToDisplay: any = [];
+    navigation.map((allScopes) => {
+      scopesFromPreference?.map((preferenceScopes: any) => {
+        if (preferenceScopes == allScopes?.value) {
+          scopesToDisplay.push(allScopes);
+        }
+      });
+    });
+    setSideNavBarFromScopes(scopesToDisplay);
+    console.log(
+      scopesToDisplay,
+      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      "scopes to display"
+    );
+  };
 
-  useEffect(()=>{
-    if(exchangeToken){
-      getAhllAppScopes()
+  useEffect(() => {
+    if (exchangeToken) {
+      getAhllAppScopes();
     }
-  },[exchangeToken])
+  }, [exchangeToken]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -247,8 +277,8 @@ function MedeXAppShell({
     name: `${loggedInUser?.firstName} ${loggedInUser?.lastName}`,
     // email: 'chelsea.hagon@example.com',
     role: `#${loggedInUser?.roles?.[0]}`,
-    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`
-  }
+    facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
+  };
   console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
@@ -327,7 +357,6 @@ function MedeXAppShell({
                         <Link href={item.href} key={item.name}>
                           <a
                             key={item.name}
-
                             className={classNames(
                               item.current
                                 ? "bg-primary-800 text-onPrimary"
@@ -341,17 +370,15 @@ function MedeXAppShell({
                               aria-hidden="true"
                             />
                             {item.name}
-                          </a></Link>
+                          </a>
+                        </Link>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
                         {secondaryNavigation.map((item) => (
                           <Link href={item.href} key={item.name}>
-                            <a
-
-                              className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
-                            >
+                            <a className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600">
                               <item.icon
                                 className="mr-4 h-6 w-6 text-primary-200"
                                 aria-hidden="true"
@@ -362,13 +389,10 @@ function MedeXAppShell({
                         ))}
                       </div>
                     </div>
-
                   </nav>
-
                 </Dialog.Panel>
               </Transition.Child>
               <div className="flex-shrink-0 w-14" aria-hidden="true">
-
                 {/* Dummy element to force sidebar to shrink to fit close icon */}
               </div>
             </div>
@@ -387,34 +411,32 @@ function MedeXAppShell({
                 alt="AHLL"
               />
             </div>
-            <div className="bg-cyan-600 m-2 cursor-pointer hover:bg-sky-700 rounded-xl border-white border-0 border-none shadow-lg shadow-stone-400">
-            <Link href="/resource/profile">
-            <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-
-              <h4 className="text-xl font-bold leading-7 text-white sm:leading-9 sm:truncate">
-               {loggedInUser?.firstName} {loggedInUser?.lastName}
-              </h4>
-              <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
-                <dt className="sr-only">Company</dt>
-                <dd className="flex items-center text-sm text-white	 mb-1 font-light capitalize sm:mr-6">
-                  <OfficeBuildingIcon
-                    className=" mr-1.5 h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  />
-                  {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
-                 
-                </dd>
-                <dd className="flex items-center text-sm text-white	font-light capitalize sm:mr-6">
-                <CheckCircleIcon
-                    className=" mr-1.5 h-5 w-5 text-green-400"
-                    aria-hidden="true"
-                  />
-                  {loggedInUser?.roles?.[0]}
-                </dd>
-
-              </dl>
-            </div>
-
+            <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
+              {/* <Link href="/resource/profile"> */}
+              <Link href="">
+                <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
+                  <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
+                    {loggedInUser?.firstName} {loggedInUser?.lastName}
+                  </h4>
+                  <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
+                    <dt className="sr-only">Company</dt>
+                    <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
+                      <OfficeBuildingIcon
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
+                        aria-hidden="true"
+                      />
+                      {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
+                    </dd>
+                    <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
+                      <ShieldCheckIcon
+                        className=" mr-1.5 h-5 w-5 text-onSecondary"
+                        aria-hidden="true"
+                        fill="none"
+                      />
+                      {loggedInUser?.roles?.[0]}
+                    </dd>
+                  </dl>
+                </div>
               </Link>
             </div>
             <nav
@@ -422,23 +444,24 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {sideNavBarFromScopes.map((item: any) => (
+                {sideNavBarFromScopes.map((item: any, idx: any) => (
                   // console.log(item.current)
-                  <Link href={item.href}>
+                  <Link key={idx} href={item.href}>
                     <a
                       key={item.name}
-
                       className={classNames(
-                        //item.current 
-                        item.current && router.asPath == "/" ? "bg-primary-800 text-onPrimary shadow"
-                          :
-                          router.asPath === item.href
+                        //item.current
+                        item.current && router.asPath == "/"
+                          ? "bg-primary-800 text-onPrimary shadow"
+                          : router.asPath === item.href
                             ? "bg-primary-800 text-onPrimary shadow"
                             : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                       )}
                       // aria-current={item.current ? "page" : undefined}
-                      aria-current={router.asPath === item.href ? 'page' : undefined}
+                      aria-current={
+                        router.asPath === item.href ? "page" : undefined
+                      }
                     >
                       <item.icon
                         className="mr-4 flex-shrink-0 h-6 w-6"
@@ -453,34 +476,41 @@ function MedeXAppShell({
                 <div className="px-2 space-y-1">
                   {secondaryNavigation.map((item) => (
                     <Link href={item.href} key={item.name}>
-                      <a
-
-                        className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
-                      >
-                        <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                      <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                        <item.icon
+                          className="mr-4 h-6 w-6"
+                          aria-hidden="true"
+                        />
                         {item.name}
                       </a>
                     </Link>
                   ))}
 
                   <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
-
                     <button
                       onClick={localLogout}
                       className={classNames(
-
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800 pl-1"
-                      )}> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 mr-4 ml-1 flex-row">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-
+                      )}
+                    >
+                      {" "}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="w-6 h-6 mr-4 ml-1 flex-row"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
+                        />
                       </svg>
-
                       Logout
-
-
-                    </button></div>
-
-
+                    </button>
+                  </div>
                 </div>
               </div>
             </nav>
@@ -541,7 +571,10 @@ function MedeXAppShell({
                   </Popover.Button>
                 </div>
 
-                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
+                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-3">
+                  <NovuProvider subscriberId={loggedInUser?.resourceId} applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""} backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI} socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}>
+                    <PopoverWrapper />
+                  </NovuProvider>
                   <button
                     onClick={supportHandler}
                     className="text-sm font-medium text-gray-900 hover:underline"
@@ -559,15 +592,19 @@ function MedeXAppShell({
 
                   {/* Profile dropdown */}
 
-                  <Menu as="div" className="flex-shrink-0 relative ml-5">
+                  <Menu as="div" className="flex-shrink-0 relative ml-1">
                     <div>
                       <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
                         <span className="sr-only">Open user menu</span>
-                        <img
+                        {/* <img
                           className="h-8 w-8 rounded-full"
                           src={user.imageUrl}
                           alt=""
-                        />
+                        /> */}
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="#4c87cf" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-9 h-9 text-white  border-lg ">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                        </svg>
+
                       </Menu.Button>
                     </div>
                     <Transition
@@ -613,7 +650,6 @@ function MedeXAppShell({
                     </Transition>
                   </Menu>
                 </div>
-
               </div>
             </div>
 
@@ -628,3 +664,38 @@ function MedeXAppShell({
 }
 
 export default withAuthHoc(MedeXAppShell);
+
+
+function PopoverWrapper() {
+  const router = useRouter();
+  function handlerOnNotificationClick(message: IMessage) {
+    if (message?.cta?.data?.url) {
+      router.push(message?.cta?.data?.url);
+    }
+  }
+  return (
+    <>
+      <PopoverNotificationCenter
+        colorScheme={'light'}
+        onNotificationClick={handlerOnNotificationClick}
+      >
+        {({ unseenCount }) => {
+          return <NotificationBell unseenCount={unseenCount} />;
+        }}
+      </PopoverNotificationCenter>
+      {/* <Script  src="test-script.js"/> */}
+    </>
+  );
+}
+
+// let intervalObject = setInterval(()=>{
+//   let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
+//   console.log("=====>logo eleme",logoElems)
+//   logoElems.forEach((ele)=>{
+//     let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
+//     ele.innerHTML = apolloImage;
+//   })
+//   if(logoElems.length>0){
+//     clearInterval(intervalObject)
+//   }
+// },300)

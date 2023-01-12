@@ -59,7 +59,7 @@ const Wallet = ({ medexUser }: any) => {
                 const createWalletObj = {
                     "clientId": medexUser?.appUserId,
                     "customerInfo": {
-                        "medexUid": medexUser?.medexUID,
+                        "medexUID": medexUser?.medexUID,
                         "appUserId": medexUser?.appUserId,
                         "appUserDisplayId": medexUser?.appUserDisplayId,
                         "fullName": medexUser?.appUserInfo?.fullName,

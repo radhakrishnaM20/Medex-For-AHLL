@@ -17,11 +17,14 @@ const VisitDetails = ({
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const VisitType={NEW_VISIT:"newVisit",REVIEW_VISIT:'reviewVisit'}
 
+  console.log(visitData,'visit data details');
+  
   const selectReview = () => {
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "reviewVisit";
     tempItem.visitCharge = tempItem?.reviewVisitTariff;
-    tempItem.serviceType=consultationData.sku.serviceType
+    tempItem.skuType='consultation'
+    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
       sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
@@ -40,11 +43,12 @@ const VisitDetails = ({
   };
 
   const selectNew = () => {
-    console.log(consultationData,"consultation data in new visit")
+    console.log(consultationData,selectedDoctorDetails.serviceType,"consultation data in new visit")
     let tempItem: any = { ...selectedDoctorDetails };
     tempItem.typeOfVisit = "newVisit";
     tempItem.visitCharge = tempItem?.newVisitTariff;
-    tempItem.serviceType=consultationData?.sku?.serviceType;
+    tempItem.skuType='consultation'
+    tempItem.serviceType=tempItem?.serviceType? tempItem.serviceType : tempItem?.sku?.serviceType;
     tempItem.sampleTypeInfo= {
       sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
       sampleTypeName: consultationData?.sku?.sampleTypeInfo?.sampleTypeName
@@ -58,6 +62,7 @@ const VisitDetails = ({
       tempItem,
       "  onItemSelected(selectedDoctorDetails);"
     );
+
     onItemSelected(tempItem);
     setOpen(false);
   };

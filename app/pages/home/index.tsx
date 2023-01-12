@@ -2,6 +2,7 @@
 import RecentOrders from '../../components/Home/RecentOrders'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
+import RecentLeads from '../../components/Home/RecentLeads'
 
 const announcements = [
     {
@@ -30,12 +31,12 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className=" bg-[#fafbfc] max-h-[49rem]">
+            <div className=" bg-background max-h-[49rem]">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>
 
-                    <div className="max-w-3xl mx-auto py-4 lg:max-w-7xl">
+                    <div className="max-w-3xl mx-auto py-4 px-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
                         <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[40rem] overflow-y-auto">
@@ -48,7 +49,7 @@ const HomePage = () => {
                                 <section aria-labelledby="announcements-title" className="py-4 overflow-y-auto">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
-                                            <h2 className="text-base font-medium text-gray-900" id="announcements-title">
+                                            <h2 className="text-lg font-extrabold text-gray-900" id="announcements-title">
                                                 Announcements
                                             </h2>
                                             <div className="flow-root mt-6">
@@ -56,14 +57,14 @@ const HomePage = () => {
                                                     {announcements.map((announcement) => (
                                                         <li key={announcement.id} className="py-5">
                                                             <div className="relative focus-within:ring-2 focus-within:ring-cyan-500">
-                                                                <h3 className="text-sm font-semibold text-gray-800">
+                                                                <h3 className="text-sm font-bold text-gray-800">
                                                                     <a href={announcement.href} className="hover:underline focus:outline-none">
                                                                         {/* Extend touch target to entire panel */}
                                                                         <span className="absolute inset-0" aria-hidden="true" />
                                                                         {announcement.title}
                                                                     </a>
                                                                 </h3>
-                                                                <p className="mt-1 text-sm text-gray-600 line-clamp-2">{announcement.preview}</p>
+                                                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement.preview}</p>
                                                             </div>
                                                         </li>
                                                     ))}
@@ -83,11 +84,14 @@ const HomePage = () => {
                             </div>
 
                             {/* Right column */}
-                            <div className="grid grid-cols-1 gap-4  max-h-[35rem] overflow-y-auto">
+                            <div className="grid grid-cols-1 gap-4  max-h-[45rem] overflow-y-auto">
                                 {/* Recent Orders */}
                                 <RecentOrders/>
+                                <RecentLeads/>
+
                                 {/* Announcements */}
                             </div>
+                          
                         </div>
                     </div>
                 </main>
