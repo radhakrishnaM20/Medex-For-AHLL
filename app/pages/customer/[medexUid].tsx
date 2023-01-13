@@ -443,7 +443,7 @@ export default function MedexUid() {
           />
         );
       case TabNames.DEPOSITS:
-        return <DepositPanel Mnumber={Mnumber} />;
+        return <DepositPanel Mnumber={medexUser?.appUserId} />;
       case TabNames.Wallet:
         return (
           <CustomerWalletHistory
