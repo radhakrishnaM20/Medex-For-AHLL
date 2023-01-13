@@ -161,6 +161,7 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
+          getDepositList:"deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
           depositToOrder: "deposits/depositToOrder",
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
