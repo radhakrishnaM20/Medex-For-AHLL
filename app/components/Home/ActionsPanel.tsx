@@ -68,6 +68,22 @@ const actions = [
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
     value: "create_leads",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Phlebo",
+    href: "/phlebo/phleboDashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "phlebo",
+  },
+  {
+    icon: ShoppingCartIcon,
+    name: "Sample Transfe",
+    href: "/phlebo/labSampleCollection",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "sample_transfer",
   }
 ];
 

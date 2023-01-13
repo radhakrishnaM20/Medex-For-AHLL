@@ -141,6 +141,20 @@ const navigation = [
     icon: ReceiptRefundIcon,
     current: false,
     value:"create_leads",
+  },
+  {
+    name: "Phlebo",
+    href: "/phlebo/phleboDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value:"phlebo",
+  },
+  {
+    name: "Sample Transfer",
+    href: "/phlebo/labSampleCollection",
+    icon: ShoppingCartIcon,
+    current: false,
+    value:"sample_transfer",
   }
   ,
   // {
