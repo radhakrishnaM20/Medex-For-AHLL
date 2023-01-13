@@ -31,7 +31,7 @@ import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
-import Datepicker from "react-tailwindcss-datepicker";
+import DateOfBirth from './DateOfBirth'
 
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -136,9 +136,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-
-  const [isDateSelected, setIsDateSelected] = useState(false)
+  const [newDateSelected, setNewDateSelected] = useState(false)
+  const [ageBirthday, setAgeBirthday] = useState();
+  const [ageBirthMonth, setAgeBirthMonth] = useState();
+  const [ageBirthYear, setAgeBirthYear] = useState()
   const [signUrl, setSignUrl] = useState("")
+  const [birthday, setBirthDay] = useState("")
   let dateValue: any;
   var birthDate: any;
 
@@ -1048,137 +1051,124 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeYear(0);
   };
 
-  const getAge = async (dob: any) => {
-    //collect input from HTML form and convert into date format  
-    //var dob = document.getElementById("DOB").value;  
-    console.log(dob, `dobdob`)
+  // const getAge = (dob: any) => {
+  //   //collect input from HTML form and convert into date format  
+  //   //var dob = document.getElementById("DOB").value;  
+  //   var currentDate = new Date(dob);
 
-    var currentDate = new Date(dob);
-    //check user provide input or not  
-    // if (dob == null || dob == '') {
-    //   //document.getElementById("message").innerHTML = "**Choose a date please!";    
-    //   return false;
-    // }
+  //   //check user provide input or not  
+  //   if (dob == null || dob == '') {
+  //     //document.getElementById("message").innerHTML = "**Choose a date please!";    
+  //     return false;
+  //   }
 
-    // //execute if the user entered a date   
-    // else {
-      //extract the year, month, and date from user date input  
+  //   //execute if the user entered a date   
+  //   else {
+  //     //extract the year, month, and date from user date input  
+  //     var diffYears = currentDate.getFullYear();
+  //     var diffMonths = currentDate.getMonth();
+  //     var diffDays = currentDate.getDate();
 
-   
+  //     //get the current date from the system  
+  //     var now = new Date();
+  //     //extract the year, month, and date from current date  
+  //     var currentYear = now.getFullYear();
+  //     var currentMonth = now.getMonth();
+  //     var currentDay = now.getDate();
 
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-        var diffDays = currentDate.getDate(); 
-      if(diffMonths&& diffMonths &&diffYears > 1900)
-      {
-         
-        console.log("inside if condition")
-       
-  
-        console.log("inside else part",diffYears)
-  
-        //get the current date from the system  
-        var now = new Date();
-        //extract the year, month, and date from current date  
-        var currentYear = now.getFullYear();
-        var currentMonth = now.getMonth();
-        var currentDay = now.getDate();
-  
-        //declare a variable to collect the age in year, month, and days  
-  
-  
-        //get years  
-        let yearAge = currentYear - diffYears;
-  
-        //get months  
-        if (currentMonth >= diffMonths)
-          //get months when current month is greater  
-          var monthAge = currentMonth - diffMonths;
-        else {
-          yearAge--;
-          var monthAge = 12 + currentMonth - diffMonths;
-        }
-  
-        //get days  
-        if (currentDay >= diffDays)
-          //get days when the current date is greater  
-          var dateAge = currentDay - diffDays;
-        else {
-          monthAge--;
-          var dateAge = 31 + currentDay - diffDays;
-  
-          if (monthAge < 0) {
-            yearAge--;
-          }
-        }
-        //group the age in a single variable  
-        let age: any = {
-          years: yearAge,
-          months: monthAge,
-          days: dateAge
-        };
-  
-        let ageageString;
-        let ageString;
-  
-        if ((age.years > 0) && (age.months > 0) && (age.days > 0))
-          ageageString = age.years + " years, " + age.months + " months, and " + age.days + " days old.";
-        else if ((age.years == 0) && (age.months == 0) && (age.days > 0))
-          ageageString = "Only " + age.days + " days old!";
-        //when current month and date is same as birth date and month  
-        else if ((age.years > 0) && (age.months == 0) && (age.days == 0))
-          ageageString = age.years + " years old. Happy Birthday!!";
-        else if ((age.years > 0) && (age.months > 0) && (age.days == 0))
-          ageageString = age.years + " years and " + age.months + " months old.";
-        else if ((age.years == 0) && (age.months > 0) && (age.days > 0))
-          ageageString = age.months + " months and " + age.days + " days old.";
-        else if ((age.years > 0) && (age.months == 0) && (age.days > 0))
-          ageageString = age.years + " years, and" + age.days + " days old.";
-        else if ((age.years == 0) && (age.months > 0) && (age.days == 0))
-          ageageString = age.months + " months old.";
-        //when current date is same as dob(date of birth)  
-        else ageageString = "Welcome to Earth! <br> It's first day on Earth!";
-  
-        //display the calculated age  
-        //return document.getElementById("result").innerHTML = ageString;
-        console.log(yearAge, "thisisthenewageString")
-  
-        if (yearAge >= 3) {
-          setIsThreeYearsOlder(true);
-        } else {
-          setIsThreeYearsOlder(false);
-          getMonthsForBelowThreeYears(dob);
-          return;
-        }
-  
-        setAgeDay(dateAge);
-        setAgeMonth(monthAge);
-        setAgeYear(yearAge);
-        console.log(ageageString, `ageageString`)
+  //     //declare a variable to collect the age in year, month, and days  
+
+
+  //     //get years  
+  //     let yearAge = currentYear - diffYears;
+
+  //     //get months  
+  //     if (currentMonth >= diffMonths)
+  //       //get months when current month is greater  
+  //       var monthAge = currentMonth - diffMonths;
+  //     else {
+  //       yearAge--;
+  //       var monthAge = 12 + currentMonth - diffMonths;
+  //     }
+
+  //     //get days  
+  //     if (currentDay >= diffDays)
+  //       //get days when the current date is greater  
+  //       var dateAge = currentDay - diffDays;
+  //     else {
+  //       monthAge--;
+  //       var dateAge = 31 + currentDay - diffDays;
+
+  //       if (monthAge < 0) {
+  //         yearAge--;
+  //       }
+  //     }
+  //     //group the age in a single variable  
+  //     let age: any = {
+  //       years: yearAge,
+  //       months: monthAge,
+  //       days: dateAge
+  //     };
+
+  //     let ageageString;
+  //     let ageString;
+
+  //     if ((age.years > 0) && (age.months > 0) && (age.days > 0))
+  //       ageageString = age.years + " years, " + age.months + " months, and " + age.days + " days old.";
+  //     else if ((age.years == 0) && (age.months == 0) && (age.days > 0))
+  //       ageageString = "Only " + age.days + " days old!";
+  //     //when current month and date is same as birth date and month  
+  //     else if ((age.years > 0) && (age.months == 0) && (age.days == 0))
+  //       ageageString = age.years + " years old. Happy Birthday!!";
+  //     else if ((age.years > 0) && (age.months > 0) && (age.days == 0))
+  //       ageageString = age.years + " years and " + age.months + " months old.";
+  //     else if ((age.years == 0) && (age.months > 0) && (age.days > 0))
+  //       ageageString = age.months + " months and " + age.days + " days old.";
+  //     else if ((age.years > 0) && (age.months == 0) && (age.days > 0))
+  //       ageageString = age.years + " years, and" + age.days + " days old.";
+  //     else if ((age.years == 0) && (age.months > 0) && (age.days == 0))
+  //       ageageString = age.months + " months old.";
+  //     //when current date is same as dob(date of birth)  
+  //     else ageageString = "Welcome to Earth! <br> It's first day on Earth!";
+
+  //     //display the calculated age  
+  //     //return document.getElementById("result").innerHTML = ageString;
+  //     console.log(yearAge, "thisisthenewageString")
+
+  //     if (yearAge >= 3) {
+  //       setIsThreeYearsOlder(true);
+  //     } else {
+  //       setIsThreeYearsOlder(false);
+  //       getMonthsForBelowThreeYears(dob);
+  //       return;
+  //     }
+  //     setAgeDay(dateAge);
+  //     setAgeMonth(monthAge);
+  //     setAgeYear(yearAge);
+  //     return ageageString;
+  //   }
+  // }
+
+
+  const getAge = (dob:any)=>{
+
     
-
-        return ageageString;
-      }
-        else{
-          
-          var InputYears = moment(currentDate).format('YYYY');
-          var InputMonths = moment(currentDate).format('MM')
-          var InputDays = moment(currentDate).format('DD');
+    var today = moment(new Date());
+    var pastDate = moment(new Date(dob));
     
-          birthDate = moment().subtract(InputYears, 'years').subtract(InputMonths, 'months').subtract(InputDays, 'days')
-      setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-      const date = dateNewc(
-        moment(generalDetails?.dobInEpoch * 1000).unix()
-      );
+    var diffDuration = moment.duration(today.diff(pastDate));
+    
+    setAgeYear(diffDuration.years());
+    setAgeMonth(diffDuration.months())
+    setAgeDay(diffDuration.days());
+    console.log("Year",diffDuration.years()); // 8 years
+    console.log("Month",diffDuration.months()); // 5 months
+    console.log("Days",diffDuration.days()); // 2 days
 
-    console.log("inputYear",InputYears)
-    console.log("inputMonth",InputMonths)
-    console.log("inutDay",InputDays);
-  
-        }   
-      
-    }
-  
+  }
+
+  console.log(isThreeYearsOlder, 'isThreeYearsOlder')
+  console.log(ageYear, ageMonth, ageDay, "CONSOLE.LOG")
 
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -1892,52 +1882,71 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     }
   }
 
-  useEffect(() => {
+  
 
-      birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
-      setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-      const date = dateNewc(
-        moment(generalDetails?.dobInEpoch * 1000).unix()
-      );
-      dateValue = moment(date).format('DD-MM-YYYY');
-      setIsDateSelected(dateValue)
-      console.log("birthday", birthDate.format("DD-MM-YYYY"));
-
-    // dateValue = birthDate.format("YYYY-MM-DD");
-  }, [ageYear, ageMonth, ageDay])
 
 
   const calculateDOBByYear = async (e: any) => {
+
     var todayDate = new Date();
     console.log("inside dob", todayDate)
-    var ageyear = todayDate.getFullYear() - e.target.value;
+    var ageyear: any = todayDate.getFullYear() - e.target.value;
     console.log("ageYear", ageyear)
+     setAgeBirthYear(ageyear)
+    // setAgeYear(ageyear)
   }
 
   const calculateDOBByMonth = async (e: any) => {
     var todayDate = new Date();
-    var agemonth = todayDate.getMonth() - e.target.value;
-    console.log("ageMonth", agemonth)
 
+    var agemonth: any = todayDate.getMonth() - e.target.value;
+    console.log("ageMonth", agemonth)
+    // setAgeMonth(agemonth)
+     setAgeBirthMonth(agemonth)
   }
 
   const calculateDOBByDay = async (e: any) => {
     var todayDate = new Date();
-    var ageday = todayDate.getDate() - e.target.value;
+    var ageday: any = todayDate.getDate() - e.target.value;
     console.log("ageDay", ageday)
-
+    // setAgeDay(ageday)
+     setAgeBirthday(ageday)
   }
 
-  const DOB = async (e: any) => {
-    birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
+
+  const CalculateDOB = async (e: any) => {
+    console.log("inside  calculateDOB")
+    setNewDateSelected(true)
+    birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
     const date = dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
     dateValue = moment(date).format('DD-MM-YYYY');
+    setNewDateSelected(birthDate)
 
-    console.log("birthday", birthDate.format("DD-MM-YYYY"));
+  
   }
+
+
+  useEffect(() => {
+// if( ageYear && ageMonth && ageDay)
+// {
+  birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
+  setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
+  const date = dateNewc(
+    moment(generalDetails?.dobInEpoch * 1000).unix()
+  );
+  dateValue = moment(date).format('DD-MM-YYYY');
+  // console.log("birthday", birthDate.format("DD-MM-YYYY"));
+   dateValue = birthDate.format("YYYY-MM-DD");
+
+//}
+   
+}, [ageYear, ageMonth, ageDay])
+
+ 
+
   console.log(disabled, 'disableddisabled')
 
   // const setAgeToCalender=(e:any)=>{
@@ -1956,7 +1965,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   // }
 
-  console.log(dateValue, "date  value data");
 
   const customerIsInterational = () => {
     setIsCustomerInternational(true);
@@ -2530,7 +2538,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     );
                                   }}
 
-                                  //  value={dateValue}
+                                  // value={dateValue}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -2550,62 +2558,126 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
-                    ) : (
+                    ) : ( newDateSelected ? (
+
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            {console.log(dateValue, 'date value')}
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
+                      <div className="grid grid-cols-6 gap-6">
+                        <div className="col-span-6 sm:col-span-6" onBlur={CalculateDOB}>
+                          <label
+                            htmlFor="date-of-birth"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Date of Birth
+                            <span className="text-red-700">*</span>
+                          </label>
+                         
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="date"
+                                name="dobInEpoch"
+                                value={dateValue}
+                                //id="dobInEpoch"
+                                id="dateEnd"
+                                disabled={disabled}
+            
+                                max={new Date().toISOString().split("T")[0]}
+                                onChange={(e) => {
+                                  CalculateDOB(e.target.value),
+                                    setGeneralDetails({
+                                      ...generalDetails,
+                                      dob: e.target.value,
+                                      dobInEpoch: moment(
+                                        e.target.value
+                                      ).unix(),
 
-                                  name="dobInEpoch"
-                                  //  value={dateValue? dateValue:generalDetails?.dob}
-                                   value={dateValue}
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  // disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value)
-                                      // field.value = { dateValue }
-
-                                  }}
-
-                                  // onBlurCapture={(e:any)=> getAge(e.target.value)}
-
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              // rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
+                                    });
+                                    
+                                    // field.value = { dateValue }
+                                }}
+                                // onBlur={CalculateDOB}
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="dobInEpoch"
+                            control={control}
+                            rules={{ required: dateValue ? false : true }}
+                          />
+                          {errors.dateValue &&
+                            errors.dateValue.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-sm pt-3"
+                              >
+                                Date of Birth is required
+                              </p>
+                            )}
                         </div>
                       </div>
+                    </div>
+                    ):(
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="grid grid-cols-6 gap-6">
+                        <div className="col-span-6 sm:col-span-6" onBlur={CalculateDOB}>
+                          <label
+                            htmlFor="date-of-birth"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Date of Birth
+                            <span className="text-red-700">*</span>
+                          </label>
+                         
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="date"
+                                name="dobInEpoch"
+                                //value={dateValue}
+                                //id="dobInEpoch"
+                                id="dateEnd"
+                                disabled={disabled}
+            
+                                max={new Date().toISOString().split("T")[0]}
+                                onChange={(e) => {
+                                  getAge(e.target.value),
+                                    setGeneralDetails({
+                                      ...generalDetails,
+                                      dob: e.target.value,
+                                      dobInEpoch: moment(
+                                        e.target.value
+                                      ).unix(),
+
+                                    });
+                                    
+                                    //  field.value = { dateValue }
+                                }}
+                                // onBlur={CalculateDOB}
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="dobInEpoch"
+                            control={control}
+                            rules={{ required: dateValue ? false : true }}
+                          />
+                          {errors.dateValue &&
+                            errors.dateValue.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-sm pt-3"
+                              >
+                                Date of Birth is required
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                    </div>
+                  )
                     )}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
+                        <div className="grid grid-cols-3 gap-6" onBlur={CalculateDOB}>
                           {/* age */}
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-28">
@@ -2624,17 +2696,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // disabled={disabled}
                                     id="age"
                                     className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    onChange={(e: any) => {
-                                      setAgeYear(e.target.value),
-                                        calculateDOBByYear(e);
-                                    }}
+                                    onChange={(e) => calculateDOBByYear(e)}
                                     value={ageYear}
                                   />
+
                                 )}
+
                                 name="age"
                                 control={control}
                                 rules={{ required: false }}
                               />
+                              <div className="fade age-stats">
+                                {/* <DateOfBirth year={ageYear} month={ageMonth} day={ageDay} /> */}
+                              </div>
                               {errors.age && errors.age.type === "required" && (
                                 <p
                                   role="alert"
@@ -2658,10 +2732,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      onChange={(e: any) => {
-                                        setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e);
-                                      }}
+                                      onChange={(e) => calculateDOBByMonth(e)}
                                       id="age"
                                       className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -2703,10 +2774,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       name="age"
                                       // disabled
-                                      onChange={(e: any) => {
-                                        setAgeDay(e.target.value),
-                                          calculateDOBByDay(e);
-                                      }}
+                                      onChange={(e) => calculateDOBByDay(e)}
                                       id="age"
                                       className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -2744,7 +2812,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28">
+                            <div className="col-span-6 sm:col-span-6 w-28" onBlur={CalculateDOB}>
                               <label
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2763,11 +2831,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       setAgeYear(e.target.value),
                                         calculateDOBByYear(e);
                                     }}
+
                                     className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
-                                    value={!ageYear ? '' : ageYear}
+                                    value={!ageYear ? 0 : ageYear}
                                   />
                                 )}
                                 name="age"
@@ -2810,7 +2879,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //       ? ageMonth + " months"
                                       //       : 0
                                       // }
-                                      value={!ageMonth ? '' : ageMonth}
+                                      value={!ageMonth ? 0 : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2856,7 +2925,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //         ? ageDay + "days"
                                       //         : 0
                                       // }
-                                      value={!ageDay ? '' : ageDay}
+                                      value={!ageDay ? 0 : ageDay}
                                     />
                                   </div>
                                 )}
@@ -2877,10 +2946,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         </div>
                       </div> :
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
+                        <div className="grid grid-cols-3 gap-6" >
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28">
+                            <div className="col-span-6 sm:col-span-6 w-28" onBlur={CalculateDOB} >
                               <label
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2903,7 +2972,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
-                                    value={!ageYear ? '' : ageYear}
+                                    value={!ageYear ? 0 : ageYear}
                                   />
                                 )}
                                 name="age"
@@ -2946,7 +3015,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //       ? ageMonth + " months"
                                       //       : 0
                                       // }
-                                      value={!ageMonth ? '' : ageMonth}
+                                      value={!ageMonth ? 0 : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2992,7 +3061,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //         ? ageDay + "days"
                                       //         : 0
                                       // }
-                                      value={!ageDay ? '' : ageDay}
+                                      value={!ageDay ? 0 : ageDay}
                                     />
                                   </div>
                                 )}
