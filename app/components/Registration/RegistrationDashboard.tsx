@@ -133,9 +133,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCustomerDomestic, setIsCustomerDomestic] = useState(false);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
   const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false)
-  const [ageDay, setAgeDay] = useState<any>();
-  const [ageMonth, setAgeMonth] = useState<any>();
-  const [ageYear, setAgeYear] = useState<any>();
+  const [ageDay, setAgeDay] = useState<any>("");
+  const [ageMonth, setAgeMonth] = useState<any>("");
+  const [ageYear, setAgeYear] = useState<any>("");
   const [newDateSelected, setNewDateSelected] = useState(false)
   const [ageBirthday, setAgeBirthday] = useState();
   const [ageBirthMonth, setAgeBirthMonth] = useState();
@@ -1914,17 +1914,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   }
 
 
-  const CalculateDOB = async (e: any) => {
+  const CalculateDOB = () => {
     console.log("inside  calculateDOB")
-    setNewDateSelected(true)
     birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
     const date = dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
     dateValue = moment(date).format('DD-MM-YYYY');
-    setNewDateSelected(birthDate)
-
+    // setNewDateSelected(false)
+    
   
   }
 
@@ -1932,14 +1931,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   useEffect(() => {
 // if( ageYear && ageMonth && ageDay)
 // {
-  birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
-  setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-  const date = dateNewc(
-    moment(generalDetails?.dobInEpoch * 1000).unix()
-  );
-  dateValue = moment(date).format('DD-MM-YYYY');
-  // console.log("birthday", birthDate.format("DD-MM-YYYY"));
-   dateValue = birthDate.format("YYYY-MM-DD");
+  // birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'months').subtract(ageDay, 'days')
+  // setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
+  // const date = dateNewc(
+  //   moment(generalDetails?.dobInEpoch * 1000).unix()
+  // );
+  // dateValue = moment(date).format('DD-MM-YYYY');
+  // // console.log("birthday", birthDate.format("DD-MM-YYYY"));
+  //  dateValue = birthDate.format("YYYY-MM-DD");
+
+  if(ageYear.length||ageMonth.length||ageDay.length){
+    setNewDateSelected(true)
+    CalculateDOB()
+  }
 
 //}
    
@@ -1947,7 +1951,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
  
 
-  console.log(disabled, 'disableddisabled')
+  console.log(newDateSelected,dateValue, 'newDateSelected')
 
   // const setAgeToCalender=(e:any)=>{
   //   const Age=e.target.value
@@ -1976,6 +1980,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     setIsCustomerInternational(false);
     return;
   }
+  
   console.log(isCustomerInternational, "isCustomerInternational")
 
   return (
@@ -2562,7 +2567,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-6 gap-6">
-                        <div className="col-span-6 sm:col-span-6" onBlur={CalculateDOB}>
+                        <div className="col-span-6 sm:col-span-6"  >
                           <label
                             htmlFor="date-of-birth"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2584,7 +2589,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             
                                 max={new Date().toISOString().split("T")[0]}
                                 onChange={(e) => {
-                                  CalculateDOB(e.target.value),
+                                  // CalculateDOB(e.target.value),
+                                    getAge(e.target.value),
                                     setGeneralDetails({
                                       ...generalDetails,
                                       dob: e.target.value,
@@ -2592,11 +2598,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                         e.target.value
                                       ).unix(),
 
-                                    });
+                                    }),
+                                    setNewDateSelected(false)
                                     
                                     // field.value = { dateValue }
                                 }}
-                                // onBlur={CalculateDOB}
+                                //  
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
@@ -2619,7 +2626,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     ):(
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-6 gap-6">
-                        <div className="col-span-6 sm:col-span-6" onBlur={CalculateDOB}>
+                        <div className="col-span-6 sm:col-span-6"  >
                           <label
                             htmlFor="date-of-birth"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2653,7 +2660,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     
                                     //  field.value = { dateValue }
                                 }}
-                                // onBlur={CalculateDOB}
+                                //  
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
@@ -2677,7 +2684,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     )}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6" onBlur={CalculateDOB}>
+                        <div className="grid grid-cols-3 gap-6"  >
                           {/* age */}
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-28">
@@ -2812,7 +2819,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28" onBlur={CalculateDOB}>
+                            <div className="col-span-6 sm:col-span-6 w-28"  >
                               <label
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2949,7 +2956,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         <div className="grid grid-cols-3 gap-6" >
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28" onBlur={CalculateDOB} >
+                            <div className="col-span-6 sm:col-span-6 w-28"   >
                               <label
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
