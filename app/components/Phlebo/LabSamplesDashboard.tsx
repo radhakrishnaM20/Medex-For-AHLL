@@ -86,6 +86,12 @@ export const LabSamplesDashboard = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Customer Name
                   </th>
                   <th
@@ -99,21 +105,14 @@ export const LabSamplesDashboard = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Service Amount
+                    No of Tests
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Balance Deposit Amount
+                    Created At
                   </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Deposit Status
-                  </th>
-
                   <th
                     colSpan={3}
                     className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
@@ -144,6 +143,9 @@ export const LabSamplesDashboard = () => {
                         {deposit?.customerInfo?.fullName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.customerInfo?.fullName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {deposit?.customerInfo?.phone}
                       </td>
 
@@ -152,19 +154,6 @@ export const LabSamplesDashboard = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {deposit?.amount}
-                      </td>
-
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <p
-                          className={
-                            deposit?.depositStatus ===
-                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                          }
-                        >
-                          {medexOrderStatusDisplayName(deposit?.depositStatus)}
-                        </p>{" "}
                       </td>
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
