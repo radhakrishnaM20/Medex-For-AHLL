@@ -98,7 +98,8 @@ const BillActionCenter = ({
   approvalsList,
   setApprovalsList,
   hideBillActions,
-  setApprovalHirarchyIdForDiscount
+  setApprovalHirarchyIdForDiscount,
+  getApprovalAuthorityForDiscount
 
 
 }: any) => {
@@ -1268,23 +1269,24 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       setSendingOrderIdForTemplate(true);
-      if(ApiData?.discountInfo?.planId && ApiData?.discountInfo?.isApprovalRequired && ApiData?.orderId){
+      getApprovalAuthorityForDiscount(apiSchemaData.orderId)
+      // if(ApiData?.discountInfo?.planId && ApiData?.discountInfo?.isApprovalRequired && ApiData?.orderId){
         
-        let currentAuthorityApprover:any;
+      //   let currentAuthorityApprover:any;
        
-        await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
-        .then((res) => {
-          console.log(res, "get approver details for order cancellation2")
-          res.data.list.hierarchyList.map((authorityInfo: any) => {
-            if (authorityInfo.level == 1) {
-              currentAuthorityApprover=authorityInfo
-            }
-          })
-          setApprovalsList(res.data.list)
-          createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
-        })
+      //   await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+      //   .then((res) => {
+      //     console.log(res, "get approver details for order cancellation2")
+      //     res.data.list.hierarchyList.map((authorityInfo: any) => {
+      //       if (authorityInfo.level == 1) {
+      //         currentAuthorityApprover=authorityInfo
+      //       }
+      //     })
+      //     setApprovalsList(res.data.list)
+      //     createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
+      //   })
 
-      }
+      // }
      updateHandler()
     }
   };

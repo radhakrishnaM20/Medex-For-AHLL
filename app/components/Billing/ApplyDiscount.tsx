@@ -31,7 +31,7 @@ function ApplyDiscount({
   setMappedItems,
   disable,
   itemsFromRateCard,
-  setItemsFromRateCard,
+  setAuthorityApproverForDiscretionary
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -47,27 +47,7 @@ function ApplyDiscount({
   const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDiscount]=useState(false)
   const [discretionaryDiscountApprovers,setDiscretionaryDiscountApprovers]=useState([])
   
-  const discretionaryDiscount = [
-    {
-      clientId: "a20c97a2-1da4-4a3b-98e5-3cca6058f18c",
-      discountInfo: { discountType: "PERCENTAGE", discountValue: "15" },
-      discountStatus: "Discount_Pending",
-      effectiveFrom: 1669055400,
-      effectiveTo: 1670696999,
-      isActive: true,
-      isApprovalRequired: true,
-      isDocumentsRequired: false,
-      metaInfo: {
-        createdAt: 1669099168,
-        createdBy: "auth0|637b5db452af0615cd397f1d",
-        updatedAt: 1669099168,
-        updatedBy: "auth0|637b5db452af0615cd397f1d",
-      },
-      planCategory: DiscountApplyingAs.DiscretionaryDiscount,
-      planId: "discretionaryDiscount_plan|970194c1-06a5-420c-89af-0b56e558764f",
-      planName: "Discretionary Discount",
-    },
-  ];
+
 
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -76,7 +56,8 @@ function ApplyDiscount({
   // ]
 
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
-      console.log(item,'selected discretionary discount approver')
+    setAuthorityApproverForDiscretionary(item.email)
+    console.log(item.email,'selected discretionary discount approver')
   }
 
   function classNames(...classes: (string | boolean)[]) {
@@ -85,10 +66,8 @@ function ApplyDiscount({
   const callDiscountPlans = async () => {
     const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
     console.log(discountPlans, "discount plans");
-    const combinedDiscretionaryAndDiscountPlans=discountPlans.concat(discretionaryDiscount)
-    console.log(combinedDiscretionaryAndDiscountPlans,'combinedDiscretionaryAndDiscountPlans')
-    setGetAllDiscountPlans(combinedDiscretionaryAndDiscountPlans);
-    setFilterDiscountPlans(combinedDiscretionaryAndDiscountPlans);
+    setGetAllDiscountPlans(discountPlans);
+    setFilterDiscountPlans(discountPlans);
   };
 
   const filterDiscount = (e: any) => {
@@ -242,18 +221,16 @@ function ApplyDiscount({
 
   const getDiscountPlan=async(item:any)=>{
     setIsSelectedDiscretionaryDiscount(false)
-    if(item.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
-      const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
-      console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
-      setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)
-      applyDiscount(item)
-      setIsSelectedDiscretionaryDiscount(true)
-      return
-    }
-    console.log(item,"on select of disocunt")
-    const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
-    console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
-    applyDiscount(getPlan?.data?.discountPlan)
+      const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
+      console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
+      applyDiscount(getPlan?.data?.discountPlan)
+      if(getPlan?.data?.discountPlan.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+        setIsSelectedDiscretionaryDiscount(true)
+        const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
+        console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
+        setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)
+      }
+
   }
 
 
