@@ -53,17 +53,17 @@ export default function CustomerFeedbackSlider({
         selectedFeedback.splice(options);
       }
     }
-     feedBackOptions?.map((medexFeedback: any) => {
+     feedback?.map((medexFeedback: any) => {
       if (medexFeedback?.id === options?.id) {
         medexFeedback.isChecked = e.target.checked;
       }
     });
- console.log(feedBackOptions, "check result")
+    console.log(feedback, "check result")
     // if (tempFeedback?.length > 0) {
     //   tempFeedback.isChecked = e.target.checked;
     // }
 
-    setFeedback(feedBackOptions);
+    setFeedback(feedback);
     console.log(e.target.value, options, "checked value");
 
     medexUser.appUserInfo.fdeFeedback = selectedFeedback;
