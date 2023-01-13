@@ -93,12 +93,7 @@ function LabSampleCollection() {
                         >
                           Test Name
                         </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Test Id
-                        </th>
+                        
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
@@ -140,9 +135,7 @@ function LabSampleCollection() {
                             <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositDisplayId}
-                            </td>
+                          
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.itemName}
                             </td>
