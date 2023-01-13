@@ -969,7 +969,7 @@ const RetailBill = () => {
         },
       ],
     };
-    // await communicationService.sendEmail(emailBody);
+    await communicationService.sendEmail(emailBody);
     console.log(emailBody,'email body in console')
   };
 

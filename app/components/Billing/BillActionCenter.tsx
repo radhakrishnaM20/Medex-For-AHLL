@@ -1270,41 +1270,11 @@ const BillActionCenter = ({
     } else {
       setSendingOrderIdForTemplate(true);
       getApprovalAuthorityForDiscount(apiSchemaData.orderId)
-      // if(ApiData?.discountInfo?.planId && ApiData?.discountInfo?.isApprovalRequired && ApiData?.orderId){
-        
-      //   let currentAuthorityApprover:any;
-       
-      //   await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
-      //   .then((res) => {
-      //     console.log(res, "get approver details for order cancellation2")
-      //     res.data.list.hierarchyList.map((authorityInfo: any) => {
-      //       if (authorityInfo.level == 1) {
-      //         currentAuthorityApprover=authorityInfo
-      //       }
-      //     })
-      //     setApprovalsList(res.data.list)
-      //     createApprovalLog(ApiData?.orderId,res?.data?.list,currentAuthorityApprover)
-      //   })
-
-      // }
      updateHandler()
     }
   };
 
-  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any)=>{
-    let approvalLogBody = {
-      status : ApprovalStatus.PENDING,
-      approvalType: approvalsList?.approvalType,
-      sourceId: orderId,
-      currentApproverInfo:currentAuthorityApprover,
-      changeLog:approvalsList?.hierarchyList
-    }
-    console.log("comming in create approval",approvalLogBody,ApiData?.orderId)
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
-      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
-    })
-  }
+  
 
   const sponsorApprove = async () => {
     let approvalLogBody = {};
