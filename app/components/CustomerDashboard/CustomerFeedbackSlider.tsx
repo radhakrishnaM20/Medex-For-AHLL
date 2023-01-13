@@ -42,6 +42,7 @@ export default function CustomerFeedbackSlider({
     },
   ];
 
+  
   const checkboxHandler = (e, options) => {
     if (e.target.checked) {
       // options.isChecked = true;
@@ -56,21 +57,20 @@ export default function CustomerFeedbackSlider({
      feedback?.map((medexFeedback: any) => {
       if (medexFeedback?.id === options?.id) {
         medexFeedback.isChecked = e.target.checked;
+        // alert(e.target.checked);
       }
     });
     console.log(feedback, "check result")
-    // if (tempFeedback?.length > 0) {
-    //   tempFeedback.isChecked = e.target.checked;
-    // }
-
-    setFeedback(feedback);
+    
+    setFeedback([...feedback]);
     console.log(e.target.value, options, "checked value");
 
-    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
-    setMedexUser(medexUser);
+   
   };
 
   const submitHandler = async (e) => {
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
+    setMedexUser(medexUser);
     console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser);
     close();
@@ -87,7 +87,8 @@ export default function CustomerFeedbackSlider({
       console.log("checked val temp", tempFeedback, feedback);
     });
     setFeedback(feedBackOptions);
-  }, [feedBackOptions]);
+    
+  }, [medexUser]);
 
   return (
     <div>
@@ -145,7 +146,7 @@ export default function CustomerFeedbackSlider({
                           <legend className="sr-only">Notifications</legend>
 
                           <div className="relative flex items-start grid grid-rows-2">
-                            {feedback.map((options: any) => (
+                            {feedback?.map((options: any) => (
                               <div className="relative flex items-start px-2 py-2">
                                 {console.log(options, "jhfrghjkre")}
                                 <div className="flex h-5 items-center">
