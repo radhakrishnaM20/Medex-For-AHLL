@@ -19,6 +19,7 @@ import {
   LineItemStatus, 
   ApprovalType,
   ApprovalStatus,
+  DiscountApplyingAs,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -1610,9 +1611,10 @@ const RetailBill = () => {
       }
     });
 
-    if(item.planCategory=="DISCRETIONARY_DISCOUNT"){
+    if(item.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
       let tempTotalAfterDiscount=apiSchemaData?.totalAfterDiscount
-      apiSchemaData.discountInfo = {
+      let tempApiSchemaData={...apiSchemaData}
+      tempApiSchemaData.discountInfo = {
         planId: item?.planId,
         planCategory: item?.planCategory,
         planName: item?.planName,
@@ -1632,9 +1634,9 @@ const RetailBill = () => {
       if(item.discountInfo.discountType===DiscountType.RUPEE){
         tempTotalAfterDiscount=apiSchemaData.totalAfterDiscount-item.discountInfo.discountValue
       }
-      apiSchemaData.totalAfterDiscount=Math.round(tempTotalAfterDiscount)
-      apiSchemaData.customerToPay=Math.round(tempTotalAfterDiscount)
-      setApiSchemaData(apiSchemaData)
+      tempApiSchemaData.totalAfterDiscount=Math.round(tempTotalAfterDiscount)
+      tempApiSchemaData.customerToPay=Math.round(tempTotalAfterDiscount)
+      setApiSchemaData({...tempApiSchemaData})
 
       console.log(apiSchemaData,tempTotalAfterDiscount,'temp api schema data')
       return;
@@ -2155,9 +2157,9 @@ const RetailBill = () => {
       //   remarks: "string",
       // };
       setConsultationData({});
-      console.log(apiSchemaData?.discountInfo?.planId&& apiSchemaData?.discountInfo?.planCategory=="DISCRETIONARY_DISCOUNT",'checking status"');
+      console.log(apiSchemaData?.discountInfo?.planId&& apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount,'checking status"');
       
-      if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory=="DISCRETIONARY_DISCOUNT"){
+      if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
         apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
         apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
         setApiSchemaData(apiSchemaData);

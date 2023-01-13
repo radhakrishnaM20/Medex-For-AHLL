@@ -3,6 +3,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import {
   ApprovalType,
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   MedexOrderStatus,
@@ -62,7 +63,7 @@ function ApplyDiscount({
         updatedAt: 1669099168,
         updatedBy: "auth0|637b5db452af0615cd397f1d",
       },
-      planCategory: "DISCRETIONARY_DISCOUNT",
+      planCategory: DiscountApplyingAs.DiscretionaryDiscount,
       planId: "discretionaryDiscount_plan|970194c1-06a5-420c-89af-0b56e558764f",
       planName: "Discretionary Discount",
     },
@@ -241,7 +242,7 @@ function ApplyDiscount({
 
   const getDiscountPlan=async(item:any)=>{
     setIsSelectedDiscretionaryDiscount(false)
-    if(item.planCategory=="DISCRETIONARY_DISCOUNT"){
+    if(item.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
       const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
       console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
       setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)

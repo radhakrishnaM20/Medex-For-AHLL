@@ -94,6 +94,7 @@ export class DiscountApplyingAs {
   static Referral = "REFERAL_DISCOUNT";
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+  static DiscretionaryDiscount='DISCRETIONARY_DISCOUNT'
 }
 
 export class ValueTransferItemStatus{
