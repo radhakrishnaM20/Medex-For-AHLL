@@ -1040,7 +1040,7 @@ const RetailItemsList = ({
                                           MedexOrderStatus?.CANCELLED) &&
                                       contest?.status ===
                                         LineItemStatus.CANCELLED
-                                      // ||
+                                      // || 
                                       // contest?.status ===
                                       // LineItemStatus.CREATED
                                     }
