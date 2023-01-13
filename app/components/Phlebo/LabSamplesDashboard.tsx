@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { ApprovalType, DepositStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
-import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderStatus } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
-import ordersService from "../../services/orders.service";
+import phleboservice from "../../services/phlebo.service";
+import { dateNew } from "../Billing/ReUsableFunctions";
+
 
 export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -17,42 +16,36 @@ export const LabSamplesDashboard = () => {
   const [getOrders, setGetOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
-  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [samplesDataByFilter, setSamplesDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [getSamples, setGetSamples] = useState([]);
 
-  const getDepositsData = async () => {
+  const labSampleCollection = async () => {
     setLoading(true);
-    // const depositsToBeCancelled = await depositservice.getDepositsByStatus(
-    //   DepositStatus.CANCELLATION_IN_PROGRESS,
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    // );
-    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL).then((list) => {
-      console.log("depositApprovalList", list?.data?.approvalList)
-      setGetOrders(list?.data?.approvalList);
-      setOrderDataByFilter(list?.data?.approvalList);
-    })
-    // setGetOrders();
-    // setGetOrders(depositsToBeCancelled?.data?.depositData);
-    // setOrderDataByFilter(depositsToBeCancelled.data.depositData);
+    const labSampleCollection: any = await phleboservice.labSampleCollection();
+    console.log(labSampleCollection, "labSampleCollectionAPI")
+    setGetSamples(labSampleCollection?.data?.sampleCollectionItems);
+    setSamplesDataByFilter(labSampleCollection?.data?.sampleCollectionItems)
+    console.log(labSampleCollection?.data?.sampleCollectionItems, "getting lab samples data");
     setLoading(false);
   };
 
   console.log("get orders", getOrders);
 
-  const routeHandler = (deposit: any) => {
+  const routeHandler = (contest: any) => {
     Router.push({
-      pathname: "../Deposits/depositCancelProgress/",
-      query: { depositId: deposit?.depositId },
+      pathname: "./labSampleCollection",
+      // query: {  },
     });
   };
 
   useEffect(() => {
-    getDepositsData();
+    labSampleCollection();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter.slice(
+  const currentPostInPage = samplesDataByFilter.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -66,22 +59,13 @@ export const LabSamplesDashboard = () => {
           <div className="">
          
           <PaginationAndFilter
-            getOrders={getOrders}
-            orderDataByFilter={orderDataByFilter}
-            setOrderDataByFilter={setOrderDataByFilter}
+            getOrders={getSamples}
+            orderDataByFilter={samplesDataByFilter}
+            setOrderDataByFilter={setSamplesDataByFilter}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             postPerPage={postPerPage} />
         </div>
-      {/* <PaginationAndFilter
-      
-        getOrders={getOrders}
-        orderDataByFilter={orderDataByFilter}
-        setOrderDataByFilter={setOrderDataByFilter}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        postPerPage={postPerPage}
-      /> */}
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -144,34 +128,34 @@ export const LabSamplesDashboard = () => {
                     </td>
                   </tr>
                 )}
-                {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
+
                 {currentPostInPage.length ? (
-                  currentPostInPage.map((deposit: any, idx: any) => (
+                  currentPostInPage.map((contest: any, idx: any) => (
                     <tr key={idx}>
                       {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.customerInfo?.fullName}
+                        {contest?.orderInfo?.orderDisplayId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.customerInfo?.fullName}
+                        {contest?.customerInfo?.fullName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.customerInfo?.phone}
+                        {contest?.customerInfo?.phone}
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.serviceAmount}
+                        --
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.amount}
+                        {dateNew(contest?.createdAt)}
                       </td>
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {
-                          routeHandler(deposit);
+                          routeHandler(contest);
                         }}
                       >
                         <a
@@ -198,6 +182,8 @@ export const LabSamplesDashboard = () => {
                       </h2>
                   </div>
                 )}
+
+                
               </tbody>
             </table>
           </div>

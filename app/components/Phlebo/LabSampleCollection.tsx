@@ -23,6 +23,7 @@ function LabSampleCollection() {
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
+ 
   const router = useRouter();
 
 
