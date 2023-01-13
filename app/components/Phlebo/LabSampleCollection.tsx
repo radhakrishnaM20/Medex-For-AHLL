@@ -1,0 +1,178 @@
+import React, { useEffect, useState } from "react";
+import depositservice from "../../services/deposit.service";
+import { useRouter } from "next/router";
+import { DepositStatus } from "../../models/MedexOrder";
+import Loader from "../Billing/Loader";
+import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import { useAppSelector } from "../../redux/hooks";
+
+function LabSampleCollection() {
+  const [getOrders, setGetOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const postPerPage = 10;
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const AllDeposits = async () => {
+    setLoading(true);
+    const getAllDeposits: any = await depositservice.getAllDeposits(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    setGetOrders(getAllDeposits?.data?.depositData);
+    setOrderDataByFilter(getAllDeposits?.data?.depositData)
+    console.log(getAllDeposits?.data?.depositData, "getting deposit data");
+    setLoading(false);
+  };
+  const router = useRouter();
+
+
+
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPostInPage = orderDataByFilter.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+
+  useEffect(() => {
+    AllDeposits();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  return (
+    <>
+      <div className="w-full px-4 sm:px-8 lg:px-8">
+        <div className="bg-surface">
+          <div className="sm:flex sm:items-center ">
+            <div className="sm:flex-auto text-center ">
+              <h1 className="text-xl p-2 m-4 font-semibold text-gray-900">
+                Lab Sample Collection
+              </h1>           
+            </div>
+          </div>
+          <PaginationAndFilter
+            getOrders={getOrders}
+            orderDataByFilter={orderDataByFilter}
+            setOrderDataByFilter={setOrderDataByFilter}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            postPerPage={postPerPage} />
+        </div>
+        {loading && <Loader />}
+        <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
+          <div>
+            <div
+              className="-my-2 overflow-x-auto"
+              style={{ maxHeight: "76vh" }}
+             >
+              <div className="inline-block min-w-full py-2 align-middle md:px-1">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                           <input 
+                            id="default-checkbox" 
+                            type="checkbox" value="" 
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            />
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Sno
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Test Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Test Id
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
+                        >
+                          Sample Type
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Department
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Barcode Id
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          View
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {currentPostInPage?.length
+                        ? currentPostInPage.map((contest: any, idx: any) => (
+                          <tr key={idx}>
+
+<td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            <input 
+                            id="default-checkbox" 
+                            type="checkbox" value="" 
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            />
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositDisplayId}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.itemName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.customerInfo?.fullName}
+                            </td>
+                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
+                              {contest?.customerInfo?.phone}
+                            </td> */}
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.serviceAmount}
+                            </td>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.amount}
+                            </td>
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.quantity}
+                            </td>
+                         
+                          </tr>
+                        ))
+                        : ""}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+export default LabSampleCollection;

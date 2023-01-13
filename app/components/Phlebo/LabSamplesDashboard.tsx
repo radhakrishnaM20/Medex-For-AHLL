@@ -60,15 +60,28 @@ export const LabSamplesDashboard = () => {
   console.log("hhhhhhhh", currentPostInPage);
 
   return (
+    
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
-      <PaginationAndFilter
+      
+          <div className="">
+         
+          <PaginationAndFilter
+            getOrders={getOrders}
+            orderDataByFilter={orderDataByFilter}
+            setOrderDataByFilter={setOrderDataByFilter}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            postPerPage={postPerPage} />
+        </div>
+      {/* <PaginationAndFilter
+      
         getOrders={getOrders}
         orderDataByFilter={orderDataByFilter}
         setOrderDataByFilter={setOrderDataByFilter}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         postPerPage={postPerPage}
-      />
+      /> */}
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
