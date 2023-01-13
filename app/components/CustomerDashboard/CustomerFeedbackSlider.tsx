@@ -17,11 +17,11 @@ export default function CustomerFeedbackSlider({
   const [openDialogbox, setOpenDialogbox] = useState<any>();
   const [titleDataValue, setTitleDataValue] = useState("");
   const [feedback, setFeedback] = useState([]);
+  const [selectedFeedback, setSelectedFeedback] = useState([]);
   const close = () => {
     setShow(false);
   };
 
-  let selectedFeedback = [];
 
   let feedBackOptions = [
     {
@@ -42,35 +42,47 @@ export default function CustomerFeedbackSlider({
     },
   ];
 
-  
+
   const checkboxHandler = (e, options) => {
     if (e.target.checked) {
-      // options.isChecked = true;
-      selectedFeedback.push(options);
+      if (selectedFeedback?.filter((chkItems: any) => chkItems?.id === options.id)?.length > 0) {
+        selectedFeedback?.map((items: any) => {
+          if (items?.id === options?.id) {
+            items.isChecked = true;
+          }
+        })
+      }
+      else {
+        options.isChecked = true;
+        selectedFeedback.push(options);
+      }
+      setSelectedFeedback([...selectedFeedback]);
       console.log(options, "feedback");
     } else {
-      // options.isChecked = false;
-      if (selectedFeedback.length > 0) {
-        selectedFeedback.splice(options);
-      }
+      selectedFeedback?.map((items: any) => {
+        if (items?.id === options?.id) {
+          items.isChecked = false;
+        }
+      })
+      setSelectedFeedback([...selectedFeedback]);
     }
-     feedback?.map((medexFeedback: any) => {
+    feedback?.map((medexFeedback: any) => {
       if (medexFeedback?.id === options?.id) {
         medexFeedback.isChecked = e.target.checked;
-        // alert(e.target.checked);
       }
     });
-    console.log(feedback, "check result")
-    
+    console.log(feedback, selectedFeedback, "check result")
+
     setFeedback([...feedback]);
     console.log(e.target.value, options, "checked value");
 
-   
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback?.filter((selItems: any) => selItems?.isChecked === true);
+    setMedexUser(medexUser);
+
   };
 
   const submitHandler = async (e) => {
-    medexUser.appUserInfo.fdeFeedback = selectedFeedback;
-    setMedexUser(medexUser);
+
     console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser);
     close();
@@ -84,10 +96,10 @@ export default function CustomerFeedbackSlider({
         (medexFeedback: any) => medexFeedback?.id === feedback?.id
       );
       feedback.isChecked = tempFeedback?.length > 0 ? true : false;
-      console.log("checked val temp", tempFeedback, feedback);
+      console.log("checked val temp", medexUser?.appUserInfo?.fdeFeedback, tempFeedback, feedback);
     });
     setFeedback(feedBackOptions);
-    
+    setSelectedFeedback(medexUser?.appUserInfo?.fdeFeedback);
   }, [medexUser]);
 
   return (
