@@ -7,7 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 
 function DepositPanel(Mnumber: any) {
-  console.log(Mnumber.Mnumber, `mobileNumberMnumber123`);
+  console.log(Mnumber, `mobileNumberMnumber123`);
   const [depositPanel, setDepositPanel] = useState([]);
   const [loading, setLoading] = useState(false);
   const loggedInUser: any = useAppSelector(
@@ -16,8 +16,8 @@ function DepositPanel(Mnumber: any) {
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
     const getDepositsByPhoneNumber: any =
-      await depositservice.getDepositsByPhoneNumber(
-        Mnumber.Mnumber,
+      await depositservice.getDepositList(
+        Mnumber?.Mnumber,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
