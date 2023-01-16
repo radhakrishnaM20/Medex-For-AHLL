@@ -7,6 +7,7 @@ import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
 
 function LabSampleCollection() {
+  const [selectAll, setSelectAll] = useState(false);
   const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -17,16 +18,16 @@ function LabSampleCollection() {
   );
   const AllDeposits = async () => {
     setLoading(true);
-    const getAllDeposits: any = await depositservice.getAllDeposits(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    const getAllDeposits: any = await depositservice.getAllDeposits(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
     setGetOrders(getAllDeposits?.data?.depositData);
-    setOrderDataByFilter(getAllDeposits?.data?.depositData)
+    setOrderDataByFilter(getAllDeposits?.data?.depositData);
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
- 
+
   const router = useRouter();
-
-
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
@@ -35,6 +36,21 @@ function LabSampleCollection() {
     indexOfLastPost
   );
 
+  let checked: boolean;
+
+  const checkAll = (e: any) => {
+    if (e.target.checked == true) {
+      checked = true;
+      console.log(e.target.checked, "selectingAll");
+      setSelectAll(checked);
+    } else {
+      checked = false;
+      console.log(e.target.checked, "selectingAll");
+      setSelectAll(checked);
+    }
+  };
+
+  const checkOne = (e: any) => {};
 
   useEffect(() => {
     AllDeposits();
@@ -48,7 +64,7 @@ function LabSampleCollection() {
             <div className="sm:flex-auto text-center ">
               <h1 className="text-xl p-2 m-4 font-semibold text-gray-900">
                 Lab Sample Collection
-              </h1>           
+              </h1>
             </div>
           </div>
           <PaginationAndFilter
@@ -57,7 +73,8 @@ function LabSampleCollection() {
             setOrderDataByFilter={setOrderDataByFilter}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
-            postPerPage={postPerPage} />
+            postPerPage={postPerPage}
+          />
         </div>
         {loading && <Loader />}
         <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
@@ -65,7 +82,7 @@ function LabSampleCollection() {
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "76vh" }}
-             >
+            >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-200">
@@ -75,11 +92,13 @@ function LabSampleCollection() {
                           scope="col"
                           className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
-                           <input 
-                            id="default-checkbox" 
-                            type="checkbox" value="" 
+                          <input
+                            id="default-checkbox"
+                            type="checkbox"
+                            value=""
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            />
+                            onChange={(e: any) => checkAll(e)}
+                          />
                         </th>
                         <th
                           scope="col"
@@ -93,7 +112,7 @@ function LabSampleCollection() {
                         >
                           Test Name
                         </th>
-                        
+
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
@@ -116,47 +135,48 @@ function LabSampleCollection() {
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
-                          View
+                          Print
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                          <tr key={idx}>
+                            <tr key={idx}>
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e)}
+                                  checked={selectAll}
+                                />
+                              </td>
+                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                {(currentPage - 1) * postPerPage + (idx + 1)}
+                              </td>
 
-<td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                            <input 
-                            id="default-checkbox" 
-                            type="checkbox" value="" 
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            />
-                            </td>
-                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              {(currentPage - 1) * postPerPage + (idx + 1)}
-                            </td>
-                          
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.skus?.[0]?.itemName}
-                            </td>
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.customerInfo?.fullName}
-                            </td>
-                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.skus?.[0]?.itemName}
+                              </td>
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.customerInfo?.fullName}
+                              </td>
+                              {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.serviceAmount}
-                            </td>
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.amount}
-                            </td>
-                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {contest?.skus?.[0]?.quantity}
-                            </td>
-                         
-                          </tr>
-                        ))
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.serviceAmount}
+                              </td>
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.amount}
+                              </td>
+                              <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                                {contest?.skus?.[0]?.quantity}
+                              </td>
+                            </tr>
+                          ))
                         : ""}
                     </tbody>
                   </table>
