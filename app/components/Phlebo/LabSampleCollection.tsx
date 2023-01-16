@@ -30,7 +30,7 @@ function LabSampleCollection() {
 
 
     const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
-    console.log(labSampleCollection,`labSampleCollection`)
+    console.log(labSampleCollection?.data?.sampleCollectionItems,`labSampleCollection`)
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);   
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems)
     console.log(labSampleCollection?.data?.sampleCollectionItems, "getting deposit data");
@@ -75,7 +75,7 @@ if(e.target.checked==true){
   useEffect(() => {
     AllDeposits();
   }, [orderDisplayId]);
-
+console.log(currentPostInPage,`currentPostInPage121`)
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -191,16 +191,16 @@ if(e.target.checked==true){
                               </td>
 
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.skus?.[0]?.itemName}
+                                {contest?.testName}
                               </td>
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.customerInfo?.fullName}
+                                {contest?.sampleType}
                               </td>
                               {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.serviceAmount}
+                                {contest?.department}
                               </td>
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.amount}
