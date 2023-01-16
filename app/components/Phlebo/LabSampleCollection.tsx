@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import OrderDetails from "./PatientsDetails";
 
 import PatientDetails from "./OrderDetails";
+import phleboservice from "../../services/phlebo.service";
 
 function LabSampleCollection() {
   const [selectAll, setSelectAll] = useState(false);
@@ -19,18 +20,24 @@ function LabSampleCollection() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const router = useRouter();
+  let orderDisplayId = router?.query?.orderDisplayId
   const AllDeposits = async () => {
+    let filter:any = {}
+    filter["orderDisplayId"] = orderDisplayId
     setLoading(true);
-    const getAllDeposits: any = await depositservice.getAllDeposits(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setGetOrders(getAllDeposits?.data?.depositData);
-    setOrderDataByFilter(getAllDeposits?.data?.depositData);
-    console.log(getAllDeposits?.data?.depositData, "getting deposit data");
+    console.log(filter,`filter`)
+
+
+    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
+    console.log(labSampleCollection,`labSampleCollection`)
+    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);   
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems)
+    console.log(labSampleCollection?.data?.sampleCollectionItems, "getting deposit data");
     setLoading(false);
   };
+ 
 
-  const router = useRouter();
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
@@ -67,7 +74,7 @@ if(e.target.checked==true){
 
   useEffect(() => {
     AllDeposits();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [orderDisplayId]);
 
   return (
     <>

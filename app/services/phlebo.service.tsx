@@ -4,15 +4,14 @@ import { HTTP_METHODS } from "../constants";
 class PhleboService {
     ordersConfig = configService.orders();
 
-    labSampleCollection() {
+    
+    labSampleCollection(params = {}) {
         return axios({
-            method: HTTP_METHODS.GET,
-            headers: {
-                "Content-type": "application/json",
-            },
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.labSampleCollection}`,
+          method: HTTP_METHODS.GET,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.labSampleCollection}`,
+          params,
         });
-    }
+      }
 }
 
 const phleboservice = new PhleboService();

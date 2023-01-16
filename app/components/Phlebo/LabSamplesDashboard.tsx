@@ -13,29 +13,57 @@ export const LabSamplesDashboard = () => {
   );
 
   console.log("logged in user info", loggedInUser);
-  const [getOrders, setGetOrders] = useState([]);
+  const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
-  const [samplesDataByFilter, setSamplesDataByFilter] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [getSamples, setGetSamples] = useState([]);
+  const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
+  const [loading, setLoading] = useState<any>(false);
+  const [getSamples, setGetSamples] = useState<any>([]);
 
   const labSampleCollection = async () => {
+    let filter = {}
+    console.log(filter,`filter`)
+    setGetSamples([])
     setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection();
+    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
     console.log(labSampleCollection, "labSampleCollectionAPI")
-    setGetSamples(labSampleCollection?.data?.sampleCollectionItems);
-    setSamplesDataByFilter(labSampleCollection?.data?.sampleCollectionItems)
-    console.log(labSampleCollection?.data?.sampleCollectionItems, "getting lab samples data");
+    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
+
+      if (getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId)?.length > 0) {
+        let testCount = getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId);
+        testCount[0].noOfTests = testCount[0].noOfTests + 1;
+      }
+      else {
+        let orderSchema = {
+          orderId: items?.orderInfo?.orderId,
+          orderDisplayId:items?.orderInfo?.orderDisplayId,          
+          customerName: items?.customerInfo?.fullName,
+          mobileNo: items?.customerInfo?.phone,
+          noOfTests: 1,
+          createdAt: items?.orderInfo?.orderClosedAt
+        }
+        getSamples.push(orderSchema);
+        setGetSamples([...getSamples]);
+        orderSchema = {
+          orderId: '',
+          customerName: '',
+          orderDisplayId:'',
+          mobileNo: '',
+          noOfTests: 0,
+          createdAt: ''
+        }
+      }
+    })
+
     setLoading(false);
   };
 
-  console.log("get orders", getOrders);
+  console.log("get orders", getSamples);
 
   const routeHandler = (contest: any) => {
     Router.push({
       pathname: "./labSampleCollection",
-      // query: {  },
+      query: { orderDisplayId: contest?.orderDisplayId },
     });
   };
 
@@ -45,27 +73,27 @@ export const LabSamplesDashboard = () => {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = samplesDataByFilter.slice(
+  const currentPostInPage = getSamples?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
 
-  console.log("hhhhhhhh", currentPostInPage);
+  console.log("hhhhhhhh", currentPostInPage?.[0]);
 
   return (
-    
+
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
-      
-          <div className="">
-         
-          <PaginationAndFilter
-            getOrders={getSamples}
-            orderDataByFilter={samplesDataByFilter}
-            setOrderDataByFilter={setSamplesDataByFilter}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            postPerPage={postPerPage} />
-        </div>
+
+      <div className="">
+
+        <PaginationAndFilter
+          getOrders={getSamples}
+          orderDataByFilter={samplesDataByFilter}
+          setOrderDataByFilter={setSamplesDataByFilter}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          postPerPage={postPerPage} />
+      </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -129,25 +157,26 @@ export const LabSamplesDashboard = () => {
                   </tr>
                 )}
 
-                {currentPostInPage.length ? (
-                  currentPostInPage.map((contest: any, idx: any) => (
+                {currentPostInPage?.length ? (
+                  currentPostInPage?.map((contest: any, idx: any) => (
+
                     <tr key={idx}>
                       {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.orderInfo?.orderDisplayId}
+                        {contest?.orderDisplayId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.customerInfo?.fullName}
+                        {contest?.customerName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.customerInfo?.phone}
+                        {contest?.mobileNo}
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        --
+                      {contest?.noOfTests}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {dateNew(contest?.createdAt)}
@@ -177,13 +206,13 @@ export const LabSamplesDashboard = () => {
                   ))
                 ) : (
                   <div className="items-center justify-between">
-                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                        No Data Found
-                      </h2>
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
                   </div>
                 )}
 
-                
+
               </tbody>
             </table>
           </div>
