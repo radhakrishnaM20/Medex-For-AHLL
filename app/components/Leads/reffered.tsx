@@ -72,7 +72,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
   return (
-    <div className="grid grid-cols-4 py-6 px-4 border-b">
+    <div className="grid grid-cols-4 py-3 px-4 border-b">
       <p className="col-span-1 text-lg">
         Referral Details:
       </p>
