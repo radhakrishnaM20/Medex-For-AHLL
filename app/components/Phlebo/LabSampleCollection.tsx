@@ -5,6 +5,9 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
+import OrderDetails from "./PatientsDetails";
+
+import PatientDetails from "./OrderDetails";
 
 function LabSampleCollection() {
   const [selectAll, setSelectAll] = useState(false);
@@ -38,11 +41,12 @@ function LabSampleCollection() {
 
   let checked: boolean;
 
-  const checkAll = (e: any) => {
+  const checkAll = (e: any, allSamples:any) => {
     if (e.target.checked == true) {
       checked = true;
       console.log(e.target.checked, "selectingAll");
       setSelectAll(checked);
+      console.log(allSamples, "all samples after checking")
     } else {
       checked = false;
       console.log(e.target.checked, "selectingAll");
@@ -50,7 +54,16 @@ function LabSampleCollection() {
     }
   };
 
-  const checkOne = (e: any) => {};
+  const checkOne = (e: any, sample:any) => {
+
+if(e.target.checked==true){
+  checked=true;
+  console.log(e.target.checked,sample, "samples after checking")
+}else{
+  checked=false;
+  console.log(e.target.checked,sample, "samples after checking")
+}
+  };
 
   useEffect(() => {
     AllDeposits();
@@ -59,13 +72,22 @@ function LabSampleCollection() {
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
+      <PatientDetails
+      getOrders={getOrders}
+      />
+      <OrderDetails
+      getOrders={getOrders}
+      />
+     
+      {console.log(getOrders,"getOrders")}
         <div className="bg-surface">
           <div className="sm:flex sm:items-center ">
-            <div className="sm:flex-auto text-center ">
+            {/* <div className="sm:flex-auto text-center ">
               <h1 className="text-xl p-2 m-4 font-semibold text-gray-900">
                 Lab Sample Collection
               </h1>
-            </div>
+            </div> */}
+           
           </div>
           <PaginationAndFilter
             getOrders={getOrders}
@@ -93,11 +115,11 @@ function LabSampleCollection() {
                           className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           <input
-                            id="default-checkbox"
+                            id=""
                             type="checkbox"
                             value=""
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkAll(e)}
+                            onChange={(e: any) => checkAll(e,getOrders)}
                           />
                         </th>
                         <th
@@ -149,8 +171,12 @@ function LabSampleCollection() {
                                   type="checkbox"
                                   value=""
                                   className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  onChange={(e: any) => checkOne(e)}
+                                  onChange={(e: any) => checkOne(e,contest)}
+                                  // defaultChecked={false}
                                   checked={selectAll}
+                                  
+
+
                                 />
                               </td>
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
