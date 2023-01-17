@@ -1139,7 +1139,7 @@ const BillActionCenter = ({
     console.log("data before mail", dueAmountForEmail,
     totalAfterDiscountForEmail,
     refundableAmountForEmail,
-    amountPaidForEmail)
+    amountPaidForEmail, totalAmountForEmail)
 
     var data: any = {
 
@@ -1169,8 +1169,8 @@ const BillActionCenter = ({
 
         lineItems: [],
 
-        totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: totalAfterDiscountForEmail,
+        totalAmount: ApiData?.totalAmount>0 ?  ApiData?.totalAmount : totalAmountForEmail,
+        afterDiscountAmount: ApiData?.totalAfterDiscount ? ApiData?.totalAfterDiscount : totalAfterDiscountForEmail,
         amountSponsored: ApiData?.employerToPay,
         amountPaid: amountPaidForEmail,
         amountDue: dueAmountForEmail,
