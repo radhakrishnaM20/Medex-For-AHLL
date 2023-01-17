@@ -44,8 +44,8 @@ function DepositDashboard() {
       <div className="w-full px-4 sm:px-8 lg:px-8">
         <div className="bg-surface">
           <div className="sm:flex sm:items-center">
-            <div className="sm:flex-auto">
-              <h1 className="text-xl m-4 font-semibold text-gray-900">
+            <div className="sm:flex-auto ml-4 pt-1">
+              <h1 className="text-xl font-semibold text-gray-900">
                 Deposits Dashboard
               </h1>           
             </div>
@@ -59,7 +59,7 @@ function DepositDashboard() {
             postPerPage={postPerPage} />
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
+        <div className="flex flex-col max-h-[48.5rem] overflow-y-auto">
           <div>
             <div
               className="-my-2 overflow-x-auto"
