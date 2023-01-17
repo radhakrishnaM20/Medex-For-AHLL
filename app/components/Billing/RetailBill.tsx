@@ -953,12 +953,13 @@ const RetailBill = () => {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
           templateId: "ahll_discount_approval",
           email: approverEmailId,
+          email: `nitesh.t@hng.co.in`,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
         },
       ],
     };
-    // await communicationService.sendEmail(emailBody);
+    await communicationService.sendEmail(emailBody);
     console.log(emailBody,'email body in console')
   };
 
