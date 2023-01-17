@@ -9,10 +9,13 @@ import OrderDetails from "./PatientsDetails";
 
 import PatientDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
+import { nanoid, customAlphabet } from "nanoid";
+import slices from "../../redux/slices";
 
 function LabSampleCollection() {
+  const [selectedTests, setSelectedTests] = useState<any>([]);
   const [selectAll, setSelectAll] = useState(false);
-  const [getOrders, setGetOrders] = useState([]);
+  const [getOrders, setGetOrders] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -21,23 +24,28 @@ function LabSampleCollection() {
     (state: any) => state.loggedInUserInfo
   );
   const router = useRouter();
-  let orderDisplayId = router?.query?.orderDisplayId
+  let orderDisplayId = router?.query?.orderDisplayId;
   const AllDeposits = async () => {
-    let filter:any = {}
-    filter["orderDisplayId"] = orderDisplayId
+    let filter: any = {};
+    filter["orderDisplayId"] = orderDisplayId;
     setLoading(true);
-    console.log(filter,`filter`)
+    console.log(filter, `filter`);
 
-
-    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
-    console.log(labSampleCollection?.data?.sampleCollectionItems,`labSampleCollection`)
-    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);   
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems)
-    console.log(labSampleCollection?.data?.sampleCollectionItems, "getting deposit data");
+    const labSampleCollection: any = await phleboservice.labSampleCollection(
+      filter
+    );
+    console.log(
+      labSampleCollection?.data?.sampleCollectionItems,
+      `labSampleCollection`
+    );
+    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    console.log(
+      labSampleCollection?.data?.sampleCollectionItems,
+      "getting deposit data"
+    );
     setLoading(false);
   };
- 
-
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
@@ -48,62 +56,146 @@ function LabSampleCollection() {
 
   let checked: boolean;
 
-  const checkAll = (e: any, allSamples:any) => {
+
+
+  const checkAll = (e: any, allSamples: any) => {
+    // allSamples.map((items: any) => {
     if (e.target.checked == true) {
       checked = true;
       console.log(e.target.checked, "selectingAll");
       setSelectAll(checked);
-      console.log(allSamples, "all samples after checking")
+      console.log(allSamples, "all samples after checking");
+      setSelectedTests(allSamples)
+
     } else {
       checked = false;
       console.log(e.target.checked, "selectingAll");
       setSelectAll(checked);
+      setSelectedTests([])
+    }
+  // });
+
+  };
+  console.log(selectedTests,"selectedTests")
+
+  const checkOne = (e: any, sample: any) => {
+    if (e.target.checked == true) {
+      checked = true;
+      let tempSelectedTests=[...selectedTests]
+      tempSelectedTests.push(sample);
+      setSelectedTests(tempSelectedTests);
+    } else {
+      checked = false;
+      console.log(e.target.checked, sample, "samples after checking");
+      let tempSelectedTests=[...selectedTests]
+      tempSelectedTests.map((fulfillment:any)=>{
+        if(fulfillment.fulfillmentId==sample.fulfillmentId){
+          let index = tempSelectedTests.indexOf(fulfillment)
+          tempSelectedTests.splice(index, 1)
+   
+          setSelectedTests(tempSelectedTests);
+          console.log(selectedTests,"else condition Selected tests")
+
+        }
+      })
+    
     }
   };
+  console.log(selectedTests,"selected tests outside function")
+  const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
-  const checkOne = (e: any, sample:any) => {
+  // this.userProfile?.facility?.facilityName
+  // ?.slice(0, 3)
+  // ?.concat(barCodeGeneration),
 
-if(e.target.checked==true){
-  checked=true;
-  console.log(e.target.checked,sample, "samples after checking")
-}else{
-  checked=false;
-  console.log(e.target.checked,sample, "samples after checking")
-}
+  const settingBarcodeId = () => {
+    const tempTable:any = [] = [...selectedTests]
+    tempTable.map((item: any) => {
+      console.log(item , "itemmmm")
+      if(item?.department === "Clinical Pathology"){
+
+        const nanoId = barcodeId(6);
+        item.sampleId = item?.facilityInfo?.facilityName?.slice(0,3)?.concat(nanoId);
+      }else{
+        const nanoId = barcodeId(7);
+        item.sampleId = item?.facilityInfo?.facilityName?.slice(0,3)?.concat(nanoId);
+      }
+      setGetOrders(tempTable);
+      console.log(item.sampleId, "barcodeid map");
+      // console.log(nanoId,"nanoId")
+    });
+  };
+
+  const BarcodeId = () => {
+    // getOrders.map((item:any) =>  {
+    // item.sampleId = nanoId;
+    // console.log(item.sampleId , "barcodeid map2222")
+    // console.log(nanoId,"nanoId")
+    // }
+    // );
+    settingBarcodeId();
   };
 
   useEffect(() => {
     AllDeposits();
+    BarcodeId();
   }, [orderDisplayId]);
-console.log(currentPostInPage,`currentPostInPage121`)
+  console.log(currentPostInPage, `currentPostInPage121`);
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-      <PatientDetails
-      getOrders={getOrders}
-      />
-      <OrderDetails
-      getOrders={getOrders}
-      />
-     
-      {console.log(getOrders,"getOrders")}
+        <PatientDetails getOrders={getOrders} />
+        <OrderDetails getOrders={getOrders} />
+
+        {console.log(getOrders, "getOrders")}
         <div className="bg-surface">
-          <div className="sm:flex sm:items-center ">
-            {/* <div className="sm:flex-auto text-center ">
-              <h1 className="text-xl p-2 m-4 font-semibold text-gray-900">
-                Lab Sample Collection
-              </h1>
-            </div> */}
-           
+          <div className="border-b border-gray-200 px-4 py-4">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+              <div className="sm:col-span-1">
+                <h1 className="text-lg  p-2  font-semibold text-gray-900">
+                  Lab Sample Collection
+                </h1>
+              </div>
+
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500"></dt>
+                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex"></dd>
+              </div>
+
+
+{selectedTests.length>0 ?
+  <div className="sm:col-span-1">
+                <button
+                  onClick={() => BarcodeId()}
+                  type="button"
+                  // onClick={createOrder}
+                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Generate Barcode
+                </button>
+              </div>
+              : null }
+              
+
+              <div className="sm:col-span-1">
+                <button
+                  type="button"
+                  // onClick={createOrder}
+                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Print Barcodes
+                </button>
+              </div>
+            </div>
           </div>
-          <PaginationAndFilter
+          {/* <PaginationAndFilter
             getOrders={getOrders}
             orderDataByFilter={orderDataByFilter}
             setOrderDataByFilter={setOrderDataByFilter}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             postPerPage={postPerPage}
-          />
+          /> */}
         </div>
         {loading && <Loader />}
         <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
@@ -126,7 +218,7 @@ console.log(currentPostInPage,`currentPostInPage121`)
                             type="checkbox"
                             value=""
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkAll(e,getOrders)}
+                            onChange={(e: any) => checkAll(e, getOrders)}
                           />
                         </th>
                         <th
@@ -178,12 +270,11 @@ console.log(currentPostInPage,`currentPostInPage121`)
                                   type="checkbox"
                                   value=""
                                   className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  onChange={(e: any) => checkOne(e,contest)}
-                                  // defaultChecked={false}
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  // disabled={selectedTests?.sampleId}
+                                  // defaultChecked={selectedTests?.sampleId}
                                   checked={selectAll}
-                                  
-
-
+                                  // defaultChecked={selectAll}
                                 />
                               </td>
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -203,7 +294,7 @@ console.log(currentPostInPage,`currentPostInPage121`)
                                 {contest?.department}
                               </td>
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.amount}
+                                {contest?.sampleId}
                               </td>
                               <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.skus?.[0]?.quantity}
