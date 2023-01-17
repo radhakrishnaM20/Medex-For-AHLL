@@ -3269,7 +3269,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -3443,16 +3443,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
                   TYPE OF CUSTOMER
                 </h3>
               </div>
               
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
+              <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
+                <div className="mb-2 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                   <div className="flex items-center">
                   <Controller
@@ -3584,8 +3584,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   </div>
                 </div>
               </div>
-                <div className="mt-8 space-y-6 md:col-span-3 ">
-                <div className="mt-8 md:col-span-1 ">
+                <div className="mt-4 space-y-6 md:col-span-3 ">
+                <div className="mt-4 md:col-span-1 ">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -3669,12 +3669,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     <div className="">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
+                <div className="mt-5 mb-2 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="customerTypeDocumentName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Document Name
                       </label>
@@ -3762,8 +3762,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               }
               {isCustomerMlc ? 
             <>
-              <div className="mt-8 space-y-6 md:col-span-3 ">
-                <div className="mt-8 md:col-span-1 ">
+              <div className="mt-5 space-y-6 md:col-span-3 ">
+                <div className="mt-5 mb-3 md:col-span-1 ">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -4800,14 +4800,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-3 lg:-mt-6">
+              <div className="md:col-span-3 lg:-mt-8">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
                     PERMANENT ADDRESS DETAILS
                   </h3>
-                  <div className=" p-1 shadow-md">
+                  <div className="p-1 shadow-md">
                     <input
                       onClick={(e) => addressHide(e)}
                       checked={addressChecked}
@@ -5583,7 +5583,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Document Name
                       </label>
