@@ -302,7 +302,7 @@ const Mainbody = () => {
   };
   return (
     <div className="-mt-6 h-screen">
-      <div className="p-4 pt-8 bg-surface m-2 pb-10">
+      <div className="p-4 pt-8 bg-surface">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -388,7 +388,7 @@ const Mainbody = () => {
         </div>
       </div>
       <div className="flex justify-between">
-        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
+        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
           Showing{" "}
           <span className="font-medium">
             {totalFulfillments == 0
@@ -505,8 +505,8 @@ const Mainbody = () => {
         </div>
       </div>
       <>
-        <div className="space-y-3  max-h-[39.5rem] overflow-y-auto">
-          <table className="w-full mb-8 p-2 m-1 border-gray-200 divide-slate-200">
+        <div className="space-y-3 max-h-[39.5rem] overflow-y-auto">
+          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200">
             <thead className="w-full bg-gray-100">
               <tr className="">
                 <th
