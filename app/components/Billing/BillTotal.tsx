@@ -34,7 +34,8 @@ const BillTotal = ({
   setTotalAfterDiscountForEmail,
   setDueAmountForEmail,
   setRefundableAmountForEmail,
-  setAmountPaidForEmail
+  setAmountPaidForEmail,
+  setTotalAmountForEmail
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -63,6 +64,7 @@ const BillTotal = ({
 
   useEffect(() => {
     setTotalBillAmount(0)
+    setTotalAmountForEmail(0)
     setTotalDueAmount(0)
     setTotalPaidAmount(0)
     setTotalAfterDiscountForEmail(0)
@@ -613,15 +615,17 @@ const BillTotal = ({
 
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
+    setTotalAmountForEmail(Math.round(localTotalBillAmount))
     setTotalPaidAmount(localTotalPaidAmount);
-    setTotalAfterDiscountForEmail(localTotalPaidAmount)
+    setAmountPaidForEmail(localTotalPaidAmount)
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);
     setDueAmountForEmail(localTotalDueAmount)
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(localTotalRefundableAmount);
-    setTotalAfterDiscountForEmail(localTotalRefundableAmount)
     setTotalRefundedAmount(localTotalRefundedAmount);
+    setRefundableAmountForEmail(localTotalRefundableAmount)
+    setAmountPaidForEmail()
     setTotalAfterDiscount(localTotalAfterDiscount);
     setTotalAfterDiscountForEmail(localTotalAfterDiscount)
 

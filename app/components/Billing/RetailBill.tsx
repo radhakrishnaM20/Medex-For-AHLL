@@ -118,6 +118,7 @@ const RetailBill = () => {
   const [dueAmountForEmail,setDueAmountForEmail]=useState(0)
   const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
   const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
+  const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -2417,6 +2418,7 @@ const RetailBill = () => {
              totalAfterDiscountForEmail={totalAfterDiscountForEmail}
              refundableAmountForEmail={refundableAmountForEmail}
              amountPaidForEmail={amountPaidForEmail}
+             totalAmountForEmail={totalAmountForEmail}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -2540,6 +2542,7 @@ const RetailBill = () => {
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}
+            setTotalAmountForEmail={setTotalAmountForEmail}
           />
 
 

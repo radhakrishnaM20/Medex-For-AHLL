@@ -103,7 +103,8 @@ const BillActionCenter = ({
   dueAmountForEmail,
   totalAfterDiscountForEmail,
   refundableAmountForEmail,
-  amountPaidForEmail
+  amountPaidForEmail,
+  totalAmountForEmail
 
 
 }: any) => {
