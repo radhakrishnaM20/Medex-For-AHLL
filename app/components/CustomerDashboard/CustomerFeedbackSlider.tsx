@@ -42,10 +42,11 @@ export default function CustomerFeedbackSlider({
     },
   ];
 
-
+  console.log("feedback fde3", selectedFeedback )
   const checkboxHandler = (e, options) => {
     if (e.target.checked) {
       if (selectedFeedback?.filter((chkItems: any) => chkItems?.id === options.id)?.length > 0) {
+        console.log(selectedFeedback, options, "feedback fde2")
         selectedFeedback?.map((items: any) => {
           if (items?.id === options?.id) {
             items.isChecked = true;
@@ -53,6 +54,7 @@ export default function CustomerFeedbackSlider({
         })
       }
       else {
+        console.log(selectedFeedback, options, "feedback fde")
         options.isChecked = true;
         selectedFeedback.push(options);
       }
