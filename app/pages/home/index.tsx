@@ -31,11 +31,10 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className=" bg-background max-h-[49rem]">
+            <div className="bg-background h-screen">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>
-
                     <div className="max-w-3xl mx-auto py-4 px-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
@@ -46,7 +45,7 @@ const HomePage = () => {
                                 <ActionsPanel/>
 
                                 {/* Announcements */}
-                                <section aria-labelledby="announcements-title" className="py-4 overflow-y-auto">
+                                <section aria-labelledby="announcements-title" className="overflow-y-auto">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
                                             <h2 className="text-lg font-extrabold text-gray-900" id="announcements-title">
@@ -95,7 +94,6 @@ const HomePage = () => {
                         </div>
                     </div>
                 </main>
-
             </div>
         </>
     )

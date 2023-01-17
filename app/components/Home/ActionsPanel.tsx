@@ -10,6 +10,7 @@ import {
   ShoppingCartIcon,
   ViewListIcon,
   UsersIcon,
+  UserGroupIcon,
 } from "@heroicons/react/outline";
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
@@ -54,7 +55,7 @@ const actions = [
     value: "scm",
   },
   {
-    icon: ReceiptRefundIcon,
+    icon: UserGroupIcon,
     name: "Leads",
     href: "leads/dashboard",
     iconForeground: "text-indigo-700",
@@ -62,7 +63,7 @@ const actions = [
     value: "leads",
   },
   {
-    icon: ReceiptRefundIcon,
+    icon: UserGroupIcon,
     name: "Leads",
     href: "leads/dashboard",
     iconForeground: "text-indigo-700",

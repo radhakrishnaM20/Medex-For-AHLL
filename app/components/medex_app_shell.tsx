@@ -131,14 +131,14 @@ const navigation = [
   {
     name: "Leads",
     href: "/leads/dashboard",
-    icon: ReceiptRefundIcon,
+    icon: UserGroupIcon,
     current: false,
     value: "leads",
   },
   {
     name: "Leads",
     href: "/leads/dashboard",
-    icon: ReceiptRefundIcon,
+    icon: UserGroupIcon,
     current: false,
     value:"create_leads",
   },
