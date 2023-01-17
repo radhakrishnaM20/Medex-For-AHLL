@@ -699,7 +699,8 @@ const RetailBill = () => {
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
-
+        let tempApiData={...apiSchemaData}
+        console.log(tempApiData,apiSchemaData,"api data after creating order")
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
@@ -707,23 +708,10 @@ const RetailBill = () => {
         if(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired){
           getApprovalAuthorityForDiscount(res?.data?.orderId)
         }
-
-
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
         }
 
-        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("./openBill");
-        } else if (apiSchemaData?.status == "finalized") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("./openBill");
-        }
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
@@ -737,7 +725,7 @@ const RetailBill = () => {
     console.log(approvalsList,'approvalsList')
     console.log(approvalHierarchyId,'approvalHierarchyId')
     let approvalLogList=approvalsList
-    let approverEmailId =currentAuthorityApproverEmail;
+    let approverEmailId ='nitesh.t@hng.co.in';
 
     setSendingOrderIdForTemplate(false);
     const source = `
@@ -898,7 +886,8 @@ const RetailBill = () => {
 
   </html>
     `;
-     console.log(apiSchemaData?.totalAfterDiscount,apiSchemaData,'api data in email passing')
+    let tempApiSchemaData={...apiSchemaData}
+     console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
     const data: any = {
       customerName: apiSchemaData?.customerInfo?.fullName,
       customerAge: apiSchemaData?.customerInfo?.age
@@ -969,7 +958,7 @@ const RetailBill = () => {
         },
       ],
     };
-    await communicationService.sendEmail(emailBody);
+    // await communicationService.sendEmail(emailBody);
     console.log(emailBody,'email body in console')
   };
 
@@ -1546,7 +1535,7 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaFormat);
+    // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
   useEffect(() => {
@@ -2270,7 +2259,6 @@ const RetailBill = () => {
   console.log(authorityApproverForDiscretionary,'authorityApproverForDiscretionary')
 
   const getApprovalAuthorityForDiscount=async(orderId:any)=>{
-console.log('calling getApprovalAuthorityForDiscount')
     if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
       console.log('coming in if of calling approval lsit')
       console.log(authorityApproverForDiscretionary,'authorityApproverForDiscretionary')

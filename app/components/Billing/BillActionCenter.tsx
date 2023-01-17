@@ -1269,7 +1269,9 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       setSendingOrderIdForTemplate(true);
-      getApprovalAuthorityForDiscount(apiSchemaData.orderId)
+      if(router.query.orderId){
+        getApprovalAuthorityForDiscount(apiSchemaData.orderId)
+      }
      updateHandler()
     }
   };
