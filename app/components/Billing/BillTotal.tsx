@@ -625,7 +625,6 @@ const BillTotal = ({
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
     setRefundableAmountForEmail(localTotalRefundableAmount)
-    setAmountPaidForEmail()
     setTotalAfterDiscount(localTotalAfterDiscount);
     setTotalAfterDiscountForEmail(localTotalAfterDiscount)
 
