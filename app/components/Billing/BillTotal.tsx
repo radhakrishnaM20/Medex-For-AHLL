@@ -30,7 +30,11 @@ const BillTotal = ({
   setTotalRefundedAmount,
   cancelledItems,
   updateHandler,
-  isSelectedDiscretionaryDiscount
+  isSelectedDiscretionaryDiscount,
+  setTotalAfterDiscountForEmail,
+  setDueAmountForEmail,
+  setRefundableAmountForEmail,
+  setAmountPaidForEmail
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -61,6 +65,10 @@ const BillTotal = ({
     setTotalBillAmount(0)
     setTotalDueAmount(0)
     setTotalPaidAmount(0)
+    setTotalAfterDiscountForEmail(0)
+    setDueAmountForEmail(0)
+    setRefundableAmountForEmail(0)
+    setAmountPaidForEmail(0)
     setSponsorshipTotalAmount(0)
     console.log("Calculations Started ", tableItemData);
     console.log(
@@ -606,12 +614,16 @@ const BillTotal = ({
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
     setTotalPaidAmount(localTotalPaidAmount);
+    setTotalAfterDiscountForEmail(localTotalPaidAmount)
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);
+    setDueAmountForEmail(localTotalDueAmount)
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(localTotalRefundableAmount);
+    setTotalAfterDiscountForEmail(localTotalRefundableAmount)
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
+    setTotalAfterDiscountForEmail(localTotalAfterDiscount)
 
     // totalBillData();
     // setApiSchemaData((schema:any) =>{

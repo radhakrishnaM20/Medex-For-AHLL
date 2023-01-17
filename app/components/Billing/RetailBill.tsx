@@ -114,6 +114,10 @@ const RetailBill = () => {
   const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDisocunt]=useState(false)
   const [approvalHierarchyIdForDiscount,setApprovalHirarchyIdForDiscount]=useState("")
   const [authorityApproverForDiscretionary,setAuthorityApproverForDiscretionary]=useState('')
+  const [totalAfterDiscountForEmail,setTotalAfterDiscountForEmail]=useState(0)
+  const [dueAmountForEmail,setDueAmountForEmail]=useState(0)
+  const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
+  const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -909,7 +913,7 @@ const RetailBill = () => {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: apiSchemaData?.customerToPay,
+        amountDue: dueAmountForEmail,
         orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: tableItemData,
 
@@ -919,7 +923,7 @@ const RetailBill = () => {
                   `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
 
         totalAmount: apiSchemaData?.totalAmount,
-        afterDiscountAmount: apiSchemaData?.totalAfterDiscount,
+        afterDiscountAmount: totalAfterDiscountForEmail,
         amountPaid: apiSchemaData?.totalPaidAmount,
         discountInfo: {
           discountInfo: {
@@ -2522,6 +2526,10 @@ const RetailBill = () => {
             cancelledItems={cancelledItems}
             updateHandler={updateHandler}
             isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
+            setDueAmountForEmail={setDueAmountForEmail}
+            setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+            setRefundableAmountForEmail={setRefundableAmountForEmail}
+            setAmountPaidForEmail={setAmountPaidForEmail}
           />
 
 
