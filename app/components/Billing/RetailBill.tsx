@@ -2413,6 +2413,10 @@ const RetailBill = () => {
             setApprovalsList={setApprovalsList}
             setApprovalHirarchyIdForDiscount={setApprovalHirarchyIdForDiscount}
              getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+             dueAmountForEmail={dueAmountForEmail}
+             totalAfterDiscountForEmail={totalAfterDiscountForEmail}
+             refundableAmountForEmail={refundableAmountForEmail}
+             amountPaidForEmail={amountPaidForEmail}
           />
           {loading ? <Loader /> : null}
         </div>
