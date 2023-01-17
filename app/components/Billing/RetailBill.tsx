@@ -729,6 +729,7 @@ const RetailBill = () => {
     console.log(approvalsList,'approvalsList')
     console.log(approvalHierarchyId,'approvalHierarchyId')
     let approvalLogList=approvalsList
+    // let approverEmailId =currentAuthorityApproverEmail;
     let approverEmailId ='nitesh.t@hng.co.in';
 
     setSendingOrderIdForTemplate(false);
@@ -956,7 +957,7 @@ const RetailBill = () => {
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
           templateId: "ahll_discount_approval",
-          email: approverEmailId,
+          // email: approverEmailId,
           email: `nitesh.t@hng.co.in`,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
@@ -1397,9 +1398,14 @@ const RetailBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
+    if(apiSchemaData.discountInfo.discountStatus===DiscountStatus.pending){
+      apiSchemaData.status=MedexOrderStatus.DISCOUNT_PENDING
+    }
+
 
     if (
       apiSchemaData.status === MedexOrderStatus.OPEN ||
+      MedexOrderStatus.DISCOUNT_PENDING||
       apiSchemaData.status === MedexOrderStatus.PENDING
     ) {
       if (router?.query?.visitId) {
