@@ -151,6 +151,8 @@ const ViewCustomPage = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.appUserInfo?.appUserInfo;
         apiSchemaFormat.rejectInfo.rejectedAt =
           medexOrder?.rejectInfo?.rejectedAt;
         apiSchemaFormat.rejectInfo.rejectedReason =
@@ -370,6 +372,8 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
 
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";

@@ -5,15 +5,14 @@ import { PatientTypeTags } from "../../models/medexUser";
 
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
-// const [customerType, setCustomerType] = useState("")
-
+  // identificationDetails 
 let customerType = [];
-customerType = customerDetails?.customerInfo?.fdeFeedback
+
+customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback
+
   
-console.log(customerDetails?.customerInfo,`customerDetails`)
+console.log(customerDetails,`customerDetails`)
   const getAgeFromEpoch = (date:any) => {
-    // setCustomerType(customerDetails?.customerInfo?.customerType)
-    // setCustomerType(PatientTypeTags.INTERNATIONAL)
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   };
   return (
@@ -46,7 +45,53 @@ console.log(customerDetails?.customerInfo,`customerDetails`)
                 </div>
                 :null
                 ))
-                } 
+                }
+                <div>
+                {
+                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerInternational ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/international.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                  </div> 
+                  <div>
+                  {
+                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/domestic.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div>
+                <div>
+                  {
+                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerMlc ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/mlc.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div>
+                <div>
+                  {
+                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerVip ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/vip.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div>
+                  
+
               </div>
         </div>
 
