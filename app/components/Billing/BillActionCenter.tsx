@@ -1284,8 +1284,8 @@ const BillActionCenter = ({
         await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
         .then((res) => {
           console.log(res, "get approver details for order cancellation2")
-          res.status = ApprovalStatus.PENDING
           res.data.list.hierarchyList.map((authorityInfo: any) => {
+            authorityInfo.status = ApprovalStatus.PENDING
             if (authorityInfo.level == 1) {
               currentAuthorityApprover=authorityInfo
             }
