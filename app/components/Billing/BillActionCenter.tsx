@@ -99,7 +99,11 @@ const BillActionCenter = ({
   setApprovalsList,
   hideBillActions,
   setApprovalHirarchyIdForDiscount,
-  getApprovalAuthorityForDiscount
+  getApprovalAuthorityForDiscount,
+  dueAmountForEmail,
+  totalAfterDiscountForEmail,
+  refundableAmountForEmail,
+  amountPaidForEmail
 
 
 }: any) => {
@@ -1131,6 +1135,11 @@ const BillActionCenter = ({
        
       </html>`;
 
+    console.log("data before mail", dueAmountForEmail,
+    totalAfterDiscountForEmail,
+    refundableAmountForEmail,
+    amountPaidForEmail)
+
     var data: any = {
 
       customerName: ApiData?.customerInfo?.fullName,
@@ -1160,11 +1169,11 @@ const BillActionCenter = ({
         lineItems: [],
 
         totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
+        afterDiscountAmount: totalAfterDiscountForEmail,
         amountSponsored: ApiData?.employerToPay,
-        amountPaid: ApiData?.totalPaidAmount,
-        amountDue: ApiData?.customerToPay,
-        refundableAmount: ApiData?.refundableAmount,
+        amountPaid: amountPaidForEmail,
+        amountDue: dueAmountForEmail,
+        refundableAmount: refundableAmountForEmail,
       },
     };
 
