@@ -1157,12 +1157,6 @@ const BillActionCenter = ({
       approvalLog: [],
 
       orderInfo: {
-        totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountSponsored: ApiData?.employerToPay,
-        amountPaid: ApiData?.totalPaidAmount,
-        amountDue: ApiData?.customerToPay,
-        refundableAmount: ApiData?.refundableAmount,
         // discountInfo: ApiData?.discountInfo,
         orderID: ApiData?.orderId,
         orderDisplayID: ApiData?.orderDisplayId,
@@ -1325,69 +1319,6 @@ const BillActionCenter = ({
      updateHandler()
     }
   };
-
-  
-
-  const sponsorApprove = async () => {
-    let approvalLogBody = {};
-    if (
-      !ApiData?.sponsorInfo?.sponsorName ||
-      ApiData?.sponsorInfo?.emiDocuments?.length === 0 ||
-      !ApiData?.sponsorInfo?.instructions
-    ) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please Submit all the details");
-    } else {
-      ApiData.lineItems = tableItemData;
-      ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-      let approverEmailId = "";
-      
-
-      await ordersService.createOrdersData(ApiData).then(async (res) => {
-        if (res?.data?.status === "Success") {
-          setTitleDatavalue("Updated Successfully");
-          ApiData?.orderId === res?.data?.orderId;
-          setApiSchemaData(ApiData);
-          
-          let approvalHierarchyId:any  = "";
-          let approvalLogList: any;
-
-          await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.EMI_APPROVAL)
-          .then((approvalRes) => {
-            // console.log(approvalRes, "get approver details for order cancellation2")
-            approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
-              authorityInfo.status = ApprovalStatus.PENDING
-              if (authorityInfo.level == 1) {
-                currentAuthorityApprover = authorityInfo;
-              }
-            });
-          });
-        updateHandler();
-      }
-    }
-  }
-    const createApprovalLog = async (
-      orderId: any,
-      approvalsList: any,
-      currentAuthorityApprover: any
-    ) => {
-      let approvalLogBody = {
-        status: ApprovalStatus.PENDING,
-        approvalType: approvalsList?.approvalType,
-        sourceId: orderId,
-        currentApproverInfo: currentAuthorityApprover,
-        changeLog: approvalsList?.hierarchyList,
-      };
-      console.log(
-        "comming in create approval",
-        approvalLogBody,
-        ApiData?.orderId
-      );
-      await ordersService.createApprovallog(approvalLogBody).then((res) => {
-        setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-        console.log(res?.data?.approvalHierarchyLog, "approval log creation");
-      });
-    };
 
     const sponsorApprove = async () => {
       let approvalLogBody = {};

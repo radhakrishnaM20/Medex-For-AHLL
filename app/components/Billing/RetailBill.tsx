@@ -2293,7 +2293,7 @@ useEffect(()=>{
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
         res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status ="Pending"
+          authorityInfo.status =ApprovalStatus.PENDING
           if (authorityInfo.level == 1) {
             currentAuthorityApprover=authorityInfo
           }
