@@ -51,6 +51,7 @@ import ratecardService from "../../services/ratecards.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillAddDoctors from '../../components/Billing/BillAddDoctors';
 import { PatientTypeTags } from "../../models/medexUser";
+import CheckoutPrint from "../Print/CheckoutPrint";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -59,6 +60,7 @@ const RetailBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
 
   console.log(lineItemsSchema, "logged in user data");
 
@@ -69,12 +71,10 @@ const RetailBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
-  const [showPopup, setShowPopup] = useState(false);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const leadId = router?.query?.leadId;
 
   const [creditNotePopup, setCreditNotePopup] = useState(false);
-  //const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
@@ -100,6 +100,7 @@ const RetailBill = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [printEstimate, setPrintEstimate] = useState(false);
   const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
+  const [paymentPrintPopup, setPaymentPrintPopup] = useState(false);
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
@@ -167,7 +168,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
-        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
+        // apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -364,8 +365,8 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
           medexOrder?.appUserInfo?.mobileNumber;
-        // apiSchemaFormat.customerInfo.fdeFeedback =
-        //   medexOrder?.appUserInfo?.fdeFeedback;
+        apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.appUserInfo?.appUserInfo;
         apiSchemaFormat.customerInfo.email =
           getLead?.data?.lead?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
@@ -592,7 +593,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
-        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback
+        apiSchemaFormat.customerInfo.appUserInfo = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo
 
         apiSchemaFormat.discountInfo = {};
 
@@ -1155,8 +1156,8 @@ const RetailBill = () => {
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
+          (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=yes`),
+          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
           (paymentOrderCreate.checkoutAmount =
             partialAmount > 0
               ? Math.round(partialAmount * 100)
@@ -1387,7 +1388,7 @@ const RetailBill = () => {
       });
     }
   };
-
+ 
   console.log(paymentOrderCreate, "paymentOrderCreate");
   //=====================================update order ===================
   const updateOrderDetails = () => {
@@ -1544,6 +1545,16 @@ const RetailBill = () => {
     getData();
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+
+
+
+useEffect(()=>{
+  if(router?.query?.print=='yes'){
+    router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
+    localStorage.setItem("orderIdForPayments", objOrderId)
+  }
+},[])
+
 
   useEffect(() => {
     if (router?.query?.visitId && orderId) {
@@ -2517,7 +2528,6 @@ const RetailBill = () => {
             /> 
             : null
           }
-
           <BillTotal
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
