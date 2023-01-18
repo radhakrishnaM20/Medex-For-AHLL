@@ -43,16 +43,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
           console.log(response, "invoice data1");
-          const paymentlist = response?.data?.invoice?.payments?.find(
-            (paymentlist: any) => {
-              return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-              );
-            }
-          );
-          console.log(paymentlist, response, "response");
-          setPayment({ ...response?.data?.order, paymentlist });
+         
+          //console.log(paymentlist, response, "response");
           setInvoiceData({ ...response?.data?.invoice });
         })
         .catch((err) => {
@@ -69,14 +61,15 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       )
       .then((response: any) => {
         console.log(response, `paymentlist`);
-        // const lineItemList = response?.data?.order?.lineItems?.find(
-        //   (lineItemList: any) => {
-        //     return (
-        //       lineItemList
-        //     );
-        //   }
-        // );
-        // console.log(lineItemList, response, "edeewdwiui");
+        const paymentlist = response?.data?.order?.payments?.find(
+          (paymentlist: any) => {
+            return (
+              paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+              paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+            );
+          }
+        );
+        setPayment({ ...response?.data?.order, paymentlist });
         setCashPdfData(response?.data?.order);
         console.log(cashPdfData, "cashPdfDatacashPdfData");
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
@@ -259,7 +252,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <div className="absolute  h-16 w-16  scale-50 ">
               <Barcode
                 options={"height:30px"}
-                value={invoiceData?.customerInfo?.appUserDisplayId}
+                value={cashPdfData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
@@ -310,30 +303,30 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 </div>
                 <div>
                   <div className="text-s capitalize font-serif">
-                    {invoiceData?.customerInfo?.fullName
-                      ? invoiceData?.customerInfo?.fullName
+                    {cashPdfData?.customerInfo?.fullName
+                      ? cashPdfData?.customerInfo?.fullName
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
                     {epochAge ? epochAge : "--"} /{" "}
-                    {invoiceData?.customerInfo?.gender
-                      ? invoiceData?.customerInfo?.gender
+                    {cashPdfData?.customerInfo?.gender
+                      ? cashPdfData?.customerInfo?.gender
                       : "--"}{" "}
                   </div>
                   <div className="text-s font-serif">
-                    {invoiceData?.customerInfo?.phone
-                      ? invoiceData?.customerInfo?.phone
+                    {cashPdfData?.customerInfo?.phone
+                      ? cashPdfData?.customerInfo?.phone
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
                     {" "}
-                    {invoiceData?.customerInfo?.address
-                      ? invoiceData?.customerInfo?.address
+                    {cashPdfData?.customerInfo?.address
+                      ? cashPdfData?.customerInfo?.address
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {invoiceData?.customerInfo?.appUserDisplayId
-                      ? invoiceData?.customerInfo?.appUserDisplayId
+                    {cashPdfData?.customerInfo?.appUserDisplayId
+                      ? cashPdfData?.customerInfo?.appUserDisplayId
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
@@ -343,8 +336,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"} */}
                   </div>
                   <div className="text-s font-serif">
-                    {invoiceData?.lineItems?.rateCardInfo?.rateCardName
-                      ? invoiceData?.lineItems?.rateCardInfo?.rateCardName
+                    {cashPdfData?.lineItems?.rateCardInfo?.rateCardName
+                      ? cashPdfData?.lineItems?.rateCardInfo?.rateCardName
                       : "--"}
                   </div>
                   {cashPdfData?.orderType ===
