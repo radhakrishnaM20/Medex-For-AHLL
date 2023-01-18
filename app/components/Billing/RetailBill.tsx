@@ -735,87 +735,93 @@ const RetailBill = () => {
     // let approverEmailId ='nitesh.t@hng.co.in';
 
     setSendingOrderIdForTemplate(false);
-    const source = `
-  <!DOCTYPE html>
-  <html>
+    const source = `<!DOCTYPE html>
+    <html>
     <script>
-     function approve(url) {
-        window.open(url);
-      } 
-     function reject(url) {
-        window.open(url);
-     }
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <body>
-   <div style="float: right; margin-right:10px; margin-top:20px">
-   <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
-   border: none;
-    color: white;
-    padding: 10px 25px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-    border-radius: 10px;
-    margin: 4px 2px;
-    cursor: pointer;">Approve</a>
-    <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
-    border: none;
-     color: white;
-     padding: 10px 25px;
-     text-align: center;
-     text-decoration: none;
-     display: inline-block;
-     font-size: 16px;
-     border-radius: 10px;
-     margin: 4px 2px;
-     cursor: pointer;">Reject</a>
-      </div>
-    <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the needful.</p>
-    <br />
     
-       <div class="customerInfo">
-        <h5 style="font-size:16px">Customer Details:</h5>
-        <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-          </tr>
-        </thead>
-       <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
-          </tr>
-        </tbody>
-        </table>
-        <h5 style="font-size:16px">Additional Information:</h5>
-        <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Name </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount  </th>
-          </tr>
-        </thead>
-       <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountPlanCategory}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountName}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
-             
-          </tr>
-        </tbody>
-      </table
-        <table style="margin-top:20px; width:100%">
+    <body>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
+                text="Approve" style="background-color: #4caf50;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Approve</a>
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
+                text="Reject" style="background-color: #f44336;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Reject</a>
+        </div>
+        <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
+            needful.</p>
+        <br />
+    
+        <div class="customerInfo">
+            <h5 style="font-size:16px">Customer Details:</h5>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID):
+                        </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}},
+                            {{customerGender}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
+                            {{customerEmail}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h5 style="font-size:16px">Additional Information:</h5>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Name </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
+                            {{orderInfo.discountPlanCategory}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountName}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
+    
+                    </tr>
+                </tbody>
+            </table> <table style="margin-top:20px; width:100%">
             <thead>
                 <tr>
                     <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -830,7 +836,7 @@ const RetailBill = () => {
                 </tr>
             </thead>
             <tbody>
-              {{#each orderInfo.lineItems}}
+                {{#each orderInfo.lineItems}}
                 <tr>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
@@ -844,62 +850,91 @@ const RetailBill = () => {
                 </tr>
                 {{/each}}
             </tbody>
-        </table>
-
-        <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
-             
-          </tr>
-        </thead>
-       <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.afterDiscountAmount}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}</td>
-          </tr>
-        </tbody>
-      </table
-        <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Approve</a>
-         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
-         border: none;
-          color: white;
-          padding: 10px 25px;
-          text-align: center;
-          text-decoration: none;
-          display: inline-block;
-          font-size: 16px;
-          border-radius: 10px;
-          margin: 4px 2px;
-          cursor: pointer;">Reject</a>
-    </div>
-   </body>
-
-  </html>
-    `;
+            </table>
+    
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
+    
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}
+                        </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR.
+                            {{orderInfo.afterDiscountAmount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}
+                        </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h5 style="font-size:16px">Approval Information:</h5>
+                <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                      
+                    </tr>
+                </thead>
+                <tbody>
+                              {{#each approvalLog}}
+      
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      </tr>
+                                {{/each}}
+                    
+                </tbody>
+            </table>
+            <div style="float: right; margin-right:10px; margin-top:20px">
+                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
+                    text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
+                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
+                    text="Reject" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
+            </div>
+    </body>
+    
+    </html>`;
     let tempApiSchemaData={...apiSchemaData}
      console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
     const data: any = {
       customerName: apiSchemaData?.customerInfo?.fullName,
-      customerAge: apiSchemaData?.customerInfo?.age
-        ? apiSchemaData?.customerInfo?.age
-        : apiSchemaData?.customerInfo?.dobInEpoch,
+      // customerAge: apiSchemaData?.customerInfo?.age
+      //   ? apiSchemaData?.customerInfo?.age
+      //   : apiSchemaData?.customerInfo?.dobInEpoch,
       customerGender: apiSchemaData?.customerInfo?.gender,
       customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
       customerMobile: apiSchemaData?.customerInfo?.phone,
@@ -907,7 +942,8 @@ const RetailBill = () => {
       customerAdress: apiSchemaData?.customerInfo?.address,
       email: approverEmailId,
       approvalHierarchyId: approvalHierarchyId,
-      approvalLog : approvalLogList,
+      approvalLog : approvalLogList?.hierarchyList,
+      
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
@@ -949,20 +985,35 @@ const RetailBill = () => {
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
+    // let emailBody = { 
+    //   emails: [
+    //     {
+    //       userReferenceId: apiSchemaData?.customerInfo?.medexUID,
+    //       templateId: "ahll_discount_approval",
+    //       email: approverEmailId,
+    //       // email: `nitesh.t@hng.co.in`,
+    //       subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+
     let emailBody = {
       emails: [
         {
-          userReferenceId: apiSchemaData?.customerInfo?.medexUID,
-          templateId: "ahll_discount_approval",
+          templateId: "email_trigger",
           email: approverEmailId,
-          // email: `nitesh.t@hng.co.in`,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
-          content: String(finalTemplateData),
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    await communicationService.sendEmail(emailBody);
-    console.log(emailBody,'email body in console')
+
+    await ordersService
+      .approvalEmailTriggering(emailBody.emails)
+      .then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
   };
 
 

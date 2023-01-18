@@ -1204,6 +1204,7 @@ const BillActionCenter = ({
         data.approvalLog.push(item);
       });
     }
+    
     console.log(data, "checkkkk56765");
 
     var template: any;
@@ -1246,7 +1247,7 @@ const BillActionCenter = ({
       ],
     };
 
-    await ordersService
+    await ordersService 
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
