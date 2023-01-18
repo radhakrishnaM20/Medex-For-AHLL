@@ -273,8 +273,8 @@ function LabSampleCollection() {
                                   onChange={(e: any) => checkOne(e, contest)}
                                   // disabled={selectedTests?.sampleId}
                                   // defaultChecked={selectedTests?.sampleId}
-                                  checked={selectAll}
-                                  // defaultChecked={selectAll}
+                                  // checked={selectAll}
+                                  defaultChecked={selectAll}
                                 />
                               </td>
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">

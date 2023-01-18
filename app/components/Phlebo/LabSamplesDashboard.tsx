@@ -15,7 +15,7 @@ export const LabSamplesDashboard = () => {
   console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const postPerPage = 50;
+  const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);

@@ -151,7 +151,7 @@ const navigation = [
   },
   {
     name: "Sample Transfer",
-    href: "/phlebo/labSampleCollection",
+    href: "/phlebo/sampleTransfer",
     icon: ShoppingCartIcon,
     current: false,
     value:"sample_transfer",
