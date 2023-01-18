@@ -305,8 +305,8 @@ export default function MedexUid() {
     switch (selectedTab.name) {
       case TabNames.CUSTOMER_DETAILS:
         return (
-          <div className="p-2 grid grid-cols-4 h-full">
-            <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4">
+          <div className="grid grid-cols-4 h-full">
+            <div className="bg-white shadow overflow-hidden mb-4 col-span-4">
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">

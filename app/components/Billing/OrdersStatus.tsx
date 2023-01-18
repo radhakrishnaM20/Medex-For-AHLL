@@ -12,6 +12,10 @@ import AlertMesseages from "./AlertMesseages";
 
 const moment = require("moment");
 
+class TabNames {
+  static ORDERS_STATISTICS = "Orders Statistics";
+  static CASH_ACKNOWLEDGE = "Cash Acknowledge";
+}
 const OrderStatus = () => {
   const [orderTypeCount, setOrderTypeCount] = useState({
     retail: 0,
@@ -53,6 +57,23 @@ const OrderStatus = () => {
   // const [denominations, setDenominations] = useState<any>({
   //   twoThousand: 0, fiveHundreds: 0, twoHundreds: 0, hundreds: 0, fiftyNotes: 0, twentyNotes: 0, tenNotes: 0
   // });
+  function classNames(...classes: any) {
+    return classes.filter(Boolean).join(" ");
+  }
+
+  function onTabSelected(tab: any) {
+    setTabs(
+      tabs.map((t: any) => {
+        t.current = t.name === tab.name;
+        return t;
+      })
+    );
+  }
+  const [tabs, setTabs] = useState<any>([
+    { name: TabNames.ORDERS_STATISTICS, href: "#", current: true },
+    { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false },
+  ]);
+
   const intialDenominations = [
     { varient: 2000, count: 0 },
     { varient: 500, count: 0 },
@@ -61,8 +82,8 @@ const OrderStatus = () => {
     { varient: 50, count: 0 },
     { varient: 20, count: 0 },
     { varient: 10, count: 0 },
-    { varient: 1, count: 0 }
-  ]
+    { varient: 1, count: 0 },
+  ];
 
   const intialDenominations1 = [
     { varient: 2000, count: 0 },
@@ -72,10 +93,10 @@ const OrderStatus = () => {
     { varient: 50, count: 0 },
     { varient: 20, count: 0 },
     { varient: 10, count: 0 },
-    { varient: 1, count: 0 }
-  ]
+    { varient: 1, count: 0 },
+  ];
   const [fmAcknowledgedCash, setFmAcknowledgedCash] = useState<any>([0]);
-  const [denominations, setDenominations] = useState(intialDenominations1)
+  const [denominations, setDenominations] = useState(intialDenominations1);
   const [message, setMessage] = useState("");
   const [availableCash, setAvailableCash] = useState();
   const [flag, setFlag] = useState(false);
@@ -118,7 +139,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, "loggedInUser")
+  console.log(loggedInUser, "loggedInUser");
 
   const epochDate = Math.floor(Date.now() / 1000);
 
@@ -141,7 +162,7 @@ const OrderStatus = () => {
         toDateUnix
       );
       loggedInUser?.roles?.filter(async (role: any) => {
-        if (role === 'fm') {
+        if (role === "fm") {
           orderStatus = await ordersService.getOrderList(
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             fromUnix,
@@ -149,28 +170,30 @@ const OrderStatus = () => {
           );
           setOrdersFilter(orderStatus);
           const params = {
-            "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            'fromDate': moment().startOf('day').unix(),
-            "toDate": moment().endOf('day').unix(),
-          }
-          orderStatusCountData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-        }
-        else {
-          orderStatus = await ahllCashAcknowledgmentService.getOrdersByResourceId({
-            "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            "resourceId": loggedInUser?.resourceId,
-            'fromDate': moment().startOf('day').unix(),
-            "toDate": moment().endOf('day').unix(),
-          });
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            fromDate: moment().startOf("day").unix(),
+            toDate: moment().endOf("day").unix(),
+          };
+          orderStatusCountData =
+            await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+        } else {
+          orderStatus =
+            await ahllCashAcknowledgmentService.getOrdersByResourceId({
+              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              resourceId: loggedInUser?.resourceId,
+              fromDate: moment().startOf("day").unix(),
+              toDate: moment().endOf("day").unix(),
+            });
           setOrdersFilter(orderStatus);
 
           let params = {
-            "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            "paymentReceivedById": loggedInUser?.resourceId,
-            'fromDate': moment().startOf('day').unix(),
-            "toDate": moment().endOf('day').unix(),
-          }
-          const responseData = await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            paymentReceivedById: loggedInUser?.resourceId,
+            fromDate: moment().startOf("day").unix(),
+            toDate: moment().endOf("day").unix(),
+          };
+          const responseData =
+            await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
 
           let filteredCashOrders = responseData?.data?.orders
             ?.map((order: any) => {
@@ -181,12 +204,21 @@ const OrderStatus = () => {
             })
             .filter((pay: any) => pay !== undefined);
 
-          filteredCashOrders = Array.prototype.concat.apply([], filteredCashOrders);
+          filteredCashOrders = Array.prototype.concat.apply(
+            [],
+            filteredCashOrders
+          );
 
           if (responseData?.data?.orders?.length > 0) {
-            OrderCash = filteredCashOrders?.reduce((accumulator: any, item: any) => {
-              return Number(accumulator) + Math.round(Number(item?.paymentAmount / 100));
-            }, 0);
+            OrderCash = filteredCashOrders?.reduce(
+              (accumulator: any, item: any) => {
+                return (
+                  Number(accumulator) +
+                  Math.round(Number(item?.paymentAmount / 100))
+                );
+              },
+              0
+            );
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
             setOrderCashPerDay(orderCashPerDay);
           }
@@ -243,14 +275,14 @@ const OrderStatus = () => {
 
         //=============Orders Payment Modes  StarEndsts=============//
 
-
         //==============This variables  Returns every Orders Data ===============//
         const retailOrderTypeCount = orderStatus?.data?.orders?.filter(
           (retailsOrders: any) =>
             retailsOrders.orderType === MedexOrderType.RETAIL
         );
         const customOrderTypeCount = orderStatus?.data?.orders?.filter(
-          (customOrders: any) => customOrders.orderType === MedexOrderType.CUSTOM
+          (customOrders: any) =>
+            customOrders.orderType === MedexOrderType.CUSTOM
         );
         const corporateOrderTypeCount = orderStatus?.data?.orders?.filter(
           (corporateOrders: any) =>
@@ -264,13 +296,15 @@ const OrderStatus = () => {
           (openOrders: any) => openOrders?.status === MedexOrderStatus?.OPEN
         );
         const closedOrdersCount = orderStatus?.data?.orders?.filter(
-          (closedOrders: any) => closedOrders?.status === MedexOrderStatus?.CLOSED
+          (closedOrders: any) =>
+            closedOrders?.status === MedexOrderStatus?.CLOSED
         );
-        const partially_cancelledOrdersCount = orderStatus?.data?.orders?.filter(
-          (partiallyCancelledOrders: any) =>
-            partiallyCancelledOrders?.status ===
-            MedexOrderStatus?.PARTIALLY_CANCELLED
-        );
+        const partially_cancelledOrdersCount =
+          orderStatus?.data?.orders?.filter(
+            (partiallyCancelledOrders: any) =>
+              partiallyCancelledOrders?.status ===
+              MedexOrderStatus?.PARTIALLY_CANCELLED
+          );
         const cancelledOrdersCount = orderStatus?.data?.orders?.filter(
           (cancelledOrders: any) =>
             cancelledOrders?.status === MedexOrderStatus?.CANCELLED
@@ -333,7 +367,9 @@ const OrderStatus = () => {
             if (orders?.payments?.length > 0) {
               let orderAmount = orders?.payments?.reduce(
                 (accumulator: any, items: any) => {
-                  return Number(accumulator) + Number(items?.paymentAmount / 100);
+                  return (
+                    Number(accumulator) + Number(items?.paymentAmount / 100)
+                  );
                 },
                 0
               );
@@ -342,7 +378,6 @@ const OrderStatus = () => {
                 Number(retailOrdersAllAmountTotal) + Number(orderAmount);
             }
           });
-
         }
         //=============Toatl Retail Orders Paid Amount Ends=============//
 
@@ -352,7 +387,9 @@ const OrderStatus = () => {
             if (orders?.payments?.length > 0) {
               let orderAmount = orders?.payments?.reduce(
                 (accumulator: any, items: any) => {
-                  return Number(accumulator) + Number(items?.paymentAmount / 100);
+                  return (
+                    Number(accumulator) + Number(items?.paymentAmount / 100)
+                  );
                 },
                 0
               );
@@ -371,7 +408,9 @@ const OrderStatus = () => {
             if (orders?.payments?.length > 0) {
               let orderAmount = orders?.payments?.reduce(
                 (accumulator: any, items: any) => {
-                  return Number(accumulator) + Number(items?.paymentAmount / 100);
+                  return (
+                    Number(accumulator) + Number(items?.paymentAmount / 100)
+                  );
                 },
                 0
               );
@@ -380,7 +419,6 @@ const OrderStatus = () => {
                 Number(corporateOrdersAllAmountTotal) + Number(orderAmount);
             }
           });
-
         }
         //=============Toatl Corporate  Orders Paid Amount Ends=============//
         setOrderTypeCountTotalAmount({
@@ -389,7 +427,7 @@ const OrderStatus = () => {
           custom: customOrdersAllAmountTotal,
           corporate: corporateOrdersAllAmountTotal,
         });
-      })
+      });
     } catch (error: any) {
       console.log(error.message);
     }
@@ -676,55 +714,57 @@ const OrderStatus = () => {
     setDisplayDatePicker(false);
   }
 
-
-
-
   const gettingTodayAknowledgementHandler = async () => {
-    let currentfmDenominationCount = [...intialDenominations]
+    let currentfmDenominationCount = [...intialDenominations];
     // setFmDenominationCount(intialDenominations);
-    let params = {}
+    let params = {};
     params = {
-      "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "resourceId": loggedInUser?.resourceId,
-      'fromDate': moment().startOf('day').unix(),
-      "toDate": moment().endOf('day').unix(),
-    }
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      resourceId: loggedInUser?.resourceId,
+      fromDate: moment().startOf("day").unix(),
+      toDate: moment().endOf("day").unix(),
+    };
     loggedInUser?.roles?.filter((role: any) => {
-      if (role === 'fm') {
+      if (role === "fm") {
         params = {
-          "facilityId": loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          'fromDate': moment().startOf('day').unix(),
-          "toDate": moment().endOf('day').unix(),
-        }
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          fromDate: moment().startOf("day").unix(),
+          toDate: moment().endOf("day").unix(),
+        };
         setFmFlag(true);
       }
     });
-    await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(params).then((res: any) => {
+    await ahllCashAcknowledgmentService
+      .getCashAcknowledgeFilters(params)
+      .then((res: any) => {
+        if (res.status === 200) {
+          setgetAcknowledgementsState(res?.data?.cashReport);
+          orderCashPerDay.perDayOrdersAmountInCash =
+            res?.data?.cashReport?.reduce((accumulator: any, items: any) => {
+              return (
+                Number(accumulator) +
+                Number(items?.receivedAmount ? items?.receivedAmount : 0)
+              );
+            }, 0);
+          const fdeTableData = res?.data?.cashReport?.filter(
+            (res: any) => res.metaInfo.role !== "fm"
+          );
 
-      if (res.status === 200) {
-        setgetAcknowledgementsState(res?.data?.cashReport);
-        orderCashPerDay.perDayOrdersAmountInCash = res?.data?.cashReport?.reduce(
-          (accumulator: any, items: any) => {
-            return Number(accumulator) + Number(items?.receivedAmount ? items?.receivedAmount : 0);
-          },
-          0
-        )
-        const fdeTableData = res?.data?.cashReport?.filter((res: any) => res.metaInfo.role !== 'fm');
-
-
-        fdeTableData.forEach((report: any) => {
-          report.denominations.map((denominationC: any, idx: any) => {
-            currentfmDenominationCount?.[idx]?.varient === denominationC.varient ?
-              currentfmDenominationCount[idx].count = currentfmDenominationCount[idx].count + denominationC.count : currentfmDenominationCount[idx].count
-          })
-        })
-        setgetAcknowledgementsState(fdeTableData);
-        setTableFlag(true);
-        setOrderCashPerDay(orderCashPerDay);
-        setFmDenominationCount(currentfmDenominationCount);
-      }
-    });
-
+          fdeTableData.forEach((report: any) => {
+            report.denominations.map((denominationC: any, idx: any) => {
+              currentfmDenominationCount?.[idx]?.varient ===
+              denominationC.varient
+                ? (currentfmDenominationCount[idx].count =
+                    currentfmDenominationCount[idx].count + denominationC.count)
+                : currentfmDenominationCount[idx].count;
+            });
+          });
+          setgetAcknowledgementsState(fdeTableData);
+          setTableFlag(true);
+          setOrderCashPerDay(orderCashPerDay);
+          setFmDenominationCount(currentfmDenominationCount);
+        }
+      });
   };
   console.log(fmDenominationCount, "currentfmDenominationCount");
 
@@ -732,24 +772,25 @@ const OrderStatus = () => {
     return moment.unix(unix).format("lll");
   };
 
-
-
   const onChangeDenomination = (count: string, varient: number) => {
     let currentDenominations = [...denominations];
-    let index = currentDenominations.findIndex((denomination) => denomination.varient === varient);
+    let index = currentDenominations.findIndex(
+      (denomination) => denomination.varient === varient
+    );
     currentDenominations[index].count = Number(count);
     setDenominations(currentDenominations);
     calculateDenominations();
-  }
+  };
 
   const calculateDenominations = () => {
-    let totalCount = denominations.reduce((accumulator: number, denomination: any) => {
-      return accumulator + denomination.varient * denomination.count
-    }, 0);
+    let totalCount = denominations.reduce(
+      (accumulator: number, denomination: any) => {
+        return accumulator + denomination.varient * denomination.count;
+      },
+      0
+    );
     setDenominationCount(totalCount);
-  }
-
-
+  };
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     fmAcknowledgedCash.push(content?.availableCash);
@@ -760,10 +801,8 @@ const OrderStatus = () => {
       clientId: loggedInUser?.clientId,
       facilityInfo: {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName:
-          loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-        facilityType:
-          loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
       },
       expectedCash: content?.expectedCash,
       receivedAt: Number(acknowledgeDateAndTime),
@@ -778,32 +817,36 @@ const OrderStatus = () => {
         name: `${loggedInUser?.user_metadata?.fullName}`,
         email: `${loggedInUser?.user_metadata?.emailId}`,
       },
-
-    }
+    };
 
     await ahllCashAcknowledgmentService
-      .updateCashAcknowledgement(content?.acknowledgmentId, fmAcknowledgedSchema)
+      .updateCashAcknowledgement(
+        content?.acknowledgmentId,
+        fmAcknowledgedSchema
+      )
       .then(async (res: any) => {
         if (res?.data?.status === "Success") {
           setFlag(false);
           setMessage("Submited Success !");
           setOpen(true);
-          const filterData = fmAcknowledgedCash.reduce((accumulator: any, item: any) => Number(accumulator) + Number(item));
+          const filterData = fmAcknowledgedCash.reduce(
+            (accumulator: any, item: any) => Number(accumulator) + Number(item)
+          );
           orderCashPerDay.perDayOrdersAmountInCash = filterData;
           setOrderCashPerDay(orderCashPerDay);
           gettingTodayAknowledgementHandler();
         }
       });
-  }
-  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount")
+  };
+  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount");
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
 
     if (
       Number(availableCash) ===
-      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-      (Number(availableCash) !==
-        Number(orderCashPerDay?.perDayOrdersAmountInCash))
+        Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+      Number(availableCash) !==
+        Number(orderCashPerDay?.perDayOrdersAmountInCash)
     ) {
       const acknowledgementSchema: any = {
         acknowledge: {
@@ -830,7 +873,10 @@ const OrderStatus = () => {
           denominationCount: denominationCount ? denominationCount : "",
         },
       };
-      console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchemaFDE")
+      console.log(
+        acknowledgementSchema,
+        "acknowledgementSchemaacknowledgementSchemaFDE"
+      );
       await ahllCashAcknowledgmentService
         .createCashAknowledgeDetails(acknowledgementSchema)
         .then(async (res: any) => {
@@ -861,324 +907,546 @@ const OrderStatus = () => {
     tableFalg,
   ]);
 
-
-  return (
-    <div className="-mt-6  bg-gray-100 h-screen">
-      <div className="bg-[#d5dfd5] w-full">
-        <div className="flex mb-10 mt-6  py-5 w-96 ">
-          <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
-            Select Date :
-          </h5>
-          <input
-            type="text"
-            onClick={() => setDisplayDatePicker(!displayDatePicker)}
-            value={fromDateFilter + "  " + toDateFilter}
-            readOnly
-            className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-            placeholder="Select a date"
-          />
-        </div>
-        {displayDatePicker && (
-          <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
-            <DateRangePicker
-              ranges={date}
-              onChange={(e: any) => handleSelect(e)}
-              months={2}
-              direction="horizontal"
-            />
-          </div>
-        )}
-      </div>
-      <div className="flex  justify-around max-h-full  mt-5 mb-4 pb-4">
-        <div className="flex justify-around">
-          <div className="block p-6 rounded-lg shadow-lg bg-white max-w-sm w-96 ">
-            <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">
-              Total Orders
-            </h5>
-            <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`${ordersFilter?.data?.orders?.length} Orders`}</p>
-          </div>
-        </div>
-        <div className="block p-6 rounded-lg shadow-lg bg-white max-w-sm  w-96  ">
-          <h5 className="text-gray-900 text-base leading-tight font-medium mb-2">
-            Total Price
-          </h5>
-          <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹ ${totalOrdersAmount ? totalOrdersAmount : 0
-            } `}</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 mt-10 p-0 h-2/5 ">
-        <div>
-          <h1 className="text-center mb-8">ORDERS BY COUNT </h1>
-
-          <ReactEcharts option={totalOrdersType} />
-        </div>
-        <div>
-          <h1 className=" text-center mb-8">ORDERS BY AMOUNT </h1>
-
-          <ReactEcharts option={amountByOrdersType} />
-        </div>
-      </div>
-      <div className="text-center">
-        <h1 className="text-center mt-5">ORDERS BY STATUS</h1>
-      </div>
-      <div className="grid grid-cols-2 gap-4 bg-gray-100">
-        <div>
-          <ReactEcharts option={ordersStatusChart} />
-        </div>
-        <div>
-          <ReactEcharts option={ordersStatusChart1} />
-        </div>
-      </div>
-      <div className="text-center">
-        <h1 className="mt-8">PAYMENT MODE COLLECTION</h1>
-        <ReactEcharts option={paymentModes} />
-      </div>
-
-
-      {/*====================  Cash Denomination Starts ==================*/}
-
-      <div className="p-5 shadow-md border mx-1 mt-10">
-        <div>Cash Denominations </div>
-        <div className="grid grid-cols-8 my-6 gap-2 ">
-          {
-            denominations.map((denomination) => (
-              <div className="items-center">
-                <div className="w-21 mr-1 ">
-                  <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
-                    <span className="font-semibold"> {`${denomination.varient > 1 ? denomination.varient : ''} ${denomination.varient === 1 ? "Coins" : "Notes"}`}  </span>
-                  </label>
+  const renderSelectedTab = () => {
+    const selectedTab = tabs.find((t: any) => t.current);
+    switch (selectedTab.name) {
+      case TabNames.ORDERS_STATISTICS:
+        return (
+          <div className="max-h-[50rem] overflow-y-scroll">
+            <div className="w-full">
+              <div className="flex mt-2 py-5 w-96 ">
+                <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
+                  Select Date :
+                </h5>
+                <input
+                  type="text"
+                  onClick={() => setDisplayDatePicker(!displayDatePicker)}
+                  value={fromDateFilter + "  " + toDateFilter}
+                  readOnly
+                  className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                  placeholder="Select a date"
+                />
+              </div>
+              {displayDatePicker && (
+                <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
+                  <DateRangePicker
+                    ranges={date}
+                    onChange={(e: any) => handleSelect(e)}
+                    months={2}
+                    direction="horizontal"
+                  />
                 </div>
-                <input
-                  type="text"
-                  name={denomination.varient.toString()}
-                  id="last-name"
-                  autoComplete="family-name"
-                  value={denomination.count !== 0 ? denomination.count : ""}
-                  onChange={(event) => { onChangeDenomination(event?.target.value, denomination.varient) }}
-                  className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                />
+              )}
+            </div>
+            <div className="flex justify-start max-h-full mb-4 pb-4">
+              <div className="flex justify-between">
+                <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-10">
+                  <span className="text-gray-400 text-base leading-tight font-medium mb-2">
+                    Statistics
+                  </span>
+                  <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
+                    Total Orders
+                  </h5>
+                  <p className="text-gray-900 text-3xl pt-3 font-bold">
+                    {ordersFilter?.data?.orders?.length}
+                  </p>
+                </div>
               </div>
-            ))
-          }
-        </div >
-        {flag && (
-          <div className={`${denominationCount === orderCashPerDay?.perDayOrdersAmountInCash ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"}`} role="alert">
-            <h1 className="font-bold">Denominations Total :  <span className="text-xl"> ₹ {denominationCount} </span></h1>
-            {denominationCount !== orderCashPerDay?.perDayOrdersAmountInCash && (
-              <h1 className="block sm:inline "><span>Note :</span> Denominations Count Not Matched to the Collected Total Cash </h1>
-            )}
-            <span className="absolute top-0 bottom-0 right-0 px-4 py-3">
 
-            </span>
-          </div>
-        )}
-      </div>
-      {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
-      {/*================== Cash Denomination Ends===============*/}
-
-
-
-
-      <div className="grid grid-cols-3 gap-2 mx-1  pt-4" >
-        <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
-          <div>
-            <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
-              Collected Cash
-            </h1>
-            <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay?.perDayOrdersAmountInCash}`}</p>
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={() => setFlag(true)}
-              className={`${flag
-                ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                }`}
-            >
-              Acknowledge
-            </button>
-          </div>
-        </div>
-        {
-          flag && (
-            <div className=" border h-56  p-5 shadow-md rounded">
-              <div className="text-center pt-5">
-                <h1 className=" text-gray-600 text-base leading-tight font-medium ">
-                  Please Enter Available Cash In Desk
-                </h1>
-              </div>
-              <div className="flex  items-center justify-center pt-5 pb-5">
-                <input
-                  onChange={(e: any) => setAvailableCash(e.target.value)}
-                  type="text"
-                  className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={acknowledgeHandler}
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                >
-                  Submit{" "}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFlag(false)}
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                >
-                  Cancle{" "}
-                </button>
-              </div>
-              <div>
-                <textarea
-                  onChange={(e: any) => setRemarks(e.target.value)}
-                  id="message"
-                  rows={2}
-                  className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                  placeholder="Remarks..."
-                />
+              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-20">
+                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
+                  Statistics
+                </span>
+                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
+                  Total Price
+                </h5>
+                <p className="text-gray-900 text-3xl pt-3 font-bold">
+                  {totalOrdersAmount ? totalOrdersAmount : 0}
+                </p>
               </div>
             </div>
-          )
-        }
-        <AlertMesseages message={message} open={open} setOpen={setOpen} />
-      </div >
-
-      {tableFalg && fmFlag ? <div className=" mx-2 shadow-md rounded p-6">
-        <div className="mb-4">Cash Denominations By All Resources</div>
-        <div className="grid grid-cols-8 mb-2  ">
-          {fmDenominationCount?.map((res: any) => (
-            <div className="flex">
-              <div className="w-21 mr-1 ">
-                <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
-                  <span className="font-semibold"> {`${res.varient > 1 ? res.varient : ''} ${res.varient === 1 ? "Coins" : "Notes"}`}  </span> :
-                </label>
+            <div className="grid grid-cols-2 gap-10 -mt-14">
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY COUNT{" "}
+                    </span>
+                  </div>
+                  {/* <div className="text-gray-800 text-md">color calculate</div> */}
+                </div>
+                <hr />
+                <div className="flex justify-evenly">
+                  <ReactEcharts option={totalOrdersType} className="w-3/5 mt-4" />
+                  <div>
+                  <div className="grid grid-cols-3 mt-28 pb-2">
+                   <div className="text-gray-700 text-xs font-normal -mt-9 w-20"><span className="text-6xl font-extrabold text-green-500">.</span> Corporate</div>
+                   <div className="text-gray-400 text-xs pl-3">Count</div>
+                   <div className="text-xs font-normal pl-2"> ({orderTypeCount?.corporate})</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 pb-2">
+                   <div className="text-xs text-gray-700 font-normal -mt-9"><span className="text-6xl font-extrabold text-blue-500">.</span> Custom</div>
+                   <div className="text-gray-400 text-xs pl-2">Count</div>
+                   <div className="text-xs font-normal"> ({orderTypeCount?.custom})</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 pb-2">
+                   <div className="text-xs text-gray-700 font-normal -mt-9"><span className="text-6xl font-extrabold text-[#fcd34d]">.</span> Retail</div>
+                   <div className="text-gray-400 text-xs pl-2">Count</div>
+                   <div className="text-xs font-normal"> ({orderTypeCount?.retail})</div>
+                  </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="block text-sm font-medium text-gray-700">{res?.count}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div > : ""}
-
-      {
-        tableFalg && getAcknowledgementsState?.length > 0 ? (
-          <div className="col-span-2 border  shadow-md rounded min-h-full">
-            <div className="my-0 mx-4">
-              <div className="flex flex-col">
-                <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
-                  <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                      <table className="min-w-full divide-y divide-gray-300">
-                        <thead className="bg-gray-50">
-                          <tr>
-                            <th
-                              scope="col"
-                              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                            >
-                              Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              Total
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              Time
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              Email
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              AvailableCash
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              Remarks
-                            </th>
-                            {fmFlag ? <>  <th
-                              scope="col"
-                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                            >
-                              CollectedCash
-                            </th>
-                              <th
-                                scope="col"
-                                className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                              >
-                                Received
-                              </th>
-                            </> : ""}
-
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-200 bg-white">
-                          {getAcknowledgementsState?.map(
-                            (content: any, idx: any) => (
-                              <tr key={content.acknowledgedBy?.name}>
-                                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                  {content.acknowledgedBy?.name}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {content?.totalCash}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {convertTimeStampToDate(
-                                    content?.cashAcknowledgeTimeStamp
-                                  )}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {content?.acknowledgedBy?.email}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {content?.availableCash}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {content?.remarks}
-                                </td>
-                                {fmFlag ? <><td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  <input value={content?.receivedAmount} onChange={(e) => setFmCollectedCash(e.target.value)} type="text" className={`${content?.acknowledgeStatus === 'Collected' ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none" : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"}`} />
-                                </td>
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    <button className={`${content?.acknowledgeStatus === 'Collected' ? "pointer-events-none" : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"}`} onClick={() => fdeAcknowledgeHandler(content, idx)}>{`${content?.acknowledgeStatus === 'Collected' ? "Received" : "Collect"}`}</button>
-                                  </td>
-                                </> : ""}
-                              </tr>
-                            )
-                          )}
-                          {/* "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm" */}
-                        </tbody>
-                      </table>
-                    </div>
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY AMOUNT{" "}
+                    </span>
+                  </div>
+                </div>
+                <hr />
+                <div className="flex justify-evenly">
+                  <ReactEcharts option={amountByOrdersType} className="w-3/5 mt-4" />
+                  <div>
+                  <div className="grid grid-cols-3 mt-28 pb-2">
+                   <div className="text-gray-700 text-xs font-normal -mt-9 w-20"><span className="text-6xl font-extrabold text-green-500">.</span> Corporate</div>
+                   <div className="text-gray-400 text-xs pl-3">Amount</div>
+                   <div className="text-xs font-normal pl-2"> ({orderTypeCountTotalAmount?.corporate})</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 pb-2">
+                   <div className="text-xs text-gray-700 font-normal -mt-9"><span className="text-6xl font-extrabold text-blue-500">.</span> Custom</div>
+                   <div className="text-gray-400 text-xs pl-2">Amount</div>
+                   <div className="text-xs font-normal"> ({orderTypeCountTotalAmount?.custom})</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 pb-2">
+                   <div className="text-xs text-gray-700 font-normal -mt-9"><span className="text-6xl font-extrabold text-[#fcd34d]">.</span> Retail</div>
+                   <div className="text-gray-400 text-xs pl-2">Amount</div>
+                   <div className="text-xs font-normal"> ({orderTypeCountTotalAmount?.retail})</div>
+                  </div>
                   </div>
                 </div>
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-10 -mt-20">
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY STATUS{" "}
+                    </span>
+                  </div>
+                </div>
+                <hr />
+                <ReactEcharts option={ordersStatusChart} />
+              </div>
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY STATUS{" "}
+                    </span>
+                  </div>
+                </div>
+                <hr />
+                <ReactEcharts option={ordersStatusChart1} />
+              </div>
+            </div>
+            <div className="text-center -mt-16 border shadow-md rounded-xl bg-white p-4 mx-10 h-[21rem] mb-4">
+              <div className="font-bold text-lg text-gray-900 mb-2">
+                PAYMENT MODE COLLECTION
+              </div>
+              <hr />
+              <ReactEcharts option={paymentModes} className="-mt-6" />
+            </div>
           </div>
-        ) : (
-          ""
-        )
-      }
-    </div >
+        );
+      case TabNames.CASH_ACKNOWLEDGE: 
+        return (
+          <div className="bg-white">
+            <div className="p-5 shadow-md border mx-1 mt-6">
+              <div>Cash Denominations </div>
+              <div className="grid grid-cols-8 my-6 gap-2 ">
+                {denominations.map((denomination, idx: any) => (
+                  <div className="items-center" key={idx}>
+                    <div className="w-21 mr-1 ">
+                      <label
+                        htmlFor="last-name"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        <span className="font-semibold">
+                          {" "}
+                          {`${
+                            denomination.varient > 1 ? denomination.varient : ""
+                          } ${
+                            denomination.varient === 1 ? "Coins" : "Notes"
+                          }`}{" "}
+                        </span>
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      name={denomination.varient.toString()}
+                      id="last-name"
+                      autoComplete="family-name"
+                      value={denomination.count !== 0 ? denomination.count : ""}
+                      onChange={(event) => {
+                        onChangeDenomination(
+                          event?.target.value,
+                          denomination.varient
+                        );
+                      }}
+                      className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    />
+                  </div>
+                ))}
+              </div>
+              {flag && (
+                <div
+                  className={`${
+                    denominationCount ===
+                    orderCashPerDay?.perDayOrdersAmountInCash
+                      ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
+                      : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
+                  }`}
+                  role="alert"
+                >
+                  <h1 className="font-bold">
+                    Denominations Total :{" "}
+                    <span className="text-xl"> ₹ {denominationCount} </span>
+                  </h1>
+                  {denominationCount !==
+                    orderCashPerDay?.perDayOrdersAmountInCash && (
+                    <h1 className="block sm:inline ">
+                      <span>Note :</span> Denominations Count Not Matched to the
+                      Collected Total Cash{" "}
+                    </h1>
+                  )}
+                  <span className="absolute top-0 bottom-0 right-0 px-4 py-3"></span>
+                </div>
+              )}
+            </div>
+            {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
+            {/*================== Cash Denomination Ends===============*/}
+            <div className="grid grid-cols-3 gap-2 mx-1  pt-4">
+              <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
+                <div>
+                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
+                    Collected Cash
+                  </h1>
+                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay?.perDayOrdersAmountInCash}`}</p>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setFlag(true)}
+                    className={`${
+                      flag
+                        ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    }`}
+                  >
+                    Acknowledge
+                  </button>
+                  {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
+                   Acknowledge
+                  </button> */}
+                </div>
+              </div>
+              {flag && (
+                <div className=" border h-56  p-5 shadow-md rounded">
+                  <div className="text-center pt-5">
+                    <h1 className=" text-gray-600 text-base leading-tight font-medium ">
+                      Please Enter Available Cash In Desk
+                    </h1>
+                  </div>
+                  <div className="flex  items-center justify-center pt-5 pb-5">
+                    <input
+                      onChange={(e: any) => setAvailableCash(e.target.value)}
+                      type="text"
+                      className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={acknowledgeHandler}
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    >
+                      Submit{" "}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFlag(false)}
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    >
+                      Cancle{" "}
+                    </button>
+                  </div>
+                  <div>
+                    <textarea
+                      onChange={(e: any) => setRemarks(e.target.value)}
+                      id="message"
+                      rows={2}
+                      className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      placeholder="Remarks..."
+                    />
+                  </div>
+                </div>
+             )}
+              <AlertMesseages message={message} open={open} setOpen={setOpen} />
+            </div>
+
+            {tableFalg && fmFlag ? (
+              <div className=" mx-2 shadow-md rounded p-6">
+                <div className="mb-4">Cash Denominations By All Resources</div>
+                <div className="grid grid-cols-8 mb-2  ">
+                  {fmDenominationCount?.map((res: any, idx: any) => (
+                    <div className="flex" key={idx}>
+                      <div className="w-21 mr-1 ">
+                        <label
+                          htmlFor="last-name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          <span className="font-semibold">
+                            {" "}
+                            {`${res.varient > 1 ? res.varient : ""} ${
+                              res.varient === 1 ? "Coins" : "Notes"
+                            }`}{" "}
+                          </span>{" "}
+                          :
+                        </label>
+                      </div>
+                      <div>
+                        <p className="block text-sm font-medium text-gray-700">
+                          {res?.count}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
+
+            {tableFalg && getAcknowledgementsState?.length > 0 ? (
+              <div className="col-span-2 border  shadow-md rounded min-h-full">
+                <div className="my-0 mx-4">
+                  <div className="flex flex-col">
+                    <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
+                      <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                          <table className="min-w-full divide-y divide-gray-300">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                                >
+                                  Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Total
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Time
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Email
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  AvailableCash
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                >
+                                  Remarks
+                                </th>
+                                {fmFlag ? (
+                                  <>
+                                    {" "}
+                                    <th
+                                      scope="col"
+                                      className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                    >
+                                      CollectedCash
+                                    </th>
+                                    <th
+                                      scope="col"
+                                      className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                                    >
+                                      Received
+                                    </th>
+                                  </>
+                                ) : (
+                                  ""
+                                )}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200 bg-white">
+                              {getAcknowledgementsState?.map(
+                                (content: any, idx: any) => (
+                                  <tr key={content.acknowledgedBy?.name}>
+                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                      {content.acknowledgedBy?.name}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.totalCash}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {convertTimeStampToDate(
+                                        content?.cashAcknowledgeTimeStamp
+                                      )}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.acknowledgedBy?.email}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.availableCash}
+                                    </td>
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {content?.remarks}
+                                    </td>
+                                    {fmFlag ? (
+                                      <>
+                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                          <input
+                                            value={content?.receivedAmount}
+                                            onChange={(e) =>
+                                              setFmCollectedCash(e.target.value)
+                                            }
+                                            type="text"
+                                            className={`${
+                                              content?.acknowledgeStatus ===
+                                              "Collected"
+                                                ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                                : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                            }`}
+                                          />
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                          <button
+                                            className={`${
+                                              content?.acknowledgeStatus ===
+                                              "Collected"
+                                                ? "pointer-events-none"
+                                                : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                                            }`}
+                                            onClick={() =>
+                                              fdeAcknowledgeHandler(
+                                                content,
+                                                idx
+                                              )
+                                            }
+                                          >{`${
+                                            content?.acknowledgeStatus ===
+                                            "Collected"
+                                              ? "Received"
+                                              : "Collect"
+                                          }`}</button>
+                                        </td>
+                                      </>
+                                    ) : (
+                                      ""
+                                    )}
+                                  </tr>
+                                )
+                              )}
+                              {/* "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm" */}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div>
+      <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+        <div className="col-span-8 sm:col-span-8 lg:col-span-8">
+          <div className="text-left" style={{ minHeight: "350px" }}>
+            <div>
+              <div className="sm:hidden">
+                <label htmlFor="tabs" className="sr-only">
+                  Select a tab
+                </label>
+                {/* Use an "onChange" listener to redirect the user to the selected tab URL. */}
+                <select
+                  id="tabs"
+                  name="tabs"
+                  className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                  defaultValue={tabs.find((tab: any) => tab.current).name}
+                >
+                  {tabs.map((tab: any) => (
+                    <option key={tab.name}>{tab.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="hidden sm:block">
+                <nav
+                  className="relative z-0 flex divide-x divide-gray-200 shadow"
+                  aria-label="Tabs"
+                >
+                  {tabs.map((tab: any, tabIdx: any) => (
+                    <a
+                      key={tab.name}
+                      onClick={() => onTabSelected(tab)}
+                      className={classNames(
+                        tab.current
+                          ? "text-gray-900"
+                          : "text-gray-500 hover:text-gray-700",
+                        "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                      )}
+                      aria-current={tab.current ? "page" : undefined}
+                    >
+                      <span>{tab.name}</span>
+                      <span
+                        aria-hidden="true"
+                        className={classNames(
+                          tab.current ? "bg-primary-500" : "bg-transparent",
+                          "absolute inset-x-0 bottom-0 h-0.5"
+                        )}
+                      />
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            </div>
+            <div className="h-full">{renderSelectedTab()}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 export default OrderStatus;
 
 {
   /* <div className='col-span-2 border h-56 p-5 shadow-md rounded'>2</div> */
-
-  // 1. 2000 2.500 3.200 4.100 5.50 5.20 7.10 
+  // 1. 2000 2.500 3.200 4.100 5.50 5.20 7.10
 }

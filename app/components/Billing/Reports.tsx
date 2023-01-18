@@ -26,10 +26,10 @@ const Reports = ({ medexUser }: any) => {
   return (
     <>
       <div className="overflow-hidden">
-        <div className="px-2 py-5 sm:px-3 -mt-[19px]">
+        <div className="py-5 -mt-[19px]">
           <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
-            <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+            <div className="inline-block min-w-full py-2 align-middle">
+              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-100">
                     <tr>
