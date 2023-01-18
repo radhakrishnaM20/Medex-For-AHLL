@@ -54,20 +54,18 @@ console.log(customerDetails,`customerDetails`)
                     src="/customerType/international.png"
                     alt="AHLL"
                   /> 
-                  : null
-                  }
-                  </div> 
-                  <div>
-                  {
-                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                  : 
+                  customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/domestic.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  :
+                  null
                   }
                 </div>
+                  </div> 
                 <div>
                   {
                     customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerMlc ? 
@@ -76,7 +74,9 @@ console.log(customerDetails,`customerDetails`)
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  : 
+                  
+                  ""
                   }
                 </div>
                 <div>

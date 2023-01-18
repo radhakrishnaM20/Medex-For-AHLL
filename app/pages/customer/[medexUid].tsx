@@ -522,18 +522,15 @@ export default function MedexUid() {
                     src="/customerType/international.png"
                     alt="AHLL"
                   /> 
-                  : null
-                  }
-                </div>
-                <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                  :
+                  medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/domestic.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  :
+                  null
                   }
                 </div>
                 <div>
@@ -544,7 +541,15 @@ export default function MedexUid() {
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  // : 
+                  // medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
+                  //   <img
+                  //   className="h-8 w-auto px-1"
+                  //   src="/customerType/vip.png"
+                  //   alt="AHLL"
+                  // /> 
+                  :
+                  ""
                   }
                 </div>
                 <div>
