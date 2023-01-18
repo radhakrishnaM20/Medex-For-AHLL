@@ -42,14 +42,14 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               ) : null
             )}
             <div>
-              {customerDetails?.customerInfo.appUserInfo?.identificationDetails
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
                 ?.isCustomerInternational ? (
                 <img
                   className="h-8 w-auto px-1"
                   src="/customerType/international.png"
                   alt="AHLL"
                 />
-              ) : customerDetails?.customerInfo.appUserInfo
+              ) : customerDetails?.customerInfo?.appUserInfo
                   ?.identificationDetails?.isCustomerDomestic ? (
                 <img
                   className="h-8 w-auto px-1"
@@ -59,17 +59,17 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               ) : null}
             </div>
            
-              {customerDetails?.customerInfo.appUserInfo?.identificationDetails
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
                 ?.isCustomerMlc ? (
                 <img
                   className="h-8 w-auto px-1"
                   src="/customerType/mlc.png"
                   alt="AHLL"
                 />
-              ) : (
+              ) : ( 
                 ""
               )}
-              {customerDetails?.customerInfo.appUserInfo?.identificationDetails
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
                 ?.isCustomerVip ? (
                 <img
                   className="h-8 w-auto px-1"
