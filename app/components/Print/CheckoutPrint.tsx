@@ -53,7 +53,7 @@ const CheckoutPrint = ({
     const getCurrentTime:any=Date.now()- 600000
     setPaymentsInTenMins(getCurrentTime)
     console.log(getCurrentTime,'getTemMinutesBeforeTime')
-  },[])
+  },[]);
 
   console.log(paymentsData,'payments data')
 
@@ -446,7 +446,7 @@ const CheckoutPrint = ({
                 Amount in Rupees:
               </span>
               <span className="pl-2 text-s font-serif">
-                {inWords(paymentsData?.customerToPay)}
+                {inWords(localTotalPaidAmount)}
               </span>
             </div>
             <div className="text-xs">

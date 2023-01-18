@@ -94,7 +94,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
     useState(true);
-  const [addressChecked, setAddressChecked] = useState<any>(true);
+  const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -3115,7 +3115,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="mobileNumber"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        mobile Number<span className="text-red-700">*</span>
+                        Mobile Number<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -4916,7 +4916,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  {!hideParmanentAddress ? null : (
+                  {hideParmanentAddress ? null : (
                     <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label

@@ -491,7 +491,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-2xl text-onSurface">
                 {/* {(FName + " " + LName) || name} */}
-                {FName ? PTitle + " " + FName + " " + LName : name}
+                {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
                 {
