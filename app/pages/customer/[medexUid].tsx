@@ -19,6 +19,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
+import { SearchCommandPalette } from "../../components/Home/SearchCommandPalette";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -103,6 +104,7 @@ export default function MedexUid() {
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientDeathButtons, setPatientDeathButtons] = useState([]);
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
+  const [showSearch, setShowSearch] = useState(false)
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -264,6 +266,11 @@ export default function MedexUid() {
     }
 
   };
+
+  function SearchModalViewHandler() {
+    // setSearchField(!searchField);
+    setShowSearch(true);
+  }
 
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
@@ -568,7 +575,7 @@ export default function MedexUid() {
                 {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
               </dd>
             </div>
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-onSurface">
                 Gender | Age
               </dt>
@@ -577,38 +584,38 @@ export default function MedexUid() {
                 {Gender} | {dobInEpochToAge(Dob)} yrs
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">
+            <div className="sm:col-span-3 flex justify-items-end ml-20 mt-2">
               {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                   <button
-                  type="button"
-                  onClick={() =>
-                    router.push({
-                      pathname: `/Registrations/registrationDashboard`,
-                      query: {
-                        prismUHId: Prisamuhid,
-                        editStatus: true,
-                      },
-                    })
-                  }
-                  className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 ml-2"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
+                    type="button"
+                    onClick={() =>
+                      router.push({
+                        pathname: `/Registrations/registrationDashboard`,
+                        query: {
+                          prismUHId: Prisamuhid,
+                          editStatus: true,
+                        },
+                      })
+                      }
+                      className="ml-4 mr-2 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                    >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4 ml-2"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                     />
-                  </svg>
-                  <span className="px-3">Edit</span>
-                </button>
+                    </svg>
+                    <span className="px-3">Edit</span>
+                  </button>
                 )
               }
               {
@@ -625,7 +632,7 @@ export default function MedexUid() {
                         },
                       })
                     }
-                    className="ml-2 w-28 h-10 -mr-4 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                    className="ml-2 mr-2 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -645,6 +652,36 @@ export default function MedexUid() {
                   </button> : ""
                     : "")
               }
+              {
+                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                  patientDeathButtons?.length > 0 ?
+                    patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
+                       <button
+                    type="button"
+                    onClick={() => SearchModalViewHandler()}
+
+                    className="ml-2 w-28 h-10 -mr-4 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4 ml-2"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                    <span className="ml-1 mr-1">Add Member</span>
+                  </button> : ""
+                    : "")
+              }
+
+              
             </div>
           </div>
         </div>
@@ -793,7 +830,11 @@ export default function MedexUid() {
       setFdeFeedback = {setFdeFeedback}
       medexUser = {medexUser}
       setMedexUser = {setMedexUser}
-      
+      />
+      <SearchCommandPalette
+        show={showSearch}
+        setShow={setShowSearch}
+        // setSearchField={setSearchField}
       />
     </div>
   );
