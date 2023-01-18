@@ -50,7 +50,7 @@ const CheckoutPrint = ({
 
 
   useEffect(()=>{
-    const getCurrentTime:any=Date.now()- 600000
+    const getCurrentTime:any=moment(new Date()).unix() - 600;
     setPaymentsInTenMins(getCurrentTime)
     console.log(getCurrentTime,'getTemMinutesBeforeTime')
   },[]);
@@ -369,7 +369,7 @@ const CheckoutPrint = ({
                 </tr>
               </thead>
               {paymentsData?.payments?.map((item: any, index: number) => {
-                if( item.paymentDate){
+                if( item.paymentDate >= paymentsInTenMins){
                   return(
                      <tbody key={index} className="flex mt-2">
                      <tr>

@@ -1328,7 +1328,7 @@ const BillActionCenter = ({
         updateHandler();
       }
     }
-
+  }
     const createApprovalLog = async (
       orderId: any,
       approvalsList: any,
@@ -3249,7 +3249,6 @@ const BillActionCenter = ({
         </div>
       </>
     );
-  };
 };
 
 export default BillActionCenter;
