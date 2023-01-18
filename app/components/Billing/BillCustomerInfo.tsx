@@ -48,7 +48,7 @@ console.log(customerDetails,`customerDetails`)
                 }
                 <div>
                 {
-                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerInternational ? 
+                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/international.png"
@@ -59,7 +59,7 @@ console.log(customerDetails,`customerDetails`)
                   </div> 
                   <div>
                   {
-                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/domestic.png"
@@ -70,7 +70,7 @@ console.log(customerDetails,`customerDetails`)
                 </div>
                 <div>
                   {
-                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerMlc ? 
+                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/mlc.png"
@@ -81,7 +81,7 @@ console.log(customerDetails,`customerDetails`)
                 </div>
                 <div>
                   {
-                    customerDetails?.customerInfo.appUserInfo?.identificationDetails?.isCustomerVip ? 
+                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerVip ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/vip.png"
