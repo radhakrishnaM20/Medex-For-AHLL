@@ -533,7 +533,6 @@ export default function MedexUid() {
                   null
                   }
                 </div>
-                <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
                     <img
@@ -541,17 +540,10 @@ export default function MedexUid() {
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
-                  // : 
-                  // medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
-                  //   <img
-                  //   className="h-8 w-auto px-1"
-                  //   src="/customerType/vip.png"
-                  //   alt="AHLL"
-                  // /> 
+                  
                   :
                   ""
                   }
-                </div>
                 <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
