@@ -159,7 +159,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
-        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
+        // apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.customerInfo?.fdeFeedback;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -356,8 +356,8 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone =
           medexOrder?.appUserInfo?.mobileNumber;
-        // apiSchemaFormat.customerInfo.fdeFeedback =
-        //   medexOrder?.appUserInfo?.fdeFeedback;
+        apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.appUserInfo?.appUserInfo;
         apiSchemaFormat.customerInfo.email =
           getLead?.data?.lead?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
@@ -584,7 +584,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
-        apiSchemaFormat.customerInfo.fdeFeedback = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.fdeFeedback
+        apiSchemaFormat.customerInfo.appUserInfo = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo
 
         apiSchemaFormat.discountInfo = {};
 
