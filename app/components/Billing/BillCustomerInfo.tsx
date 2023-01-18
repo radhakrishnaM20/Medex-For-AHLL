@@ -3,16 +3,14 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { useState } from "react";
 import { PatientTypeTags } from "../../models/medexUser";
 
-
 const BillCustomerInfo = ({ customerDetails }: any) => {
-  // identificationDetails 
-let customerType = [];
+  // identificationDetails
+  let customerType = [];
 
-customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback
+  customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
 
-  
-console.log(customerDetails,`customerDetails`)
-  const getAgeFromEpoch = (date:any) => {
+  console.log(customerDetails, `customerDetails`);
+  const getAgeFromEpoch = (date: any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   };
   return (
@@ -20,85 +18,80 @@ console.log(customerDetails,`customerDetails`)
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-secondary-500">Customer</dt>
-          <dd className="mt-1 text-sm text-secondary-900"> 
+          <dd className="mt-1 text-sm text-secondary-900">
             {customerDetails?.customerInfo?.fullName} (
             {getAgeFromEpoch(customerDetails?.customerInfo?.dobInEpoch)} |{" "}
             {customerDetails?.customerInfo?.gender})
           </dd>
           <div className="relative flex items-start grid grid-cols-9">
-                {
-                customerType?.map((feedbackType: any) => (
-                  feedbackType?.title === PatientTypeTags.GREEDY ? 
-                  <img
+            {customerType?.map((feedbackType: any) =>
+              feedbackType?.title === PatientTypeTags.GREEDY ? (
+                <img
                   className="h-6 w-auto mt-1"
                   src="/customerType/greedy.png"
                   alt="AHLL"
                 />
-                    :
-                  feedbackType?.title === PatientTypeTags.ARROGANT ?
-                  <div className="flex-shrink-0 flex items-center">
+              ) : feedbackType?.title === PatientTypeTags.ARROGANT ? (
+                <div className="flex-shrink-0 flex items-center">
                   <img
                     className="h-6 w-auto mt-1"
                     src="/customerType/arrogant.png"
                     alt="AHLL"
                   />
                 </div>
-                :null
-                ))
-                }
-                <div>
-                {
-                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
-                    <img
-                    className="h-8 w-auto px-1"
-                    src="/customerType/international.png"
-                    alt="AHLL"
-                  /> 
-                  : null
-                  }
-                  </div> 
-                  <div>
-                  {
-                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
-                    <img
-                    className="h-8 w-auto px-1"
-                    src="/customerType/domestic.png"
-                    alt="AHLL"
-                  /> 
-                  : null
-                  }
-                </div>
-                <div>
-                  {
-                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
-                    <img
-                    className="h-8 w-auto px-1"
-                    src="/customerType/mlc.png"
-                    alt="AHLL"
-                  /> 
-                  : null
-                  }
-                </div>
-                <div>
-                  {
-                    customerDetails?.customerInfo?.appUserInfo?.identificationDetails?.isCustomerVip ? 
-                    <img
-                    className="h-8 w-auto px-1"
-                    src="/customerType/vip.png"
-                    alt="AHLL"
-                  /> 
-                  : null
-                  }
-                </div>
-                  
-
-              </div>
+              ) : null
+            )}
+            <div>
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
+                ?.isCustomerInternational ? (
+                <img
+                  className="h-8 w-auto px-1"
+                  src="/customerType/international.png"
+                  alt="AHLL"
+                />
+              ) : customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerDomestic ? (
+                <img
+                  className="h-8 w-auto px-1"
+                  src="/customerType/domestic.png"
+                  alt="AHLL"
+                />
+              ) : null}
+            </div>
+           
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
+                ?.isCustomerMlc ? (
+                <img
+                  className="h-8 w-auto px-1"
+                  src="/customerType/mlc.png"
+                  alt="AHLL"
+                />
+              ) : ( 
+                ""
+              )}
+              {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
+                ?.isCustomerVip ? (
+                <img
+                  className="h-8 w-auto px-1"
+                  src="/customerType/vip.png"
+                  alt="AHLL"
+                />
+              ) : null}
+          </div>
         </div>
 
         <div className="sm:col-span-1">
-          <dt className="text-sm font-medium text-secondary-500">Customer Identifier</dt>
+          <dt className="text-sm font-medium text-secondary-500">
+            Customer Identifier
+          </dt>
           <dd className="mt-1 mr-4 text-sm text-secondary-900 inline-flex underline">
-            <button onClick={() => Router.push(`/customer/${customerDetails?.customerInfo?.medexUID}`)}>
+            <button
+              onClick={() =>
+                Router.push(
+                  `/customer/${customerDetails?.customerInfo?.medexUID}`
+                )
+              }
+            >
               {customerDetails?.customerInfo?.appUserDisplayId
                 ? customerDetails?.customerInfo?.appUserDisplayId
                 : customerDetails?.customerInfo?.uhid}
@@ -107,15 +100,20 @@ console.log(customerDetails,`customerDetails`)
         </div>
 
         <div className="sm:col-span-1">
-          <dt className="text-sm font-medium text-secondary-500">Contact Info</dt>
+          <dt className="text-sm font-medium text-secondary-500">
+            Contact Info
+          </dt>
           <dd className="mt-1 text-sm text-secondary-900">
-            +91 {customerDetails?.customerInfo?.phone} | {customerDetails?.customerInfo?.email}
+            +91 {customerDetails?.customerInfo?.phone} |{" "}
+            {customerDetails?.customerInfo?.email}
           </dd>
         </div>
 
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-secondary-500">Address</dt>
-          <dd className="mt-1 text-sm text-secondary-900">{customerDetails?.customerInfo?.address}</dd>
+          <dd className="mt-1 text-sm text-secondary-900">
+            {customerDetails?.customerInfo?.address}
+          </dd>
         </div>
       </div>
     </div>
