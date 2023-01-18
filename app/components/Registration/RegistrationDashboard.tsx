@@ -3326,6 +3326,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   name="dobInEpoch"
                                   //value={dateValue}
                                   //id="dobInEpoch"
+                                  required
                                   id="dateEnd"
                                   disabled={disabled}
 
@@ -4133,7 +4134,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   TYPE OF CUSTOMER
                 </h3>
               </div>
-              
               <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
                 <div className="mb-2 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
@@ -5149,6 +5149,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
+                      
 
                       <Combobox
                         onChange={(item: any) => {
@@ -5156,9 +5157,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
+                       
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
+                          required
                           type="text"
                           maxLength={6}
                           placeholder="pincode"
@@ -5643,6 +5646,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...setSearchPermanentArea(field?.value)}
                                 id="location"
                                 type="text"
+                                
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -5675,6 +5679,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="pincode"
                             type="text"
                             maxLength={6}
+                            
                             placeholder="pincode"
                             onChange={(e: any) =>
                               getAddressByPincodePermanentAddress(e)
@@ -6176,33 +6181,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Employee Sponsor/TPA
                       </label>
-                      {/* <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="employerName"
-                            name="employerName"
-                            autoComplete="employerName"
-                            onChange={(e: any) => employerIdInfo(e)}
-                            className="block w-full border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden>
-                              {schemaData?.employerInfo?.employerName
-                                ? schemaData?.employerInfo?.employerName
-                                : "Select"}
-                            </option>
-                            <option value="none">None</option>
-                            {sponsorsList?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.employerId}>
-                                {list.employerName}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                        name="employerName"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
 
                       <Combobox
                         value={selectedSponsor}
@@ -6254,7 +6232,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
+                      
                     </div>
+                    
 
                     {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
