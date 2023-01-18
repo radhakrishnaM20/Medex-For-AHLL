@@ -945,11 +945,6 @@ const RetailBill = () => {
     };
     console.log(data, "SendingData");
 
-    if (apiSchemaData?.lineItems.length > 0) {
-      apiSchemaData?.lineItems?.map((lineItemsData: any) => {
-        data?.orderInfo?.lineItems.push(lineItemsData);
-      });
-    }
     const template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
 
@@ -2287,8 +2282,9 @@ const RetailBill = () => {
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
         res.data.list.hierarchyList.map((authorityInfo: any) => {
+          authorityInfo.status ="Pending"
           if (authorityInfo.level == 1) {
-            currentAuthorityApprover=authorityInfo.email
+            currentAuthorityApprover=authorityInfo
           }
         })
         createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover)
@@ -2312,7 +2308,7 @@ const RetailBill = () => {
       approvalHierarchyId=res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover,approvalsList,approvalHierarchyId);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email,approvalsList,approvalHierarchyId);
   }
 
   console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue>0,"post bil discount length")
