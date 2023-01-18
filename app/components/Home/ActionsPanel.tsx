@@ -81,7 +81,7 @@ const actions = [
   {
     icon: ShoppingCartIcon,
     name: "Sample Transfe",
-    href: "/phlebo/labSampleCollection",
+    href: "/phlebo/sampleTransfer",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "sample_transfer",
