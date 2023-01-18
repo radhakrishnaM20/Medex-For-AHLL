@@ -730,8 +730,8 @@ const RetailBill = () => {
     console.log(approvalsList,'approvalsList')
     console.log(approvalHierarchyId,'approvalHierarchyId')
     let approvalLogList=approvalsList
-    // let approverEmailId =currentAuthorityApproverEmail;
-    let approverEmailId ='nitesh.t@hng.co.in';
+    let approverEmailId =currentAuthorityApproverEmail;
+    // let approverEmailId ='nitesh.t@hng.co.in';
 
     setSendingOrderIdForTemplate(false);
     const source = `
@@ -958,8 +958,8 @@ const RetailBill = () => {
         {
           userReferenceId: apiSchemaData?.customerInfo?.medexUID,
           templateId: "ahll_discount_approval",
-          // email: approverEmailId,
-          email: `nitesh.t@hng.co.in`,
+          email: approverEmailId,
+          // email: `nitesh.t@hng.co.in`,
           subject: `${apiSchemaData?.customerInfo?.fullName} order needs your approval`,
           content: String(finalTemplateData),
         },
