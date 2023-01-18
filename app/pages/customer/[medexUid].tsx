@@ -105,6 +105,7 @@ export default function MedexUid() {
   const [patientDeathButtons, setPatientDeathButtons] = useState([]);
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   const [showSearch, setShowSearch] = useState(false)
+  const [familyTagging, setFamilyTagging] = useState(false)
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -270,6 +271,7 @@ export default function MedexUid() {
   function SearchModalViewHandler() {
     // setSearchField(!searchField);
     setShowSearch(true);
+    setFamilyTagging(true);
   }
 
   function classNames(...classes: any) {
@@ -834,6 +836,8 @@ export default function MedexUid() {
       <SearchCommandPalette
         show={showSearch}
         setShow={setShowSearch}
+        familyTagging={familyTagging}
+        setFamilyTagging = {setFamilyTagging}
         // setSearchField={setSearchField}
       />
     </div>

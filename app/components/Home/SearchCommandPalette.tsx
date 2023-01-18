@@ -19,6 +19,8 @@ export const SearchCommandPalette = ({
   show,
   setShow,
   setSearchField,
+  familyTagging,
+  setFamilyTagging,
 }: any) => {
   const [query, setQuery] = useState("");
 
@@ -372,6 +374,19 @@ export const SearchCommandPalette = ({
                                 >
                                   View Profile
                                 </button>
+                                {
+                                  familyTagging ? 
+                                  <button
+                                  type="button"
+                                  className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                  onClick={(e) => {
+                                    setShow(false);
+                                  }}
+                                >
+                                  Tag Family
+                                </button> 
+                                : null
+                                }
                               </div>
                             </div>
                           )}
