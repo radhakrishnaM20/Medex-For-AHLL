@@ -73,35 +73,35 @@ function LabSampleCollection() {
       setSelectAll(checked);
       setSelectedTests([])
     }
-  // });
+    // });
 
   };
-  console.log(selectedTests,"selectedTests")
+  console.log(selectedTests, "selectedTests")
 
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       checked = true;
-      let tempSelectedTests=[...selectedTests]
+      let tempSelectedTests = [...selectedTests]
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
       checked = false;
       console.log(e.target.checked, sample, "samples after checking");
-      let tempSelectedTests=[...selectedTests]
-      tempSelectedTests.map((fulfillment:any)=>{
-        if(fulfillment.fulfillmentId==sample.fulfillmentId){
+      let tempSelectedTests = [...selectedTests]
+      tempSelectedTests.map((fulfillment: any) => {
+        if (fulfillment.fulfillmentId == sample.fulfillmentId) {
           let index = tempSelectedTests.indexOf(fulfillment)
           tempSelectedTests.splice(index, 1)
-   
+
           setSelectedTests(tempSelectedTests);
-          console.log(selectedTests,"else condition Selected tests")
+          console.log(selectedTests, "else condition Selected tests")
 
         }
       })
-    
+
     }
   };
-  console.log(selectedTests,"selected tests outside function")
+  console.log(selectedTests, "selected tests outside function")
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   // this.userProfile?.facility?.facilityName
@@ -109,16 +109,18 @@ function LabSampleCollection() {
   // ?.concat(barCodeGeneration),
 
   const settingBarcodeId = () => {
-    const tempTable:any = [] = [...selectedTests]
+    const tempTable: any = [] = [...selectedTests]
+    selectedTests.map
     tempTable.map((item: any) => {
-      console.log(item , "itemmmm")
-      if(item?.department === "Clinical Pathology"){
+
+      console.log(item, "itemmmm")
+      if (item?.department === "Clinical Pathology") {
 
         const nanoId = barcodeId(6);
-        item.sampleId = item?.facilityInfo?.facilityName?.slice(0,3)?.concat(nanoId);
-      }else{
+        item.sampleId = item?.facilityInfo?.facilityName?.slice(0, 3)?.concat(nanoId);
+      } else {
         const nanoId = barcodeId(7);
-        item.sampleId = item?.facilityInfo?.facilityName?.slice(0,3)?.concat(nanoId);
+        item.sampleId = item?.facilityInfo?.facilityName?.slice(0, 3)?.concat(nanoId);
       }
       setGetOrders(tempTable);
       console.log(item.sampleId, "barcodeid map");
@@ -126,19 +128,11 @@ function LabSampleCollection() {
     });
   };
 
-  const BarcodeId = () => {
-    // getOrders.map((item:any) =>  {
-    // item.sampleId = nanoId;
-    // console.log(item.sampleId , "barcodeid map2222")
-    // console.log(nanoId,"nanoId")
-    // }
-    // );
-    settingBarcodeId();
-  };
+ 
 
   useEffect(() => {
     AllDeposits();
-    BarcodeId();
+
   }, [orderDisplayId]);
   console.log(currentPostInPage, `currentPostInPage121`);
   return (
@@ -163,19 +157,19 @@ function LabSampleCollection() {
               </div>
 
 
-{selectedTests.length>0 ?
-  <div className="sm:col-span-1">
-                <button
-                  onClick={() => BarcodeId()}
-                  type="button"
-                  // onClick={createOrder}
-                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Generate Barcode
-                </button>
-              </div>
-              : null }
-              
+              {selectedTests.length > 0 ?
+                <div className="sm:col-span-1">
+                  <button
+                    onClick={() => settingBarcodeId()}
+                    type="button"
+                    // onClick={createOrder}
+                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
+                    Generate Barcode
+                  </button>
+                </div>
+                : null}
+
 
               <div className="sm:col-span-1">
                 <button
@@ -263,44 +257,44 @@ function LabSampleCollection() {
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                <input
-                                  id="default-checkbox"
-                                  type="checkbox"
-                                  value=""
-                                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  onChange={(e: any) => checkOne(e, contest)}
-                                  // disabled={selectedTests?.sampleId}
-                                  // defaultChecked={selectedTests?.sampleId}
-                                  // checked={selectAll}
-                                  defaultChecked={selectAll}
-                                />
-                              </td>
-                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                              </td>
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              <input
+                                id="default-checkbox"
+                                type="checkbox"
+                                value=""
+                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                onChange={(e: any) => checkOne(e, contest)}
+                                // disabled={selectedTests?.sampleId}
+                                // defaultChecked={selectedTests?.sampleId}
+                                // checked={selectAll}
+                                defaultChecked={selectAll}
+                              />
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.testName}
-                              </td>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleType}
-                              </td>
-                              {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleType}
+                            </td>
+                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.department}
-                              </td>
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId}
-                              </td>
-                              <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                {contest?.skus?.[0]?.quantity}
-                              </td>
-                            </tr>
-                          ))
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.department}
+                            </td>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleId}
+                            </td>
+                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.quantity}
+                            </td>
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>
