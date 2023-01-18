@@ -17,11 +17,10 @@ export default function CustomerFeedbackSlider({
   const [openDialogbox, setOpenDialogbox] = useState<any>();
   const [titleDataValue, setTitleDataValue] = useState("");
   const [feedback, setFeedback] = useState([]);
-  const [selectedFeedback, setSelectedFeedback] = useState([]);
+
   const close = () => {
     setShow(false);
   };
-
 
   let feedBackOptions = [
     {
@@ -42,28 +41,45 @@ export default function CustomerFeedbackSlider({
     },
   ];
 
+  const [selectedFeedback, setSelectedFeedback] = useState([]);
 
   const checkboxHandler = (e, options) => {
+    // alert(JSON.stringify(options));
+    console.log("feedback fde3", options, feedback);
     if (e.target.checked) {
-      if (selectedFeedback?.filter((chkItems: any) => chkItems?.id === options.id)?.length > 0) {
+      if (
+        selectedFeedback?.filter((chkItems: any) => chkItems?.id === options.id)
+          ?.length > 0
+      ) {
+        console.log(selectedFeedback, options, "feedback fde2");
         selectedFeedback?.map((items: any) => {
           if (items?.id === options?.id) {
             items.isChecked = true;
           }
-        })
-      }
-      else {
+        });
+      } else {
+        console.log(selectedFeedback, options, "feedback fde");
         options.isChecked = true;
-        selectedFeedback.push(options);
+        // setSelectedFeedback({ selectedFeedback:  options })
+        if (selectedFeedback === null || selectedFeedback === undefined) {
+          setSelectedFeedback((selectedFeedback) => [
+            selectedFeedback,
+            options,
+          ]);
+          console.log(selectedFeedback, "feedback...");
+        } else {
+          selectedFeedback.push(options);
+        }
+        setSelectedFeedback({ ...selectedFeedback });
       }
+      console.log(selectedFeedback, "feedback");
       setSelectedFeedback([...selectedFeedback]);
-      console.log(options, "feedback");
     } else {
       selectedFeedback?.map((items: any) => {
         if (items?.id === options?.id) {
           items.isChecked = false;
         }
-      })
+      });
       setSelectedFeedback([...selectedFeedback]);
     }
     feedback?.map((medexFeedback: any) => {
@@ -71,18 +87,18 @@ export default function CustomerFeedbackSlider({
         medexFeedback.isChecked = e.target.checked;
       }
     });
-    console.log(feedback, selectedFeedback, "check result")
+    console.log(feedback, selectedFeedback, "check result");
 
     setFeedback([...feedback]);
     console.log(e.target.value, options, "checked value");
 
-    medexUser.appUserInfo.fdeFeedback = selectedFeedback?.filter((selItems: any) => selItems?.isChecked === true);
+    medexUser.appUserInfo.fdeFeedback = selectedFeedback?.filter(
+      (selItems: any) => selItems?.isChecked === true
+    );
     setMedexUser(medexUser);
-
   };
 
   const submitHandler = async (e) => {
-
     console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser);
     close();
@@ -96,11 +112,17 @@ export default function CustomerFeedbackSlider({
         (medexFeedback: any) => medexFeedback?.id === feedback?.id
       );
       feedback.isChecked = tempFeedback?.length > 0 ? true : false;
-      console.log("checked val temp", medexUser?.appUserInfo?.fdeFeedback, tempFeedback, feedback);
+      console.log(
+        "checked val temp",
+        medexUser?.appUserInfo?.fdeFeedback,
+        tempFeedback,
+        feedback
+      );
     });
     setFeedback(feedBackOptions);
-    setSelectedFeedback(medexUser?.appUserInfo?.fdeFeedback);
-  }, [medexUser]);
+    if (medexUser?.appUserInfo?.fdeFeedback != undefined && medexUser?.appUserInfo?.fdeFeedback != null) {
+      setSelectedFeedback(medexUser?.appUserInfo?.fdeFeedback);
+    }  }, [medexUser]);
 
   return (
     <div>
