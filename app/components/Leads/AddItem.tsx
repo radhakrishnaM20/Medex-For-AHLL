@@ -7,11 +7,11 @@ import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
 import Fuse from "fuse.js";
-import dayjs, { Dayjs } from 'dayjs';
-import TextField from '@mui/material/TextField';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+// import dayjs, { Dayjs } from 'dayjs';
+// import TextField from '@mui/material/TextField';
+// import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { dateHandlerfunction, dateNewr } from '../Billing/ReUsableFunctions';
 import moment from 'moment';
 
@@ -20,7 +20,7 @@ function classNames(...classes: (string | boolean)[]) {
 }
 
 const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTime }: any) => {
-    const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
+    // const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
     const [filterFacilities, setFilterFacilities] = useState([])
     const [facility, setFacility] = useState("")
@@ -99,7 +99,7 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
 
     }
     const dateHandler = (time: any) => {
-        setValue(time)
+        // setValue(time)
         setPreferedTime(moment(time?.$d).unix())
         patientDetails.preferedTime = moment(time?.$d).unix()
     }
@@ -278,7 +278,7 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
                 {facility ?
                     <div className='p2 mt-4 ml-48'>
 
-                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
                             <DateTimePicker
                                 renderInput={(props) => <TextField {...props} />}
                                 label="DateTimePicker"
@@ -287,7 +287,7 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
                                     dateHandler(newValue)
                                 }}
                             />
-                        </LocalizationProvider>
+                        </LocalizationProvider> */}
 
                     </div>
 
