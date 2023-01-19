@@ -23,6 +23,7 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
+  static DISCOUNT_PENDING="Discount_In_Progress"
 }
 
 export class ApprovalType {
@@ -31,6 +32,8 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval'
+  static DISCRETIONARY_DISCOUNT='discretionary_10_approval'
+  static VALUE_TRANSFER = 'value_transfer'
 }
 
 export class ApprovalStatus {
@@ -93,6 +96,7 @@ export class DiscountApplyingAs {
   static Referral = "REFERAL_DISCOUNT";
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+  static DiscretionaryDiscount='DISCRETIONARY_DISCOUNT'
 }
 
 export class ValueTransferItemStatus{

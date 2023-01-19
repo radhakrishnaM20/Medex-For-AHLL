@@ -214,7 +214,7 @@ export default function MedexUid() {
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
           //prisamuhid: Prisamuhid,
-          fdeFeedback : medexUser.appUserInfo.fdeFeedback
+          appUserInfo : medexUser.appUserInfo
           
         },
       ],
@@ -491,7 +491,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-2xl text-onSurface">
                 {/* {(FName + " " + LName) || name} */}
-                {FName ? PTitle + " " + FName + " " + LName : name}
+                {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
                 {
@@ -514,9 +514,50 @@ export default function MedexUid() {
                 :null
                 ))
                 } 
+                <div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/international.png"
+                    alt="AHLL"
+                  /> 
+                  :
+                  medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/domestic.png"
+                    alt="AHLL"
+                  /> 
+                  :
+                  null
+                  }
+                </div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/mlc.png"
+                    alt="AHLL"
+                  /> 
+                  
+                  :
+                  ""
+                  }
+                <div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
+                    <img
+                    className="h-8 w-auto px-1"
+                    src="/customerType/vip.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div>
               </div>
             
-            </div>
+            </div> 
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
               <dd className="mt-1 text-sm text-onSurface">

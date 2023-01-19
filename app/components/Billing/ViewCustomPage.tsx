@@ -100,6 +100,11 @@ const ViewCustomPage = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState<any>();
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+  const [totalAfterDiscountForEmail,setTotalAfterDiscountForEmail]=useState(0)
+  const [dueAmountForEmail,setDueAmountForEmail]=useState(0)
+  const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
+  const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
+  const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
 
   let estimateRoutingStatus = false;
   var creditNoteID;
@@ -151,6 +156,8 @@ const ViewCustomPage = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.appUserInfo?.appUserInfo;
         apiSchemaFormat.rejectInfo.rejectedAt =
           medexOrder?.rejectInfo?.rejectedAt;
         apiSchemaFormat.rejectInfo.rejectedReason =
@@ -370,6 +377,8 @@ const ViewCustomPage = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
 
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
@@ -1504,6 +1513,11 @@ const ViewCustomPage = () => {
             setInvoiceApiData={setInvoiceApiData}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            dueAmountForEmail={dueAmountForEmail}
+            totalAfterDiscountForEmail={totalAfterDiscountForEmail}
+            refundableAmountForEmail={refundableAmountForEmail}
+            amountPaidForEmail={amountPaidForEmail}
+            totalAmountForEmail={totalAmountForEmail}
 
           />
           {loading ? <Loader loading={loading} /> : null}
@@ -1580,6 +1594,11 @@ const ViewCustomPage = () => {
               totalRefundedAmount={totalRefundedAmount}
               setTotalRefundedAmount={setTotalRefundedAmount}
               cancelledItems={cancelledItems}
+              setDueAmountForEmail={setDueAmountForEmail}
+              setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+              setRefundableAmountForEmail={setRefundableAmountForEmail}
+              setAmountPaidForEmail={setAmountPaidForEmail}
+              setTotalAmountForEmail={setTotalAmountForEmail}
             />
           </div>
           {apiSchemaData?.status === MedexOrderStatus.NEW ||

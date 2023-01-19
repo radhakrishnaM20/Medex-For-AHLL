@@ -108,7 +108,7 @@ const ValueTransferCancelAction = ({
     console.log(valueTransferApiData,'valueTransferApiData passing to api')
     // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
 
-    await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData).then(
+    await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId).then(
       (res) => {
         if (res?.data?.status == "Success") {
        
