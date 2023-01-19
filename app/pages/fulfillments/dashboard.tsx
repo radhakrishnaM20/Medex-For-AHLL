@@ -13,6 +13,7 @@ import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
+
 const { RangePicker } = DatePicker;
 
 function classNames(...classes: any) {
@@ -573,7 +574,7 @@ const Mainbody = () => {
                       {index + 1}
                     </td>
                     <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                      {item?.fulfillmentId}
+                      {item?.fulfillmentDisplayId}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.customerInfo?.fullName}
@@ -601,7 +602,7 @@ const Mainbody = () => {
                             : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                         }
                       >
-                        {item?.status}
+                       {item?.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 flex flex-nowrap text-left text-sm font-medium">
