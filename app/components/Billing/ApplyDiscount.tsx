@@ -2,6 +2,8 @@
 import React from "react";
 import { useState, useEffect } from "react";
 import {
+  ApprovalType,
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   MedexOrderStatus,
@@ -29,7 +31,7 @@ function ApplyDiscount({
   setMappedItems,
   disable,
   itemsFromRateCard,
-  setItemsFromRateCard,
+  setAuthorityApproverForDiscretionary
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -42,6 +44,21 @@ function ApplyDiscount({
   const [showDocuments, setShowDocuments] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
+  const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDiscount]=useState(false)
+  const [discretionaryDiscountApprovers,setDiscretionaryDiscountApprovers]=useState([])
+  
+
+
+  // const discretionaryDiscountApprovers=
+  // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
+  //  {name:'Ravi',email:"ravi@gmail.com"},
+  //  {name:'RK',email:"radhaKrishna@gmail.com"}
+  // ]
+
+  const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
+    setAuthorityApproverForDiscretionary(item.email)
+    console.log(item.email,'selected discretionary discount approver')
+  }
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
@@ -202,12 +219,18 @@ function ApplyDiscount({
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
 
-
   const getDiscountPlan=async(item:any)=>{
-    console.log(item,"on select of disocunt")
-    const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
-    console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
-    applyDiscount(getPlan?.data?.discountPlan)
+    setIsSelectedDiscretionaryDiscount(false)
+      const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
+      console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
+      applyDiscount(getPlan?.data?.discountPlan)
+      if(getPlan?.data?.discountPlan.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+        setIsSelectedDiscretionaryDiscount(true)
+        const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
+        console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
+        setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)
+      }
+
   }
 
 
@@ -253,6 +276,21 @@ function ApplyDiscount({
                 Clear Discount
               </p>
             ) : null}
+            <div>
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+              isSelectedDiscretionaryDiscount &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved && 
+            !disable ? (
+              <MedexCombobox
+                array={discretionaryDiscountApprovers}
+                // idKey="email"
+                nameKey="name"
+                onSelect={getSelectedDiscretionaryDiscountApprover}
+              />
+            ) : null}
+            </div>
           </div>
 
           {discountInfo?.planName ? (
