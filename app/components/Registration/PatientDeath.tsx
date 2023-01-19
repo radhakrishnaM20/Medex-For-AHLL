@@ -7,11 +7,11 @@ import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from '@mui/material/TextField';
-import dayjs, { Dayjs } from 'dayjs';
+// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+// import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+// import TextField from '@mui/material/TextField';
+// import dayjs, { Dayjs } from 'dayjs';
 import usersService from "../../services/users.service";
 import { useRouter } from "next/router";
 
@@ -25,7 +25,7 @@ const PatientDeath = () => {
     } = useForm();
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [value, setValue] = useState<Dayjs | null>(null);//dayjs(new Date())
+    // const [value, setValue] = useState<Dayjs | null>(null);//dayjs(new Date())
     const [patientDeath, setPatientDeath] = useState<any>({ deactivateType: "", remarks: "", documents: [], deactivatedAt: "", deathInEpoch: "", reason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "", isApproximate: false });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
@@ -77,7 +77,7 @@ const PatientDeath = () => {
 
     };
     const dateHandler = (time: any) => {
-        setValue(time)
+        // setValue(time)
         setPatientDeath({ ...patientDeath, deathInEpoch: moment(time?.$d).unix() });
         // alert(moment(time?.$d).unix());
     }
@@ -261,7 +261,7 @@ const PatientDeath = () => {
                                     )}
                                 </div>
                                 <div className="relative col-span-6 sm:col-span-3 px-3 py-2 shadow-sm ">
-                                    <div>
+                                    {/* <div>
                                         <Controller
                                             render={({ field }) => (
                                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -287,7 +287,7 @@ const PatientDeath = () => {
                                                 deactive Date is required
                                             </p>
                                         )}
-                                    </div>
+                                    </div> */}
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label

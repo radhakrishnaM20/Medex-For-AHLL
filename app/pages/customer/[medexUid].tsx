@@ -491,7 +491,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-2xl text-onSurface">
                 {/* {(FName + " " + LName) || name} */}
-                {FName ? PTitle + " " + FName + " " + LName : name}
+                {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
                 {
@@ -522,21 +522,17 @@ export default function MedexUid() {
                     src="/customerType/international.png"
                     alt="AHLL"
                   /> 
-                  : null
-                  }
-                </div>
-                <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                  :
+                  medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/domestic.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  :
+                  null
                   }
                 </div>
-                <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
                     <img
@@ -544,9 +540,10 @@ export default function MedexUid() {
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  
+                  :
+                  ""
                   }
-                </div>
                 <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
@@ -560,7 +557,7 @@ export default function MedexUid() {
                 </div>
               </div>
             
-            </div>
+            </div> 
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
               <dd className="mt-1 text-sm text-onSurface">

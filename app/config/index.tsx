@@ -41,6 +41,7 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
+          createUserByMedexUID:"orders/createUserByMedexUID"
         },
         employers: {
           getEmployers: "employers",
@@ -133,7 +134,8 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
-          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer",
+          cashRestrictByPatientId:'orders/cashRestrictByPatientId'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -168,6 +170,7 @@ class CONFIG {
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
+          cashRestrictByDepositId:'deposits/cashRestrictByDepositId',
         },
         walletApi: {
           createWallet: "wallet/create",
