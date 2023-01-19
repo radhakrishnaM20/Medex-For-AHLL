@@ -10,7 +10,6 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
-
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
@@ -110,10 +109,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
+    area: ""
   });
   const [selectedPermanentAddress, setSelectedPermanentAddress] = useState<any>(
     {
       pincode: "",
+      area: ""
     }
   );
   const [selectedArea, setSelectedArea] = useState<any>({
@@ -135,7 +136,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
-  const [submitButtonHide, setSubmitButtonHide] = useState(true);
+  const [submitButtonHide, setSubmitButtonHide] = useState(false);
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [isCustomerInternational, setIsCustomerInternational] = useState(false);
   const [isCustomerMlc, setIsCustomerMlc] = useState(false);
@@ -148,7 +149,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
-  const[newDateSelected,setNewDateSelected] = useState(false);
+  const [newDateSelected,setNewDateSelected] = useState(false);
+  const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
+  const [isConsentGiven, setIsConsentGiven] = useState(false);
+  // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
   let identificationDetails : any;
@@ -225,7 +229,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: "",
       lastName: "",
       middleName: "",
-      age: patientAge,
+      age: ageYear,
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
@@ -236,6 +240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       citizenship: "",
       incomeGroup: "",
       isCurrentAddressPermanent: true,
+      isConsentGiven: isConsentGiven,
       communication: {
         emailId: "",
       },
@@ -281,8 +286,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       prismPreference?.preferenceInfo?.isRequired &&
       router?.query?.userPhoneNumber
     ) {
+      console.log(schemaPassing,`schemaPassing`)
       await usersService.pushPatientToPrism(schemaPassing);
     }
+    console.log(schemaPassing,`schemaPassing`)
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -355,6 +362,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
   };
+  console.log(searchArea, searchPincode, "123456")
 
   const getAddressByArea = async (e: any) => {
     if (addressChecked) {
@@ -370,6 +378,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     // setSearchPincode(e.target.value);
     setSearchArea(e.target.value);
+    setSearchArea(selectedAddress?.localityName);
     setAddressSearch(e.target.value);
     setSearchPincode(selectedAddress?.pincode)
    // setSearchArea(selectedAddress?.localityName);
@@ -384,28 +393,62 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getAddressByPincodePermanentAddress = async (e: any) => {
     setSearchPermanentPincode(e.target.value);
     setSelectedPermanentAddress(e.target.value);
-    setSearchPermanentArea(selectedAddress?.subDistrict);
+    setSearchPermanentArea(selectedAddress?.localityName);
 
     await iamService
       .getPostalLocations(e.target.value)
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
+      console.log(locationData, "zxcvbm")
   };
 
   const onSelectedPincode = (item: any) => {
+    console.log(item,"thnbgfcsd")
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
+    setSearchPincode(item?.pincode);
+    setSearchArea(item?.localityName);
   };
   const onSelectedArea = (item: any) => {
     setSelectedAddress(item);
+    setSearchArea(item?.localityName);
+    setSearchPincode(item?.pincode);
     // setSearchArea(item);
+  };
+
+  const getAddressByAreaPermanentAddress = async (e: any) => {
+    setSearchPermanentPincode(selectedPermanentAddress?.pincode);
+    setSelectedPermanentAddress(e.target.value);
+    setSearchPermanentArea(e.target.value);
+
+    await iamService
+      .getPostalLocations(e.target.value)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      });
+      console.log(locationData, "zxcvbm")
   };
 
   const onSelectedPincodePermanent = (item: any) => {
     //setSearchPincode(item.target.valu)
+    setSearchPermanentPincode(item?.pincode);
+    setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
+    
   };
+
+  const onSelectedAreaPermanent = (item: any) => {
+    setSearchPermanentPincode(item?.pincode);
+    setSearchPermanentArea(item?.localityName);
+    setSelectedPermanentAddress(item);
+    
+  }
+
+  
+
+console.log(searchPermanentArea, searchPermanentPincode,"098765")
+
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
@@ -487,7 +530,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     temporaryAddress = {
       address:
-        searchArea +
+      selectedAddress?.localityName +
         " " +
         searchCity +
         " " +
@@ -498,7 +541,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         searchPincode,
 
       location: searchLocation,
-      area: searchArea,
+      area: selectedAddress?.localityName,
       city: searchCity,
       state: searchState,
       country: searchCountry,
@@ -513,7 +556,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       lastName: e.lastName,
       middleName: e.middleName,
       babyOf: e.babyOf,
-      age: patientAge,
+      age: ageYear,
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
@@ -525,6 +568,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       citizenship: "Indian",
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
+      isConsentGiven: isConsentGiven,
       communication: {
         emailId: e.emailId,
       },
@@ -534,7 +578,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     permanentAddress = {
       address:
-        searchPermanentArea +
+        selectedPermanentAddress?.localityName +
         " " +
         searchPermanentCity +
         " " +
@@ -545,7 +589,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         searchPermanentPincode,
 
       location: searchPermanentLocation,
-      area: searchPermanentArea,
+      area: selectedPermanentAddress?.localityName,
       city: searchPermanentCity,
       state: searchPermanentState,
       country: searchPermanentCountry,
@@ -603,7 +647,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(docsUrlForInternationalCustomerType,"docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
-     postApiCallForRegistration(schemaPassing);
+      postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType,'docsUrlForInternationalCustomerType')
@@ -634,7 +678,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     lastName: "",
     middleName: "",
     babyOf: "",
-    age: patientAge,
+    age: ageYear,
     dobInEpoch: "",
     gender: "",
     dob: "",
@@ -938,12 +982,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
+    console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
-    if (e.employerName == "none") {
+    if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
-    } else {
+    } 
+    else {
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
@@ -1002,7 +1048,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       selectedPermanentAddress.pincode = Permanentpincode;
       const area = schemaData?.appUserInfo?.temporaryAddress?.area;
       selectedAddress.area = area;
-      setSearchArea(selectedAddress.area);
+      selectedAddress.localityName = schemaData?.appUserInfo?.temporaryAddress?.area;
+      selectedPermanentAddress.localityName = schemaData?.appUserInfo?.permanentAddress?.area
+      setSearchArea(selectedAddress?.localityName);
+      setSearchPermanentArea(selectedPermanentAddress?.localityName);
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
@@ -1015,6 +1064,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
+      setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
@@ -1257,6 +1307,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
   };
+
+  console.log(searchArea, searchPermanentArea, "arethsesaddress coming")
+
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
     dateValue = dateNewc(
@@ -1740,6 +1793,7 @@ console.log(ageYear, ageMonth,ageDay , "CONSOLE.LOG")
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
     // setStoreSponsorList(result.length ? result : sponsorsList);
+    setClearSponsorDetails(true);
   };
 
 
@@ -2110,11 +2164,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
-      setSubmitButtonHide(false);
-    } else {
       setSubmitButtonHide(true);
+      setIsConsentGiven(true);
+      return;
+    } else {
+      setSubmitButtonHide(false);
+      setIsConsentGiven(false);
+      return;
     }
   }
+  console.log(submitButtonHide, "submitButtonHide")
+  // console.log(consentFormCheckBox, "consentFormCheckBox")
 
   console.log(disabled,'disableddisabled')
 
@@ -2142,6 +2202,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     const setDomesticCustomerFun = (e:any) =>{
         setIsCustomerDomestic(true);
         setIsCustomerInternational(false);
+        return;
     }
 
     
@@ -2193,9 +2254,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       //}
   
     }, [ageYear, ageMonth, ageDay])
-  
-  
   console.log(ageMonth,'month age from edit')
+
+  const RemoveSponsorDetails = () => {
+    setSelectedSponsor("")
+  }
 
   return (
     <>
@@ -2204,6 +2267,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         title="ValueTransfer"
         onClose={() => setPatientConsentModal(false)}
         show={patientConsentModal}
+        setSubmitButtonHide={setSubmitButtonHide}
       >
         <div className="bg-background shadow sm:rounded-lg">
           <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
@@ -2289,7 +2353,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               onChangeCapture={(e) => setGenderRadioButton(e)}
                             // value={schemaData?.appUserInfo?.title}
                             >
-                              <option>Select</option>
+                              <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
                                 <option key={idx} value={title.salutationId}>
                                   {title.salutationName}
@@ -2323,11 +2387,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               id="title"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               disabled={disabled}
+                              placeholder=""
                               //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
                             // value={schemaData?.appUserInfo?.title}
                             >
-                              <option>Select</option>
+                              <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
                                 <option key={idx} value={title.salutationId}>
                                   {title.salutationName}
@@ -3374,7 +3439,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-28">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 pt-1 ml-2 inline-block bg-white  text-xs font-medium text-gray-900"
                               >
                                 Year<span className="text-red-700">*</span>
                               </label>
@@ -3384,9 +3449,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    placeholder="Age in Years"
                                     // disabled={disabled}
                                     id="age"
-                                    className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     onChange={(e) => calculateDOBByYear(e)}
                                     value={ageYear}
                                   />
@@ -3412,7 +3478,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
                                 Month<span className="text-red-700">*</span>
                               </label>
@@ -3423,9 +3489,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      placeholder="Age in Months"
                                       onChange={(e) => calculateDOBByMonth(e)}
                                       id="age"
-                                      className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3453,7 +3520,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
                                 Day<span className="text-red-700">*</span>
                               </label>
@@ -3464,10 +3531,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      placeholder="Age in Days"
                                       // disabled
                                       onChange={(e) => calculateDOBByDay(e)}
                                       id="age"
-                                      className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3506,9 +3574,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-28"  >
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Years<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3516,6 +3584,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    placeholder="Age is years"
                                     // disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
@@ -3523,7 +3592,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                         calculateDOBByYear(e);
                                     }}
 
-                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-28 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
@@ -3546,9 +3615,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3556,13 +3625,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
+                                      placeholder="Age in Months"
                                       name="age"
                                       onChange={(e: any) => {
                                         setAgeMonth(e.target.value),
                                           calculateDOBByMonth(e);
                                       }}
                                       id="age"
-                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? ageMonth
@@ -3590,9 +3660,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Days<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3601,12 +3671,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      placeholder="Age in Days"
                                       onChange={(e: any) => {
                                         setAgeDay(e.target.value),
                                           calculateDOBByDay(e);
                                       }}
                                       id="age"
-                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3643,9 +3714,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-28"   >
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Years<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3653,13 +3724,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    // disabled={disabled}
+                                    placeholder="Age in years"
+                                    disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
                                       setAgeYear(e.target.value),
                                         calculateDOBByYear(e);
                                     }}
-                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block mb-6 w-24 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
@@ -3682,9 +3754,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute pt-1 -top-1 ml-4  inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3693,12 +3765,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      placeholder="Age in Months"
                                       onChange={(e: any) => {
                                         setAgeMonth(e.target.value),
                                           calculateDOBByMonth(e);
                                       }}
                                       id="age"
-                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block  w-24 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3726,9 +3799,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-3 pt-1  inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Days<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3737,12 +3810,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      placeholder="Age in Days"
                                       onChange={(e: any) => {
                                         setAgeDay(e.target.value),
                                           calculateDOBByDay(e);
                                       }}
                                       id="age"
-                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3982,7 +4056,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             onChangeCapture={(e) => addressValidation(e)}
                             className="block w-full border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden>SELECT</option>
                             <option value="No ID Proof Available">
                               No ID Proof Available
                             </option>
@@ -4207,7 +4281,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="mlc"
                             onClick={customerIsMlc}
                             autoComplete="mlc"
-                            //checked={isCustomerMlc}
+                            checked={isCustomerMlc}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="MLC"
                             className="h-3 ml-10 w-3"
@@ -4234,7 +4308,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="vip"
                             autoComplete="vip"
                             onClick={VipCustomer}
-                           //checked={isCustomerVip}
+                            checked={isCustomerVip}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="vip"
                             className="h-3 w-3"
@@ -4276,7 +4350,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="passportNumber"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Passport Number
+                        Passport Number<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -4311,7 +4385,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="passportExpiryDate"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Passport Expiry Date
+                        Passport Expiry Date<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -4347,7 +4421,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="addressAsPerPassportNumber"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Address as per Passport
+                        Address as per Passport<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -4764,7 +4838,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="MaritalStatus"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Not applicable">
                               Not applicable
                             </option>
@@ -4797,7 +4871,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="occupation"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Clerical/Shop Owner">
                               Clerical/Shop Owner
                             </option>
@@ -4824,37 +4898,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="religion"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Religion
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="religion"
-                            name="religion"
-                            autoComplete="religion"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option>SELECT</option>
-                            <option value="Hindu">Hindu</option>
-                            <option value="Muslim">Muslim</option>
-                            <option value="Christian">Christian</option>
-                            <option value="Sikh">Sikh</option>
-                            <option value="Jain">Jain</option>
-                            <option value="Zoroastrian">Zoroastrian</option>
-                            <option value="Judah">Judah</option>
-                          </select>
-                        )}
-                        name="religion"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
+                    
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="incomeGroup"
@@ -4871,7 +4915,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="incomeGroup"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="HIGH">HIGH</option>
                             <option value="MIDDLE">MIDDLE</option>
                             <option value="LOW">LOW</option>
@@ -4899,7 +4943,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="education"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Graduate/Post Graduate">
                               Graduate/Post Graduate
                             </option>
@@ -4941,7 +4985,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="bloodGroup"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Unknown">Unknown</option>
                             <option value="A+">A+</option>
                             <option value="A">A</option>
@@ -5680,7 +5724,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             name="pincode"
                             type="text"
                             maxLength={6}
-                            
                             placeholder="pincode"
                             onChange={(e: any) =>
                               getAddressByPincodePermanentAddress(e)
@@ -5833,7 +5876,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                         <Combobox
                           onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
+                            onSelectedAreaPermanent(item);
                           }}
                           value={selectedPermanentAddress?.localityName?.toString()}
                         >
@@ -5844,7 +5887,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             maxLength={50}
                             placeholder="area"
                             onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
+                              getAddressByAreaPermanentAddress(e)
                             }
                             // pattern="^(\s*[0-9]+\s*)+$"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5983,30 +6026,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                        {/* <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              value={
-                                selectedPermanentAddress?.localityName ||
-                                field?.value
-                              }
-                              {...setSearchPermanentArea(
-                                selectedPermanentAddress?.localityName ||
-                                field?.value
-                              )}
-                              id="area"
-                              type="text"
-                              name="area"
-                              autoComplete="area"
-                              placeholder="Area"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="parmanentarea"
-                          control={control}
-                          rules={{ required: false }}
-                        /> */}
                       </div>
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -6190,13 +6209,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         }}
                       >
                         <Combobox.Input
-                          id="pincode"
-                          name="pincode"
+                          id="Sponsor"
+                          name="Sponsor"
                           type="text"
                           //maxLength={6}
                           placeholder="Sponsor"
                           onChange={(e: any) => filteringSerachForEmployer(e)}
-                          //pattern="^(\s*[0-9]+\s*)+$"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -6233,40 +6251,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
-                      
+                      { clearSponsorDetails ? 
+                    <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+                    onClick={() => RemoveSponsorDetails()}
+                    >
+                      Clear Sponsor
+                    </p>
+                    : null
+                    }
                     </div>
-                    
-
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="employerTpa"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employer TPA
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="employerTpa"
-                            name="employerTpa"
-                            autoComplete="employerTpa"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden>{"Select"}</option>
-                            <option value="none">None</option>
-                            {tpaData?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.tpaName}>
-                                {list.tpaName}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                        name="employerTpa"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
+                
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="insurance"
@@ -6324,7 +6318,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
-                        className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute  left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Document Name
                       </label>
@@ -6412,21 +6406,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   CONSENT
                   <span className="text-red-700">*</span>
-
                 </h3>
               </div>
 
-              {submitButtonHide && router?.query?.prismUHId ?
+              {submitButtonHide || isConsentGiven ?
                 <div className="flow-root ">
-                  <div className="float-left  ">
-
+                  <div className="float-left">
                     <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <input
                         className="px-2 mx-2"
                         disabled={disabled}
-                        defaultChecked={disabled}
+                        //defaultChecked={disabled}
                         onClick={(e) => submitHide(e)}
-                        // checked={submitButtonHide}
+                        checked={submitButtonHide || isConsentGiven}
                         type="checkbox"
                         id="consent"
                         name="consent"
@@ -6457,7 +6449,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                 :
                 <div className="flow-root ">
                   <div className="float-left  ">
-
                     <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <Controller
                         render={({ field }) => (
@@ -6465,9 +6456,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             {...field}
                             className="px-2 mx-2"
                             disabled={disabled}
-                            defaultChecked={disabled}
+                            //defaultChecked={disabled}
                             onClick={(e) => submitHide(e)}
-                            // checked={submitButtonHide}
+                            value={field.value}
+                            checked={submitButtonHide || isConsentGiven}
                             type="checkbox"
                             id="consent"
                             name="consent"
@@ -6486,15 +6478,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </p>
                         )}
                     </p>
-</div>
+                  </div>
 
-<div className="float-right">
-           <div className="flex mt-4">
-             <DocumentTextIcon
-               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-               aria-hidden="true"
-             />
-             <a
+                  <div className="float-right">
+                <div className="flex mt-4">
+                <DocumentTextIcon
+                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                aria-hidden="true"
+                />
+              <a
                // href={
                //   schemaData?.employerInfo.documents?.[0]?.url
                // }
@@ -6504,16 +6496,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             
              </a>
              <button
- onClick={() => setPatientConsentModal(true)}
- type="button"
- // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
->
- Consent Form
-</button>
+            onClick={() => setPatientConsentModal(true)}
+            type="button"
+              >
+            Consent Form
+            </button>
            </div>
-                  </div>
+            </div>
                 </div>
               }
+              
             </div>
           </div>
 
