@@ -3381,7 +3381,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Year(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3419,7 +3419,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Month(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3460,7 +3460,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Day(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3513,7 +3513,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Year(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3553,7 +3553,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Month(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3597,7 +3597,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Day(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3650,7 +3650,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Year(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3689,7 +3689,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Month(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3733,7 +3733,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Day(s)<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
