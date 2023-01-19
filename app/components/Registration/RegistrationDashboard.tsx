@@ -4208,7 +4208,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   TYPE OF CUSTOMER
                 </h3>
               </div>
-              
               <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
                 <div className="mb-2 md:col-span-1 md:mt-0">
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">

@@ -542,7 +542,6 @@ export default function MedexUid() {
                   : null)
                   }
                 </div>
-                <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
                     <img
@@ -550,9 +549,10 @@ export default function MedexUid() {
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
-                  : null
+                  
+                  :
+                  ""
                   }
-                </div>
                 <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
@@ -566,7 +566,7 @@ export default function MedexUid() {
                 </div>
               </div>
             
-            </div>
+            </div> 
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
               <dd className="mt-1 text-sm text-onSurface">
