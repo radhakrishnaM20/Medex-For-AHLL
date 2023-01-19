@@ -166,5 +166,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Rejected";
       case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Pending Approval";
+      case MedexOrderStatus.DISCOUNT_PENDING:
+      return "Discount In Progress";
   }
 }
