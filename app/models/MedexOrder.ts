@@ -23,7 +23,9 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
-  static DISCOUNT_PENDING="Discount_In_Progress"
+  static DISCOUNT_PENDING="Discount_In_Progress";
+  static DEPOSITED="deposited"
+  static CONVERTED="converted"
 }
 
 export class ApprovalType {
@@ -169,5 +171,9 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
       case MedexOrderStatus.DISCOUNT_PENDING:
       return "Discount In Progress";
+      case MedexOrderStatus.DEPOSITED:
+      return "Deposited";
+      case MedexOrderStatus.CONVERTED:
+      return "Converted";
   }
 }
