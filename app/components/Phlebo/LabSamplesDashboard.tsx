@@ -21,8 +21,9 @@ export const LabSamplesDashboard = () => {
   const [getSamples, setGetSamples] = useState<any>([]);
 
   const labSampleCollection = async () => {
-    let filter = {}
+    let filter: any = {}
     console.log(filter,`filter`)
+    filter['status'] = "pending"
     setGetSamples([])
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(filter);

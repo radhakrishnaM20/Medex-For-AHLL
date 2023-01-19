@@ -12,6 +12,30 @@ class PhleboService {
           params,
         });
       }
+
+      labSampleId(sampleId:any) {
+        return axios({
+          method: HTTP_METHODS.GET,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.labSampleId}/${sampleId}`
+          
+        });
+      }
+
+      collectSample(data: any) {
+        return axios({
+          method: HTTP_METHODS.PUT,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.collectSample}`,
+          data
+        });
+      }
+
+      transferSample(data: any) {
+        return axios({
+          method: HTTP_METHODS.PUT,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.transferSample}`,
+          data
+        });
+      }
 }
 
 const phleboservice = new PhleboService();

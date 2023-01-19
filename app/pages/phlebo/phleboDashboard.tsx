@@ -8,6 +8,9 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import {LabSamplesDashboard} from "../../components/Phlebo/LabSamplesDashboard"
 
 import React, { useEffect, useState } from "react";
+import { SamplesCollected } from "../../components/Phlebo/SamplesCollected";
+import { SamplesTransferred } from "../../components/Phlebo/SamplesTransferred";
+import { SamplesCancelled } from "../../components/Phlebo/SamplesCancelled";
 
 class TabNames {
   static PENDING = "Pending";
@@ -41,11 +44,11 @@ const phleboDashboard = () => {
       case TabNames.PENDING:
         return <LabSamplesDashboard />;
       case TabNames.COLLECTED:
-        return <LabSamplesDashboard />;
+        return <SamplesCollected />;
       case TabNames.TRANSFERRED:
-        return <LabSamplesDashboard />;
+        return <SamplesTransferred />;
       case TabNames.CANCELLED:
-        return <LabSamplesDashboard />;
+        return <SamplesCancelled />;
 
         
     }
