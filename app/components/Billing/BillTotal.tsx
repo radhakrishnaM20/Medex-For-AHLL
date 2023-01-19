@@ -29,7 +29,13 @@ const BillTotal = ({
   totalRefundedAmount,
   setTotalRefundedAmount,
   cancelledItems,
-  updateHandler
+  updateHandler,
+  isSelectedDiscretionaryDiscount,
+  setTotalAfterDiscountForEmail,
+  setDueAmountForEmail,
+  setRefundableAmountForEmail,
+  setAmountPaidForEmail,
+  setTotalAmountForEmail
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -61,6 +67,11 @@ const BillTotal = ({
     setTotalDueAmount(0)
     setTotalPaidAmount(0)
     setSponsorshipTotalAmount(0)
+    setTotalAmountForEmail?setTotalAmountForEmail(0):null
+    setTotalAfterDiscountForEmail?setTotalAfterDiscountForEmail(0):null
+    setDueAmountForEmail?setDueAmountForEmail(0):null
+    setRefundableAmountForEmail?setRefundableAmountForEmail(0):null
+    setAmountPaidForEmail?setAmountPaidForEmail(0):null
     console.log("Calculations Started ", tableItemData);
     console.log(
       apiSchemaData,
@@ -604,13 +615,18 @@ const BillTotal = ({
 
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
+    setTotalAmountForEmail?setTotalAmountForEmail(Math.round(localTotalBillAmount)):null
     setTotalPaidAmount(localTotalPaidAmount);
+    setAmountPaidForEmail?setAmountPaidForEmail(localTotalPaidAmount):null
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);
+    setDueAmountForEmail?setDueAmountForEmail(localTotalDueAmount):null
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
+    setRefundableAmountForEmail?setRefundableAmountForEmail(localTotalRefundableAmount):null
     setTotalAfterDiscount(localTotalAfterDiscount);
+    setTotalAfterDiscountForEmail?setTotalAfterDiscountForEmail(localTotalAfterDiscount):null
 
     // totalBillData();
     // setApiSchemaData((schema:any) =>{
@@ -697,8 +713,13 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {totalAfterDiscount>=0
+                  {console.log(totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount ?Math.round(totalAfterDiscount):
+                  apiSchemaData?.totalAfterDiscount,apiSchemaData?.totalAfterDiscount,apiSchemaData
+                  ,'totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount')}
+                  {totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount
                     ? Math.round(totalAfterDiscount)
+                    :apiSchemaData?.totalAfterDiscount?
+                    apiSchemaData?.totalAfterDiscount
                     : apiSchemaData?.totalAmount}
                 </div>
               </dd>
@@ -756,6 +777,9 @@ const BillTotal = ({
             </dd>
           </div>
 
+          {console.log((apiSchemaData.status== MedexOrderStatus.NEW ||apiSchemaData.status== MedexOrderStatus.OPEN) ,apiSchemaData.status, isSelectedDiscretionaryDiscount,'(apiSchemaData.orderStatus== MedexOrderStatus.NEW || apiSchemaData.orderStatus== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount')
+          }
+
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Due</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
@@ -763,7 +787,10 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {Math.round(totalDueAmount)}
+                {(apiSchemaData.status== MedexOrderStatus.NEW || apiSchemaData.status== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
+                apiSchemaData?.totalAfterDiscount :
+                Math.round(totalDueAmount)
+                }
               </div>
             </dd>
           </div>

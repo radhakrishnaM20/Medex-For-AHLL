@@ -100,6 +100,11 @@ const ViewCustomPage = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState<any>();
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+  const [totalAfterDiscountForEmail,setTotalAfterDiscountForEmail]=useState(0)
+  const [dueAmountForEmail,setDueAmountForEmail]=useState(0)
+  const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
+  const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
+  const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
 
   let estimateRoutingStatus = false;
   var creditNoteID;
@@ -1507,6 +1512,11 @@ const ViewCustomPage = () => {
             setInvoiceApiData={setInvoiceApiData}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            dueAmountForEmail={dueAmountForEmail}
+            totalAfterDiscountForEmail={totalAfterDiscountForEmail}
+            refundableAmountForEmail={refundableAmountForEmail}
+            amountPaidForEmail={amountPaidForEmail}
+            totalAmountForEmail={totalAmountForEmail}
 
           />
           {loading ? <Loader loading={loading} /> : null}
@@ -1583,6 +1593,11 @@ const ViewCustomPage = () => {
               totalRefundedAmount={totalRefundedAmount}
               setTotalRefundedAmount={setTotalRefundedAmount}
               cancelledItems={cancelledItems}
+              setDueAmountForEmail={setDueAmountForEmail}
+              setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+              setRefundableAmountForEmail={setRefundableAmountForEmail}
+              setAmountPaidForEmail={setAmountPaidForEmail}
+              setTotalAmountForEmail={setTotalAmountForEmail}
             />
           </div>
           {apiSchemaData?.status === MedexOrderStatus.NEW ||

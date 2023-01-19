@@ -99,6 +99,14 @@ const BillActionCenter = ({
   setApprovalsList,
   hideBillActions,
   setApprovalHirarchyIdForDiscount,
+  getApprovalAuthorityForDiscount,
+  dueAmountForEmail,
+  totalAfterDiscountForEmail,
+  refundableAmountForEmail,
+  amountPaidForEmail,
+  totalAmountForEmail
+
+
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -590,7 +598,7 @@ const BillActionCenter = ({
               {{#each orderInfo.cancelledLineItems}}
               <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, {{group.groupName}} {{subGroup.subGroupName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -1149,12 +1157,6 @@ const BillActionCenter = ({
       approvalLog: [],
 
       orderInfo: {
-        totalAmount: ApiData?.totalAmount,
-        afterDiscountAmount: ApiData?.totalAfterDiscount,
-        amountSponsored: ApiData?.employerToPay,
-        amountPaid: ApiData?.totalPaidAmount,
-        amountDue: ApiData?.customerToPay,
-        refundableAmount: ApiData?.refundableAmount,
         // discountInfo: ApiData?.discountInfo,
         orderID: ApiData?.orderId,
         orderDisplayID: ApiData?.orderDisplayId,
@@ -1168,6 +1170,13 @@ const BillActionCenter = ({
         cancelledLineItems: [],
 
         lineItems: [],
+
+        totalAmount: ApiData?.totalAmount>0 ?  ApiData?.totalAmount : totalAmountForEmail,
+        afterDiscountAmount: ApiData?.totalAfterDiscount ? ApiData?.totalAfterDiscount : totalAfterDiscountForEmail,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid: amountPaidForEmail,
+        amountDue: dueAmountForEmail,
+        refundableAmount: refundableAmountForEmail,
       },
     };
     if (tableItemData?.length > 0) {
@@ -1189,6 +1198,7 @@ const BillActionCenter = ({
         data.approvalLog.push(item);
       });
     }
+
     console.log(data, "checkkkk56765");
 
     var template: any;
@@ -1231,7 +1241,7 @@ const BillActionCenter = ({
       ],
     };
 
-    await ordersService
+    await ordersService 
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
@@ -1298,53 +1308,12 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       setSendingOrderIdForTemplate(true);
-      if (
-        ApiData?.discountInfo?.planId &&
-        ApiData?.discountInfo?.isApprovalRequired &&
-        ApiData?.orderId
-      ) {
-        let currentAuthorityApprover: any;
-
-        await iamService
-          .getApprovalAuthorityList(
-            ApiData?.facilityInfo?.facilityId,
-            ApprovalType.DISCOUNT_APPROVAL
-          )
-          .then((res) => {
-            console.log(res, "get approver details for order cancellation2");
-            res.data.list.hierarchyList.map((authorityInfo: any) => {
-              authorityInfo.status = ApprovalStatus.PENDING;
-              if (authorityInfo.level == 1) {
-                currentAuthorityApprover = authorityInfo;
-              }
-            });
-          });
-        updateHandler();
+      if(router.query.orderId){
+        getApprovalAuthorityForDiscount(apiSchemaData.orderId)
       }
+     updateHandler()
     }
-  }
-    const createApprovalLog = async (
-      orderId: any,
-      approvalsList: any,
-      currentAuthorityApprover: any
-    ) => {
-      let approvalLogBody = {
-        status: ApprovalStatus.PENDING,
-        approvalType: approvalsList?.approvalType,
-        sourceId: orderId,
-        currentApproverInfo: currentAuthorityApprover,
-        changeLog: approvalsList?.hierarchyList,
-      };
-      console.log(
-        "comming in create approval",
-        approvalLogBody,
-        ApiData?.orderId
-      );
-      await ordersService.createApprovallog(approvalLogBody).then((res) => {
-        setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog);
-        console.log(res?.data?.approvalHierarchyLog, "approval log creation");
-      });
-    };
+  };
 
     const sponsorApprove = async () => {
       let approvalLogBody = {};

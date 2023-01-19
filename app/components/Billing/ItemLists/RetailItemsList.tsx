@@ -421,7 +421,7 @@ const RetailItemsList = ({
       <div className="flex flex-col border p-4">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-        ApiData.status === DiscountStatus.pending ? (
+        ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ? (
           <div className="px-1 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
