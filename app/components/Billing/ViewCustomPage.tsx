@@ -734,7 +734,6 @@ const ViewCustomPage = () => {
             });
           }
 
-          console.log(data, approvalLogBody, "checkkkk56765")
 
 
           if (approvalLogList?.length > 0) {

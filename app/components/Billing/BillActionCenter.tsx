@@ -1170,13 +1170,7 @@ const BillActionCenter = ({
         lineItems: [],
       },
     };
-
-    console.log(ApiData, data, "checkdataa");
-
     if (tableItemData?.length > 0) {
-      data.orderInfo.totalAmount = ApiData?.totalAmount;
-      data.orderInfo.amountPaid = ApiData?.totalPaidAmount;
-      data.orderInfo.refundableAmount = ApiData?.refundableAmount;
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
