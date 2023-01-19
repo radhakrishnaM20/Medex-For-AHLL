@@ -214,7 +214,7 @@ export default function MedexUid() {
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
           //prisamuhid: Prisamuhid,
-          appUserInfo : medexUser.appUserInfo
+          appUserInfo : medexUser?.appUserInfo
           
         },
       ],

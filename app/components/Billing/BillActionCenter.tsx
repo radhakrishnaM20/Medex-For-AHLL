@@ -1289,6 +1289,8 @@ const BillActionCenter = ({
             PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
           );
 
+          // alert(`${totalCashPerDay}-${getCancellationDate?.preferenceInfo?.limit}`);
+
         if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
           return partialPayHandler();
         } else {
