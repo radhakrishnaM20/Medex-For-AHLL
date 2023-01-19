@@ -571,7 +571,7 @@ const ViewCustomPage = () => {
          border-radius: 10px;
          margin: 4px 2px;
          cursor: pointer;">Approve</a>
-         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
+         <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
          border: none;
           color: white;
           padding: 10px 25px;
