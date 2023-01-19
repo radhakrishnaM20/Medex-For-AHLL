@@ -2321,6 +2321,7 @@ useEffect(()=>{
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData(data?.data?.fullfillmentData);
   };
+
   useEffect(() => {
     orderData(objOrderId);
   }, [objOrderId]);
