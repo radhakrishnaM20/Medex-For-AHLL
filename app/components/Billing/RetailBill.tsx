@@ -120,6 +120,7 @@ const RetailBill = () => {
   const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
   const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
   const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
+  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -1590,10 +1591,16 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-  
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app discounts")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
 
   useEffect(() => {
     getData();
+    getApprovalInfo();
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
@@ -1819,9 +1826,14 @@ useEffect(()=>{
 
   console.log(apiSchemaData, "SchemaDataApi");
   const approveDiscount = () => {
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    setApiSchemaData(apiSchemaData);
-    updateHandler();
+    // apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+    // setApiSchemaData(apiSchemaData);
+    // updateHandler();
+
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+      console.log("discounts approval res approved", res )
+    })
+
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
@@ -1841,23 +1853,20 @@ useEffect(()=>{
         (item.discount = 0);
     });
     setApiSchemaData(tempApiSchemaData);
-    updateHandler();
+
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+      console.log("discounts approval res rejected", res )
+    })
+    // updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
   };
-  console.log(tableItemData, "adasdasdasd");
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    console.log(
-      items?.sku?.skuType,
-      items?.skuType,
-      `consultationData?.sku?.skuType`
-    );
-
     // localStorage.setItem("items", items);
     // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
     //   setOpenConsultation(true);

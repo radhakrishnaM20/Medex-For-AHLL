@@ -571,36 +571,18 @@ const approveCustomOrder = async () => {
 };
 
 const onClickRejectionHandler = async () => {
-  if (
-    rejectRemarks === undefined ||
-    rejectRemarks === null ||
-    rejectRemarks === ""
-  ) {
-    setTitleDatavalue("Please Enter Remarks");
-    setOpen(true);
-  } else {
-    let rejectSchema = {
-      rejectedAt: moment(new Date()).unix(),
-      rejectedReason: rejectRemarks,
-      description: "",
-    };
-    apiSchemaData.rejectInfo = rejectSchema;
-    // apiSchemaData.status = MedexOrderStatus.CANCELLED;
-    // apiSchemaData.lineItems.map((items:any)=>(
-    //   items.status = LineItemStatus.CANCELLED
-    // ))
+ 
+ 
     await ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus.REJECTED).then((res) => {
       console.log("custom order rejection response", res, approvalLogId, loggedInUser?.email)
     })  
       setShowRejectModal(false);
       router.push("/cancellation/cancellationDashboard");
-  }
-
-  console.log(apiSchemaData, "api data in reject custom");
-  updateOpenOrder();
-  setTimeout(() => {
-    getData();
-  }, 2000);
+  // console.log(apiSchemaData, "api data in reject custom");
+  // updateOpenOrder();
+  // setTimeout(() => {
+  //   getData();
+  // }, 2000);
 };
 
   useEffect(() => {
