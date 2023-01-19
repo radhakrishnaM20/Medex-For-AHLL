@@ -314,7 +314,7 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {FName + " " + LName}
+                      {FName + " " + (MName ? MName : "") +  " " + LName}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -580,7 +580,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} | {dobInEpochToAge(Dob)} yrs
+                {Gender} | {dobInEpochToAge(Dob)} yrs {} 
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">
