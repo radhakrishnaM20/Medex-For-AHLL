@@ -67,6 +67,12 @@ class UsersService {
             // params : data
         });
     }
+    async createUserByMedexUID(medexUID: string) {
+        const res = await axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.createUserByMedexUID}/${medexUID}`,
+        });
+    }
 }
 
 const usersService = new UsersService();
