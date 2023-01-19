@@ -8,6 +8,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import { single } from "rxjs";
+import Barcode from "react-barcode";
 // import { ChevronDownIcon } from '@heroicons/react/20/solid'
 
 export const SampleTransfer = () => {
@@ -41,11 +42,12 @@ export const SampleTransfer = () => {
   };
 
   
-    const labSampleId = async (e:any) => {
+    const labSampleId = async () => {
       if(sampleIdData.length > 8 || sampleIdData.length<11){
       const labSampleId:any = await phleboservice.labSampleId(sampleIdData);
       console.log(labSampleId?.data?.sampleCollectionItems,"labSampleId")
-      setSingleSample(labSampleId?.data?.sampleCollectionItems);
+      singleSample.push(labSampleId?.data?.sampleCollectionItems[0])
+      setSingleSample(singleSample);
       
     }
   }
@@ -314,8 +316,13 @@ console.log(singleSample, "transfer samples array")
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {dateNew(contest?.collectedAt)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        Barcode Img
+                      <td className=" px-6  whitespace-nowrap text-sm absolute h-8  w-16  scale-50 text-gray-500">
+                        <div className="  h-16  scale-50 hover:scale-100 ">
+                        <Barcode
+                        options={"height:50px , width:10 "}
+                        value={contest?.sampleId}
+                        />
+                        </div>                       
                       </td>
                     
                     </tr>
