@@ -281,14 +281,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    if (
-      prismPreference &&
-      prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber
-    ) {
-      console.log(schemaPassing,`schemaPassing`)
-      await usersService.pushPatientToPrism(schemaPassing);
-    }
+    // if (
+    //   prismPreference &&
+    //   prismPreference?.preferenceInfo?.isRequired &&
+    //   router?.query?.userPhoneNumber
+    // ) {
+    //   console.log(schemaPassing,`schemaPassing`)
+    //   await usersService.pushPatientToPrism(schemaPassing);
+    // }
     console.log(schemaPassing,`schemaPassing`)
 
     const addUser = await usersService.addUser(schemaPassing);
