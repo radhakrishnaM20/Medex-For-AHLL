@@ -5,6 +5,7 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
+import {medexOrderStatusDisplayName} from "../../models/MedexOrder";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -47,7 +48,7 @@ function DepositDashboard() {
             <div className="sm:flex-auto ml-4 pt-1">
               <h1 className="text-xl font-semibold text-gray-900">
                 Deposits Dashboard
-              </h1>           
+              </h1>
             </div>
           </div>
           <PaginationAndFilter
@@ -64,7 +65,7 @@ function DepositDashboard() {
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "76vh" }}
-             >
+            >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-200">
@@ -182,7 +183,8 @@ function DepositDashboard() {
                             : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-blue-200 hover:bg-blue-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
                             } */}
 
-                              {contest?.depositStatus}
+                              {medexOrderStatusDisplayName(contest?.depositStatus)}
+                              {/* {contest?.depositStatus} */}
                             </td>
 
                             <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
@@ -198,15 +200,15 @@ function DepositDashboard() {
                                   })
                                 }
                               >
-                               <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 hover:fill-slate-300 "
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6 hover:fill-slate-300 "
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                               </a>
                             </td>
 
