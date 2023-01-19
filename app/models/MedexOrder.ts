@@ -102,6 +102,7 @@ export class DiscountApplyingAs {
 export class ValueTransferItemStatus{
   static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
   static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+  static VALUE_TRANSFER_REJECTED='VALUE_TRANSFER_REJECTED'
 }
 
 export class DiscountStatus {
