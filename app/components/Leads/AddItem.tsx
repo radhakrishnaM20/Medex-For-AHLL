@@ -19,6 +19,7 @@ function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
+
 const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTime }: any) => {
     // const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])

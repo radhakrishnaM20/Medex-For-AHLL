@@ -41,6 +41,7 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
+          createUserByMedexUID:"orders/createUserByMedexUID"
         },
         employers: {
           getEmployers: "employers",
