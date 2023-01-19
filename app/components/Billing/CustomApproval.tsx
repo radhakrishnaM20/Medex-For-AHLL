@@ -5,7 +5,7 @@ import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react"; 
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import { LineItemStatus } from "../../models/MedexOrder";
+import { ApprovalStatus, LineItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 import CustomPriceRemarks from "./CustomPriceRemarks";
@@ -75,50 +75,7 @@ const CustomApproval = () => {
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
-  const approveCustomOrder = () => {
-    // apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVED
-    apiSchemaData.status = MedexOrderStatus.OPEN;
-    // setApiSchemaData(apiSchemaData);
-    console.log(apiSchemaData, "api datain approve custom");
-    updateOpenOrder();
-    setTimeout(() => {
-      getData()
-    }, 2000);
-    //router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
-    router.push("/cancellation/cancellationDashboard");
-  };
-
-  const onClickRejectionHandler = () => {
-    if (
-      rejectRemarks === undefined ||
-      rejectRemarks === null ||
-      rejectRemarks === ""
-    ) {
-      setTitleDatavalue("Please Enter Remarks");
-      setOpen(true);
-    } else {
-      let rejectSchema = {
-        rejectedAt: moment(new Date()).unix(),
-        rejectedReason: rejectRemarks,
-        description: "",
-      };
-      apiSchemaData.status = MedexOrderStatus.CANCELLED;
-      apiSchemaData.lineItems.map((items:any)=>(
-        items.status = LineItemStatus.CANCELLED
-      ))
-      // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
-      
-      apiSchemaData.rejectInfo = rejectSchema;
-        setShowRejectModal(false);
-        router.push("/cancellation/cancellationDashboard");
-    }
-
-    console.log(apiSchemaData, "api data in reject custom");
-    updateOpenOrder();
-    setTimeout(() => {
-      getData();
-    }, 2000);
-  };
+ 
 
   const getData = async () => {
     let amountPaid = 0;
@@ -598,6 +555,53 @@ const CustomApproval = () => {
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
     })
 }
+
+const approveCustomOrder = async () => {
+  await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
+    console.log("custom order approval response", res)
+  })
+
+  // apiSchemaData.status = MedexOrderStatus.OPEN;
+  // console.log(apiSchemaData, "api datain approve custom");
+  // updateOpenOrder();
+  // setTimeout(() => {
+  //   getData()
+  // }, 2000);
+  router.push("/cancellation/cancellationDashboard");
+};
+
+const onClickRejectionHandler = async () => {
+  if (
+    rejectRemarks === undefined ||
+    rejectRemarks === null ||
+    rejectRemarks === ""
+  ) {
+    setTitleDatavalue("Please Enter Remarks");
+    setOpen(true);
+  } else {
+    let rejectSchema = {
+      rejectedAt: moment(new Date()).unix(),
+      rejectedReason: rejectRemarks,
+      description: "",
+    };
+    apiSchemaData.rejectInfo = rejectSchema;
+    // apiSchemaData.status = MedexOrderStatus.CANCELLED;
+    // apiSchemaData.lineItems.map((items:any)=>(
+    //   items.status = LineItemStatus.CANCELLED
+    // ))
+    await ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus.REJECTED).then((res) => {
+      console.log("custom order rejection response", res, approvalLogId, loggedInUser?.email)
+    })  
+      setShowRejectModal(false);
+      router.push("/cancellation/cancellationDashboard");
+  }
+
+  console.log(apiSchemaData, "api data in reject custom");
+  updateOpenOrder();
+  setTimeout(() => {
+    getData();
+  }, 2000);
+};
 
   useEffect(() => {
     getData();

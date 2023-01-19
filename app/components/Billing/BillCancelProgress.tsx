@@ -58,7 +58,7 @@ const BillCancelProgress = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalAmount, setApprovalAmount] = useState(-1);
   const [hidecancel, setHideCancel] = useState(false);
-  const [approvalLogId, setApprovalLogId] = useState("")
+  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
