@@ -111,7 +111,7 @@ const RetailBill = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [approvalsList, setApprovalsList] = useState([]);
   const [approvalHierarchyIdForDiscount,setApprovalHirarchyIdForDiscount]=useState("")
-
+    const [parameters,setParameters] = useState([])
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -1747,6 +1747,7 @@ const RetailBill = () => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
+    setParameters(items?.sku?.parameters ? items?.sku?.parameters  : [])
     console.log(
       items?.sku?.skuType,
       items?.skuType,
@@ -1906,7 +1907,7 @@ const RetailBill = () => {
         careProviderInfo: careProviderInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
-
+        parameters:items?.sku?.parameters,
         inclusions: items?.sku?.inclusions
           ? items?.sku?.inclusions
           : items?.inclusions

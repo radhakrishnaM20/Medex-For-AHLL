@@ -16,6 +16,7 @@ import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import iamService from "../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../constants";
 import ordersService from "../../../services/orders.service";
+import ParameterSlider from "../parameterSlider";
 
 
 let corpTaxAmountSum = 0;
@@ -55,6 +56,8 @@ const RetailItemsList = ({
   const [retailPackageItemId,setRetailPackageItemId] = useState();
   const [isWaiveOffEnabled,setIsWaiveOffEnabled]=useState(false)
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
+  const [parameterSlider, setParameterSlider] = useState(false)
+  const [parameters, setParameters] = useState([])
   const openTaxModal = () => {
     setopen(true);
   };
@@ -151,35 +154,9 @@ const RetailItemsList = ({
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
 
-      // if (tableItemData[idx].discountInfo.discountType === "PERCENTAGE") {
-      //   tableItemData[idx].priceAfterDiscount =
-      //     tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-      //     (tableItemData[idx].unitPrice *
-      //       tableItemData[idx].quantity *
-      //       tableItemData[idx].discountInfo.discount) /
-      //     100;
-
-      //   tableItemData[idx].price =
-      //     tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      // } else if (tableItemData[idx].discountInfo.discountType === "RUPEE") {
-      //   if(tableItemData[idx].discountInfo.discount>tableItemData[idx].unitPrice * tableItemData[idx].quantity){
-      //     tableItemData[idx].priceAfterDiscount =0
-      //   }else{
-
-      //     tableItemData[idx].priceAfterDiscount =
-      //       tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-      //       tableItemData[idx].discountInfo.discount;
-      //     tableItemData[idx].price =
-      //       tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      //   }
-
-      // } else {
-      //   tableItemData[idx].price =
-      //     tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
-
-      // }
+      
     }
-    // setMappedItems([...mappedItems])
+
     setTableItemData([...tableItemData]);
   };
   const quantityDecrementhanler = async (idx: any) => {
@@ -211,57 +188,13 @@ const RetailItemsList = ({
           tableData[idx].unitPrice * tableData[idx].quantity;
       }
 
-      // if (tableData[idx].discountInfo.discountType === "PERCENTAGE") {
-      //   tableData[idx].priceAfterDiscount =
-      //     tableData[idx].unitPrice * tableData[idx].quantity -
-      //     (tableData[idx].unitPrice *
-      //       tableData[idx].quantity *
-      //       tableData[idx].discountInfo.discount) /
-      //     100;
-
-      //   tableData[idx].price =
-      //     tableData[idx].unitPrice * tableData[idx].quantity;
-
-      //   // tableData[idx].price =
-      //   //   tableData[idx].unitPrice * tableData[idx].quantity -
-      //   //   tableData[idx].unitPrice * tableData[idx].quantity;
-      // } else if (tableData[idx].discountInfo.discountType === "RUPEE") {
-      //   if(tableData[idx].discountInfo.discount>tableData[idx].unitPrice * tableData[idx].quantity){
-      //     tableData[idx].priceAfterDiscount =0
-      //   }else{
-      //     tableData[idx].priceAfterDiscount =
-      //       tableData[idx].unitPrice * tableData[idx].quantity -
-      //       tableData[idx].discountInfo.discount;
-      //     tableData[idx].price =
-      //       tableData[idx].unitPrice * tableData[idx].quantity;
-
-      //   }
-      //   //   tableData[idx].price =
-      //   //     tableData[idx].unitPrice * tableData[idx].quantity;
-      // } else {
-      //   tableData[idx].price =
-      //     tableData[idx].unitPrice * tableData[idx].quantity;
-      // }
+      
     }
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
-      // if (
-      //   cancelledItems?.some((items: any) => {
-      //     items.itemId === context?.itemId;
-      //   }).length === 0
-      // ) {
-      //   alert("12")
-      //   cancelledItems.push(context);
-      // } else if (cancelledItems.length === 0) {
-
-      //   cancelledItems.push(context);
-      //   setCancelledItems(cancelledItems)
-      // }
-      // const objcount = cancelledItems?.some((items: any) => {
-      //   items.itemId === context?.itemId;
-      // });
+      
 
       if (
         cancelledItems?.some(
@@ -394,6 +327,10 @@ const RetailItemsList = ({
   const showRetailPackageSlider = (contest: any) => {
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
+  };
+  const showParameterSlider = (contest: any) => {
+    setParameterSlider(true);
+    setParameters(contest);
   };
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
@@ -668,7 +605,17 @@ const RetailItemsList = ({
                                   >
                                     {contest?.itemName}
                                   </a>
-                                ) : (
+                                ) : contest?.parameters?.length>0 ? <a
+                                onClick={(e) => {showParameterSlider(contest),
+                                localStorage.setItem("retailPackageItemId",
+                                contest?.itemId
+                                ),
+                                setRetailPackageItemId(contest?.itemId)
+                              }}
+                                className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                              >
+                                {contest?.itemName}
+                              </a> : (
                                   contest?.itemName
                                 )}
                             </td>
@@ -1141,6 +1088,14 @@ const RetailItemsList = ({
         show={retailPackageSlider}
         setShow={setRetailPackageSlider}
         inclusions={retailPackageInclusion}
+        tableItemData={tableItemData}
+        setTableItemData={setTableItemData}
+        ApiData={ApiData}
+      />
+      <ParameterSlider
+        show={parameterSlider}
+        setShow={setParameterSlider}
+        inclusions={parameters}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
         ApiData={ApiData}
