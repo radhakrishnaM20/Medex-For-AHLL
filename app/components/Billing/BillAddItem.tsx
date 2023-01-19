@@ -516,7 +516,7 @@ const BillAddItem = ({
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
                 type="text" placeholder="Search by items..."
-                className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
               />
@@ -576,7 +576,7 @@ const BillAddItem = ({
               <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
-                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option selected defaultValue="" hidden>
                   Select Group
@@ -651,10 +651,10 @@ const BillAddItem = ({
             " "
           )}
 
-          <div className="px-4">
+          <div className="px-2">
             <button
               onClick={(e) => showSlider(e)}
-              className="underline text-blue-800 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-1 cursor-pointer text-md"
             >
               View Items
             </button>
