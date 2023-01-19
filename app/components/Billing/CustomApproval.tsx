@@ -2,7 +2,7 @@
 import { useState } from "react";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react"; 
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import { LineItemStatus } from "../../models/MedexOrder";
@@ -67,6 +67,8 @@ const CustomApproval = () => {
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [approvalLogId, setApprovalLogId] = useState("")
+
 
 
   let estimateRoutingStatus = false;
@@ -80,7 +82,7 @@ const CustomApproval = () => {
     console.log(apiSchemaData, "api datain approve custom");
     updateOpenOrder();
     setTimeout(() => {
-      getData();
+      getData()
     }, 2000);
     //router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
     router.push("/cancellation/cancellationDashboard");
@@ -590,9 +592,17 @@ const CustomApproval = () => {
     });
   };
 
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
+
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
+    getApprovalInfo()
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   useEffect(() => {
     setMappedItems(apiSchemaData?.lineItems);

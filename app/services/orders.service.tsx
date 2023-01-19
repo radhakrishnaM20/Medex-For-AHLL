@@ -237,8 +237,8 @@ class OrdersService {
 
   updateApproval(approvalHierarchyId:any, emailId:any, status:any ){
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}??approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
     })
   }
 

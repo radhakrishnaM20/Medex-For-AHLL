@@ -3,7 +3,7 @@
 //@ts-nocheck
 
 import { useState } from "react";
-import ItemsList from "./ItemsList";
+import ItemsList from "./ItemsList"; 
 import BillTotal from "./BillTotal";
 import { useEffect } from "react";
 import { useRouter } from "next/router";

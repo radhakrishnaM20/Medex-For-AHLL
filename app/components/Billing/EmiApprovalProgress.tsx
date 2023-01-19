@@ -21,7 +21,7 @@ const initialValues = {
   ifsc: "",
 };
 
-const EmiApprovalProgress = () => {
+const EmiApprovalProgress = () => { 
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let vistId: any;

@@ -58,6 +58,7 @@ const BillCancelProgress = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [approvalAmount, setApprovalAmount] = useState(-1);
   const [hidecancel, setHideCancel] = useState(false);
+  const [approvalLogId, setApprovalLogId] = useState("")
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -193,15 +194,23 @@ const BillCancelProgress = () => {
     }
   };
 
+  const getApprovalInfo = async () => {
+      const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+        console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+        setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+      })
+  }
+
   useEffect(() => {
     getData();
-
-    // setApiSchemaData(apiSchemaFormat);
+    getApprovalInfo()
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
     apiSchemaData,
   ]);
+
+
 
   const getCancelledItemsData = useCallback((itemsData) => {
     if (cancelledItems.length === 0) {
@@ -228,9 +237,9 @@ const BillCancelProgress = () => {
           <DailogBox
             open={open}
             setOpen={setOpen}
-            titleDataValue={titleDataValue}
+            titleDataValue={titleDataValue} 
           />
-        </div>
+        </div> 
         <div>
           <BillCancelAction
             ApiData={apiSchemaData}
@@ -242,10 +251,10 @@ const BillCancelProgress = () => {
             orderTableItems={orderTableItems}
             setOrderTableItems={setOrderTableItems}
             totalRefundableAmount={totalRefundableAmount}
-            // setTotalRefundableAmount={setTotalRefundableAmount}
             totalRefundedAmount={totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
+            approvalLogId = {approvalLogId}
           /> 
         </div>
         <div>

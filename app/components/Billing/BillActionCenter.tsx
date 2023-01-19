@@ -113,7 +113,6 @@ const BillActionCenter = ({
   const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
-  const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
@@ -215,7 +214,7 @@ const BillActionCenter = ({
         console.log(res, "get approver details for order cancellation2");
 
         res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = "Pending";
+          authorityInfo.status = ApprovalStatus.PENDING;
           if (authorityInfo.level == 1) {
             setCurrentApprover(authorityInfo);
           }
@@ -349,6 +348,7 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
+    console.log("orders dataaa in cancelPackage", ApiData)
     if (reason === "" || reason === null) {
       setTitleDatavalue("Please enter reason");
       setOpen(true);
@@ -502,6 +502,9 @@ const BillActionCenter = ({
           "approval log creation"
         );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
+        ApiData.approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
+        setApiSchemaData(ApiData)
+
       });
 
     var retailSource = ` <!DOCTYPE html>
@@ -1179,6 +1182,7 @@ const BillActionCenter = ({
         refundableAmount: refundableAmountForEmail,
       },
     };
+    
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
