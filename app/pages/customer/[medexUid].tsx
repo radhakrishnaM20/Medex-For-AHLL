@@ -296,7 +296,7 @@ export default function MedexUid() {
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPatientActionButtons(getScopes?.preferenceInfo.buttons)
-    // console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
+     console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
   const getTabsFromPreference = async () => {
@@ -304,7 +304,7 @@ export default function MedexUid() {
       PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
     );
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
-    // console.log(tabsFromPreference, `getTabsFromPreference`);
+     console.log(tabsFromPreference, `getTabsFromPreference`);
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
