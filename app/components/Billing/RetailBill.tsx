@@ -1207,8 +1207,8 @@ const RetailBill = () => {
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-          (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=yes`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
+          (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
+          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.checkoutAmount =
             partialAmount > 0
               ? Math.round(partialAmount * 100)
@@ -1600,11 +1600,15 @@ const RetailBill = () => {
 
 
 useEffect(()=>{
-  if(router?.query?.print=='yes'){
+  if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED){
+    router.push(`/print/invoiceAfterCheckout?orderId=${objOrderId}&authToken=${exchangeToken}`),
+    localStorage.setItem("orderIdForPayments", objOrderId)
+  }
+  else if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING){
     router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
     localStorage.setItem("orderIdForPayments", objOrderId)
   }
-},[])
+},[apiSchemaData?.status])
 
 
   useEffect(() => {
