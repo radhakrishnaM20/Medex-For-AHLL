@@ -204,7 +204,7 @@ const BillCancelProgress = () => {
   useEffect(() => {
     getData();
     getApprovalInfo()
-  }, [
+  }, [ 
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
     apiSchemaData,

@@ -13,6 +13,7 @@ import DailogBox from "../Billing/DailogBox";
 import { depositsSchema } from "../../schemaFiles/depositSchema";
 import depositservice from "../../services/deposit.service";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
+import ordersService from "../../services/orders.service";
 
 const initialValues = {
   clientType: "",
@@ -43,7 +44,8 @@ const DepositCancelProgress = () => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
   const [titleDataValue, setTitleDatavalue] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); 
+  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -143,8 +145,16 @@ const DepositCancelProgress = () => {
 
   console.log(apiSchemaData, "api schema data first");
 
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.depositId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
+
   useEffect(() => {
     getData();
+    getApprovalInfo()
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -161,6 +171,7 @@ const DepositCancelProgress = () => {
         <BillCancelAction
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
+          approvalLogId={approvalLogId}
         />
       </div>
       <div>
