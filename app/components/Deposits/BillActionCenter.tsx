@@ -171,19 +171,21 @@ const BillActionCenter = ({
               sourceId: ApiData.depositId,
               currentApproverInfo: authorityInfo,
               changeLog: res?.data?.list?.hierarchyList,
+              
             };
             approvalLogList = res?.data?.list?.hierarchyList;
           }
         });
       });
 
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      await ordersService.createApprovallog(approvalLogBody).then((res) => {
       console.log(
         res?.data?.approvalHierarchyLog,
         approvalLogBody,
         "approval log creation"
       );
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
+      // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
     });
 
     let refundInfoSchema = {
@@ -302,28 +304,28 @@ const BillActionCenter = ({
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <body>
       <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
-              border: none;
-               color: white;
-               padding: 10px 25px;
-               text-align: center;
-               text-decoration: none;
-               display: inline-block;
-               font-size: 16px;
-               border-radius: 10px;
-               margin: 4px 2px;
-               cursor: pointer;">Approve</a>
-               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
-               border: none;
-                color: white;
-                padding: 10px 25px;
-                text-align: center;
-                text-decoration: none;
-                display: inline-block;
-                font-size: 16px;
-                border-radius: 10px;
-                margin: 4px 2px;
-                cursor: pointer;">Reject</a>
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+      border: none;
+       color: white;
+       padding: 10px 25px;
+       text-align: center;
+       text-decoration: none;
+       display: inline-block;
+       font-size: 16px;
+       border-radius: 10px;
+       margin: 4px 2px;
+       cursor: pointer;">Approve</a>
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Reject</a>
           </div>
       <p style="font-size: 20px">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
       <br />
@@ -425,7 +427,7 @@ const BillActionCenter = ({
               </tbody>
           </table>
               <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
               border: none;
                color: white;
                padding: 10px 25px;
@@ -436,7 +438,7 @@ const BillActionCenter = ({
                border-radius: 10px;
                margin: 4px 2px;
                cursor: pointer;">Approve</a>
-               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
+               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
                border: none;
                 color: white;
                 padding: 10px 25px;
@@ -526,7 +528,7 @@ const BillActionCenter = ({
         {
           templateId: "email_trigger",
           email: approverEmailId,
-          subject: "Sample Email",
+          subject: "Deposit Cancellation Requested",
           templateData: String(finalTemplateData),
         },
       ],

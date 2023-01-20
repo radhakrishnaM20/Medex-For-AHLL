@@ -113,7 +113,6 @@ const BillActionCenter = ({
   const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
-  const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
@@ -215,7 +214,7 @@ const BillActionCenter = ({
         console.log(res, "get approver details for order cancellation2");
 
         res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = "Pending";
+          authorityInfo.status = ApprovalStatus.PENDING;
           if (authorityInfo.level == 1) {
             setCurrentApprover(authorityInfo);
           }
@@ -349,6 +348,7 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
+    console.log("orders dataaa in cancelPackage", ApiData)
     if (reason === "" || reason === null) {
       setTitleDatavalue("Please enter reason");
       setOpen(true);
@@ -502,6 +502,9 @@ const BillActionCenter = ({
           "approval log creation"
         );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
+        ApiData.approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
+        setApiSchemaData(ApiData)
+
       });
 
     var retailSource = ` <!DOCTYPE html>
@@ -1179,13 +1182,8 @@ const BillActionCenter = ({
         refundableAmount: refundableAmountForEmail,
       },
     };
-
-    console.log(ApiData, data, "checkdataa");
-
+    
     if (tableItemData?.length > 0) {
-      data.orderInfo.totalAmount = ApiData?.totalAmount;
-      data.orderInfo.amountPaid = ApiData?.totalPaidAmount;
-      data.orderInfo.refundableAmount = ApiData?.refundableAmount;
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -1778,33 +1776,33 @@ const BillActionCenter = ({
       let approvalLogBody = {};
       let approverEmailId = "";
 
-      // await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.VALUE_TRANSFER)
-      //     .then((approvalRes) => {
-      //       approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
-      //         authorityInfo.status = ApprovalStatus.PENDING
-      //         if (authorityInfo.level == 1) {
-      //           setCurrentApprover(authorityInfo)
-      //           approverEmailId = authorityInfo.email
+      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.VALUE_TRANSFER)
+          .then((approvalRes) => {
+            approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+              authorityInfo.status = ApprovalStatus.PENDING
+              if (authorityInfo.level == 1) {
+                setCurrentApprover(authorityInfo)
+                approverEmailId = authorityInfo.email
 
-      //           approvalLogBody = {
-      //             status : ApprovalStatus.PENDING,
-      //             approvalType : ApprovalType.VALUE_TRANSFER,
-      //             sourceId : ApiData.orderId,
-      //             currentApproverInfo : authorityInfo,
-      //             changeLog : approvalRes?.data?.list?.hierarchyList
-      //           }
-      //           approvalLogList = approvalRes?.data?.list?.hierarchyList;
-      //           console.log(approvalRes?.data, "approvals list value transfer")
-      //         }
-      //       })
-      //       setApprovalsList(approvalRes.data.list)
+                approvalLogBody = {
+                  status : ApprovalStatus.PENDING,
+                  approvalType : ApprovalType.VALUE_TRANSFER,
+                  sourceId : ApiData.orderId,
+                  currentApproverInfo : authorityInfo,
+                  changeLog : approvalRes?.data?.list?.hierarchyList
+                }
+                approvalLogList = approvalRes?.data?.list?.hierarchyList;
+                console.log(approvalRes?.data, "approvals list value transfer")
+              }
+            })
+            setApprovalsList(approvalRes.data.list)
 
-      //     })
+          })
 
-      //     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      //       // console.log(res,approvalLogBody, "approval log creation emi")
-      //       approvalHierarchyId= res?.data?.approvalHierarchyLog
-      //     });
+          await ordersService.createApprovallog(approvalLogBody).then((res) => {
+            // console.log(res,approvalLogBody, "approval log creation emi")
+            approvalHierarchyId= res?.data?.approvalHierarchyLog
+          });
 
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
@@ -2031,8 +2029,8 @@ const BillActionCenter = ({
         customerMobile: ApiData?.customerInfo?.phone,
         customerEmail: ApiData?.customerInfo?.email,
         customerAdress: ApiData?.customerInfo?.address,
-        // email: approverEmailId,
-        // approvalHierarchyId: approvalHierarchyId,
+        email: approverEmailId,
+        approvalHierarchyId: approvalHierarchyId,
         approvalLog: [],
 
         orderInfo: {
@@ -2057,6 +2055,7 @@ const BillActionCenter = ({
           refundableAmount: ApiData?.refundableAmount,
         },
       };
+      console.log(data,'data passing to value transfer')
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any) => {
@@ -2069,14 +2068,16 @@ const BillActionCenter = ({
         );
       }
 
-      // if(approvalLogList.length >  0 ){
-      //   // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-      //   approvalLogList.map((item:any)=> {
-      //     data.approvalLog.push(item)
-      //   })
-      // }
+      if(approvalLogList.length >  0 ){
+        // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+        approvalLogList.map((item:any)=> {
+          data.approvalLog.push(item)
+        })
+      }
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
+
+
       console.log(finalTemplateData, data, "checkkk6754");
 
       let emailBody = {
@@ -2084,8 +2085,8 @@ const BillActionCenter = ({
           {
             templateId: "email_trigger",
             // email: approverEmailId,
-            email: "mahitasriarza@gmail.com",
-            subject: "Corporate Value Transfer Email Approval",
+            email: 'nitesh.t@hng.co.in',
+            subject: "Corporate Value Transfer Approval Requested",
             templateData: finalTemplateData,
           },
         ],
@@ -2127,33 +2128,33 @@ const BillActionCenter = ({
       let approvalLogBody = {};
       let approverEmailId = "";
 
-      // await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.VALUE_TRANSFER)
-      //     .then((approvalRes) => {
-      //       approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
-      //         authorityInfo.status = ApprovalStatus.PENDING
-      //         if (authorityInfo.level == 1) {
-      //           setCurrentApprover(authorityInfo)
-      //           approverEmailId = authorityInfo.email
+      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.VALUE_TRANSFER)
+          .then((approvalRes) => {
+            approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+              authorityInfo.status = ApprovalStatus.PENDING
+              if (authorityInfo.level == 1) {
+                setCurrentApprover(authorityInfo)
+                approverEmailId = authorityInfo.email
 
-      //           approvalLogBody = {
-      //             status : ApprovalStatus.PENDING,
-      //             approvalType : ApprovalType.VALUE_TRANSFER,
-      //             sourceId : ApiData.orderId,
-      //             currentApproverInfo : authorityInfo,
-      //             changeLog : approvalRes?.data?.list?.hierarchyList
-      //           }
-      //           approvalLogList = approvalRes?.data?.list?.hierarchyList;
-      //           console.log(approvalRes?.data, "approvals list value transfer")
-      //         }
-      //       })
-      //       setApprovalsList(approvalRes.data.list)
+                approvalLogBody = {
+                  status : ApprovalStatus.PENDING,
+                  approvalType : ApprovalType.VALUE_TRANSFER,
+                  sourceId : ApiData.orderId,
+                  currentApproverInfo : authorityInfo,
+                  changeLog : approvalRes?.data?.list?.hierarchyList
+                }
+                approvalLogList = approvalRes?.data?.list?.hierarchyList;
+                console.log(approvalRes?.data, "approvals list value transfer")
+              }
+            })
+            setApprovalsList(approvalRes.data.list)
 
-      //     })
+          })
 
-      //     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      //       // console.log(res,approvalLogBody, "approval log creation emi")
-      //       approvalHierarchyId= res?.data?.approvalHierarchyLog
-      //     });
+          await ordersService.createApprovallog(approvalLogBody).then((res) => {
+            // console.log(res,approvalLogBody, "approval log creation emi")
+            approvalHierarchyId= res?.data?.approvalHierarchyLog
+          });
 
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
@@ -2265,9 +2266,9 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.amountSponsored}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.taxAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.afterDiscountAmount}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -2294,9 +2295,9 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.amountSponsored}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.taxAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.afterDiscountAmount}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -2380,8 +2381,8 @@ const BillActionCenter = ({
         customerMobile: ApiData?.customerInfo?.phone,
         customerEmail: ApiData?.customerInfo?.email,
         customerAdress: ApiData?.customerInfo?.address,
-        // email: approverEmailId,
-        // approvalHierarchyId: approvalHierarchyId,
+        email: approverEmailId,
+        approvalHierarchyId: approvalHierarchyId,
         approvalLog: [],
 
         orderInfo: {
@@ -2404,6 +2405,7 @@ const BillActionCenter = ({
           amountPaid: ApiData?.totalPaidAmount,
           amountDue: ApiData?.customerToPay,
           refundableAmount: ApiData?.refundableAmount,
+          taxAmount:ApiData?.taxAfterDiscount?ApiData?.taxAfterDiscount:0
         },
       };
       if (tempApiData?.lineItems?.length > 0) {
@@ -2418,12 +2420,12 @@ const BillActionCenter = ({
         );
       }
 
-      // if(approvalLogList.length >  0 ){
-      //   // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-      //   approvalLogList.map((item:any)=> {
-      //     data.approvalLog.push(item)
-      //   })
-      // }
+      if(approvalLogList.length >  0 ){
+        // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+        approvalLogList.map((item:any)=> {
+          data.approvalLog.push(item)
+        })
+      }
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
       console.log(finalTemplateData, data, "checkkk6754");
@@ -2432,8 +2434,8 @@ const BillActionCenter = ({
         emails: [
           {
             templateId: "email_trigger",
-            // email: approverEmailId,
-            email: "mahitasriarza@gmail.com",
+            email: approverEmailId,
+            // email: "nitesh.t@hng.co.in",
             subject: "Corporate Value Transfer Email Approval",
             templateData: finalTemplateData,
           },
@@ -2988,6 +2990,7 @@ const BillActionCenter = ({
                     onClick={() => {
                       setOpenCommentBox(true);
                     }}
+                    // onClick={rejectDiscount}
                     type="submit"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >

@@ -37,9 +37,9 @@ const CustomApprovalAction = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
   //   const { orderId } = useRouter().query;
 
-  const rejectCustomOrder = async () => {
-    setShowRejectModal(true);
-  }
+  // const rejectCustomOrder = async () => {
+  //   setShowRejectModal(true);
+  // }
   return (
     <>
       <DailogBox
@@ -235,7 +235,7 @@ const CustomApprovalAction = ({
               </button> : null}
 
               {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM ? <button
-                onClick={rejectCustomOrder}
+                onClick={onClickRejectionHandler}
                 type="submit"
                 className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
@@ -255,7 +255,7 @@ const CustomApprovalAction = ({
       </div>
       {/*  Reject Model Pop up */}
 
-      <Modal
+      {/* <Modal
         title="Reject"
         onClose={() => setShowRejectModal(false)}
         show={showRejectModal}
@@ -299,7 +299,7 @@ const CustomApprovalAction = ({
             </dl>
           </div>
         </div>
-      </Modal>
+      </Modal> */}
 
     </>
   );
