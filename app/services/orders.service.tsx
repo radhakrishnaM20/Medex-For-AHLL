@@ -236,6 +236,12 @@ class OrdersService {
     });
   }
 
+  cashRestrictByPatientId(patientId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.cashRestrictByPatientId}/${patientId}`,
+    });
+  }
 }
   const ordersService = new OrdersService();
 export default ordersService;
