@@ -4012,7 +4012,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               id="email-address"
                               autoComplete="email"
                               placeholder="Email"
@@ -4045,7 +4045,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               disabled={disabled}
                               id="email-address"
                               autoComplete="email"
