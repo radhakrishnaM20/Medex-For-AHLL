@@ -95,8 +95,8 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
         ) {
             return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
         });
-        setFilterData(sortDataByAscendingOrder)
-        setSkuData(sortDataByAscendingOrder);
+        // setFilterData(sortDataByAscendingOrder)
+        // setSkuData(sortDataByAscendingOrder);
 
     }
     const dateHandler = (time: any) => {
@@ -278,17 +278,20 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
                     : ""}
                 {facility ?
                     <div className='p2 mt-4 ml-48'>
-
-                        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <DateTimePicker
-                                renderInput={(props) => <TextField {...props} />}
-                                label="DateTimePicker"
-                                value={value}
+                        
+                        <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
+                        Preferred Time
+                        </h3>
+                         {/* <LocalizationProvider dateAdapter={AdapterDayjs}> */}
+                            <input type="datetime-local" id="appointment-datetime"
+                             className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                            name="appointment-datetime"
+                            placeholder='select date and time'
                                 onChange={(newValue) => {
                                     dateHandler(newValue)
                                 }}
                             />
-                        </LocalizationProvider> */}
+                        {/* </LocalizationProvider>  */}
 
                     </div>
 
