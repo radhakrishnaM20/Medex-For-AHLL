@@ -104,6 +104,7 @@ export class DiscountApplyingAs {
 export class ValueTransferItemStatus{
   static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
   static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+  static VALUE_TRANSFER_REJECTED='VALUE_TRANSFER_REJECTED'
 }
 
 export class DiscountStatus {
@@ -168,6 +169,8 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Rejected";
       case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Pending Approval";
+      case MedexOrderStatus.DISCOUNT_PENDING:
+      return "Discount In Progress";
       case MedexOrderStatus.DEPOSITED:
       return "Deposited";
       case MedexOrderStatus.CONVERTED:
