@@ -113,6 +113,7 @@ const BillActionCenter = ({
   const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
+  const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
@@ -214,7 +215,7 @@ const BillActionCenter = ({
         console.log(res, "get approver details for order cancellation2");
 
         res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = ApprovalStatus.PENDING;
+          authorityInfo.status = "Pending";
           if (authorityInfo.level == 1) {
             setCurrentApprover(authorityInfo);
           }
@@ -348,7 +349,6 @@ const BillActionCenter = ({
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = async (e: any) => {
-    console.log("orders dataaa in cancelPackage", ApiData)
     if (reason === "" || reason === null) {
       setTitleDatavalue("Please enter reason");
       setOpen(true);
@@ -502,9 +502,6 @@ const BillActionCenter = ({
           "approval log creation"
         );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
-        ApiData.approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
-        setApiSchemaData(ApiData)
-
       });
 
     var retailSource = ` <!DOCTYPE html>
@@ -1182,8 +1179,13 @@ const BillActionCenter = ({
         refundableAmount: refundableAmountForEmail,
       },
     };
-    
+
+    console.log(ApiData, data, "checkdataa");
+
     if (tableItemData?.length > 0) {
+      data.orderInfo.totalAmount = ApiData?.totalAmount;
+      data.orderInfo.amountPaid = ApiData?.totalPaidAmount;
+      data.orderInfo.refundableAmount = ApiData?.refundableAmount;
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -2405,7 +2407,7 @@ const BillActionCenter = ({
           amountPaid: ApiData?.totalPaidAmount,
           amountDue: ApiData?.customerToPay,
           refundableAmount: ApiData?.refundableAmount,
-          taxAmount:ApiData?.taxAfterDiscount?ApiData?.taxAfterDiscount:0
+          taxAmount:ApiData?.taxAfterDiscount?ApiData?.taxAfterDiscount:ApiData?.taxAmount?ApiData?.taxAmount:0
         },
       };
       if (tempApiData?.lineItems?.length > 0) {
@@ -2990,7 +2992,6 @@ const BillActionCenter = ({
                     onClick={() => {
                       setOpenCommentBox(true);
                     }}
-                    // onClick={rejectDiscount}
                     type="submit"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
