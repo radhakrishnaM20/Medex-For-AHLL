@@ -12,6 +12,7 @@ const PatientConsentFormModal = ({
   show,
   onClose,
   children,
+  setSubmitButtonHide,
   valueTransferItem,
   title,
   
@@ -35,6 +36,7 @@ const PatientConsentFormModal = ({
   }
 
   const clickFun = () => {
+    setSubmitButtonHide(true);
     onClose(true);
   }
 

@@ -314,7 +314,7 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {FName + " " + LName}
+                      {FName + " " + (MName ? MName : "") +  " " + LName}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -514,29 +514,38 @@ export default function MedexUid() {
                 :null
                 ))
                 } 
-                <div>
+                {/* <div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
+                    <img
+                    className="h-8 pr-4 w-auto px-1"
+                    src="/customerType/international.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div> */}
+                <div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
+                    <img
+                    className="h-8  w-auto"
+                    src="/customerType/domestic.png"
+                    alt="AHLL"
+                  /> 
+                  : (medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
                     <img
                     className="h-8 w-auto px-1"
                     src="/customerType/international.png"
                     alt="AHLL"
                   /> 
-                  :
-                  medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ? 
-                    <img
-                    className="h-8 w-auto px-1"
-                    src="/customerType/domestic.png"
-                    alt="AHLL"
-                  /> 
-                  :
-                  null
+                  : null)
                   }
                 </div>
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ? 
                     <img
-                    className="h-8 w-auto px-1"
+                    className="h-8 w-auto mr-8"
                     src="/customerType/mlc.png"
                     alt="AHLL"
                   /> 
@@ -548,7 +557,7 @@ export default function MedexUid() {
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ? 
                     <img
-                    className="h-8 w-auto px-1"
+                    className="h-8 w-auto mr-8"
                     src="/customerType/vip.png"
                     alt="AHLL"
                   /> 
@@ -571,7 +580,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} | {dobInEpochToAge(Dob)} yrs
+                {Gender} | {dobInEpochToAge(Dob)} yrs {} 
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">
