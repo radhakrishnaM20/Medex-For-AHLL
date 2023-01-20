@@ -363,7 +363,7 @@ const BillInfo = ({
         <div className="px-4 grid grid-cols-4">
           <div className="col-span-1 text-lg">Agreement</div>
 
-          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
+          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center -mt-3">
             <label
               htmlFor="country"
               className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
