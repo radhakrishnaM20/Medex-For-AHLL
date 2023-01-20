@@ -4160,7 +4160,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div

@@ -1,6 +1,7 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
 import {
+  ApprovalStatus,
   DepositStatus,
   MedexOrderStatus
 } from "../../models/MedexOrder";
@@ -12,12 +13,11 @@ import { useRouter } from "next/router";
 import moment from "moment";
 import DepositDailogBox from "./DepositDialogBox";
 import depositservice from "../../services/deposit.service";
-
-
-
+import { useAppSelector } from "../../redux/hooks";
+import ordersService from "../../services/orders.service";
 class ApprovalType {
   static APPROVED = "Approved";
-  static REJECTED = "Rejected";
+  static REJECTED = "Rejected"; 
 }
 
 const ApprovalOptions = [
@@ -39,12 +39,16 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const BillCancelAction = ({ ApiData, tableItemData }: any) => {
+const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   console.log(ApiData, "ApiDataBillActionCenter");
 
@@ -134,54 +138,53 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         notes: ApiData?.cancelInfo?.cancelReason,
         metaInfo: ApiData?.metaInfo,
       };
-      let cancelInfo = {
-        cancelledAt: moment(new Date()).unix(),
-        cancelledBy: "",
-        cancelReason: ApiData?.cancelInfo?.cancelReason,
-        description: "",
-      };
-
-      ApiData.depositStatus = DepositStatus.CANCELLED;
-
-      const orderSchema = {
-        deposit: ApiData,
-        creditNote: creditNoteShema,
-      };
-      console.log(ApiData?.depositId, "orderSchema");
-
-      depositservice.update(ApiData?.depositId, orderSchema).then((res) => {
+      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+        console.log("emi order approval res", res )
         if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-        //   setOpen(true)
-        //   location.reload();
-        router.push("/cancellation/cancellationDashboard");
-        } else {
-          setTitleDatavalue("Something went wrong....!");
-          setOpen(true);
-        }
-      });
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true)
+              location.reload();
+            router.push("/cancellation/cancellationDashboard");
+            } else {
+              setTitleDatavalue("Something went wrong....!");
+              setOpen(true);
+            }
+      })
+
+
+      // let cancelInfo = {
+      //   cancelledAt: moment(new Date()).unix(),
+      //   cancelledBy: "",
+      //   cancelReason: ApiData?.cancelInfo?.cancelReason,
+      //   description: "",
+      // };
+
+      // ApiData.depositStatus = DepositStatus.CANCELLED;
+
+      // const orderSchema = {
+      //   deposit: ApiData,
+      //   creditNote: creditNoteShema,
+      // };
+      //  console.log(ApiData?.depositId, "orderSchema");
+
+      // depositservice.update(ApiData?.depositId, orderSchema).then((res) => {
+      //   if (res?.data?.status == "Success") {
+      //     setTitleDatavalue("Updated Successfully");
+      //   //   setOpen(true)
+      //   //   location.reload();
+      //   router.push("/cancellation/cancellationDashboard");
+      //   } else {
+      //     setTitleDatavalue("Something went wrong....!");
+      //     setOpen(true);
+      //   }
+      // });
+
     }
 
     if (selectedApproval.title === ApprovalType.REJECTED) {
-      ApiData.cancelInfo.cancelledAt = "";
-      ApiData.cancelInfo.description = rejectRemarks;
-      let rejectSchema = {
-        rejectedAt: "",
-        rejectedBy: "",
-        rejectedReason: rejectRemarks,
-        description: "",
-      };
-      ApiData.rejectInfo = rejectSchema;
-      // ApiData.rejectInfo.rejectedReason=rejectRemarks;
 
-      ApiData.depositStatus = DepositStatus.CLOSED;
-
-      const depositSchema = {
-        deposit: ApiData,
-        creditNote: "",
-      };
-      console.log(ApiData?.depositId, "ApiData?.depositI");
-      depositservice.update(ApiData?.depositId, depositSchema).then((res) => {
+      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+        console.log("emi order reject res", res )
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -189,11 +192,42 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);
         }
-      });
+      })
+
+      // ApiData.cancelInfo.cancelledAt = "";
+      // ApiData.cancelInfo.description = rejectRemarks;
+      // let rejectSchema = {
+      //   rejectedAt: "",
+      //   rejectedBy: "",
+      //   rejectedReason: rejectRemarks,
+      //   description: "",
+      // };
+      // ApiData.rejectInfo = rejectSchema;
+      // ApiData.depositStatus = DepositStatus.CLOSED;
+
+      // const depositSchema = {
+      //   deposit: ApiData,
+      //   creditNote: "",
+      // };
+      // console.log(ApiData?.depositId, "ApiData?.depositI");
+      // depositservice.update(ApiData?.depositId, depositSchema).then((res) => {
+      //   if (res?.data?.status == "Success") {
+      //     setTitleDatavalue("Updated Successfully");
+      //     setOpen(true);
+      //   } else {
+      //     setTitleDatavalue("Something went wrong....!");
+      //     setOpen(true);
+      //   }
+      // });
+
     }
+
+   
+  
 
     console.log(ApiData, "ApiData while cancelled");
   };
+
   return (
     <>
       <DepositDailogBox
