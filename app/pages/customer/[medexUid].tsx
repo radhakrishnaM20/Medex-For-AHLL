@@ -353,7 +353,7 @@ export default function MedexUid() {
   }
 
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current);
+    const selectedTab = tabs.find((t: any) => t.current && t.isActive===true);
     switch (selectedTab.name) {
       case TabNames.CUSTOMER_DETAILS:
         console.log(selectedTab.name,"tab Name")
