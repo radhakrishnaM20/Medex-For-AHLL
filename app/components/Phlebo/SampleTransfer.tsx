@@ -64,28 +64,27 @@ export const SampleTransfer = () => {
 
 console.log(singleSample, "transfer samples array")
   const transferSamples = async () => {
-    let body: any = {};
-    // singleSample.map((contest: any) => {
-    //   body.push({
-    //     sampleCollectionItemId: [
-    //       contest?.sampleCollectionItemId
-    //     ]
-    //   });
-    // });
+    let sampleCollectionItemIds : any = []
+    singleSample.map((contest: any) => {
+      sampleCollectionItemIds.push(contest?.sampleCollectionItemId)
+    });
 
-    // console.log("body", body);
+    console.log("body", sampleCollectionItemIds);
 
-    // await phleboservice
-    //   .transferSample(body)
-    //   .then((response: any) => {
-    //     console.log("next response", response);
-    //   })
-    //   .catch((err) => {
-    //     const message = `Error Updating fulfillment status`;
-    //     console.log(message, err);
-    //     // toast.error(message);
-    //   });
+    await phleboservice
+      .transferSample({sampleCollectionItemIds})
+      .then((response: any) => {
+        console.log("next response", response);
+      })
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        console.log(message, err);
+        // toast.error(message);
+      });
+     setSingleSample([]);
   };
+
+  
 
 
 
@@ -122,6 +121,8 @@ console.log(singleSample, "transfer samples array")
             <div>
               <button
                 onClick={labSampleId}
+                // onKeyDown={labSampleId}
+
                 className="bg-transparent hover:bg-blue-500 text-blue-700 font-normal hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1 ml-3"
               >
                 Add
@@ -215,7 +216,7 @@ console.log(singleSample, "transfer samples array")
 
       <div className="">
         <PaginationAndFilter
-          getOrders={getSamples}
+          getOrders={singleSample}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
@@ -330,7 +331,7 @@ console.log(singleSample, "transfer samples array")
                 ) : (
                   <div className="items-center justify-between">
                     <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                      No Data Found
+                      No Samples to transfer
                     </h2>
                   </div>
                 )}
