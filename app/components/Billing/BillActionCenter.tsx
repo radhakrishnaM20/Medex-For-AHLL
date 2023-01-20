@@ -1754,6 +1754,12 @@ const BillActionCenter = ({
     );
   };
   const valueTransferItem = async () => {
+
+    if(!apiSchemaData?.valueTransferInfo?.lineItems?.length){
+      setAlertMessage('Add package for value transfer')
+      setAlertMessageStatus(true)
+      return
+    }
     let tempApiData = { ...ApiData };
     console.log(tempApiData, "api data corporate bill");
     if (
@@ -1800,7 +1806,8 @@ const BillActionCenter = ({
           })
 
           await ordersService.createApprovallog(approvalLogBody).then((res) => {
-            // console.log(res,approvalLogBody, "approval log creation emi")
+            console.log(res,approvalLogBody, "approval log creation emi")
+
             approvalHierarchyId= res?.data?.approvalHierarchyLog
           });
 
@@ -1878,13 +1885,12 @@ const BillActionCenter = ({
           <thead>
             <tr>
                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Id:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
                 
             </tr>
           </thead>
          <tbody>
             <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                 
             </tr>
@@ -1969,30 +1975,6 @@ const BillActionCenter = ({
               </tr>
              </tbody>
           </table>
-          <h5 style="font-size:16px">Approval Information:</h5>
-          <table style="width: 100%;">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                   
-                </tr>
-            </thead>
-            <tbody>
-                          {{#each approvalLogList}}
-  
-                <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                   </tr>
-                            {{/each}}
-                
-            </tbody>
-        </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
            border: none;
@@ -2084,8 +2066,8 @@ const BillActionCenter = ({
         emails: [
           {
             templateId: "email_trigger",
-            // email: approverEmailId,
-            email: 'nitesh.t@hng.co.in',
+            email: approverEmailId,
+            // email: 'nitesh.t@hng.co.in',
             subject: "Corporate Value Transfer Approval Requested",
             templateData: finalTemplateData,
           },
@@ -2230,14 +2212,12 @@ const BillActionCenter = ({
           <thead>
             <tr>
                 <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Id:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
                 
             </tr>
           </thead>
          <tbody>
             <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
                 
             </tr>
           </tbody>
@@ -2259,16 +2239,16 @@ const BillActionCenter = ({
                   </tr>
               </thead>
               <tbody>
-                  {{#each orderInfo.valueTransferLineItems}}
+                  {{#each orderInfo.lineItems}}
                   <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.amountSponsored}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.afterDiscountAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -2288,16 +2268,16 @@ const BillActionCenter = ({
           </tr>
               </thead>
               <tbody>
-                  {{#each orderInfo.lineItems}}
+                  {{#each orderInfo.valueTransferLineItems}}
                   <tr>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.amountSponsored}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.afterDiscountAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -2321,30 +2301,7 @@ const BillActionCenter = ({
               </tr>
              </tbody>
           </table>
-          <h5 style="font-size:16px">Approval Information:</h5>
-          <table style="width: 100%;">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                   
-                </tr>
-            </thead>
-            <tbody>
-                          {{#each approvalLogList}}
-  
-                <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                   </tr>
-                            {{/each}}
-                
-            </tbody>
-        </table>
+        
           <div style="float: right; margin-right:10px; margin-top:20px">
           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
            border: none;
@@ -2405,9 +2362,11 @@ const BillActionCenter = ({
           amountPaid: ApiData?.totalPaidAmount,
           amountDue: ApiData?.customerToPay,
           refundableAmount: ApiData?.refundableAmount,
-          taxAmount:ApiData?.taxAfterDiscount?ApiData?.taxAfterDiscount:0
+          taxAmount:ApiData?.taxAfterDiscount?ApiData?.taxAfterDiscount:ApiData?.taxAmount?ApiData?.taxAmount:0
         },
       };
+      console.log(data,'data passing to email in else')
+      console.log(ApiData,'api data for value transfer')
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any) => {

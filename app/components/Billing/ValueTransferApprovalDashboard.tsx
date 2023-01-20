@@ -60,12 +60,18 @@ function CancellationOrdersDashboard() {
     //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
     // );
 
-    const valueTranferList: any = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.VALUE_TRANSFER).then((res) => {
-      console.log("values transfer approval list", valueTranferList)
-    })
+    const valueTranferList: any = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.VALUE_TRANSFER)
+    // .then((res) => {
+    //   if(res.status=='Success'){
+    //     console.log("values transfer approval list", valueTranferList)
 
-    setOrderDataByFilter(valueTranferList?.data?.ahllOrder);
-    setCancellationInProgress(valueTranferList?.data?.ahllOrder);
+    //   }
+    // })
+
+    console.log(valueTranferList,'value transfer list')
+
+    setOrderDataByFilter(valueTranferList?.data?.approvalList);
+    setCancellationInProgress(valueTranferList?.data?.approvalList);
     setLoading(false);
   };
 
