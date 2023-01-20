@@ -934,6 +934,15 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
     setDocsUrlForVipCustomerType([]);
   }
 
+  const getSalutationsFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.SALUTATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+    
+  };
+
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
@@ -950,9 +959,11 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
       );
       setPayamentPreference(paymentPreference);
 
-      const salutaions = await iamService.getSalutations();
-      setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
+      getSalutationsFromPreference();
+
+      // const salutaions = await iamService.getSalutations();
+      // setSalutionsTitles(salutaions?.data?.salutations);
+      // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -2349,14 +2360,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               id="title"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -2388,14 +2397,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               disabled={disabled}
                               placeholder=""
-                              //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>

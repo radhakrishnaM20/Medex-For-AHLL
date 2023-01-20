@@ -614,56 +614,6 @@ export default function MedexUid() {
                       : null
 
                 }
-                {/* <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
-                    <img
-                    className="h-8 pr-4 w-auto px-1"
-                    src="/customerType/international.png"
-                    alt="AHLL"
-                  /> 
-                  : null
-                  }
-                </div> */}
-                <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ?
-                      <img
-                        className="h-8  w-auto"
-                        src="/customerType/domestic.png"
-                        alt="AHLL"
-                      />
-                      : (medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ?
-                        <img
-                          className="h-8 w-auto px-1"
-                          src="/customerType/international.png"
-                          alt="AHLL"
-                        />
-                        : null)
-                  }
-                </div>
-                {
-                  medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ?
-                    <img
-                      className="h-8 w-auto mr-8"
-                      src="/customerType/mlc.png"
-                      alt="AHLL"
-                    />
-
-                    :
-                    ""
-                }
-                <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
-                      <img
-                        className="h-8 w-auto mr-8"
-                        src="/customerType/vip.png"
-                        alt="AHLL"
-                      />
-                      : null
-                  }
-                </div>
               </div>
 
             </div>
