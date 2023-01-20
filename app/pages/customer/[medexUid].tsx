@@ -79,12 +79,12 @@ export default function MedexUid() {
 
   // Tabs
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true,isActive:false },
-    { name: TabNames.ORDERS, href: "#", current: false,isActive:false },
-    { name: TabNames.DEPOSITS, href: "#", current: false,isActive:false },
+    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true, isActive: false },
+    { name: TabNames.ORDERS, href: "#", current: false, isActive: false },
+    { name: TabNames.DEPOSITS, href: "#", current: false, isActive: false },
     // { name: TabNames.Wallet, href: '#', current: false },
-    { name: TabNames.Appointments, href: "#", current: false,isActive:false },
-    { name: TabNames.Reports, href: "#", current: false,isActive:false },
+    { name: TabNames.Appointments, href: "#", current: false, isActive: false },
+    { name: TabNames.Reports, href: "#", current: false, isActive: false },
   ]);
 
   const [medexUser, setMedexUser] = useState<any>();
@@ -307,35 +307,50 @@ export default function MedexUid() {
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
     setTabsPreference(getScopes?.preferenceInfo.tabs)
     console.log(tabsFromPreference, `getTabsFromPreference`);
-    for(let i=0;i<tabsFromPreference?.length;i++){
-      switch(tabsFromPreference[i]){
-        case "customer_details":{
-          tabs?.map((chkTabs:any)=>{
-            chkTabs?.name===TabNames?.CUSTOMER_DETAILS?chkTabs.isActive=true:chkTabs.isActive=false
-          })
-        }
-        case "orders":{
-          tabs?.map((chkTabs:any)=>{
-            chkTabs?.name===TabNames?.ORDERS?chkTabs.isActive=true:chkTabs.isActive=false
-          })
-        }
-        case "deposits":{
-          tabs?.map((chkTabs:any)=>{
-            chkTabs?.name===TabNames?.DEPOSITS?chkTabs.isActive=true:chkTabs.isActive=false
-          })
-        }
-        case "appointments":{
-          tabs?.map((chkTabs:any)=>{
-            chkTabs?.name===TabNames?.Appointments?chkTabs.isActive=true:chkTabs.isActive=false
-          })
-        }
-        case "reports":{
-          tabs?.map((chkTabs:any)=>{
-            chkTabs?.name===TabNames?.Reports?chkTabs.isActive=true:chkTabs.isActive=false
-          })
+
+    tabs?.map((chkTabs: any) => {
+      for (let i = 0; i < tabsFromPreference?.length; i++) {
+        switch (tabsFromPreference[i]) {
+          case "customer_details" : {
+            if(chkTabs?.name === TabNames?.CUSTOMER_DETAILS){
+              chkTabs.isActive = true
+              console.log(chkTabs, true, "getTabsFromPreference2");
+              break;
+            }
+            
+          }
+          case "orders" : {
+            if(chkTabs?.name === TabNames?.ORDERS){
+              chkTabs.isActive = true
+              break;
+            }
+            
+          }
+          case "deposits" : {
+            if(chkTabs?.name === TabNames?.DEPOSITS){
+              chkTabs.isActive = true
+              break;
+            }
+          }
+          case "appointments" : {
+            if(chkTabs?.name === TabNames?.Appointments){
+              chkTabs.isActive = true
+              break;
+            }
+          }
+          case "reports" : {
+            if(chkTabs?.name === TabNames?.Reports){
+              chkTabs.isActive = true
+              break;
+            }
+          }
         }
       }
-    }
+    })
+    setTabs([...tabs]);
+    console.log(tabsFromPreference, tabs, "getTabsFromPreference1")
+
+
   };
 
   // const getPatientDeathButtonsFromPreference = async () => {
@@ -353,10 +368,9 @@ export default function MedexUid() {
   }
 
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current && t.isActive===true);
-    switch (selectedTab.name) {
+    const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
+    switch (selectedTab?.name) {
       case TabNames.CUSTOMER_DETAILS:
-        console.log(selectedTab.name,"tab Name")
         return (
           <div className="p-2 grid grid-cols-4 h-full">
             <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4">
@@ -701,34 +715,34 @@ export default function MedexUid() {
                     }
                     {
                       patientActionButtonTypes?.add_member === butons ?
-                          <button
-                            type="button"
-                            onClick={() =>
-                              router.push({
-                                pathname: `/Registrations/patientDeath`,
-                                query: {
-                                  medexUid: medexUID,
-                                },
-                              })
-                            }
-                            className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push({
+                              pathname: `/Registrations/patientDeath`,
+                              query: {
+                                medexUid: medexUID,
+                              },
+                            })
+                          }
+                          className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 ml-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 ml-2"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
-                          </button> : ""
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
+                        </button> : ""
                     }
 
                   </div>
