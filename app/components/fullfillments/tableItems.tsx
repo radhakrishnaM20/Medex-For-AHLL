@@ -332,7 +332,7 @@ const TableList = ({
                                                 <td
                                                     className="px-2 py-4 whitespace-nowrap text-sm text-gray-500"
                                                 >
-                                                    {items?.itemInfo?.group?.groupId}
+                                                    {items?.itemInfo?.group?.groupName}
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     <span

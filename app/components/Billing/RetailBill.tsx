@@ -1590,7 +1590,7 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-  
+
 
   useEffect(() => {
     getData();
@@ -1822,6 +1822,11 @@ useEffect(()=>{
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     setApiSchemaData(apiSchemaData);
     updateHandler();
+
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+    //   console.log("discounts approval res approved", res )
+    // })
+
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
@@ -1841,23 +1846,20 @@ useEffect(()=>{
         (item.discount = 0);
     });
     setApiSchemaData(tempApiSchemaData);
+
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+    //   console.log("discounts approval res rejected", res )
+    // })
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
   };
-  console.log(tableItemData, "adasdasdasd");
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    console.log(
-      items?.sku?.skuType,
-      items?.skuType,
-      `consultationData?.sku?.skuType`
-    );
-
     // localStorage.setItem("items", items);
     // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
     //   setOpenConsultation(true);
