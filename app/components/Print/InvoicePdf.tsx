@@ -406,7 +406,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   {" "}
                   {invoiceData?.referralInfo?.referrerType == "Doctor"
                     ? invoiceData?.referralInfo?.referrerName
-                    : "--"}
+                    : "Self"}
                 </div>
                 <div className="text-s font-serif">
                   {invoiceData?.facilityInfo?.facilityName
@@ -628,7 +628,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
              
             <div>
               <div className="flex">
-              {ApiData?.payments ?
+              {ApiData?.payments || invoiceData?.payments ?
               <>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
                   Payments
@@ -645,7 +645,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </>
                  : null}
               </div>
-              {ApiData?.payments ?
+              {ApiData?.payments || invoiceData?.payments ?
               <>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
@@ -689,12 +689,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       Total Discount
                     </div>
                       )}
-                       {ApiData?.payments  ? (
+                       {ApiData?.payments || invoiceData?.payments  ? (
                     <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
                       ): null}
-                      {ApiData?.payments ?  (
+                      {ApiData?.payments || invoiceData?.payments ?  (
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
@@ -712,12 +712,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
-                    {ApiData?.payments ? (
+                    {ApiData?.payments || invoiceData?.payments ? (
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
                       ): null}
-                      {ApiData?.payments ? (
+                      {ApiData?.payments || invoiceData?.payments ? (
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
@@ -729,8 +729,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
-                 
-                      {ApiData?.payments ?(
+                 {console.log(ApiData,invoiceData,'data for rederint')}
+                      {ApiData?.payments || invoiceData?.payments ?(
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
@@ -741,12 +741,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
                       ): null}
-                      {ApiData?.payments ?
+                      {ApiData?.payments || invoiceData?.payments ?
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
                        : null }
-                    {ApiData?.payments ?
+                    {ApiData?.payments  || invoiceData?.payments?
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
@@ -774,7 +774,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 {inWords(localTotalPaidAmount)}
               </span>}
              
-              
+              {console.log(ApiData,'api data in prits')}
               
             </div>
             <div className="text-s font-serif">

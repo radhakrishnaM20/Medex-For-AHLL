@@ -69,10 +69,11 @@ const BillAddItem = ({
   const [limit, setLimit] = useState(8);
   const [loading, setLoading] = useState(false);
   console.log(serviceGroup, serviceSubGroup, "group detaisl");
+
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
-      e.target.options[e.target.options.selectedIndex].text;
+      e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
     setServiceGroup(cardTypeText);
 
     setServiceSubGroups1([]);
@@ -87,7 +88,7 @@ const BillAddItem = ({
 
     let tempItemsFromRateCard: any = [];
     itemsFromRateCard?.map((item: any) => {
-      if (cardTypeText == item?.sku?.skuGroup?.skuGroupName) {
+      if (cardTypeText == item?.sku?.skuGroup?.skuGroupId) {
         tempItemsFromRateCard.push(item);
       } else if (cardTypeText == "Select All") {
         tempItemsFromRateCard = itemsFromRateCard;
@@ -231,9 +232,18 @@ const BillAddItem = ({
       const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
         (res: any) => {
           console.log(res, "rs data for mapping");
-          const data = res.skuGroups?.map(
-            (groups: any) => groups?.skuGroupName
-          );
+          // const data = res.skuGroups?.map(
+          //   (groups: any) => groups?.skuGroupName
+          // );
+          const serviceItems: any = [];
+          res.skuGroups?.map((groups: any) => {
+            let schema = {
+              skuGroupName: groups?.skuGroupName,
+              skuGroupId: groups?.skuGroupId
+            }
+            serviceItems.push(schema);
+          });
+          const data = serviceItems;
           return data;
         }
       );
@@ -320,7 +330,7 @@ const BillAddItem = ({
           return;
         }
         const tempItems = itemsFromRateCard.map((item: any) => {
-          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
+          if (item?.sku?.skuGroup?.skuGroupName == serviceGroup) {
             return item;
           }
         });
@@ -398,7 +408,7 @@ const BillAddItem = ({
 
 
   const addItemToItemList = async (items: any) => {
-    console.log(items,orderType, "customItem-orderType");
+    console.log(items, orderType, "customItem-orderType");
     if (orderType === MedexOrderType?.RETAIL) {
       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
       const skuSchema = {
@@ -581,11 +591,11 @@ const BillAddItem = ({
                 <option selected defaultValue="" hidden>
                   Select Group
                 </option>
-                <option>Select All</option>
+                <option value="">Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
                   serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
+                    return <option key={res?.skuGroupId} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                   })
                   : ""}
               </select>

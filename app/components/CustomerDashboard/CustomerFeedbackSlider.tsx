@@ -195,8 +195,14 @@ export default function CustomerFeedbackSlider({
                                     checked={options?.isChecked}
                                   />
                                 </div>
+                                <img
+                                    className="h-6 w-auto px-1 ml-2"
+                                    src={options.src}
+                                    alt="AHLL"
+                                  />
 
-                                <div className="ml-3 text-l">
+                                <div className="ml-1 text-l">
+                                  
                                   <label
                                     htmlFor="greedy"
                                     className="font-medium text-gray-700"
@@ -204,11 +210,6 @@ export default function CustomerFeedbackSlider({
                                     {options.title}
                                   </label>
                                 </div>
-                                <img
-                                  className="h-6 w-auto px-1 ml-2"
-                                  src={options.src}
-                                  alt="AHLL"
-                                />
                               </div>
                             ))}
                           </div>

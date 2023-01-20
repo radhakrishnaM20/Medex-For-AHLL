@@ -415,26 +415,16 @@ const CustomItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Package Name
+                        PACKAGE NAME
                       </th>
                     ) : null}
-
-                    {/* {ApiData?.orderType === MedexOrderType.CUSTOM ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        Item Name
-                      </th>
-                    ) : null} */}
-
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        ITEM Details
+                        ITEM DETAILS
                       </th>
                     )}
 
@@ -443,21 +433,21 @@ const CustomItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Rate Card
+                        RATE CARD
                       </th>
                     ) : null}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      Item Status
+                      ITEM STATUS
                     </th>
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Maximum UnitPrice
+                        MAXIMUM UNITPRICE
                       </th>
                     ) : null}
 
@@ -486,14 +476,14 @@ const CustomItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      Gross VALUE
+                      GROSS VALUE
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Discounted Gross Value
+                        DISCOUNTED GROSS VALUE
                       </th>
                     ) : null}
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? null : (
@@ -511,7 +501,7 @@ const CustomItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Sponsored Amount (Percent)
+                        SPONSORED AMOUNT (%)
                       </th>
                     ) : null}
 
@@ -531,7 +521,7 @@ const CustomItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        To Pay
+                        TO PAY
                       </th>
                     ) : null}
 
@@ -541,7 +531,7 @@ const CustomItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Actions
+                        ACTIONS
                       </th>
                     )}
                     <th></th>
