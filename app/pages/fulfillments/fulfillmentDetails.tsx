@@ -182,7 +182,7 @@ const FulfillmentDetails = () => {
                         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
                             <span>Fulfillment Id</span>
                             <div className="sm:col-span-2">
-                                <span>{fulfillment?.fulfillmentId ? fulfillment?.fulfillmentId : "--"}</span>
+                                <span>{fulfillment?.fulfillmentDisplayId ? fulfillment?.fulfillmentDisplayId : "--"}</span>
                             </div>
                             <span>Fulfillment Status</span>
                             <div className="sm:mt-0 sm:col-span-2">
@@ -202,7 +202,7 @@ const FulfillmentDetails = () => {
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
                                 <span>Order Id</span>
                                 <div className="sm:col-span-2">
-                                    <span>{fulfillment.orderInfo?.orderId ? fulfillment.orderInfo?.orderId : "--"}</span>
+                                    <span>{fulfillment.orderInfo?.orderDisplayId ? fulfillment.orderInfo?.orderDisplayId : "--"}</span>
                                 </div>
                                 <span>Order Closed At</span>
                                 <div className="sm:mt-0 sm:col-span-2">

@@ -15,7 +15,7 @@ import { toast } from "react-toastify";
 
 
 const TableList = ({
-    fulfillmentData,orderData,orderId
+    fulfillmentData, orderData, orderId
 }: any) => {
     // const [showTrackingModal, setShowTrackingModal] = useState(false);
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -24,7 +24,7 @@ const TableList = ({
     const [openConsultation, setOpenConsultation] = useState(false);
     const [consultationData, setConsultationData] = useState<any>({});
     const [titleDataValue, setTitleDatavalue] = useState("");
-    const [showDialog,setShowDialog] = useState(false)
+    const [showDialog, setShowDialog] = useState(false)
     const [open, setOpen] = useState(false);
 
     const [fulfillment, setFulfillment] = useState("")
@@ -35,7 +35,7 @@ const TableList = ({
     const showSlider = (e: any) => {
         setShow(true);
     };
-   
+
     const ViewOrder = () => {
         fulfillmentService.getFulfillmentDetails(fulfillment?.fulfillmentId).then((response: any) => {
             setFulfillment(response?.data?.fulfillment ?? {})
@@ -51,7 +51,7 @@ const TableList = ({
             subStatus
         }
         setSubStatus('')
-        console.log(fulfillment?.fulfillmentId,`next response`)
+        console.log(fulfillment?.fulfillmentId, `next response`)
         fulfillmentService.updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
             .then((response: any) => {
                 console.log('next response', response)
@@ -64,8 +64,8 @@ const TableList = ({
                 console.log(message, err);
                 toast.error(message);
             })
-       setOpen(false)
-       // location.reload()
+        setOpen(false)
+        // location.reload()
     }
     // const openItemDetails = () => { 
     //     if (viewPackage == false) {
@@ -75,7 +75,7 @@ const TableList = ({
     //     else setViewPackage(false)
     // }
     const openDailog = (items: any) => {
-         setOpen(true)
+        setOpen(true)
         console.log(items)
         setFulfillment(items)
     }
@@ -159,8 +159,19 @@ const TableList = ({
 
             <div className="pl-4 pb-2 text-lg">
                 Fulfillment:
+                <button
+                  type="submit"
+                  onClick={(e) => orderData(orderId)}
+                  className={
+                     "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  }
+                >
+                  Reload
+                </button>
+
+               
             </div>
-          
+
             <div className="flex flex-col border max-h-auto  overflow-hidden p-4 mb-4">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -290,8 +301,8 @@ const TableList = ({
                                                 </td>
                                                 <td className="px-2 py-4  text-sm text-gray-500">
                                                     {items?.itemInfo?.itemName}
-                                                    {((items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT )||  (items?.itemInfo?.itemType === Sku_Type.CONSULTATION &&items?.orderInfo?.orderType === MedexOrderType.RETAIL))&& 
-                                                    (!items?.itemInfo?.careProviderInfo) ?
+                                                    {((items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT) || (items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.RETAIL)) &&
+                                                        (!items?.itemInfo?.careProviderInfo) ?
                                                         <div>
                                                             <button onClick={(e) => {
                                                                 setOpenConsultation(true);
@@ -303,7 +314,7 @@ const TableList = ({
                                                             </button>
                                                         </div>
                                                         :
-                                                        items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT ||items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.RETAIL ?
+                                                        items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.CORPORATE_AGREEMENT || items?.itemInfo?.itemType === Sku_Type.CONSULTATION && items?.orderInfo?.orderType === MedexOrderType.RETAIL ?
 
                                                             <div>
 
@@ -321,7 +332,7 @@ const TableList = ({
                                                 <td
                                                     className="px-2 py-4 whitespace-nowrap text-sm text-gray-500"
                                                 >
-                                                    {items?.itemInfo?.group?.groupId}
+                                                    {items?.itemInfo?.group?.groupName}
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     <span
@@ -506,11 +517,11 @@ const TableList = ({
                                     </div>
                                     <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                         <button
-                                               disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : fulfillment?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
+                                            disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : fulfillment?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
                                             type="submit"
                                             className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                         onClick={UpdateOrder}
-                                        >   
+                                            onClick={UpdateOrder}
+                                        >
                                             Update
                                         </button>
 

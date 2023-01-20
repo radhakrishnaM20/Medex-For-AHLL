@@ -23,6 +23,9 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
+  static DISCOUNT_PENDING="Discount_In_Progress";
+  static DEPOSITED="deposited"
+  static CONVERTED="converted"
 }
 
 export class ApprovalType {
@@ -31,6 +34,7 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval'
+  static DISCRETIONARY_DISCOUNT='discretionary_10_approval'
   static VALUE_TRANSFER = 'value_transfer'
 }
 
@@ -94,11 +98,13 @@ export class DiscountApplyingAs {
   static Referral = "REFERAL_DISCOUNT";
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+  static DiscretionaryDiscount='DISCRETIONARY_DISCOUNT'
 }
 
 export class ValueTransferItemStatus{
   static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
   static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+  static VALUE_TRANSFER_REJECTED='VALUE_TRANSFER_REJECTED'
 }
 
 export class DiscountStatus {
@@ -162,6 +168,33 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
     case MedexOrderStatus.REJECTED:
       return "Rejected";
       case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
-      return "VT Approval In Progress";
+      return "Pending Approval";
+      case MedexOrderStatus.DISCOUNT_PENDING:
+      return "Discount In Progress";
+      case MedexOrderStatus.DEPOSITED:
+      return "Deposited";
+      case MedexOrderStatus.CONVERTED:
+      return "Converted";
+  }
+}
+export class patientActionButtonTypes {
+  static edit = "edit";
+  static deactivate = "deactivate";
+  static add_member = "add_member";
+  static tag_family = "tag_family";
+}
+
+export function patientActionButtonTitles(type: patientActionButtonTypes) {
+  switch (type) {
+    case "edit":
+      return "Edit";
+    case "deactivate":
+      return "DeActivate";
+    case "add_member":
+      return "Add Member";
+    case "tag_family":
+      return "Tag Family";
+    case "":
+      return "Create lead";
   }
 }

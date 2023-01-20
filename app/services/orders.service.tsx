@@ -200,11 +200,10 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
     });
   }
-  valueTransfer(facilityId :any,orderId: any , data:any) {
+  valueTransfer(orderId: any,emailId:any,approvalStatus:any ) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${facilityId}/${orderId}`,
-      data
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${orderId}/${emailId}/${approvalStatus}`
     });
   }
  
@@ -234,6 +233,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.emails.triggerApprovalEmail}`,
       data
     });
+  }
+
+  updateApproval(approvalHierarchyId:any, emailId:any, status:any ){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
+    })
   }
 
   cashRestrictByPatientId(patientId: any) {

@@ -225,7 +225,7 @@ export const SearchCommandPalette = ({
                                       className={({ active }) =>
                                         classNames(
                                           "flex cursor-default select-none items-center rounded-md p-2",
-                                          active && "bg-gray-100 text-gray-900"
+                                          active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                         )
                                       }
                                     >
@@ -435,7 +435,7 @@ export const SearchCommandPalette = ({
                           </div>
 
                           {activeOption && (
-                            <div className="hidden h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                            <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
                                   src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
@@ -549,7 +549,7 @@ export const SearchCommandPalette = ({
 
                                 <button
                                   type="button"
-                                  className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                  className="mt-2 ml-10 w-64 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                   onClick={(e) => {
                                     setPatientJSONData(activeOption?.uhid);
                                     setShow(false);
