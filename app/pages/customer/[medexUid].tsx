@@ -103,7 +103,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
-  
+
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   //******Get Corporate Data API**********//
 
@@ -252,7 +252,7 @@ export default function MedexUid() {
           "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-    
+
       if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
         Router.push(
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
@@ -309,33 +309,33 @@ export default function MedexUid() {
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
         switch (tabsFromPreference[i]) {
-          case "customer_details" : {
-            if(chkTabs?.name === TabNames?.CUSTOMER_DETAILS){
+          case "customer_details": {
+            if (chkTabs?.name === TabNames?.CUSTOMER_DETAILS) {
               chkTabs.isActive = true
               // console.log(chkTabs, true, "getTabsFromPreference2");
               break;
             }
           }
-          case "orders" : {
-            if(chkTabs?.name === TabNames?.ORDERS){
+          case "orders": {
+            if (chkTabs?.name === TabNames?.ORDERS) {
               chkTabs.isActive = true
               break;
             }
           }
-          case "deposits" : {
-            if(chkTabs?.name === TabNames?.DEPOSITS){
+          case "deposits": {
+            if (chkTabs?.name === TabNames?.DEPOSITS) {
               chkTabs.isActive = true
               break;
             }
           }
-          case "appointments" : {
-            if(chkTabs?.name === TabNames?.Appointments){
+          case "appointments": {
+            if (chkTabs?.name === TabNames?.Appointments) {
               chkTabs.isActive = true
               break;
             }
           }
-          case "reports" : {
-            if(chkTabs?.name === TabNames?.Reports){
+          case "reports": {
+            if (chkTabs?.name === TabNames?.Reports) {
               chkTabs.isActive = true
               break;
             }
@@ -375,7 +375,7 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {FName + " " + LName}
+                      {FName + " " + (MName ? MName : "") + " " + LName}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -601,6 +601,54 @@ export default function MedexUid() {
                       src="/customerType/mlc.png"
                       alt="AHLL"
                     />
+                    :
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
+                      <div className="flex-shrink-0 flex items-center">
+                        <img
+                          className="h-8 w-auto mr-8"
+                          src="/customerType/vip.png"
+                          alt="AHLL"
+                        />
+                      </div>
+
+                      : null
+
+                }
+                {/* <div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ? 
+                    <img
+                    className="h-8 pr-4 w-auto px-1"
+                    src="/customerType/international.png"
+                    alt="AHLL"
+                  /> 
+                  : null
+                  }
+                </div> */}
+                <div>
+                  {
+                    medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ?
+                      <img
+                        className="h-8  w-auto"
+                        src="/customerType/domestic.png"
+                        alt="AHLL"
+                      />
+                      : (medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ?
+                        <img
+                          className="h-8 w-auto px-1"
+                          src="/customerType/international.png"
+                          alt="AHLL"
+                        />
+                        : null)
+                  }
+                </div>
+                {
+                  medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ?
+                    <img
+                      className="h-8 w-auto mr-8"
+                      src="/customerType/mlc.png"
+                      alt="AHLL"
+                    />
 
                     :
                     ""
@@ -609,7 +657,7 @@ export default function MedexUid() {
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
                       <img
-                        className="h-8 w-auto px-1"
+                        className="h-8 w-auto mr-8"
                         src="/customerType/vip.png"
                         alt="AHLL"
                       />
@@ -632,7 +680,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} | {dobInEpochToAge(Dob)} yrs
+                {Gender} | {dobInEpochToAge(Dob)} yrs { }
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">

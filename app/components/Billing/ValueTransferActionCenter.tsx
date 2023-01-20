@@ -1,6 +1,7 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
 import {
+  ApprovalStatus,
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
@@ -75,40 +76,37 @@ const ValueTransferCancelAction = ({
     : 0;
 
   const rejectValueTransfer = async () => {
-    
-    setShowRejectModal(true);
+
+    const emailIdOfApprover=loggedInUser.email
+    const valueTransferApprovalStatus=ApprovalStatus.REJECTED
+
+    await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
+      (res) => {
+        if (res?.data?.status == "Success") {
+       
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          Router.push(`/cancellation/cancellationDashboard`);        
+        } else {
+          setTitleDatavalue("Something went wrong....!");
+          setOpen(true);
+        }
+      }
+    );
+
+    // setShowRejectModal(true);
   };
 
 
 
 
   const approveValueTransfer = async () => {
+    const emailIdOfApprover=loggedInUser.email
+    const valueTransferApprovalStatus=ApprovalStatus.APPROVED
 
-    let valueTransferApiData = {...ApiData};
-
-   const getLineItemsForValueTransfer= valueTransferApiData?.lineItems?.map((items:any)=>{
-      if(items.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
-       let valueTransferItem=  valueTransferApiData?.valueTransferInfo?.lineItems[0]
-       valueTransferItem.valueTransfer=ValueTransferItemStatus.VALUE_TRANSFERRED
-       return valueTransferItem
-      }else{
-        return items
-      }
-    })
-    
-    console.log(valueTransferApiData, "valueTransferApiData");
-    valueTransferApiData.status = MedexOrderStatus.CLOSED;
-    valueTransferApiData.lineItems = getLineItemsForValueTransfer
-    delete valueTransferApiData.orderId;
-    delete valueTransferApiData.orderDisplayId
-    delete valueTransferApiData.valueTransferInfo
-    valueTransferApiData.valueTransferOrderId=ApiData?.orderId
-
-    delete ApiData.valueTransferInfo;
-    console.log(valueTransferApiData,'valueTransferApiData passing to api')
     // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
 
-    await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId).then(
+    await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
       (res) => {
         if (res?.data?.status == "Success") {
        
