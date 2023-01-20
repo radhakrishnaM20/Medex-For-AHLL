@@ -578,7 +578,7 @@ const Mainbody = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.customerInfo?.fullName}
                     </td>
-                    <td className="px-6  py-4 text-left text-sm text-gray-500">
+                    <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                       {item?.itemInfo?.itemName}
                     </td>
                     <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">

@@ -148,7 +148,7 @@ function DepositDashboard() {
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.depositDisplayId}
                             </td>
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.itemName}
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
