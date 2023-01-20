@@ -47,7 +47,7 @@ export const CancellationDepositsDashboard = () => {
   };
 
   useEffect(() => {
-    getDepositsData();
+    getDepositsData(); 
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
