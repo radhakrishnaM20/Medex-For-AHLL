@@ -178,7 +178,7 @@ export const SearchCommandPalette = ({
                           hold
                           className="flex divide-x divide-gray-100 justify-center"
                         >
-                          <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                          <div className="">
                             <div
                               className={classNames(
                                 "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
@@ -232,39 +232,6 @@ export const SearchCommandPalette = ({
                               </div>
                             </div>
 
-                            {usersData?.length ? (
-                              <div className="min-w-10 px-14">
-                                {/* <div>
-                                <div
-                                  className="flex items-center justify-center "
-                                  style={{ minHeight: "55px" }}
-                                ></div>
-                              </div> */}
-                                <button
-                                  type="button"
-                                  onClick={addnewpatient}
-                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                >
-                                  <svg
-                                    className="-ml-1 mr-2 h-5 w-5"
-                                    x-description="Heroicon name: solid/plus"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>
-                                  Register New Customer
-                                </button>
-                              </div>
-                            ) : (
-                              ""
-                            )}
 
                             {dataFound === false &&
                               usersData.length == 0 &&
@@ -272,8 +239,23 @@ export const SearchCommandPalette = ({
                               <div>
                                 <div className="bg-white px-2 rounded-lg mb-5 ">
                                   <div className="text-center">
-                                    No Details Found With Given Search Data
+                                    No Details Found With Given Search Criteria
                                     <div className="mt-6">
+                                  {
+                                    familyTag?
+                                    <select
+                                    className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                  >
+                                   <option >Related as</option>
+                                        <option value="Father">Father</option>
+                                        <option value="Mother">Mother</option>
+                                        <option value="Brother">Brother</option>
+                                        <option value="Son">Son</option>
+                                        <option value="Daughter">Daughter</option>
+                                        <option value="Sister">Sister</option>
+                                        <option value="Spouse">Spouse</option>
+                                  </select>:null
+                                  }
                                       <button
                                         type="button"
                                         onClick={addnewpatient}
@@ -402,11 +384,7 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={(e) => {
-                                      setPatientJSONData(activeOption?.uhid);
-                                      setShow(false);
-                                      setUsersData([]);
-                                    }}
+                                    onClick={addnewpatient}
                                   >
                                     Tag Family
                                   </button> : null
