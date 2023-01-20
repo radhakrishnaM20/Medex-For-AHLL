@@ -12,7 +12,7 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
-import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
@@ -30,6 +30,7 @@ import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
+import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -934,6 +935,17 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
     setDocsUrlForVipCustomerType([]);
   }
 
+  useEffect(()=> {
+    // const ageFromDOB = getAge(schemaData?.appUserInfo?.dob);
+    // schemaData.appUserInfo.age = ageFromDOB?.years;
+    // schemaData.appUserInfo.ageDay = ageFromDOB?.days;
+    // schemaData.appUserInfo.ageMonth = ageFromDOB?.months;
+    // schemaData.appUserInfo.ageYear = ageFromDOB?.years;
+
+    // setAgeDay(ageFromDOB?.years);
+    getAge(schemaData?.appUserInfo?.dob);
+  },[])
+
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
@@ -1001,6 +1013,14 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
+    // const ageFromDOB = getAge(patient?.appUserInfo?.dob);
+    // patient.appUserInfo.age = ageFromDOB?.years;
+    // patient.appUserInfo.ageDay = ageFromDOB?.days;
+    // patient.appUserInfo.ageMonth = ageFromDOB?.months;
+    // patient.appUserInfo.ageYear = ageFromDOB?.years;
+
+    // setAgeDay(ageFromDOB?.years);
+    
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -1040,6 +1060,8 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
     const schemaData = patient;
     console.log(schemaData,'schemaData in edit')
     if (router?.query?.prismUHId) {
+      let dob = dateNewr(schemaData?.appUserInfo?.dobInEpoch)
+      getAge(dob)
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -1056,9 +1078,10 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      setAgeDay(schemaData?.appUserInfo?.ageDay);      
-      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      setAgeYear(schemaData?.appUserInfo?.ageYear);
+      console.log(schemaData?.appUserInfo?.dob,'schemaData?.appUserInfo?.dob')
+      // setAgeDay(schemaData?.appUserInfo?.ageDay);      
+      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
@@ -1441,7 +1464,44 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
 //   }  
 // } 
 
+
+
+const getAgeFromDOB = (dob: any) => {
+  var currentDate = new Date(dob);
+    var diffYears = currentDate.getFullYear();
+    var diffMonths = currentDate.getMonth();
+    var diffDays = currentDate.getDate();
+    var now = new Date();
+    var currentYear = now.getFullYear();
+    var currentMonth = now.getMonth();
+    var currentDay = now.getDate();
+    let yearAge = currentYear - diffYears;
+    if (currentMonth >= diffMonths)
+
+      var monthAge = currentMonth - diffMonths;
+    else {
+      yearAge--;
+      var monthAge = 12 + currentMonth - diffMonths;
+    }
+    if (currentDay >= diffDays)
+      var dateAge = currentDay - diffDays;
+    else {
+      monthAge--;
+      var dateAge = 31 + currentDay - diffDays;
+
+      if (monthAge < 0) {
+        yearAge--;
+      }
+    }
+    return {
+      years: yearAge,
+      months: monthAge,
+      days: dateAge
+    };
+}
+
 const getAge = (dob: any) => {
+  console.log(dob,'dob from edit')
   var currentDate = new Date(dob);
 
   if (dob == null || dob == '') {
@@ -1492,7 +1552,7 @@ const getAge = (dob: any) => {
     if (yearAge > 3) {
       setIsThreeYearsOlder(true);
       setAgeDay(dateAge);
-      setAgeMonth(monthAge);
+      setAgeMonth(dateAge);
       setAgeYear(yearAge);
     } else {
       setIsThreeYearsOlder(false);
@@ -1505,7 +1565,12 @@ const getAge = (dob: any) => {
       console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
       setAgeMonth(monthAge);
       setAgeYear(0);
-      return;
+      console.log( yearAge,
+         monthAge,
+         dateAge,'get age result')
+      return {years: yearAge,
+        months: monthAge,
+        days: dateAge};
     }
 
   }
@@ -3275,6 +3340,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
+                                  disabled={disabled}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -3451,7 +3517,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                    
                                     name="age"
                                     placeholder="Age in Years"
-                                    // disabled={disabled}
+                                    disabled={disabled}
                                     id="age"
                                     className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     onChange={(e) => calculateDOBByYear(e)}
@@ -3491,6 +3557,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       name="age"
                                       placeholder="Age in Months"
+                                      disabled={disabled}
                                       onChange={(e) => calculateDOBByMonth(e)}
                                       id="age"
                                       className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3533,7 +3600,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       name="age"
                                       placeholder="Age in Days"
-                                      // disabled
+                                      disabled={disabled}
                                       onChange={(e) => calculateDOBByDay(e)}
                                       id="age"
                                       className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3586,7 +3653,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     type="text"
                                     name="age"
                                     placeholder="Age is years"
-                                    // disabled={disabled}
+                                    disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
                                       setAgeYear(e.target.value),
@@ -3628,6 +3695,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
+                                      disabled={disabled}
                                       onChange={(e: any) => {
                                         setAgeMonth(e.target.value),
                                           calculateDOBByMonth(e);
@@ -3671,6 +3739,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
+                                      disabled={disabled}
                                       name="age"
                                       placeholder="Age in Days"
                                       onChange={(e: any) => {
@@ -3766,6 +3835,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      disabled={disabled}
                                       placeholder="Age in Months"
                                       onChange={(e: any) => {
                                         setAgeMonth(e.target.value),
@@ -3811,6 +3881,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      disabled={disabled}
                                       placeholder="Age in Days"
                                       onChange={(e: any) => {
                                         setAgeDay(e.target.value),
