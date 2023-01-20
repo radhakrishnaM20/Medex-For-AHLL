@@ -2077,7 +2077,6 @@ const BillActionCenter = ({
       var template: any = Handlebars.compile(valueTransferSource);
       let finalTemplateData: any = template(data);
 
-      alert('calling in this func')
 
       console.log(finalTemplateData, data, "checkkk6754");
 
