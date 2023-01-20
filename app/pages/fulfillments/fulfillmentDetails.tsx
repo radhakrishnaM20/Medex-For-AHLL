@@ -183,7 +183,7 @@ const FulfillmentDetails = () => {
           </button>
         </div>
       </div>
-      <div className="bg-white px-4 py-4 border-b m-6 border-gray-200 sm:px-6 rounded-lg shadow-md max-h-[40 rem] overflow-y-auto">
+     <div className="bg-white -mt-4 px-4 py-4 border-b border-gray-200 sm:px-6 rounded-lg shadow-md max-h-[47rem] overflow-y-auto">
         {fulfillment ? (
           <div className="space-y-2 mb-4">
             <div className="text-lg leading-6 font-bold text-gray-900 mb-6">
@@ -454,6 +454,18 @@ const FulfillmentDetails = () => {
                   ? fulfillment?.customerInfo?.email
                   : "--"}
               </div>
+              <div className="font-semibold text-md text-gray-500">Date-Of-Birth</div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.customerInfo?.dobInEpoch ? moment.unix(fulfillment?.customerInfo?.dobInEpoch).format('DD-MM-YYYY') : "--"}
+              </div>
+              <div className="font-semibold text-md text-gray-500">Gender</div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.customerInfo?.gender ? fulfillment?.customerInfo?.gender : "--"}
+              </div>
+              <div className="font-semibold text-md text-gray-500">Address</div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.customerInfo?.address ? fulfillment?.customerInfo?.address : "--"}
+              </div>
             </div>
           </div>
         </div>
@@ -463,7 +475,7 @@ const FulfillmentDetails = () => {
             <h3 className="text-lg leading-6 font-bold text-gray-900 mt-4">
               Facility Details
             </h3>
-            <div className="grid grid-cols-4 gap-4 mt-4 mb-4">
+            <div className="grid grid-cols-4 gap-4 mt-4 mb-2">
               <div className="font-semibold text-md text-gray-500">
                 Facility Name
               </div>
