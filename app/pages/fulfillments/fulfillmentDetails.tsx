@@ -162,9 +162,9 @@ const FulfillmentDetails = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center m-8">
-        <div className="lg:ml-96 text-2xl flex font-bold">Item Fulfillment</div>
-        <div className="flex">
+      <div className="flex justify-between items-center h-20 bg-primary-150 mb-10">
+        <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
+        <div className="flex mr-4">
           <button
             onClick={() => {
               setShowTrackingModal(true);
@@ -183,13 +183,13 @@ const FulfillmentDetails = () => {
           </button>
         </div>
       </div>
-     <div className="bg-white -mt-4 px-4 py-4 border-b border-gray-200 sm:px-6 rounded-lg shadow-md max-h-[47rem] overflow-y-auto">
+     <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md max-h-[47rem] overflow-y-auto">
         {fulfillment ? (
-          <div className="space-y-2 mb-4">
-            <div className="text-lg leading-6 font-bold text-gray-900 mb-6">
+          <div className="mb-4 border bg-white rounded-lg -m-4 shadow-md">
+            <div className="text-lg leading-6 font-bold text-gray-900 pl-3 pt-2">
               Fulfillment Details
             </div>
-            <div className="grid grid-cols-4 gap-4 mt-6">
+            <div className="grid grid-cols-4 gap-4 p-4">
               <div className="font-semibold text-md text-gray-500">
                 Fulfillment Id:
               </div>
@@ -208,9 +208,9 @@ const FulfillmentDetails = () => {
           </div>
         ) : null}
         {fulfillment?.orderInfo ? (
-          <div className="sm:border-t sm:border-gray-200">
-            <div className="flex justify-between mr-4 mb-4 mt-2">
-              <div className="text-lg leading-6 font-bold text-gray-900 mt-2">
+          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+            <div className="flex justify-between mr-4 mt-1">
+              <div className="text-lg leading-6 font-bold text-gray-900 pl-3">
                 Order Details
               </div>
               <button
@@ -220,7 +220,7 @@ const FulfillmentDetails = () => {
                 View Order
               </button>
             </div>
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-4 gap-4 pl-3 mb-4">
               <div className="font-semibold text-md text-gray-500">
                 Order Id:
               </div>
@@ -243,9 +243,9 @@ const FulfillmentDetails = () => {
           </div>
         ) : null}
         {fulfillment?.itemInfo ? (
-          <div className="sm:border-t sm:border-gray-200 mt-4">
-            <div className="flex justify-between pt-4 mr-4">
-              <h3 className="text-lg leading-6 font-bold text-gray-900 mb-6">
+          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+            <div className="flex justify-between mt-2 mr-4 mb-4">
+              <h3 className="text-lg leading-6 font-bold text-gray-900 pl-3">
                 Item Details
               </h3>
               {fulfillment.itemInfo.itemType === "package" ? (
@@ -257,7 +257,7 @@ const FulfillmentDetails = () => {
                 </button>
               ) : null}
             </div>
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
               <div className="font-semibold text-md text-gray-500">Name:</div>
               <div className="font-normal text-md text-gray-800">
                 {fulfillment?.itemInfo?.itemName
@@ -414,9 +414,9 @@ const FulfillmentDetails = () => {
             </div>
           </div>
         ) : null}
-        <div className="sm:border-t sm:border-gray-200 mt-4">
-          <div className="flex justify-between pt-4 mr-4">
-            <div className="text-lg leading-6 font-bold text-gray-900">
+        <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+          <div className="flex justify-between mr-4 mb-4 mt-2">
+            <div className="text-lg leading-6 font-bold text-gray-900 mt-2 pl-3">
               Customer Details
             </div>
             <button
@@ -427,7 +427,7 @@ const FulfillmentDetails = () => {
             </button>
           </div>
           <div className="mt-2 space-y-2">
-            <div className="grid grid-cols-4 gap-4 mt-4 mb-4">
+            <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
               {fulfillment?.customerInfo?.medexUID ? (
                 <>
                   <div className="font-semibold text-md text-gray-500">
@@ -469,13 +469,12 @@ const FulfillmentDetails = () => {
             </div>
           </div>
         </div>
-        <hr/>
         {fulfillment?.facilityInfo ? (
-          <>
-            <h3 className="text-lg leading-6 font-bold text-gray-900 mt-4">
+          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+            <h3 className="text-lg leading-6 font-bold text-gray-900 mr-4 mb-4 mt-2 pl-3">
               Facility Details
             </h3>
-            <div className="grid grid-cols-4 gap-4 mt-4 mb-2">
+            <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
               <div className="font-semibold text-md text-gray-500">
                 Facility Name
               </div>
@@ -485,7 +484,7 @@ const FulfillmentDetails = () => {
                   : "--"}
               </div>
             </div>
-          </>
+          </div>
         ) : null}
       </div>
       <div className="relative top-0 right-0">
