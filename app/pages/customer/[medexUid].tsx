@@ -79,12 +79,12 @@ export default function MedexUid() {
 
   // Tabs
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true },
-    { name: TabNames.ORDERS, href: "#", current: false },
-    { name: TabNames.DEPOSITS, href: "#", current: false },
+    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true,isActive:false },
+    { name: TabNames.ORDERS, href: "#", current: false,isActive:false },
+    { name: TabNames.DEPOSITS, href: "#", current: false,isActive:false },
     // { name: TabNames.Wallet, href: '#', current: false },
-    { name: TabNames.Appointments, href: "#", current: false },
-    { name: TabNames.Reports, href: "#", current: false },
+    { name: TabNames.Appointments, href: "#", current: false,isActive:false },
+    { name: TabNames.Reports, href: "#", current: false,isActive:false },
   ]);
 
   const [medexUser, setMedexUser] = useState<any>();
@@ -103,6 +103,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
+  const [TabsPreference, setTabsPreference] = useState([]);
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   //******Get Corporate Data API**********//
 
@@ -185,6 +186,7 @@ export default function MedexUid() {
     displayuserDetails();
     getScopesFromPreference();
     getPatientActionsFromPreference();
+    getTabsFromPreference();
     // getPatientDeathButtonsFromPreference();
   }, [router]);
 
@@ -298,6 +300,44 @@ export default function MedexUid() {
     console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
+  const getTabsFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
+    );
+    const tabsFromPreference = getScopes?.preferenceInfo.tabs;
+    setTabsPreference(getScopes?.preferenceInfo.tabs)
+    console.log(tabsFromPreference, `getTabsFromPreference`);
+    for(let i=0;i<tabsFromPreference?.length;i++){
+      switch(tabsFromPreference[i]){
+        case "customer_details":{
+          tabs?.map((chkTabs:any)=>{
+            chkTabs?.name===TabNames?.CUSTOMER_DETAILS?chkTabs.isActive=true:chkTabs.isActive=false
+          })
+        }
+        case "orders":{
+          tabs?.map((chkTabs:any)=>{
+            chkTabs?.name===TabNames?.ORDERS?chkTabs.isActive=true:chkTabs.isActive=false
+          })
+        }
+        case "deposits":{
+          tabs?.map((chkTabs:any)=>{
+            chkTabs?.name===TabNames?.DEPOSITS?chkTabs.isActive=true:chkTabs.isActive=false
+          })
+        }
+        case "appointments":{
+          tabs?.map((chkTabs:any)=>{
+            chkTabs?.name===TabNames?.Appointments?chkTabs.isActive=true:chkTabs.isActive=false
+          })
+        }
+        case "reports":{
+          tabs?.map((chkTabs:any)=>{
+            chkTabs?.name===TabNames?.Reports?chkTabs.isActive=true:chkTabs.isActive=false
+          })
+        }
+      }
+    }
+  };
+
   // const getPatientDeathButtonsFromPreference = async () => {
   //   const getScopes = await iamService.getPreferenceByPreferenceType(
   //     PREFERENCE_TYPES.PATIENT_DEATH
@@ -316,6 +356,7 @@ export default function MedexUid() {
     const selectedTab = tabs.find((t: any) => t.current);
     switch (selectedTab.name) {
       case TabNames.CUSTOMER_DETAILS:
+        console.log(selectedTab.name,"tab Name")
         return (
           <div className="p-2 grid grid-cols-4 h-full">
             <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4">
