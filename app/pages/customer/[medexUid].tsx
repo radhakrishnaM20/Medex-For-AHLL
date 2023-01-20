@@ -103,7 +103,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([])
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
-  const [TabsPreference, setTabsPreference] = useState([]);
+  
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
   //******Get Corporate Data API**********//
 
@@ -252,8 +252,7 @@ export default function MedexUid() {
           "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-      // alert("AHLL Visit Id : " + flowName);
-
+    
       if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
         Router.push(
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
@@ -287,7 +286,7 @@ export default function MedexUid() {
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPreferenceButtons(getScopes?.preferenceInfo.buttons)
-    console.log(ButtonsFromPreference, `getScopesFromPreference`)
+    // console.log(ButtonsFromPreference, `getScopesFromPreference`)
 
   };
 
@@ -297,7 +296,7 @@ export default function MedexUid() {
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPatientActionButtons(getScopes?.preferenceInfo.buttons)
-    console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
+    // console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
   const getTabsFromPreference = async () => {
@@ -305,8 +304,7 @@ export default function MedexUid() {
       PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
     );
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
-    setTabsPreference(getScopes?.preferenceInfo.tabs)
-    console.log(tabsFromPreference, `getTabsFromPreference`);
+    // console.log(tabsFromPreference, `getTabsFromPreference`);
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
@@ -314,17 +312,15 @@ export default function MedexUid() {
           case "customer_details" : {
             if(chkTabs?.name === TabNames?.CUSTOMER_DETAILS){
               chkTabs.isActive = true
-              console.log(chkTabs, true, "getTabsFromPreference2");
+              // console.log(chkTabs, true, "getTabsFromPreference2");
               break;
             }
-            
           }
           case "orders" : {
             if(chkTabs?.name === TabNames?.ORDERS){
               chkTabs.isActive = true
               break;
             }
-            
           }
           case "deposits" : {
             if(chkTabs?.name === TabNames?.DEPOSITS){
@@ -348,9 +344,7 @@ export default function MedexUid() {
       }
     })
     setTabs([...tabs]);
-    console.log(tabsFromPreference, tabs, "getTabsFromPreference1")
-
-
+    // console.log(tabsFromPreference, tabs, "getTabsFromPreference1")
   };
 
   // const getPatientDeathButtonsFromPreference = async () => {
@@ -529,8 +523,8 @@ export default function MedexUid() {
     }
   };
 
-  console.log("customer info", medexUser);
-  console.log(patientActionButtons?.[0], "patientDeathButtons");
+  // console.log("customer info", medexUser);
+  // console.log(patientActionButtons?.[0], "patientDeathButtons");
 
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
@@ -538,7 +532,7 @@ export default function MedexUid() {
   return (
     <div className="h-screen">
       <div className="bg-background h-full">{
-        console.log(medexUser, 'medex user data i any')
+        // console.log(medexUser, 'medex user data i any')
       }
         <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED" ? classNameForPaidPayment : classNameForPendingPayment}>
           <div className="pt-4 pb-2 pr-8 grid grid-cols-9 gap-2">
