@@ -46,8 +46,8 @@ const TrackingDialogModal = (pageProps:any) => {
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
                                 <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[34rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
-                                    <div className="flex items-start justify-between p-3 mt-5 rounded-t">
-                                        <div className='text-xl items-center lg:ml-64 justify-center font-medium leading-normal text-gray-800'>
+                                    <div className="flex bg-primary-150 items-start justify-between p-6 rounded-t">
+                                        <div className='text-xl items-center lg:ml-6 justify-center font-medium leading-normal text-gray-800'>
                                             Track Your Item
                                         </div>
                                         <button
@@ -64,11 +64,13 @@ const TrackingDialogModal = (pageProps:any) => {
                                     </div>
                                     <div className="flex items-start justify-between p-2 border-solid  border-blueGray-200 rounded-t">
                                         <div>
-                                            <div className="grid grid-cols-2 lg:ml-16 gap-32 lg:mt-4">
+                                            <div className="lg:ml-16 p-2">
                                                 {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Id: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
-                                                {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
                                             </div>
-                                            <div className="flow-root mt-10 lg:ml-16">
+                                            <div className="lg:ml-16 p-2">
+                                               {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
+                                            </div>
+                                            <div className="flow-root mt-6 lg:ml-16">
                                                 <ul role="list" className="">
                                                     {/* create section */}
                                                     {statusesArray?.created?.length > 0 ? statusesArray?.created?.map((event: any, eventIdx: any) => (
