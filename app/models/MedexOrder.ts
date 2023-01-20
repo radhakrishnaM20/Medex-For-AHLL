@@ -177,3 +177,24 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Converted";
   }
 }
+export class patientActionButtonTypes {
+  static edit = "edit";
+  static deactivate = "deactivate";
+  static add_member = "add_member";
+  static tag_family = "tag_family";
+}
+
+export function patientActionButtonTitles(type: patientActionButtonTypes) {
+  switch (type) {
+    case "edit":
+      return "Edit";
+    case "deactivate":
+      return "DeActivate";
+    case "add_member":
+      return "Add Member";
+    case "tag_family":
+      return "Tag Family";
+    case "":
+      return "Create lead";
+  }
+}
