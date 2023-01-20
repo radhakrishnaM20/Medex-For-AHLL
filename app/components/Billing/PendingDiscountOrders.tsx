@@ -22,16 +22,16 @@ function PendingDiscountOrders() {
 
   const getOrdersData = async () => {
     setLoading(true);
-    const getPendingDiscountOrders =
-      await ordersService.getOrderByDiscountStatus();
-    setGetOrders(getPendingDiscountOrders?.data?.order);
-    setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
-    console.log(getPendingDiscountOrders);
-    // await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL).then((list) => {
-    //   console.log("discountsApprovalList", list?.data?.approvalList)
-    //   setGetOrders(list?.data?.approvalList);
-    //   setOrderDataByFilter(list?.data?.approvalList);
-    // })
+    // const getPendingDiscountOrders =
+    //   await ordersService.getOrderByDiscountStatus();
+    // setGetOrders(getPendingDiscountOrders?.data?.order);
+    // setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
+    
+    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL).then((list) => {
+      console.log("discountsApprovalList", list?.data?.approvalList)
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+    })
 
     setLoading(false);
   };
