@@ -378,17 +378,16 @@ const RetailItemsList = ({
     setTableItemData([...tableItemData]);
   };
 
-  const showSlider = (contest: any) => {
+  const showSlider = (contest: any) => { 
     setShow(true);
     setSliderInclusions(contest);
   };
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
-    {console.log(res.data.approvalList, "approval list orders")
+    {
     setApprovalListOrders(res.data.approvalList.changeLog)
-    }
-    )
-    console.log(approvalsList, "get approver details for order cancellation4")
+    })
+    
     setShowApprovalsSlider(true);
   };
   const showRetailPackageSlider = (contest: any) => {

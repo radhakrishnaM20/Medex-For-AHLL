@@ -633,6 +633,13 @@ const CorporateItemsList = ({
                         ACTIONS
                       </th>
                     )}
+                    {hidecancel ? <th
+                        colSpan={2}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Cancel
+                      </th> : null}
                     {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ) &&  ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
                     <th
@@ -1040,7 +1047,7 @@ const CorporateItemsList = ({
                               ) &&
                               // hidecancel === false &&
                               contest?.cancelRequestRaised === true ? (
-                                <td className="pr-4">
+                                <td className="ml-2 ">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -1067,7 +1074,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td className="pr-4">
+                                <td className="ml-2">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1096,7 +1103,7 @@ const CorporateItemsList = ({
                             ) &&
                             // hidecancel === false &&
                             contest?.cancelRequestRaised === true ? (
-                              <td className="pr-4">
+                              <td className="ml-2">
                                 <input
                                   type="checkbox"
                                   disabled={
