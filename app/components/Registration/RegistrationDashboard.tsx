@@ -934,6 +934,15 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
     setDocsUrlForVipCustomerType([]);
   }
 
+  const getSalutationsFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.SALUTATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+    
+  };
+
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
@@ -950,9 +959,11 @@ console.log(searchPermanentArea, searchPermanentPincode,"098765")
       );
       setPayamentPreference(paymentPreference);
 
-      const salutaions = await iamService.getSalutations();
-      setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
+      getSalutationsFromPreference();
+
+      // const salutaions = await iamService.getSalutations();
+      // setSalutionsTitles(salutaions?.data?.salutations);
+      // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
@@ -2349,14 +2360,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               id="title"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -2388,14 +2397,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               disabled={disabled}
                               placeholder=""
-                              //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -3441,7 +3448,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-1 pt-1 ml-2 inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Years<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3449,11 +3456,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    maxLength={3}
                                     placeholder="Age in Years"
                                     // disabled={disabled}
                                     id="age"
                                     className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    onChange={(e) => calculateDOBByYear(e)}
+                                    onChange={(e: any) => {
+                                      e.target.value<=125?(
+                                      calculateDOBByYear(e)):(setTitleDatavalue("Years should not be more then 125"),
+                                      setOpen(true))
+                                    }}
                                     value={ageYear}
                                   />
 
@@ -3480,7 +3492,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3489,8 +3501,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      maxLength={2}
                                       placeholder="Age in Months"
-                                      onChange={(e) => calculateDOBByMonth(e)}
+                                      // onChange={(e) => calculateDOBByMonth(e)}
+                                      onChange={(e: any) => {
+                                        e.target.value<=36?(
+                                          calculateDOBByMonth(e)):(setTitleDatavalue("Months should not be more then 36"),
+                                        setOpen(true))
+                                      }}
                                       id="age"
                                       className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3522,7 +3540,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 htmlFor="age"
                                 className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Days<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -3531,9 +3549,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      maxLength={2}
                                       placeholder="Age in Days"
                                       // disabled
-                                      onChange={(e) => calculateDOBByDay(e)}
+                                      // onChange={(e) => calculateDOBByDay(e)}
+                                      onChange={(e: any) => {
+                                        e.target.value<=90?(
+                                          calculateDOBByMonth(e)):(setTitleDatavalue("Days should not be more then 90"),
+                                        setOpen(true))
+                                      }}
                                       id="age"
                                       className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3584,12 +3608,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    maxLength={3}
                                     placeholder="Age is years"
                                     // disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
-                                      setAgeYear(e.target.value),
-                                        calculateDOBByYear(e);
+                                      e.target.value<=125?(setAgeYear(e.target.value),
+                                      calculateDOBByYear(e)):(setTitleDatavalue("Years should not be more then 125"),
+                                      setOpen(true))
                                     }}
 
                                     className="block w-28 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3627,9 +3653,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
+                                      maxLength={2}
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
                                       onChange={(e: any) => {
-                                        setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e);
+                                        e.target.value<=36?( setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e)):(setTitleDatavalue("Months should not be more then 36"),
+                                        setOpen(true))
                                       }}
                                       id="age"
                                       className="block w-24 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3671,10 +3703,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      maxLength={2}
                                       placeholder="Age in Days"
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
                                       onChange={(e: any) => {
-                                        setAgeDay(e.target.value),
-                                          calculateDOBByDay(e);
+                                        e.target.value<=90?(  setAgeDay(e.target.value),
+                                          calculateDOBByMonth(e)):(setTitleDatavalue("Days should not be more then 90"),
+                                        setOpen(true))
                                       }}
                                       id="age"
                                       className="block w-24 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3724,12 +3762,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    maxLength={3}
                                     placeholder="Age in years"
                                     disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
-                                      setAgeYear(e.target.value),
-                                        calculateDOBByYear(e);
+                                      e.target.value<=125?(setAgeYear(e.target.value),
+                                      calculateDOBByYear(e)):(setTitleDatavalue("Years should not be more then 125"),
+                                      setOpen(true))
                                     }}
                                     className="block mb-6 w-24 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
@@ -3765,10 +3805,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      maxLength={2}
                                       placeholder="Age in Months"
-                                      onChange={(e: any) => {
-                                        setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e);
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
+                                      
+                                       onChange={(e: any) => {
+                                        e.target.value<=36?(setAgeMonth(e.target.value),
+                                        calculateDOBByYear(e)):(setTitleDatavalue("Months should not be more then 36"),
+                                        setOpen(true))
                                       }}
                                       id="age"
                                       className="block  w-24 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3810,10 +3857,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
+                                      maxLength={2}
                                       placeholder="Age in Days"
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
                                       onChange={(e: any) => {
-                                        setAgeDay(e.target.value),
-                                          calculateDOBByDay(e);
+                                        e.target.value<=90?(setAgeDay(e.target.value),
+                                        calculateDOBByYear(e)):(setTitleDatavalue("Days should not be more then 90"),
+                                        setOpen(true))
                                       }}
                                       id="age"
                                       className="block w-24 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
