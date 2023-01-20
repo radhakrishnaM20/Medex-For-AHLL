@@ -81,6 +81,11 @@ const CorporateBill = () => {
   const [fulfillmentData, setFulfillmentData] = useState([]);
   const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
   const [approvalsList, setApprovalsList] = useState<any>();
+  const [totalAfterDiscountForEmail,setTotalAfterDiscountForEmail]=useState(0)
+  const [dueAmountForEmail,setDueAmountForEmail]=useState(0)
+  const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
+  const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
+  const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
 
   let estimateRoutingStatus = false;
 
@@ -122,6 +127,8 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.appUserInfo?.appUserInfo;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
@@ -235,6 +242,9 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+          apiSchemaFormat.customerInfo.appUserInfo =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
+
 
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
@@ -978,6 +988,11 @@ const CorporateBill = () => {
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            dueAmountForEmail={dueAmountForEmail}
+            totalAfterDiscountForEmail={totalAfterDiscountForEmail}
+            refundableAmountForEmail={refundableAmountForEmail}
+            amountPaidForEmail={amountPaidForEmail}
+            totalAmountForEmail={totalAmountForEmail}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1052,6 +1067,11 @@ const CorporateBill = () => {
                   totalRefundedAmount={totalRefundedAmount}
                   setTotalRefundedAmount={setTotalRefundedAmount}
                   cancelledItems={cancelledItems}
+                  setDueAmountForEmail={setDueAmountForEmail}
+                  setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+                  setRefundableAmountForEmail={setRefundableAmountForEmail}
+                  setAmountPaidForEmail={setAmountPaidForEmail}
+                  setTotalAmountForEmail={setTotalAmountForEmail}
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus.NEW ||

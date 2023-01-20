@@ -49,7 +49,7 @@ function LeadsDashboard(medexUid: any) {
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
-  
+
   const count = useRef(1);
   function getRequiredPageNumber(action: string) {
     if (action === Constants.FIRSTPAGE) {
@@ -63,9 +63,7 @@ function LeadsDashboard(medexUid: any) {
       const endPage = Math.floor(leads / Constants.ITEMS_PER_PAGE);
 
       count.current ==
-      (leads % Constants.ITEMS_PER_PAGE == 0
-        ? endPage
-        : endPage + 1)
+      (leads % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)
         ? leads % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -164,7 +162,7 @@ function LeadsDashboard(medexUid: any) {
         NProgress.done();
         console.log("leadsReponse", leadsReponse);
         setLeadList(leadsReponse?.data?.leads);
-        setLeads(leadsReponse?.data?.leads.length)
+        setLeads(leadsReponse?.data?.leads.length);
       })
       .catch((err) => {
         NProgress.done();
@@ -182,8 +180,8 @@ function LeadsDashboard(medexUid: any) {
   return (
     <>
       <div className="overflow-hidden">
-        <div className="p-4 pt-8 bg-surface m-2 pb-10">
-          <div className="flex">
+        <div className="p-2 bg-surface">
+          <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
@@ -246,7 +244,6 @@ function LeadsDashboard(medexUid: any) {
                 <option value={LeadStatus.CONVERTED}>Converted</option>
               </select>
             </div>
-
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
               <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
                 Reset Filters
@@ -255,123 +252,119 @@ function LeadsDashboard(medexUid: any) {
           </div>
         </div>
         <div className="flex justify-between">
-        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
-          Showing{" "}
-          <span className="font-medium">
-            {leads == 0
-              ? 0
-              : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-          </span>{" "}
-          to{" "}
-          <span className="font-medium">
-            {count.current * Constants.ITEMS_PER_PAGE > leads
-              ? leads
-              : count.current * Constants.ITEMS_PER_PAGE}
-          </span>{" "}
-          of <span className="font-medium">{leads}</span> results
-        </p>
-        <div className="flex items-center" aria-label="Pagination">
-          <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-            <button
-              disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.FIRSTPAGE)}
-            >
-              First Page
-            </button>
-            <button
-              disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.PREVIOUSPAGE)}
-              title="Previous"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+          <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
+            Showing{" "}
+            <span className="font-medium">
+              {leads == 0
+                ? 0
+                : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-medium">
+              {count.current * Constants.ITEMS_PER_PAGE > leads
+                ? leads
+                : count.current * Constants.ITEMS_PER_PAGE}
+            </span>{" "}
+            of <span className="font-medium">{leads}</span> results
+          </p>
+          <div className="flex items-center" aria-label="Pagination">
+            <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
+              <button
+                disabled={count.current == 1 ? true : false}
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  count.current == 1
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => listOrders(Constants.FIRSTPAGE)}
               >
-                <path
-                  fillRule="evenodd"
-                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-            <button
-              disabled={
-                leads == 0 ||
-                count.current ==
-                  (leads % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? true
-                  : false
-              }
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                leads == 0 ||
-                count.current ==
-                  (leads % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.NEXTPAGE)}
-              title="Next"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+                First Page
+              </button>
+              <button
+                disabled={count.current == 1 ? true : false}
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  count.current == 1
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => listOrders(Constants.PREVIOUSPAGE)}
+                title="Previous"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-            <button
-              disabled={
-                leads == 0 ||
-                count.current ==
-                  (leads % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? true
-                  : false
-              }
-              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                leads == 0 ||
-                count.current ==
-                  (leads % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.LASTPAGE)}
-            >
-              Last Page
-            </button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              <button
+                disabled={
+                  leads == 0 ||
+                  count.current ==
+                    (leads % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                    ? true
+                    : false
+                }
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  leads == 0 ||
+                  count.current ==
+                    (leads % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => listOrders(Constants.NEXTPAGE)}
+                title="Next"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              <button
+                disabled={
+                  leads == 0 ||
+                  count.current ==
+                    (leads % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                    ? true
+                    : false
+                }
+                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  leads == 0 ||
+                  count.current ==
+                    (leads % Constants.ITEMS_PER_PAGE == 0
+                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                    ? "text-gray-400"
+                    : "hover:bg-gray-100 text-gray-700"
+                }`}
+                onClick={() => listOrders(Constants.LASTPAGE)}
+              >
+                Last Page
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-        <div className="px-2 py-5 sm:px-3">
+        <div className="px-2 py-5 sm:px-3 -mt-4">
           <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
@@ -511,16 +504,16 @@ function LeadsDashboard(medexUid: any) {
                             </button>
                           </td> */}
                           <td className="px-6 py-4 flex-nowrap text-center text-sm font-medium">
-                          <button
+                            <button
                               onClick={() => {
                                 setViewLead(res);
                                 setShowModal(true);
                               }}
-                               className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
+                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
                             >
-                        View
-                      </button>
-                    </td>
+                              View
+                            </button>
+                          </td>
                           {!sourceView ? (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <button

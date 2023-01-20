@@ -41,6 +41,7 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
+          createUserByMedexUID:"orders/createUserByMedexUID"
         },
         employers: {
           getEmployers: "employers",
@@ -133,12 +134,14 @@ class CONFIG {
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
-          createOrderForValueTransfer: "orders/createOrderForValueTransfer"
+          createOrderForValueTransfer: "orders/createOrderForValueTransfer",
+          cashRestrictByPatientId:'orders/cashRestrictByPatientId'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
           approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
-          pendingApprovalsList: "approval-hierarchy/pendingApprovalList"
+          pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
+          updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -161,12 +164,14 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
+          getDepositList:"deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
           depositToOrder: "deposits/depositToOrder",
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
+          cashRestrictByDepositId:'deposits/cashRestrictByDepositId',
         },
         walletApi: {
           createWallet: "wallet/create",

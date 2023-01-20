@@ -13,6 +13,7 @@ import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
+
 const { RangePicker } = DatePicker;
 
 function classNames(...classes: any) {
@@ -302,7 +303,7 @@ const Mainbody = () => {
   };
   return (
     <div className="-mt-6 h-screen">
-      <div className="p-4 pt-8 bg-surface m-2 pb-10">
+      <div className="p-4 pt-8 bg-surface">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -388,7 +389,7 @@ const Mainbody = () => {
         </div>
       </div>
       <div className="flex justify-between">
-        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
+        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
           Showing{" "}
           <span className="font-medium">
             {totalFulfillments == 0
@@ -505,8 +506,8 @@ const Mainbody = () => {
         </div>
       </div>
       <>
-        <div className="space-y-3  max-h-[39.5rem] overflow-y-auto">
-          <table className="w-full mb-8 p-2 m-1 border-gray-200 divide-slate-200">
+        <div className="space-y-3 max-h-[39.5rem] overflow-y-auto">
+          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200">
             <thead className="w-full bg-gray-100">
               <tr className="">
                 <th
@@ -573,12 +574,12 @@ const Mainbody = () => {
                       {index + 1}
                     </td>
                     <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                      {item?.fulfillmentId}
+                      {item?.fulfillmentDisplayId}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                      {item?.customerInfo?.fullName}
+                      {item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                     </td>
-                    <td className="px-6  py-4 text-left text-sm text-gray-500">
+                    <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                       {item?.itemInfo?.itemName}
                     </td>
                     <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
@@ -601,7 +602,7 @@ const Mainbody = () => {
                             : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                         }
                       >
-                        {item?.status}
+                       {item?.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 flex flex-nowrap text-left text-sm font-medium">

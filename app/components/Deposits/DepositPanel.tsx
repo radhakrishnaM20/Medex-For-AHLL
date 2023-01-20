@@ -7,7 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 
 function DepositPanel(Mnumber: any) {
-  console.log(Mnumber.Mnumber, `mobileNumberMnumber123`);
+  console.log(Mnumber, `mobileNumberMnumber123`);
   const [depositPanel, setDepositPanel] = useState([]);
   const [loading, setLoading] = useState(false);
   const loggedInUser: any = useAppSelector(
@@ -16,8 +16,8 @@ function DepositPanel(Mnumber: any) {
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
     const getDepositsByPhoneNumber: any =
-      await depositservice.getDepositsByPhoneNumber(
-        Mnumber.Mnumber,
+      await depositservice.getDepositList(
+        Mnumber?.Mnumber,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
@@ -42,13 +42,13 @@ function DepositPanel(Mnumber: any) {
         <Loader open={loading} setOpen={setLoading} />
       ) : (
         <div className="overflow-hidden">
-          <div className="px-2 py-5 sm:px-3 -mt-[10px]">
+          <div className="py-5 -mt-[10px]">
             <div
               className="-my-2 overflow-x-auto"
               style={{ maxHeight: "800px" }}
             >
-              <div className="inline-block min-w-full align-middle md:px-1">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <div className="inline-block min-w-full align-middle">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-100">
                       <tr>

@@ -283,10 +283,9 @@ console.log(apiData, "api data in Valuetransfer")
   return (
     <>
       <div className="w-full py-6">
-        <div className="px-4 grid grid-cols-4">
-          <div className="col-span-1 text-lg">Agreement</div>
-
-          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          <div className="col-span-1 text-lg w-16 pl-4">Agreement</div>
+          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center -mt-3 -ml-20">
             <label
               htmlFor="country"
               className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
@@ -295,7 +294,7 @@ console.log(apiData, "api data in Valuetransfer")
             </label>
             {/* {apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN ? ( */}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-gray-900 w-4/5">
                 <MedexCombobox
                   array={corporateAgreements}
                   idKey="agreementId"
@@ -312,7 +311,7 @@ console.log(apiData, "api data in Valuetransfer")
               </label> */}
             {/* )} */}
             {selectedAgreement ? (
-              <div>
+              <div className="col-span-1 w-40 -mt-1 -ml-10">
                 <button
                   onClick={(e) => showSlider(e)}
                   className="underline text-blue-800 mr-1 cursor-pointer"
@@ -497,16 +496,16 @@ console.log(apiData, "api data in Valuetransfer")
           {/* </div> */}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
-            <div className="col-span-1 text-lg">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+            <div className="col-span-1 text-lg w-10 mt-2">Package</div>
+            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center -ml-20">
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"
               >
                 Add Package
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"

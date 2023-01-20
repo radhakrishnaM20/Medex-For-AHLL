@@ -12,12 +12,10 @@ const PatientConsentFormModal = ({
   show,
   onClose,
   children,
+  setSubmitButtonHide,
   valueTransferItem,
   title,
-  documentsRequired,
-  setDocumentsRequired,
-  tableItemData,
-  setTableItemData,
+  
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -35,6 +33,11 @@ const PatientConsentFormModal = ({
   };
   function refreshPage() {
     window.location.reload();
+  }
+
+  const clickFun = () => {
+    setSubmitButtonHide(true);
+    onClose(true);
   }
 
 
@@ -98,7 +101,8 @@ const PatientConsentFormModal = ({
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                     //   onClick={() => refreshPage()}
-                    onClick={()=> onClose(true)}
+                    //onClick={()=> onClose(true)}
+                    onClick={() => clickFun()}
                     
                     >
                       Accept

@@ -1,31 +1,50 @@
 import React, { useState } from "react";
 import router, { useRouter } from "next/router";
 import CashTransactionPop from "../Utility/CashTransactionPop";
+import AllCashPdfPopup from "../Utility/AllCashPdfPopup";
 
 function TransactionHistory({ apiSchemaData }: any) {
   const [paymentId, setPaymentId] = useState();
+  const [allcashPdfState, setAllCashPdfState] = useState(false);
 
   const [cashTransactionPopup, setCashTransactionPopup] = useState(false);
   const [download, setDownload] = useState(false);
+  const [downloadForAllPdf, setDownloadForAllPdf] = useState(false);
 
-  const { orderId,paymentIdDup } = useRouter().query;
+  const { orderId, paymentIdDup } = useRouter().query;
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
-  console.log(paymentId, "compareWithPaymentId")
+  console.log(paymentId, "compareWithPaymentId");
 
   const transactionPopup = () => {
     setDownload(false);
     setCashTransactionPopup(true);
   };
 
-
   const exchangeToken = localStorage.getItem("exchangeToken");
+
+  const AllPdfFun = () => {
+    setAllCashPdfState(true);
+    setDownloadForAllPdf(false);
+  }
 
   return (
     <div>
       <div className="billTotal-main mt-3 ">
-        <h4 className="mr-4 text-gray-600 font-bold">Transactions History</h4>
+        <div className="flex" >
+        <div className="">
+          <button
+            type="button"
+            className="inline-flex mb-4 justify-center  rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+            onClick={() => AllPdfFun()}
+          >
+            All
+          </button>
+        </div>
+
+        <h4 className="ml-80 mt-4 text-gray-600 font-bold">Transactions History</h4>
+        </div>
         <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
           {apiSchemaData?.payments ? (
             <table className="min-w-full divide-y divide-gray-200">
@@ -66,7 +85,6 @@ function TransactionHistory({ apiSchemaData }: any) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {apiSchemaData?.payments
                   ? apiSchemaData?.payments?.map((contest: any, idx: any) => (
-                    
                       <tr key={idx}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {idx + 1}
@@ -88,14 +106,14 @@ function TransactionHistory({ apiSchemaData }: any) {
                               transactionPopup();
                             }}
                           >
-                            download
+                            Download
                           </button>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* print() */}
+                          {/* print() */}
                           <a
-                          onClick={() => {
-                            setPaymentId(contest?.gatewayReferenceNo);
+                            onClick={() => {
+                              setPaymentId(contest?.gatewayReferenceNo);
                             }}
                             href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
                             target="_blank"
@@ -114,6 +132,7 @@ function TransactionHistory({ apiSchemaData }: any) {
             <p className="text-center font-bold py-2">No Transaction History</p>
           )}
         </div>
+
         <div>
           <CashTransactionPop
             download={download}
@@ -121,6 +140,14 @@ function TransactionHistory({ apiSchemaData }: any) {
             open={cashTransactionPopup}
             setOpen={setCashTransactionPopup}
             paymentId={paymentId}
+          />
+        </div>
+        <div>
+          <AllCashPdfPopup
+          download={downloadForAllPdf}
+          setDownload={setDownloadForAllPdf}
+           open={allcashPdfState}
+           setOpen={setAllCashPdfState}
           />
         </div>
         {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
