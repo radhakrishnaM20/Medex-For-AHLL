@@ -402,7 +402,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     {" "}
                     {invoiceData?.referralInfo?.referrerType == "Doctor"
                       ? invoiceData?.referralInfo?.referrerName
-                      : "--"}
+                      : "Self"}
                   </div>
                   <div className="text-s font-serif">
                     {cashPdfData?.orderDisplayId
