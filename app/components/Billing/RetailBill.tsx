@@ -1826,13 +1826,13 @@ useEffect(()=>{
 
   console.log(apiSchemaData, "SchemaDataApi");
   const approveDiscount = () => {
-    // apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    // setApiSchemaData(apiSchemaData);
-    // updateHandler();
+    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+    setApiSchemaData(apiSchemaData);
+    updateHandler();
 
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
-      console.log("discounts approval res approved", res )
-    })
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+    //   console.log("discounts approval res approved", res )
+    // })
 
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
@@ -1854,10 +1854,10 @@ useEffect(()=>{
     });
     setApiSchemaData(tempApiSchemaData);
 
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
-      console.log("discounts approval res rejected", res )
-    })
-    // updateHandler();
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+    //   console.log("discounts approval res rejected", res )
+    // })
+    updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
