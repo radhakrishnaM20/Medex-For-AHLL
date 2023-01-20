@@ -1288,12 +1288,12 @@ const OrderStatus = () => {
             )}
 
             {tableFalg && getAcknowledgementsState?.length > 0 ? (
-              <div className="col-span-2 border  shadow-md rounded min-h-full">
+              <div className="col-span-2 min-h-full">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
-                    <div className=" overflow-x-auto sm:-mx-6 lg:-mx-8">
+                    <div className=" overflow-x-auto sm:-mx-6 lg:-mx-11">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md">
                           <table className="min-w-full divide-y divide-gray-300">
                             <thead className="bg-gray-50">
                               <tr>
