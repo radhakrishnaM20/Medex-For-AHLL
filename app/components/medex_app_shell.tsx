@@ -180,6 +180,7 @@ function MedeXAppShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
   const [searchField, setSearchField] = useState(false);
+  const [familyTag, setFamilyTag] = useState(false);
   const [show, setShow] = useState(false);
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -188,6 +189,8 @@ function MedeXAppShell({
   function SearchModalViewHandler() {
     setSearchField(!searchField);
     setShow(true);
+    setSearchField(!setFamilyTag);
+    setFamilyTag(true)
   }
 
   const getAhllAppScopes = async () => {
@@ -286,6 +289,7 @@ function MedeXAppShell({
         show={show}
         setShow={setShow}
         setSearchField={setSearchField}
+        setFamilyTag={setFamilyTag}
       />
 
       <div className="min-h-full">

@@ -2133,9 +2133,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       {/* } */}
 
       <div className="flex flex-col h-screen">
-        <div>
-         
-        </div>
+      
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-6 pb-8 container mt-4"
@@ -5667,14 +5665,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
 
 
-
-
-
-
-
-
-
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5692,16 +5682,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   <div className="float-left  ">
 
                     <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      {/* <input
-             className="px-2 mx-2"
-             disabled={disabled}
-             defaultChecked={disabled}
-                   onClick={(e) => submitHide(e)}
-                   // checked={submitButtonHide}
-                   type="checkbox"
-                 /> */}
                       <input
-
                         className="px-2 mx-2"
                         disabled={disabled}
                         defaultChecked={disabled}
@@ -5711,24 +5692,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         id="consent"
                         name="consent"
                       />
-
-
-
-
-
-                    </p>
-
-
-
-
-
-
-
-
-
-
-
-
+                  </p>
                   </div>
                   <div className="float-right">
                     <div className="flex mt-4">
@@ -5747,6 +5711,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </a>
                       <button
                         onClick={() => setPatientConsentModal(true)}
+                        
                         type="button"
                       // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                       >
