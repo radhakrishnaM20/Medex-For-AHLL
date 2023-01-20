@@ -120,7 +120,6 @@ const RetailBill = () => {
   const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
   const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
   const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
-  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   let estimateRoutingStatus = false;
   let creditNoteID;
@@ -1591,16 +1590,10 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-  const getApprovalInfo = async () => {
-    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app discounts")
-      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
-    })
-}
+
 
   useEffect(() => {
     getData();
-    getApprovalInfo();
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
