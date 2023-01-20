@@ -200,10 +200,10 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitType}?patientId=${patientId}&clientId=${clientId}&doctorId=${doctorId}&reviewDays=${reviewDays}&reviewsAllowed=${reviewsAllowed}`,
     });
   }
-  valueTransfer(facilityId :any,orderId: any ) {
+  valueTransfer(orderId: any,emailId:any,approvalStatus:any ) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${facilityId}/${orderId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${orderId}/${emailId}/${approvalStatus}`
     });
   }
  
