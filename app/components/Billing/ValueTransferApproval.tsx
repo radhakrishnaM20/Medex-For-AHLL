@@ -7,7 +7,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { LineItemStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import BillCancelAction from "./BillCancelAction";
 import Message from "./Message";
-import BillCustomerInfo from "./BillCustomerInfo";
+import BillCustomerInfo from "./BillCustomerInfo"; 
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
@@ -258,7 +258,7 @@ const BillCancelProgress = () => {
           />
         </div>
         <div>
-          <ValueTransferCancelAction
+          <ValueTransferCancelAction 
             ApiData={apiSchemaData}
             tableItemData={tableItemData}
             setTableItemData={setTableItemData}

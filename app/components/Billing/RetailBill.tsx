@@ -1207,7 +1207,7 @@ const RetailBill = () => {
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-          (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=yes`),
+          (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
           (paymentOrderCreate.checkoutAmount =
             partialAmount > 0
@@ -1590,7 +1590,7 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-  
+
 
   useEffect(() => {
     getData();
@@ -1600,11 +1600,15 @@ const RetailBill = () => {
 
 
 useEffect(()=>{
-  if(router?.query?.print=='yes'){
+  if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED){
+    router.push(`/print/invoiceAfterCheckout?orderId=${objOrderId}&authToken=${exchangeToken}`),
+    localStorage.setItem("orderIdForPayments", objOrderId)
+  }
+  else if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING){
     router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
     localStorage.setItem("orderIdForPayments", objOrderId)
   }
-},[])
+},[apiSchemaData?.status])
 
 
   useEffect(() => {
@@ -1822,6 +1826,11 @@ useEffect(()=>{
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     setApiSchemaData(apiSchemaData);
     updateHandler();
+
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+    //   console.log("discounts approval res approved", res )
+    // })
+
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
@@ -1841,23 +1850,20 @@ useEffect(()=>{
         (item.discount = 0);
     });
     setApiSchemaData(tempApiSchemaData);
+
+    // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+    //   console.log("discounts approval res rejected", res )
+    // })
     updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
   };
-  console.log(tableItemData, "adasdasdasd");
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    console.log(
-      items?.sku?.skuType,
-      items?.skuType,
-      `consultationData?.sku?.skuType`
-    );
-
     // localStorage.setItem("items", items);
     // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
     //   setOpenConsultation(true);
@@ -2321,6 +2327,7 @@ useEffect(()=>{
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData(data?.data?.fullfillmentData);
   };
+
   useEffect(() => {
     orderData(objOrderId);
   }, [objOrderId]);

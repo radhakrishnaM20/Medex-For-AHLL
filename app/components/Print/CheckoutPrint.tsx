@@ -14,10 +14,7 @@ import { is } from "immer/dist/internal";
 import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 
-
-const CheckoutPrint = ({
-    
-}: any) => {
+const CheckoutPrint = ({}: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
   // const orderId = router.query?.orderID;
@@ -30,17 +27,20 @@ const CheckoutPrint = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,"loggedInUser")
+  console.log(loggedInUser, "loggedInUser");
   const [headerPref, setHeadePref] = useState<any>();
-  const [paymentsData,setPaymentsData ] = useState<any>();
+  const [paymentsData, setPaymentsData] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
-  const [paymentsInTenMins, setPaymentsInTenMins] =  useState(0);
-  const hideContent=true
+  const [paymentsInTenMins, setPaymentsInTenMins] = useState(0);
+  const hideContent = true;
 
   let date, month, year;
   let localTotalPaidAmount = 0;
-  console.log(loggedInUser?.facilities?.[0]?.facilityId, "loggedInUser?.facilities?.[0]?.facilityId")
+  console.log(
+    loggedInUser?.facilities?.[0]?.facilityId,
+    "loggedInUser?.facilities?.[0]?.facilityId"
+  );
 
   date = new Date().getDate();
   month = new Date().getMonth() + 1;
@@ -48,26 +48,25 @@ const CheckoutPrint = ({
 
   let minutes: any = new Date().getTime();
 
+  useEffect(() => {
+    const getCurrentTime: any = moment(new Date()).unix() - 600;
+    setPaymentsInTenMins(getCurrentTime);
+    console.log(getCurrentTime, "getTemMinutesBeforeTime");
+  }, []);
 
-  useEffect(()=>{
-    const getCurrentTime:any=moment(new Date()).unix() - 600;
-    setPaymentsInTenMins(getCurrentTime)
-    console.log(getCurrentTime,'getTemMinutesBeforeTime')
-  },[]);
-
-  console.log(paymentsData,'payments data')
+  console.log(paymentsData, "payments data");
 
   useEffect(() => {
-      const data = async () => {
-        const res = await ordersService.getOrderByOrderId(
-          orderId,
-          loggedInUser?.facilities?.[0]?.facilityId,
-          authToken
-        );
-        setPaymentsData(res?.data?.order)
-      };
-      data();
-    
+    const data = async () => {
+      const res = await ordersService.getOrderByOrderId(
+        orderId,
+        loggedInUser?.facilities?.[0]?.facilityId,
+        authToken
+      );
+      setPaymentsData(res?.data?.order);
+    };
+    data();
+
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
@@ -96,13 +95,10 @@ const CheckoutPrint = ({
   // },[paymentsData])
 
   // const currentTime = moment.unix(paymentsData?.createdAt).format('h:mm A');
-    
 
   // if(){
 
   // }
-
-
 
   var a = [
     "",
@@ -211,12 +207,11 @@ const CheckoutPrint = ({
     );
   }
 
-
   const routeBack = () => {
-    router.push(`../billing/retailBill?orderId=${orderId}`)
-  }
+    router.push(`../billing/retailBill?orderId=${orderId}`);
+  };
 
-  console.log(moment.unix(paymentsInTenMins),'paymetns date')
+  console.log(moment.unix(paymentsInTenMins), "paymetns date");
 
   const classNameForPrint = "pt-3 text-center pl-5 text-s font-serif";
   const classNameForDownload = "pt-3 text-left pl-5 text-s font-serif";
@@ -224,14 +219,14 @@ const CheckoutPrint = ({
   return (
     <>
       <div className="m-2 pl-3 bg-white">
-      <div>
-            <button
-            onClick={ () => routeBack()}
+        <div>
+          <button
+            onClick={() => routeBack()}
             className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Go to Dashboard
-            </button>
-          </div>
+          >
+            Go to Dashboard
+          </button>
+        </div>
         <div className="flex justify-between">
           <img
             className="h-32 lg:-ml-16"
@@ -252,7 +247,7 @@ const CheckoutPrint = ({
               />
             </div>
           </div>
-        
+
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">Payments</div>
           </div>
@@ -328,7 +323,7 @@ const CheckoutPrint = ({
                   {" "}
                   {paymentsData?.referralInfo?.referrerType == "Doctor"
                     ? paymentsData?.referralInfo?.referrerName
-                    : "--"}
+                    : "Self"}
                 </div>
                 <div className="text-s font-serif">
                   {paymentsData?.facilityInfo?.facilityName
@@ -369,34 +364,37 @@ const CheckoutPrint = ({
                 </tr>
               </thead>
               {paymentsData?.payments?.map((item: any, index: number) => {
-                if( item.paymentDate >= paymentsInTenMins){
-                  return(
-                     <tbody key={index} className="flex mt-2">
-                     <tr>
-                       <td className=" font-serif ml-3 w-36 text-s">
-                         {index + 1}
-                       </td>
-                     </tr>
-                     <tr>
-                       <td className=" font-serif	w-52 text-s">
-                         {item?.paymentAmount / 100
-                           ? item?.paymentAmount / 100
-                           : "--"}
-                       </td>
-                       {console.log(moment.unix(paymentsInTenMins).format('mm '), "moment.unix(item?.paymentDate).format('h:mm A')")} 
-                     </tr>
-                     <tr>
-                       <td className=" font-serif w-36 text-s">
-                         {item?.paymentMethod ? item?.paymentMethod : "--"}
-                       </td>
-                     </tr>
-                     <tr>
-                       <td className="font-serif text-s">
-                         {item?.paymentStatus ? item?.paymentStatus : "--"}
-                       </td>
-                     </tr>
-                   </tbody>
-                  )
+                if (item.paymentDate >= paymentsInTenMins) {
+                  return (
+                    <tbody key={index} className="flex mt-2">
+                      <tr>
+                        <td className=" font-serif ml-3 w-36 text-s">
+                          {index + 1}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className=" font-serif	w-52 text-s">
+                          {item?.paymentAmount / 100
+                            ? item?.paymentAmount / 100
+                            : "--"}
+                        </td>
+                        {console.log(
+                          moment.unix(paymentsInTenMins).format("mm "),
+                          "moment.unix(item?.paymentDate).format('h:mm A')"
+                        )}
+                      </tr>
+                      <tr>
+                        <td className=" font-serif w-36 text-s">
+                          {item?.paymentMethod ? item?.paymentMethod : "--"}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="font-serif text-s">
+                          {item?.paymentStatus ? item?.paymentStatus : "--"}
+                        </td>
+                      </tr>
+                    </tbody>
+                  );
                 }
               })}
             </table>
@@ -473,7 +471,7 @@ const CheckoutPrint = ({
           </div>
         </div>
       </div>
-{/* } */}
+      {/* } */}
     </>
   );
 };

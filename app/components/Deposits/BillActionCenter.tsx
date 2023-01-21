@@ -171,19 +171,21 @@ const BillActionCenter = ({
               sourceId: ApiData.depositId,
               currentApproverInfo: authorityInfo,
               changeLog: res?.data?.list?.hierarchyList,
+              
             };
             approvalLogList = res?.data?.list?.hierarchyList;
           }
         });
       });
 
-    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      await ordersService.createApprovallog(approvalLogBody).then((res) => {
       console.log(
         res?.data?.approvalHierarchyLog,
         approvalLogBody,
         "approval log creation"
       );
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
+      // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
     });
 
     let refundInfoSchema = {
@@ -302,28 +304,28 @@ const BillActionCenter = ({
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <body>
       <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
-              border: none;
-               color: white;
-               padding: 10px 25px;
-               text-align: center;
-               text-decoration: none;
-               display: inline-block;
-               font-size: 16px;
-               border-radius: 10px;
-               margin: 4px 2px;
-               cursor: pointer;">Approve</a>
-               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
-               border: none;
-                color: white;
-                padding: 10px 25px;
-                text-align: center;
-                text-decoration: none;
-                display: inline-block;
-                font-size: 16px;
-                border-radius: 10px;
-                margin: 4px 2px;
-                cursor: pointer;">Reject</a>
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+      border: none;
+       color: white;
+       padding: 10px 25px;
+       text-align: center;
+       text-decoration: none;
+       display: inline-block;
+       font-size: 16px;
+       border-radius: 10px;
+       margin: 4px 2px;
+       cursor: pointer;">Approve</a>
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Reject</a>
           </div>
       <p style="font-size: 20px">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
       <br />
@@ -425,7 +427,7 @@ const BillActionCenter = ({
               </tbody>
           </table>
               <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
               border: none;
                color: white;
                padding: 10px 25px;
@@ -436,7 +438,7 @@ const BillActionCenter = ({
                border-radius: 10px;
                margin: 4px 2px;
                cursor: pointer;">Approve</a>
-               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Approve" style="background-color: #f44336;
+               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
                border: none;
                 color: white;
                 padding: 10px 25px;
@@ -526,7 +528,7 @@ const BillActionCenter = ({
         {
           templateId: "email_trigger",
           email: approverEmailId,
-          subject: "Sample Email",
+          subject: "Deposit Cancellation Requested",
           templateData: String(finalTemplateData),
         },
       ],
@@ -689,7 +691,7 @@ const BillActionCenter = ({
                   })
                 }
                 // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
                 Deposit To order
               </button>
@@ -702,11 +704,11 @@ const BillActionCenter = ({
                 {ApiData?.depositStatus === "" ||
                 ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.deposistTotalDueAmount != "0" ? (
-                  <div className=" mt-4 flex md:mt-0 md:ml-4">
+                  <div className="mt-4 flex md:mt-0 ">
                     <input
                       type="number"
-                      placeholder="Enter Deposit Amount : "
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                      placeholder="Enter Deposit Amount: "
+                      className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
                       onChange={(e) => {
                         partialAmountChange(e);
                       }}
@@ -716,7 +718,7 @@ const BillActionCenter = ({
                       type="button"
                       onClick={callingCheckout}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       Checkout
                     </button>
@@ -733,7 +735,7 @@ const BillActionCenter = ({
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Cancel
                 </button>

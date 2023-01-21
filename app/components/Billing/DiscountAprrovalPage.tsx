@@ -3,7 +3,7 @@
 //@ts-nocheck
 
 import { useState } from "react";
-import ItemsList from "./ItemsList";
+import ItemsList from "./ItemsList"; 
 import BillTotal from "./BillTotal";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
@@ -16,6 +16,7 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -71,6 +72,7 @@ const RetailBill = () => {
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
   const [allItemsFromRateCard,setAllItemsFromRateCard]=useState([])
   const [getAllSkuDataBySkuId,setAllSkuDataBySkuId]=useState([])
+  const [approvalLogId, setApprovalLogId] = useState<any>()
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -660,10 +662,17 @@ const RetailBill = () => {
       query: { orderId },
     });
   };
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app discounts")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
 
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
+    getApprovalInfo()
   }, [loggedInUser?.decodedTokenInfo?.facility]);
   useEffect(() => {
     setMappedItems(apiSchemaData?.lineItems);
@@ -741,63 +750,71 @@ const RetailBill = () => {
   };
 
   const approveDiscount = () => {
-    if(apiSchemaData.status===MedexOrderStatus.OPEN ){
-      apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-      setApiSchemaData(apiSchemaData);
-      updateHandler();
+    // if(apiSchemaData.status===MedexOrderStatus.OPEN ){
+      // apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
+      // setApiSchemaData(apiSchemaData);
+      // updateHandler();
+       ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+          console.log("discounts approval res rejected", res )
+        })
       Router.push({
         pathname: "../billing/pendingDiscountOrders",
       });
-    }
-    if(apiSchemaData.status!==MedexOrderStatus.OPEN){
-      apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
-      setApiSchemaData(apiSchemaData);
-      updateHandler();
-      Router.push({
-        pathname: "../billing/pendingDiscountOrders",
-      });
-    }
+    // }
+    // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
+    //   apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
+    //   setApiSchemaData(apiSchemaData);
+    //   updateHandler();
+    //   Router.push({
+    //     pathname: "../billing/pendingDiscountOrders",
+    //   });
+    // }
   };
 
   console.log(tableItemData,"table item data")
 
 
   const rejectDiscount = async () => {
+    
     if (!rejectReason.length) {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
-    let tempCustomerToPay=0;
-    let tempTotalAfterDiscount=0
-
-
-    tableItemData?.map((lineItems:any)=>{
-      getAllSkuDataBySkuId?.map((allSkuData:any)=>{
-        if(lineItems?.rateCardInfo?.rateCardId==allSkuData?.rateCardId &&  lineItems?.itemId==allSkuData?.sku?.skuId){
-          lineItems.discountInfo.discountType=DiscountType.PERCENTAGE
-          lineItems.discountInfo.discount=allSkuData?.sku?.discountPercent
-          lineItems.priceAfterDiscount=(lineItems?.unitPrice * lineItems?.quantity - (lineItems?.unitPrice * lineItems?.quantity * allSkuData?.sku?.discountPercent) / 100) 
-          lineItems.taxAfterDiscount = lineItems.taxAmount - (lineItems.taxAmount*allSkuData?.sku?.discountPercent/100)
-          lineItems.totalAfterDiscount=lineItems.priceAfterDiscount+lineItems.taxAfterDiscount
-          tempCustomerToPay=tempCustomerToPay+ lineItems.totalAfterDiscount
-          tempTotalAfterDiscount=tempTotalAfterDiscount+ lineItems.totalAfterDiscount
-        }
-
-      })
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+      console.log("discounts approval res rejected", res )
     })
+  
+    // let tempCustomerToPay=0;
+    // let tempTotalAfterDiscount=0
 
-    console.log(tableItemData,"table item data fro reject")
-    apiSchemaData.lineItems=tableItemData
-    apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.discountInfo.discountRejectReason = rejectReason;
-    apiSchemaData.customerToPay=tempCustomerToPay
-    apiSchemaData.totalAfterDiscount=tempTotalAfterDiscount
 
-    setApiSchemaData(apiSchemaData);
+    // tableItemData?.map((lineItems:any)=>{
+    //   getAllSkuDataBySkuId?.map((allSkuData:any)=>{
+    //     if(lineItems?.rateCardInfo?.rateCardId==allSkuData?.rateCardId &&  lineItems?.itemId==allSkuData?.sku?.skuId){
+    //       lineItems.discountInfo.discountType=DiscountType.PERCENTAGE
+    //       lineItems.discountInfo.discount=allSkuData?.sku?.discountPercent
+    //       lineItems.priceAfterDiscount=(lineItems?.unitPrice * lineItems?.quantity - (lineItems?.unitPrice * lineItems?.quantity * allSkuData?.sku?.discountPercent) / 100) 
+    //       lineItems.taxAfterDiscount = lineItems.taxAmount - (lineItems.taxAmount*allSkuData?.sku?.discountPercent/100)
+    //       lineItems.totalAfterDiscount=lineItems.priceAfterDiscount+lineItems.taxAfterDiscount
+    //       tempCustomerToPay=tempCustomerToPay+ lineItems.totalAfterDiscount
+    //       tempTotalAfterDiscount=tempTotalAfterDiscount+ lineItems.totalAfterDiscount
+    //     }
 
-    console.log(apiSchemaData,'passing line items to reject')
-    updateHandler();
+    //   })
+    // })
+
+    // console.log(tableItemData,"table item data fro reject")
+    // apiSchemaData.lineItems=tableItemData
+    // apiSchemaData.discountInfo.discount = 0;
+    // apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
+    // apiSchemaData.discountInfo.discountRejectReason = rejectReason;
+    // apiSchemaData.customerToPay=tempCustomerToPay
+    // apiSchemaData.totalAfterDiscount=tempTotalAfterDiscount
+
+    // setApiSchemaData(apiSchemaData);
+
+    // console.log(apiSchemaData,'passing line items to reject')
+    // updateHandler();
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
