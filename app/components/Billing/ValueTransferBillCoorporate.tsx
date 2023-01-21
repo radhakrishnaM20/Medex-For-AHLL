@@ -33,6 +33,10 @@ const ValueTransferBillInfo = ({
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState();
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+
+
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -99,6 +103,8 @@ const ValueTransferBillInfo = ({
   console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
+
+   
     console.log(context, `packageSelectionhandler`);
 
     isCorporateNamesHandler(context);
@@ -138,9 +144,27 @@ const ValueTransferBillInfo = ({
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
-  const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
+
+    let isAddingSamePackage=false
+
+    tableItemData.map((item:any)=>{
+      if(skuInclusion?.package?.skuId==item.itemId){
+        setAlertMessage("package already exist")
+        setAlertMessageStatus(true)
+        isAddingSamePackage=true
+        return;
+      }
+    })
+
+    if(isAddingSamePackage){
+      console.log('validated')
+      apiData.valueTransferInfo={}
+      setApiSchemaData(apiData)
+      setModifiedTableItemData([])
+      return
+    }
+ 
     console.log(skuInclusion, tableItemData,"skuInclusion");
 
     const item = tableItemData.find(
@@ -148,7 +172,7 @@ const ValueTransferBillInfo = ({
     );
     if (item) {
       setAlertMessage("Item Already Exist..!");
-      setOpen(true);
+      setAlertMessageStatus(true);
       return;
     }
     let targetFacilityInfo = {
@@ -250,18 +274,25 @@ const ValueTransferBillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
+      taxAmount:0,
+      totalAfterDiscount:skuInclusion?.package?.skuPrice,
+      sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100)
+
       
     }
-  
-console.log(lineItemsSchema, "new line items")
-    modifiedTableItemData.push(lineItemsSchema);
 
-    setModifiedTableItemData([...modifiedTableItemData]);
+    setModifiedTableItemData([])
+    apiData.valueTransferInfo={}
+    let valueTransferLineItem=[]
+    valueTransferLineItem.push(lineItemsSchema);
+
+    setModifiedTableItemData([...valueTransferLineItem]);
     console.log(apiData.valueTransfer,'apiData.valueTransfer')
    const objValueTrasnfer={
-        lineItems:modifiedTableItemData
+        lineItems:valueTransferLineItem
     }
     apiData.valueTransferInfo=objValueTrasnfer;
+    setApiSchemaData(apiData)
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
   };
@@ -509,9 +540,9 @@ console.log(apiData, "api data in Valuetransfer")
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
-                  nameKey="packageName"
+                  nameKey='agreementInfo.agreementName'
                   onSelect={packageSelectionhandler}
-                  clearOnSelection={true}
+                  // clearOnSelection={true}
                 />
               </div>
             </div>
@@ -526,7 +557,11 @@ console.log(apiData, "api data in Valuetransfer")
         />
       </div>
       <div>
-        <AlertMesseages message={alertMessage} open={open} setOpen={setOpen} apiSchemaData={apiData} />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       </div>
     </>
   );

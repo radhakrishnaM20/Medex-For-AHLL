@@ -1600,11 +1600,15 @@ const RetailBill = () => {
 
 
 useEffect(()=>{
-  if(router?.query?.print=='yes'){
+  if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED){
+    router.push(`/print/invoiceAfterCheckout?orderId=${objOrderId}&authToken=${exchangeToken}`),
+    localStorage.setItem("orderIdForPayments", objOrderId)
+  }
+  else if(router?.query?.print=='yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING){
     router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
     localStorage.setItem("orderIdForPayments", objOrderId)
   }
-},[])
+},[apiSchemaData?.status])
 
 
   useEffect(() => {

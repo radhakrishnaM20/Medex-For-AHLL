@@ -456,7 +456,7 @@ const CorporateItemsList = ({
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
     {console.log(res.data.approvalList, "approval list orders")
-    setApprovalListOrders(res.data.approvalList.changeLog)
+    setApprovalListOrders(res?.data?.approvalList?.changeLog)
     }
     )
     console.log(approvalsList, "get approver details for order cancellation4")
@@ -486,7 +486,7 @@ const CorporateItemsList = ({
     <>
       <div className="flex flex-col border p-4">
         {ApiData.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS 
-        || ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
+        || ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? 
         <div className="px-4 pb-2 flex justify-end">
         <button
           onClick={(e) => showTrackApprovalsSlider(e)}
@@ -1325,7 +1325,7 @@ const CorporateItemsList = ({
                       ApiData?.valueTransferInfo?.lineItems,
                       "ApiData?.valueTransferInfo?.lineItems"
                     )}
-                    {ApiData?.valueTransferInfo?.lineItems.length ? (
+                    {ApiData?.valueTransferInfo?.lineItems?.length ? (
                       ApiData?.valueTransferInfo?.lineItems?.map(
                         (contest: any, idx: any) => {
                           console.log("mmm", contest);
