@@ -244,6 +244,8 @@ const ValueTransferBillInfo = ({
       inclusions.push(objInclusionsSchema);
     }
 
+    let sponsorShipAmount=skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100)
+
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -275,11 +277,13 @@ const ValueTransferBillInfo = ({
       },
       targetFacilityInfo: targetFacilityInfo,
       taxAmount:0,
-      totalAfterDiscount:skuInclusion?.package?.skuPrice,
-      sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100)
+      sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100),
+      totalAfterDiscount:skuInclusion?.sponsorshipPercent==100? 0 : skuInclusion?.package?.skuPrice - sponsorShipAmount
 
       
     }
+
+    console.log(sponsorShipAmount,'sponsor paying amount')
 
     setModifiedTableItemData([])
     apiData.valueTransferInfo={}

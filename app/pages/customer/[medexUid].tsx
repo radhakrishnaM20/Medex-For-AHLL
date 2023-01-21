@@ -296,7 +296,7 @@ export default function MedexUid() {
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPatientActionButtons(getScopes?.preferenceInfo.buttons)
-    // console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
+     console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
   const getTabsFromPreference = async () => {
@@ -304,7 +304,7 @@ export default function MedexUid() {
       PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
     );
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
-    // console.log(tabsFromPreference, `getTabsFromPreference`);
+     console.log(tabsFromPreference, `getTabsFromPreference`);
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
@@ -397,7 +397,7 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} | {dobInEpochToAge(Dob)} yrs
+                      {Gender} | {dobInEpochToAge(Dob) ? dobInEpochToAge(Dob) + " "+ "Yrs" : ((medexUser?.appUserInfo?.ageMonth > 0 ? (medexUser?.appUserInfo?.ageMonth + "Months") : "")  + " " + medexUser?.appUserInfo?.ageDay + "Days")}  
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -559,7 +559,7 @@ export default function MedexUid() {
                   customerType?.map((feedbackType: any, idx: any) => (
                     feedbackType?.title === PatientTypeTags.GREEDY ?
                       <img key={idx}
-                        className="h-8 w-auto px-1"
+                        className="h-6 w-8 px-1"
                         src="/customerType/greedy.png"
                         alt="AHLL"
                       />
@@ -567,7 +567,7 @@ export default function MedexUid() {
                       feedbackType?.title === PatientTypeTags.ARROGANT ?
                         <div className="flex-shrink-0 flex items-center">
                           <img
-                            className="h-8 w-auto px-1"
+                            className="h-6 w-8 px-1"
                             src="/customerType/arrogant.png"
                             alt="AHLL"
                           />
@@ -579,14 +579,14 @@ export default function MedexUid() {
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ?
                       <img
-                        className="h-8 w-auto px-1"
+                        className="h-6 w-8 px-1"
                         src="/customerType/international.png"
                         alt="AHLL"
                       />
                       :
                       medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ?
                         <img
-                          className="h-8 w-auto px-1"
+                          className="h-6 w-8 px-1"
                           src="/customerType/domestic.png"
                           alt="AHLL"
                         />
@@ -597,7 +597,7 @@ export default function MedexUid() {
                 {
                   medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ?
                     <img
-                      className="h-8 w-auto px-1"
+                      className="h-6 w-8 px-1"
                       src="/customerType/mlc.png"
                       alt="AHLL"
                     />
@@ -605,7 +605,7 @@ export default function MedexUid() {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
                       <div className="flex-shrink-0 flex items-center">
                         <img
-                          className="h-8 w-auto mr-8"
+                          className="h-6 w-8 px-1 mr-8"
                           src="/customerType/vip.png"
                           alt="AHLL"
                         />
@@ -630,7 +630,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} | {dobInEpochToAge(Dob)} yrs { }
+                {Gender} | {dobInEpochToAge(Dob) ? dobInEpochToAge(Dob) + " "+ "Yrs" : ((medexUser?.appUserInfo?.ageMonth > 0 ? (medexUser?.appUserInfo?.ageMonth + "Months") : "")  + " " + medexUser?.appUserInfo?.ageDay + "Days")}  
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">
@@ -685,7 +685,7 @@ export default function MedexUid() {
                                 },
                               })
                             }
-                            className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                            className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -717,7 +717,7 @@ export default function MedexUid() {
                               },
                             })
                           }
-                          className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                          className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
