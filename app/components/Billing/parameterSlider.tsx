@@ -21,6 +21,9 @@ function ParameterSlider({
         parameterValue: ""
     })
     const [parameters, setParameters] = useState<any>([])
+    const [getparameters, setGetparameters] = useState<any>([])
+
+
     if (inclusions?.parameters?.length > 0) {
         inclusions?.parameters.map((items: any) => {
             parameterInfo.parameterType = items
@@ -29,7 +32,6 @@ function ParameterSlider({
     }
 
     // const getparameters: any = []
-    const [getparameters, setGetparameters] = useState<any>([])
     const getParametersFromInput = (value: any, keys: any) => {
         if (getparameters.length) {
             getparameters?.map((param: any) => {
@@ -56,7 +58,6 @@ function ParameterSlider({
         console.log(value, keys, 'getting value from input')
     }
 
-    console.log(getparameters, `inclusions?.parameters`)
 
     const parameterFieilds = (e: any, keys: any) => {
         let parameterInfo: any = []
@@ -72,6 +73,7 @@ function ParameterSlider({
                 }
             })
         }
+        
         console.log(parameters, `parameterInfo`)
 
 
@@ -79,7 +81,12 @@ function ParameterSlider({
 
     }
 
+    const submitHandler = () => {
+        console.log(getparameters, `inclusions?.parameters`)
+    }
+
     console.log(parameters, `inclusions123`)
+
     const fileHandler = async (event: any, info: any) => {
         console.log(info, "info data passing blob");
         const file = event.target.files;
@@ -99,6 +106,7 @@ function ParameterSlider({
             thumbnailHeight: 65,
             file: formData,
         };
+        
         // const uploadResult = await blobService.uploadBlob(data);
         // const result = JSON.parse(JSON.stringify(uploadResult));
         // console.log(result.data.data, `blobyrll`);
@@ -203,7 +211,8 @@ function ParameterSlider({
                                                                             <tr key={idx}>
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
                                                                                 </td>
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500"><input
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                                                                    <input
                                                                                     id="priceApproval-Remarks"
                                                                                     name="text"
                                                                                     type="text"
@@ -241,6 +250,15 @@ function ParameterSlider({
                                                                 </tbody>
 
                                                             </table>
+                                                            <button
+                                                                value="submit"
+                                                                  onClick={(e) => {
+                                                                    submitHandler();
+                                                                  }}
+                                                                className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                                >
+                                                                Submit
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
