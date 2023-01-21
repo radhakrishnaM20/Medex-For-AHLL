@@ -164,14 +164,34 @@ export default function CustomerFeedbackSlider({
                             </h3>
                           </Dialog.Title>
                           <div className="ml-3 flex h-7 items-center">
-                            <button
+                            {/* <button
                               type="button"
                               className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               onClick={() => close()}
                             >
                               <span className="sr-only">Close panel</span>
                               <XIcon className="h-6 w-6" aria-hidden="true" />
-                            </button>
+                            </button> */}
+                            <button
+                      type="button"
+                      className="btn-close box-content w-6 h-6 p-1 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                      onClick={() => close()}
+                     >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-7 w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
                           </div>
                         </div>
                       </div>
@@ -219,7 +239,7 @@ export default function CustomerFeedbackSlider({
                           onClick={(e) => {
                             submitHandler(e);
                           }}
-                          className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                          className="mt-5 ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-3 py-1 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
                           Submit
                         </button>

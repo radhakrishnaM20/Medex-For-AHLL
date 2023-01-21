@@ -559,7 +559,7 @@ export default function MedexUid() {
                   customerType?.map((feedbackType: any, idx: any) => (
                     feedbackType?.title === PatientTypeTags.GREEDY ?
                       <img key={idx}
-                        className="h-8 w-auto px-1"
+                        className="h-6 w-8 px-1"
                         src="/customerType/greedy.png"
                         alt="AHLL"
                       />
@@ -567,7 +567,7 @@ export default function MedexUid() {
                       feedbackType?.title === PatientTypeTags.ARROGANT ?
                         <div className="flex-shrink-0 flex items-center">
                           <img
-                            className="h-8 w-auto px-1"
+                            className="h-6 w-8 px-1"
                             src="/customerType/arrogant.png"
                             alt="AHLL"
                           />
@@ -579,14 +579,14 @@ export default function MedexUid() {
                   {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ?
                       <img
-                        className="h-8 w-auto px-1"
+                        className="h-6 w-8 px-1"
                         src="/customerType/international.png"
                         alt="AHLL"
                       />
                       :
                       medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ?
                         <img
-                          className="h-8 w-auto px-1"
+                          className="h-6 w-8 px-1"
                           src="/customerType/domestic.png"
                           alt="AHLL"
                         />
@@ -597,7 +597,7 @@ export default function MedexUid() {
                 {
                   medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ?
                     <img
-                      className="h-8 w-auto px-1"
+                      className="h-6 w-8 px-1"
                       src="/customerType/mlc.png"
                       alt="AHLL"
                     />
@@ -605,7 +605,7 @@ export default function MedexUid() {
                     medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
                       <div className="flex-shrink-0 flex items-center">
                         <img
-                          className="h-8 w-auto mr-8"
+                          className="h-6 w-8 px-1 mr-8"
                           src="/customerType/vip.png"
                           alt="AHLL"
                         />
@@ -685,7 +685,7 @@ export default function MedexUid() {
                                 },
                               })
                             }
-                            className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                            className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -717,7 +717,7 @@ export default function MedexUid() {
                               },
                             })
                           }
-                          className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                          className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
