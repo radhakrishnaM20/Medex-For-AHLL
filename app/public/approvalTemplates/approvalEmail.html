@@ -22,7 +22,7 @@
   function myFunction() {
 
     $.ajax({
-      url: `https://ahll.demo.hng.one/api/orders/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       // url: `http://localhost:3002/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,      
       type: "PATCH",
       success: function (data) {
