@@ -19,7 +19,6 @@
   function myFunction() {
     $.ajax({
       url: `https://ahll.demo.hng.one/api/orders/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
-
       type: "PATCH",
       success: function (data) {
         if (data?.message === "Success") {
