@@ -104,7 +104,7 @@ const CustomPrintPackage = () => {
   };
 
   return (
-    <div className="m-2 pl-3 bg-onPrimary">
+    <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
         <img
           className="h-32 lg:-ml-16"
