@@ -309,7 +309,7 @@ export const SearchCommandPalette = ({
                                             {console.log("relations", relationship)}
 
                                             {
-                                              relationship?.map((relation: any, index: any) => (
+                                              relationship?.sort()?.map((relation: any, index: any) => (
 
                                                 <option key={index} value={relation[index]}>{relation}</option>
                                               ))
@@ -427,7 +427,7 @@ export const SearchCommandPalette = ({
                                           >
                                             <option >Related as</option>
                                             {
-                                              relationship?.map((relation: any, index: any) => (
+                                              relationship?.sort()?.map((relation: any, index: any) => (
 
                                                 <option key={index} value={relation[index]}>{relation}</option>
                                               ))
@@ -451,7 +451,7 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={goToCustomerDashboard}
+                                    onClick={addnewpatient}
                                     
                                   >
                                     Tag Family
