@@ -53,14 +53,6 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           </h3>
                         </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
-                          {/* <button
-                            type="button"
-                            className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            onClick={() => close()}
-                          >
-                            <span className="sr-only">Close panel</span>
-                            <XIcon className="h-6 w-6" aria-hidden="true" />
-                          </button> */}
                           <button
                       type="button"
                       className="btn-close box-content w-6 h-6 p-1 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
