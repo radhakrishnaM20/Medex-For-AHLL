@@ -1325,7 +1325,7 @@ const CorporateItemsList = ({
                       ApiData?.valueTransferInfo?.lineItems,
                       "ApiData?.valueTransferInfo?.lineItems"
                     )}
-                    {ApiData?.valueTransferInfo?.lineItems.length ? (
+                    {ApiData?.valueTransferInfo?.lineItems?.length ? (
                       ApiData?.valueTransferInfo?.lineItems?.map(
                         (contest: any, idx: any) => {
                           console.log("mmm", contest);

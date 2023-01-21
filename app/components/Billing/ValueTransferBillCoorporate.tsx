@@ -33,6 +33,10 @@ const ValueTransferBillInfo = ({
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState();
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+
+
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -99,6 +103,8 @@ const ValueTransferBillInfo = ({
   console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
+
+   
     console.log(context, `packageSelectionhandler`);
 
     isCorporateNamesHandler(context);
@@ -138,9 +144,27 @@ const ValueTransferBillInfo = ({
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
-  const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
   const isCorporateNamesHandler = (skuInclusion: any) => {
+
+    let isAddingSamePackage=false
+
+    tableItemData.map((item:any)=>{
+      if(skuInclusion?.package?.skuId==item.itemId){
+        setAlertMessage("package already exist")
+        setAlertMessageStatus(true)
+        isAddingSamePackage=true
+        return;
+      }
+    })
+
+    if(isAddingSamePackage){
+      console.log('validated')
+      apiData.valueTransferInfo={}
+      setApiSchemaData(apiData)
+      setModifiedTableItemData([])
+      return
+    }
+ 
     console.log(skuInclusion, tableItemData,"skuInclusion");
 
     const item = tableItemData.find(
@@ -148,7 +172,7 @@ const ValueTransferBillInfo = ({
     );
     if (item) {
       setAlertMessage("Item Already Exist..!");
-      setOpen(true);
+      setAlertMessageStatus(true);
       return;
     }
     let targetFacilityInfo = {
@@ -250,18 +274,25 @@ const ValueTransferBillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
+      taxAmount:0,
+      totalAfterDiscount:skuInclusion?.package?.skuPrice,
+      sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100)
+
       
     }
-  
-console.log(lineItemsSchema, "new line items")
-    modifiedTableItemData.push(lineItemsSchema);
 
-    setModifiedTableItemData([...modifiedTableItemData]);
+    setModifiedTableItemData([])
+    apiData.valueTransferInfo={}
+    let valueTransferLineItem=[]
+    valueTransferLineItem.push(lineItemsSchema);
+
+    setModifiedTableItemData([...valueTransferLineItem]);
     console.log(apiData.valueTransfer,'apiData.valueTransfer')
    const objValueTrasnfer={
-        lineItems:modifiedTableItemData
+        lineItems:valueTransferLineItem
     }
     apiData.valueTransferInfo=objValueTrasnfer;
+    setApiSchemaData(apiData)
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
   };
@@ -283,10 +314,9 @@ console.log(apiData, "api data in Valuetransfer")
   return (
     <>
       <div className="w-full py-6">
-        <div className="px-4 grid grid-cols-4">
-          <div className="col-span-1 text-lg">Agreement</div>
-
-          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          <div className="col-span-1 text-lg w-16 pl-4">Agreement</div>
+          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center -mt-3 -ml-20">
             <label
               htmlFor="country"
               className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
@@ -295,7 +325,7 @@ console.log(apiData, "api data in Valuetransfer")
             </label>
             {/* {apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN ? ( */}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-gray-900 w-4/5">
                 <MedexCombobox
                   array={corporateAgreements}
                   idKey="agreementId"
@@ -312,7 +342,7 @@ console.log(apiData, "api data in Valuetransfer")
               </label> */}
             {/* )} */}
             {selectedAgreement ? (
-              <div>
+              <div className="col-span-1 w-40 -mt-1 -ml-10">
                 <button
                   onClick={(e) => showSlider(e)}
                   className="underline text-blue-800 mr-1 cursor-pointer"
@@ -497,22 +527,22 @@ console.log(apiData, "api data in Valuetransfer")
           {/* </div> */}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
-            <div className="col-span-1 text-lg">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+            <div className="col-span-1 text-lg w-10 mt-2">Package</div>
+            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center -ml-20">
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"
               >
                 Add Package
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+              <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
-                  nameKey="packageName"
+                  nameKey='agreementInfo.agreementName'
                   onSelect={packageSelectionhandler}
-                  clearOnSelection={true}
+                  // clearOnSelection={true}
                 />
               </div>
             </div>
@@ -527,7 +557,11 @@ console.log(apiData, "api data in Valuetransfer")
         />
       </div>
       <div>
-        <AlertMesseages message={alertMessage} open={open} setOpen={setOpen} apiSchemaData={apiData} />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       </div>
     </>
   );

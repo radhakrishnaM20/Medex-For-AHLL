@@ -579,9 +579,7 @@ const Mainbody = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                     </td>
-                    {console.log(item?.customerInfo, "thsfedssccxd")}
-                    {console.log(item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName,"thsfedssccxd")}
-                    <td className="px-6  py-4 text-left text-sm text-gray-500">
+                    <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                       {item?.itemInfo?.itemName}
                     </td>
                     <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
