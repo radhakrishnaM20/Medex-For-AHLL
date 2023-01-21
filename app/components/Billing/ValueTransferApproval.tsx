@@ -258,7 +258,7 @@ const BillCancelProgress = () => {
           />
         </div>
         <div>
-          <ValueTransferCancelAction
+          <ValueTransferCancelAction 
             ApiData={apiSchemaData}
             tableItemData={tableItemData}
             setTableItemData={setTableItemData}
