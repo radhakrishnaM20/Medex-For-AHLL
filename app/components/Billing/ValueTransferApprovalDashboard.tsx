@@ -61,11 +61,11 @@ function CancellationOrdersDashboard() {
     // );
 
     const valueTranferList: any = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.VALUE_TRANSFER).then((res) => {
-      console.log("values transfer approval list", valueTranferList)
+      console.log("values transfer approval list", res)
     })
 
-    setOrderDataByFilter(valueTranferList?.data?.ahllOrder);
-    setCancellationInProgress(valueTranferList?.data?.ahllOrder);
+    setOrderDataByFilter(valueTranferList?.data?.approvalList);
+    setCancellationInProgress(valueTranferList?.data?.approvalList);
     setLoading(false);
   };
 
