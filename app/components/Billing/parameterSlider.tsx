@@ -57,14 +57,6 @@ function ParameterSlider({
             }
             getparameters.push(parameterObj)
         }
-
-        // else {
-        //     let parameterObj = {
-        //         parameterType: keys,
-        //         parameterValue: value
-        //     }
-        //     getparameters.push(parameterObj)
-        // }
         setGetparameters(getparameters)
         console.log(value, keys,getparameters, 'getting value from input')
     }
