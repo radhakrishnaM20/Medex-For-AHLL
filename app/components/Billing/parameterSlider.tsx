@@ -34,19 +34,22 @@ function ParameterSlider({
     // const getparameters: any = []
     const getParametersFromInput = (value: any, keys: any) => {
         if (getparameters.length) {
+         const parameterExistLength= getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
+         if(parameterExistLength>0){
             getparameters?.map((param: any) => {
                 if (param?.parameterType === keys) {
                     param.parameterValue = value
-                    // alert(`${param?.parameterType}-${keys}`)
-                }
-                else {
-                    let parameterObj = {
-                        parameterType: keys,
-                        parameterValue: value
-                    }
-                    getparameters.push(parameterObj)
+                     alert(`${param?.parameterType}-${keys}`)
                 }
             })
+         }
+         else {
+            let parameterObj = {
+                parameterType: keys,
+                parameterValue: value
+            }
+            getparameters.push(parameterObj)
+        }  
         } else {
             let parameterObj = {
                 parameterType: keys,
@@ -54,8 +57,16 @@ function ParameterSlider({
             }
             getparameters.push(parameterObj)
         }
+
+        // else {
+        //     let parameterObj = {
+        //         parameterType: keys,
+        //         parameterValue: value
+        //     }
+        //     getparameters.push(parameterObj)
+        // }
         setGetparameters(getparameters)
-        console.log(value, keys, 'getting value from input')
+        console.log(value, keys,getparameters, 'getting value from input')
     }
 
 
