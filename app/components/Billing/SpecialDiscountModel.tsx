@@ -16,7 +16,7 @@ export default function SpecialDiscountModel({
   ApischemaData,
   setApiSchemaData,
   updateHandler,
-}: any) {
+ }: any) {
   const cancelButtonRef = useRef(null);
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
   const [alertMessage,setAlertMessage]=useState('')
@@ -24,10 +24,10 @@ export default function SpecialDiscountModel({
   const router = useRouter();
 
  
-  const getDiscountType=(e:any)=>{
-    applyingDiscountInfo.discountType=e.target.value
-    setApplyingDiscountInfo(applyingDiscountInfo)
-  }
+  // const getDiscountType=(e:any)=>{
+  //   applyingDiscountInfo.discountType=e.target.value
+  //   setApplyingDiscountInfo(applyingDiscountInfo)
+  // }
 
   const getDiscountType = (e: any) => {
     applyingDiscountInfo.discountType = e.target.value;
