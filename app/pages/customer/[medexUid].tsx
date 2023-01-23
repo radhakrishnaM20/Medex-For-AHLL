@@ -71,7 +71,7 @@ export default function MedexUid() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const [fdeFeedback, setFdeFeedback] = useState<any>();
+  // const [fdeFeedback, setFdeFeedback] = useState<any>();
 
   //router check
   const routerNew = useRouter();
@@ -190,6 +190,11 @@ export default function MedexUid() {
     // getPatientDeathButtonsFromPreference();
   }, [router]);
 
+  // useEffect(() => {
+  //   displayuserDetails()
+  // }, [customerType])
+
+  // console.log(customerType,"CustomerType updating...!");
   const Placeorder = async (e: any) => {
     console.log(e.value, "E in custom button click");
     let flowName = e.value;
@@ -556,8 +561,8 @@ export default function MedexUid() {
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
                 {
-                  customerType?.map((feedbackType: any, idx: any) => (
-                    feedbackType?.title === PatientTypeTags.GREEDY ?
+                  customerType?.map((feedbackType: any, idx: any) => ( 
+                    feedbackType?.title === PatientTypeTags.GREEDY && feedbackType?.isChecked === true ?
                       <img key={idx}
                         className="h-6 w-8 px-1"
                         src="/customerType/greedy.png"
@@ -949,8 +954,10 @@ export default function MedexUid() {
 
         show={showFeedbackSlider}
         setShow={setShowFeedbackSlider}
-        fdeFeedback={fdeFeedback}
-        setFdeFeedback={setFdeFeedback}
+        // fdeFeedback={fdeFeedback}
+        // setFdeFeedback={setFdeFeedback}
+        // setCustomerType={setCustomerType}
+        // customerType={customerType}
         medexUser={medexUser}
         setMedexUser={setMedexUser}
 

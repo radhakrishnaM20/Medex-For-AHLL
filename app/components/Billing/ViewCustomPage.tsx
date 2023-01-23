@@ -1521,10 +1521,11 @@ const ViewCustomPage = () => {
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <div>
+        <div>
             <BillCustomerInfo customerDetails={apiSchemaData} />
           </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+         
 
           {apiSchemaData?.employerInfo?.employerId === null ||
             apiSchemaData?.employerInfo?.employerId === undefined ||

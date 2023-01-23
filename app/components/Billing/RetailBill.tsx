@@ -2391,7 +2391,6 @@ useEffect(()=>{
           titleDataValue={titleDataValue}
         />
       </div>
-      <div></div>
       <div>
         {alertMessageStatus && (
           <QantityPopup
@@ -2423,6 +2422,7 @@ useEffect(()=>{
           setPrintEstimate={setPrintEstimate}
         />
       </div>
+
       <div>
         <CreditNotePopup
           creditNoteID={creditNoteId}
@@ -2440,11 +2440,6 @@ useEffect(()=>{
         ) : null}
 
       </div> */}
-
-      {console.log(
-        sendingOrderIdFortemplate,
-        "sendingOrderIdFortemplate in global"
-      )}
 
       <div className="flex flex-col h-screen">
         <div className="border-b">
@@ -2487,8 +2482,11 @@ useEffect(()=>{
           />
           {loading ? <Loader /> : null}
         </div>
+
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+
+
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
 
           {apiSchemaData?.employerInfo?.employerId === null ||
           apiSchemaData?.employerInfo?.employerId === undefined ||
