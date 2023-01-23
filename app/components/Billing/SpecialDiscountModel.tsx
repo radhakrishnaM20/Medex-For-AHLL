@@ -97,7 +97,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
    
       console.log('coming in else of calling approval list')
       let currentAuthorityApprover:any;
-      await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+      await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
         res.data.list.hierarchyList.map((authorityInfo: any) => {

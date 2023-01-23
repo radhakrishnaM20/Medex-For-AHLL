@@ -36,7 +36,7 @@ export class ApprovalType {
   static CUSTOM_APPROVAL = 'custom_approval'
   static DISCRETIONARY_DISCOUNT='discretionary_10_approval'
   static VALUE_TRANSFER = 'value_transfer'
-  static POSTBILL_DISCOUNT='postbill_discount'
+  static POSTBILL_DISCOUNT='postBill_approval'
 }
 
 export class ApprovalStatus {
