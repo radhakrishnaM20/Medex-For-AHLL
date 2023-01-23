@@ -2611,6 +2611,8 @@ useEffect(()=>{
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}
             setTotalAmountForEmail={setTotalAmountForEmail}
+            getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+
           />
 
 
