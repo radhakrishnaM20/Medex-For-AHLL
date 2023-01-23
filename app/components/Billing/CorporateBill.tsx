@@ -996,8 +996,9 @@ const CorporateBill = () => {
           />
           {loading ? <Loader /> : null}
         </div>
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
 
           <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
 
@@ -1048,8 +1049,6 @@ const CorporateBill = () => {
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
                   setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-                  approvalsList={approvalsList}
-                  setApprovalsList={setApprovalsList}
       
                 />
               </div>
