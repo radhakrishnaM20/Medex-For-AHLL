@@ -65,7 +65,7 @@ export default function MedexUid() {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-  const [customerType, setCustomerType] = useState<any>()
+  // const [customerType, setCustomerType] = useState<any>()
   const [Prisamuhid, SetPrisamuhid] = useState("");
   const [getFlowType, setGetFlowType] = useState("");
   const loggedInUser: any = useAppSelector(
@@ -164,7 +164,7 @@ export default function MedexUid() {
         ? medexUserData?.appUserInfo?.communication?.emailId
         : medexUserData?.appUserInfo?.email
     );
-    setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
+    // setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
     SetDpPhoto(
       medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
     );
@@ -560,8 +560,9 @@ export default function MedexUid() {
                 {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
+                {/* {console.log("customer type handling", customerType, medexUser?.appUserInfo?.fdeFeedback)} */}
                 {
-                  customerType?.map((feedbackType: any, idx: any) => ( 
+                  medexUser?.appUserInfo?.fdeFeedback?.map((feedbackType: any, idx: any) => ( 
                     feedbackType?.title === PatientTypeTags.GREEDY && feedbackType?.isChecked === true ?
                       <img key={idx}
                         className="h-6 w-8 px-1"
@@ -569,7 +570,7 @@ export default function MedexUid() {
                         alt="AHLL"
                       />
                       :
-                      feedbackType?.title === PatientTypeTags.ARROGANT ?
+                      feedbackType?.title === PatientTypeTags.ARROGANT && feedbackType?.isChecked === true ?
                         <div className="flex-shrink-0 flex items-center">
                           <img
                             className="h-6 w-8 px-1"
