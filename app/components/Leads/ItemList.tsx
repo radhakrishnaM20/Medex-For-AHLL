@@ -6,7 +6,7 @@ const ItemsList = ({
 
     return (
         <>
-            <div className="flex flex-col border p-4">
+            <div className="flex flex-col border rounded-lg mt-2">
                 <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                         <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -17,7 +17,7 @@ const ItemsList = ({
                                             scope="col"
                                             className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                                         >
-                                            SL. NO
+                                            S.NO
                                         </th>
                                         <th
                                             scope="col"

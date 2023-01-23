@@ -531,7 +531,7 @@ export default function MedexUid() {
 
   return (
     <div className="h-screen">
-      <div className="bg-background h-full">{
+      <div className="bg-background h-full w-full">{
         // console.log(medexUser, 'medex user data i any')
       }
         <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED" ? classNameForPaidPayment : classNameForPendingPayment}>
@@ -550,7 +550,7 @@ export default function MedexUid() {
               <dt className="text-sm font-medium text-onSurface">
                 Customer Name
               </dt>
-              <dd className="mt-1 text-2xl text-onSurface">
+              <dd className="mt-1 text-2xl text-onSurface lg:text-[16px]">
                 {/* {(FName + " " + LName) || name} */}
                 {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
               </dd>
@@ -633,10 +633,10 @@ export default function MedexUid() {
                 {Gender} | {dobInEpochToAge(Dob) ? dobInEpochToAge(Dob) + " "+ "Yrs" : ((medexUser?.appUserInfo?.ageMonth > 0 ? (medexUser?.appUserInfo?.ageMonth + "Months") : "")  + " " + medexUser?.appUserInfo?.ageDay + "Days")}  
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-20 mt-2">
+            <div className="sm:col-span-2 flex justify-items-end ml-10 mt-2">
               {
                 patientActionButtons ? patientActionButtons.map((butons: any, idx: any) => (
-                  <div>
+                  <div key={idx}>
                     {
                       patientActionButtonTypes?.edit === butons ?
                         <button key={idx}
@@ -651,7 +651,7 @@ export default function MedexUid() {
                             })
                           }
                           className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                        >
+                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
@@ -668,12 +668,10 @@ export default function MedexUid() {
                           </svg>
                           <span className="px-3">{patientActionButtonTitles(butons)}</span>
                         </button>
-
                         : null
                     }
                     {
                       medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-
                         patientActionButtonTypes?.deactivate === butons ?
                           <button
                             type="button"
@@ -686,7 +684,7 @@ export default function MedexUid() {
                               })
                             }
                             className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
+                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -718,7 +716,7 @@ export default function MedexUid() {
                             })
                           }
                           className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                        >
+                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
@@ -736,9 +734,7 @@ export default function MedexUid() {
                           <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
                         </button> : ""
                     }
-
                   </div>
-
                 )) : null}
 
               {/* {
