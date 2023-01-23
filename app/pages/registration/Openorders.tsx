@@ -188,7 +188,7 @@ const Openorders = ({ medexUserId }: any) => {
                   <tr>
                     {" "}
                     <td
-                      className="px-6 py-4 text-sm font-medium text-500 text-center"
+                      className="px-6 py-4 text-sm font-medium text-500 text-start"
                       colSpan={6}
                     >
                       No Orders Found

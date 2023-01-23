@@ -227,7 +227,7 @@ function DepositPanel(Mnumber: any) {
                           {" "}
                           <td
                             className="px-6 py-4 text-sm font-medium text-500 text-left"
-                            colSpan={10}
+                            colSpan={11}
                           >
                             No Deposits Found
                           </td>{" "}

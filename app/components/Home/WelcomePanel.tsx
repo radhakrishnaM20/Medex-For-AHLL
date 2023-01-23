@@ -31,9 +31,9 @@ const WelcomePanel = () => {
           <h2 className="sr-only" id="profile-overview-title">
             Profile Overview
           </h2>
-          <div className="bg-white">
+          <div className="bg-surface">
             <div className="sm:flex sm:items-center sm:justify-between">
-              <div className="p-3">
+              <div className="p-2">
                 <div className="flex items-center">
                   <img
                     className="h-16 w-16 rounded-full sm:hidden"
