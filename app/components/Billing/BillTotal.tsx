@@ -35,7 +35,8 @@ const BillTotal = ({
   setDueAmountForEmail,
   setRefundableAmountForEmail,
   setAmountPaidForEmail,
-  setTotalAmountForEmail
+  setTotalAmountForEmail,
+  getApprovalAuthorityForDiscount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -775,6 +776,7 @@ const BillTotal = ({
                   discountFromOrder={apiSchemaData} 
                   setDiscountForOrder={setApiSchemaData}
                   updateHandler={updateHandler}
+                  getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
                   />
                 </div>
               ) : null}

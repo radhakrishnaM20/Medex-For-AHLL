@@ -6,7 +6,7 @@ import ordersService from "../../services/orders.service";
 import { addDays } from "date-fns";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrdertransactionType, MedexOrderType } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
 
@@ -432,44 +432,44 @@ const OrderStatus = () => {
       console.log(error.message);
     }
   };
-  const paymentModes = {
-    dataset: {
-      source: [
-        ["score", "amount", "product"],
-        [89.3, Number(orderCashPerDay?.perDayOrdersAmountInCash), "Cash"],
-        [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
-        [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
-        [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
-        [89.7, Number(ordersTransationMode?.pineLabs), "Pine Labs"],
-      ],
-    },
-    grid: { containLabel: true },
-    xAxis: { name: "amount" },
-    yAxis: { type: "category" },
-    visualMap: {
-      orient: "horizontal",
-      left: "center",
-      min: 10,
-      max: 100,
-      text: ["High Amount", "Low Amount"],
-      // Map the score column to color
-      dimension: 0,
-      inRange: {
-        color: ["#65B581", "#FFCE34", "#FD665F"],
-      },
-    },
-    series: [
-      {
-        type: "bar",
-        encode: {
-          // Map the "amount" column to X axis.
-          x: "amount",
-          // Map the "product" column to Y axis
-          y: "product",
-        },
-      },
-    ],
-  };
+  // const paymentModes = {
+  //   dataset: {
+  //     source: [
+  //       ["score", "amount", "product"],
+  //       [89.3, Number(orderCashPerDay?.perDayOrdersAmountInCash), "Cash"],
+  //       [57.1, Number(ordersTransationMode?.gPay), "G Pay"],
+  //       [74.4, Number(ordersTransationMode?.phonePe), "Phone Pay"],
+  //       [50.1, Number(ordersTransationMode?.razoPay), "Razor Pay"],
+  //       [89.7, Number(ordersTransationMode?.pineLabs), "Pine Labs"],
+  //     ],
+  //   },
+  //   grid: { containLabel: true },
+  //   xAxis: { name: "amount" },
+  //   yAxis: { type: "category" },
+  //   visualMap: {
+  //     orient: "horizontal",
+  //     left: "center",
+  //     min: 10,
+  //     max: 100,
+  //     text: ["High Amount", "Low Amount"],
+  //     // Map the score column to color
+  //     dimension: 0,
+  //     inRange: {
+  //       color: ["#65B581", "#FFCE34", "#FD665F"],
+  //     },
+  //   },
+  //   series: [
+  //     {
+  //       type: "bar",
+  //       encode: {
+  //         // Map the "amount" column to X axis.
+  //         x: "amount",
+  //         // Map the "product" column to Y axis
+  //         y: "product",
+  //       },
+  //     },
+  //   ],
+  // };
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -547,6 +547,99 @@ const OrderStatus = () => {
 
           {
             value: orderStatusCount?.pendingOrders,
+            itemStyle: {
+              color: "#f1c40f",
+              borderType: "none",
+              opacity: 0.5,
+              barBorderRadius: 5,
+              borderWidth: 1,
+              borderColor: "#f1c40f",
+              shadowColor: "#f1c40f",
+              shadowBlur: 1,
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const orderStatusByCash = {
+    tooltip: {
+      trigger: "axis",
+      axisPointer: {
+        type: "shadow",
+      },
+    },
+    xAxis: {
+      data: [
+        `${MedexOrdertransactionType?.CASH}`,
+        `${MedexOrdertransactionType?.GPAY}`,
+        `${MedexOrdertransactionType?.PHONEPAY}`,
+        `${MedexOrdertransactionType?.RAZORPAY}`,
+        `${MedexOrdertransactionType?.PINELABS}`,
+      ],
+    },
+    yAxis: {},
+    series: [
+      {
+        type: "bar",
+        data: [
+          {
+            value: Number(orderCashPerDay?.perDayOrdersAmountInCash),
+            itemStyle: {
+              color: "#91cc75",
+              borderType: "none",
+              opacity: 0.5,
+              barBorderRadius: 5,
+              borderWidth: 1,
+              borderColor: "#91cc75",
+              shadowColor: "#91cc75",
+              shadowBlur: 1,
+            },
+          },
+
+          {
+            value: Number(ordersTransationMode?.gPay),
+            itemStyle: {
+              color: "#3498db",
+              borderType: "none",
+              opacity: 0.5,
+              barBorderRadius: 5,
+              borderWidth: 1,
+              borderColor: "#3498db",
+              shadowColor: "#3498db",
+              shadowBlur: 1,
+            },
+          },
+          {
+            value: Number(ordersTransationMode?.phonePe),
+            itemStyle: {
+              color: "#07bc0c",
+              borderType: "none",
+              opacity: 0.5,
+              barBorderRadius: 5,
+              borderWidth: 1,
+              borderColor: "#07bc0c",
+              shadowColor: "#07bc0c",
+              shadowBlur: 1,
+            },
+          },
+          {
+            value: Number(ordersTransationMode?.razoPay),
+            itemStyle: {
+              color: "#e74c3c",
+              borderType: "none",
+              opacity: 0.5,
+              barBorderRadius: 5,
+              borderWidth: 1,
+              borderColor: "#e74c3c",
+              shadowColor: "#e74c3c",
+              shadowBlur: 1,
+            },
+          },
+
+          {
+            value: Number(ordersTransationMode?.pineLabs),
             itemStyle: {
               color: "#f1c40f",
               borderType: "none",
@@ -646,8 +739,8 @@ const OrderStatus = () => {
         },
         data: [
           {
-            value: `${orderTypeCount?.retail}`,
-            name: `${MedexOrderType?.RETAIL}`,
+            value: `${orderTypeCount?.retail} `,
+            name: `${MedexOrderType?.RETAIL} Rs.${orderTypeCountTotalAmount?.retail}`,
           },
           {
             value: `${orderTypeCount?.corporate}`,
@@ -753,9 +846,9 @@ const OrderStatus = () => {
           fdeTableData.forEach((report: any) => {
             report.denominations.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
-              denominationC.varient
+                denominationC.varient
                 ? (currentfmDenominationCount[idx].count =
-                    currentfmDenominationCount[idx].count + denominationC.count)
+                  currentfmDenominationCount[idx].count + denominationC.count)
                 : currentfmDenominationCount[idx].count;
             });
           });
@@ -772,6 +865,7 @@ const OrderStatus = () => {
     return moment.unix(unix).format("lll");
   };
 
+
   const onChangeDenomination = (count: string, varient: number) => {
     let currentDenominations = [...denominations];
     let index = currentDenominations.findIndex(
@@ -780,8 +874,8 @@ const OrderStatus = () => {
     currentDenominations[index].count = Number(count);
     setDenominations(currentDenominations);
     calculateDenominations();
+    console.log(currentDenominations[index].count * varient, "denominationsdenominations");
   };
-
   const calculateDenominations = () => {
     let totalCount = denominations.reduce(
       (accumulator: number, denomination: any) => {
@@ -844,9 +938,9 @@ const OrderStatus = () => {
 
     if (
       Number(availableCash) ===
-        Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
       Number(availableCash) !==
-        Number(orderCashPerDay?.perDayOrdersAmountInCash)
+      Number(orderCashPerDay?.perDayOrdersAmountInCash)
     ) {
       const acknowledgementSchema: any = {
         acknowledge: {
@@ -965,7 +1059,7 @@ const OrderStatus = () => {
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-10 -mt-14">
+            <div className="grid grid-cols-1 gap-10 -mt-14">
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -983,7 +1077,7 @@ const OrderStatus = () => {
                     className="w-3/5 mt-4"
                   />
                   <div>
-                    <div className="grid grid-cols-3 mt-32 pb-2">
+                    <div className="grid grid-cols-6 mt-32 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
                         <span className="text-6xl font-extrabold text-green-500">
                           .
@@ -994,12 +1088,18 @@ const OrderStatus = () => {
                         Count
                       </div>
                       <div className="text-xs font-normal pl-2 pt-1">
-                        ({orderTypeCount?.corporate})
+                        {orderTypeCount?.corporate}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-3 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-2 pt-1">
+                        Rs. {orderTypeCountTotalAmount?.corporate}
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-4 pb-2">
+                    <div className="grid grid-cols-6 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-blue-500">
+                        <span className="text-6xl font-extrabold text-[#fcd34d]">
                           .
                         </span>
                         Custom
@@ -1008,12 +1108,19 @@ const OrderStatus = () => {
                         Count
                       </div>
                       <div className="text-xs font-normal pt-1">
-                        ({orderTypeCount?.custom})
+                        {orderTypeCount?.custom}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1">
+                        Rs. {orderTypeCountTotalAmount?.custom}
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-4 pb-2">
+                    <div className="grid grid-cols-6 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-[#fcd34d]">
+
+                        <span className="text-6xl font-extrabold text-blue-500">
                           .
                         </span>
                         Retail
@@ -1023,13 +1130,22 @@ const OrderStatus = () => {
                       </div>
                       <div className="text-xs font-normal pt-1">
                         {" "}
-                        ({orderTypeCount?.retail})
+                        {orderTypeCount?.retail}
+
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1">
+                        {" "}
+                        Rs. {orderTypeCountTotalAmount?.retail}
+
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
+              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-4/5">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
@@ -1065,7 +1181,7 @@ const OrderStatus = () => {
                         Custom
                       </div>
                       <div className="text-gray-400 text-xs pl-2 pt-1">Amount</div>
-                      <div className="text-xs font-normal pt-1"> 
+                      <div className="text-xs font-normal pt-1">
                         ({orderTypeCountTotalAmount?.custom})
                       </div>
                     </div>
@@ -1083,7 +1199,7 @@ const OrderStatus = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
             <div className="grid grid-cols-2 gap-10 -mt-20">
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
@@ -1111,21 +1227,48 @@ const OrderStatus = () => {
                 <ReactEcharts option={ordersStatusChart1} />
               </div>
             </div>
-            <div className="text-center -mt-16 border shadow-md rounded-xl bg-white p-4 mx-10 h-[21rem] mb-4">
+
+            <div className="grid grid-cols-2 gap-10 -mt-20">
+              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY STATUS
+                    </span>
+                  </div>
+                </div>
+                <hr />
+                <ReactEcharts option={orderStatusByCash} />
+              </div>
+              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+                <div className="flex justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-gray-400">Statistics</span>
+                    <span className="text-center pt-2 mb-2">
+                      ORDERS BY STATUS
+                    </span>
+                  </div>
+                </div>
+                <hr />
+                <ReactEcharts option={ordersStatusChart1} />
+              </div> */}
+            </div>
+            {/* <div className="text-center -mt-16 border shadow-md rounded-xl bg-white p-4 mx-10 h-[21rem] mb-4">
               <div className="font-bold text-lg text-gray-900 mb-2">
                 PAYMENT MODE COLLECTION
               </div>
               <hr />
               <ReactEcharts option={paymentModes} className="-mt-6" />
-            </div>
+            </div> */}
           </div>
         );
       case TabNames.CASH_ACKNOWLEDGE:
         return (
-          <div className="bg-white">
+          <div className="bg-white overflow-auto overflow-y-auto">
             <div className="p-5 shadow-md border mx-1 mt-6">
               <div>Cash Denominations </div>
-              <div className="grid grid-cols-8 my-6 gap-2 ">
+              <div className="grid grid-cols-4 my-6 gap-2 ">
                 {denominations.map((denomination, idx: any) => (
                   <div className="items-center" key={idx}>
                     <div className="w-21 mr-1 ">
@@ -1135,39 +1278,43 @@ const OrderStatus = () => {
                       >
                         <span className="font-semibold">
                           {" "}
-                          {`${
-                            denomination.varient > 1 ? denomination.varient : ""
-                          } ${
-                            denomination.varient === 1 ? "Coins" : "Notes"
-                          }`}{" "}
+                          {`${denomination.varient > 1 ? denomination.varient : ""
+                            } ${denomination.varient === 1 ? "Coins" : "Notes"
+                            }`}{" "}
                         </span>
                       </label>
                     </div>
-                    <input
-                      type="text"
-                      name={denomination.varient.toString()}
-                      id="last-name"
-                      autoComplete="family-name"
-                      value={denomination.count !== 0 ? denomination.count : ""}
-                      onChange={(event) => {
-                        onChangeDenomination(
-                          event?.target.value,
-                          denomination.varient
-                        );
-                      }}
-                      className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    />
+                    <div className="flex items-center">
+                      <input
+                        type="text"
+                        name={denomination.varient.toString()}
+                        id="last-name"
+                        autoComplete="family-name"
+                        value={denomination.count !== 0 ? denomination.count : ""}
+                        onChange={(event) => {
+                          onChangeDenomination(
+                            event?.target.value,
+                            denomination.varient
+                          );
+                        }}
+                        className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      />
+                      {denomination?.count !== 0 &&
+                        <span className="ml-4 text-gray-600"> X {denomination?.varient} = {denomination?.count * denomination?.varient}</span>
+                      }
+                    </div>
                   </div>
+
                 ))}
               </div>
+              <div className="text-gray-600">Toatl Denominations Count : {denominationCount}</div>
               {flag && (
                 <div
-                  className={`${
-                    denominationCount ===
+                  className={`${denominationCount ===
                     orderCashPerDay?.perDayOrdersAmountInCash
-                      ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
-                      : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
-                  }`}
+                    ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
+                    : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
+                    }`}
                   role="alert"
                 >
                   <h1 className="font-bold">
@@ -1176,11 +1323,11 @@ const OrderStatus = () => {
                   </h1>
                   {denominationCount !==
                     orderCashPerDay?.perDayOrdersAmountInCash && (
-                    <h1 className="block sm:inline ">
-                      <span>Note :</span> Denominations Count Not Matched to the
-                      Collected Total Cash{" "}
-                    </h1>
-                  )}
+                      <h1 className="block sm:inline ">
+                        <span>Note :</span> Denominations Count Not Matched to the
+                        Collected Total Cash{" "}
+                      </h1>
+                    )}
                   <span className="absolute top-0 bottom-0 right-0 px-4 py-3"></span>
                 </div>
               )}
@@ -1199,11 +1346,10 @@ const OrderStatus = () => {
                   <button
                     type="button"
                     onClick={() => setFlag(true)}
-                    className={`${
-                      flag
-                        ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                        : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    }`}
+                    className={`${flag
+                      ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      }`}
                   >
                     Acknowledge
                   </button>
@@ -1267,9 +1413,8 @@ const OrderStatus = () => {
                         >
                           <span className="font-semibold">
                             {" "}
-                            {`${res.varient > 1 ? res.varient : ""} ${
-                              res.varient === 1 ? "Coins" : "Notes"
-                            }`}{" "}
+                            {`${res.varient > 1 ? res.varient : ""} ${res.varient === 1 ? "Coins" : "Notes"
+                              }`}{" "}
                           </span>{" "}
                           :
                         </label>
@@ -1387,34 +1532,31 @@ const OrderStatus = () => {
                                               setFmCollectedCash(e.target.value)
                                             }
                                             type="text"
-                                            className={`${
-                                              content?.acknowledgeStatus ===
+                                            className={`${content?.acknowledgeStatus ===
                                               "Collected"
-                                                ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                                : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                            }`}
+                                              ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                              : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                              }`}
                                           />
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <button
-                                            className={`${
-                                              content?.acknowledgeStatus ===
+                                            className={`${content?.acknowledgeStatus ===
                                               "Collected"
-                                                ? "pointer-events-none"
-                                                : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                                            }`}
+                                              ? "pointer-events-none"
+                                              : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                                              }`}
                                             onClick={() =>
                                               fdeAcknowledgeHandler(
                                                 content,
                                                 idx
                                               )
                                             }
-                                          >{`${
-                                            content?.acknowledgeStatus ===
+                                          >{`${content?.acknowledgeStatus ===
                                             "Collected"
-                                              ? "Received"
-                                              : "Collect"
-                                          }`}</button>
+                                            ? "Received"
+                                            : "Collect"
+                                            }`}</button>
                                         </td>
                                       </>
                                     ) : (

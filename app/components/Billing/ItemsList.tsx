@@ -24,8 +24,6 @@ const ItemsList = ({
   setCancelledItems,
   setItemSelectedForValueTransfer,
   cancelApproval,
-  approvalsList,
-  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -202,8 +200,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-          approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
+        
         />
       ) : (
         ""
@@ -224,8 +221,7 @@ const ItemsList = ({
           setCancelledItems={setCancelledItems}
           cancelApproval={true}
           disable={disable}
-          approvalsList={approvalsList}
-          setApprovalsList={setApprovalsList}
+          
         />
       ) : (
         ""
@@ -244,8 +240,7 @@ const ItemsList = ({
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
-          approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
+          
         />
       ) : (
         ""
