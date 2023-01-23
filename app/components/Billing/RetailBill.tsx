@@ -947,13 +947,12 @@ const RetailBill = () => {
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
-        orderID: apiSchemaData?.orderId,
+        orderID: apiSchemaData?.orderDisplayId,
         billNo: invoiceApiData?.invoiceDisplayId,
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
         amountDue: dueAmountForEmail,
-        orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
