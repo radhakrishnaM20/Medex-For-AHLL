@@ -2287,6 +2287,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     setSelectedSponsor("")
   }
 
+  const AgeValidationFun = (e : any) =>{
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <=364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
+  }
+
   return (
     <>
 
@@ -3317,8 +3322,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   }}
 
                                   value={dateValue}
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3379,8 +3383,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // field.value = { dateValue }
                                   }}
                                   // 
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3438,8 +3441,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                                     //  field.value = { dateValue }
                                   }}
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   //  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
