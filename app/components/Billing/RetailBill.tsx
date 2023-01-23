@@ -2390,7 +2390,6 @@ useEffect(()=>{
           titleDataValue={titleDataValue}
         />
       </div>
-      <div></div>
       <div>
         {alertMessageStatus && (
           <QantityPopup
@@ -2422,6 +2421,7 @@ useEffect(()=>{
           setPrintEstimate={setPrintEstimate}
         />
       </div>
+
       <div>
         <CreditNotePopup
           creditNoteID={creditNoteId}
@@ -2439,11 +2439,6 @@ useEffect(()=>{
         ) : null}
 
       </div> */}
-
-      {console.log(
-        sendingOrderIdFortemplate,
-        "sendingOrderIdFortemplate in global"
-      )}
 
       <div className="flex flex-col h-screen">
         <div className="border-b">
@@ -2562,8 +2557,6 @@ useEffect(()=>{
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
-            approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
           />
 
           {getDiscountStatus ? (

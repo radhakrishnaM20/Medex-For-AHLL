@@ -477,7 +477,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                             > 
                                 <option hidden>Select</option>
                                 <option value={DiscountType.PERCENTAGE}>PERCENTAGE (%)</option>
-                                <option value={DiscountType.RUPEE}>RUPEE (₹)</option>
+                                <option value={DiscountType.RUPEE}>AMOUNT (₹)</option>
                             </select>
                         </div>
                     </div>
