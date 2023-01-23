@@ -365,7 +365,10 @@ function LeadsDashboard(medexUid: any) {
           </div>
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
-          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
+          <div
+            className="-my-2 -mx-3 overflow-x-auto"
+            style={{ maxHeight: "800px" }}
+          >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                 <table className="min-w-full divide-y divide-gray-200">
@@ -582,13 +585,14 @@ function LeadsDashboard(medexUid: any) {
           show={showModal}
         >
           <div>
+             <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">Leads</div>
             <PatientInfo patientDetails={viewLead} />
             <div>
               <div
-                className="w-full h-30"
-                style={{ backgroundColor: "#f3f4f6" }}
+                // className="w-full h-14"
+                // style={{ backgroundColor: "#f3f4f6" }}
               >
-                <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+                {/* <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-2  gap-x-4 gap-y-4 sm:grid-cols-6">
                     <div className="sm:col-span-1">
                       <dt className="text-sm font-medium text-gray-500">
@@ -613,6 +617,22 @@ function LeadsDashboard(medexUid: any) {
                       </dd>
                     </div>
                   </dl>
+                </div> */}
+                <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
+                  <div className="text-start text-sm font-medium text-gray-500">
+                    Facility Name:
+                  </div>
+                  <div className="text-sm text-gray-900">
+                    {viewLead?.facilityInfo?.facilityName}
+                  </div>
+                  <div className="text-start text-sm font-medium text-gray-500">Time:</div>
+                  <div className="text-sm text-gray-900">
+                    {viewLead?.preferedTime
+                      ? moment(viewLead?.preferedTime * 1000).format(
+                          "h:mm A MMMM Do, YYYY "
+                        )
+                      : ""}
+                  </div>
                 </div>
               </div>
             </div>
