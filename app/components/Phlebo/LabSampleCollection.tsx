@@ -15,6 +15,7 @@ import ConsentFormModel from "./ConsentFormModel";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
+  const [consentSample, setConsentSample] = useState([]);
   const [selectedTests, setSelectedTests] = useState<any>([]);
   const [selectAll, setSelectAll] = useState(false);
   const [getOrders, setGetOrders] = useState<any>([]);
@@ -198,6 +199,15 @@ function LabSampleCollection() {
       AllDeposits();
   };
 
+const consentForm = (sampleInConsent:any) => {
+ 
+
+  setConsentForms(true)
+  console.log(  sampleInConsent, "  sampleInConsent")
+  setConsentSample(sampleInConsent)
+ 
+};
+console.log(consentSample, "consentSample")
   useEffect(() => {
     AllDeposits();
   }, [orderDisplayId]);
@@ -213,7 +223,8 @@ function LabSampleCollection() {
         title="ConsentForms"
         onClose={() => setConsentForms(false)}
         show={consentForms}
-        // valueTransferItem={valueTransferItem}
+        // consentItem={consentForms}
+        consentSample={consentSample}
       >
         {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
@@ -418,7 +429,7 @@ function LabSampleCollection() {
                               </td>
                               <td
                               className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
-                              onClick={() => setConsentForms(true)}
+                              onClick={() => consentForm(contest)}
                             >
                               <a
                                 href="#"
