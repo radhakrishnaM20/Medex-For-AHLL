@@ -69,10 +69,11 @@ const BillAddItem = ({
   const [limit, setLimit] = useState(8);
   const [loading, setLoading] = useState(false);
   console.log(serviceGroup, serviceSubGroup, "group detaisl");
+
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
-      e.target.options[e.target.options.selectedIndex].text;
+      e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
     setServiceGroup(cardTypeText);
 
     setServiceSubGroups1([]);
@@ -87,7 +88,7 @@ const BillAddItem = ({
 
     let tempItemsFromRateCard: any = [];
     itemsFromRateCard?.map((item: any) => {
-      if (cardTypeText == item?.sku?.skuGroup?.skuGroupName) {
+      if (cardTypeText == item?.sku?.skuGroup?.skuGroupId) {
         tempItemsFromRateCard.push(item);
       } else if (cardTypeText == "Select All") {
         tempItemsFromRateCard = itemsFromRateCard;
@@ -231,9 +232,18 @@ const BillAddItem = ({
       const rateCardGroupNames = getRateCardSkuGroup?.data?.skuGroups?.map(
         (res: any) => {
           console.log(res, "rs data for mapping");
-          const data = res.skuGroups?.map(
-            (groups: any) => groups?.skuGroupName
-          );
+          // const data = res.skuGroups?.map(
+          //   (groups: any) => groups?.skuGroupName
+          // );
+          const serviceItems: any = [];
+          res.skuGroups?.map((groups: any) => {
+            let schema = {
+              skuGroupName: groups?.skuGroupName,
+              skuGroupId: groups?.skuGroupId
+            }
+            serviceItems.push(schema);
+          });
+          const data = serviceItems;
           return data;
         }
       );
@@ -320,7 +330,7 @@ const BillAddItem = ({
           return;
         }
         const tempItems = itemsFromRateCard.map((item: any) => {
-          if (item.sku.skuGroup.skuGroupName == serviceGroup) {
+          if (item?.sku?.skuGroup?.skuGroupName == serviceGroup) {
             return item;
           }
         });
@@ -398,7 +408,7 @@ const BillAddItem = ({
 
 
   const addItemToItemList = async (items: any) => {
-    console.log(items,orderType, "customItem-orderType");
+    console.log(items, orderType, "customItem-orderType");
     if (orderType === MedexOrderType?.RETAIL) {
       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
       const skuSchema = {
@@ -516,7 +526,7 @@ const BillAddItem = ({
             <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
               <input
                 type="text" placeholder="Search by items..."
-                className="border pl-4 w-96 rounded-md mt-1  border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
               />
@@ -576,16 +586,16 @@ const BillAddItem = ({
               <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
-                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 <option selected defaultValue="" hidden>
                   Select Group
                 </option>
-                <option>Select All</option>
+                <option value="">Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
                   serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
+                    return <option key={res?.skuGroupId} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                   })
                   : ""}
               </select>
@@ -651,10 +661,10 @@ const BillAddItem = ({
             " "
           )}
 
-          <div className="px-4">
+          <div className="px-2">
             <button
               onClick={(e) => showSlider(e)}
-              className="underline text-blue-800 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-1 cursor-pointer text-md"
             >
               View Items
             </button>

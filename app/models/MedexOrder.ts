@@ -23,7 +23,9 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
-  static DISCOUNT_PENDING="Discount_In_Progress"
+  static DISCOUNT_PENDING="Discount_In_Progress";
+  static DEPOSITED="deposited"
+  static CONVERTED="converted"
 }
 
 export class ApprovalType {
@@ -102,6 +104,7 @@ export class DiscountApplyingAs {
 export class ValueTransferItemStatus{
   static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
   static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+  static VALUE_TRANSFER_REJECTED='VALUE_TRANSFER_REJECTED'
 }
 
 export class DiscountStatus {
@@ -166,5 +169,32 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Rejected";
       case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Pending Approval";
+      case MedexOrderStatus.DISCOUNT_PENDING:
+      return "Discount In Progress";
+      case MedexOrderStatus.DEPOSITED:
+      return "Deposited";
+      case MedexOrderStatus.CONVERTED:
+      return "Converted";
+  }
+}
+export class patientActionButtonTypes {
+  static edit = "edit";
+  static deactivate = "deactivate";
+  static add_member = "add_member";
+  static tag_family = "tag_family";
+}
+
+export function patientActionButtonTitles(type: patientActionButtonTypes) {
+  switch (type) {
+    case "edit":
+      return "Edit";
+    case "deactivate":
+      return "DeActivate";
+    case "add_member":
+      return "Add Member";
+    case "tag_family":
+      return "Tag Family";
+    case "":
+      return "Create lead";
   }
 }

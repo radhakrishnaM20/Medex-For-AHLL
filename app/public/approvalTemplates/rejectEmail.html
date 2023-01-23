@@ -18,8 +18,7 @@
 <script>
   function myFunction() {
     $.ajax({
-      url: `http://localhost:3002/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
-
+      url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       type: "PATCH",
       success: function (data) {
         if (data?.message === "Success") {

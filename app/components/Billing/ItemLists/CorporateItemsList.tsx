@@ -456,7 +456,7 @@ const CorporateItemsList = ({
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
     {console.log(res.data.approvalList, "approval list orders")
-    setApprovalListOrders(res.data.approvalList.changeLog)
+    setApprovalListOrders(res?.data?.approvalList?.changeLog)
     }
     )
     console.log(approvalsList, "get approver details for order cancellation4")
@@ -486,7 +486,7 @@ const CorporateItemsList = ({
     <>
       <div className="flex flex-col border p-4">
         {ApiData.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS 
-        || ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
+        || ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS || ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? 
         <div className="px-4 pb-2 flex justify-end">
         <button
           onClick={(e) => showTrackApprovalsSlider(e)}
@@ -516,26 +516,16 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Package Name
+                        PACKAGE NAME
                       </th>
                     ) : null}
-
-                    {/* {ApiData?.orderType === MedexOrderType.CUSTOM ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        Item Name
-                      </th>
-                    ) : null} */}
-
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        ITEM Details
+                        ITEM DETAILS
                       </th>
                     )}
 
@@ -544,21 +534,21 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Rate Card
+                        RATE CARD
                       </th>
                     ) : null}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      Item Status
+                      ITEM STATUS
                     </th>
                     {ApiData?.orderType === MedexOrderType.CUSTOM ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Maximum UnitPrice
+                        MAXIMUM UNITPRICE
                       </th>
                     ) : null}
 
@@ -587,14 +577,14 @@ const CorporateItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      Gross VALUE
+                      GROSS VALUE
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Discounted Gross Value
+                        DISCOUNTED GROSS VALUE
                       </th>
                     ) : null}
 
@@ -610,7 +600,7 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Sponsored Amount (Percent)
+                        SPONSORED AMOUNT (%)
                       </th>
                     ) : null}
 
@@ -630,7 +620,7 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        To Pay
+                        TO PAY
                       </th>
                     ) : null}
 
@@ -640,9 +630,16 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Actions
+                        ACTIONS
                       </th>
                     )}
+                    {hidecancel ? <th
+                        colSpan={2}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Cancel
+                      </th> : null}
                     {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData.status===MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ) &&  ApiData?.orderType ===
                     MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.totalPaidAmount=="0" ?
                     <th
@@ -650,7 +647,7 @@ const CorporateItemsList = ({
                     scope="col"
                     className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                   >
-                    Value Transfer
+                    VALUE TRANSFER
                   </th>
                     :null}
                     <th></th>
@@ -1050,7 +1047,7 @@ const CorporateItemsList = ({
                               ) &&
                               // hidecancel === false &&
                               contest?.cancelRequestRaised === true ? (
-                                <td className="pr-4">
+                                <td className="ml-2 ">
                                   <input
                                     type="checkbox"
                                     disabled={
@@ -1077,7 +1074,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td className="pr-4">
+                                <td className="ml-2">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1106,7 +1103,7 @@ const CorporateItemsList = ({
                             ) &&
                             // hidecancel === false &&
                             contest?.cancelRequestRaised === true ? (
-                              <td className="pr-4">
+                              <td className="ml-2">
                                 <input
                                   type="checkbox"
                                   disabled={
@@ -1328,7 +1325,7 @@ const CorporateItemsList = ({
                       ApiData?.valueTransferInfo?.lineItems,
                       "ApiData?.valueTransferInfo?.lineItems"
                     )}
-                    {ApiData?.valueTransferInfo?.lineItems.length ? (
+                    {ApiData?.valueTransferInfo?.lineItems?.length ? (
                       ApiData?.valueTransferInfo?.lineItems?.map(
                         (contest: any, idx: any) => {
                           console.log("mmm", contest);

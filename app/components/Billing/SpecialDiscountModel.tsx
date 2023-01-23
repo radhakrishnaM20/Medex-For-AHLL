@@ -23,17 +23,40 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   }
 
   const getDiscountValue=(e:any)=>{
-    if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100){
+  
+    if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
         e.target.value=0
-        setAlertMessage('Discount cannot be more than 100')
+        setAlertMessage('Enter valid discount')
         setAlertMessageStatus(true)
-    }else{
+    }else if(applyingDiscountInfo.discountType===DiscountType.RUPEE && e.target.value>ApischemaData.totalPaidAmount){
+      e.target.value=0
+      setAlertMessage('You cant apply for more than paid amount discount')
+      setAlertMessageStatus(true)
+    }
+    else{
        applyingDiscountInfo.discountValue=e.target.value
        setApplyingDiscountInfo(applyingDiscountInfo)
     }
+
+  //   if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
+  //     e.target.value=0
+  //     setAlertMessage('Enter valid discount')
+  //     setAlertMessageStatus(true)
+  // }else{
+  //    applyingDiscountInfo.discountValue=e.target.value
+  //    setApplyingDiscountInfo(applyingDiscountInfo)
+  // }
+
+   
   }
  
   const applyForClosedBillDiscount=()=>{
+
+    if(applyingDiscountInfo.discountValue<=0){
+      setAlertMessage('Discount cannot be zero')
+      setAlertMessageStatus(true)
+      return
+    }
       
      let tempApiSchemaData={...ApischemaData}
         tempApiSchemaData.postBillDiscount={
@@ -41,7 +64,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 discountType:applyingDiscountInfo.discountType,
                 discountValue:applyingDiscountInfo.discountValue
             },
-            planName:'Special_Discount',
+            planName:'Post Bill Discount',
             isApprovalRequired:true,
             discountStatus:DiscountStatus.pending
         }
@@ -63,6 +86,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
  
 
   return (
+    <div>
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
@@ -147,6 +171,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         </div>
       </Dialog>
     </Transition.Root>
+
+    <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+
+    </div>
   );
 }
 
