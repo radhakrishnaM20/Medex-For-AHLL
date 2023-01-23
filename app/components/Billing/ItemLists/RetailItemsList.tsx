@@ -122,6 +122,7 @@ const RetailItemsList = ({
     setTableItemData(tempTableItemData)
 
   }
+  console.log(tableItemData,`12312table`)
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {

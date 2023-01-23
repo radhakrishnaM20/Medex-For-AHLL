@@ -2014,6 +2014,7 @@ useEffect(()=>{
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
         parameters:items?.sku?.parameters,
+        attachments:items?.sku?.attachments,
         inclusions: items?.sku?.inclusions
           ? items?.sku?.inclusions
           : items?.inclusions

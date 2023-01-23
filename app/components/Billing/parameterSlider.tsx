@@ -1,10 +1,12 @@
 import React from "react";
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { XIcon } from "@heroicons/react/outline";
+import { PaperClipIcon, XIcon } from "@heroicons/react/outline";
+import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Printer } from "heroicons-react";
 import router, { useRouter } from "next/router";
+import blobService from "../../services/blob.service";
 function ParameterSlider({
     show,
     setShow,
@@ -22,6 +24,7 @@ function ParameterSlider({
     })
     const [parameters, setParameters] = useState<any>([])
     const [getparameters, setGetparameters] = useState<any>([])
+    const [attachments, setAttachments] = useState<any>([])
 
 
     if (inclusions?.parameters?.length > 0) {
@@ -31,25 +34,23 @@ function ParameterSlider({
         })
     }
 
-    // const getparameters: any = []
     const getParametersFromInput = (value: any, keys: any) => {
         if (getparameters.length) {
-         const parameterExistLength= getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
-         if(parameterExistLength>0){
-            getparameters?.map((param: any) => {
-                if (param?.parameterType === keys) {
-                    param.parameterValue = value
-                     alert(`${param?.parameterType}-${keys}`)
-                }
-            })
-         }
-         else {
-            let parameterObj = {
-                parameterType: keys,
-                parameterValue: value
+            const parameterExistLength = getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
+            if (parameterExistLength > 0) {
+                getparameters?.map((param: any) => {
+                    if (param?.parameterType === keys) {
+                        param.parameterValue = value
+                    }
+                })
             }
-            getparameters.push(parameterObj)
-        }  
+            else {
+                let parameterObj = {
+                    parameterType: keys,
+                    parameterValue: value
+                }
+                getparameters.push(parameterObj)
+            }
         } else {
             let parameterObj = {
                 parameterType: keys,
@@ -58,34 +59,15 @@ function ParameterSlider({
             getparameters.push(parameterObj)
         }
         setGetparameters(getparameters)
-        console.log(value, keys,getparameters, 'getting value from input')
-    }
-
-
-    const parameterFieilds = (e: any, keys: any) => {
-        let parameterInfo: any = []
-        // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
-        // parameters.push([...parameterInfo], parameterInfo)
-        // setParameters(parameters)
-        if (parameters.length > 0) {
-            parameters.filter((items: any, idx: any) => {
-                if (items.parameterType === keys) {
-                    items.parameterValue = e.target.value
-                    parameters[idx] = items
-
-                }
-            })
-        }
-        
-        console.log(parameters, `parameterInfo`)
-
-
-
 
     }
+    console.log(getparameters, 'getting value from input')
+
+
 
     const submitHandler = () => {
-        console.log(getparameters, `inclusions?.parameters`)
+        inclusions.parameters = getparameters
+        // console.log(getparameters,inclusions, `inclusions?.parameters`)
     }
 
     console.log(parameters, `inclusions123`)
@@ -102,27 +84,28 @@ function ParameterSlider({
         };
         const formData = new FormData();
         formData.append("file", file[0]);
-        // const photoid = nanoid();
+        const photoid = nanoid();
         const data = {
-            //   photoid: photoid,
+            photoid: photoid,
             thumbnailWidth: 65,
             thumbnailHeight: 65,
             file: formData,
         };
-        
-        // const uploadResult = await blobService.uploadBlob(data);
-        // const result = JSON.parse(JSON.stringify(uploadResult));
-        // console.log(result.data.data, `blobyrll`);
-        // blobUrl.push({
-        //   url: result?.data?.data?.blobUrl,
-        //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-        //   documentFor: info?.title,
-        // });
-        // setBlobUrl(blobUrl);
-        // apiData.supportedDocuments = blobUrl;
-        // setApiSchemaData(apiData);
-        // setLoading(false);
+
+        const uploadResult = await blobService.uploadBlob(data);
+        const result = JSON.parse(JSON.stringify(uploadResult));
+        let attachment = {
+            url: result?.data?.data?.blobUrl,
+            documentFor: info,
+        }
+        attachments.push(attachment);
+
+        setAttachments(attachments);
+        inclusions.attachments = attachments;
+        console.log(inclusions, `blobyrll`);
+
     };
+    console.log(inclusions, `attachments`)
     return (
         <Transition.Root
             show={show}
@@ -158,12 +141,21 @@ function ParameterSlider({
                                             <div className="flex items-center justify-between">
                                                 <div className="ml-3 flex h-7 items-center">
                                                     <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
-                                                        {inclusions?.itemName} {" "}  parameters
+                                                        <span className="bold"> {inclusions?.itemName} </span>{" "}  ADDITIONAL INFO
                                                     </Dialog.Title>
 
 
                                                 </div>
                                                 <div>
+                                                    <button
+                                                        value="submit"
+                                                        onClick={(e) => {
+                                                            submitHandler();
+                                                        }}
+                                                        className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                    >
+                                                        Submit
+                                                    </button>
                                                     <button
                                                         type="button"
                                                         className="ml-4  rounded-md bg-onPrimary text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
@@ -176,8 +168,75 @@ function ParameterSlider({
                                             </div>
                                         </div>
                                         <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                                            {inclusions?.parameters?.length > 0 ?
+                                                <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                                                    <div>
+                                                        <div>
+                                                            <div className="w-full">
+                                                                <table className="w-full divide-y  divide-gray-200">
+                                                                    <thead className="bg-gray-50">
+                                                                        <tr>
+                                                                            <th
+                                                                                scope="col"
+                                                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                                                                            >
+                                                                                Parameters
+                                                                            </th>
+                                                                            <th
+                                                                                scope="col"
+                                                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                                            >
+                                                                                parameters fields
+                                                                            </th>
 
-                                            <div className="relative mt-6 flex-1 px-4 sm:px-6">
+
+
+
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody className="bg-white divide-y  divide-gray-200">
+
+                                                                        {
+                                                                            inclusions?.parameters?.map((keys: any, idx: any) => (
+                                                                                <tr key={idx}>
+                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
+                                                                                    </td>
+                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                                                                        <input
+                                                                                            id="priceApproval-Remarks"
+                                                                                            name="text"
+                                                                                            type="text"
+
+                                                                                            className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                                                                            placeholder={keys}
+                                                                                            onChange={(e) =>
+                                                                                                getParametersFromInput(e.target.value, keys)}
+                                                                                        // parameterFieilds(e, keys)
+                                                                                        // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
+
+                                                                                        // }
+                                                                                        // onBlur={(e) => getParametersFromInput(e.target.value, keys)}
+
+                                                                                        /></td>
+
+                                                                                    <td>
+
+
+                                                                                    </td>
+                                                                                </tr>
+                                                                            ))
+                                                                        }
+                                                                    </tbody>
+
+                                                                </table>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                : null}
+                                            {inclusions.attachments?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                 <div>
                                                     <div>
                                                         <div className="w-full">
@@ -188,13 +247,13 @@ function ParameterSlider({
                                                                             scope="col"
                                                                             className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
                                                                         >
-                                                                            Parameters
+                                                                            Attachments
                                                                         </th>
                                                                         <th
                                                                             scope="col"
                                                                             className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                                                         >
-                                                                            parameters fields
+                                                                            attachment Documents
                                                                         </th>
 
                                                                         {/* <th
@@ -210,39 +269,70 @@ function ParameterSlider({
                                                                 <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                     {
-                                                                        inclusions?.parameters?.map((keys: any, idx: any) => (
+                                                                        inclusions?.attachments?.map((keys: any, idx: any) => (
                                                                             <tr key={idx}>
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
                                                                                 </td>
+                                                                                {keys?.documentFor?.length >0 
+                                                                                ?
+                                                                                 <td>
+                                                                                    <div className="flex">
+                                                                                        <PaperClipIcon
+                                                                                            className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
+                                                                                            aria-hidden="true"
+                                                                                        />
+                                                                                        <a target="_blank" href={keys?.url}>
+                                                                                            <p className="text-ellipsis overflow-hidden">{keys?.documentFor}</p>
+                                                                                        </a>
+                                                                                        <button
+                                                                                            onClick={(e) => console.log('12')
+                                                                                                //deleteDocs(uploadedFile)
+                                                                                            }
+                                                                                            style={{
+                                                                                                pointerEvents: "initial",
+                                                                                            }}
+                                                                                        >
+                                                                                            <a href="#">
+                                                                                                <svg
+                                                                                                    xmlns="http://www.w3.org/2000/svg"
+                                                                                                    className="h-6 w-6 fill-error"
+                                                                                                    viewBox="0 0 20 20"
+                                                                                                >
+                                                                                                    <path
+                                                                                                        fillRule="evenodd"
+                                                                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                                                                        clipRule="evenodd"
+                                                                                                    />
+                                                                                                </svg>
+                                                                                            </a>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                </td> : null}
+
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                                                                    <input
-                                                                                    id="priceApproval-Remarks"
-                                                                                    name="text"
-                                                                                    type="text"
+                                                                                    <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-onPrimary px-4 py-2 text-base font-medium text-secondary-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                                                                                        <svg
+                                                                                            className="w-6 h-6"
+                                                                                            fill="currentColor"
+                                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                                            viewBox="0 0 20 20"
+                                                                                        >
+                                                                                            <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                                                                        </svg>
+                                                                                        <span className="px-3 text-sm">
+                                                                                            Supporting Documents
+                                                                                        </span>
+                                                                                        <input
 
-                                                                                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                                                                    placeholder={keys}
-                                                                                    onChange={(e) =>
-                                                                                        getParametersFromInput(e.target.value, keys)}
-                                                                                // parameterFieilds(e, keys)
-                                                                                // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
-
-                                                                                // }
-                                                                                // onBlur={(e) => getParametersFromInput(e.target.value, keys)}
-
-                                                                                /></td>
-                                                                                {/* <td className="px-6 py-4 tems-center text-center whitespace-nowrap text-sm text-gray-500">
-                                                                                    <input
-
-                                                                                        type="file"
-
-                                                                                        className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-
-                                                                                        onChange={(e) =>
-                                                                                            fileHandler(e, e)
-                                                                                        }
-                                                                                    />
-                                                                                </td> */}
+                                                                                            type="file"
+                                                                                            className="hidden"
+                                                                                            // defaultFile={keys}
+                                                                                            onChange={(e) =>
+                                                                                                fileHandler(e, keys)
+                                                                                            }
+                                                                                        />
+                                                                                    </label>
+                                                                                </td>
                                                                                 <td>
 
 
@@ -253,19 +343,12 @@ function ParameterSlider({
                                                                 </tbody>
 
                                                             </table>
-                                                            <button
-                                                                value="submit"
-                                                                  onClick={(e) => {
-                                                                    submitHandler();
-                                                                  }}
-                                                                className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                                                >
-                                                                Submit
-                                                            </button>
+
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </div> : null}
+
                                         </div>
                                     </div>
                                 </Dialog.Panel>
