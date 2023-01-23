@@ -22,16 +22,6 @@ jobs:
           git config --global user.email "rahulvinod.u@apollohospitals.com"
           git config --global user.name "Rahul Vinod"
 
-      - name: Bump version
-        run: |
-          cd ./app
-          npm version patch
-          curr_version="$(node -p "require('./package.json').version")"
-          cd ..
-          git add -A
-          git commit -m "demo version : $curr_version"
-          git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
-
       - name: Login to ghcr
         uses: docker/login-action@v1
         with:

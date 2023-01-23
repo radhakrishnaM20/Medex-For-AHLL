@@ -118,17 +118,18 @@ const BillAddDoctors = ({
       e.target.value
     );  
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
-    console.log(doctorFromIam?.data?.ratecards, "doc from iamdoctor");
   };
 
-  const addDoctorDetails = (item: any) => {
-    console.log(item,"itesflsdif");
+  const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
+    console.log
+    item.rateCardId=getDocsFromSearch?.[0]?.doctorRateCardId;
+    item.rateCardName=getDocsFromSearch?.[0]?.doctorRateCardName;
     
     allDocsFromConsultation?.map((doc: any) => {
       doc?.doctorTariffs?.map((docId: any) => {
         if (docId?.doctorId === item?.doctorId) {
-          item.rateCardId = doc?.doctorRateCardId;
-          item.rateCardName = doc?.doctorRateCardName;
+          item.rateCardId = getDocsFromSearch?.doctorRateCardId;
+          item.rateCardName = getDocsFromSearch?.doctorRateCardName;
           item.serviceType=doc?.serviceType;
           item.skuType = docId?.speciality
             ? docId?.speciality
@@ -137,6 +138,7 @@ const BillAddDoctors = ({
         }
       });
     });
+
 
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
@@ -168,11 +170,11 @@ const BillAddDoctors = ({
   return (
     <>
       <div className="border-t bg-onPrimary">
-        <div className="py-6 px-4 grid grid-cols-4 content-center">
+        <div className="py-3 px-4 grid grid-cols-4 content-center">
           <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
             Search Doctor
           </h3>
-          <div className="col-span-3 pl-4 w-full items-center flex justify-between sm:grid-cols-3">
+          <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
               className=" w-96 "
               as="div"
@@ -186,7 +188,7 @@ const BillAddDoctors = ({
                   : ""
               }
               onChange={(item: any) => {
-                addDoctorDetails(item);
+                addDoctorDetails(item,getDocsFromSearch);
               }}
             >
               <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">

@@ -21,7 +21,7 @@ const initialValues = {
   ifsc: "",
 };
 
-const EmiApprovalProgress = () => {
+const EmiApprovalProgress = () => { 
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -49,6 +49,8 @@ const EmiApprovalProgress = () => {
   const [checkOutHide, setCheckoutHide] = useState();
   const [totalRefundableAmount, setTotalRefundableAmount] = useState();
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [approvalLogId, setApprovalLogId] = useState<any>()
+
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -215,9 +217,16 @@ const EmiApprovalProgress = () => {
   };
 
   console.log(apiSchemaData, "api schema data first");
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
 
   useEffect(() => {
     getDataforApproval();
+    getApprovalInfo()
 
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
@@ -239,6 +248,7 @@ const EmiApprovalProgress = () => {
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
           setApiSchemaData={setApiSchemaData}
+          approvalLogId = {approvalLogId}
         />
       </div>
       <div>

@@ -10,11 +10,11 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
 // import { useBarcode } from 'react-barcodes';
 
-const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
+const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
   const loggedInUser: any = useAppSelector(
@@ -406,7 +406,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   {" "}
                   {invoiceData?.referralInfo?.referrerType == "Doctor"
                     ? invoiceData?.referralInfo?.referrerName
-                    : "--"}
+                    : "Self"}
                 </div>
                 <div className="text-s font-serif">
                   {invoiceData?.facilityInfo?.facilityName
@@ -428,7 +428,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </div>
           </div>
           <div>
-            <table className="w-full ">
+            <table className="w-ful table-fixed  ">
               <thead className="p-3 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">
@@ -501,7 +501,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className=" text-s  text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">
@@ -625,8 +625,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
             </table>
           </div>
           <div className="flex justify-between mt-10">
+             
             <div>
               <div className="flex">
+              {ApiData?.payments || invoiceData?.payments ?
+              <>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
                   Payments
                 </div>
@@ -639,13 +642,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
                   Amount Paid
                 </div>
+                </>
+                 : null}
               </div>
+              {ApiData?.payments || invoiceData?.payments ?
+              <>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
                   <div className=" w-28 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)
                       ? dateNew(data?.paymentDate)
-                      : "--"}
+                      : "-"}
                   </div>
                   <div className="w-44 ml-8 text-s font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
@@ -660,7 +667,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                   </div>
                 </div>
               ))}
+              </>
+                 : null}
             </div>
+          
             <div className="">
               <div className="flex m-2">
                 <div className="flex">
@@ -679,13 +689,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                       Total Discount
                     </div>
                       )}
+                       {ApiData?.payments || invoiceData?.payments  ? (
                     <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
-
+                      ): null}
+                      {ApiData?.payments || invoiceData?.payments ?  (
                     <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
+                      ): null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
                       <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
@@ -699,12 +712,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
+                    {ApiData?.payments || invoiceData?.payments ? (
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
+                      ): null}
+                      {ApiData?.payments || invoiceData?.payments ? (
                     <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       :
                     </div>
+                      ): null}
                   </div>
                   <div>
                     <div className="text-s font-serif text-gray-600 ml-4">
@@ -712,26 +729,28 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
-                 
-                      {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                 {console.log(ApiData,invoiceData,'data for rederint')}
+                      {ApiData?.payments || invoiceData?.payments ?(
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
-                      )}
+                      ): null}
                          {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>
                       ): null}
+                      {ApiData?.payments || invoiceData?.payments ?
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
-
+                       : null }
+                    {ApiData?.payments  || invoiceData?.payments?
                     <div className="text-s font-serif text-gray-600 ml-4">
                       {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                     </div>
+                     : null }
                     {localTotalPaidAmount - localTotalPaidAmount ? (
                       <div className="text-s font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount - localTotalPaidAmount}
@@ -747,9 +766,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen }: any) => {
               <span className="font-semibold text-s font-serif text-gray-800 font-serif">
                 Amount in Rupees:
               </span>
+              {(invoiceData?.totalAmount === (invoiceData?.totalAmount - localTotalPaidAmount)) ?    
+              <span className="pl-3 text-s font-serif">
+                      {inWords(invoiceData?.totalAmount - localTotalPaidAmount)}
+              </span> : 
               <span className="pl-3 text-s font-serif">
                 {inWords(localTotalPaidAmount)}
-              </span>
+              </span>}
+             
+              {console.log(ApiData,'api data in prits')}
+              
             </div>
             <div className="text-s font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">

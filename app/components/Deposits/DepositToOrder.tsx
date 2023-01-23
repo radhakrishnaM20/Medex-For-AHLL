@@ -69,7 +69,8 @@ export default function Deposits() {
             res?.data?.depositData?.customerInfo?.phone),
           (depositSchemaFormat.customerInfo.address =
             res?.data?.depositData?.customerInfo?.address),
-
+            (depositSchemaFormat.customerInfo.appUserInfo =
+              res?.data?.depositData?.customerInfo?.appUserInfo),
             (depositSchemaFormat.referralInfo.referralId =
               res?.data?.depositData?.referralInfo?.referralId),
             (depositSchemaFormat.referralInfo.referralType =
@@ -235,15 +236,15 @@ export default function Deposits() {
                   selectedOrderItems[j].skuQuantity
               ),
               group: selectedOrderItems[j].skuGroup?.skuGroupName,
-              subGroup: selectedOrderItems[j].skuSubGroup.skuSubGroupName,
+              subGroup: selectedOrderItems[j].skuSubGroup?.skuSubGroupName,
               //  taxGroupInfo: selectedOrderItems[j].taxInfo,
 
               taxGroupInfo: {
-                taxGroupId: selectedOrderItems[j].taxGroup.taxGroupId
-                  ? selectedOrderItems[j].taxGroup.taxGroupId
+                taxGroupId: selectedOrderItems[j].taxGroup?.taxGroupId
+                  ? selectedOrderItems[j].taxGroup?.taxGroupId
                   : selectedOrderItems[j].taxGroupId,
-                taxGroupName: selectedOrderItems[j].taxGroup.taxGroupName
-                  ? selectedOrderItems[j].taxGroup.taxGroupName
+                taxGroupName: selectedOrderItems[j].taxGroup?.taxGroupName
+                  ? selectedOrderItems[j].taxGroup?.taxGroupName
                   : selectedOrderItems[j].taxGroupName,
               },
               // taxGroupInfo: {
@@ -287,7 +288,7 @@ export default function Deposits() {
       convertedInfo: {
         convertedAt: moment(new Date()).unix(),
         convertedBy: "",
-        orderId: "res?.data?.orderId",
+        // orderId: res?.data?.orderId,
         convertedOrder:
           newOrderItems.length > 0 ? newOrderItems : apiSchemaData?.lineItems,
         //convertedOrder: apiSchemaData?.lineItems,
@@ -299,12 +300,23 @@ export default function Deposits() {
     console.log(convertToOrder, "data while converting to order");
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
+      let orderId:any = res?.data?.data
       console.log(res, `ressssssssss`);
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
+
+
+
+
+ 
       } else {
-        router.push("../billing/openBill");
+        // router.push("../billing/retailBill");
+        console.log(res?.data?.depositToOrder , "api data for route")
+        router.push({
+          pathname: "../billing/retailBill",
+          query: { orderId: orderId },
+        });
       }
     });
   };

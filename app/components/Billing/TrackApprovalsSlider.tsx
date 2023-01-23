@@ -3,33 +3,15 @@
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
+import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
+
 
 export default function TrackApprovalsSlider({ show, setShow, approvalsList,
   setApprovalsList,approvalListOrders }: any) {
   const close = () => {
     setShow(false);
   };
-
-  console.log("approval list data orders1111", approvalListOrders )
-//   count
-// : 
-// 1
-// email
-// : 
-// "ravikumar_shivnith@apollohospitals.com"
-// level
-// : 
-// 1
-// name
-// : 
-// "ravi"
-// role
-// : 
-// "Facility Manager"
-// status
-// : 
-// "Pending"
-
   useEffect(() => {}, []);
 
   return (
@@ -72,13 +54,25 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                         </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
-                            type="button"
-                            className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            onClick={() => close()}
-                          >
-                            <span className="sr-only">Close panel</span>
-                            <XIcon className="h-6 w-6" aria-hidden="true" />
-                          </button>
+                      type="button"
+                      className="btn-close box-content w-6 h-6 p-1 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                      onClick={() => close()}
+                     >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-7 w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
                         </div>
                       </div>
                     </div>
@@ -125,10 +119,12 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           {approvalListOrders?.length > 0 ? 
                          approvalListOrders?.map((log: any)=>{ 
                           return(
+                            
                           <tr
                           // key={idx}
                           >
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
                               {log.level}
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -160,7 +156,16 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                               </span>
                             </td>
                             <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {log.updatedAt ? log.updatedAt: "--" }
+                            {log.updatedAt ? <div> {dateNew(log.updatedAt)}
+                            <span className="pl-2"> 
+                            {
+                              moment(new Date(log.updatedAt * 1000)).utc(true).format("hh:mm:ss A")
+                              }
+                          </span>
+                          </div>
+                            : "--" }
+                            
+                            
                             </td>
                           </tr>
                           )

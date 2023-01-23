@@ -1,5 +1,5 @@
 import * as React from 'react';
-import FulfillmentsCharts from "../../components/Billing/FulfillmentsCharts";
+import FulfillmentsCharts from "../../components/Billing/FullfillmentsCharts";
 
 const fulfillmentsChart = () => {
     return (
@@ -7,7 +7,6 @@ const fulfillmentsChart = () => {
             <div>
                 <FulfillmentsCharts />
             </div>
-
         </>
     )
 }

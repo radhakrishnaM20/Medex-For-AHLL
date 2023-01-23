@@ -2,7 +2,7 @@ import axios from "axios";
 import { config } from "process";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-class IAM {
+class IAM { 
   iamConfig = configService.iam();
   // consultationData = configService.GetConsultationData();
   constructor() { }

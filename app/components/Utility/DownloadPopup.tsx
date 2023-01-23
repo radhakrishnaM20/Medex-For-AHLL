@@ -4,7 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import Invoicepdf from "../Print/InvoicePdf";
 import { useAppSelector } from "../../redux/hooks";
 
-export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
+export default function DownloadPopup({ open, setOpen, ApiData }: any) {
   let orderId: any = router.query.orderId;
   
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -63,6 +63,7 @@ export default function DownloadPopup({ open, setOpen, printInvoicePdf }: any) {
                     open={open}
                     setOpen={setOpen}
                     setDownload={setDownload}
+                    ApiData={ApiData}
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">

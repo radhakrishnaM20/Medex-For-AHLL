@@ -31,9 +31,9 @@ const WelcomePanel = () => {
           <h2 className="sr-only" id="profile-overview-title">
             Profile Overview
           </h2>
-          <div className="bg-white p-4">
+          <div className="bg-surface">
             <div className="sm:flex sm:items-center sm:justify-between">
-              <div className="p-4">
+              <div className="p-2">
                 <div className="flex items-center">
                   <img
                     className="h-16 w-16 rounded-full sm:hidden"
@@ -66,7 +66,7 @@ const WelcomePanel = () => {
               </div>
               <div className="mt-5 flex justify-center sm:mt-0">
                 <Link href="/resource/profile">
-                  <a className="flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-primary-50 hover:text-gray-700 bg-primary-800 hover:bg-gray-50">
+                  <a className="flex justify-center items-center mr-4 px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-primary-50 hover:text-gray-700 bg-primary-800 hover:bg-gray-50">
                     {" "}
                     View profile
                   </a>

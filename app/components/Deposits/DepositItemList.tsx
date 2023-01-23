@@ -38,8 +38,7 @@ const ItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [isChecked, setIsChecked] = useState(false);
   const [totalAmt, setTotalAmt] = useState(0);
-
-  const [checkedVal, setCheckedVal] = useState(false);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
   let tempTotalAmount = totalAmt;
 
   console.log(tableItemData, mappedItems, "select Item tableItemData");
@@ -508,8 +507,7 @@ const ItemsList = ({
     <div>
       <div>
         <div>
-          <div className="flex flex-col border ">
-            <div>{/* <h1>table data</h1> */}</div>
+          <div className="flex flex-col border p-4">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                 <div className="shadow overflow-hidden border-b border-gray-200 ">

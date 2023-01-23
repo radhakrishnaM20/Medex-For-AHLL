@@ -1,5 +1,6 @@
 //@no-check
 import {
+  ApprovalStatus,
   ApprovalType,
   DepositStatus,
   MedexOrderStatus,
@@ -16,6 +17,7 @@ import * as Handlebars from "handlebars";
 import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import ordersService from "../../services/orders.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -127,68 +129,67 @@ const BillActionCenter = ({
 
   let refund: any;
 
- 
-
   const cancelPackage = async (e: any) => {
     if (refundMode === RefundMode.BANK_TRANSFER) {
-      if (
-        reason === null ||
-        blobUrl === null ||
-        refundDetailsBank.accountName === null ||
-        refundDetailsBank.accountNo === null ||
-        refundDetailsBank.ifsc === null ||
-        reason === "" ||
-        blobUrl.length === 0 ||
-        refundDetailsBank.accountName === "" ||
-        refundDetailsBank.accountNo === "" ||
-        refundDetailsBank.ifsc === ""
-      ) {
+      if (reason === null || reason === "") {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
         return;
       }
     }
     if (refundMode === RefundMode.UPI) {
-      if (reason === null || refundDetailsUpi.upiId === null || reason === "" || refundDetailsUpi.upiId === "") {
+      if (
+        reason === null ||
+        refundDetailsUpi.upiId === null ||
+        reason === "" ||
+        refundDetailsUpi.upiId === ""
+      ) {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
         return;
       }
     }
     let approverEmailId = "";
-      await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, ApprovalType.DEPOSIT_APPROVAL)
-      .then((res)=>{
-       console.log(res, "get approver details for order cancellation2")
-       res.data.list.hierarchyList.map((authorityInfo:any)=> {
-        if(authorityInfo.level == 1) {
-          approverEmailId = authorityInfo.email
-        }
-       })
-      })
+    let approvalHierarchyId: any = "";
+    let approvalLogBody = {};
+    let approvalLogList: any;
 
-    // if (
-    //   cancelledItems.filter(
-    //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
-    //   ).length <= 0 &&
-    //   ApiData.orderType !== MedexOrderType.CORPORATE_AGREEMENT
-    // ) {
-    //   setTitleDatavalue("Please select items before submitting....!");
-    //   setOpen(true);
-    //   return;
-    // }
+    await iamService
+      .getApprovalAuthorityList(
+        ApiData?.facilityInfo?.facilityId,
+        ApprovalType.DEPOSIT_APPROVAL
+      )
+      .then((res) => {
+        console.log(res, "get approver details for order cancellation2");
+        res.data.list.hierarchyList.map((authorityInfo: any) => {
+          authorityInfo.status = ApprovalStatus.PENDING;
+          if (authorityInfo.level == 1) {
+            approverEmailId = authorityInfo.email;
+            approvalLogBody = {
+              status: ApprovalStatus.PENDING,
+              approvalType: ApprovalType.DEPOSIT_APPROVAL,
+              sourceId: ApiData.depositId,
+              currentApproverInfo: authorityInfo,
+              changeLog: res?.data?.list?.hierarchyList,
+              
+            };
+            approvalLogList = res?.data?.list?.hierarchyList;
+          }
+        });
+      });
+
+      await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      console.log(
+        res?.data?.approvalHierarchyLog,
+        approvalLogBody,
+        "approval log creation"
+      );
+      approvalHierarchyId = res?.data?.approvalHierarchyLog;
+      // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
+    });
 
     let refundInfoSchema = {
-      refundMode: refundMode,
       refundAmount: 0,
-      bankDetails: {
-        accountName: refundDetailsBank?.accountName,
-        accountNo: refundDetailsBank?.accountNo,
-        ifsc: refundDetailsBank?.ifsc,
-        supportingDocuments: blobUrl,
-      },
-      upiDetails: {
-        upiId: refundDetailsUpi?.upiId,
-      },
     };
 
     ApiData.refundInfo = refundInfoSchema;
@@ -291,166 +292,188 @@ const BillActionCenter = ({
       }
     });
     var source = `<!DOCTYPE html>
-  <html>
-    <script>
-     function approve(url) {
-        window.open(url);
-     }
-     function reject(url) {
-        window.open(url);
-     }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <body>
-    <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
-            border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
-        </div>
-    <p style="font-size: 20px;>Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
-    <br />
-    <div class="customerInfo">
-        <h5 style="font-size:16px">Customer Details:</h5>
-        <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-          </tr>
-        </thead>
-       <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
-          </tr>
-        </tbody>
-        </table>
-        <h5 style="font-size:16px">Additional Information:</h5>
-           <div style="display:flex; flex-wrap: nowrap;">
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-                <p>Reason For Cancellation </p>
+    <html>
+      <script>
+       function approve(url) {
+          window.open(url);
+       }
+       function reject(url) {
+          window.open(url);
+       }
+      </script>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <body>
+      <div style="float: right; margin-right:10px; margin-top:20px">
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+      border: none;
+       color: white;
+       padding: 10px 25px;
+       text-align: center;
+       text-decoration: none;
+       display: inline-block;
+       font-size: 16px;
+       border-radius: 10px;
+       margin: 4px 2px;
+       cursor: pointer;">Approve</a>
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Reject</a>
+          </div>
+      <p style="font-size: 20px">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
+      <br />
+      <div class="customerInfo">
+          <h5 style="font-size:16px">Customer Details:</h5>
+          <table style="width: 100%;">
+          <thead>
+            <tr>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+            </tr>
+          </thead>
+         <tbody>
+            <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+            </tr>
+          </tbody>
+          </table>
+          <h5 style="font-size:16px">Additional Information:</h5>
+             <div style="display:flex; flex-wrap: nowrap;">
+                <div style="width: 24%; padding-left: 10px; text-align: start;">
+                  <p>Reason For Cancellation </p>
+                </div>
+                <div style="width: 24%; padding-left: 10px; text-align: start;">
+                 <p>: {{orderInfo.cancellationReason}} </p>
+                </div>
               </div>
-              <div style="width: 24%; padding-left: 10px; text-align: start;">
-               <p>: {{orderInfo.cancellationReason}} </p>
+          
+          
+          <h5 style="font-size:16px">Order Line Items: </h5>
+          <table style="width:100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">SKU Code</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Group</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sub-Group</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Price</th>
+                  </tr>
+              </thead>
+              <tbody>
+              {{#each orderInfo.lineItems}}
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+  
+          </table>
+              <div style="display: flex; margin-top:20px;">
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Available Deposit Amount</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Refundable Amount</div>
+              </div> 
+              <div style="display: flex;">
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
+               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
               </div>
-            </div>
-        <hr>
-        <h5 style="font-size:16px">Order Line Items: </h5>
-        <table style="width:100%;">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">SKU Code</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Group</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sub-Group</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Price</th>
-                </tr>
-            </thead>
-            <tbody>
-            {{#each orderInfo.lineItems}}
-                <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
-                </tr>
-                {{/each}}
-            </tbody>
-
-        </table>
-            <div style="display: flex; margin-top:20px;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Available Deposit Amount</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Refundable Amount</div>
-            </div> 
-            <div style="display: flex;">
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-             <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
-            </div>
-            <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderApprovalEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #4caf50;
-            border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/depositOrderRejectEmail.html?depositId={{orderInfo.depositId}}&emailId=email" text="Approve" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
-        </div>
-        </div>
-
-
-    </div>
-    </body>
-
-  </html>`;
+              <h5 style="font-size:16px">Approval Information:</h5>
+              <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                     
+                  </tr>
+              </thead>
+              <tbody>
+                            {{#each approvalLog}}
+    
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                     </tr>
+                  {{/each}}
+                  
+              </tbody>
+          </table>
+              <div style="float: right; margin-right:10px; margin-top:20px">
+              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved" text="Approve" style="background-color: #4caf50;
+              border: none;
+               color: white;
+               padding: 10px 25px;
+               text-align: center;
+               text-decoration: none;
+               display: inline-block;
+               font-size: 16px;
+               border-radius: 10px;
+               margin: 4px 2px;
+               cursor: pointer;">Approve</a>
+               <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected" text="Reject" style="background-color: #f44336;
+               border: none;
+                color: white;
+                padding: 10px 25px;
+                text-align: center;
+                text-decoration: none;
+                display: inline-block;
+                font-size: 16px;
+                border-radius: 10px;
+                margin: 4px 2px;
+                cursor: pointer;">Reject</a>
+          </div>
+          </div>
+  
+  
+      </div>
+      </body>
+  
+    </html>`;
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
-      customerAge: ApiData?.customerInfo?.age,
+      // customerAge: ApiData?.customerInfo?.age,
       customerGender: ApiData?.customerInfo?.gender,
       customerUhid: ApiData?.customerInfo?.appUserDisplayId,
       customerMobile: ApiData?.customerInfo?.phone,
       customerEmail: ApiData?.customerInfo?.email,
       customerAdress: ApiData?.customerInfo?.address,
-      email:approverEmailId,
+      email: approverEmailId,
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog: [],
 
       orderInfo: {
-        orderId: ApiData.orderId ? ApiData.orderId : ApiData.depositId,
+        orderId: ApiData.depositId,
         depositId: ApiData.depositId,
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
-
-        upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-        accountName: ApiData?.refundInfo?.bankDetails?.accountName,
-        accountNo: ApiData?.refundInfo?.bankDetails?.accountNo,
-        ifsc: ApiData?.refundInfo?.bankDetails?.ifsc,
 
         lineItems: [],
 
@@ -463,7 +486,7 @@ const BillActionCenter = ({
         availableDepositAmount: ApiData?.amount,
         amountDue: ApiData?.deposistTotalDueAmount,
         refundamount: ApiData?.refundInfo?.refundAmount,
-        depositedAmount: ApiData?.amount
+        depositedAmount: ApiData?.amount,
       },
     };
 
@@ -472,24 +495,50 @@ const BillActionCenter = ({
         data?.orderInfo?.lineItems.push(lineItemsData);
       });
     }
+
+    if (approvalLogList.length > 0) {
+      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+      approvalLogList.map((item: any) => {
+        data.approvalLog.push(item);
+      });
+    }
+
     var template: any = Handlebars.compile(source);
     let finalTemplateData: any = template(data);
-  
+    console.log("depositsTemplate", finalTemplateData);
+    console.log("deposistsdata", data);
+    // let emailBody = {
+    //   emails: [
+    //     {
+    //       userReferenceId: ApiData?.customerInfo?.medexUID,
+    //       templateId: "ahll_deposit_cancellation_approval",
+    //       email: approverEmailId,
+    //       subject: "Sample Email",
+    //       content: String(finalTemplateData),
+    //     },
+    //   ],
+    // };
+    // console.log("88888", emailBody)
+    // await communicationService.sendEmail(emailBody).then((res: any) => {
+    //   console.log(res,finalTemplateData,data, "remailResponse");
+    // });
+
     let emailBody = {
       emails: [
         {
-          userReferenceId: ApiData?.customerInfo?.medexUID,
-          templateId: "ahll_deposit_cancellation_approval",
+          templateId: "email_trigger",
           email: approverEmailId,
-          subject: "Sample Email",
-          content: String(finalTemplateData),
+          subject: "Deposit Cancellation Requested",
+          templateData: String(finalTemplateData),
         },
       ],
     };
-    console.log("88888", emailBody)
-    await communicationService.sendEmail(emailBody).then((res: any) => {
-      console.log(res, "remailResponse");
-    });
+
+    await ordersService
+      .approvalEmailTriggering(emailBody.emails)
+      .then((res: any) => {
+        console.log("depositsMailRes", res, emailBody.emails);
+      });
   };
 
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
@@ -518,10 +567,49 @@ const BillActionCenter = ({
   // });
 
   const callingCheckout = async () => {
-    if(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.MEDEX_CHECKOUT)) {
-      return createPaymentOrder();
-    }
-    else {
+    if (
+      await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.MEDEX_CHECKOUT
+      )
+    ) {
+      console.log(ApiData?.depositId, "deposit to order tttt");
+      if (ApiData?.depositId) {
+        const depositWiseCash = await depositservice.cashRestrictByDepositId(
+          ApiData?.depositId
+        );
+        console.log(
+          depositWiseCash?.data?.depositHistory,
+          "depositWiseCash?.data?.depositHistory?.payments"
+        );
+        let totalCashPerDay = 0;
+        depositWiseCash?.data?.depositHistory?.map((orderData: any) => {
+          totalCashPerDay = orderData?.payments?.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return item?.paymentGateway === "Cash"
+              ? Number(accumulator) +
+                  Number(totalCashPerDay) +
+                  Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
+              : Number(accumulator) + Number(totalCashPerDay);
+          },
+          0);
+        });
+
+        let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
+        if (Number(totalCashPerDay) <= Number(objCashLimitPerDay)) {
+          return createPaymentOrder();
+        } else {
+          setAlertMessage(
+            "Sorry,User should not pay more then 2 lacs in cash mode"
+          );
+          setAlertMessageStatus(true);
+        }
+      }
+      else{
+        return createPaymentOrder();
+      }
+    } else {
       setAlertMessage("Not authorised to go for checkout");
       setAlertMessageStatus(true);
     }
@@ -530,8 +618,16 @@ const BillActionCenter = ({
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
-      <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
-      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+      <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+      />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -540,7 +636,9 @@ const BillActionCenter = ({
         <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <div className="flex">
             <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
-              {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : ApiData?.customerInfo?.appUserDisplayId}
+              {ApiData?.orderDisplayId
+                ? ApiData?.orderDisplayId
+                : ApiData?.customerInfo?.appUserDisplayId}
             </h3>
 
             <div
@@ -549,7 +647,8 @@ const BillActionCenter = ({
                   ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CONVERTED
                   ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
-                  : ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS
+                  : ApiData?.depositStatus ===
+                    DepositStatus.CANCELLATION_IN_PROGRESS
                   ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CANCELLED
                   ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
@@ -558,43 +657,58 @@ const BillActionCenter = ({
                   : ApiData?.depositStatus === DepositStatus.NEW
                   ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
                   : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-              }>
-              {ApiData?.depositStatus ? ApiData?.depositStatus : DepositStatus.NEW}
+              }
+            >
+              {ApiData?.depositStatus
+                ? ApiData?.depositStatus
+                : DepositStatus.NEW}
             </div>
           </div>
           {ApiData?.depositDisplayId ? (
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500"> Deposit No.</dt>
-                  <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-                    <a>{ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--" }</a>
-                  </dd>
-                </div>
-              ) : null}
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-gray-500">
+                {" "}
+                Deposit No.
+              </dt>
+              <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                <a>
+                  {ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--"}
+                </a>
+              </dd>
+            </div>
+          ) : null}
 
           <div className="flex">
-          {ApiData?.depositId && !hidecancel   &&  ApiData?.depositStatus !== DepositStatus.CLOSED? 
-             <button
-             type="button"
-             onClick={() =>
-              router.push({
-                pathname: "/Deposits/depositToOrder",
-                query: { depositId: ApiData?.depositId },
-              })
-            }
-             // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-             className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-             Deposit To order
-           </button>
-          :null }
+            {ApiData?.depositId &&
+            !hidecancel &&
+            ApiData?.depositStatus !== DepositStatus.CLOSED ? (
+              <button
+                type="button"
+                onClick={() =>
+                  router.push({
+                    pathname: "/Deposits/depositToOrder",
+                    query: { depositId: ApiData?.depositId },
+                  })
+                }
+                // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              >
+                Deposit To order
+              </button>
+            ) : null}
             {/* {hidecancel ? " " : } */}
-            {tableItemData.length > 0 && !hidecancel   &&  ApiData?.depositStatus !== DepositStatus.CLOSED  ? (
+            {tableItemData.length > 0 &&
+            !hidecancel &&
+            ApiData?.depositStatus !== DepositStatus.CLOSED ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED)  || (ApiData?.deposistTotalDueAmount != "0") ? (
-                  <div className=" mt-4 flex md:mt-0 md:ml-4">
+                {ApiData?.depositStatus === "" ||
+                ApiData?.depositStatus === DepositStatus.DEPOSITED ||
+                ApiData?.deposistTotalDueAmount != "0" ? (
+                  <div className="mt-4 flex md:mt-0 ">
                     <input
                       type="number"
-                      placeholder="Enter Deposit Amount : "
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                      placeholder="Enter Deposit Amount: "
+                      className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
                       onChange={(e) => {
                         partialAmountChange(e);
                       }}
@@ -604,14 +718,14 @@ const BillActionCenter = ({
                       type="button"
                       onClick={callingCheckout}
                       // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                      className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    >
                       Checkout
                     </button>
                   </div>
                 ) : null}
               </div>
             ) : null}
-           
 
             <div>
               {console.log(DepositStatus.CONVERTED, "status")}
@@ -621,7 +735,8 @@ const BillActionCenter = ({
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
-                  className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Cancel
                 </button>
               ) : null}
@@ -630,7 +745,8 @@ const BillActionCenter = ({
                 <button
                   onClick={() => location.reload()}
                   type="submit"
-                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Reset
                 </button>
               ) : null}
@@ -643,7 +759,8 @@ const BillActionCenter = ({
                     ApiData?.cancelInfo?.cancelReason == 0
                       ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       : "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  }>
+                  }
+                >
                   Review
                 </button>
               )}

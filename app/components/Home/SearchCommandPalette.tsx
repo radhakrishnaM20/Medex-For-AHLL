@@ -197,7 +197,7 @@ export const SearchCommandPalette = ({
                                       className={({ active }) =>
                                         classNames(
                                           "flex cursor-default select-none items-center rounded-md p-2",
-                                          active && "bg-gray-100 text-gray-900"
+                                          active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                         )
                                       }
                                     >
@@ -231,7 +231,7 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length ? (
-                              <div className="min-w-10 px-14 py-6">
+                              <div className="min-w-10 px-14">
                                 {/* <div>
                                 <div
                                   className="flex items-center justify-center "
@@ -241,7 +241,7 @@ export const SearchCommandPalette = ({
                                 <button
                                   type="button"
                                   onClick={addnewpatient}
-                                  className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 >
                                   <svg
                                     className="-ml-1 mr-2 h-5 w-5"
@@ -303,7 +303,7 @@ export const SearchCommandPalette = ({
                           </div>
 
                           {activeOption && (
-                            <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                            <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
                                   src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
@@ -363,7 +363,7 @@ export const SearchCommandPalette = ({
                                 </dl>
                                 <button
                                   type="button"
-                                  className="mt-6 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                  className="mt-2 ml-10 w-64 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                   onClick={(e) => {
                                     setPatientJSONData(activeOption?.uhid);
                                     setShow(false);
@@ -439,7 +439,7 @@ export const SearchCommandPalette = ({
                   <div className="mt-5 sm:mt-6">
                     <button
                       type="button"
-                      className="inline-flex justify-center w-full-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                      className="inline-flex justify-center w-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({

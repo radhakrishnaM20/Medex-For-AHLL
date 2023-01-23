@@ -11,6 +11,7 @@ import {
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
 
 const BillTotal = ({
   tableItemData,
@@ -28,7 +29,13 @@ const BillTotal = ({
   totalRefundedAmount,
   setTotalRefundedAmount,
   cancelledItems,
-  updateHandler
+  updateHandler,
+  isSelectedDiscretionaryDiscount,
+  setTotalAfterDiscountForEmail,
+  setDueAmountForEmail,
+  setRefundableAmountForEmail,
+  setAmountPaidForEmail,
+  setTotalAmountForEmail
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -56,10 +63,18 @@ const BillTotal = ({
   let locatTotalPaidAfterPostBillDiscount=0
 
   useEffect(() => {
+    console.log(router,'router details')
     setTotalBillAmount(0)
     setTotalDueAmount(0)
     setTotalPaidAmount(0)
     setSponsorshipTotalAmount(0)
+    if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
+    setTotalAmountForEmail(0)
+    setTotalAfterDiscountForEmail(0)
+    setDueAmountForEmail(0)
+    setRefundableAmountForEmail(0)
+    setAmountPaidForEmail(0)
+    }
     console.log("Calculations Started ", tableItemData);
     console.log(
       apiSchemaData,
@@ -611,6 +626,15 @@ const BillTotal = ({
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
 
+    if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
+    setTotalAfterDiscountForEmail(localTotalAfterDiscount)
+    setRefundableAmountForEmail(localTotalRefundableAmount)
+    setDueAmountForEmail(localTotalDueAmount)
+    setAmountPaidForEmail(localTotalPaidAmount)
+    setTotalAmountForEmail(Math.round(localTotalBillAmount))
+
+    }
+
     // totalBillData();
     // setApiSchemaData((schema:any) =>{
     //   schema.customerToPay = localTotalDueAmount,
@@ -696,8 +720,13 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {totalAfterDiscount>=0
+                  {console.log(totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount ?Math.round(totalAfterDiscount):
+                  apiSchemaData?.totalAfterDiscount,apiSchemaData?.totalAfterDiscount,apiSchemaData
+                  ,'totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount')}
+                  {totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount
                     ? Math.round(totalAfterDiscount)
+                    :apiSchemaData?.totalAfterDiscount?
+                    apiSchemaData?.totalAfterDiscount
                     : apiSchemaData?.totalAmount}
                 </div>
               </dd>
@@ -738,9 +767,8 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
-               {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL ? (
+               {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL && !apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ? (
                 <div
-                  // onClick={openModel}
                   className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   <SpecialDiscount 
@@ -755,6 +783,9 @@ const BillTotal = ({
             </dd>
           </div>
 
+          {console.log((apiSchemaData.status== MedexOrderStatus.NEW ||apiSchemaData.status== MedexOrderStatus.OPEN) ,apiSchemaData.status, isSelectedDiscretionaryDiscount,'(apiSchemaData.orderStatus== MedexOrderStatus.NEW || apiSchemaData.orderStatus== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount')
+          }
+
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Due</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
@@ -762,7 +793,10 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {Math.round(totalDueAmount)}
+                {(apiSchemaData.status== MedexOrderStatus.NEW || apiSchemaData.status== MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
+                apiSchemaData?.totalAfterDiscount :
+                Math.round(totalDueAmount)
+                }
               </div>
             </dd>
           </div>

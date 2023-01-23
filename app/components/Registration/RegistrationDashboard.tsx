@@ -10,10 +10,9 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useRouter } from "next/router";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
-
 import Loader from "../Billing/Loader";
 import moment from "moment";
-import { dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import "react-datepicker/dist/react-datepicker.css";
 import PatientDetailsFloatBox from "../Billing/PatientDetailsFloatBox";
@@ -30,6 +29,8 @@ import Fuse from "fuse.js";
 import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
+import { Result } from "antd";
+import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -43,11 +44,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // const [phoneNumber] = useState(router.query?.phoneNumber);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [internationalCustomerTypeDocuments, setInternationalCustomerTypeDocumets] = useState({});
+  const [mlcCustomerTypeDocument, setMlcCustomerTypeDocument] = useState({});
+  const [vipCustomerTypeDocument, setVipCustomerTypeDocument] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
   const [passUrlForMedex, setPassUrlForMedex] = useState(
     apiSchemaData?.discountInfo?.documentsForDiscount
   );
   const [hideParmanentAddress, setHideParmanentAddress] = useState<any>(false);
+  const [docsUrlForInternationalCustomerType, setDocsUrlForInternationalCustomerType] = useState<any>([]);
+  const [docsUrlForMlcCustomerType, setDocsUrlForMlcCustomerType] = useState<any>([]);
+  const [docsUrlForVipCustomerType, setDocsUrlForVipCustomerType] = useState<any>([]);
   const [docsUrl, setDocsUrl] = useState([]);
   const [sponsorsList, setSponsorsList] = useState([]);
   const [storeSponsorList, setStoreSponsorList] = useState([]);
@@ -65,6 +72,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
+  const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
+  const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
@@ -85,7 +94,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
     useState(true);
-  const [addressChecked, setAddressChecked] = useState<any>(true);
+  const [addressChecked, setAddressChecked] = useState<any>(false);
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
@@ -101,12 +110,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
+    area: ""
   });
   const [selectedPermanentAddress, setSelectedPermanentAddress] = useState<any>(
     {
       pincode: "",
+      area: ""
     }
   );
+  const [selectedArea, setSelectedArea] = useState<any>({
+    localityName: "",
+  });
   const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
@@ -123,16 +137,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
   const [searchPermanentPincode, setSearchPermanentPincode] = useState<any>();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
-  const [submitButtonHide, setSubmitButtonHide] = useState(true);
+  const [submitButtonHide, setSubmitButtonHide] = useState(false);
   const [patientConsentModal, setPatientConsentModal] = useState(false);
-  const [signUrl, setSignUrl] = useState("")
-
-  const [ageDay, setAgeDay] = useState(0);
-  const [ageMonth, setAgeMonth] = useState(0);
-  const [ageYear, setAgeYear] = useState(0);
+  const [isCustomerInternational, setIsCustomerInternational] = useState(false);
+  const [isCustomerMlc, setIsCustomerMlc] = useState(false);
+  const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
+  const [isCustomerVip, setIsCustomerVip] = useState(false);
+  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false)
+  const [ageDay, setAgeDay] = useState<any>();
+  const [ageMonth, setAgeMonth] = useState<any>();
+  const [ageYear, setAgeYear] = useState<any>();
+  const [yearDob, setYearDob] = useState();
+  const [monthDob, setMonthDob] = useState();
+  const [dateDob, setDateDob] = useState();
+  const [newDateSelected, setNewDateSelected] = useState(false);
+  const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
+  const [isConsentGiven, setIsConsentGiven] = useState(false);
+  // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
-  let identificationDetails;
+  let identificationDetails: any;
   let schemaEmployerInfo;
   let temporaryAddress;
   let schemaGeneralDetails;
@@ -140,13 +164,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let tempSchemaData;
 
   let state: any;
-  let bs64:any;
+  let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
-  
 
-  function displayUrl(){
-    console.log(bs64,'bb')
+
+  let dateValue: any;
+  var birthDate: any;
+
+  function displayUrl() {
+    console.log(bs64, 'bb')
   }
   const declaringSchema = () => {
     personalInfo = {
@@ -164,6 +191,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       aadharNumber: "",
       addressProof: "",
       addressProofNumber: "",
+      passportNumber: "",
+      passportExpiryDate: "",
+      addressAsPerPassportNumber: "",
+      accompaniedBy: "",
+      policeBatchNumber: "",
+      additionalIformation: "",
+      isCustomerDomestic: isCustomerDomestic,
+      isCustomerInternational: isCustomerInternational,
+      isCustomerVip: isCustomerVip,
+      isCustomerMlc: isCustomerMlc,
+      docsForInterationalCustomer: docsUrlForInternationalCustomerType,
+      docsForMlcCustomer: docsUrlForMlcCustomerType,
+      docsForVipCustomer: docsUrlForVipCustomerType
     };
 
     schemaEmployerInfo = {
@@ -183,6 +223,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       pincode: "",
     };
 
+    console.log(isConsentGiven,'isConsentGivenisConsentGiven')
+
     schemaGeneralDetails = {
       title: "",
       mobileNumber: phoneNumber,
@@ -190,7 +232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: "",
       lastName: "",
       middleName: "",
-      age: patientAge,
+      age: ageYear,
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
@@ -201,6 +243,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       citizenship: "",
       incomeGroup: "",
       isCurrentAddressPermanent: true,
+      isConsentGiven: isConsentGiven,
       communication: {
         emailId: "",
       },
@@ -241,13 +284,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    if (
-      prismPreference &&
-      prismPreference?.preferenceInfo?.isRequired &&
-      router?.query?.userPhoneNumber
-    ) {
-      await usersService.pushPatientToPrism(schemaPassing);
-    }
+    // if (
+    //   prismPreference &&
+    //   prismPreference?.preferenceInfo?.isRequired &&
+    //   router?.query?.userPhoneNumber
+    // ) {
+    //   console.log(schemaPassing,`schemaPassing`)
+    //   await usersService.pushPatientToPrism(schemaPassing);
+    // }
+    console.log(schemaPassing, `schemaPassing`)
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -310,8 +355,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSearchPincode(e.target.value);
+    //setSearchPincode(selectedAddress?.pincode)
     setAddressSearch(e.target.value);
-    setSearchArea(selectedAddress?.subDistrict);
+    setSearchArea(selectedAddress?.localityName);
+
+    await iamService
+      .getPostalLocations(e.target.value)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      });
+  };
+  console.log(searchArea, searchPincode, "123456")
+
+  const getAddressByArea = async (e: any) => {
+    if (addressChecked) {
+      setPermanentAddressAsTemporaryAddress(true);
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.appUserInfo.permanentAddress =
+        tempSchemaData?.appUserInfo?.temporaryAddress;
+      setSchemaData(tempSchemaData);
+    } else {
+      setAddressChecked(false);
+      setPermanentAddressAsTemporaryAddress(false);
+    }
+
+    // setSearchPincode(e.target.value);
+    setSearchArea(e.target.value);
+    setSearchArea(selectedAddress?.localityName);
+    setAddressSearch(e.target.value);
+    setSearchPincode(selectedAddress?.pincode)
+    // setSearchArea(selectedAddress?.localityName);
 
     await iamService
       .getPostalLocations(e.target.value)
@@ -323,43 +396,74 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getAddressByPincodePermanentAddress = async (e: any) => {
     setSearchPermanentPincode(e.target.value);
     setSelectedPermanentAddress(e.target.value);
-    setSearchPermanentArea(selectedAddress?.subDistrict);
+    setSearchPermanentArea(selectedAddress?.localityName);
 
     await iamService
       .getPostalLocations(e.target.value)
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
+    console.log(locationData, "zxcvbm")
   };
 
   const onSelectedPincode = (item: any) => {
+    console.log(item, "thnbgfcsd")
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
+    setSearchPincode(item?.pincode);
+    setSearchArea(item?.localityName);
+  };
+  const onSelectedArea = (item: any) => {
+    setSelectedAddress(item);
+    setSearchArea(item?.localityName);
+    setSearchPincode(item?.pincode);
+    // setSearchArea(item);
+  };
+
+  const getAddressByAreaPermanentAddress = async (e: any) => {
+    setSearchPermanentPincode(selectedPermanentAddress?.pincode);
+    setSelectedPermanentAddress(e.target.value);
+    setSearchPermanentArea(e.target.value);
+
+    await iamService
+      .getPostalLocations(e.target.value)
+      .then((response: any) => {
+        setLocationData(response?.data?.postal_locations ?? []);
+      });
+    console.log(locationData, "zxcvbm")
   };
 
   const onSelectedPincodePermanent = (item: any) => {
     //setSearchPincode(item.target.valu)
+    setSearchPermanentPincode(item?.pincode);
+    setSearchPermanentArea(item?.localityName);
     setSelectedPermanentAddress(item);
+
   };
+
+  const onSelectedAreaPermanent = (item: any) => {
+    setSearchPermanentPincode(item?.pincode);
+    setSearchPermanentArea(item?.localityName);
+    setSelectedPermanentAddress(item);
+
+  }
+
+
+
+  console.log(searchPermanentArea, searchPermanentPincode, "098765")
+
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
   function onSubmit(e: any) {
+    let fdeFeedback = []
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
       return;
     }
-    // personalInfo = {
-    //   relationType: e.relationType,
-    //   relativeName: e.relativeName,
-    //   mothersName: e.mothersName,
-    //   religion: e.religion,
-    //   caste: "",
-    //   maritalStatus: e.MaritalStatus,
-    //   occupation: e.occupation,
-    //   education: e.education,
-    // };
+    console.log(e, 'value of form')
+    console.log(docsUrlForInternationalCustomerType, "bdcygcjndocsUrlForInternationalCustomerType")
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -378,6 +482,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e?.addressProof === "Aadhar Number" ? e.IdentificationNumber : " ",
       addressProof: e?.addressProof,
       addressProofNumber: e.IdentificationNumber,
+      passportNumber: e.passportNumber,
+      passportExpiryDate: e.passportExpiryDate,
+      addressAsPerPassportNumber: e.addressAsPerPassportNumber,
+      accompaniedBy: e.accompaniedBy,
+      policeBatchNumber: e.policeBatchNumber,
+      additionalIformation: e.additionalIformation,
+      docsForInterationalCustomer: docsUrlForInternationalCustomerType,
+      isCustomerDomestic: isCustomerDomestic,
+      isCustomerInternational: isCustomerInternational,
+      isCustomerVip: isCustomerVip,
+      isCustomerMlc: isCustomerMlc,
+      docsForMlcCustomer: docsUrlForMlcCustomerType,
+      docsForVipCustomer: docsUrlForVipCustomerType
     };
     if (deleteDocStatus) {
       schemaEmployerInfo = {
@@ -414,10 +531,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
-    //let addressLocation= e.location + "" + e.area ? (e.area !==undefined||e.area !==null || e.area !==""):" " + e.city + ""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "
     temporaryAddress = {
       address:
-        searchArea +
+        selectedAddress?.localityName +
         " " +
         searchCity +
         " " +
@@ -428,14 +544,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         searchPincode,
 
       location: searchLocation,
-      area: searchArea,
+      area: selectedAddress?.localityName,
       city: searchCity,
       state: searchState,
       country: searchCountry,
       pincode: searchPincode,
-      // address:
-      // `${e.location + "" +  e.area? e.area !=="":""+e.city+""+e.state+""+e.country?e.country:""+" "+e.pincode?e.pincode:" "} `
-      // e.location + e.area?e.area:"" +e.city+e.state+e.country?e.country:""+e.pincode?e.pincode:""
     };
 
     schemaGeneralDetails = {
@@ -446,11 +559,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       lastName: e.lastName,
       middleName: e.middleName,
       babyOf: e.babyOf,
-      age: patientAge,
+      age: ageYear,
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch?e.dobInEpoch:generalDetails?.dobInEpoch,
+      dobInEpoch: e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: e.dob,
@@ -458,6 +571,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       citizenship: "Indian",
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
+      isConsentGiven: isConsentGiven,
       communication: {
         emailId: e.emailId,
       },
@@ -467,7 +581,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     permanentAddress = {
       address:
-        searchPermanentArea +
+        selectedPermanentAddress?.localityName +
         " " +
         searchPermanentCity +
         " " +
@@ -478,7 +592,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         searchPermanentPincode,
 
       location: searchPermanentLocation,
-      area: searchPermanentArea,
+      area: selectedPermanentAddress?.localityName,
       city: searchPermanentCity,
       state: searchPermanentState,
       country: searchPermanentCountry,
@@ -508,6 +622,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
     }
+    if (schemaData.appUserInfo.fdeFeedback) {
+      fdeFeedback = schemaData.appUserInfo.fdeFeedback
+    }
 
     const schemaPassing: any = {
       uhid: prismUHID,
@@ -518,6 +635,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         identificationDetails: identificationDetails,
         temporaryAddress: temporaryAddress,
         permanentAddress: permanentAddress,
+        fdeFeedback: fdeFeedback
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -528,10 +646,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       schemaPassing["appUserId"] = schemaData?.appUserId;
     }
 
+    console.log(schemaPassing, "schema passing")
+    console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
-    postApiCallForRegistration(schemaPassing);
+     postApiCallForRegistration(schemaPassing);
   }
+
+  console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
 
   function addressHide(e: any) {
     if (e.target.checked) {
@@ -559,7 +681,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     lastName: "",
     middleName: "",
     babyOf: "",
-    age: patientAge,
+    age: ageYear,
     dobInEpoch: "",
     gender: "",
     dob: "",
@@ -580,6 +702,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     documents: [],
   });
 
+  const [documentsForCustomerType, setDocumetsForCustomerType] = useState<any>({
+    internationalCustomerDocument: "",
+    MlcCustomerDocument: "",
+    VipCustomerDocument: "",
+  });
+
   const videoConstraints = {
     width: 3000,
     height: 1000,
@@ -589,6 +717,130 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const nanoIdFun = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const genders = ["Male", "Female", "Other"];
+
+  const uploadDocumentsForInternationalCustomerType = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageDataForCustomerType = { file: e.target?.result };
+      setInternationalCustomerTypeDocumets(imageDataForCustomerType);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResultForCustomerType = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResultForCustomerType));
+    setBlobUrl(result.data.data.blobUrl);
+
+    let passUrlToMedex: any = {
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    // setEmployerInfo(employerInfo);
+
+    setPassUrlForMedex(passUrlToMedex);
+    const tempDocsDataForInternationalCustomerType: any = [passUrlToMedex];
+    documentsForCustomerType.internationalCustomerDocument = tempDocsDataForInternationalCustomerType;
+    setDocsUrlForInternationalCustomerType(tempDocsDataForInternationalCustomerType);
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.identificationDetails = documentsForCustomerType;
+    setSchemaData(tempSchemaData);
+
+    // setApiSchemaData(apiSchemaData);
+    setLoading(false);
+    console.log(tempDocsDataForInternationalCustomerType, "tempDocsDataForInternationalCustomerType")
+  }
+
+  console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
+
+
+  const uploadMlcForMlcCustomerType = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageDataForCustomerType = { file: e.target?.result };
+      setMlcCustomerTypeDocument(imageDataForCustomerType);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResultForMlcCustomerType = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResultForMlcCustomerType));
+    setBlobUrl(result.data.data.blobUrl);
+
+    let passUrlToMedex: any = {
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    setPassUrlForMedex(passUrlToMedex);
+    const tempDocsDataForMlcCustomerType: any = [passUrlToMedex];
+    documentsForCustomerType.DomesticCustomerDocument = tempDocsDataForMlcCustomerType;
+    setDocsUrlForMlcCustomerType(tempDocsDataForMlcCustomerType);
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.identificationDetails = documentsForCustomerType;
+    setSchemaData(tempSchemaData);
+
+    // setApiSchemaData(apiSchemaData);
+    setLoading(false);
+  };
+
+  const uploadMlcForVipCustomerType = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageDataForCustomerType = { file: e.target?.result };
+      setVipCustomerTypeDocument(imageDataForCustomerType);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResultForMlcCustomerType = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResultForMlcCustomerType));
+    setBlobUrl(result.data.data.blobUrl);
+
+    let passUrlToMedex: any = {
+      name: result?.data?.data?.extraInfo?.fileOriginalName,
+      url: result?.data?.data?.blobUrl,
+    };
+    setPassUrlForMedex(passUrlToMedex);
+    const tempDocsDataForVipCustomerType: any = [passUrlToMedex];
+    documentsForCustomerType.VipCustomerDocument = tempDocsDataForVipCustomerType;
+    setDocsUrlForMlcCustomerType(tempDocsDataForVipCustomerType);
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.identificationDetails = documentsForCustomerType;
+    setSchemaData(tempSchemaData);
+
+    // setApiSchemaData(apiSchemaData);
+    setLoading(false);
+  };
+  console.log(docsUrlForMlcCustomerType, "docsUrlForDomesticCustomerType")
 
   const uploadDocuments = async (event: any) => {
     setLoading(true);
@@ -632,6 +884,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
 
+
+
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) {
@@ -656,6 +910,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSchemaData(tempSchemaData);
   };
 
+  const deleteDocForInternationalCustomerType = (docsUrlForInternationalCustomerType: any) => {
+    console.log('calling ', docsUrlForInternationalCustomerType)
+    // setDeleteDocStatusForInternationalCustomerType(true);
+    // let tempSchemaData = { ...schemaData };
+    // documentsForCustomerType.internationalCustomerDocument = [];
+    // console.log(documentsForCustomerType,'documentsForCustomerType')
+    // setDocumetsForCustomerType(documentsForCustomerType);
+    // tempSchemaData.identificationDetails = documentsForCustomerType;
+    // setSchemaData(tempSchemaData);
+
+    setDocsUrlForInternationalCustomerType([]);
+  };
+
+  const deleteDocForMlcCustomerType = (e: any) => {
+    // setDeleteDocStatusForInternationalCustomerType(true);
+    // let tempSchemaData = { ...schemaData };
+    // documentsForCustomerType.internationalCustomerDocument = [];
+    // setDocumetsForCustomerType(documentsForCustomerType);
+    // tempSchemaData.identificationDetails = documentsForCustomerType;
+    // setSchemaData(tempSchemaData);
+    setDocsUrlForMlcCustomerType([]);
+  };
+
+  const deleteDocForVipCustomerType = (e: any) => {
+    setDocsUrlForVipCustomerType([]);
+  }
+
+  const getSalutationsFromPreference = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.SALUTATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS,`getScopes?`)
+
+  };
+
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
@@ -672,17 +963,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setPayamentPreference(paymentPreference);
 
-      const salutaions = await iamService.getSalutations();
-      setSalutionsTitles(salutaions?.data?.salutations);
-      console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
+      getSalutationsFromPreference();
+
+      // const salutaions = await iamService.getSalutations();
+      // setSalutionsTitles(salutaions?.data?.salutations);
+      // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
       } else {
         generateUHID(prismPreference);
-        if(schemaData?.appUserInfo?.firstName?.length){
+        if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload()
-         }
+        }
       }
 
       //searchingHandler(phoneNumber);
@@ -704,12 +997,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
+    console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
-    if (e.employerName == "none") {
+    if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
-    } else {
+    }
+    else {
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
@@ -721,6 +1016,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
+    // const ageFromDOB = getAge(patient?.appUserInfo?.dob);
+    // patient.appUserInfo.age = ageFromDOB?.years;
+    // patient.appUserInfo.ageDay = ageFromDOB?.days;
+    // patient.appUserInfo.ageMonth = ageFromDOB?.months;
+    // patient.appUserInfo.ageYear = ageFromDOB?.years;
+
+    // setAgeDay(ageFromDOB?.years);
+    
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -753,27 +1056,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return generateUHID();
   };
 
-  var dateValue: any;
+  //let dateValue: any;
 
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
     const schemaData = patient;
-
+    console.log(schemaData, 'schemaData in edit')
     if (router?.query?.prismUHId) {
+      let dob = dateNewr(schemaData?.appUserInfo?.dobInEpoch)
+      getAge(dob)
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
       const Permanentpincode =
         schemaData?.appUserInfo?.permanentAddress?.pincode;
       selectedPermanentAddress.pincode = Permanentpincode;
+      const area = schemaData?.appUserInfo?.temporaryAddress?.area;
+      selectedAddress.area = area;
+      selectedAddress.localityName = schemaData?.appUserInfo?.temporaryAddress?.area;
+      selectedPermanentAddress.localityName = schemaData?.appUserInfo?.permanentAddress?.area
+      setSearchArea(selectedAddress?.localityName);
+      setSearchPermanentArea(selectedPermanentAddress?.localityName);
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
+      console.log(schemaData?.appUserInfo?.dob,'schemaData?.appUserInfo?.dob')
+      // setAgeDay(schemaData?.appUserInfo?.ageDay);      
+      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setAgeDay(schemaData?.appUserInfo?.ageDay);
       setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
+      setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
+      setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
+      setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
+      setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
+      setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
+      setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
+      setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
+      setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
@@ -807,6 +1130,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
+
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
         babyOf: editStatus === "true" ? schemaData?.appUserInfo?.babyOf : null,
@@ -867,10 +1191,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true"
             ? schemaData?.appUserInfo?.preferredLanguage
             : null,
-        // religion:
-        //   editStatus === "true"
-        //     ? schemaData?.appUserInfo?.personalInfo?.religion
-        //     : null,
         caste:
           editStatus === "true"
             ? schemaData?.appUserInfo?.personalInfo?.caste
@@ -898,6 +1218,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         IdentificationNumber:
           editStatus === "true"
             ? schemaData?.appUserInfo?.identificationDetails?.addressProofNumber
+            : null,
+        addressAsPerPassportNumber:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.addressAsPerPassportNumber
+            : null,
+        passportExpiryDate:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.passportExpiryDate
+            : null,
+        passportNumber:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.passportNumber
+            : null,
+        policeBatchNumber:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.policeBatchNumber
+            : null,
+        accompaniedBy:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.accompaniedBy
+            : null,
+        additionalIformation:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.identificationDetails?.additionalIformation
             : null,
         area:
           editStatus === "true"
@@ -992,6 +1336,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
   };
+
+  console.log(searchArea, searchPermanentArea, "arethsesaddress coming")
+
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
     dateValue = dateNewc(
@@ -1000,8 +1347,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   } else {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
-  var age: any;
-  const getAge = (dob: any) => {
+
+  //var age: any;
+  // let age = {};  
+  // let ageString = "";
+
+  const getMonthsForBelowThreeYears = (dob: any) => {
     var today = new Date();
     var pastDay = new Date(dob);
     const diffDays = Math.floor(
@@ -1018,8 +1369,177 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setAgeDay(diffDays);
     setAgeMonth(diffMonths);
-    setAgeYear(diffYears);
+    setAgeYear(0);
   };
+
+  //   const getAge = (dob: any) => {  
+  //     //collect input from HTML form and convert into date format  
+  //     //var dob = document.getElementById("DOB").value;  
+  //     var currentDate = new Date(dob);  
+
+  //     //check user provide input or not  
+  //     if(dob==null || dob==''){  
+  //       //document.getElementById("message").innerHTML = "**Choose a date please!";    
+  //       return false;   
+  //     }   
+
+  //     //execute if the user entered a date   
+  //     else {  
+  //     //extract the year, month, and date from user date input  
+  //     var diffYears = currentDate.getFullYear();  
+  //     var diffMonths = currentDate.getMonth();  
+  //     var diffDays = currentDate.getDate();  
+
+  //     //get the current date from the system  
+  //     var now = new Date();  
+  //     //extract the year, month, and date from current date  
+  //     var currentYear = now.getFullYear();  
+  //     var currentMonth = now.getMonth();  
+  //     var currentDay = now.getDate();  
+
+  //     //declare a variable to collect the age in year, month, and days  
+
+
+  //     //get years  
+  //     let yearAge = currentYear - diffYears;  
+
+  //     //get months  
+  //     if (currentMonth >= diffMonths)  
+  //       //get months when current month is greater  
+  //       var monthAge = currentMonth - diffMonths;  
+  //     else {  
+  //       yearAge--;  
+  //       var monthAge = 12 + currentMonth - diffMonths;  
+  //     }  
+
+  //     //get days  
+  //     if (currentDay >= diffDays)  
+  //       //get days when the current date is greater  
+  //       var dateAge = currentDay - diffDays;  
+  //     else {  
+  //       monthAge--;  
+  //       var dateAge = 31 + currentDay - diffDays;  
+
+  //       if (monthAge < 0) {  
+  //         yearAge--;  
+  //       }  
+  //     }  
+  //     //group the age in a single variable  
+  //      let age :any = {  
+  //     years: yearAge,  
+  //     months: monthAge,  
+  //     days: dateAge  
+  //     };  
+
+  //     let ageageString;
+  //     let ageString;
+
+  //     if ( (age.years > 0) && (age.months > 0) && (age.days > 0) )  
+  //     ageageString = age.years + " years, " + age.months + " months, and " + age.days + " days old.";  
+  //     else if ( (age.years == 0) && (age.months == 0) && (age.days > 0) )  
+  //     ageageString = "Only " + age.days + " days old!";  
+  //     //when current month and date is same as birth date and month  
+  //     else if ( (age.years > 0) && (age.months == 0) && (age.days == 0) )  
+  //        ageageString = age.years +  " years old. Happy Birthday!!";  
+  //     else if ( (age.years > 0) && (age.months > 0) && (age.days == 0) )  
+  //        ageageString = age.years + " years and " + age.months + " months old.";  
+  //     else if ( (age.years == 0) && (age.months > 0) && (age.days > 0) )  
+  //        ageageString = age.months + " months and " + age.days + " days old.";  
+  //     else if ( (age.years > 0) && (age.months == 0) && (age.days > 0) )  
+  //        ageageString = age.years + " years, and" + age.days + " days old.";  
+  //     else if ( (age.years == 0) && (age.months > 0) && (age.days == 0) )  
+  //        ageageString = age.months + " months old.";  
+  //     //when current date is same as dob(date of birth)  
+  //     else ageageString = "Welcome to Earth! <br> It's first day on Earth!";   
+
+  //     //display the calculated age  
+  //     //return document.getElementById("result").innerHTML = ageString;
+  //     console.log(yearAge, "thisisthenewageString")
+
+  //     if(yearAge>=3){
+  //       setIsThreeYearsOlder(true);
+  //     }else{
+  //       setIsThreeYearsOlder(false);
+  //       getMonthsForBelowThreeYears(dob);
+  //       return;
+  //     }
+  //     setAgeDay(dateAge);
+  //     setAgeMonth(monthAge);
+  //     setAgeYear(yearAge);
+  //     return ageageString;   
+  //   }  
+  // } 
+
+  const getAge = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == '') {
+      return false;
+    }
+    else {
+
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+
+      let yearAge = currentYear - diffYears;
+
+
+      if (currentMonth >= diffMonths)
+
+        var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+
+      if (currentDay >= diffDays)
+        var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      //group the age in a single variable  
+      let age: any = {
+        years: yearAge,
+        months: monthAge,
+        days: dateAge
+      };
+
+      if (yearAge > 3) {
+        setIsThreeYearsOlder(true);
+        setAgeDay(dateAge);
+        setAgeMonth(monthAge);
+        setAgeYear(yearAge);
+      } else {
+        setIsThreeYearsOlder(false);
+        getMonthsForBelowThreeYears(dob);
+        // dateAge = 0;
+        setAgeDay(dateAge);
+        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
+
+        monthAge = yearAge * 12 + monthAge;
+        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+        setAgeMonth(monthAge);
+        setAgeYear(0);
+        return;
+      }
+
+    }
+  }
+
+  console.log(isThreeYearsOlder, 'isThreeYearsOlder')
+  console.log(ageYear, ageMonth, ageDay, "CONSOLE.LOG")
 
   const setGenderRadioButton = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -1300,6 +1820,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
     // setStoreSponsorList(result.length ? result : sponsorsList);
+    setClearSponsorDetails(true);
   };
 
 
@@ -1402,8 +1923,6 @@ h. Any purpose(s) required by applicable law.
 <br>  
       </p>
     
-
-
       </div>
  <div style="padding: 8px">
     
@@ -1415,8 +1934,6 @@ h. Any purpose(s) required by applicable law.
 <br>
 
       </p>
-    
-
 
       </div>
  <div style="padding: 8px">
@@ -1432,8 +1949,6 @@ h. Any purpose(s) required by applicable law.
 <br>
 
       </p>
-    
-
 
       </div>
   <div style="padding: 8px">
@@ -1449,8 +1964,6 @@ h. Any purpose(s) required by applicable law.
 <br>
 
       </p>
-    
-
 
       </div>
 
@@ -1463,13 +1976,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       </p>
     
-
-
       </div>
       
       <div style="padding: 0px 0px 0px 0px">
-
-
 
 <div class="grid-container">
 
@@ -1483,9 +1992,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   <div class="grid-item2 ">
 
-
-  
-
   <div class="container">
   <div class="row sig-text" id="sig-text">
     <div class="col-md-12">
@@ -1494,13 +2000,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     </div>
   </div>
 
-  
-  
-
-
-  
-  
- 
   </p><br>
   </div>
   
@@ -1511,12 +2010,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 <br>
 
       </p>
-    
-
-
       </div>
-
-
 
     <script>
   
@@ -1665,36 +2159,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   </html>
   `;
 
-//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)----------------------
-//   <div class="row">
-//   <div class="col-md-12">
-//      <canvas id="sig-canvas" width="250" height="100">
-//        Get a better browser, bro.
-//      </canvas>
-//    </div>
-// </div>
-// <div class="row submit-buttons">
-//   <div class="col-md-12">
-//     <button class="btn btn-primary" id="sig-submitBtn">Submit Signature</button>
-//     <button class="btn btn-default" id="sig-clearBtn">Clear Signature</button>
-//   </div>
-// </div>
-// <br/>
-
-// <div class="row display">
-//  <div class="col-md-12">
-//     <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
-//  </div>
-// </div>
-
-// <br/>
-// <div class="row">
-//   <div class="col-md-12">
-//     <img id="sig-image" src="" />
-//   </div>
-// </div>
-// </div>
-
   console.log(schemaData?.appUserInfo, "schema data ")
 
   const data: any = {
@@ -1711,7 +2175,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
-  const acceptConsent = async () =>{
+  const acceptConsent = async () => {
     const data = {
       photoid: "123",
       thumbnailWidth: 65,
@@ -1727,12 +2191,106 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
-      setSubmitButtonHide(false);
-    } else {
       setSubmitButtonHide(true);
+      setIsConsentGiven(true);
+      return;
+    } else {
+      setSubmitButtonHide(false);
+      setIsConsentGiven(false);
+      return;
     }
   }
+  console.log(submitButtonHide, "submitButtonHide")
+  // console.log(consentFormCheckBox, "consentFormCheckBox")
 
+  console.log(disabled, 'disableddisabled')
+
+
+  console.log(dateValue, "date  value data");
+
+  const customerIsInterational = (e: any) => {
+    setIsCustomerDomestic(false);
+    setIsCustomerInternational(true);
+    return;
+  }
+  const customerIsMlc = () => {
+    setIsCustomerMlc(true);
+    setIsCustomerMlc(!isCustomerMlc);
+    return;
+  }
+  console.log(isCustomerMlc, "isCustomerInternational")
+
+  const VipCustomer = () => {
+    setIsCustomerVip(true);
+    setIsCustomerVip(!isCustomerVip);
+    return;
+  }
+
+  const setDomesticCustomerFun = (e: any) => {
+    setIsCustomerDomestic(true);
+    setIsCustomerInternational(false);
+    return;
+  }
+
+
+  const calculateDOBByYear = async (e: any) => {
+
+    var todayDate = new Date();
+    console.log("inside dob", todayDate)
+    var ageyear: any = todayDate.getFullYear() - e.target.value;
+    console.log("ageYear", ageyear)
+
+  }
+
+  const calculateDOBByMonth = async (e: any) => {
+    var todayDate = new Date();
+
+    var agemonth: any = todayDate.getMonth() - e.target.value;
+    console.log("ageMonth", agemonth)
+
+  }
+
+  const calculateDOBByDay = async (e: any) => {
+    var todayDate = new Date();
+    var ageday: any = todayDate.getDate() - e.target.value;
+    console.log("ageDay", ageday)
+  }
+
+
+  const CalculateDOB = () => {
+    console.log("inside  calculateDOB")
+    birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
+    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
+    const date = dateNewc(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
+    dateValue = moment(date).format('DD-MM-YYYY');
+    // setNewDateSelected(false)
+
+
+  }
+
+
+  useEffect(() => {
+
+    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+      setNewDateSelected(true)
+      CalculateDOB()
+    }
+
+    //}
+
+  }, [ageYear, ageMonth, ageDay])
+  console.log(ageMonth, 'month age from edit')
+
+  const RemoveSponsorDetails = () => {
+    setSelectedSponsor("")
+  }
+
+  const AgeValidationFun = (e : any) =>{
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <=364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
+  }
 
   return (
     <>
@@ -1741,25 +2299,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         title="ValueTransfer"
         onClose={() => setPatientConsentModal(false)}
         show={patientConsentModal}
-      // valueTransferItem={valueTransferItem}
+        setIsConsentGiven={setIsConsentGiven}
+        setSubmitButtonHide={setSubmitButtonHide}
       >
         <div className="bg-background shadow sm:rounded-lg">
-          {/* <div className="font-extrabold  px-4 pt-4 pb-0">
-          Patient Information Consent Form
-          </div> */}
-          {/* {finalConsentTemplate} */}
           <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
         </div>
-        {/* <div className="p-2 m-2 mt-5 sm:mt-6">
-                    <button
-                      type="button"
-                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => acceptConsent()}
-                  
-                    >
-                      Accept
-                    </button>
-                    </div> */}
+
       </PatientConsentFormModal>
       <div>
         <DailogBox
@@ -1769,7 +2315,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
           routingPath={route}
         />
       </div>
-      {/* {displayPatientDetails &&  */}
       <div>
         <PatientDetailsFloatBox
           routerDetails={router}
@@ -1780,9 +2325,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       <div className="flex flex-col h-screen">
         <div>
-          {/* <h1 className="p-6 text-2xl text-cyan-600">
-            {disabled ? "Patient Registration" : "  New Patient Registration"}
-          </h1> */}
+
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
@@ -1839,14 +2382,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               id="title"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //onChangeCapture={() => setGenderRadioButton(field)}
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
-                              <option>Select</option>
+                              <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -1877,14 +2418,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               id="title"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               disabled={disabled}
-                              //onChangeCapture={() => setGenderRadioButton(field)}
+                              placeholder=""
                               onChangeCapture={(e) => setGenderRadioButton(e)}
-                            // value={schemaData?.appUserInfo?.title}
                             >
-                              <option>Select</option>
+                              <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title.salutationId}>
-                                  {title.salutationName}
+                                <option key={idx} value={title}>
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -2261,7 +2801,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                    {router?.query?.prismUHId ? (
+                    {/* {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6">
@@ -2279,6 +2819,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   type="date"
                                   name="dobInEpoch"
                                   id="dateEnd"
+                                  disabled={disabled}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -2314,7 +2855,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
-                    ) : (
+                    ) */}
+                    {/* : 
+                     (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6">
@@ -2325,6 +2868,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               Date of Birth
                               <span className="text-red-700">*</span>
                             </label>
+                            {console.log(dateValue,'date value')}
                             <Controller
                               render={({ field }) => (
                                 <input
@@ -2356,7 +2900,496 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                               name="dobInEpoch"
                               control={control}
-                              rules={{ required: dateValue?false :true }}
+                              rules={{ required: false}}
+                            />
+                            {errors.dobInEpoch &&
+                              errors.dobInEpoch.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                        </div>
+                      </div>
+                    )} */}
+                    {babyField
+                      // ? (
+                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      //     <div className="grid grid-cols-3 gap-6">
+                      //       {/* age */}
+                      //       <div className="flex -ml-3">
+                      //         <div className="col-span-6 sm:col-span-6 w-28">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Year<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <input
+                      //                 {...field}
+                      //                 type="text"
+                      //                 name="age"
+                      //                 disabled={disabled}
+                      //                 id="age"
+                      //                 className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                 // value={
+                      //                 //   ageYear >= 3 ? ageYear + " years" : 0
+                      //                 // }
+                      //                 value={ageYear}
+                      //               />
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Year is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //         <div className="col-span-6 sm:col-span-6 w-30">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Month<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <div className="flex">
+                      //                 <input
+                      //                   {...field}
+                      //                   type="text"
+                      //                   name="age"
+
+                      //                   id="age"
+                      //                   className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                   // value={
+                      //                   //   ageYear > 3
+                      //                   //     ? 0
+                      //                   //     : ageMonth >= 3 && ageYear < 3
+                      //                   //       ? ageMonth + " months"
+                      //                   //       : 0
+                      //                   // }
+                      //                   value={ageMonth}
+                      //                 />
+                      //               </div>
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Month is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //         <div className="col-span-6 sm:col-span-6 w-24">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Day<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <div className="flex">
+                      //                 <input
+                      //                   {...field}
+                      //                   type="text"
+                      //                   name="age"
+                      //                   disabled
+                      //                   id="age"
+                      //                   className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                   // value={
+                      //                   //   ageYear > 3
+                      //                   //     ? 0
+                      //                   //     : ageMonth >= 3 && ageYear < 3
+                      //                   //       ? ageDay - ageMonth * 30 + " days"
+                      //                   //       : ageDay > 0 && ageYear < 3
+                      //                   //         ? ageDay + "days"
+                      //                   //         : 0
+                      //                   // }
+                      //                   value={ageDay}
+                      //                   {...console.log(ageDay, "asdfghjkl")}
+
+                      //                 />
+                      //               </div>
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Day is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //       </div>
+                      //     </div>
+                      //   </div>
+                      // ) 
+                      //     : 
+                      //     isThreeYearsOlder ? 
+                      //     <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      //     <div className="grid grid-cols-3 gap-6">
+                      //       {/* age */}
+                      //       <div className="flex -ml-3">
+                      //         <div className="col-span-6 sm:col-span-6 w-28">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Year<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <input
+                      //                 {...field}
+                      //                 type="text"
+                      //                 name="age"
+                      //                 disabled={disabled}
+                      //                 id="age"
+                      //                 //onChange={(e)=>setAgeToCalender(e)}
+                      //                 className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                 value={ageYear}
+                      //               />
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Year is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //         <div className="col-span-6 sm:col-span-6 w-30">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Month<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <div className="flex">
+                      //                 <input
+                      //                   {...field}
+                      //                   type="text"
+                      //                   name="age"
+                      //                   disabled={disabled}
+                      //                   id="age"
+                      //                   className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                   value={ageMonth}
+                      //                 />
+                      //               </div>
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {console.log(ageMonth,'getting age month')}
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Month is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //         <div className="col-span-6 sm:col-span-6 w-24">
+                      //           <label
+                      //             htmlFor="age"
+                      //             className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //           >
+                      //             Day<span className="text-red-700">*</span>
+                      //           </label>
+                      //           <Controller
+                      //             render={({ field }) => (
+                      //               <div className="flex">
+                      //                 <input
+                      //                   {...field}
+                      //                   type="text"
+                      //                   name="age"
+                      //                   disabled={disabled}
+                      //                   id="age"
+                      //                   className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                   value={ageDay}
+                      //                 />
+                      //               </div>
+                      //             )}
+                      //             name="age"
+                      //             control={control}
+                      //             rules={{ required: false }}
+                      //           />
+                      //           {errors.age && errors.age.type === "required" && (
+                      //             <p
+                      //               role="alert"
+                      //               className="text-red-500 text-sm pt-3"
+                      //             >
+                      //               Day is required
+                      //             </p>
+                      //           )}
+                      //         </div>
+                      //       </div>
+                      //     </div>
+                      //   </div>:
+                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      //   <div className="grid grid-cols-3 gap-6">
+                      //     {/* age */}
+                      //     <div className="flex -ml-3">
+                      //       <div className="col-span-6 sm:col-span-6 w-28">
+                      //         <label
+                      //           htmlFor="age"
+                      //           className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //         >
+                      //           Year<span className="text-red-700">*</span>
+                      //         </label>
+                      //         <Controller
+                      //           render={({ field }) => (
+                      //             <input
+                      //               {...field}
+                      //               type="text"
+                      //               name="age"
+                      //               disabled={disabled}
+                      //               id="age"
+                      //               //onChange={(e)=>setAgeToCalender(e)}
+                      //               className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //               value={
+                      //                 ageYear >= 3 ? ageYear  : " "
+                      //               }
+                      //               //value={ageYear}
+                      //             />
+                      //           )}
+                      //           name="age"
+                      //           control={control}
+                      //           rules={{ required: false }}
+                      //         />
+                      //         {errors.age && errors.age.type === "required" && (
+                      //           <p
+                      //             role="alert"
+                      //             className="text-red-500 text-sm pt-3"
+                      //           >
+                      //             Year is required
+                      //           </p>
+                      //         )}
+                      //       </div>
+                      //       <div className="col-span-6 sm:col-span-6 w-30">
+                      //         <label
+                      //           htmlFor="age"
+                      //           className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //         >
+                      //           Month<span className="text-red-700">*</span>
+                      //         </label>
+                      //         <Controller
+                      //           render={({ field }) => (
+                      //             <div className="flex">
+                      //               <input
+                      //                 {...field}
+                      //                 type="text"
+                      //                 name="age"
+                      //                 disabled={disabled}
+                      //                 id="age"
+                      //                 className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                 value={
+                      //                   ageYear > 3
+                      //                     ? ageMonth
+                      //                     : ageMonth >= 3 && ageYear < 3
+                      //                       ? ageMonth 
+                      //                       : " "
+                      //                 }
+                      //                // value={ageMonth}
+                      //               />
+                      //             </div>
+                      //           )}
+                      //           name="age"
+                      //           control={control}
+                      //           rules={{ required: false }}
+                      //         />
+                      //           {console.log(ageMonth,ageYear,'getting age month')}
+                      //         {errors.age && errors.age.type === "required" && (
+                      //           <p
+                      //             role="alert"
+                      //             className="text-red-500 text-sm pt-3"
+                      //           >
+                      //             Month is required
+                      //           </p>
+                      //         )}
+                      //       </div>
+                      //       <div className="col-span-6 sm:col-span-6 w-24">
+                      //         <label
+                      //           htmlFor="age"
+                      //           className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //         >
+                      //           Day<span className="text-red-700">*</span>
+                      //         </label>
+                      //         <Controller
+                      //           render={({ field }) => (
+                      //             <div className="flex">
+                      //               <input
+                      //                 {...field}
+                      //                 type="text"
+                      //                 name="age"
+                      //                 disabled={disabled}
+                      //                 id="age"
+                      //                 className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //                 value={
+                      //                   ageYear > 3
+                      //                     ? ageDay
+                      //                     : ageMonth >= 3 && ageYear < 3
+                      //                       ? ageDay - ageMonth * 30
+                      //                       : ageDay > 0 && ageYear < 3
+                      //                         ? ageDay
+                      //                         : " "
+                      //                 }
+                      //                 //value={ageDay}
+                      //               />
+                      //             </div>
+                      //           )}
+                      //           name="age"
+                      //           control={control}
+                      //           rules={{ required: false }}
+                      //         />
+                      //         {errors.age && errors.age.type === "required" && (
+                      //           <p
+                      //             role="alert"
+                      //             className="text-red-500 text-sm pt-3"
+                      //           >
+                      //             Day is required
+                      //           </p>
+                      //         )}
+                      //       </div>
+                      //     </div>
+                      //   </div>
+                      // </div>
+                      //   }
+                    }
+                    {router?.query?.prismUHId ? (
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6">
+                          <div className="col-span-6 sm:col-span-6">
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  disabled={disabled}
+                                  id="dateEnd"
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      });
+                                    field.onChange(
+                                      moment(e.target.value).unix()
+                                    );
+                                  }}
+
+                                  value={dateValue}
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.dobInEpoch &&
+                              errors.dobInEpoch.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (newDateSelected ? (
+
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6">
+                          <div className="col-span-6 sm:col-span-6"  >
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  value={dateValue}
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
+                                  disabled={disabled}
+
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    // CalculateDOB(e.target.value),
+                                    getAge(e.target.value),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+
+                                      }),
+                                      setNewDateSelected(false)
+
+                                    // field.value = { dateValue }
+                                  }}
+                                  // 
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
                             />
                             {errors.dateValue &&
                               errors.dateValue.type === "required" && (
@@ -2370,37 +3403,108 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
+                    ) : (
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6">
+                          <div className="col-span-6 sm:col-span-6"  >
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  //value={dateValue}
+                                  //id="dobInEpoch"
+                                  required
+                                  id="dateEnd"
+                                  disabled={disabled}
+
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+
+                                      });
+
+                                    //  field.value = { dateValue }
+                                  }}
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  //  
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                        </div>
+                      </div>
+                    )
                     )}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
+                        <div className="grid grid-cols-3 gap-6"  >
                           {/* age */}
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-28">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 pt-1 ml-2 inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Years<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
                                   <input
                                     {...field}
                                     type="text"
+                                   
                                     name="age"
+                                    maxLength={3}
+                                    placeholder="Age in Years"
                                     disabled={disabled}
                                     id="age"
-                                    className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={
-                                      ageYear >= 3 ? ageYear + " years" : 0
-                                    }
+                                    className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    onChange={(e: any) => {
+                                      (e.target.value <= 125) ? (
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                          setOpen(true))
+                                    }}
+                                    value={!ageYear ? '' : ageYear}
                                   />
+
                                 )}
+
                                 name="age"
                                 control={control}
                                 rules={{ required: false }}
                               />
+                              <div className="fade age-stats">
+
+                              </div>
                               {errors.age && errors.age.type === "required" && (
                                 <p
                                   role="alert"
@@ -2413,9 +3517,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -2424,16 +3528,25 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      maxLength={2}
+                                      placeholder="Age in Months"
+                                      disabled={disabled}
+                                      // onChange={(e) => calculateDOBByMonth(e)}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 36 ? (
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
-                                      className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageMonth + " months"
-                                            : 0
-                                      }
+                                      className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth + " months"
+                                      //       : 0
+                                      // }
+                                      value={ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2453,9 +3566,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Days<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -2464,18 +3577,30 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      maxLength={2}
+                                      placeholder="Age in Days"
+                                      disabled={disabled}
+                                      // onChange={(e) => calculateDOBByDay(e)}
+                                      // disabled
+                                      // onChange={(e) => calculateDOBByDay(e)}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 90 ? (
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
-                                      className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageDay - ageMonth * 30 + " days"
-                                            : ageDay > 0 && ageYear < 3
-                                              ? ageDay + "days"
-                                              : 0
-                                      }
+                                      className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={ageDay}
+
                                     />
                                   </div>
                                 )}
@@ -2495,17 +3620,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
-                    ) : (
+                    ) : isThreeYearsOlder ?
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28">
+                            <div className="col-span-6 sm:col-span-6 w-28"  >
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Year<span className="text-red-700">*</span>
+                                Years<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -2513,12 +3638,24 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
+                                    maxLength={3}
+                                    placeholder="Age is years"
                                     disabled={disabled}
                                     id="age"
-                                    className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={
-                                      ageYear >= 3 ? ageYear + " years" : 0
-                                    }
+                                    onChange={(e: any) => {
+                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                          setOpen(true))
+                                    }}
+
+                                    className="block w-28 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear : 0
+                                    // }
+                                    value={!ageYear ? '' : ageYear}
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
+                                  // value={!ageYear ? '' : ageYear}
                                   />
                                 )}
                                 name="age"
@@ -2537,9 +3674,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Month<span className="text-red-700">*</span>
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -2547,17 +3684,29 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
+                                      placeholder="Age in Months"
                                       name="age"
-                                      disabled
+                                      disabled={disabled}
+                                      maxLength={2}
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
-                                      className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageMonth + " months"
-                                            : 0
-                                      }
+                                      className="block w-24 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? ageMonth
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth 
+                                      //       : 0
+                                      // }
+                                      value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2577,9 +3726,117 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Day<span className="text-red-700">*</span>
+                                Days<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      disabled={disabled}
+                                      name="age"
+                                      maxLength={2}
+                                      placeholder="Age in Days"
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                            setOpen(true))
+                                      }}
+                                      id="age"
+                                      className="block w-24 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay 
+                                      //         : 0
+                                      // }
+                                      value={!ageDay ? '' : ageDay}
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Day is required
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div> :
+                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6" >
+                          {/* age */}
+                          <div className="flex -ml-3">
+                            <div className="col-span-6 sm:col-span-6 w-28"   >
+                              <label
+                                htmlFor="age"
+                                className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Years<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    name="age"
+                                    maxLength={3}
+                                    placeholder="Age in years"
+                                    disabled={disabled}
+                                    id="age"
+                                    onChange={(e: any) => {
+                                      e.target.value <= 125 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                          setOpen(true))
+                                    }}
+                                    className="block mb-6 w-24 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear + " years" : 0
+                                    // }
+                                    // value={!ageYear ?'':ageYear <= 125?ageYear:(setTitleDatavalue("Years should not be more then 125"),
+                                    // setOpen(true))}
+                                    // value={!ageYear ? '' : ageYear}
+                                    value={!ageYear ? '' : ageYear}
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
+                                  />
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Year is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-30">
+                              <label
+                                htmlFor="age"
+                                className="absolute pt-1 -top-1 ml-4  inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Months<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -2588,18 +3845,83 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled
+                                      disabled={disabled}
+                                      maxLength={2}
+                                      placeholder="Age in Months"
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
+
+                                      onChange={(e: any) => {
+                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
-                                      className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? 0
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageDay - ageMonth * 30 + " days"
-                                            : ageDay > 0 && ageYear < 3
-                                              ? ageDay + "days"
-                                              : 0
-                                      }
+                                      className="block  w-24 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth + " months"
+                                      //       : 0
+                                      // }
+                                      value={!ageMonth ? '' : ageMonth}
+                                    />
+                                  </div>
+                                )}
+                                name="age"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                              {errors.age && errors.age.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Month is required
+                                </p>
+                              )}
+                            </div>
+                            <div className="col-span-6 sm:col-span-6 w-24">
+                              <label
+                                htmlFor="age"
+                                className="absolute -top-1 ml-3 pt-1  inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Days<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <div className="flex">
+                                    <input
+                                      {...field}
+                                      type="text"
+                                      name="age"
+                                      disabled={disabled}
+                                      maxLength={2}
+                                      placeholder="Age in Days"
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                            setOpen(true))
+                                      }}
+                                      id="age"
+                                      className="block w-24 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? 0
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       : ageDay > 0 && ageYear < 3
+                                      //         ? ageDay + "days"
+                                      //         : 0
+                                      // }
+                                      value={!ageDay ? '' : ageDay}
                                     />
                                   </div>
                                 )}
@@ -2619,7 +3941,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
-                    )}
+                    }
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -2654,7 +3976,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="mobileNumber"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        mobile Number<span className="text-red-700">*</span>
+                        Mobile Number<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -2732,9 +4054,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               id="email-address"
                               autoComplete="email"
+                              placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 setGeneralDetails({
@@ -2764,10 +4087,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="email-address"
-                              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               disabled={disabled}
                               id="email-address"
                               autoComplete="email"
+                              placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 setGeneralDetails({
@@ -2780,7 +4104,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                           name="emailId"
                           control={control}
-                          rules={{ required: false }}
+                          rules={{ required: true }}
                         />
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
@@ -2798,7 +4122,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -2827,7 +4151,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             onChangeCapture={(e) => addressValidation(e)}
                             className="block w-full border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden>SELECT</option>
                             <option value="No ID Proof Available">
                               No ID Proof Available
                             </option>
@@ -2878,7 +4202,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -2972,6 +4296,616 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
+                  TYPE OF CUSTOMER
+                </h3>
+              </div>
+              <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
+                <div className="mb-2 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="domestic"
+                            name="domestic"
+                            type="radio"
+                            onClick={(e: any) => setDomesticCustomerFun(e)}
+                            value={field.value}
+                            checked={isCustomerDomestic}
+                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="domestic"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {console.log(isCustomerDomestic, 'isCustomerDomestic')}
+                      {errors.domestic &&
+                        errors.domestic.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="domestic" className="ml-4 block text-sm font-medium text-gray-700">
+                        Domestic
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="internationalCustomer"
+                            name="internationalCustomer"
+                            type="radio"
+                            onClick={(e) => customerIsInterational(e)}
+                            value={field.value}
+                            checked={isCustomerInternational}
+                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="internationalCustomer"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.internationalCustomer &&
+                        errors.internationalCustomer.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="internationalCustomer" className="ml-4 block text-sm font-medium text-gray-700">
+                        International/NRI
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="mlc"
+                            type="checkBox"
+                            name="mlc"
+                            onClick={customerIsMlc}
+                            autoComplete="mlc"
+                            checked={isCustomerMlc}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="MLC"
+                            className="h-3 ml-10 w-3"
+                          />
+                        )}
+                        name="mlc"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      <label
+                        htmlFor="mlc"
+                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                      >
+                        MLC
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="vip"
+                            type="checkBox"
+                            name="vip"
+                            autoComplete="vip"
+                            onClick={VipCustomer}
+                            checked={isCustomerVip}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="vip"
+                            className="h-3 w-3"
+                          />
+                        )}
+                        name="vip"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      <label
+                        htmlFor="vip"
+                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                      >
+                        VIP
+                      </label>
+                    </div>
+                  </div>
+                  {isCustomerInternational ?
+                    <>
+                      <div className="mt-6 space-y-6 md:col-span-3 ">
+                        <div className="mt-6 ml-4 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="flex items-center">
+
+
+                            </div>
+                            <div className="flex items-center">
+
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 space-y-6 md:col-span-3 ">
+                        <div className="mt-4 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Number<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportNumber"
+                                    type="text"
+                                    name="passportNumber"
+                                    autoComplete="passportNumber"
+                                    value={field.value}
+                                    //pattern="^[a-zA-Z]+$"
+                                    placeholder="Passport Number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportNumber"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.passportNumber &&
+                                errors.passportNumber.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Passport Number is required
+                                  </p>
+                                )}
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportExpiryDate"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Expiry Date<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportExpiryDate"
+                                    type="date"
+                                    min={new Date().toISOString().split("T")[0]}
+                                    name="passportExpiryDate"
+                                    //pattern="^[a-zA-Z]+$"
+                                    autoComplete="passportExpiryDate"
+                                    value={field.value}
+                                    placeholder="Passport Expiry Date"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportExpiryDate"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.passportExpiryDate &&
+                                errors.passportExpiryDate.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Passport Expiry Date is required
+                                  </p>
+                                )}
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="addressAsPerPassportNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Address as per Passport<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="addressAsPerPassportNumber"
+                                    type="text"
+                                    name="addressAsPerPassportNumber"
+                                    //pattern="^[0-9]+$"
+                                    autoComplete="addressAsPerPassportNumber"
+                                    value={field.value}
+                                    placeholder="Address as per Passport"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="addressAsPerPassportNumber"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.addressAsPerPassportNumber &&
+                                errors.addressAsPerPassportNumber.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Address As Per Passport Number is required
+                                  </p>
+                                )}
+                            </div>
+                            <div>
+                              <div className="">
+                                <div className="md:grid md:grid-cols-3 md:gap-6">
+                                  <div className="mt-6 space-y-6 md:col-span-3 ">
+                                    <div className="md:col-span-1 ">
+                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                        <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                                          <label
+                                            htmlFor="customerTypeDocumentName"
+                                            className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                          >
+                                            Document Name
+                                          </label>
+                                          <div>
+                                            {docsUrlForInternationalCustomerType?.[0]?.url ? (
+                                              <div className="flex">
+                                                <div className="flex mt-4">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a
+                                                    href={
+                                                      docsUrlForInternationalCustomerType?.[0]?.url
+                                                    }
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                  >
+                                                    {docsUrlForInternationalCustomerType?.[0]?.name}
+                                                  </a>
+                                                </div>
+                                                <div className="ml-8 mt-1">
+                                                  <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth="1.5"
+                                                    stroke="currentColor"
+                                                    className="mt-3 w-6 h-6 cursor-pointer"
+                                                    onClick={() =>
+                                                      deleteDocForInternationalCustomerType(docsUrlForInternationalCustomerType)
+                                                    }
+                                                  >
+                                                    <path
+                                                      strokeLinecap="round"
+                                                      strokeLinejoin="round"
+                                                      d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                                    />
+                                                  </svg>
+                                                </div>
+                                              </div>
+                                            ) : null}
+                                          </div>
+                                        </div>
+                                        <div className="col-span-6 sm:col-span-3">
+                                          {
+                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                              <svg
+                                                className=" h-6"
+                                                fill="currentColor"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 20 20"
+                                              >
+                                                <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                              </svg>
+                                              <span className="pl-2 text-xs">Add Documents for International Customer</span>
+
+
+
+
+                                              <input
+                                                type="file"
+                                                className="hidden"
+                                                onChange={(e) => uploadDocumentsForInternationalCustomerType(e)}
+                                              />
+                                            </label>
+                                          }
+                                        </div>
+                                        {loading ? (
+                                          <div className="mb-8 ml-4">
+                                            <Loader />
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                    : null
+                  }
+                  {isCustomerMlc ?
+                    <>
+                      <div className="mt-5 space-y-6 md:col-span-3 ">
+                        <div className="mt-5 mb-3 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="accompaniedBy"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Accompanied By
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="accompaniedBy"
+                                    type="text"
+                                    name="accompaniedBy"
+                                    autoComplete="accompaniedBy"
+                                    pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    placeholder="Accompanied By"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="accompaniedBy"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="policeBatchNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Police batch number
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="policeBatchNumber"
+                                    type="text"
+                                    name="policeBatchNumber"
+                                    //pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    autoComplete="policeBatchNumber"
+                                    placeholder="Police batch number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="policeBatchNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="additionalIformation"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Additional Information
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="additionalIformation"
+                                    type="text"
+                                    name="additionalIformation"
+                                    //pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    autoComplete="additionalIformation"
+                                    placeholder="Additional Information"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="additionalIformation"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="md:grid md:grid-cols-3 md:gap-6">
+                          <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                            <div className="mt-5 md:col-span-1 md:mt-0">
+                              <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                                  <label
+                                    htmlFor="customerTypeDocumentName"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                  >
+                                    Document Name
+                                  </label>
+                                  <div>
+                                    {docsUrlForMlcCustomerType?.[0]?.url ? (
+                                      <div className="flex">
+                                        <div className="flex mt-4">
+                                          <PaperClipIcon
+                                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                            aria-hidden="true"
+                                          />
+                                          <a
+                                            href={
+                                              docsUrlForMlcCustomerType?.[0]?.url
+                                            }
+                                            target="_blank"
+                                            rel="noreferrer"
+                                          >
+                                            {docsUrlForMlcCustomerType?.[0]?.name}
+                                          </a>
+                                        </div>
+                                        <div className="ml-8 mt-1">
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth="1.5"
+                                            stroke="currentColor"
+                                            className="mt-3 w-6 h-6 cursor-pointer"
+                                            onClick={() =>
+                                              deleteDocForMlcCustomerType(docsUrlForMlcCustomerType)
+                                            }
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                            />
+                                          </svg>
+                                        </div>
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div className=" col-span-6 sm:col-span-3">
+                                  {
+                                    <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                      <svg
+                                        className=" h-6"
+                                        fill="currentColor"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                      </svg>
+                                      <span className="pl-2 pt-1 text-xs">Add Documents for MLC Customer</span>
+
+
+
+
+                                      <input
+                                        type="file"
+                                        className="hidden"
+                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
+                                      />
+                                    </label>
+                                  }
+                                </div>
+                                {loading ? (
+                                  <div className="mb-8 ml-4">
+                                    <Loader />
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </> : null
+                  }
+                  {isCustomerVip ?
+                    <div className="md:grid md:grid-cols-3 md:gap-6">
+                      <div className="mt-8 space-y-6 md:col-span-3">
+                        <div className=" md:col-span-1">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                              <label
+                                htmlFor="customerTypeDocumentName"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Document Name
+                              </label>
+                              <div>
+                                {docsUrlForVipCustomerType?.[0]?.url ? (
+                                  <div className="flex">
+                                    <div className="flex mt-4">
+                                      <PaperClipIcon
+                                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                        aria-hidden="true"
+                                      />
+                                      <a
+                                        href={
+                                          docsUrlForVipCustomerType?.[0]?.url
+                                        }
+                                        target="_blank"
+                                        rel="noreferrer"
+                                      >
+                                        {docsUrlForVipCustomerType?.[0]?.name}
+                                      </a>
+                                    </div>
+                                    <div className="ml-8 mt-1">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth="1.5"
+                                        stroke="currentColor"
+                                        className="mt-3 w-6 h-6 cursor-pointer"
+                                        onClick={() =>
+                                          deleteDocForVipCustomerType(docsUrlForVipCustomerType)
+                                        }
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                        />
+                                      </svg>
+                                    </div>
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                            <div className=" col-span-6 sm:col-span-3">
+                              {
+                                <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                  <svg
+                                    className=" h-6"
+                                    fill="currentColor"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                  </svg>
+                                  <span className="pl-2 pt-1 text-xs">Add Documents for VIP Customer</span>
+
+
+
+
+                                  <input
+                                    type="file"
+                                    className="hidden"
+                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
+                                  />
+                                </label>
+                              }
+                            </div>
+                            {loading ? (
+                              <div className="mb-8 ml-4">
+                                <Loader />
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    : null}
+                </div>
+              </div>
+
+            </div>
+          </div>
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2998,7 +4932,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="MaritalStatus"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Not applicable">
                               Not applicable
                             </option>
@@ -3031,7 +4965,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="occupation"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Clerical/Shop Owner">
                               Clerical/Shop Owner
                             </option>
@@ -3058,37 +4992,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="religion"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Religion
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="religion"
-                            name="religion"
-                            autoComplete="religion"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option>SELECT</option>
-                            <option value="Hindu">Hindu</option>
-                            <option value="Muslim">Muslim</option>
-                            <option value="Christian">Christian</option>
-                            <option value="Sikh">Sikh</option>
-                            <option value="Jain">Jain</option>
-                            <option value="Zoroastrian">Zoroastrian</option>
-                            <option value="Judah">Judah</option>
-                          </select>
-                        )}
-                        name="religion"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
+
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="incomeGroup"
@@ -3105,7 +5009,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="incomeGroup"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="HIGH">HIGH</option>
                             <option value="MIDDLE">MIDDLE</option>
                             <option value="LOW">LOW</option>
@@ -3133,7 +5037,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="education"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Graduate/Post Graduate">
                               Graduate/Post Graduate
                             </option>
@@ -3175,7 +5079,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             autoComplete="bloodGroup"
                             className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option>SELECT</option>
+                            <option hidden >SELECT</option>
                             <option value="Unknown">Unknown</option>
                             <option value="A+">A+</option>
                             <option value="A">A</option>
@@ -3385,15 +5289,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         Pin code<span className="text-red-700">*</span>
                       </label>
 
+
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
+
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
+                          required
                           type="text"
                           maxLength={6}
                           placeholder="pincode"
@@ -3543,14 +5450,170 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Area<span className="text-red-700">*</span>
                       </label>
-                      <Controller
+
+
+                      <Combobox
+                        onChange={(item: any) => {
+                          onSelectedArea(item);
+                        }}
+                        value={selectedAddress?.localityName?.toString()}
+                      >
+                        <Combobox.Input
+                          id="area"
+                          name="area"
+                          type="text"
+                          maxLength={50}
+                          placeholder="area"
+                          onChange={(e: any) => getAddressByArea(e)}
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                        <Combobox.Options className="overflow-y-auto h-80">
+                          {locationData?.map((item: any, idx: any) => (
+                            <Combobox.Option
+                              key={idx}
+                              value={item}
+                              className={({ active }) =>
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                )
+                              }
+                            >
+                              {({ active, selected }) => (
+                                <>
+                                  <li>
+                                    <div className="flex overflow-x-auto">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          localityName:{" "}
+                                          <span className="text-sm">
+                                            {item?.localityName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          officeName:{" "}
+                                          <span className="text-sm">
+                                            {item?.officeName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          subDistrict:{" "}
+                                          <span className="text-sm">
+                                            {item?.subDistrict}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          district:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.district}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          state:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.state}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          pincode:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.pincode}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  {selected && (
+                                    <span
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
+                                  )}
+                                </>
+                              )}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
+                      </Combobox>
+
+                      {/* <Controller
                         render={({ field }) => (
                           <input
                             {...field}
-                            value={selectedAddress?.localityName || field?.value}
-                            {...setSearchArea(
-                              selectedAddress?.localityName || field?.value
-                            )}
+                            onChange={(e: any) => {
+                              onSelectedArea(e)
+                              getAddressByArea(e);
+                            }}
+                            value={selectedArea?.localityName || field?.value}
+                            // {...setSearchArea(
+                            //   selectedAddress?.localityName || field?.value
+                            // )}
                             id="area"
                             type="text"
                             name="area"
@@ -3562,7 +5625,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         name="area"
                         control={control}
                         rules={{ required: false }}
-                      />
+                      /> */}
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -3665,14 +5728,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-3 lg:-mt-6">
+              <div className="md:col-span-3 lg:-mt-8">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
                     PERMANENT ADDRESS DETAILS
                   </h3>
-                  <div className=" p-1 shadow-md">
+                  <div className="p-1 shadow-md">
                     <input
                       onClick={(e) => addressHide(e)}
                       checked={addressChecked}
@@ -3686,7 +5749,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  {!hideParmanentAddress ? null : (
+                  {hideParmanentAddress ? null : (
                     <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -3701,6 +5764,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               <input
                                 {...field}
                                 id="location"
+                                {...setSearchPermanentLocation(field?.value)}
                                 type="text"
                                 name="location"
                                 autoComplete="location"
@@ -3719,9 +5783,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               <input
                                 {...field}
                                 value={field?.value}
-                                {...setSearchPermanentArea(field?.value)}
+                                {...setSearchPermanentLocation(field?.value)}
                                 id="location"
                                 type="text"
+
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -3735,7 +5800,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           />
                         )}{" "}
                       </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {addressChecked ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3895,7 +5960,329 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                      </div>
+                      </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            required
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div>}
+                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div> */}
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
@@ -3903,30 +6290,159 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         >
                           Area
                         </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              value={
-                                selectedPermanentAddress?.localityName ||
-                                field?.value
-                              }
-                              {...setSearchPermanentArea(
-                                selectedPermanentAddress?.localityName ||
-                                field?.value
-                              )}
-                              id="area"
-                              type="text"
-                              name="area"
-                              autoComplete="area"
-                              placeholder="Area"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="parmanentarea"
-                          control={control}
-                          rules={{ required: false }}
-                        />
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedAreaPermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.localityName?.toString()}
+                        >
+                          <Combobox.Input
+                            id="area"
+                            name="area"
+                            type="text"
+                            maxLength={50}
+                            placeholder="area"
+                            onChange={(e: any) =>
+                              getAddressByAreaPermanentAddress(e)
+                            }
+                            // pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
                       </div>
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
@@ -4078,32 +6594,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           rules={{ required: false }}
                         />
                       </div>
-                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="pincode"
-                              type="text"
-                              pattern="^[0-9]+$"
-                              name="pincode"
-                              maxLength={6}
-                              placeholder="Pin code"
-                              autoComplete="pincode"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="permanentPincode"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                      </div> */}
                     </div>
                   )}
                 </div>
@@ -4128,33 +6618,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Employee Sponsor/TPA
                       </label>
-                      {/* <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="employerName"
-                            name="employerName"
-                            autoComplete="employerName"
-                            onChange={(e: any) => employerIdInfo(e)}
-                            className="block w-full border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden>
-                              {schemaData?.employerInfo?.employerName
-                                ? schemaData?.employerInfo?.employerName
-                                : "Select"}
-                            </option>
-                            <option value="none">None</option>
-                            {sponsorsList?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.employerId}>
-                                {list.employerName}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                        name="employerName"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
 
                       <Combobox
                         value={selectedSponsor}
@@ -4163,13 +6626,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         }}
                       >
                         <Combobox.Input
-                          id="pincode"
-                          name="pincode"
+                          id="Sponsor"
+                          name="Sponsor"
                           type="text"
                           //maxLength={6}
                           placeholder="Sponsor"
                           onChange={(e: any) => filteringSerachForEmployer(e)}
-                          //pattern="^(\s*[0-9]+\s*)+$"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -4206,38 +6668,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
+                      {clearSponsorDetails ?
+                        <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+                          onClick={() => RemoveSponsorDetails()}
+                        >
+                          Clear Sponsor
+                        </p>
+                        : null
+                      }
                     </div>
 
-                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="employerTpa"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employer TPA
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="employerTpa"
-                            name="employerTpa"
-                            autoComplete="employerTpa"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden>{"Select"}</option>
-                            <option value="none">None</option>
-                            {tpaData?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.tpaName}>
-                                {list.tpaName}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                        name="employerTpa"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div> */}
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="insurance"
@@ -4295,7 +6735,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        className="absolute  left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Document Name
                       </label>
@@ -4377,70 +6817,30 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
             </div>
           </div>
 
-
-
-
-
-
-
-
-
-
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   CONSENT
                   <span className="text-red-700">*</span>
-
                 </h3>
               </div>
 
-              {submitButtonHide && router?.query?.prismUHId ?
-
-
+              {submitButtonHide || isConsentGiven ?
                 <div className="flow-root ">
-                  <div className="float-left  ">
-
+                  <div className="float-left">
                     <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      {/* <input
-             className="px-2 mx-2"
-             disabled={disabled}
-             defaultChecked={disabled}
-                   onClick={(e) => submitHide(e)}
-                   // checked={submitButtonHide}
-                   type="checkbox"
-                 /> */}
                       <input
-
                         className="px-2 mx-2"
                         disabled={disabled}
-                        defaultChecked={disabled}
+                        //defaultChecked={disabled}
                         onClick={(e) => submitHide(e)}
-                        // checked={submitButtonHide}
+                        checked={submitButtonHide || isConsentGiven}
                         type="checkbox"
                         id="consent"
                         name="consent"
                       />
-
-
-
-
-
                     </p>
-
-
-
-
-
-
-
-
-
-
-
-
                   </div>
                   <div className="float-right">
                     <div className="flex mt-4">
@@ -4449,13 +6849,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         aria-hidden="true"
                       />
                       <a
-                        // href={
-                        //   schemaData?.employerInfo.documents?.[0]?.url
-                        // }
                         target="_blank"
                         rel="noreferrer"
                       >
-
                       </a>
                       <button
                         onClick={() => setPatientConsentModal(true)}
@@ -4465,59 +6861,22 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         Consent Form
                       </button>
                     </div>
-                    {/* <div className="ml-8 mt-1">
-                           <svg
-                             xmlns="http://www.w3.org/2000/svg"
-                             fill="none"
-                             viewBox="0 0 24 24"
-                             strokeWidth="1.5"
-                             stroke="currentColor"
-                             className="mt-3 w-6 h-6 cursor-pointer"
-                             onClick={() =>
-                               deleteDoc(schemaData?.employerInfo.documents)
-                             }
-                           >
-                             <path
-                               strokeLinecap="round"
-                               strokeLinejoin="round"
-                               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                             />
-                           </svg>
-                         </div> */}
-
                   </div>
-
                 </div>
-
                 :
-
-
-
-
-
-
-
                 <div className="flow-root ">
                   <div className="float-left  ">
-
                     <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      {/* <input
-className="px-2 mx-2"
-disabled={disabled}
-defaultChecked={disabled}
-     onClick={(e) => submitHide(e)}
-     // checked={submitButtonHide}
-     type="checkbox"
-   /> */}
                       <Controller
                         render={({ field }) => (
                           <input
                             {...field}
                             className="px-2 mx-2"
                             disabled={disabled}
-                            defaultChecked={disabled}
+                            //defaultChecked={disabled}
                             onClick={(e) => submitHide(e)}
-                            // checked={submitButtonHide}
+                            value={field.value}
+                            checked={submitButtonHide || isConsentGiven}
                             type="checkbox"
                             id="consent"
                             name="consent"
@@ -4535,52 +6894,12 @@ defaultChecked={disabled}
                           >Check the box for Consent
                           </p>
                         )}
-
-
-
                     </p>
-
-
-
-
-
-
-
-
-</div>
-
-<div className="float-right">
-           <div className="flex mt-4">
-             <DocumentTextIcon
-               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-               aria-hidden="true"
-             />
-             <a
-               // href={
-               //   schemaData?.employerInfo.documents?.[0]?.url
-               // }
-               target="_blank"
-               rel="noreferrer"
-             >
-            
-             </a>
-             <button
- onClick={() => setPatientConsentModal(true)}
- type="button"
- // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
->
- Consent Form
-</button>
-           </div>
-           {/* <div className="ml-8 mt-1">
-
-
-
-
                   </div>
+
                   <div className="float-right">
                     <div className="flex mt-4">
-                      <PaperClipIcon
+                      <DocumentTextIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
                       />
@@ -4596,38 +6915,13 @@ defaultChecked={disabled}
                       <button
                         onClick={() => setPatientConsentModal(true)}
                         type="button"
-                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                       >
                         Consent Form
                       </button>
                     </div>
-                    {/* <div className="ml-8 mt-1">
-             <svg
-               xmlns="http://www.w3.org/2000/svg"
-               fill="none"
-               viewBox="0 0 24 24"
-               strokeWidth="1.5"
-               stroke="currentColor"
-               className="mt-3 w-6 h-6 cursor-pointer"
-               onClick={() =>
-                 deleteDoc(schemaData?.employerInfo.documents)
-               }
-             >
-               <path
-                 strokeLinecap="round"
-                 strokeLinejoin="round"
-                 d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-               />
-             </svg>
-           </div> */}
-
                   </div>
-
                 </div>
               }
-
-
-
 
             </div>
           </div>

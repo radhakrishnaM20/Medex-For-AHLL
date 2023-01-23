@@ -1,6 +1,7 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
 import {
+  ApprovalStatus,
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
@@ -62,12 +63,27 @@ const ValueTransferCancelAction = ({
   const [emiOrderData, setEmiOrderData] = useState([]);
   const [deleteCancelledItems, setDeleteCancelledItems] = useState<any>([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [approvalLogId,setApprovalLogId]=useState('')
 
   let paidAmount: any;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
+  useEffect(()=>{
+    getApprovalInfo()
+  },[])
+
+
+  const getApprovalInfo = async () => {
+    await ordersService.getApprovalLog(ApiData?.orderId).then((res) => {
+     console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+     setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+   })
+}
+
+
+console.log(approvalLogId,'approval log id for value transfer')
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
         return Number(accumulator) + Number(item?.paymentAmount);
@@ -75,8 +91,36 @@ const ValueTransferCancelAction = ({
     : 0;
 
   const rejectValueTransfer = async () => {
-    
-    setShowRejectModal(true);
+
+    const emailIdOfApprover=loggedInUser.email
+    const valueTransferApprovalStatus=ApprovalStatus.REJECTED
+
+    // await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
+    //   (res) => {
+    //     if (res?.data?.status == "Success") {
+       
+    //       setTitleDatavalue("Updated Successfully");
+    //       setOpen(true);
+    //       Router.push(`/cancellation/cancellationDashboard`);        
+    //     } else {
+    //       setTitleDatavalue("Something went wrong....!");
+    //       setOpen(true);
+    //     }
+    //   }
+    // );
+
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+      if (res?.data?.status == "Success") {
+       
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+              Router.push(`/cancellation/cancellationDashboard`);        
+            } else {
+              setTitleDatavalue("Something went wrong....!");
+              setOpen(true);
+            }
+          })
+    // setShowRejectModal(true);
   };
 
 
@@ -84,43 +128,34 @@ const ValueTransferCancelAction = ({
 
   const approveValueTransfer = async () => {
 
-    let valueTransferApiData = {...ApiData};
 
-   const getLineItemsForValueTransfer= valueTransferApiData?.lineItems?.map((items:any)=>{
-      if(items.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
-       let valueTransferItem=  valueTransferApiData?.valueTransferInfo?.lineItems[0]
-       valueTransferItem.valueTransfer=ValueTransferItemStatus.VALUE_TRANSFERRED
-       return valueTransferItem
-      }else{
-        return items
-      }
-    })
-    
-    console.log(valueTransferApiData, "valueTransferApiData");
-    valueTransferApiData.status = MedexOrderStatus.CLOSED;
-    valueTransferApiData.lineItems = getLineItemsForValueTransfer
-    delete valueTransferApiData.orderId;
-    delete valueTransferApiData.orderDisplayId
-    delete valueTransferApiData.valueTransferInfo
-    valueTransferApiData.valueTransferOrderId=ApiData?.orderId
-
-    delete ApiData.valueTransferInfo;
-    console.log(valueTransferApiData,'valueTransferApiData passing to api')
     // console.log(ApiData?.orderId,loggedInUser?.decodedTokenInfo?.facility?.facilityId, valueTransferApiData, "bfjdsn");
 
-    await ordersService.valueTransfer(loggedInUser?.decodedTokenInfo?.facility?.facilityId,ApiData?.orderId, valueTransferApiData).then(
-      (res) => {
-        if (res?.data?.status == "Success") {
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+      if (res?.data?.status == "Success") {
        
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          Router.push(`/cancellation/cancellationDashboard`);        
-        } else {
-          setTitleDatavalue("Something went wrong....!");
-          setOpen(true);
-        }
-      }
-    );
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+              Router.push(`/cancellation/cancellationDashboard`);        
+            } else {
+              setTitleDatavalue("Something went wrong....!");
+              setOpen(true);
+            }
+          })
+
+    // await ordersService.valueTransfer(ApiData?.orderId,emailIdOfApprover,valueTransferApprovalStatus).then(
+    //   (res) => {
+    //     if (res?.data?.status == "Success") {
+       
+    //       setTitleDatavalue("Updated Successfully");
+    //       setOpen(true);
+    //       Router.push(`/cancellation/cancellationDashboard`);        
+    //     } else {
+    //       setTitleDatavalue("Something went wrong....!");
+    //       setOpen(true);
+    //     }
+    //   }
+    // );
     
   };
 

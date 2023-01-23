@@ -333,7 +333,7 @@ const CreditNotePdf = ({
                   {" "}
                   {creditNote?.referralInfo?.referrerType == "Doctor"
                     ? creditNote?.referralInfo?.referrerName
-                    : "--"}
+                    : "Self"}
                 </div>
                 <div className="text-s font-serif">
                   {creditNote?.facilityInfo?.facilityName

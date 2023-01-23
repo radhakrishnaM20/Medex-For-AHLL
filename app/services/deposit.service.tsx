@@ -21,10 +21,17 @@ class DepositService {
     });
 
   }
-  getDepositsByPhoneNumber(phoneNumber: any,facilityId:any) {
+  getDepositsByPhoneNumber(UHID: any,facilityId:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByPhoneNumber}/${phoneNumber}?facilityId=${facilityId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByPhoneNumber}/UHID=${UHID}?facilityId=${facilityId}`,
+    });
+
+  }
+  getDepositList(UHID: any,facilityId:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}?UHID=${UHID}&facilityId=${facilityId}`,
     });
 
   }
@@ -81,6 +88,13 @@ class DepositService {
   }
   successCallback() {
     return `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.successCallBackByCheckoutId}`
+  }
+  cashRestrictByDepositId(depositid: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.cashRestrictByDepositId}/${depositid}`,
+    });
+
   }
 }
 

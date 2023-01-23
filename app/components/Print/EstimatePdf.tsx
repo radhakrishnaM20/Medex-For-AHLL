@@ -329,7 +329,7 @@ console.log(estimateData,`estimateData`)
                   {" "}
                   {estimateData?.referralInfo?.referrerType == "Doctor"
                     ? estimateData?.referralInfo?.referrerName
-                    : "--"}
+                    : "Self"}
                 </div>
                 <div className="text-s font-serif">
                   {estimateData?.facilityInfo?.facilityName

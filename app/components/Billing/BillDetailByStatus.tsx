@@ -12,9 +12,17 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType, medexOrderTypeDisplayName } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  medexOrderStatusDisplayName,
+  MedexOrderType,
+  medexOrderTypeDisplayName,
+} from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
+import "antd/dist/antd.css";
+import { DatePicker, Button } from "antd";
+const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
@@ -25,6 +33,11 @@ function OpenBill() {
     billStatus = MedexOrderStatus.OPEN;
   }
 
+  // Default date range - Last week
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(0, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -41,6 +54,14 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   const [state, setState] = useState([
     {
@@ -74,18 +95,14 @@ function OpenBill() {
     let fromUnix;
     let passingToDate;
     let toUnix;
-    fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+    fromUnix = moment(fromDateFilter).unix();
     if (!fromUnix) {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
-
-
+      fromUnix = moment(fromDateFilter).unix();
     } else {
-
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
-
     }
     console.log(
       fromUnix,
@@ -96,8 +113,8 @@ function OpenBill() {
     );
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      fromUnix,
-      toUnix
+      dateFilters?.from,
+      dateFilters?.to
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -137,18 +154,17 @@ function OpenBill() {
 
   useEffect(() => {
     if (
-      fromDateFilter && toDateFilter && loggedInUser?.facilites?.facilityId
+      dateFilters && loggedInUser?.facilites?.facilityId
         ? loggedInUser?.facilites?.facilityId
         : loggedInUser?.decodedTokenInfo?.facility?.facilityId
     ) {
-      getData(fromDateFilter, toDateFilter);
+      getData(dateFilters);
     }
   }, [
     loggedInUser?.facilites?.facilityId
       ? loggedInUser?.facilites?.facilityId
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    fromDateFilter,
-    toDateFilter,
+    dateFilters,
   ]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
@@ -222,8 +238,8 @@ function OpenBill() {
       result.length
         ? result
         : allDataFromStatus.length
-          ? allDataFromStatus
-          : storeAllData
+        ? allDataFromStatus
+        : storeAllData
     );
   };
 
@@ -260,17 +276,102 @@ function OpenBill() {
   };
   console.log(currentPost, "all data");
 
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  // dates -> [Moment, Moment],  dateStrings: [string, string]
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
   return (
     <>
-      <div className="flex flex-col max-h-[49rem] overflow-y-auto">
-        <div className="p-4 bg-primary-150">
+      <div className="-mt-6 h-screen">
+        <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
-              <label className="block ml-1 text-secondary-700 text-sm font-bold mb-2">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
-              <div className="datepicker relative form-floating mb-3 xl:w-64 flex">
-                <input
+
+              <RangePicker
+                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                ranges={{
+                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  "Last Week": [
+                    moment().subtract(6, "d").startOf("day"),
+                    moment().endOf("day"),
+                  ],
+                  "This Month": [
+                    moment().startOf("month"),
+                    moment().endOf("month"),
+                  ],
+                }}
+                open={openCalendar}
+                onChange={onDateChange}
+                onOpenChange={(value: boolean) => {
+                  console.log({ value });
+                  value && setOpenCalendar(true);
+                }}
+                value={selectedDateRanges}
+                renderExtraFooter={() => {
+                  return (
+                    <>
+                      <Button
+                        type="primary"
+                        size={"small"}
+                        className="float-right mt-2"
+                        onClick={addDateFilter}
+                      >
+                        Ok
+                      </Button>
+                      <Button
+                        type="default"
+                        size={"small"}
+                        className="float-right mt-2 mr-2"
+                        onClick={onDaterangeCancel}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  );
+                }}
+              />
+              {/* <input
                   type="text"
                   onClick={() => setDisplayDatePicker(true)}
                   value={fromDateFilter + " - " + toDateFilter}
@@ -289,10 +390,9 @@ function OpenBill() {
                   >
                     <path d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                ) : null}
-              </div>
+                ) : null} */}
 
-              {displayDatePicker ? (
+              {/* {displayDatePicker ? (
                 <div className="absolute z-10 shadow-lg">
                   <DateRangePicker
                     onChange={(item) => getFromDate(item)}
@@ -303,7 +403,7 @@ function OpenBill() {
                     direction="horizontal"
                   />
                 </div>
-              ) : null}
+              ) : null} */}
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -371,7 +471,7 @@ function OpenBill() {
             ""
           )}
         </div>
-        <div className="-my-2 sm:-mx-6 lg:-mx-8 mt-1 pb-12">
+        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
           <div className="py-2 align-middle sm:px-6 lg:px-8">
             <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200">
@@ -447,84 +547,84 @@ function OpenBill() {
                   )}
                   {currentPostInPage.length
                     ? currentPostInPage.map((contest: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderDisplayId}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.openInfo?.openedAt
-                            ? // mapOrderDate(contest?.openInfo?.openedAt)
-                            dateNew(contest?.openInfo?.openedAt)
-                            : ""}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.customerInfo?.fullName}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.customerInfo?.phone}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.totalAfterDiscount
-                            ? contest?.totalAfterDiscount
-                            : contest?.totalAmount}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                          {contest?.orderType === "corporate_agreement"
-                            ? "Corporate Agreement"
-                            : contest?.orderType}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                          {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
+                        <tr key={idx}>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderDisplayId}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.openInfo?.openedAt
+                              ? // mapOrderDate(contest?.openInfo?.openedAt)
+                                dateNew(contest?.openInfo?.openedAt)
+                              : ""}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.fullName}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.phone}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.totalAfterDiscount
+                              ? contest?.totalAfterDiscount
+                              : contest?.totalAmount}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                            {contest?.orderType === "corporate_agreement"
+                              ? "Corporate Agreement"
+                              : contest?.orderType}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                            {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                             Cancellation in progress
                            </span> */}
-                          <span
-                            className={
-                              contest?.status === MedexOrderStatus.OPEN
-                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                : contest?.status === MedexOrderStatus.PENDING
+                            <span
+                              className={
+                                contest?.status === MedexOrderStatus.OPEN
+                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  : contest?.status === MedexOrderStatus.PENDING
                                   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                   : contest?.status === MedexOrderStatus.CLOSED
-                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CANCELLED
-                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : contest?.status ===
-                                        MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                            }
-                          >
-                             {medexOrderStatusDisplayName(contest?.status)}
-                          </span>
-                        </td>
-                        <td
-                          className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                          onClick={() => {
-                            routeHandler(contest);
-                          }}
-                        >
-                          <a
-                            href="#"
-                            className="text-primary-600 hover:text-primary-900"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 hover:fill-slate-300 "
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLED
+                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              }
                             >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>
-                        </td>
-                      </tr>
-                    ))
+                              {medexOrderStatusDisplayName(contest?.status)}
+                            </span>
+                          </td>
+                          <td
+                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                            onClick={() => {
+                              routeHandler(contest);
+                            }}
+                          >
+                            <a
+                              href="#"
+                              className="text-primary-600 hover:text-primary-900"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 hover:fill-slate-300 "
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </a>
+                          </td>
+                        </tr>
+                      ))
                     : currentPost
-                      ? currentPost.map((contest: any, idx: any) => (
+                    ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -627,7 +727,7 @@ function OpenBill() {
                           <td></td>
                         </tr>
                       ))
-                      : null}
+                    : null}
                 </tbody>
               </table>
             </div>
