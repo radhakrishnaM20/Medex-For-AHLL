@@ -466,7 +466,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
                 <div className="relative inline-block align-bottom bg-white rounded-lg text-left w-[36rem] overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle">
-                  <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-primary-150">
+                  <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-surface">
                     <div className="text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800">
                       Update Fulfillment Status
                     </div>

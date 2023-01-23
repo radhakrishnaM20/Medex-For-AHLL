@@ -583,10 +583,10 @@ const Mainbody = () => {
                       {item?.itemInfo?.itemName}
                     </td>
                     <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
-                      {item?.lineItemInfo?.lineItemType}
+                      {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                      {item?.itemInfo?.group?.groupName}
+                      {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                       <span

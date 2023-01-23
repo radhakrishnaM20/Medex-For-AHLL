@@ -118,9 +118,12 @@ const Reports = ({ medexUser }: any) => {
                         );
                       })
                     ) : (
-                      <div className="p-5">
-                        <p>No Reports Found</p>
-                      </div>
+                      <td
+                        className="px-6 py-4 text-sm font-medium text-500 text-left"
+                        colSpan={6}
+                      >
+                        No Reports Found
+                      </td>
                     )}
                   </tbody>
                 </table>
