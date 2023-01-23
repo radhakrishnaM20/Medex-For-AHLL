@@ -32,8 +32,6 @@ const CorporateItemsList = ({
   setCancelledItems,
   setItemSelectedForValueTransfer,
   cancelApproval,
-  approvalsList,
-  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -459,7 +457,6 @@ const CorporateItemsList = ({
     setApprovalListOrders(res?.data?.approvalList?.changeLog)
     }
     )
-    console.log(approvalsList, "get approver details for order cancellation4")
     setShowApprovalsSlider(true);
   };
   const showCustomSlider = (contest: any) => {

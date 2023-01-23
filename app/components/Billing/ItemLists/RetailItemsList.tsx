@@ -35,8 +35,6 @@ const RetailItemsList = ({
   cancelledItems,
   setCancelledItems,
   cancelApproval,
-  approvalsList,
-  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -382,12 +380,12 @@ const RetailItemsList = ({
     setShow(true);
     setSliderInclusions(contest);
   };
+
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
     {
     setApprovalListOrders(res.data.approvalList.changeLog)
     })
-    
     setShowApprovalsSlider(true);
   };
   const showRetailPackageSlider = (contest: any) => {
@@ -415,6 +413,8 @@ const RetailItemsList = ({
     });
     setTableItemData(tempTableItemData);
   };
+  
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -1124,8 +1124,6 @@ const RetailItemsList = ({
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
-        approvalsList={approvalsList}
-        setApprovalsList={setApprovalsList}
         approvalListOrders={approvalListOrders}
       />
     </>

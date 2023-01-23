@@ -22,6 +22,8 @@ import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
+import TrackApprovalsSlider from "./TrackApprovalsSlider";
+
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
@@ -54,6 +56,8 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -318,6 +322,14 @@ function OpenBill() {
     setOpenCalendar(false);
   };
 
+  const showTrackApprovalsSlider = async (event: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(event?.orderId).then((res) => 
+    {
+    setApprovalListOrders(res?.data?.approvalList?.changeLog)
+    })
+    setShowApprovalsSlider(true);
+  };
+
   return (
     <>
       <div className="-mt-6 h-screen">
@@ -529,10 +541,16 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colSpan={3}
+                      colSpan={1}
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
                       Actions
+                    </th>
+                    <th
+                      colSpan={2}
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      Track Approval
                     </th>
                   </tr>
                 </thead>
@@ -548,6 +566,7 @@ function OpenBill() {
                   {currentPostInPage.length
                     ? currentPostInPage.map((contest: any, idx: any) => (
                         <tr key={idx}>
+                            {console.log("open bill order list", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
@@ -621,11 +640,23 @@ function OpenBill() {
                               </svg>
                             </a>
                           </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-blue-800 capitalize"> 
+                            
+                          <button className="underline"
+                          onClick={(e) => showTrackApprovalsSlider(contest)}
+                          // disabled= {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
+                          //   || contest?.status === MedexOrderStatus.CLOSED}
+                          >
+                            {/* {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
+                             || contest?.status === MedexOrderStatus.CLOSED ? "" :  "View List"}                             */}
+                             View List
+                             </button> </td>
                         </tr>
                       ))
                     : currentPost
                     ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
+                          {console.log("open bill order list1", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
@@ -724,7 +755,12 @@ function OpenBill() {
                               </a>
                             </td>
                           ) : null}
-                          <td></td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-blue-800 capitalize"> 
+                          <button className="underline text-left"
+                             onClick={(e) => showTrackApprovalsSlider(contest)}
+                            >
+                            View List
+                            </button> </td>
                         </tr>
                       ))
                     : null}
@@ -733,6 +769,14 @@ function OpenBill() {
             </div>
           </div>
         </div>
+
+        <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+        // approvalsList={approvalsList}
+        // setApprovalsList={setApprovalsList}
+        approvalListOrders={approvalListOrders}
+      />
       </div>
     </>
   );

@@ -1573,8 +1573,6 @@ const ViewCustomPage = () => {
               updateHandler={updateHandler}
               cancelledItems={cancelledItems}
               setCancelledItems={setCancelledItems}
-              approvalsList={approvalsList}
-              setApprovalsList={setApprovalsList}
 
             />
           </div>

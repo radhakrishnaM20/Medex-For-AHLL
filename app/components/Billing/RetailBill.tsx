@@ -2557,8 +2557,6 @@ useEffect(()=>{
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
             cancelApproval={true}
-            approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
           />
 
           {getDiscountStatus ? (

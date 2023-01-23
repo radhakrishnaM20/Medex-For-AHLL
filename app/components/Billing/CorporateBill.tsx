@@ -1049,8 +1049,6 @@ const CorporateBill = () => {
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
                   setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-                  approvalsList={approvalsList}
-                  setApprovalsList={setApprovalsList}
       
                 />
               </div>
