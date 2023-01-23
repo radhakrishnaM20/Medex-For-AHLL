@@ -541,16 +541,10 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colSpan={1}
+                      colSpan={3}
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
                       Actions
-                    </th>
-                    <th
-                      colSpan={2}
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Track Approval
                     </th>
                   </tr>
                 </thead>
@@ -566,7 +560,6 @@ function OpenBill() {
                   {currentPostInPage.length
                     ? currentPostInPage.map((contest: any, idx: any) => (
                         <tr key={idx}>
-                            {console.log("open bill order list", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
@@ -620,11 +613,11 @@ function OpenBill() {
                             </span>
                           </td>
                           <td
-                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                            onClick={() => {
-                              routeHandler(contest);
-                            }}
+                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium" 
                           >
+                            <div onClick={() => {
+                              routeHandler(contest);
+                            }}>
                             <a
                               href="#"
                               className="text-primary-600 hover:text-primary-900"
@@ -639,18 +632,23 @@ function OpenBill() {
                                 <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                             </a>
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-blue-800 capitalize"> 
-                            
-                          <button className="underline"
+                            </div>
+
+                            <button className=""
                           onClick={(e) => showTrackApprovalsSlider(contest)}
                           // disabled= {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
                           //   || contest?.status === MedexOrderStatus.CLOSED}
                           >
                             {/* {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
                              || contest?.status === MedexOrderStatus.CLOSED ? "" :  "View List"}                             */}
-                             View List
-                             </button> </td>
+                             {/* View List */}
+                             <img
+                                className="h-7 w-auto mt-1"
+                                src="/images/viewApprovals.png"
+                                alt="AHLL"
+                              />
+                             </button>
+                          </td>
                         </tr>
                       ))
                     : currentPost
@@ -727,13 +725,16 @@ function OpenBill() {
                           {billStatus == MedexOrderStatus.CLOSED ? (
                             <td
                               className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                              
+                            >
+                              <div 
                               onClick={() => {
                                 Router.push({
                                   pathname: "/billing/billReciept",
                                   query: { orderId: contest?.orderId },
                                 });
-                              }}
-                            >
+                              }} 
+                              >
                               <a
                                 href="#"
                                 className="text-primary-600 hover:text-primary-900"
@@ -753,14 +754,21 @@ function OpenBill() {
                                   />
                                 </svg>
                               </a>
-                            </td>
-                          ) : null}
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-blue-800 capitalize"> 
-                          <button className="underline text-left"
+                              </div>
+                              
+                              <button className="text-left"
                              onClick={(e) => showTrackApprovalsSlider(contest)}
                             >
-                            View List
-                            </button> </td>
+                            {/* View List */}
+                            <img
+                                className="h-6 w-auto mt-1"
+                                src="/customerType/arrogant.png"
+                                alt="AHLL"
+                              />
+                            </button>
+                              
+                            </td>
+                          ) : null}
                         </tr>
                       ))
                     : null}
