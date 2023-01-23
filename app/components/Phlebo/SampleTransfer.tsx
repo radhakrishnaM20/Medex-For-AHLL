@@ -15,9 +15,9 @@ export const SampleTransfer = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  function classNames(...classes : any) {
+  function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
-}
+  }
   console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -26,7 +26,7 @@ export const SampleTransfer = () => {
   const [loading, setLoading] = useState(false);
   const [getSamples, setGetSamples] = useState([]);
   const [sampleIdData, setSampleIdData] = useState("");
-  const [singleSample, setSingleSample]= useState<any>([]);
+  const [singleSample, setSingleSample] = useState<any>([]);
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -41,18 +41,16 @@ export const SampleTransfer = () => {
     setLoading(false);
   };
 
-  
-    const labSampleId = async () => {
-      if(sampleIdData.length > 8 || sampleIdData.length<11){
-      const labSampleId:any = await phleboservice.labSampleId(sampleIdData);
-      console.log(labSampleId?.data?.sampleCollectionItems,"labSampleId")
-      singleSample.push(labSampleId?.data?.sampleCollectionItems[0])
-      setSingleSample(singleSample);
-      
+  const labSampleId = async () => {
+    if (sampleIdData.length > 8 || sampleIdData.length < 11) {
+      const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+      console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
+      singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
+      setSingleSample([...singleSample]);
     }
-  }
-  console.log(singleSample, "labSampleId1")
- 
+  };
+  console.log(singleSample, "labSampleId1");
+
   console.log("get orders", getOrders);
 
   const routeHandler = (contest: any) => {
@@ -62,17 +60,17 @@ export const SampleTransfer = () => {
     });
   };
 
-console.log(singleSample, "transfer samples array")
+  console.log(singleSample, "transfer samples array");
   const transferSamples = async () => {
-    let sampleCollectionItemIds : any = []
+    let sampleCollectionItemIds: any = [];
     singleSample.map((contest: any) => {
-      sampleCollectionItemIds.push(contest?.sampleCollectionItemId)
+      sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
     });
 
     console.log("body", sampleCollectionItemIds);
 
     await phleboservice
-      .transferSample({sampleCollectionItemIds})
+      .transferSample({ sampleCollectionItemIds })
       .then((response: any) => {
         console.log("next response", response);
       })
@@ -81,16 +79,11 @@ console.log(singleSample, "transfer samples array")
         console.log(message, err);
         // toast.error(message);
       });
-     setSingleSample([]);
+    setSingleSample([]);
   };
-
-  
-
-
 
   useEffect(() => {
     labSampleCollection();
-    
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -105,16 +98,16 @@ console.log(singleSample, "transfer samples array")
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div>
-     
         <div className="flex  justify-between p-2 m-2">
           <div className="flex justify-start">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
               Search By
               <input
                 placeholder="Sample Id"
-
+                value={sampleIdData}
                 className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) =>setSampleIdData(e.target.value)}
+                onChange={(e) => setSampleIdData(e.target.value)}
+                onKeyPress={labSampleId}
                 type="text"
               />
             </div>
@@ -129,31 +122,30 @@ console.log(singleSample, "transfer samples array")
               </button>
             </div>
           </div>
-          
 
-         <div className="p-1">
-         <Menu as="div" className="relative inline-block text-left">
-            <div>
+          <div className="p-1">
+            <Menu as="div" className="relative inline-block text-left">
+              <div>
                 <Menu.Button className="inline-flex justify-center w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500">
-                    Options
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-5 h-5 ml-2 -mr-1"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M19 9l-7 7-7-7"
-                        />
-                    </svg>
+                  Options
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-5 h-5 ml-2 -mr-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
                 </Menu.Button>
-            </div>
+              </div>
 
-            <Transition
+              <Transition
                 as={Fragment}
                 enter="transition ease-out duration-100"
                 enterFrom="transform opacity-0 scale-95"
@@ -161,56 +153,53 @@ console.log(singleSample, "transfer samples array")
                 leave="transition ease-in duration-75"
                 leaveFrom="transform opacity-100 scale-100"
                 leaveTo="transform opacity-0 scale-95"
-            >
+              >
                 <Menu.Items className="absolute right-0 w-56 mt-2 origin-top-right bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                    <div className="py-1">
-                        <Menu.Item>
-                            {({ active }) => (
-                                <a
-                                    href="#"
-                                    className={classNames(
-                                        active
-                                            ? "bg-gray-100 text-gray-900"
-                                            : "text-gray-700",
-                                        "block px-4 py-2 text-sm"
-                                    )}
-                                >
-                                    Manual Transfer
-                                </a>
-                            )}
-                        </Menu.Item>
-                        <Menu.Item>
-                            {({ active }) => (
-                                <a
-                                    href="#"
-                                    className={classNames(
-                                        active
-                                            ? "bg-gray-100 text-gray-900"
-                                            : "text-gray-700",
-                                        "block px-4 py-2 text-sm"
-                                    )}
-                                >
-                                    Automatic Transfer
-                                </a>
-                            )}
-                        </Menu.Item>
-                   
-
-                    </div>
+                  <div className="py-1">
+                    <Menu.Item>
+                      {({ active }) => (
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                        >
+                          Manual Transfer
+                        </a>
+                      )}
+                    </Menu.Item>
+                    <Menu.Item>
+                      {({ active }) => (
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                        >
+                          Automatic Transfer
+                        </a>
+                      )}
+                    </Menu.Item>
+                  </div>
                 </Menu.Items>
-            </Transition>
-        </Menu>
-         </div>
-         <div>
-         <button
-                 
-                  type="button"
-                  onClick={() => transferSamples()}
-                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                 Transfer Samples
-                </button>
-         </div>
+              </Transition>
+            </Menu>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => transferSamples()}
+              className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Transfer Samples
+            </button>
+          </div>
         </div>
       </div>
 
@@ -268,14 +257,10 @@ console.log(singleSample, "transfer samples array")
                   >
                     Department
                   </th>
-                  <th
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                  >
+                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
                     Collected At
                   </th>
-                  <th
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                  >
+                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
                     Barcode
                   </th>
                 </tr>
@@ -309,7 +294,7 @@ console.log(singleSample, "transfer samples array")
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.testName}
+                        {contest?.testName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {contest?.department}
@@ -319,13 +304,12 @@ console.log(singleSample, "transfer samples array")
                       </td>
                       <td className=" px-6  whitespace-nowrap text-sm absolute h-8  w-16  scale-50 text-gray-500">
                         <div className="  h-16  scale-50 hover:scale-100 ">
-                        <Barcode
-                        options={"height:50px , width:10 "}
-                        value={contest?.sampleId}
-                        />
-                        </div>                       
+                          <Barcode
+                            options={"height:50px , width:10 "}
+                            value={contest?.sampleId}
+                          />
+                        </div>
                       </td>
-                    
                     </tr>
                   ))
                 ) : (

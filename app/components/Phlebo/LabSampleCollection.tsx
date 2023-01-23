@@ -5,9 +5,8 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
-import OrderDetails from "./PatientsDetails";
-
-import PatientDetails from "./OrderDetails";
+import PatientDetails from "./PatientsDetails";
+import  OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
 import slices from "../../redux/slices";
@@ -25,10 +24,11 @@ function LabSampleCollection() {
   );
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
+
   const AllDeposits = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
-    console.log(filter,`filter`)
+    console.log(filter, `filter`);
     setLoading(true);
     console.log(filter, `filter`);
 
@@ -100,25 +100,75 @@ function LabSampleCollection() {
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
-    const tempTable: any = ([] = [...selectedTests]);
-    tempTable.map((item: any) => {
-      console.log(item, "itemmmm");
-      if (item?.department === "Clinical Pathology") {
-        const nanoId = barcodeId(6);
-        item.sampleId = item?.facilityInfo?.facilityName
-          ?.slice(0, 3)
-          ?.concat(nanoId);
+    selectedTests?.map((selItems: any, idx: any) => {
+      const barcodeExist = currentPostInPage?.filter(
+        (orderSample: any) =>
+          orderSample?.department === selItems?.department &&
+          orderSample?.sampleType === selItems?.sampleType && (orderSample?.sampleId !==null)
+      );
+      if (barcodeExist?.length > 0) {
+        console.log(barcodeExist[0]?.sampleId, "barcodeExist12");
+        if (
+          barcodeExist[0]?.sampleId === null ||
+          barcodeExist[0]?.sampleId === undefined
+        ) {
+          if (selItems?.department === "Clinical Pathology") {
+            const nanoId = barcodeId(6);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          } else {
+            const nanoId = barcodeId(7);
+            selItems.sampleId = selItems?.facilityInfo?.facilityName
+              ?.slice(0, 3)
+              ?.concat(nanoId);
+          }
+        } else {
+          selItems.sampleId = barcodeExist[0]?.sampleId;
+        }
+        console.log(barcodeExist, "barcodeExist");
+        // selItems.sampleId=barcodeExist[0]?.sampleId;
+        // for(let j=0;j<barcodeExist?.length;j++){
+
+        // }
       } else {
-        const nanoId = barcodeId(7);
-        item.sampleId = item?.facilityInfo?.facilityName
-          ?.slice(0, 3)
-          ?.concat(nanoId);
+        if (selItems?.department === "Clinical Pathology") {
+          const nanoId = barcodeId(6);
+          selItems.sampleId = selItems?.facilityInfo?.facilityName
+            ?.slice(0, 3)
+            ?.concat(nanoId);
+        } else {
+          const nanoId = barcodeId(7);
+          selItems.sampleId = selItems?.facilityInfo?.facilityName
+            ?.slice(0, 3)
+            ?.concat(nanoId);
+        }
       }
-      setGetOrders(tempTable);
-      console.log(item.sampleId, "barcodeid map");
+      setSelectedTests([...selectedTests]);
     });
+   
+    console.log(selectedTests, "selectedTests");
+    setGetOrders([...selectedTests]);
+    // const tempTable: any = ([] = [...selectedTests]);
+    // tempTable.map((item: any) => {
+    //   console.log(item, "itemmmm");
+    //   if (item?.department === "Clinical Pathology") {
+    //     const nanoId = barcodeId(6);
+    //     item.sampleId = item?.facilityInfo?.facilityName
+    //       ?.slice(0, 3)
+    //       ?.concat(nanoId);
+    //   } else {
+    //     const nanoId = barcodeId(7);
+    //     item.sampleId = item?.facilityInfo?.facilityName
+    //       ?.slice(0, 3)
+    //       ?.concat(nanoId);
+    //   }
+    //   setGetOrders(tempTable);
+    //   console.log(item.sampleId, "barcodeid map");
+    // });
 
     collectSamples();
+     
   };
 
   const collectSamples = async () => {
@@ -142,6 +192,7 @@ function LabSampleCollection() {
         console.log(message, err);
         // toast.error(message);
       });
+      AllDeposits();
   };
 
   // const settingBarcodeId = () => {
@@ -328,29 +379,31 @@ function LabSampleCollection() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId ? <input
-                                  id="default-checkbox"
-                                  type="checkbox"
-                                  value=""
-                                  className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  onChange={(e: any) => checkOne(e, contest)}
-                                  disabled={true}
-                                  defaultChecked={true}
-                                  // checked={selectAll}
-                                  // defaultChecked={selectAll}
-                                /> : 
-                                <input
-                                  id="default-checkbox"
-                                  type="checkbox"
-                                  value=""
-                                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  onChange={(e: any) => checkOne(e, contest)}
-                                  // disabled={selectedTests?.sampleId}
-                                  // defaultChecked={selectedTests?.sampleId}
-                                  // checked={selectAll}
-                                  defaultChecked={selectAll}
-                                />}
-                                
+                                {contest?.sampleId ? (
+                                  <input
+                                    id="default-checkbox"
+                                    type="checkbox"
+                                    value=""
+                                    className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    onChange={(e: any) => checkOne(e, contest)}
+                                    disabled={true}
+                                    defaultChecked={true}
+                                    // checked={selectAll}
+                                    // defaultChecked={selectAll}
+                                  />
+                                ) : (
+                                  <input
+                                    id="default-checkbox"
+                                    type="checkbox"
+                                    value=""
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    onChange={(e: any) => checkOne(e, contest)}
+                                    // disabled={selectedTests?.sampleId}
+                                    // defaultChecked={selectedTests?.sampleId}
+                                    // checked={selectAll}
+                                    defaultChecked={selectAll}
+                                  />
+                                )}
                               </td>
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                 {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -368,27 +421,27 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
-                              <td 
-                              className={
-                                contest?.status === "sample collected"
-                                  ? " text-green-900 text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : contest?.status === "pending"
-                                  ? " text-yellow-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                  : contest?.status === "sampled transferred"
-                                  ? " text-blue-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
-                                  : contest?.status ===
-                                    "cancelled"
-                                  ? " text-red-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : " text-purple-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }>
-                              
+                              <td
+                                className={
+                                  contest?.status === "sample collected"
+                                    ? " text-green-900 text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                    : contest?.status === "pending"
+                                    ? " text-yellow-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    : contest?.status === "sampled transferred"
+                                    ? " text-blue-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
+                                    : contest?.status === "cancelled"
+                                    ? " text-red-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : " text-purple-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
                                 {contest?.status}
                               </td>
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
                               <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                {contest?.skus?.[0]?.quantity}
+                                Print
+                                {/* {contest?.skus?.[0]?.quantity} */}
                               </td>
                             </tr>
                           ))
