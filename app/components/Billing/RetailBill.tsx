@@ -2485,10 +2485,14 @@ useEffect(()=>{
              amountPaidForEmail={amountPaidForEmail}
              totalAmountForEmail={totalAmountForEmail}
           />
+
           {loading ? <Loader /> : null}
         </div>
+        <div className="border-b">
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+        
 
           {apiSchemaData?.employerInfo?.employerId === null ||
           apiSchemaData?.employerInfo?.employerId === undefined ||
