@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
+//@ts-noCheck
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";

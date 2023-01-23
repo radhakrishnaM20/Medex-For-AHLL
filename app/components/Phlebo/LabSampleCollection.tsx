@@ -1,3 +1,4 @@
+//@ts-noCheck
 import React, { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
@@ -10,8 +11,10 @@ import  OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
 import slices from "../../redux/slices";
+import ConsentFormModel from "./ConsentFormModel";
 
 function LabSampleCollection() {
+  const [consentForms, setConsentForms] = useState(false);
   const [selectedTests, setSelectedTests] = useState<any>([]);
   const [selectAll, setSelectAll] = useState(false);
   const [getOrders, setGetOrders] = useState<any>([]);
@@ -195,58 +198,6 @@ function LabSampleCollection() {
       AllDeposits();
   };
 
-  // const settingBarcodeId = () => {
-  //   const tempTable: any = selectedTests;
-  //   tempTable.map((allOrders: any) => {
-  //     getOrders.filter((item: any) => {
-  //       if (
-  //         allOrders?.sampleType === item?.sampleType &&
-  //         allOrders?.department === item?.department
-  //       ) {
-  //         // alert(item?.sampleId, `12`)
-  //         if (!item.sampleId) {
-  //           const nanoId = barcodeId(6);
-  //           item.sampleId = item?.facilityInfo?.facilityName
-  //             ?.slice(0, 3)
-  //             ?.concat(nanoId);
-  //           allOrders.sampleId = item?.sampleId;
-  //         } else {
-  //           item.sampleId = allOrders?.sampleId;
-  //         }
-
-  //         console.log(allOrders, `allOrders`);
-  //       } else if (
-  //         allOrders?.sampleType !== item?.sampleType &&
-  //         allOrders?.department !== item?.department
-  //       ) {
-  //         const nanoId = barcodeId(6);
-  //         item.sampleId = item?.facilityInfo?.facilityName
-  //           ?.slice(0, 3)
-  //           ?.concat(nanoId);
-  //       }
-  //       // if (item?.department === "Clinical Pathology") {
-  //       //   if (
-  //       //     allOrders?.sampleType === item?.sampleType &&
-  //       //     allOrders?.department === item?.department
-  //       //   ) {
-
-  //       //   }
-  //       // } else {
-  //       //   if (
-  //       //     allOrders?.sampleType === item?.sampleType &&
-  //       //     allOrders?.department === item?.department
-  //       //   ) {
-  //       //     const nanoId = barcodeId(7);
-  //       //     item.sampleId = item?.facilityInfo?.facilityName
-  //       //       ?.slice(0, 3)
-  //       //       ?.concat(nanoId);
-  //       //   }
-  //       // }
-  //     });
-  //   });
-  //   console.log(tempTable, `getOrders12`);
-  // };
-
   useEffect(() => {
     AllDeposits();
   }, [orderDisplayId]);
@@ -254,8 +205,25 @@ function LabSampleCollection() {
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
+      <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
-        <OrderDetails getOrders={getOrders} />
+       
+
+        <ConsentFormModel
+        title="ConsentForms"
+        onClose={() => setConsentForms(false)}
+        show={consentForms}
+        // valueTransferItem={valueTransferItem}
+      >
+        {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          <div className="px-4 py-4">
+            <h2 className="text-md leading-6 font-large  text-gray-900">
+              Patient Consent Form
+            </h2>
+          </div>
+
+        </div> */}
+      </ConsentFormModel>
 
         {console.log(getOrders, "getOrders")}
         <div className="bg-surface">
@@ -372,6 +340,12 @@ function LabSampleCollection() {
                         >
                           Print
                         </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Consent Form
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -441,8 +415,25 @@ function LabSampleCollection() {
                               </td>
                               <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 Print
-                                {/* {contest?.skus?.[0]?.quantity} */}
                               </td>
+                              <td
+                              className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
+                              onClick={() => setConsentForms(true)}
+                            >
+                              <a
+                                href="#"
+                                className="text-primary-600 hover:text-primary-900"
+                              >
+                                <svg
+                  className="h-6 w-6"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                </svg>
+                              </a>
+                            </td>
                             </tr>
                           ))
                         : ""}
