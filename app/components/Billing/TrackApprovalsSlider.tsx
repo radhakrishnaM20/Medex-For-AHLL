@@ -82,7 +82,7 @@ export default function TrackApprovalsSlider({ show, setShow, approvalListOrders
                           <tr>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Level
                             </th>
@@ -169,7 +169,7 @@ export default function TrackApprovalsSlider({ show, setShow, approvalListOrders
                           </tr>
                           )
                            }) : 
-                           <tr className= "ml-10 mt-4">Approval list does not exist</tr> 
+                           <div className= "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-800">Approval List does not exist</div> 
                           // "Approval list does not exist"
                            }
                         </tbody>
