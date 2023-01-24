@@ -947,13 +947,12 @@ const RetailBill = () => {
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
-        orderID: apiSchemaData?.orderId,
+        orderID: apiSchemaData?.orderDisplayId,
         billNo: invoiceApiData?.invoiceDisplayId,
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
         amountDue: dueAmountForEmail,
-        orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
@@ -2480,13 +2479,14 @@ useEffect(()=>{
              amountPaidForEmail={amountPaidForEmail}
              totalAmountForEmail={totalAmountForEmail}
           />
+
           {loading ? <Loader /> : null}
         </div>
-
+        <div className="border-b">
         <BillCustomerInfo customerDetails={apiSchemaData} />
-
-
+        </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+        
 
           {apiSchemaData?.employerInfo?.employerId === null ||
           apiSchemaData?.employerInfo?.employerId === undefined ||
@@ -2603,6 +2603,8 @@ useEffect(()=>{
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}
             setTotalAmountForEmail={setTotalAmountForEmail}
+            getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+
           />
 
 
