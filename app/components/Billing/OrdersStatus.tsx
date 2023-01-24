@@ -9,13 +9,18 @@ import { useEffect, useState } from "react";
 import { MedexOrderStatus, MedexOrdertransactionType, MedexOrderType } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
-
+import "antd/dist/antd.css";
+import { DatePicker, Button } from "antd";
 const moment = require("moment");
-
+const { RangePicker } = DatePicker;
 class TabNames {
   static ORDERS_STATISTICS = "Orders Statistics";
   static CASH_ACKNOWLEDGE = "Cash Acknowledge";
 }
+const DEFAULT_DATE_RANGE: any = [
+  moment().subtract(6, "d").startOf("day"),
+  moment().endOf("day"),
+];
 const OrderStatus = () => {
   const [orderTypeCount, setOrderTypeCount] = useState({
     retail: 0,
@@ -54,12 +59,20 @@ const OrderStatus = () => {
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
   });
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   // const [denominations, setDenominations] = useState<any>({
   //   twoThousand: 0, fiveHundreds: 0, twoHundreds: 0, hundreds: 0, fiftyNotes: 0, twentyNotes: 0, tenNotes: 0
   // });
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
+
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
 
   function onTabSelected(tab: any) {
     setTabs(
@@ -171,8 +184,8 @@ const OrderStatus = () => {
           setOrdersFilter(orderStatus);
           const params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromDate: moment().startOf("day").unix(),
-            toDate: moment().endOf("day").unix(),
+            fromDate: fromDateFilter,//?.startOf("day").unix(),
+            toDate: toDateFilter,//?.endOf("day").unix(),
           };
           orderStatusCountData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
@@ -181,16 +194,16 @@ const OrderStatus = () => {
             await ahllCashAcknowledgmentService.getOrdersByResourceId({
               facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               resourceId: loggedInUser?.resourceId,
-              fromDate: moment().startOf("day").unix(),
-              toDate: moment().endOf("day").unix(),
+              fromDate: fromDateFilter,
+              toDate: toDateFilter//toDateFilter?.endOf("day").unix(),
             });
           setOrdersFilter(orderStatus);
-
+         
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
-            fromDate: moment().startOf("day").unix(),
-            toDate: moment().endOf("day").unix(),
+            fromDate: fromDateFilter,//fromDateFilter?.startOf("day").unix(),
+            toDate: toDateFilter //toDateFilter?.endOf("day").unix(),
           };
           const responseData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
@@ -990,17 +1003,63 @@ const OrderStatus = () => {
 
   useEffect(() => {
     setOrdersFilter([]);
-    getData(fromDateFilter, toDateFilter);
+    if(dateFilters?.from===undefined || dateFilters?.to===undefined){
+    }
+    else{
+      getData(dateFilters?.from, dateFilters?.to);
+    }
+    
     gettingTodayAknowledgementHandler();
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ? loggedInUser?.decodedTokenInfo?.facility?.facilityId
       : null,
-    fromDateFilter,
-    toDateFilter,
+    dateFilters,
     tableFalg,
   ]);
 
+  // dates -> [Moment, Moment],  dateStrings: [string, string]
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
+  const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current);
     switch (selectedTab.name) {
@@ -1012,16 +1071,59 @@ const OrderStatus = () => {
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
                   Select Date :
                 </h5>
-                <input
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+                {/* <input
                   type="text"
                   onClick={() => setDisplayDatePicker(!displayDatePicker)}
                   value={fromDateFilter + "  " + toDateFilter}
                   readOnly
                   className=" form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
                   placeholder="Select a date"
-                />
+                /> */}
               </div>
-              {displayDatePicker && (
+              {/* {displayDatePicker && (
                 <div className="-mt-14 absolute z-10 shadow-lg flex ml-28">
                   <DateRangePicker
                     ranges={date}
@@ -1030,7 +1132,7 @@ const OrderStatus = () => {
                     direction="horizontal"
                   />
                 </div>
-              )}
+              )} */}
             </div>
             <div className="flex justify-start max-h-full mb-4 pb-4">
               <div className="flex justify-between">
@@ -1311,9 +1413,9 @@ const OrderStatus = () => {
               {flag && (
                 <div
                   className={`${denominationCount ===
-                    orderCashPerDay?.perDayOrdersAmountInCash
-                    ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
-                    : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
+                      orderCashPerDay?.perDayOrdersAmountInCash
+                      ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
+                      : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
                     }`}
                   role="alert"
                 >
