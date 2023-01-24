@@ -9,6 +9,8 @@ import { Fragment } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import { single } from "rxjs";
 import Barcode from "react-barcode";
+import AlertModal from "./AlertModal";
+import AlertMesseages from "../Billing/AlertMesseages";
 // import { ChevronDownIcon } from '@heroicons/react/20/solid'
 
 export const SampleTransfer = () => {
@@ -27,6 +29,8 @@ export const SampleTransfer = () => {
   const [getSamples, setGetSamples] = useState([]);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
+  // const [alertMessage,setAlertMessage]=useState('Cant Transfer Sample The sample representing the sampleId has already been transferred!')
+  const [open,setOpen]=useState(false)
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -42,25 +46,39 @@ export const SampleTransfer = () => {
   };
 
   const labSampleId = async () => {
+   
+
     if (sampleIdData.length > 8 || sampleIdData.length < 11) {
       const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
       console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
+      if(labSampleId?.data?.sampleCollectionItems?.[0]?.status !== "sample transferred"){
       singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
-      setSingleSample([...singleSample]);
+      console.log(singleSample?.[0]?.status, "labSampleId1");
+     
+        setSingleSample([...singleSample]);
+      }else{ 
+        // alert("Sample has been transferred already");
+        setOpen(true)
+      }     
+    
     }
+
+    setSampleIdData("");
   };
-  console.log(singleSample, "labSampleId1");
+
+  
 
   console.log("get orders", getOrders);
 
-  const routeHandler = (contest: any) => {
-    Router.push({
-      pathname: "./labSampleCollection",
-      // query: {  },
-    });
-  };
+  // const routeHandler = (contest: any) => {
+  //   Router.push({
+  //     pathname: "./labSampleCollection",
+  //     // query: {  },
+  //   });
+  // };
 
   console.log(singleSample, "transfer samples array");
+
   const transferSamples = async () => {
     let sampleCollectionItemIds: any = [];
     singleSample.map((contest: any) => {
@@ -80,6 +98,9 @@ export const SampleTransfer = () => {
         // toast.error(message);
       });
     setSingleSample([]);
+  
+  
+  
   };
 
   useEffect(() => {
@@ -96,6 +117,7 @@ export const SampleTransfer = () => {
   console.log("hhhhhhhh", currentPostInPage);
 
   return (
+
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div>
         <div className="flex  justify-between p-2 m-2">
@@ -324,6 +346,17 @@ export const SampleTransfer = () => {
           </div>
         </div>
       </div>
+      {console.log(open,"KonVI8M933")}
+      {
+        open?  <AlertModal setOpen ={setOpen} open={open}/>:null
+        
+      }
+     
+      {/* <AlertMesseages 
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      /> */}
     </div>
   );
 };

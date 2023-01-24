@@ -7,11 +7,12 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
 import PatientDetails from "./PatientsDetails";
-import  OrderDetails from "./OrderDetails";
+import OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
 import slices from "../../redux/slices";
 import ConsentFormModel from "./ConsentFormModel";
+import Barcode from "react-barcode";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -108,7 +109,8 @@ function LabSampleCollection() {
       const barcodeExist = currentPostInPage?.filter(
         (orderSample: any) =>
           orderSample?.department === selItems?.department &&
-          orderSample?.sampleType === selItems?.sampleType && (orderSample?.sampleId !==null)
+          orderSample?.sampleType === selItems?.sampleType &&
+          orderSample?.sampleId !== null
       );
       if (barcodeExist?.length > 0) {
         console.log(barcodeExist[0]?.sampleId, "barcodeExist12");
@@ -150,7 +152,7 @@ function LabSampleCollection() {
       }
       setSelectedTests([...selectedTests]);
     });
-   
+
     console.log(selectedTests, "selectedTests");
     setGetOrders([...selectedTests]);
     // const tempTable: any = ([] = [...selectedTests]);
@@ -172,7 +174,6 @@ function LabSampleCollection() {
     // });
 
     collectSamples();
-     
   };
 
   const collectSamples = async () => {
@@ -196,18 +197,27 @@ function LabSampleCollection() {
         console.log(message, err);
         // toast.error(message);
       });
-      AllDeposits();
+    AllDeposits();
   };
 
-const consentForm = (sampleInConsent:any) => {
- 
+  const consentForm = (sampleInConsent: any) => {
+    setConsentForms(true);
+    console.log(sampleInConsent, "  sampleInConsent");
+    setConsentSample(sampleInConsent);
+  };
+  console.log(consentSample, "consentSample");
 
-  setConsentForms(true)
-  console.log(  sampleInConsent, "  sampleInConsent")
-  setConsentSample(sampleInConsent)
- 
-};
-console.log(consentSample, "consentSample")
+
+  const Print = () =>{     
+    //console.log('print');  
+    let printContents = document.getElementById('printbarcode').innerHTML;
+    let originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+   document.body.innerHTML = originalContents; 
+
+  }
+
   useEffect(() => {
     AllDeposits();
   }, [orderDisplayId]);
@@ -215,18 +225,17 @@ console.log(consentSample, "consentSample")
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-      <OrderDetails getOrders={getOrders} />
+        <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
-       
 
         <ConsentFormModel
-        title="ConsentForms"
-        onClose={() => setConsentForms(false)}
-        show={consentForms}
-        // consentItem={consentForms}
-        consentSample={consentSample}
-      >
-        {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          title="ConsentForms"
+          onClose={() => setConsentForms(false)}
+          show={consentForms}
+          // consentItem={consentForms}
+          consentSample={consentSample}
+        >
+          {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
             <h2 className="text-md leading-6 font-large  text-gray-900">
               Patient Consent Form
@@ -234,7 +243,7 @@ console.log(consentSample, "consentSample")
           </div>
 
         </div> */}
-      </ConsentFormModel>
+        </ConsentFormModel>
 
         {console.log(getOrders, "getOrders")}
         <div className="bg-surface">
@@ -268,6 +277,7 @@ console.log(consentSample, "consentSample")
                 <button
                   type="button"
                   // onClick={createOrder}
+                  onClick={Print}
                   className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
                   Print Barcodes
@@ -345,6 +355,12 @@ console.log(consentSample, "consentSample")
                         >
                           Barcode Id
                         </th>
+                        {/* <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Barcode Img
+                        </th> */}
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -372,8 +388,8 @@ console.log(consentSample, "consentSample")
                                     className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     disabled={true}
-                                    defaultChecked={true}
-                                    // checked={selectAll}
+                                    // defaultChecked={true}
+                                    checked={true}
                                     // defaultChecked={selectAll}
                                   />
                                 ) : (
@@ -424,27 +440,46 @@ console.log(consentSample, "consentSample")
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
-                              <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                Print
-                              </td>
+                              {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                                {contest?.sampleId !== null ? (
+                                  <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
+                                    <Barcode
+                                      options={"height:50px , width:10 "}
+                                      value={contest?.sampleId}
+                                    />
+                                  </div>
+                                ) : (
+                                  "--"
+                                )}
+                              </td> */}
+                              {contest?.sampleId !== null ? (
+                                <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                                  <button type="button"  > Print</button>
+                                </td>
+                              ) : (
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  --
+                                </td>
+                              )}
+
                               <td
-                              className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
-                              onClick={() => consentForm(contest)}
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900"
+                                className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
+                                onClick={() => consentForm(contest)}
                               >
-                                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                </svg>
-                              </a>
-                            </td>
+                                <a
+                                  href="#"
+                                  className="text-primary-600 hover:text-primary-900"
+                                >
+                                  <svg
+                                    className="h-6 w-6"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                  </svg>
+                                </a>
+                              </td>
                             </tr>
                           ))
                         : ""}
