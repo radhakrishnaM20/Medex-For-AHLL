@@ -37,7 +37,9 @@ const RetailItemsList = ({
   setCancelledItems,
   cancelApproval,
   approvalsList,
-  setApprovalsList
+  setApprovalsList,
+  setParameters,parameters,
+  setAttachementInfo,attachementInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -57,7 +59,7 @@ const RetailItemsList = ({
   const [isWaiveOffEnabled,setIsWaiveOffEnabled]=useState(false)
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [parameterSlider, setParameterSlider] = useState(false)
-  const [parameters, setParameters] = useState([])
+   const [selectedParameters, setSelectedParameters] = useState([])
   const openTaxModal = () => {
     setopen(true);
   };
@@ -311,7 +313,7 @@ const RetailItemsList = ({
 
     setTableItemData([...tableItemData]);
   };
-
+console.log(tableItemData,`tableItemData`)
   const showSlider = (contest: any) => { 
     setShow(true);
     setSliderInclusions(contest);
@@ -330,7 +332,7 @@ const RetailItemsList = ({
   };
   const showParameterSlider = (contest: any) => {
     setParameterSlider(true);
-    setParameters(contest);
+    setSelectedParameters(contest);
   };
   const showCustomSlider = (contest: any) => {
     setCustomShow(true);
@@ -582,7 +584,7 @@ const RetailItemsList = ({
                                   >
                                     {contest?.itemName}
                                   </a>
-                                ) : contest?.parameters?.length>0 ? <a
+                                ) : parameters?.length>0 || attachementInfo?.length>0 ? <a
                                 onClick={(e) => {showParameterSlider(contest),
                                 localStorage.setItem("retailPackageItemId",
                                 contest?.itemId
@@ -1057,7 +1059,11 @@ const RetailItemsList = ({
       <ParameterSlider
         show={parameterSlider}
         setShow={setParameterSlider}
-        inclusions={parameters}
+         inclusions={selectedParameters}
+        setParameters={setParameters}
+        parameters={parameters}
+        setAttachementInfo={setAttachementInfo}
+        attachmentInfo={attachementInfo}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
         ApiData={ApiData}

@@ -11,9 +11,14 @@ function ParameterSlider({
     show,
     setShow,
     inclusions,
+    setParameters,
+    parameters,
+    setAttachementInfo,
+    attachmentInfo,
     tableItemData,
     setTableItemData,
     ApiData,
+    setParameters1
 }: any) {
     const close = () => {
         setShow(false);
@@ -22,13 +27,13 @@ function ParameterSlider({
         parameterType: "",
         parameterValue: ""
     })
-    const [parameters, setParameters] = useState<any>([])
+    // const [parameters, setParameters] = useState<any>([])
     const [getparameters, setGetparameters] = useState<any>([])
     const [attachments, setAttachments] = useState<any>([])
 
 
-    if (inclusions?.parameters?.length > 0) {
-        inclusions?.parameters.map((items: any) => {
+    if (parameters?.length > 0) {
+        parameters.map((items: any) => {
             parameterInfo.parameterType = items
             parameters.push(parameterInfo)
         })
@@ -61,16 +66,26 @@ function ParameterSlider({
         setGetparameters(getparameters)
 
     }
-    console.log(getparameters, 'getting value from input')
+
 
 
 
     const submitHandler = () => {
-        inclusions.parameters = getparameters
+
+        tableItemData.map((item:any)=> {
+            if(item?.itemId === inclusions?.itemId){
+                item.attachments = attachments
+                item.parameters = getparameters
+            }})
+        setTableItemData(tableItemData)  
+        //  inclusions.parameters = getparameters
+        // inclusions.attachments = attachments
+        // setParameters1(inclusions)
+        setShow(false);
         // console.log(getparameters,inclusions, `inclusions?.parameters`)
     }
 
-    console.log(parameters, `inclusions123`)
+
 
     const fileHandler = async (event: any, info: any) => {
         console.log(info, "info data passing blob");
@@ -94,18 +109,28 @@ function ParameterSlider({
 
         const uploadResult = await blobService.uploadBlob(data);
         const result = JSON.parse(JSON.stringify(uploadResult));
-        let attachment = {
-            url: result?.data?.data?.blobUrl,
-            documentFor: info,
+        let attachmentInfo = {
+            documentUrl: result?.data?.data?.blobUrl,
+            documentType: info,
         }
-        attachments.push(attachment);
+        attachments.push(attachmentInfo);
 
-        setAttachments(attachments);
-        inclusions.attachments = attachments;
+        setAttachments([...attachments]);
+        // inclusions.attachments = attachments;
+        
         console.log(inclusions, `blobyrll`);
 
     };
     console.log(inclusions, `attachments`)
+    const deleteDocs = async (uploadedFile: any) => {
+        let newAttchements = attachments?.filter(
+          (value: any) => value.documentUrl !== uploadedFile.documentUrl
+        );
+        console.log(newAttchements, `newBlobUrl`);
+        setAttachments(newAttchements);
+        
+      };
+   
     return (
         <Transition.Root
             show={show}
@@ -168,7 +193,7 @@ function ParameterSlider({
                                             </div>
                                         </div>
                                         <div className="relative mt-6 flex-1 px-4 sm:px-6">
-                                            {inclusions?.parameters?.length > 0 ?
+                                            {parameters?.length > 0 ?
                                                 <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                     <div>
                                                         <div>
@@ -197,7 +222,7 @@ function ParameterSlider({
                                                                     <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                         {
-                                                                            inclusions?.parameters?.map((keys: any, idx: any) => (
+                                                                            parameters?.map((keys: any, idx: any) => (
                                                                                 <tr key={idx}>
                                                                                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
                                                                                     </td>
@@ -236,7 +261,7 @@ function ParameterSlider({
                                                 </div>
 
                                                 : null}
-                                            {inclusions.attachments?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                                            {attachmentInfo?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                 <div>
                                                     <div>
                                                         <div className="w-full">
@@ -269,45 +294,55 @@ function ParameterSlider({
                                                                 <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                     {
-                                                                        inclusions?.attachments?.map((keys: any, idx: any) => (
+                                                                        attachmentInfo?.map((keys: any, idx: any) => (
+
                                                                             <tr key={idx}>
+                                                                                
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
                                                                                 </td>
-                                                                                {keys?.documentFor?.length >0 
-                                                                                ?
-                                                                                 <td>
-                                                                                    <div className="flex">
-                                                                                        <PaperClipIcon
-                                                                                            className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
-                                                                                            aria-hidden="true"
-                                                                                        />
-                                                                                        <a target="_blank" href={keys?.url}>
-                                                                                            <p className="text-ellipsis overflow-hidden">{keys?.documentFor}</p>
-                                                                                        </a>
-                                                                                        <button
-                                                                                            onClick={(e) => console.log('12')
-                                                                                                //deleteDocs(uploadedFile)
-                                                                                            }
-                                                                                            style={{
-                                                                                                pointerEvents: "initial",
-                                                                                            }}
-                                                                                        >
-                                                                                            <a href="#">
-                                                                                                <svg
-                                                                                                    xmlns="http://www.w3.org/2000/svg"
-                                                                                                    className="h-6 w-6 fill-error"
-                                                                                                    viewBox="0 0 20 20"
-                                                                                                >
-                                                                                                    <path
-                                                                                                        fillRule="evenodd"
-                                                                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                                                                        clipRule="evenodd"
+                                                                                <td>
+                                                                                    {
+                                                                                        attachments?.map((attchs: any) => {
+                                                                                            if (attchs?.documentType === keys) {
+                                                                                               
+                                                                                               return <div className="flex">
+                                                                                                 {console.log(attchs,keys,"attchs")}
+                                                                                                {keys?.documentType}
+                                                                                                    <PaperClipIcon
+                                                                                                        className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
+                                                                                                        aria-hidden="true"
                                                                                                     />
-                                                                                                </svg>
-                                                                                            </a>
-                                                                                        </button>
-                                                                                    </div>
-                                                                                </td> : null}
+                                                                                                    <a target="_blank" href={attchs?.documentUrl}>
+                                                                                                        <p className="text-ellipsis overflow-hidden">{attchs?.documentType}</p>
+                                                                                                    </a>
+                                                                                                    <button
+                                                                                                        onClick={(e) => 
+                                                                                                            deleteDocs(attchs)
+                                                                                                        }
+                                                                                                        style={{
+                                                                                                            pointerEvents: "initial",
+                                                                                                        }}
+                                                                                                    >
+                                                                                                        <a href="#">
+                                                                                                            <svg
+                                                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                                                className="h-6 w-6 fill-error"
+                                                                                                                viewBox="0 0 20 20"
+                                                                                                            >
+                                                                                                                <path
+                                                                                                                    fillRule="evenodd"
+                                                                                                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                                                                                    clipRule="evenodd"
+                                                                                                                />
+                                                                                                            </svg>
+                                                                                                        </a>
+                                                                                                    </button>
+                                                                                                </div>
+                                                                                            }
+                                                                                        })
+                                                                                    }
+
+                                                                                </td>
 
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                                                                     <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-onPrimary px-4 py-2 text-base font-medium text-secondary-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">

@@ -121,7 +121,7 @@ const RetailBill = () => {
   const [refundableAmountForEmail,setRefundableAmountForEmail]=useState(0)
   const [amountPaidForEmail,setAmountPaidForEmail]=useState(0)
   const [totalAmountForEmail,setTotalAmountForEmail]=useState(0)
-
+    const [attachmentInfo,setAttachementInfo] = useState([])
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -1866,6 +1866,7 @@ useEffect(()=>{
     let compareId: any;
     console.log("items1223", items);
     setParameters(items?.sku?.parameters ? items?.sku?.parameters  : [])
+    setAttachementInfo(items?.sku?.attachments ? items?.sku?.attachments  : [])
     console.log(
       items?.sku?.skuType,
       items?.skuType,
@@ -2025,8 +2026,8 @@ useEffect(()=>{
         careProviderInfo: careProviderInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
-        parameters:items?.sku?.parameters,
-        attachments:items?.sku?.attachments,
+        parameters:[],
+        attachments:[],
         inclusions: items?.sku?.inclusions
           ? items?.sku?.inclusions
           : items?.inclusions
@@ -2570,6 +2571,10 @@ useEffect(()=>{
             cancelApproval={true}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            setParameters={setParameters}
+            parameters={parameters}
+            setAttachementInfo={setAttachementInfo}
+            attachmentInfo={attachmentInfo}
           />
 
           {getDiscountStatus ? (
