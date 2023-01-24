@@ -22,6 +22,8 @@ import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
+import TrackApprovalsSlider from "./TrackApprovalsSlider";
+
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
@@ -54,6 +56,8 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -316,6 +320,14 @@ function OpenBill() {
       setDateFilters({});
     }
     setOpenCalendar(false);
+  };
+
+  const showTrackApprovalsSlider = async (event: any) => {
+    const getApprovalsList = await ordersService.getApprovalLog(event?.orderId).then((res) => 
+    {
+    setApprovalListOrders(res?.data?.approvalList?.changeLog)
+    })
+    setShowApprovalsSlider(true);
   };
 
   return (
@@ -601,11 +613,11 @@ function OpenBill() {
                             </span>
                           </td>
                           <td
-                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                            onClick={() => {
-                              routeHandler(contest);
-                            }}
+                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium" 
                           >
+                            <div onClick={() => {
+                              routeHandler(contest);
+                            }}>
                             <a
                               href="#"
                               className="text-primary-600 hover:text-primary-900"
@@ -620,12 +632,29 @@ function OpenBill() {
                                 <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                             </a>
+                            </div>
+
+                            <button className=""
+                          onClick={(e) => showTrackApprovalsSlider(contest)}
+                          // disabled= {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
+                          //   || contest?.status === MedexOrderStatus.CLOSED}
+                          >
+                            {/* {contest?.status === MedexOrderStatus.OPEN || contest?.status === MedexOrderStatus?.PENDING 
+                             || contest?.status === MedexOrderStatus.CLOSED ? "" :  "View List"}                             */}
+                             {/* View List */}
+                             <img
+                                className="h-7 w-auto mt-1"
+                                src="/images/viewApprovals.png"
+                                alt="AHLL"
+                              />
+                             </button>
                           </td>
                         </tr>
                       ))
                     : currentPost
                     ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
+                          {console.log("open bill order list1", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
@@ -696,13 +725,16 @@ function OpenBill() {
                           {billStatus == MedexOrderStatus.CLOSED ? (
                             <td
                               className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                              
+                            >
+                              <div 
                               onClick={() => {
                                 Router.push({
                                   pathname: "/billing/billReciept",
                                   query: { orderId: contest?.orderId },
                                 });
-                              }}
-                            >
+                              }} 
+                              >
                               <a
                                 href="#"
                                 className="text-primary-600 hover:text-primary-900"
@@ -722,9 +754,21 @@ function OpenBill() {
                                   />
                                 </svg>
                               </a>
+                              </div>
+                              
+                              <button className="text-left"
+                             onClick={(e) => showTrackApprovalsSlider(contest)}
+                            >
+                            {/* View List */}
+                            <img
+                                className="h-6 w-auto mt-1"
+                                src="/customerType/arrogant.png"
+                                alt="AHLL"
+                              />
+                            </button>
+                              
                             </td>
                           ) : null}
-                          <td></td>
                         </tr>
                       ))
                     : null}
@@ -733,6 +777,14 @@ function OpenBill() {
             </div>
           </div>
         </div>
+
+        <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+        // approvalsList={approvalsList}
+        // setApprovalsList={setApprovalsList}
+        approvalListOrders={approvalListOrders}
+      />
       </div>
     </>
   );

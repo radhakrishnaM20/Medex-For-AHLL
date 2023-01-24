@@ -3,19 +3,23 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { DiscountType } from "../../models/MedexOrder";
+import { useRouter } from "next/router";
+import { ApprovalStatus, ApprovalType, DiscountType } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
-import { useEffect } from "react";
 import AlertMesseages from "./AlertMesseages";
+import ordersService from "../../services/orders.service";
+import iamService from "../../services/iam.service";
+import Handlebars from "handlebars";
+
 
 
 export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler }: any) {
   const cancelButtonRef = useRef(null);
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
-  const [goToApproveForPostBillDiscount,setGoToApproveForPostBillDiscount]=useState(false)
   const [alertMessage,setAlertMessage]=useState('')
   const [alertMessageStatus,setAlertMessageStatus]=useState(false)
- 
+  const router = useRouter();
+
  
   const getDiscountType=(e:any)=>{
     applyingDiscountInfo.discountType=e.target.value
@@ -70,18 +74,348 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         }
         
         console.log(tempApiSchemaData,'temp discount info in special')
+        updateOpenOrder(tempApiSchemaData)
+        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
-        setGoToApproveForPostBillDiscount(true)
+        
+  }
+
+  const updateOpenOrder = (apiData:any) => {
+
+    ordersService.createOrdersData(apiData).then((res) => {
+      if (res?.data?.status == "Success") {
+        setApiSchemaData(apiData);
+        setAlertMessage('Order updated successfully')
+        setAlertMessageStatus(true)
+      } 
+    });
+  };
+
+
+  const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any)=>{
+   
+      console.log('coming in else of calling approval list')
+      let currentAuthorityApprover:any;
+      await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
+      .then((res) => {
+        console.log(res, "get approver details for order cancellation2")
+        res.data.list.hierarchyList.map((authorityInfo: any) => {
+          authorityInfo.status =ApprovalStatus.PENDING
+          if (authorityInfo.level == 1) {
+            currentAuthorityApprover=authorityInfo
+          }
+        })
+        createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover,tempApiSchemaData)
+      })
+    
 
   }
 
 
-  useEffect(() => {
-    if(goToApproveForPostBillDiscount){
-      updateHandler()
+  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any,tempApiSchemaData:any)=>{
+    let approvalLogBody = {
+      status : ApprovalStatus.PENDING,
+      approvalType: approvalsList?.approvalType,
+      sourceId: orderId,
+      currentApproverInfo:currentAuthorityApprover,
+      changeLog:approvalsList?.hierarchyList
     }
-  }, [goToApproveForPostBillDiscount])
+    let approvalHierarchyId;
+    console.log("comming in create approval",approvalLogBody)
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      approvalHierarchyId=res?.data?.approvalHierarchyLog
+      console.log(res?.data?.approvalHierarchyLog, "approval log creation")
+    })
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email,approvalsList,approvalHierarchyId,tempApiSchemaData);
+  }
+
+
+  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail:any,approvalsList:any,approvalHierarchyId:any,tempApiSchemaData:any) => {
+
+    let approvalLogList=approvalsList
+    let approverEmailId =currentAuthorityApproverEmail;
+
+    let refundableAmount=0
+
+    if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+      refundableAmount=tempApiSchemaData.totalAfterDiscount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+    }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+      refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+    }
+
+    const source = `<!DOCTYPE html>
+    <html>
+    <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <body>
+        <div style="float: right; margin-right:10px; margin-top:20px">
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
+                text="Approve" style="background-color: #4caf50;
+       border: none;
+        color: white;
+        padding: 10px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 4px 2px;
+        cursor: pointer;">Approve</a>
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
+                text="Reject" style="background-color: #f44336;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Reject</a>
+        </div>
+        <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
+            needful.</p>
+        <br />
+    
+        <div class="customerInfo">
+            <h5 style="font-size:16px">Customer Details:</h5>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID):
+                        </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}},
+                            {{customerGender}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
+                            {{customerEmail}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h5 style="font-size:16px">Additional Information:</h5>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
+                            Post Bill Discount</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
+    
+                    </tr>
+                </tbody>
+            </table> <table style="margin-top:20px; width:100%">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Rate Card</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.lineItems}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discount}} %</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+            </table>
+    
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">After Discount Amount</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
+    
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}
+                        </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR.
+                            {{orderInfo.afterDiscountAmount}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}
+                        </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}
+                        </td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h5 style="font-size:16px">Approval Information:</h5>
+                <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                      
+                    </tr>
+                </thead>
+                <tbody>
+                              {{#each approvalLog}}
+      
+                    <tr>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      </tr>
+                                {{/each}}
+                    
+                </tbody>
+            </table>
+            <div style="float: right; margin-right:10px; margin-top:20px">
+                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
+                    text="Approve" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Approve</a>
+                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
+                    text="Reject" style="background-color: #f44336;
+             border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;">Reject</a>
+            </div>
+    </body>
+    
+    </html>
+    `
+
+     console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
+   
+     const data: any = {
+      customerName: tempApiSchemaData?.customerInfo?.fullName,
+      customerGender: tempApiSchemaData?.customerInfo?.gender,
+      customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
+      customerMobile: tempApiSchemaData?.customerInfo?.phone,
+      customerEmail: tempApiSchemaData?.customerInfo?.email,
+      customerAdress: tempApiSchemaData?.customerInfo?.address,
+      email: approverEmailId,
+
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog : approvalLogList?.hierarchyList,
+      
+      orderInfo: {
+        orderDisplayID: tempApiSchemaData?.orderDisplayId,
+        orderID: tempApiSchemaData?.orderDisplayId,
+
+        emiSponsor: "",
+        remarks: "",
+        emiReqRaisedAt: "",
+        amountDue: tempApiSchemaData.totalAfterDiscount-tempApiSchemaData.totalPaidAmount,
+        lineItems: tempApiSchemaData.lineItems,
+
+
+        discountPlanCategory:'Post Bill Discount',
+        discount:tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE ? `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}%`:
+                  `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}₹`,
+
+        totalAmount: tempApiSchemaData?.totalAmount,
+        afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
+        amountPaid: tempApiSchemaData?.totalPaidAmount,
+        refundableAmount:refundableAmount
+
+
+        },
+      }
+
+      console.log(data, "SendingData")
+
+      const template: any = Handlebars.compile(source);
+      let finalTemplateData: any = template(data);
+  
+      
+  
+      let emailBody = {
+        emails: [
+          {
+            templateId: "email_trigger",
+            email: approverEmailId,
+            subject: `${ApischemaData?.customerInfo?.fullName} order needs your approval`,
+            templateData: String(finalTemplateData),
+          },
+        ],
+      };
+     
+     
+      console.log(emailBody,'email body for post bill discount')
+      console.log(data,'data for discount')
+
+        await ordersService
+      .approvalEmailTriggering(emailBody.emails)
+      .then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
+
+    };
+
+
+ 
+
+
+  
+  
+
+
   
  
 
@@ -132,39 +466,45 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                   
                   </div>
                 </div>
-                <div className="flex px-4 gap-2 justify-between mt-4">
+                <div className="grid gap-6 mb-6 md:grid-cols-2 m-2 px-6 py-2">
                     <div>
-                        <div>
-                            Select Discount Type
-                        </div>
-                        <div className="mt-2">
-                            <select name="" id="" onChange={(e)=>getDiscountType(e)} 
-                            className="max-w-sm  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                            > 
-                                <option hidden>Select</option>
-                                <option value={DiscountType.PERCENTAGE}>PERCENTAGE (%)</option>
-                                <option value={DiscountType.RUPEE}>RUPEE (₹)</option>
-                            </select>
-                        </div>
+                      <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
+                        Select Discount Type
+                      </label>
+                      <select
+                        name=""
+                        id=""
+                        onChange={(e) => getDiscountType(e)}
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      >
+                        <option hidden>Select</option>
+                        <option value={DiscountType.PERCENTAGE}>
+                          PERCENTAGE (%)
+                        </option>
+                        <option value={DiscountType.RUPEE}>AMOUNT (₹)</option>
+                      </select>
                     </div>
                     <div>
-                        <div>
-                            Add Discount 
-                        </div>
-                        <input type="number" onChange={(e)=>getDiscountValue(e)}
-                        className="max-w-sm mt-2  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                        />
-                    </div>           
+                      <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
+                        Add Discount
+                      </label>
+                      <input
+                        type="number"
+                        onChange={(e) => getDiscountValue(e)}
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      />
                     </div>
-                <div className="mt-4 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="button"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    onClick={() => applyForClosedBillDiscount()}
-                  >
-                    Go To Approve
-                  </button>
-                </div>
+                  </div>
+                  <div className="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button
+                      type="button"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      onClick={() => applyForClosedBillDiscount()}
+                    >
+                      Go To Approve
+                    </button>
+                  </div>
+
               </Dialog.Panel>
             </Transition.Child>
           </div>

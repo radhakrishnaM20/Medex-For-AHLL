@@ -2463,7 +2463,7 @@ const BillActionCenter = ({
           </div>
 
           {/* <div className="px-4 sm:px-6 lg:px-8"> */}
-
+ 
           <div className="flex flex-col">
             <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
@@ -3104,7 +3104,7 @@ const BillActionCenter = ({
                   type="submit"
                   className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
-                  Refund Notes
+                  {ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? "Credit Notes" : "Refund Notes"}
                 </button>
               ) : null}
               {/* {totalRefundedAmount > 0 ? (
