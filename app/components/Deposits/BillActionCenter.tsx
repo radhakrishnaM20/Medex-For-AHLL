@@ -596,8 +596,12 @@ const BillActionCenter = ({
           0);
         });
 
-        let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
-        if (Number(totalCashPerDay) <= Number(objCashLimitPerDay)) {
+        // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
+        const getCancellationDate: any =
+        await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
+        );
+        if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
           return createPaymentOrder();
         } else {
           setAlertMessage(

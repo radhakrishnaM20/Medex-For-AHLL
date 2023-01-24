@@ -75,7 +75,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         
         console.log(tempApiSchemaData,'temp discount info in special')
         updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderid ,tempApiSchemaData )
+        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
         
