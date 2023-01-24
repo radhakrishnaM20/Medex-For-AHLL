@@ -208,15 +208,15 @@ function LabSampleCollection() {
   console.log(consentSample, "consentSample");
 
 
-  const Print = () =>{     
-    //console.log('print');  
-    let printContents = document.getElementById('printbarcode').innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-   document.body.innerHTML = originalContents; 
+  // const Print = () =>{     
+  //   //console.log('print');  
+  //   let printContents = document.getElementById('printbarcode').innerHTML;
+  //   let originalContents = document.body.innerHTML;
+  //   document.body.innerHTML = printContents;
+  //   window.print();
+  //  document.body.innerHTML = originalContents; 
 
-  }
+  // }
 
   useEffect(() => {
     AllDeposits();
@@ -277,7 +277,7 @@ function LabSampleCollection() {
                 <button
                   type="button"
                   // onClick={createOrder}
-                  onClick={Print}
+                  // onClick={Print}
                   className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
                   Print Barcodes

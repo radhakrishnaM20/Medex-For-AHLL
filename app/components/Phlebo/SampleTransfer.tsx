@@ -29,8 +29,10 @@ export const SampleTransfer = () => {
   const [getSamples, setGetSamples] = useState([]);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
-  // const [alertMessage,setAlertMessage]=useState('Cant Transfer Sample The sample representing the sampleId has already been transferred!')
-  const [open,setOpen]=useState(false)
+  const [alertMessage, setAlertMessage] = useState("Add samples to transfer!");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+
+  const [open, setOpen] = useState(false);
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -46,27 +48,27 @@ export const SampleTransfer = () => {
   };
 
   const labSampleId = async () => {
-   
-
-    if (sampleIdData.length > 8 || sampleIdData.length < 11) {
-      const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
-      console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
-      if(labSampleId?.data?.sampleCollectionItems?.[0]?.status !== "sample transferred"){
-      singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
-      console.log(singleSample?.[0]?.status, "labSampleId1");
-     
-        setSingleSample([...singleSample]);
-      }else{ 
-        // alert("Sample has been transferred already");
-        setOpen(true)
-      }     
     
-    }
+      if (sampleIdData.length > 8 || sampleIdData.length < 11) {
+        const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+        console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
+        // if (
+        //   labSampleId?.data?.sampleCollectionItems?.[0]?.status !==
+        //   "sample transferred"
+        // ) {
+          singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
+          console.log(singleSample?.[0]?.status, "labSampleId1");
+
+          setSingleSample([...singleSample]);
+        // } 
+        // else {
+        //   // alert("Sample has been transferred already");
+        //   setOpen(true);
+        // }
+      }
 
     setSampleIdData("");
   };
-
-  
 
   console.log("get orders", getOrders);
 
@@ -86,21 +88,23 @@ export const SampleTransfer = () => {
     });
 
     console.log("body", sampleCollectionItemIds);
+if(singleSample.length>0){
+  await phleboservice
+  .transferSample({ sampleCollectionItemIds })
+  .then((response: any) => {
+    console.log("next response", response);
+  })
+  .catch((err) => {
+    const message = `Error Updating fulfillment status`;
+    console.log(message, err);
+    // toast.error(message);
+  });
+setSingleSample([]);
+}else{
+setAlertMessageStatus(true);
+}
+    
 
-    await phleboservice
-      .transferSample({ sampleCollectionItemIds })
-      .then((response: any) => {
-        console.log("next response", response);
-      })
-      .catch((err) => {
-        const message = `Error Updating fulfillment status`;
-        console.log(message, err);
-        // toast.error(message);
-      });
-    setSingleSample([]);
-  
-  
-  
   };
 
   useEffect(() => {
@@ -117,7 +121,6 @@ export const SampleTransfer = () => {
   console.log("hhhhhhhh", currentPostInPage);
 
   return (
-
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div>
         <div className="flex  justify-between p-2 m-2">
@@ -129,14 +132,14 @@ export const SampleTransfer = () => {
                 value={sampleIdData}
                 className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => setSampleIdData(e.target.value)}
-                onKeyPress={labSampleId}
+                // onKeyPress={labSampleId}
                 type="text"
               />
             </div>
             <div>
               <button
                 onClick={labSampleId}
-                // onKeyDown={labSampleId}
+                onKeyDown={labSampleId}
 
                 className="bg-transparent hover:bg-blue-500 text-blue-700 font-normal hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1 ml-3"
               >
@@ -346,17 +349,14 @@ export const SampleTransfer = () => {
           </div>
         </div>
       </div>
-      {console.log(open,"KonVI8M933")}
-      {
-        open?  <AlertModal setOpen ={setOpen} open={open}/>:null
-        
-      }
-     
-      {/* <AlertMesseages 
+      {console.log(open, "KonVI8M933")}
+      {open ? <AlertModal setOpen={setOpen} open={open} /> : null}
+
+      <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
         message={alertMessage}
-      /> */}
+      />
     </div>
   );
 };
