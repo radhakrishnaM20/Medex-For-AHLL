@@ -318,12 +318,12 @@ console.log(tableItemData,`tableItemData`)
     setShow(true);
     setSliderInclusions(contest);
   };
+
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
     {
     setApprovalListOrders(res.data.approvalList.changeLog)
     })
-    
     setShowApprovalsSlider(true);
   };
   const showRetailPackageSlider = (contest: any) => {
@@ -355,6 +355,8 @@ console.log(tableItemData,`tableItemData`)
     });
     setTableItemData(tempTableItemData);
   };
+  
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -1086,8 +1088,6 @@ console.log(tableItemData,`tableItemData`)
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
-        approvalsList={approvalsList}
-        setApprovalsList={setApprovalsList}
         approvalListOrders={approvalListOrders}
       />
     </>

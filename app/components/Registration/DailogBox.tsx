@@ -50,7 +50,7 @@ const DailogBox = ({ open, setOpen, titleDataValue, routingPath}: any) => {
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
                 <div>
                   {titleDataValue === "Updated Successfully" ||
-                  titleDataValue === "Created Successfully"  ? (
+                  titleDataValue === "Created Successfully" || titleDataValue === "Updated Feedback Successfully"  ? (
                     <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
                       <CheckIcon
                         className="h-6 w-6 text-green-600"

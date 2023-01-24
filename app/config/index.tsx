@@ -196,6 +196,12 @@ class CONFIG {
         },
         emails: {
           triggerApprovalEmail: "novu/mail/send"
+        },
+        labSamples:{
+          labSampleCollection: "lab-Sample-Collection/list",
+          labSampleId: "lab-sample-collection/sample",
+          collectSample: "lab-sample-collection/collect-sample",
+          transferSample: "lab-sample-collection/transfer-sample"
         }
 
       }
@@ -234,6 +240,11 @@ class CONFIG {
       },
     };
   }
+
+
+  
+
+
 
 }
 

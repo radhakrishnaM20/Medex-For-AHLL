@@ -7,8 +7,7 @@ import moment from "moment";
 import { dateNew } from "./ReUsableFunctions";
 
 
-export default function TrackApprovalsSlider({ show, setShow, approvalsList,
-  setApprovalsList,approvalListOrders }: any) {
+export default function TrackApprovalsSlider({ show, setShow, approvalListOrders }: any) {
   const close = () => {
     setShow(false);
   };
@@ -83,31 +82,31 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           <tr>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Level
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Approver Name
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Role
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Status
                             </th>
                             <th
                               scope="col"
-                              className = "px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className = "px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Acted On
                             </th>
@@ -123,17 +122,17 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           <tr
                           // key={idx}
                           >
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                               {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
                               {log.level}
                             </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {log.name}
                             </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {log.role}
                             </td>
-                            <td className = "text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                            <td className = "text-left px-4 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                               <span
                                 className = "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                 //{
@@ -155,7 +154,7 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                                {log.status}
                               </span>
                             </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className = "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {log.updatedAt ? <div> {dateNew(log.updatedAt)}
                             <span className="pl-2"> 
                             {
@@ -169,7 +168,10 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                             </td>
                           </tr>
                           )
-                           }) : null }
+                           }) : 
+                           <div className= "px-4 py-4 text-left whitespace-nowrap text-sm text-gray-800">Approval List does not exist</div> 
+                          // "Approval list does not exist"
+                           }
                         </tbody>
                         
                         

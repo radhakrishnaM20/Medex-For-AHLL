@@ -948,13 +948,12 @@ const RetailBill = () => {
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
-        orderID: apiSchemaData?.orderId,
+        orderID: apiSchemaData?.orderDisplayId,
         billNo: invoiceApiData?.invoiceDisplayId,
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
         amountDue: dueAmountForEmail,
-        orderID: orderId ? orderId : router?.query?.orderId,
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
@@ -2401,7 +2400,6 @@ useEffect(()=>{
           titleDataValue={titleDataValue}
         />
       </div>
-      <div></div>
       <div>
         {alertMessageStatus && (
           <QantityPopup
@@ -2433,6 +2431,7 @@ useEffect(()=>{
           setPrintEstimate={setPrintEstimate}
         />
       </div>
+
       <div>
         <CreditNotePopup
           creditNoteID={creditNoteId}
@@ -2450,11 +2449,6 @@ useEffect(()=>{
         ) : null}
 
       </div> */}
-
-      {console.log(
-        sendingOrderIdFortemplate,
-        "sendingOrderIdFortemplate in global"
-      )}
 
       <div className="flex flex-col h-screen">
         <div className="border-b">
@@ -2495,10 +2489,14 @@ useEffect(()=>{
              amountPaidForEmail={amountPaidForEmail}
              totalAmountForEmail={totalAmountForEmail}
           />
+
           {loading ? <Loader /> : null}
         </div>
+        <div className="border-b">
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+        </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+        
 
           {apiSchemaData?.employerInfo?.employerId === null ||
           apiSchemaData?.employerInfo?.employerId === undefined ||
@@ -2621,6 +2619,8 @@ useEffect(()=>{
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setAmountPaidForEmail={setAmountPaidForEmail}
             setTotalAmountForEmail={setTotalAmountForEmail}
+            getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+
           />
 
 

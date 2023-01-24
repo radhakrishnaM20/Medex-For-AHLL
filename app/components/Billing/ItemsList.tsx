@@ -203,8 +203,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-          approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
+        
         />
       ) : (
         ""
@@ -249,8 +248,7 @@ const ItemsList = ({
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
-          approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
+          
         />
       ) : (
         ""
