@@ -466,40 +466,45 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                   
                   </div>
                 </div>
-                <div className="flex px-4 gap-2 justify-between mt-4">
+                <div className="grid gap-6 mb-6 md:grid-cols-2 m-2 px-6 py-2">
                     <div>
-                        <div>
-                            Select Discount Type
-                        </div>
-                        <div className="mt-2">
-                            <select name="" id="" onChange={(e)=>getDiscountType(e)} 
-                            className="max-w-sm  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                            > 
-                                <option hidden>Select</option>
-                                <option value={DiscountType.PERCENTAGE}>PERCENTAGE (%)</option>
-                                <option value={DiscountType.RUPEE}>AMOUNT (₹)</option>
-                            </select>
-                        </div>
+                      <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
+                        Select Discount Type
+                      </label>
+                      <select
+                        name=""
+                        id=""
+                        onChange={(e) => getDiscountType(e)}
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      >
+                        <option hidden>Select</option>
+                        <option value={DiscountType.PERCENTAGE}>
+                          PERCENTAGE (%)
+                        </option>
+                        <option value={DiscountType.RUPEE}>AMOUNT (₹)</option>
+                      </select>
                     </div>
                     <div>
-                        <div>
-                            Add Discount 
-                        </div>
-                        <input type="number" onChange={(e)=>getDiscountValue(e)}
-                        className="max-w-sm mt-2  h-10  focus:ring-primary-500 cursor-pointer focus:border-primary-300  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                        />
-                    </div>           
+                      <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
+                        Add Discount
+                      </label>
+                      <input
+                        type="number"
+                        onChange={(e) => getDiscountValue(e)}
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      />
                     </div>
-                <div className="mt-4 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="button"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    onClick={() => applyForClosedBillDiscount()}
-                    // onClick={() => callUseEffect()}
-                  >
-                    Go To Approve
-                  </button>
-                </div>
+                  </div>
+                  <div className="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button
+                      type="button"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      onClick={() => applyForClosedBillDiscount()}
+                    >
+                      Go To Approve
+                    </button>
+                  </div>
+
               </Dialog.Panel>
             </Transition.Child>
           </div>

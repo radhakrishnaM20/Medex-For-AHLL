@@ -1,0 +1,231 @@
+import { useEffect, useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import Router from "next/router";
+import Loader from "../Billing/Loader";
+import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import phleboservice from "../../services/phlebo.service";
+import { dateNew } from "../Billing/ReUsableFunctions";
+
+
+export const SamplesTransferred = () => {
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  console.log("logged in user info", loggedInUser);
+  const [getOrders, setGetOrders] = useState<any>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const postPerPage = 10;
+  const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
+  const [loading, setLoading] = useState<any>(false);
+  const [getSamples, setGetSamples] = useState<any>([]);
+
+  const labSampleCollection = async () => {
+    let filter:any = {}
+    filter['status'] = "sample transferred"
+    console.log(filter,`filter`)
+    setGetSamples([])
+    setLoading(true);
+    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
+    console.log(labSampleCollection, "labSampleCollectionAPI")
+    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
+console.log(items, "collected samples items")
+      if (getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId)?.length > 0) {
+        let testCount = getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId);
+        testCount[0].noOfTests = testCount[0].noOfTests + 1;
+      }
+      else {
+        let orderSchema = {
+          orderId: items?.orderInfo?.orderId,
+          orderDisplayId:items?.orderInfo?.orderDisplayId,          
+          customerName: items?.customerInfo?.fullName,
+          mobileNo: items?.customerInfo?.phone,
+          noOfTests: 1,
+          createdAt: items?.orderInfo?.orderClosedAt,
+          status: items?.status
+        }
+        getSamples.push(orderSchema);
+        setGetSamples([...getSamples]);
+        orderSchema = {
+          orderId: '',
+          customerName: '',
+          orderDisplayId:'',
+          mobileNo: '',
+          noOfTests: 0,
+          createdAt: '',
+          status: ''
+        }
+      }
+    })
+
+    setLoading(false);
+  };
+
+  console.log("get orders", getSamples);
+
+  const routeHandler = (contest: any) => {
+    Router.push({
+      pathname: "./labSampleCollection",
+      query: { orderDisplayId: contest?.orderDisplayId },
+    });
+  };
+
+
+
+  
+  useEffect(() => {
+    labSampleCollection();
+    currentPostInPage;
+  
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPostInPage = getSamples?.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  console.log("hhhhhhhh", currentPostInPage?.[0]);
+
+  return (
+
+    <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+
+      <div className="">
+
+        <PaginationAndFilter
+          getOrders={getSamples}
+          orderDataByFilter={samplesDataByFilter}
+          setOrderDataByFilter={setSamplesDataByFilter}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          postPerPage={postPerPage} />
+      </div>
+
+      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Mobile Number
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    No of Tests
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Created At
+                  </th>
+                  <th
+                    colSpan={3}
+                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="bg-white divide-y divide-gray-200">
+                {loading && (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                )}
+
+                {currentPostInPage?.length  ? (
+                  currentPostInPage?.map((contest: any, idx: any) => (
+
+                    <tr key={idx}>
+                      {console.log("aaaa", currentPostInPage)}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {(currentPage - 1) * postPerPage + (idx + 1)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.customerName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.mobileNo}
+                      </td>
+
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {contest?.noOfTests}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {dateNew(contest?.createdAt)}
+                      </td>
+                      <td
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                        onClick={() => {
+                          routeHandler(contest);
+                        }}
+                      >
+                        <a
+                          href="#"
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </a>{" "}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <div className="items-center justify-between">
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
+                  </div>
+                )}
+
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

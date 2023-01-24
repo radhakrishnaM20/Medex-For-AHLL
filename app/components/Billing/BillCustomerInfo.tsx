@@ -105,7 +105,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           </dt>
           <dd className="mt-1 text-sm text-secondary-900">
             +91 {customerDetails?.customerInfo?.phone} |{" "}
-            {customerDetails?.customerInfo?.email}
+            <span className="lg:break-all">{customerDetails?.customerInfo?.email}</span>
           </dd>
         </div>
 
