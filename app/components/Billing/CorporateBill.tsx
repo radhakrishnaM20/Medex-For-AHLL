@@ -993,6 +993,7 @@ const CorporateBill = () => {
             refundableAmountForEmail={refundableAmountForEmail}
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
+            billInstructionsForValidation={billInstructions}
           />
           {loading ? <Loader /> : null}
         </div>
