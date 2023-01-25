@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
+//@ts-noCheck
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -150,6 +151,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
@@ -2256,6 +2258,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     console.log("ageDay", ageday)
   }
 
+  const onClosed = (e:any) =>{
+    SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+  }
+
 
   const CalculateDOB = () => {
     console.log("inside  calculateDOB")
@@ -2297,7 +2304,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       <PatientConsentFormModal
         title="ValueTransfer"
-        onClose={() => setPatientConsentModal(false)}
+        onClose={onClosed}
+        
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}
         setSubmitButtonHide={setSubmitButtonHide}
@@ -6880,6 +6888,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             type="checkbox"
                             id="consent"
                             name="consent"
+                            // checked={consentAcceptCheck}
                           />
                         )}
                         name="consent"
