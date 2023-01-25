@@ -11,10 +11,6 @@ function ParameterSlider({
     show,
     setShow,
     inclusions,
-    // setParameters,
-    // parameters,
-    // setAttachementInfo,
-    // attachmentInfo,
     tableItemData,
     setTableItemData,
     ApiData,
@@ -41,34 +37,11 @@ function ParameterSlider({
 
     const getParametersFromInput = (value: any, keys: any) => {
         inclusions?.parameters?.map((objParams: any) => {
-            if (objParams?.key === keys) {
-                objParams.value = value;
+            if (objParams?.parameterType === keys) {
+                objParams.parameterValue = value;
             }
         })
-        // if (getparameters.length) {
-        //     const parameterExistLength = getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
-        //     if (parameterExistLength > 0) {
-        //         getparameters?.map((param: any) => {
-        //             if (param?.parameterType === keys) {
-        //                 param.parameterValue = value
-        //             }
-        //         })
-        //     }
-        //     else {
-        //         let parameterObj = {
-        //             parameterType: keys,
-        //             parameterValue: value
-        //         }
-        //         getparameters.push(parameterObj)
-        //     }
-        // } else {
-        //     let parameterObj = {
-        //         parameterType: keys,
-        //         parameterValue: value
-        //     }
-        //     getparameters.push(parameterObj)
-        // }
-        // setGetparameters(getparameters)
+        
         console.log(inclusions, "inclusions with params value");
     }
 
@@ -116,8 +89,8 @@ function ParameterSlider({
             documentType: info,
         }
         inclusions?.attachments?.map((objParams: any) => {
-            if (objParams?.key === info) {
-                objParams.value.push(attachmentInfo);
+            if (objParams?.parameterType === info) {
+                objParams.parameterValue.push(attachmentInfo);
             }
         })
         // attachments.push(attachmentInfo);
@@ -134,8 +107,8 @@ function ParameterSlider({
         inclusions?.attachments?.map((attachs:any)=>{
             if(attachs?.key===uploadedFile?.key){
                 let newAttchements = attachs?.value?.forEach((attaches: any, idx: any) => {
-                    if (attaches?.value?.documentUrl === uploadedFile?.value?.documentUrl) {
-                        inclusions?.attachments?.value.splice(idx, 1);
+                    if (attaches?.parameterValue?.documentUrl === uploadedFile?.parameterValue?.documentUrl) {
+                        inclusions?.attachments?.parameterValue.splice(idx, 1);
                     }
                 });
             }
@@ -249,7 +222,7 @@ function ParameterSlider({
                                                                         {
                                                                             inclusions?.parameters?.map((params: any, idx: any) => (
                                                                                 <tr key={idx}>
-                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{params?.key}
+                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{params?.parameterType}
                                                                                     </td>
                                                                                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                                                                         <input
@@ -258,9 +231,9 @@ function ParameterSlider({
                                                                                             type="text"
 
                                                                                             className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                                                                            placeholder={params?.key}
+                                                                                            placeholder={params?.parameterType}
                                                                                             onChange={(e) =>
-                                                                                                getParametersFromInput(e.target.value, params?.key)}
+                                                                                                getParametersFromInput(e.target.value, params?.parameterType)}
                                                                                         // parameterFieilds(e, keys)
                                                                                         // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
 
@@ -318,7 +291,7 @@ function ParameterSlider({
 
                                                                             <tr key={idx}>
 
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.key}
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.parameterType}
                                                                                 </td>
                                                                                 <td>
                                                                                     {
@@ -327,13 +300,13 @@ function ParameterSlider({
 
                                                                                         <div className="flex">
                                                                                             {console.log(keys, "attchs")}
-                                                                                            {keys?.key}
+                                                                                            {keys?.parameterType}
                                                                                             <PaperClipIcon
                                                                                                 className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
                                                                                                 aria-hidden="true"
                                                                                             />
-                                                                                            <a target="_blank" href={keys?.value?.documentUrl}>
-                                                                                                <p className="text-ellipsis overflow-hidden">{keys?.value?.documentType}</p>
+                                                                                            <a target="_blank" href={keys?.parameterValue?.documentUrl}>
+                                                                                                <p className="text-ellipsis overflow-hidden">{keys?.parameterValue?.documentType}</p>
                                                                                             </a>
                                                                                             <button
                                                                                                 onClick={(e) =>
@@ -383,7 +356,7 @@ function ParameterSlider({
                                                                                             className="hidden"
 
                                                                                             onChange={(e) =>
-                                                                                                fileHandler(e, keys?.key)
+                                                                                                fileHandler(e, keys?.parameterType)
                                                                                             }
                                                                                         />
                                                                                     </label>

@@ -36,9 +36,7 @@ const RetailItemsList = ({
   setCancelledItems,
   cancelApproval,
   approvalsList,
-  setApprovalsList,
-  // setParameters, parameters,
-  // setAttachementInfo, attachementInfo
+  setApprovalsList
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -151,10 +149,7 @@ const RetailItemsList = ({
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
-
-
     }
-
     setTableItemData([...tableItemData]);
   };
   const quantityDecrementhanler = async (idx: any) => {
@@ -982,7 +977,7 @@ const RetailItemsList = ({
                               )
                             ) : (
                               <div className="bg-gray-100"></div>
-                            )}
+                            )) : null}
                         </tr>
                       );
                     })
@@ -1018,10 +1013,6 @@ const RetailItemsList = ({
         show={parameterSlider}
         setShow={setParameterSlider}
         inclusions={selectedParameters}
-        // setParameters={setParameters}
-        // parameters={parameters}
-        // setAttachementInfo={setAttachementInfo}
-        // attachmentInfo={attachementInfo}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
         ApiData={ApiData}

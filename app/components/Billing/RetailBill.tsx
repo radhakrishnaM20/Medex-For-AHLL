@@ -1931,17 +1931,17 @@ const RetailBill = () => {
     };
 
     if (!itemStatus) {
-      
+
       if(items?.sku?.parameters?.length>0){
         items?.sku?.parameters?.map((params:any)=>{
           let objparamsSchema={
-            key:params,
-            value:{}
+            parameterType:params,
+            parameterValue:{}
           }
           parameters.push(objparamsSchema); 
           objparamsSchema={
-            key:'',
-            value:{}
+            parameterType:'',
+            parameterValue:{}
           }
         });
          setParameters(parameters);
@@ -1950,13 +1950,13 @@ const RetailBill = () => {
       if(items?.sku?.attachments?.length>0){
         items?.sku?.attachments?.map((params:any)=>{
           let objAttachsSchema={
-            key:params,
-            value:[]
+            parameterType:params,
+            parameterValue:[]
           }
           attachmentInfo.push(objAttachsSchema); 
           objAttachsSchema={
-            key:'',
-            value:[]
+            parameterType:'',
+            parameterValue:[]
           }
         });
          setAttachementInfo(attachmentInfo);
@@ -2601,10 +2601,6 @@ const RetailBill = () => {
             cancelApproval={true}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
-            // setParameters={setParameters}
-            // parameters={parameters}
-            // setAttachementInfo={setAttachementInfo}
-            // attachmentInfo={attachmentInfo}
           />
 
           {getDiscountStatus ? (
