@@ -470,7 +470,7 @@ const FulfillmentDetails = () => {
           </div>
         </div>
         {fulfillment?.facilityInfo ? (
-          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+          <div className="mb-24 border bg-white rounded-lg -m-4 mt-1 shadow-md">
             <h3 className="text-lg leading-6 font-bold text-gray-900 mr-4 mb-4 mt-2 pl-3">
               Facility Details
             </h3>

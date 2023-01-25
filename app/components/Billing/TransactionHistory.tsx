@@ -27,34 +27,48 @@ function TransactionHistory({ apiSchemaData }: any) {
   const AllPdfFun = () => {
     setAllCashPdfState(true);
     setDownloadForAllPdf(false);
-  }
+  };
 
   return (
     <div>
-      <div className="billTotal-main mt-3 ">
-        <div className="flex" >
-        <div className="">
-          <button
+      <div className="billTotal-main">
+        <div className="flex justify-between bg-surface -mt-11 -mx-6">
+          <h4 className="mt-4 text-gray-800 font-bold pl-4">
+            Transactions History
+          </h4>
+          {/* <button
             type="button"
-            className="inline-flex mb-4 justify-center  rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+            className="inline-flex mb-4 justify-center rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
             onClick={() => AllPdfFun()}
           >
             All
-          </button>
-        </div>
-
-        <h4 className="ml-80 mt-4 text-gray-600 font-bold">Transactions History</h4>
-        </div>
-        <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+          </button> */}
+        <div className="underline text-indigo-600 text-lg font-normal px-8 py-4 cursor-pointer" onClick={() => AllPdfFun()}>All</div>
+        </div> 
+        {/* <div className="flex">
+          <div className="">
+            <button
+              type="button"
+              className="inline-flex mb-4 justify-center  rounded-md border border-transparent shadow-sm px-4 py-1 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+              onClick={() => AllPdfFun()}
+            >
+              All
+            </button>
+          </div>
+          <h4 className="ml-80 mt-4 text-gray-600 font-bold">
+            Transactions History
+          </h4>
+        </div> */}
+        <div className="shadow overflow-hidden border-b border-gray-200 sm:w-[64rem] -ml-5">
           {apiSchemaData?.payments ? (
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-100">
                 <tr>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Sl NO</h1>
+                    <h1>S NO</h1>
                   </th>
                   <th
                     scope="col"
@@ -76,7 +90,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-right font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
                     <h1>Actions</h1>
                   </th>
@@ -86,21 +100,21 @@ function TransactionHistory({ apiSchemaData }: any) {
                 {apiSchemaData?.payments
                   ? apiSchemaData?.payments?.map((contest: any, idx: any) => (
                       <tr key={idx}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {idx + 1}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentAmount / 100}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentGateway} / {contest?.paymentMethod}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentStatus}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           <button
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             onClick={() => {
                               setPaymentId(contest?.gatewayReferenceNo);
                               transactionPopup();
@@ -108,16 +122,13 @@ function TransactionHistory({ apiSchemaData }: any) {
                           >
                             Download
                           </button>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {/* print() */}
-                          <a
+                           <a
                             onClick={() => {
                               setPaymentId(contest?.gatewayReferenceNo);
                             }}
                             href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
                             target="_blank"
-                            className="inline-flex items-center px-8 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             rel="noreferrer"
                           >
                             Print
@@ -129,7 +140,7 @@ function TransactionHistory({ apiSchemaData }: any) {
               </tbody>
             </table>
           ) : (
-            <p className="text-center font-bold py-2">No Transaction History</p>
+            <p className="text-left font-bold py-2">No Transaction History</p>
           )}
         </div>
 
@@ -144,10 +155,10 @@ function TransactionHistory({ apiSchemaData }: any) {
         </div>
         <div>
           <AllCashPdfPopup
-          download={downloadForAllPdf}
-          setDownload={setDownloadForAllPdf}
-           open={allcashPdfState}
-           setOpen={setAllCashPdfState}
+            download={downloadForAllPdf}
+            setDownload={setDownloadForAllPdf}
+            open={allcashPdfState}
+            setOpen={setAllCashPdfState}
           />
         </div>
         {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">

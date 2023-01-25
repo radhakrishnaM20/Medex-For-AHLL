@@ -6,9 +6,11 @@ import { XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 import { dateNew } from "./ReUsableFunctions";
 
-
-export default function TrackApprovalsSlider({ show, setShow, approvalsList,
-  setApprovalsList,approvalListOrders }: any) {
+export default function TrackApprovalsSlider({
+  show,
+  setShow,
+  approvalListOrders,
+}: any) {
   const close = () => {
     setShow(false);
   };
@@ -43,36 +45,36 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >
-                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl ">
+                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl -mt-4">
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                    <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
+                    <div className="bg-surface py-3 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">
+                          <h3 className="text-lg leading-6 font-medium text-gray-900 mt-2">
                             Approvals Tracker
                           </h3>
                         </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
-                      type="button"
-                      className="btn-close box-content w-6 h-6 p-1 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                      onClick={() => close()}
-                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-7 w-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
+                            type="button"
+                            className="btn-close box-content w-6 h-7 -mt-2 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                            onClick={() => close()}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-7 w-6"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth="3"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
+                            </svg>
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -83,96 +85,105 @@ export default function TrackApprovalsSlider({ show, setShow, approvalsList,
                           <tr>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Level
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Approver Name
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Role
                             </th>
                             <th
                               scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Status
                             </th>
                             <th
                               scope="col"
-                              className = "px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Acted On
                             </th>
                           </tr>
                         </thead>
-                         
-                          
-                          <tbody className = "bg-white divide-y  divide-gray-200">
-                          {approvalListOrders?.length > 0 ? 
-                         approvalListOrders?.map((log: any)=>{ 
-                          return(
-                            
-                          <tr
-                          // key={idx}
-                          >
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
-                              {log.level}
-                            </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {log.name}
-                            </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {log.role}
-                            </td>
-                            <td className = "text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                              <span
-                                className = "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                //{
-                                // contest?.status === MedexOrderStatus.OPEN
-                                //   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                //   : contest?.status === MedexOrderStatus.PENDING
-                                //   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                //   : contest?.status === MedexOrderStatus.CLOSED
-                                //   ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                //   : contest?.status ===
-                                //     MedexOrderStatus.CANCELLED
-                                //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                //   : contest?.status ===
-                                //     MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                //   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                //}
-                              >
-                               {log.status}
-                              </span>
-                            </td>
-                            <td className = "px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {log.updatedAt ? <div> {dateNew(log.updatedAt)}
-                            <span className="pl-2"> 
-                            {
-                              moment(new Date(log.updatedAt * 1000)).utc(true).format("hh:mm:ss A")
-                              }
-                          </span>
-                          </div>
-                            : "--" }
-                            
-                            
-                            </td>
-                          </tr>
-                          )
-                           }) : null }
+
+                        <tbody className="bg-white divide-y  divide-gray-200">
+                          {
+                            approvalListOrders?.length > 0 ? (
+                              approvalListOrders?.map((log: any, idx:any) => {
+                                return (
+                                  <tr
+                                  key={idx}
+                                  >
+                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
+                                      {log.level}
+                                    </td>
+                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {log.name}
+                                    </td>
+                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {log.role}
+                                    </td>
+                                    <td className="text-left px-4 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
+                                      <span
+                                        className="bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                        //{
+                                        // contest?.status === MedexOrderStatus.OPEN
+                                        //   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                        //   : contest?.status === MedexOrderStatus.PENDING
+                                        //   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                        //   : contest?.status === MedexOrderStatus.CLOSED
+                                        //   ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        //   : contest?.status ===
+                                        //     MedexOrderStatus.CANCELLED
+                                        //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        //   : contest?.status ===
+                                        //     MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                        //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        //   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                        //}
+                                      >
+                                        {log.status}
+                                      </span>
+                                    </td>
+                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {log.updatedAt ? (
+                                        <div>
+                                          {" "}
+                                          {dateNew(log.updatedAt)}
+                                          <span className="pl-2">
+                                            {moment(
+                                              new Date(log.updatedAt * 1000)
+                                            )
+                                              .utc(true)
+                                              .format("hh:mm:ss A")}
+                                          </span>
+                                        </div>
+                                      ) : (
+                                        "--"
+                                      )}
+                                    </td>
+                                  </tr>
+                                );
+                              })
+                            ) : (
+                              <div className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-800">
+                                Approval List does not exist
+                              </div>
+                            )
+                            // "Approval list does not exist"
+                          }
                         </tbody>
-                        
-                        
                       </table>
                     </div>
                   </div>
