@@ -749,30 +749,17 @@ const RetailBill = () => {
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                text="Approve" style="background-color: #4caf50;
-       border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                text="Reject" style="background-color: #f44336;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Proceed</a>
         </div>
         <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
             needful.</p>
@@ -900,8 +887,7 @@ const RetailBill = () => {
                 </tbody>
             </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                    text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -911,19 +897,7 @@ const RetailBill = () => {
              font-size: 16px;
              border-radius: 10px;
              margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                    text="Reject" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
+             cursor: pointer;">Proceed</a>
             </div>
     </body>
     

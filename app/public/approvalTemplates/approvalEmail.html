@@ -13,13 +13,11 @@
   //   const emailid = params.get("emailId");
   const emailid = params.get("emailId");
   const approvalHierarchyId = params.get("approvalHierarchyId")
-  const status = params.get("status")
-
 
 </script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script>
-  function myFunction() {
+  function myFunction(status) {
 
     $.ajax({
       url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
@@ -46,8 +44,37 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<body onload="myFunction()">
-  <p class="success"></p>
+<!-- <body onload="myFunction()"> -->
+
+<body>
+  <button 
+  style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;"
+  onclick="myFunction('Approved')">
+    Approve
+  </button>
+  <button 
+  style="background-color: #f44336;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;"
+  onclick="myFunction('Rejected')"> Reject </button>
 </body>
 
 </html>
