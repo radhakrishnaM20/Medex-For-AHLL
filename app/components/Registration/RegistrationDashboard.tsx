@@ -534,16 +534,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
-    if(clearSponsorDetails){
-      schemaEmployerInfo = {
-        employerName: '',
-        employeeId: '',
-        employerId: '',
-        documents: '',
-        insurance: '',
+    // if(employerId == "none" && employerName == "none"){
+    //   schemaEmployerInfo = {
+    //     employerName: '',
+    //     employeeId: '',
+    //     employerId: '',
+    //     documents: '',
+    //     insurance: '',
         
-      };
-    }
+    //   };
+    // }
 
     temporaryAddress = {
       address:
@@ -639,10 +639,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
     }
-    // else if(schemaEmployerInfo?.employerId == ""){
-    //   registrationInfo.registrationFeeStatus =
-    //   MedexRegistrationStatus.PENDING_PAYMENT;
-    // }
+
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
@@ -958,7 +955,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
-      setSponsorsList(sponsors?.data?.employers);
+      
       setStoreSponsorList(sponsors?.data?.employers);
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
@@ -972,6 +969,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
+      let noneSchema=[
+          { employerId
+          :"none",employerName:"none"}
+      ]
+      sponsors?.data?.employers.push(...noneSchema);
+      setSponsorsList(sponsors?.data?.employers);
+      
+      console.log(sponsorsList,"qwertyuio")
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1011,6 +1016,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
+    }
+    else if(e.employerId == "none" && e.employerName == "none"){
+      schemaEmployerInfo = {
+        employerName: '',
+        employeeId: '',
+        employerId: '',
+        documents: '',
+        insurance: '',
+        
+      };
     }
     else {
       employerNameId.name = e?.employerName;
@@ -1568,19 +1583,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
     }
     if(e?.target?.value == "Mx"){
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
     }
     if (
       e?.target?.value == "Dr" ||
@@ -6291,11 +6306,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         </Combobox.Options>
                       </Combobox>
                     
-                        <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+                        {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
                           onClick={() => RemoveSponsorDetails()}
                         >
                           Clear Sponsor
-                        </p>
+                        </p> */}
                     </div>
 
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
