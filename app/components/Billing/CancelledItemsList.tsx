@@ -454,7 +454,7 @@ const CancelledItemsList = ({
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      SL. NO
+                      S.NO
                     </th>
 
                     {ApiData?.orderType ===
