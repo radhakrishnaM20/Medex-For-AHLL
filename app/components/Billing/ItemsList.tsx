@@ -26,7 +26,10 @@ const ItemsList = ({
   cancelApproval,
   approvalsList,
   setApprovalsList,
-  setParameters,parameters,setAttachementInfo,attachmentInfo
+  // setParameters,
+  // parameters,
+  // setAttachementInfo,
+  // attachmentInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -226,10 +229,10 @@ const ItemsList = ({
           disable={disable}
           approvalsList={approvalsList}
           setApprovalsList={setApprovalsList}
-          setParameters={setParameters}
-          parameters={parameters}
-          setAttachementInfo={setAttachementInfo}
-          attachmentInfo={attachmentInfo}
+          // setParameters={setParameters}
+          // parameters={parameters}
+          // setAttachementInfo={setAttachementInfo}
+          // attachmentInfo={attachmentInfo}
         />
       ) : (
         ""

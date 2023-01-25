@@ -11,10 +11,10 @@ function ParameterSlider({
     show,
     setShow,
     inclusions,
-    setParameters,
-    parameters,
-    setAttachementInfo,
-    attachmentInfo,
+    // setParameters,
+    // parameters,
+    // setAttachementInfo,
+    // attachmentInfo,
     tableItemData,
     setTableItemData,
     ApiData,
@@ -27,11 +27,11 @@ function ParameterSlider({
         parameterType: "",
         parameterValue: ""
     })
-    // const [parameters, setParameters] = useState<any>([])
+    const [parameters, setParameters] = useState<any>([])
     const [getparameters, setGetparameters] = useState<any>([])
     const [attachments, setAttachments] = useState<any>([])
 
-
+    console.log(inclusions, "parameters and attachments in slider");
     if (parameters?.length > 0) {
         parameters.map((items: any) => {
             parameterInfo.parameterType = items
@@ -40,49 +40,51 @@ function ParameterSlider({
     }
 
     const getParametersFromInput = (value: any, keys: any) => {
-        if (getparameters.length) {
-            const parameterExistLength = getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
-            if (parameterExistLength > 0) {
-                getparameters?.map((param: any) => {
-                    if (param?.parameterType === keys) {
-                        param.parameterValue = value
-                    }
-                })
+        inclusions?.parameters?.map((objParams: any) => {
+            if (objParams?.key === keys) {
+                objParams.value = value;
             }
-            else {
-                let parameterObj = {
-                    parameterType: keys,
-                    parameterValue: value
-                }
-                getparameters.push(parameterObj)
-            }
-        } else {
-            let parameterObj = {
-                parameterType: keys,
-                parameterValue: value
-            }
-            getparameters.push(parameterObj)
-        }
-        setGetparameters(getparameters)
-
+        })
+        // if (getparameters.length) {
+        //     const parameterExistLength = getparameters?.filter((chkItems: any) => chkItems?.parameterType === keys)?.length;
+        //     if (parameterExistLength > 0) {
+        //         getparameters?.map((param: any) => {
+        //             if (param?.parameterType === keys) {
+        //                 param.parameterValue = value
+        //             }
+        //         })
+        //     }
+        //     else {
+        //         let parameterObj = {
+        //             parameterType: keys,
+        //             parameterValue: value
+        //         }
+        //         getparameters.push(parameterObj)
+        //     }
+        // } else {
+        //     let parameterObj = {
+        //         parameterType: keys,
+        //         parameterValue: value
+        //     }
+        //     getparameters.push(parameterObj)
+        // }
+        // setGetparameters(getparameters)
+        console.log(inclusions, "inclusions with params value");
     }
 
 
 
 
     const submitHandler = () => {
-
-        tableItemData.map((item:any)=> {
-            if(item?.itemId === inclusions?.itemId){
-                item.attachments = attachments
-                item.parameters = getparameters
-            }})
-        setTableItemData(tableItemData)  
-        //  inclusions.parameters = getparameters
-        // inclusions.attachments = attachments
-        // setParameters1(inclusions)
+        tableItemData.map((item: any) => {
+            if (item?.itemId === inclusions?.itemId) {
+                item.attachments = inclusions?.attachments;
+                item.parameters = parameters;//getparameters
+            }
+        })
+        setTableItemData(tableItemData)
         setShow(false);
-        // console.log(getparameters,inclusions, `inclusions?.parameters`)
+
     }
 
 
@@ -113,24 +115,47 @@ function ParameterSlider({
             documentUrl: result?.data?.data?.blobUrl,
             documentType: info,
         }
-        attachments.push(attachmentInfo);
+        inclusions?.attachments?.map((objParams: any) => {
+            if (objParams?.key === info) {
+                objParams.value.push(attachmentInfo);
+            }
+        })
+        // attachments.push(attachmentInfo);
 
-        setAttachments([...attachments]);
+        // setAttachments([...attachments]);
         // inclusions.attachments = attachments;
-        
+
         console.log(inclusions, `blobyrll`);
 
     };
     console.log(inclusions, `attachments`)
+
     const deleteDocs = async (uploadedFile: any) => {
-        let newAttchements = attachments?.filter(
-          (value: any) => value.documentUrl !== uploadedFile.documentUrl
-        );
-        console.log(newAttchements, `newBlobUrl`);
-        setAttachments(newAttchements);
-        
-      };
-   
+        inclusions?.attachments?.map((attachs:any)=>{
+            if(attachs?.key===uploadedFile?.key){
+                let newAttchements = attachs?.value?.forEach((attaches: any, idx: any) => {
+                    if (attaches?.value?.documentUrl === uploadedFile?.value?.documentUrl) {
+                        inclusions?.attachments?.value.splice(idx, 1);
+                    }
+                });
+            }
+        })
+       
+        tableItemData.map((item: any) => {
+            if (item?.itemId === inclusions?.itemId) {
+                item.attachments = inclusions?.attachments;
+                item.parameters = parameters;//getparameters
+            }
+        })
+        setTableItemData(tableItemData)
+
+        // (
+        //     (attaches: any) => attaches?.value?.documentUrl !== uploadedFile?.value?.documentUrl
+        // );
+        // console.log(newAttchements, `newBlobUrl`);
+        // setAttachments(newAttchements);
+    };
+
     return (
         <Transition.Root
             show={show}
@@ -193,7 +218,7 @@ function ParameterSlider({
                                             </div>
                                         </div>
                                         <div className="relative mt-6 flex-1 px-4 sm:px-6">
-                                            {parameters?.length > 0 ?
+                                            {inclusions?.parameters?.length > 0 ?
                                                 <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                     <div>
                                                         <div>
@@ -222,9 +247,9 @@ function ParameterSlider({
                                                                     <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                         {
-                                                                            parameters?.map((keys: any, idx: any) => (
+                                                                            inclusions?.parameters?.map((params: any, idx: any) => (
                                                                                 <tr key={idx}>
-                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
+                                                                                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{params?.key}
                                                                                     </td>
                                                                                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                                                                         <input
@@ -233,9 +258,9 @@ function ParameterSlider({
                                                                                             type="text"
 
                                                                                             className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                                                                            placeholder={keys}
+                                                                                            placeholder={params?.key}
                                                                                             onChange={(e) =>
-                                                                                                getParametersFromInput(e.target.value, keys)}
+                                                                                                getParametersFromInput(e.target.value, params?.key)}
                                                                                         // parameterFieilds(e, keys)
                                                                                         // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
 
@@ -261,7 +286,7 @@ function ParameterSlider({
                                                 </div>
 
                                                 : null}
-                                            {attachmentInfo?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                                            {inclusions?.attachments?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                 <div>
                                                     <div>
                                                         <div className="w-full">
@@ -281,12 +306,7 @@ function ParameterSlider({
                                                                             attachment Documents
                                                                         </th>
 
-                                                                        {/* <th
-                                                                            scope="col"
-                                                                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                                                        >
-                                                                            Documents
-                                                                        </th> */}
+
 
 
                                                                     </tr>
@@ -294,52 +314,52 @@ function ParameterSlider({
                                                                 <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                     {
-                                                                        attachmentInfo?.map((keys: any, idx: any) => (
+                                                                        inclusions?.attachments?.map((keys: any, idx: any) => (
 
                                                                             <tr key={idx}>
-                                                                                
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys}
+
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.key}
                                                                                 </td>
                                                                                 <td>
                                                                                     {
-                                                                                        attachments?.map((attchs: any) => {
-                                                                                            if (attchs?.documentType === keys) {
-                                                                                               
-                                                                                               return <div className="flex">
-                                                                                                 {console.log(attchs,keys,"attchs")}
-                                                                                                {keys?.documentType}
-                                                                                                    <PaperClipIcon
-                                                                                                        className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
-                                                                                                        aria-hidden="true"
-                                                                                                    />
-                                                                                                    <a target="_blank" href={attchs?.documentUrl}>
-                                                                                                        <p className="text-ellipsis overflow-hidden">{attchs?.documentType}</p>
-                                                                                                    </a>
-                                                                                                    <button
-                                                                                                        onClick={(e) => 
-                                                                                                            deleteDocs(attchs)
-                                                                                                        }
-                                                                                                        style={{
-                                                                                                            pointerEvents: "initial",
-                                                                                                        }}
+                                                                                        // attachments?.map((attchs: any) => {
+                                                                                        // if (attchs?.documentType === keys?.key) {
+
+                                                                                        <div className="flex">
+                                                                                            {console.log(keys, "attchs")}
+                                                                                            {keys?.key}
+                                                                                            <PaperClipIcon
+                                                                                                className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
+                                                                                                aria-hidden="true"
+                                                                                            />
+                                                                                            <a target="_blank" href={keys?.value?.documentUrl}>
+                                                                                                <p className="text-ellipsis overflow-hidden">{keys?.value?.documentType}</p>
+                                                                                            </a>
+                                                                                            <button
+                                                                                                onClick={(e) =>
+                                                                                                    deleteDocs(keys)
+                                                                                                }
+                                                                                                style={{
+                                                                                                    pointerEvents: "initial",
+                                                                                                }}
+                                                                                            >
+                                                                                                <a href="#">
+                                                                                                    <svg
+                                                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                                                        className="h-6 w-6 fill-error"
+                                                                                                        viewBox="0 0 20 20"
                                                                                                     >
-                                                                                                        <a href="#">
-                                                                                                            <svg
-                                                                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                                                                className="h-6 w-6 fill-error"
-                                                                                                                viewBox="0 0 20 20"
-                                                                                                            >
-                                                                                                                <path
-                                                                                                                    fillRule="evenodd"
-                                                                                                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                                                                                    clipRule="evenodd"
-                                                                                                                />
-                                                                                                            </svg>
-                                                                                                        </a>
-                                                                                                    </button>
-                                                                                                </div>
-                                                                                            }
-                                                                                        })
+                                                                                                        <path
+                                                                                                            fillRule="evenodd"
+                                                                                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                                                                            clipRule="evenodd"
+                                                                                                        />
+                                                                                                    </svg>
+                                                                                                </a>
+                                                                                            </button>
+                                                                                        </div>
+                                                                                        // }
+                                                                                        // })
                                                                                     }
 
                                                                                 </td>
@@ -361,9 +381,9 @@ function ParameterSlider({
 
                                                                                             type="file"
                                                                                             className="hidden"
-                                                                                            // defaultFile={keys}
+
                                                                                             onChange={(e) =>
-                                                                                                fileHandler(e, keys)
+                                                                                                fileHandler(e, keys?.key)
                                                                                             }
                                                                                         />
                                                                                     </label>
