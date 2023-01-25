@@ -52,7 +52,7 @@ function ParameterSlider({
         tableItemData.map((item: any) => {
             if (item?.itemId === inclusions?.itemId) {
                 item.attachments = inclusions?.attachments;
-                item.parameters = parameters;//getparameters
+                item.parameters = inclusions?.parameters;//getparameters
             }
         })
         setTableItemData(tableItemData)
