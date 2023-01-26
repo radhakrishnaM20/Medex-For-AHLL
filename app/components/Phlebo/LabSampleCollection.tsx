@@ -67,27 +67,50 @@ function LabSampleCollection() {
     if (e.target.checked == true) {
       checked = true;
       console.log(e.target.checked, "selectingAll");
-      setSelectAll(checked);
+      setSelectAll(true);
       console.log(allSamples, "all samples after checking");
-      setSelectedTests(allSamples);
+      let testSamples
+       testSamples = allSamples.filter((items: any) => items?.sampleId === null)
+       testSamples.map((items: any) => items.checked = true)
+      setSelectedTests(testSamples);
+  console.log(testSamples, "selectedTests");
+
     } else {
       checked = false;
+      // const check = allSamples.map((items: any) => items.checked = false)
+      let testSamples
+       testSamples = allSamples.filter((items: any) => items?.sampleId === null)
+       testSamples.map((items: any) => items.checked = false)
+      setSelectedTests(testSamples);
+      setSelectedTests([])
       console.log(e.target.checked, "selectingAll");
-      setSelectAll(checked);
-      setSelectedTests([]);
+      setSelectAll(false);
+      // setSelectedTests([]);
+
+
     }
     // });
   };
-  console.log(selectedTests, "selectedTests");
 
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       checked = true;
+      setSelectAll(true)
       let tempSelectedTests = [...selectedTests];
+      selectedTests.map((items: any) => {
+        if (items?.fulfillmentId === sample?.sample) {
+          items.checked = true
+        }
+      })
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
       checked = false;
+      selectedTests.map((items: any) => {
+        if (items?.fulfillmentId === sample?.sample) {
+          items.checked = false
+        }
+      })
       console.log(e.target.checked, sample, "samples after checking");
       let tempSelectedTests = [...selectedTests];
       tempSelectedTests.map((fulfillment: any) => {
@@ -106,7 +129,7 @@ function LabSampleCollection() {
 
   const settingBarcodeId = () => {
     selectedTests?.map((selItems: any, idx: any) => {
-      const barcodeExist = currentPostInPage?.filter(
+      const barcodeExist = selectedTests?.filter(
         (orderSample: any) =>
           orderSample?.department === selItems?.department &&
           orderSample?.sampleType === selItems?.sampleType &&
@@ -151,6 +174,7 @@ function LabSampleCollection() {
         }
       }
       setSelectedTests([...selectedTests]);
+
     });
 
     console.log(selectedTests, "selectedTests");
@@ -197,6 +221,7 @@ function LabSampleCollection() {
         console.log(message, err);
         // toast.error(message);
       });
+    setSelectedTests([])
     AllDeposits();
   };
 
@@ -272,17 +297,18 @@ function LabSampleCollection() {
                   </button>
                 </div>
               ) : null}
-
-              <div className="sm:col-span-1">
-                <button
-                  type="button"
-                  // onClick={createOrder}
-                  // onClick={Print}
-                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Print Barcodes
-                </button>
-              </div>
+              {selectedTests.length > 0 ? (
+                <div className="sm:col-span-1">
+                  <button
+                    type="button"
+                    // onClick={createOrder}
+                    // onClick={Print}
+                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
+                    Print Barcodes
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -295,14 +321,14 @@ function LabSampleCollection() {
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[48.5rem]  overflow-y-auto">
+        <div className="flex flex-col  max-h-[51.5rem]  overflow-y-auto">
           <div>
             <div
               className="-my-2 overflow-x-auto"
-              style={{ maxHeight: "76vh" }}
+              style={{ maxHeight: "60vh" }}
             >
-              <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <div className=" min-w-full py-2 align-middle md:px-1">
+                <div className=" shadow ring-1 ring-black ring-opacity-5 md:rounded-lg ">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-100">
                       <tr>
@@ -375,72 +401,72 @@ function LabSampleCollection() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId ? (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    disabled={true}
-                                    // defaultChecked={true}
-                                    checked={true}
-                                    // defaultChecked={selectAll}
-                                  />
-                                ) : (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    // disabled={selectedTests?.sampleId}
-                                    // defaultChecked={selectedTests?.sampleId}
-                                    // checked={selectAll}
-                                    defaultChecked={selectAll}
-                                  />
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                              </td>
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleId ? (
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  disabled={true}
+                                  // defaultChecked={true}
+                                  checked={true}
+                                // defaultChecked={selectAll}
+                                />
+                              ) : (
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  // disabled={selectedTests?.sampleId}
+                                  // defaultChecked={selectedTests?.sampleId}
+                                  // checked={selectAll}
+                                  defaultChecked={contest?.checked}
+                                />
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.testName}
-                              </td>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleType}
-                              </td>
-                              {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleType}
+                            </td>
+                            {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.department}
-                              </td>
-                              <td
-                                className={
-                                  contest?.status === "sample collected"
-                                    ? " text-green-900 text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                    : contest?.status === "pending"
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.department}
+                            </td>
+                            <td
+                              className={
+                                contest?.status === "sample collected"
+                                  ? " text-green-900 text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  : contest?.status === "pending"
                                     ? " text-yellow-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                     : contest?.status === "sampled transferred"
-                                    ? " text-blue-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
-                                    : contest?.status === "cancelled"
-                                    ? " text-red-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : " text-purple-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                }
-                              >
-                                {contest?.status}
-                              </td>
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId}
-                              </td>
-                              {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                                      ? " text-blue-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
+                                      : contest?.status === "cancelled"
+                                        ? " text-red-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : " text-purple-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              }
+                            >
+                              {contest?.status}
+                            </td>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleId}
+                            </td>
+                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
                                     <Barcode
@@ -452,36 +478,36 @@ function LabSampleCollection() {
                                   "--"
                                 )}
                               </td> */}
-                              {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                  <button type="button"  > Print</button>
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
-
-                              <td
-                                className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
-                                onClick={() => consentForm(contest)}
-                              >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900"
-                                >
-                                  <svg
-                                    className="h-6 w-6"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                  </svg>
-                                </a>
+                            {contest?.sampleId !== null ? (
+                              <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                                <button type="button"  > Print</button>
                               </td>
-                            </tr>
-                          ))
+                            ) : (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
+
+                            <td
+                              className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
+                              onClick={() => consentForm(contest)}
+                            >
+                              <a
+                                href="#"
+                                className="text-primary-600 hover:text-primary-900"
+                              >
+                                <svg
+                                  className="h-6 w-6"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                </svg>
+                              </a>
+                            </td>
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>
