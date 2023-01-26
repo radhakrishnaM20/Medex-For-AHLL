@@ -697,10 +697,10 @@ const RetailBill = () => {
 
 
 
-  const approveDiscount = () => {
+  const approveDiscount =async () => {
 
 
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
       console.log("discounts approval res rejected", res )
     })
   Router.push({
@@ -711,13 +711,13 @@ const RetailBill = () => {
 
   console.log(apiSchemaData,'api schema data in post bill approval page')
 
-  const rejectDiscount = () => {
+  const rejectDiscount = async() => {
     if (!rejectReason.length) {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
     
-    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+   await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
       console.log("discounts approval res rejected", res )
     })
     Router.push({
