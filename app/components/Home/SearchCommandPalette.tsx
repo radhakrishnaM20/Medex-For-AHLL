@@ -130,7 +130,7 @@ export const SearchCommandPalette = ({
     });
   };
 
-  const goToCustomerDashboard = () => {
+  const goBackToDashboard = () => {
     setShow(false)
     // Router.push({
     //   pathname: "../customer/medexxUid",
@@ -451,7 +451,7 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={addnewpatient}
+                                    onClick={goBackToDashboard}
                                     
                                   >
                                     Tag Family
