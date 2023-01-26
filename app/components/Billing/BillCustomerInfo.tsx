@@ -10,9 +10,54 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
   customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
 
   console.log(customerDetails, `customerDetails`);
-  const getAgeFromEpoch = (date: any) => {
-    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  };
+  // const getAgeFromEpoch = (date: any) => {
+  //   return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
+  // };
+
+  const getAgeFromEpoch = (dob: any) => {
+    var currentDate = new Date(dob);
+    if (dob == null || dob == '') {
+      return false;
+    }
+    else {
+
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+
+      let yearAge = currentYear - diffYears;
+
+
+      if (currentMonth >= diffMonths)
+
+        var monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        var monthAge = 12 + currentMonth - diffMonths;
+      }
+
+
+      if (currentDay >= diffDays)
+        var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
+      return age;
+    }
+  }
+
   return (
     <div className="border-b border-gray-200 px-4 py-6">
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -20,7 +65,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <dt className="text-sm font-medium text-secondary-500">Customer</dt>
           <dd className="mt-1 text-sm text-secondary-900">
             {customerDetails?.customerInfo?.fullName} (
-            {getAgeFromEpoch(customerDetails?.customerInfo?.dobInEpoch)} |{" "}
+            {getAgeFromEpoch(dateNew(customerDetails?.customerInfo?.dobInEpoch))} |{" "}
             {customerDetails?.customerInfo?.gender})
           </dd>
           <div className="relative flex items-start grid grid-cols-9">
