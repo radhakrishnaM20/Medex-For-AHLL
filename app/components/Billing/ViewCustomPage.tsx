@@ -560,7 +560,7 @@ const ViewCustomPage = () => {
           <meta name="viewport" content="width=device-width, initial-scale=1.0">  
           <body>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -570,7 +570,7 @@ const ViewCustomPage = () => {
            font-size: 16px;
            border-radius: 10px;
            margin: 4px 2px;
-           cursor: pointer;">Proceed</a>
+           cursor: pointer;">Take Action</a>
   
             </div>
             <p style="font-size: 20px">Dear Authoriser, approval is required for the following Custom Order. Kindly do the needful. </p>
@@ -662,7 +662,7 @@ const ViewCustomPage = () => {
                 </tbody>
                 </table> 
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -672,7 +672,7 @@ const ViewCustomPage = () => {
              font-size: 16px;
              border-radius: 10px;
              margin: 4px 2px;
-             cursor: pointer;">Proceed</a>
+             cursor: pointer;">Take Action</a>
   
             </div>
            </body>
