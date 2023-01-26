@@ -29,6 +29,8 @@ const BillTotal = ({
   setTotalRefundableAmount,
   totalRefundedAmount,
   setTotalRefundedAmount,
+  totalRefundForPostBillDiscount,
+  setTotalRefundForPostBillDiscount,
   cancelledItems,
   updateHandler,
   isSelectedDiscretionaryDiscount,
@@ -62,6 +64,7 @@ const BillTotal = ({
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
   let localTotalRefundedAmount = 0;
+  let localTotalRefundForPostBillDiscount=0;
   let localTotalAfterDiscount = 0;
   let locatTotalPaidAfterPostBillDiscount=0
 
@@ -440,6 +443,9 @@ const BillTotal = ({
         "localTotalRefundableAmount12"
       );
     }
+
+
+
  
 
     // console.log(totalRefundableAmount, "totalRefundableAmount");
@@ -474,6 +480,9 @@ const BillTotal = ({
             }, 0)
           )
           : 0;
+
+
+          
 
       console.log(
         tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -597,6 +606,14 @@ const BillTotal = ({
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
 }
+
+        if (
+          apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved &&
+          Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
+        ) {
+          localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
+          setTotalRefundForPostBillDiscount(locatTotalPaidAfterPostBillDiscount);
+        }
 
     console.log(
  

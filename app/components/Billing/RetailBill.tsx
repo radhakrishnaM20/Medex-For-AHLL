@@ -98,6 +98,7 @@ const RetailBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [totalRefundForPostBillDiscount,setTotalRefundForPostBillDiscount]=useState(0)
   const [printEstimate, setPrintEstimate] = useState(false);
   const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
   const [paymentPrintPopup, setPaymentPrintPopup] = useState(false);
@@ -2596,6 +2597,8 @@ useEffect(()=>{
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             totalRefundedAmount={totalRefundedAmount}
+            totalRefundForPostBillDiscount={totalRefundForPostBillDiscount}
+            setTotalRefundForPostBillDiscount={setTotalRefundForPostBillDiscount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
             updateHandler={updateHandler}
