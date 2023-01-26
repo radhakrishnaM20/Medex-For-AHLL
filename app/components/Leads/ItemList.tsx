@@ -102,7 +102,7 @@ const ItemsList = ({
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.price}
+                                                    {isNaN(item?.price)?0:item?.price}
                                                 </td>
                                                 <td>
                                                     <button
