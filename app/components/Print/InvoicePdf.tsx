@@ -428,7 +428,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </div>
           </div>
           <div>
-            <table className="w-full ">
+            <table className="w-ful table-fixed  ">
               <thead className="p-3 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">
@@ -501,7 +501,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className=" text-s  text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">

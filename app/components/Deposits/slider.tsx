@@ -47,19 +47,12 @@ export default function Slider({
                 leaveTo="translate-x-full"
               >
                 <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
-                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                    <div className="px-1 sm:px-6">
-                      <div className="bg-surface py-6 px-4 sm:px-6">
-
+                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
+                    <div className="">
+                      <div className="bg-surface py-4 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
                           <Dialog.Title className="text-lg font-medium text-gray-700">Deposit Transactions</Dialog.Title>
-
-
                         </div>
-
-
-
-
                       </div>
                     </div>
                     <div className="relative mt-6 flex-1 px-4 sm:px-6">
@@ -70,7 +63,7 @@ export default function Slider({
                         apiData={apiData}
                       /> */}
 
-                      <ViewDepositTransactions depositId={depositId} />
+                      <ViewDepositTransactions depositId={depositId}/>
 
                       {/* /End replace */}
                     </div>

@@ -35,7 +35,8 @@ const BillTotal = ({
   setDueAmountForEmail,
   setRefundableAmountForEmail,
   setAmountPaidForEmail,
-  setTotalAmountForEmail
+  setTotalAmountForEmail,
+  getApprovalAuthorityForDiscount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -63,15 +64,18 @@ const BillTotal = ({
   let locatTotalPaidAfterPostBillDiscount=0
 
   useEffect(() => {
+    console.log(router,'router details')
     setTotalBillAmount(0)
     setTotalDueAmount(0)
     setTotalPaidAmount(0)
     setSponsorshipTotalAmount(0)
-    setTotalAmountForEmail?setTotalAmountForEmail(0):null
-    setTotalAfterDiscountForEmail?setTotalAfterDiscountForEmail(0):null
-    setDueAmountForEmail?setDueAmountForEmail(0):null
-    setRefundableAmountForEmail?setRefundableAmountForEmail(0):null
-    setAmountPaidForEmail?setAmountPaidForEmail(0):null
+    if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
+    setTotalAmountForEmail(0)
+    setTotalAfterDiscountForEmail(0)
+    setDueAmountForEmail(0)
+    setRefundableAmountForEmail(0)
+    setAmountPaidForEmail(0)
+    }
     console.log("Calculations Started ", tableItemData);
     console.log(
       apiSchemaData,
@@ -615,18 +619,22 @@ const BillTotal = ({
 
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
-    setTotalAmountForEmail?setTotalAmountForEmail(Math.round(localTotalBillAmount)):null
     setTotalPaidAmount(localTotalPaidAmount);
-    setAmountPaidForEmail?setAmountPaidForEmail(localTotalPaidAmount):null
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);
-    setDueAmountForEmail?setDueAmountForEmail(localTotalDueAmount):null
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
-    setRefundableAmountForEmail?setRefundableAmountForEmail(localTotalRefundableAmount):null
     setTotalAfterDiscount(localTotalAfterDiscount);
-    setTotalAfterDiscountForEmail?setTotalAfterDiscountForEmail(localTotalAfterDiscount):null
+
+    if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
+    setTotalAfterDiscountForEmail(localTotalAfterDiscount)
+    setRefundableAmountForEmail(localTotalRefundableAmount)
+    setDueAmountForEmail(localTotalDueAmount)
+    setAmountPaidForEmail(localTotalPaidAmount)
+    setTotalAmountForEmail(Math.round(localTotalBillAmount))
+
+    }
 
     // totalBillData();
     // setApiSchemaData((schema:any) =>{
@@ -768,6 +776,7 @@ const BillTotal = ({
                   discountFromOrder={apiSchemaData} 
                   setDiscountForOrder={setApiSchemaData}
                   updateHandler={updateHandler}
+                  getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
                   />
                 </div>
               ) : null}

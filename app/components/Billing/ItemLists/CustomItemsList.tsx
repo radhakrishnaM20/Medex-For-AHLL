@@ -15,7 +15,6 @@ import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import ordersService from "../../../services/orders.service";
 
 let corpTaxAmountSum = 0;
-
 const CustomItemsList = ({
   tableItemData,
   setTableItemData,
@@ -31,8 +30,7 @@ const CustomItemsList = ({
   cancelledItems,
   setCancelledItems,
   cancelApproval,
-  approvalsList,
-  setApprovalsList
+  
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -406,7 +404,7 @@ const CustomItemsList = ({
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       
-                      SL. NO
+                      S.NO
                     </th>
 
                     {ApiData?.orderType ===
@@ -1056,8 +1054,6 @@ const CustomItemsList = ({
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
-        approvalsList={approvalsList}
-        setApprovalsList={setApprovalsList}   
         approvalListOrders={approvalListOrders}     
       />
     </>

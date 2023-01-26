@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { ApprovalType, DepositStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import {
+  ApprovalType,
+  DepositStatus,
+  medexOrderStatusDisplayName,
+} from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
@@ -26,11 +30,13 @@ export const CancellationDepositsDashboard = () => {
     //   DepositStatus.CANCELLATION_IN_PROGRESS,
     //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
     // );
-    await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL).then((list) => {
-      console.log("depositApprovalList", list?.data?.approvalList)
-      setGetOrders(list?.data?.approvalList);
-      setOrderDataByFilter(list?.data?.approvalList);
-    })
+    await ordersService
+      .pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL)
+      .then((list) => {
+        console.log("depositApprovalList", list?.data?.approvalList);
+        setGetOrders(list?.data?.approvalList);
+        setOrderDataByFilter(list?.data?.approvalList);
+      });
     // setGetOrders();
     // setGetOrders(depositsToBeCancelled?.data?.depositData);
     // setOrderDataByFilter(depositsToBeCancelled.data.depositData);
@@ -47,7 +53,7 @@ export const CancellationDepositsDashboard = () => {
   };
 
   useEffect(() => {
-    getDepositsData(); 
+    getDepositsData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -172,28 +178,33 @@ export const CancellationDepositsDashboard = () => {
                           routeHandler(deposit);
                         }}
                       >
-                        <a
-                          href="#"
-                          className="text-indigo-600 hover:text-indigo-900"
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="Deposits"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                        </a>{" "}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </a>
+                        </div>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <div className="items-center justify-between">
-                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                        No Data Found
-                      </h2>
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
                   </div>
                 )}
               </tbody>

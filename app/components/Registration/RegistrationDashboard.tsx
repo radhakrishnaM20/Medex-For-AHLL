@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
+//@ts-noCheck
 import { useEffect, useState } from "react";
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -108,6 +109,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [selectedSponsor, setSelectedSponsor] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [isDateAuthentic, setIsDateAuthentic] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -150,6 +152,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
@@ -241,10 +244,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       gender: "",
       dob: "",
       bloodGroup: "",
+      WorkSector:"",
       citizenship: "",
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      isDateAuthentic:isDateAuthentic,
       communication: {
         emailId: "",
       },
@@ -532,6 +537,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
+    // if(employerId == "none" && employerName == "none"){
+    //   schemaEmployerInfo = {
+    //     employerName: '',
+    //     employeeId: '',
+    //     employerId: '',
+    //     documents: '',
+    //     insurance: '',
+        
+    //   };
+    // }
+
     temporaryAddress = {
       address:
         selectedAddress?.localityName +
@@ -569,10 +585,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       email: e.emailId,
       dob: e.dob,
       bloodGroup: e.bloodGroup,
+      WorkSector:e.WorkSector,
       citizenship: "Indian",
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      isDateAuthentic:isDateAuthentic,
       communication: {
         emailId: e.emailId,
       },
@@ -604,6 +622,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       permanentAddress = temporaryAddress;
     }
 
+    
     let registrationInfo = {
       registrationFeeStatus: paymentPreference?.preferenceInfo
         ?.isRegistrationFeeRequired
@@ -623,6 +642,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
     }
+
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
@@ -687,6 +707,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     gender: "",
     dob: "",
     bloodGroup: "",
+    WorkSector:"",
     citizenship: "",
     incomeGroup: "",
     isCurrentAddressPermanent: true,
@@ -913,24 +934,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const deleteDocForInternationalCustomerType = (docsUrlForInternationalCustomerType: any) => {
     console.log('calling ', docsUrlForInternationalCustomerType)
-    // setDeleteDocStatusForInternationalCustomerType(true);
-    // let tempSchemaData = { ...schemaData };
-    // documentsForCustomerType.internationalCustomerDocument = [];
-    // console.log(documentsForCustomerType,'documentsForCustomerType')
-    // setDocumetsForCustomerType(documentsForCustomerType);
-    // tempSchemaData.identificationDetails = documentsForCustomerType;
-    // setSchemaData(tempSchemaData);
-
     setDocsUrlForInternationalCustomerType([]);
   };
 
   const deleteDocForMlcCustomerType = (e: any) => {
-    // setDeleteDocStatusForInternationalCustomerType(true);
-    // let tempSchemaData = { ...schemaData };
-    // documentsForCustomerType.internationalCustomerDocument = [];
-    // setDocumetsForCustomerType(documentsForCustomerType);
-    // tempSchemaData.identificationDetails = documentsForCustomerType;
-    // setSchemaData(tempSchemaData);
     setDocsUrlForMlcCustomerType([]);
   };
 
@@ -951,7 +958,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
-      setSponsorsList(sponsors?.data?.employers);
+      
       setStoreSponsorList(sponsors?.data?.employers);
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
@@ -965,6 +972,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
+      let noneSchema=[
+          { employerId
+          :"none",employerName:"none"}
+      ]
+      sponsors?.data?.employers.push(...noneSchema);
+      setSponsorsList(sponsors?.data?.employers);
+      
+      console.log(sponsorsList,"qwertyuio")
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1005,6 +1020,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
+    else if(e.employerId == "none" && e.employerName == "none"){
+      schemaEmployerInfo = {
+        employerName: '',
+        employeeId: '',
+        employerId: '',
+        documents: '',
+        insurance: '',
+        
+      };
+    }
     else {
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
@@ -1040,6 +1065,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ) {
       generalDetails.gender = "Female";
       setGender("Female");
+    }
+    if(patient?.appUserInfo?.title == "Mx"){
+      generalDetails.gender == "Other";
+      setGender("Other");
     }
 
     getRegisteredData(patient);
@@ -1095,6 +1124,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
+      setIsDateAuthentic(schemaData?.appUserInfo?.isDateAuthentic);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
@@ -1117,6 +1147,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         generalDetails.gender = "Female";
         setGender("Female");
       }
+      if(schemaData?.appUserInfo?.title == "Mx"){
+        setGender("Other")
+      }
       if (schemaData?.appUserInfo?.title == "Baby") {
         setGender(schemaData?.appUserInfo?.gender);
       }
@@ -1126,6 +1159,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Master") {
         setGender(schemaData?.appUserInfo?.gender);
       }
+      
 
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
@@ -1157,6 +1191,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         bloodGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
+          WorkSector:
+          editStatus === "true" ? schemaData?.appUserInfo?.WorkSector :null,
         dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : null,
         incomeGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.incomeGroup : null,
@@ -1550,13 +1586,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
+    }
+    if(e?.target?.value == "Mx"){
+      generalDetails.gender = "Other";
+      schemaData.appUserInfo.gender = generalDetails.gender;
+      setGender("Other");
+      setDisableGenderRadioButtons(true);
     }
     if (
       e?.target?.value == "Dr" ||
@@ -1821,8 +1863,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
     // setStoreSponsorList(result.length ? result : sponsorsList);
-    setClearSponsorDetails(true);
   };
+
+  const SponsorClear = () => {
+    setClearSponsorDetails(true);
+  }
 
 
 
@@ -2257,6 +2302,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     console.log("ageDay", ageday)
   }
 
+  const onClosed = (e:any) =>{
+    SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+  }
+
 
   const CalculateDOB = () => {
     console.log("inside  calculateDOB")
@@ -2288,7 +2338,24 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   console.log(ageMonth, 'month age from edit')
 
   const RemoveSponsorDetails = () => {
+    setClearSponsorDetails(true);
     setSelectedSponsor("")
+    let employerInfo={ employerName: "",
+    employeeId: "",
+    employerId: "",
+    documents: []}
+    setEmployerInfo(employerInfo)
+
+  }
+
+  const AgeValidationFun = (e : any) =>{
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <=364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
+  }
+
+  const DateAuthentic = () => {
+    setIsDateAuthentic(true);
+    setIsDateAuthentic(!isDateAuthentic);
   }
 
   return (
@@ -2296,7 +2363,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
       <PatientConsentFormModal
         title="ValueTransfer"
-        onClose={() => setPatientConsentModal(false)}
+        onClose={onClosed}
+        
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}
         setSubmitButtonHide={setSubmitButtonHide}
@@ -2800,6 +2868,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
+                    
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
@@ -2817,7 +2886,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled?disabled:true}
+                                  disabled={disabled ? disabled : true}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -2835,8 +2904,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   }}
 
                                   value={dateValue}
-                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -2878,8 +2946,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   value={dateValue}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled?disabled:true}
-                                
+                                  disabled={disabled ? disabled : true}
+
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     // CalculateDOB(e.target.value),
@@ -2897,8 +2965,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // field.value = { dateValue }
                                   }}
                                   // 
-                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -2956,8 +3023,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                                     //  field.value = { dateValue }
                                   }}
-                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
+                                  onBlur={(e)=>AgeValidationFun(e)}
                                   //  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -3003,7 +3069,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     placeholder="Age in Years"
                                     disabled={disabled}
                                     id="age"
-                                    className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-20 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     onChange={(e: any) => {
                                       (e.target.value <= 125) ? (
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
@@ -3054,7 +3120,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-20 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3105,7 +3171,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-20 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3133,6 +3199,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -3156,7 +3226,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled?disabled:true}
+                                    disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3164,7 +3234,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                           setOpen(true))
                                     }}
 
-                                    className="block w-28 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-20	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
@@ -3202,7 +3272,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled?disabled:true}
+                                      disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3214,7 +3284,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? ageMonth
@@ -3252,7 +3322,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled?disabled:true}
+                                      disabled={disabled ? disabled : true}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -3266,7 +3336,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3293,6 +3363,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div> :
@@ -3315,14 +3389,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled}
+                                    disabled={disabled }
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
-                                    className="block mb-6 w-24 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block mb-6 w-20	 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
@@ -3361,7 +3435,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled }
                                       maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3375,7 +3449,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block  w-24 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-20	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3427,7 +3501,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-20	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3454,10 +3528,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div>
+                      
                     }
+                 
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -3633,1123 +3713,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  IDENTIFICATION DETAILS
-                </h3>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="addressProof"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Address Proof
-                        <span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="AddressProof"
-                            name="AddressProof"
-                            autoComplete="AddressProof"
-                            placeholder="Address Proof"
-                            onChangeCapture={(e) => addressValidation(e)}
-                            className="block w-full border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden>SELECT</option>
-                            <option value="No ID Proof Available">
-                              No ID Proof Available
-                            </option>
-                            <option value="Aadhar Number">Aadhar Number</option>
-                            <option value="Driving License">
-                              Driving License
-                            </option>
-                            <option value="Pan Card">Pan Card</option>
-                            <option value="Passport">Passport</option>
-                            <option value="Ration Card">Ration Card</option>
-                            <option value="Voter ID">Voter ID</option>
-                          </select>
-                        )}
-                        name="addressProof"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.addressProof &&
-                        errors.addressProof.type === "required" && (
-                          <p role="alert" className="text-red-500 text-sm pt-3">
-                            Address Proof is required
-                          </p>
-                        )}
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Identification Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="IdentificationNumber"
-                            id="IdentificationNumber"
-                            placeholder="Identification Number"
-                            onChangeCapture={(e) => addressCheck(e)}
-                            autoComplete="IdentificationNumber"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="IdentificationNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {addressValue == "Aadhar Number" ? (
-                        <div>
-                          <div className="text-slate-400 text-sm text-right">
-                            {aadharProofValidation}
-                          </div>
-                          <div
-                            className={
-                              aadharValidationMessage == "Valid Aadhar Number"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {aadharValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Driving License" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {drivingLicense}
-                          </div>
-                          <div
-                            className={
-                              dLValidationMessage ==
-                                "Valid Driving Licence Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {dLValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Pan Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {panCardValidation}
-                          </div>
-                          <div
-                            className={
-                              panCardValidationMessage ==
-                                "Valid Pan Card Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {panCardValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Passport" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {passportValidation}
-                          </div>
-                          <div
-                            className={
-                              passportValidationMessage ==
-                                "Valid Passport Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {passportValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Ration Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {rationCardValidation}
-                          </div>
-                          <div
-                            className={
-                              rationCardMessage == "Valid Ration Card Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {rationCardMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Voter ID" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {voterIdValidation}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
-                  TYPE OF CUSTOMER
-                </h3>
-              </div>
-              <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
-                <div className="mb-2 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="flex items-center">
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="domestic"
-                            name="domestic"
-                            type="radio"
-                            onClick={(e: any) => setDomesticCustomerFun(e)}
-                            value={field.value}
-                            checked={isCustomerDomestic}
-                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                          />
-
-                        )}
-                        name="domestic"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {console.log(isCustomerDomestic, 'isCustomerDomestic')}
-                      {errors.domestic &&
-                        errors.domestic.type === "required" && (
-                          <p role="alert" className="text-red-500 text-sm pt-3">
-                            Type of Customer is required
-                          </p>
-                        )}
-                      <label htmlFor="domestic" className="ml-4 block text-sm font-medium text-gray-700">
-                        Domestic
-                      </label>
-                    </div>
-                    <div className="flex items-center">
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="internationalCustomer"
-                            name="internationalCustomer"
-                            type="radio"
-                            onClick={(e) => customerIsInterational(e)}
-                            value={field.value}
-                            checked={isCustomerInternational}
-                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                          />
-
-                        )}
-                        name="internationalCustomer"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {errors.internationalCustomer &&
-                        errors.internationalCustomer.type === "required" && (
-                          <p role="alert" className="text-red-500 text-sm pt-3">
-                            Type of Customer is required
-                          </p>
-                        )}
-                      <label htmlFor="internationalCustomer" className="ml-4 block text-sm font-medium text-gray-700">
-                        International/NRI
-                      </label>
-                    </div>
-                    <div className="flex items-center">
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="mlc"
-                            type="checkBox"
-                            name="mlc"
-                            onClick={customerIsMlc}
-                            autoComplete="mlc"
-                            checked={isCustomerMlc}
-                            //pattern="^[a-zA-Z]+$"
-                            placeholder="MLC"
-                            className="h-3 ml-10 w-3"
-                          />
-                        )}
-                        name="mlc"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      <label
-                        htmlFor="mlc"
-                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
-                      >
-                        MLC
-                      </label>
-                    </div>
-                    <div className="flex items-center">
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="vip"
-                            type="checkBox"
-                            name="vip"
-                            autoComplete="vip"
-                            onClick={VipCustomer}
-                            checked={isCustomerVip}
-                            //pattern="^[a-zA-Z]+$"
-                            placeholder="vip"
-                            className="h-3 w-3"
-                          />
-                        )}
-                        name="vip"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      <label
-                        htmlFor="vip"
-                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
-                      >
-                        VIP
-                      </label>
-                    </div>
-                  </div>
-                  {isCustomerInternational ?
-                    <>
-                      <div className="mt-6 space-y-6 md:col-span-3 ">
-                        <div className="mt-6 ml-4 md:col-span-1 ">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                            <div className="flex items-center">
-
-
-                            </div>
-                            <div className="flex items-center">
-
-
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-4 space-y-6 md:col-span-3 ">
-                        <div className="mt-4 md:col-span-1 ">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="passportNumber"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Passport Number<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="passportNumber"
-                                    type="text"
-                                    name="passportNumber"
-                                    autoComplete="passportNumber"
-                                    value={field.value}
-                                    //pattern="^[a-zA-Z]+$"
-                                    placeholder="Passport Number"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="passportNumber"
-                                control={control}
-                                rules={{ required: true }}
-                              />
-                              {errors.passportNumber &&
-                                errors.passportNumber.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    Passport Number is required
-                                  </p>
-                                )}
-                            </div>
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="passportExpiryDate"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Passport Expiry Date<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="passportExpiryDate"
-                                    type="date"
-                                    min={new Date().toISOString().split("T")[0]}
-                                    name="passportExpiryDate"
-                                    //pattern="^[a-zA-Z]+$"
-                                    autoComplete="passportExpiryDate"
-                                    value={field.value}
-                                    placeholder="Passport Expiry Date"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="passportExpiryDate"
-                                control={control}
-                                rules={{ required: true }}
-                              />
-                              {errors.passportExpiryDate &&
-                                errors.passportExpiryDate.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    Passport Expiry Date is required
-                                  </p>
-                                )}
-                            </div>
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="addressAsPerPassportNumber"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Address as per Passport<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="addressAsPerPassportNumber"
-                                    type="text"
-                                    name="addressAsPerPassportNumber"
-                                    //pattern="^[0-9]+$"
-                                    autoComplete="addressAsPerPassportNumber"
-                                    value={field.value}
-                                    placeholder="Address as per Passport"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="addressAsPerPassportNumber"
-                                control={control}
-                                rules={{ required: true }}
-                              />
-                              {errors.addressAsPerPassportNumber &&
-                                errors.addressAsPerPassportNumber.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    Address As Per Passport Number is required
-                                  </p>
-                                )}
-                            </div>
-                            <div>
-                              <div className="">
-                                <div className="md:grid md:grid-cols-3 md:gap-6">
-                                  <div className="mt-6 space-y-6 md:col-span-3 ">
-                                    <div className="md:col-span-1 ">
-                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                                        <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
-                                          <label
-                                            htmlFor="customerTypeDocumentName"
-                                            className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                          >
-                                            Document Name
-                                          </label>
-                                          <div>
-                                            {docsUrlForInternationalCustomerType?.[0]?.url ? (
-                                              <div className="flex">
-                                                <div className="flex mt-4">
-                                                  <PaperClipIcon
-                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                    aria-hidden="true"
-                                                  />
-                                                  <a
-                                                    href={
-                                                      docsUrlForInternationalCustomerType?.[0]?.url
-                                                    }
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                  >
-                                                    {docsUrlForInternationalCustomerType?.[0]?.name}
-                                                  </a>
-                                                </div>
-                                                <div className="ml-8 mt-1">
-                                                  <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    strokeWidth="1.5"
-                                                    stroke="currentColor"
-                                                    className="mt-3 w-6 h-6 cursor-pointer"
-                                                    onClick={() =>
-                                                      deleteDocForInternationalCustomerType(docsUrlForInternationalCustomerType)
-                                                    }
-                                                  >
-                                                    <path
-                                                      strokeLinecap="round"
-                                                      strokeLinejoin="round"
-                                                      d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                                    />
-                                                  </svg>
-                                                </div>
-                                              </div>
-                                            ) : null}
-                                          </div>
-                                        </div>
-                                        <div className="col-span-6 sm:col-span-3">
-                                          {
-                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                              <svg
-                                                className=" h-6"
-                                                fill="currentColor"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                              >
-                                                <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                              </svg>
-                                              <span className="pl-2 text-xs">Add Documents for International Customer</span>
-
-
-
-
-                                              <input
-                                                type="file"
-                                                className="hidden"
-                                                onChange={(e) => uploadDocumentsForInternationalCustomerType(e)}
-                                              />
-                                            </label>
-                                          }
-                                        </div>
-                                        {loading ? (
-                                          <div className="mb-8 ml-4">
-                                            <Loader />
-                                          </div>
-                                        ) : null}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                    : null
-                  }
-                  {isCustomerMlc ?
-                    <>
-                      <div className="mt-5 space-y-6 md:col-span-3 ">
-                        <div className="mt-5 mb-3 md:col-span-1 ">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="accompaniedBy"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Accompanied By
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="accompaniedBy"
-                                    type="text"
-                                    name="accompaniedBy"
-                                    autoComplete="accompaniedBy"
-                                    pattern="^[a-zA-Z]+$"
-                                    value={field.value}
-                                    placeholder="Accompanied By"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="accompaniedBy"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                            </div>
-
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="policeBatchNumber"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Police batch number
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="policeBatchNumber"
-                                    type="text"
-                                    name="policeBatchNumber"
-                                    //pattern="^[a-zA-Z]+$"
-                                    value={field.value}
-                                    autoComplete="policeBatchNumber"
-                                    placeholder="Police batch number"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="policeBatchNumber"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                            </div>
-                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                              <label
-                                htmlFor="additionalIformation"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Additional Information
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    id="additionalIformation"
-                                    type="text"
-                                    name="additionalIformation"
-                                    //pattern="^[a-zA-Z]+$"
-                                    value={field.value}
-                                    autoComplete="additionalIformation"
-                                    placeholder="Additional Information"
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="additionalIformation"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div className="md:grid md:grid-cols-3 md:gap-6">
-                          <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                            <div className="mt-5 md:col-span-1 md:mt-0">
-                              <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
-                                  <label
-                                    htmlFor="customerTypeDocumentName"
-                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                  >
-                                    Document Name
-                                  </label>
-                                  <div>
-                                    {docsUrlForMlcCustomerType?.[0]?.url ? (
-                                      <div className="flex">
-                                        <div className="flex mt-4">
-                                          <PaperClipIcon
-                                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                            aria-hidden="true"
-                                          />
-                                          <a
-                                            href={
-                                              docsUrlForMlcCustomerType?.[0]?.url
-                                            }
-                                            target="_blank"
-                                            rel="noreferrer"
-                                          >
-                                            {docsUrlForMlcCustomerType?.[0]?.name}
-                                          </a>
-                                        </div>
-                                        <div className="ml-8 mt-1">
-                                          <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth="1.5"
-                                            stroke="currentColor"
-                                            className="mt-3 w-6 h-6 cursor-pointer"
-                                            onClick={() =>
-                                              deleteDocForMlcCustomerType(docsUrlForMlcCustomerType)
-                                            }
-                                          >
-                                            <path
-                                              strokeLinecap="round"
-                                              strokeLinejoin="round"
-                                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                            />
-                                          </svg>
-                                        </div>
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                </div>
-                                <div className=" col-span-6 sm:col-span-3">
-                                  {
-                                    <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                      <svg
-                                        className=" h-6"
-                                        fill="currentColor"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 20 20"
-                                      >
-                                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                      </svg>
-                                      <span className="pl-2 pt-1 text-xs">Add Documents for MLC Customer</span>
-
-
-
-
-                                      <input
-                                        type="file"
-                                        className="hidden"
-                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
-                                      />
-                                    </label>
-                                  }
-                                </div>
-                                {loading ? (
-                                  <div className="mb-8 ml-4">
-                                    <Loader />
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </> : null
-                  }
-                  {isCustomerVip ?
-                    <div className="md:grid md:grid-cols-3 md:gap-6">
-                      <div className="mt-8 space-y-6 md:col-span-3">
-                        <div className=" md:col-span-1">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                            <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
-                              <label
-                                htmlFor="customerTypeDocumentName"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Document Name
-                              </label>
-                              <div>
-                                {docsUrlForVipCustomerType?.[0]?.url ? (
-                                  <div className="flex">
-                                    <div className="flex mt-4">
-                                      <PaperClipIcon
-                                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                        aria-hidden="true"
-                                      />
-                                      <a
-                                        href={
-                                          docsUrlForVipCustomerType?.[0]?.url
-                                        }
-                                        target="_blank"
-                                        rel="noreferrer"
-                                      >
-                                        {docsUrlForVipCustomerType?.[0]?.name}
-                                      </a>
-                                    </div>
-                                    <div className="ml-8 mt-1">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth="1.5"
-                                        stroke="currentColor"
-                                        className="mt-3 w-6 h-6 cursor-pointer"
-                                        onClick={() =>
-                                          deleteDocForVipCustomerType(docsUrlForVipCustomerType)
-                                        }
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                        />
-                                      </svg>
-                                    </div>
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
-                            <div className=" col-span-6 sm:col-span-3">
-                              {
-                                <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                  <svg
-                                    className=" h-6"
-                                    fill="currentColor"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                  </svg>
-                                  <span className="pl-2 pt-1 text-xs">Add Documents for VIP Customer</span>
-
-
-
-
-                                  <input
-                                    type="file"
-                                    className="hidden"
-                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
-                                  />
-                                </label>
-                              }
-                            </div>
-                            {loading ? (
-                              <div className="mb-8 ml-4">
-                                <Loader />
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    : null}
-                </div>
-              </div>
-
-            </div>
-          </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  PERSONAL DETAILS
-                </h3>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="MaritalStatus"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Marital Status
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="MaritalStatus"
-                            name="MaritalStatus"
-                            autoComplete="MaritalStatus"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden >SELECT</option>
-                            <option value="Not applicable">
-                              Not applicable
-                            </option>
-                            <option value="Married">Married</option>
-                            <option value="Unmarried">Unmarried</option>
-                            <option value="Spouse Expired">
-                              Spouse Expired
-                            </option>
-                            <option value="Divorced">Divorced</option>
-                          </select>
-                        )}
-                        name="MaritalStatus"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="occupation"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Occupation
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="occupation"
-                            name="occupation"
-                            autoComplete="occupation"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden >SELECT</option>
-                            <option value="Clerical/Shop Owner">
-                              Clerical/Shop Owner
-                            </option>
-                            <option value="Semi Professional">
-                              Semi Professional
-                            </option>
-                            <option value="Skilled Worker">
-                              Skilled Worker
-                            </option>
-                            <option value="Semi-Skilled Worker">
-                              Semi-Skilled Worker
-                            </option>
-                            <option value="Professional (white collar)">
-                              Professional (white collar)
-                            </option>
-                            <option value="Unskilled Worker">
-                              Unskilled Worker
-                            </option>
-                            <option value="Unemployed">Unemployed</option>
-                          </select>
-                        )}
-                        name="occupation"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="incomeGroup"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Income Group
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="incomeGroup"
-                            name="incomeGroup"
-                            autoComplete="incomeGroup"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden >SELECT</option>
-                            <option value="HIGH">HIGH</option>
-                            <option value="MIDDLE">MIDDLE</option>
-                            <option value="LOW">LOW</option>
-                            <option value="BPL">BPL</option>
-                          </select>
-                        )}
-                        name="incomeGroup"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="education"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Education
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="education"
-                            name="education"
-                            autoComplete="education"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden >SELECT</option>
-                            <option value="Graduate/Post Graduate">
-                              Graduate/Post Graduate
-                            </option>
-                            <option value="High School Certificate">
-                              High School Certificate
-                            </option>
-                            <option value="Intermediate or Post high School Diploma">
-                              Intermediate or Post high School Diploma
-                            </option>
-                            <option value="Middle School Certificate">
-                              Middle School Certificate
-                            </option>
-                            <option value="Professional Degree">
-                              Professional Degree
-                            </option>
-                            <option value="Primary School Certificate">
-                              Primary School Certificate
-                            </option>
-                          </select>
-                        )}
-                        name="education"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="bloodGroup"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Blood Group
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="bloodGroup"
-                            name="bloodGroup"
-                            autoComplete="bloodGroup"
-                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          >
-                            <option hidden >SELECT</option>
-                            <option value="Unknown">Unknown</option>
-                            <option value="A+">A+</option>
-                            <option value="A">A</option>
-                            <option value="B+">B+</option>
-                            <option value="B">B-</option>
-                            <option value="AB+">AB+</option>
-                            <option value="AB">AB-</option>
-                            <option value="O+">O+</option>
-                            <option value="O">O-</option>
-                          </select>
-                        )}
-                        name="bloodGroup"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  RELATIONAL DETAILS
-                </h3>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Next To Kin Name
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="nextToKinName"
-                            type="text"
-                            name="nextToKinName"
-                            autoComplete="nextToKinName"
-                            pattern="^[a-zA-Z]+$"
-                            placeholder="Kin Name"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="nextToKinName"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinRelation"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Next To Kin Relation
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="nextToKinRelation"
-                            type="text"
-                            name="nextToKinRelation"
-                            pattern="^[a-zA-Z]+$"
-                            autoComplete="nextToKinRelation"
-                            placeholder="Kin Relation"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="nextToKinRelation"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinPhoneNo"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Next To Kin Phone No
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="nextToKinPhoneNo"
-                            type="text"
-                            name="nextToKinPhoneNo"
-                            pattern="^[0-9]+$"
-                            autoComplete="nextToKinPhoneNo"
-                            placeholder="Kin Phone No"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="nextToKinPhoneNo"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="nextToKinAddress"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Next To Kin Address
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="nextToKinAddress"
-                            type="text"
-                            name="nextToKinAddress"
-                            autoComplete="nextToKinAddress"
-                            placeholder="Kin Address"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="nextToKinAddress"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mothersName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Mother's Maiden Name
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="mothersName"
-                            type="text"
-                            name="mothersName"
-                            placeholder="Mother's Maiden Name"
-                            // pattern="^[a-zA-Z]+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="mothersName"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
                   </div>
                 </div>
               </div>
@@ -6116,6 +5079,1170 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  IDENTIFICATION DETAILS
+                </h3>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="addressProof"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Address Proof
+                        <span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="AddressProof"
+                            name="AddressProof"
+                            autoComplete="AddressProof"
+                            placeholder="Address Proof"
+                            onChangeCapture={(e) => addressValidation(e)}
+                            className="block w-full border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden>SELECT</option>
+                            <option value="No ID Proof Available">
+                              No ID Proof Available
+                            </option>
+                            <option value="Aadhar Number">Aadhar Number</option>
+                            <option value="Driving License">
+                              Driving License
+                            </option>
+                            <option value="Pan Card">Pan Card</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Ration Card">Ration Card</option>
+                            <option value="Voter ID">Voter ID</option>
+                          </select>
+                        )}
+                        name="addressProof"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.addressProof &&
+                        errors.addressProof.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Address Proof is required
+                          </p>
+                        )}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="mobileNumber"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Identification Number
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="IdentificationNumber"
+                            id="IdentificationNumber"
+                            placeholder="Identification Number"
+                            onChangeCapture={(e) => addressCheck(e)}
+                            autoComplete="IdentificationNumber"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="IdentificationNumber"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {addressValue == "Aadhar Number" ? (
+                        <div>
+                          <div className="text-slate-400 text-sm text-right">
+                            {aadharProofValidation}
+                          </div>
+                          <div
+                            className={
+                              aadharValidationMessage == "Valid Aadhar Number"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {aadharValidationMessage}
+                          </div>
+                        </div>
+                      ) : null}
+                      {addressValue == "Driving License" ? (
+                        <div>
+                          <div className="pt-3 text-slate-400 text-sm text-right">
+                            {drivingLicense}
+                          </div>
+                          <div
+                            className={
+                              dLValidationMessage ==
+                                "Valid Driving Licence Formate"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {dLValidationMessage}
+                          </div>
+                        </div>
+                      ) : null}
+                      {addressValue == "Pan Card" ? (
+                        <div>
+                          <div className="pt-3 text-slate-400 text-sm text-right">
+                            {panCardValidation}
+                          </div>
+                          <div
+                            className={
+                              panCardValidationMessage ==
+                                "Valid Pan Card Formate"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {panCardValidationMessage}
+                          </div>
+                        </div>
+                      ) : null}
+                      {addressValue == "Passport" ? (
+                        <div>
+                          <div className="pt-3 text-slate-400 text-sm text-right">
+                            {passportValidation}
+                          </div>
+                          <div
+                            className={
+                              passportValidationMessage ==
+                                "Valid Passport Format"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {passportValidationMessage}
+                          </div>
+                        </div>
+                      ) : null}
+                      {addressValue == "Ration Card" ? (
+                        <div>
+                          <div className="pt-3 text-slate-400 text-sm text-right">
+                            {rationCardValidation}
+                          </div>
+                          <div
+                            className={
+                              rationCardMessage == "Valid Ration Card Format"
+                                ? "text-green-600 text-sm text"
+                                : "text-red-400 text-sm text"
+                            }
+                          >
+                            {rationCardMessage}
+                          </div>
+                        </div>
+                      ) : null}
+                      {addressValue == "Voter ID" ? (
+                        <div>
+                          <div className="pt-3 text-slate-400 text-sm text-right">
+                            {voterIdValidation}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
+                  TYPE OF CUSTOMER
+                </h3>
+              </div>
+              <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
+                <div className="mb-2 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="domestic"
+                            name="domestic"
+                            type="radio"
+                            onClick={(e: any) => setDomesticCustomerFun(e)}
+                            value={field.value}
+                            checked={isCustomerDomestic}
+                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="domestic"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {console.log(isCustomerDomestic, 'isCustomerDomestic')}
+                      {errors.domestic &&
+                        errors.domestic.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="domestic" className="ml-4 block text-sm font-medium text-gray-700">
+                        Domestic
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="internationalCustomer"
+                            name="internationalCustomer"
+                            type="radio"
+                            onClick={(e) => customerIsInterational(e)}
+                            value={field.value}
+                            checked={isCustomerInternational}
+                            className="pb-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+
+                        )}
+                        name="internationalCustomer"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.internationalCustomer &&
+                        errors.internationalCustomer.type === "required" && (
+                          <p role="alert" className="text-red-500 text-sm pt-3">
+                            Type of Customer is required
+                          </p>
+                        )}
+                      <label htmlFor="internationalCustomer" className="ml-4 block text-sm font-medium text-gray-700">
+                        International/NRI
+                      </label>
+                    </div>
+                    <div className="flex pl-32 items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="mlc"
+                            type="checkBox"
+                            name="mlc"
+                            onClick={customerIsMlc}
+                            autoComplete="mlc"
+                            checked={isCustomerMlc}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="MLC"
+                            className="cursor-pointer h-3 w-3"
+                          />
+                        )}
+                        name="mlc"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      <label
+                        htmlFor="mlc"
+                        className="ml-2 left-2 inline-block bg-white text-sm font-medium text-gray-900"
+                      >
+                        MLC
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="vip"
+                            type="checkBox"
+                            name="vip"
+                            autoComplete="vip"
+                            onClick={VipCustomer}
+                            checked={isCustomerVip}
+                            //pattern="^[a-zA-Z]+$"
+                            placeholder="vip"
+                            className="h-3 ml-24 w-3"
+                          />
+                        )}
+                        name="vip"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      <label
+                        htmlFor="vip"
+                        className="ml-2 left-2 inline-block bg-white text-sm font-medium text-gray-900"
+                      >
+                        VIP
+                      </label>
+                    </div>
+                  </div>
+                  {isCustomerInternational ?
+                    <>
+                      <div className="mt-6 space-y-6 md:col-span-3 ">
+                        <div className="mt-6 ml-4 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="flex items-center">
+
+
+                            </div>
+                            <div className="flex items-center">
+
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 space-y-6 md:col-span-3 ">
+                        <div className="mt-4 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Number<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportNumber"
+                                    type="text"
+                                    name="passportNumber"
+                                    autoComplete="passportNumber"
+                                    value={field.value}
+                                    //pattern="^[a-zA-Z]+$"
+                                    placeholder="Passport Number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportNumber"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.passportNumber &&
+                                errors.passportNumber.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Passport Number is required
+                                  </p>
+                                )}
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="passportExpiryDate"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Passport Expiry Date<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="passportExpiryDate"
+                                    type="date"
+                                    min={new Date().toISOString().split("T")[0]}
+                                    name="passportExpiryDate"
+                                    //pattern="^[a-zA-Z]+$"
+                                    autoComplete="passportExpiryDate"
+                                    value={field.value}
+                                    placeholder="Passport Expiry Date"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="passportExpiryDate"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.passportExpiryDate &&
+                                errors.passportExpiryDate.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Passport Expiry Date is required
+                                  </p>
+                                )}
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="addressAsPerPassportNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Address as per Passport<span className="text-red-700">*</span>
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="addressAsPerPassportNumber"
+                                    type="text"
+                                    name="addressAsPerPassportNumber"
+                                    //pattern="^[0-9]+$"
+                                    autoComplete="addressAsPerPassportNumber"
+                                    value={field.value}
+                                    placeholder="Address as per Passport"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="addressAsPerPassportNumber"
+                                control={control}
+                                rules={{ required: true }}
+                              />
+                              {errors.addressAsPerPassportNumber &&
+                                errors.addressAsPerPassportNumber.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Address As Per Passport Number is required
+                                  </p>
+                                )}
+                            </div>
+                            <div>
+                              <div className="">
+                                <div className="md:grid md:grid-cols-3 md:gap-6">
+                                  <div className="mt-6 space-y-6 md:col-span-3 ">
+                                    <div className="md:col-span-1 ">
+                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                        <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                                          <label
+                                            htmlFor="customerTypeDocumentName"
+                                            className="absolute top-4 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                          >
+                                            Document Name
+                                          </label>
+                                          <div>
+                                            {docsUrlForInternationalCustomerType?.[0]?.url ? (
+                                              <div className="flex">
+                                                <div className="flex mt-4">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a
+                                                    href={
+                                                      docsUrlForInternationalCustomerType?.[0]?.url
+                                                    }
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                  >
+                                                    {docsUrlForInternationalCustomerType?.[0]?.name}
+                                                  </a>
+                                                </div>
+                                                <div className="ml-8 mt-1">
+                                                  <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth="1.5"
+                                                    stroke="currentColor"
+                                                    className="mt-3 w-6 h-6 cursor-pointer"
+                                                    onClick={() =>
+                                                      deleteDocForInternationalCustomerType(docsUrlForInternationalCustomerType)
+                                                    }
+                                                  >
+                                                    <path
+                                                      strokeLinecap="round"
+                                                      strokeLinejoin="round"
+                                                      d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                                    />
+                                                  </svg>
+                                                </div>
+                                              </div>
+                                            ) : null}
+                                          </div>
+                                        </div>
+                                        <div className="col-span-6 sm:col-span-3">
+                                          {
+                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                              <svg
+                                                className=" h-6"
+                                                fill="currentColor"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 20 20"
+                                              >
+                                                <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                              </svg>
+                                              <span className="pl-2 text-xs">Add Documents for International Customer</span>
+
+
+
+
+                                              <input
+                                                type="file"
+                                                className="hidden"
+                                                onChange={(e) => uploadDocumentsForInternationalCustomerType(e)}
+                                              />
+                                            </label>
+                                          }
+                                        </div>
+                                        {loading ? (
+                                          <div className="mb-8 ml-4">
+                                            <Loader />
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                    : null
+                  }
+                  {isCustomerMlc ?
+                    <>
+                      <div className="mt-5 space-y-6 md:col-span-3 ">
+                        <div className="mt-5 mb-3 md:col-span-1 ">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="accompaniedBy"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Accompanied By
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="accompaniedBy"
+                                    type="text"
+                                    name="accompaniedBy"
+                                    autoComplete="accompaniedBy"
+                                    pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    placeholder="Accompanied By"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="accompaniedBy"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="policeBatchNumber"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Police batch number
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="policeBatchNumber"
+                                    type="text"
+                                    name="policeBatchNumber"
+                                    //pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    autoComplete="policeBatchNumber"
+                                    placeholder="Police batch number"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="policeBatchNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                            <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                              <label
+                                htmlFor="additionalIformation"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Additional Information
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    id="additionalIformation"
+                                    type="text"
+                                    name="additionalIformation"
+                                    //pattern="^[a-zA-Z]+$"
+                                    value={field.value}
+                                    autoComplete="additionalIformation"
+                                    placeholder="Additional Information"
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="additionalIformation"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="md:grid md:grid-cols-3 md:gap-6">
+                          <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                            <div className="mt-5 md:col-span-1 md:mt-0">
+                              <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                                  <label
+                                    htmlFor="customerTypeDocumentName"
+                                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                  >
+                                    Document Name
+                                  </label>
+                                  <div>
+                                    {docsUrlForMlcCustomerType?.[0]?.url ? (
+                                      <div className="flex">
+                                        <div className="flex mt-4">
+                                          <PaperClipIcon
+                                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                            aria-hidden="true"
+                                          />
+                                          <a
+                                            href={
+                                              docsUrlForMlcCustomerType?.[0]?.url
+                                            }
+                                            target="_blank"
+                                            rel="noreferrer"
+                                          >
+                                            {docsUrlForMlcCustomerType?.[0]?.name}
+                                          </a>
+                                        </div>
+                                        <div className="ml-8 mt-1">
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth="1.5"
+                                            stroke="currentColor"
+                                            className="mt-3 w-6 h-6 cursor-pointer"
+                                            onClick={() =>
+                                              deleteDocForMlcCustomerType(docsUrlForMlcCustomerType)
+                                            }
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                            />
+                                          </svg>
+                                        </div>
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div className=" col-span-6 sm:col-span-3">
+                                  {
+                                    <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                      <svg
+                                        className=" h-6"
+                                        fill="currentColor"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                      </svg>
+                                      <span className="pl-2 pt-1 text-xs">Add Documents for MLC Customer</span>
+
+
+
+
+                                      <input
+                                        type="file"
+                                        className="hidden"
+                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
+                                      />
+                                    </label>
+                                  }
+                                </div>
+                                {loading ? (
+                                  <div className="mb-8 ml-4">
+                                    <Loader />
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </> : null
+                  }
+                  {isCustomerVip ?
+                    <div className="md:grid md:grid-cols-3 md:gap-6">
+                      <div className="mt-8 space-y-6 md:col-span-3">
+                        <div className=" md:col-span-1">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                            <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                              <label
+                                htmlFor="customerTypeDocumentName"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Document Name
+                              </label>
+                              <div>
+                                {docsUrlForVipCustomerType?.[0]?.url ? (
+                                  <div className="flex">
+                                    <div className="flex mt-4">
+                                      <PaperClipIcon
+                                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                        aria-hidden="true"
+                                      />
+                                      <a
+                                        href={
+                                          docsUrlForVipCustomerType?.[0]?.url
+                                        }
+                                        target="_blank"
+                                        rel="noreferrer"
+                                      >
+                                        {docsUrlForVipCustomerType?.[0]?.name}
+                                      </a>
+                                    </div>
+                                    <div className="ml-8 mt-1">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth="1.5"
+                                        stroke="currentColor"
+                                        className="mt-3 w-6 h-6 cursor-pointer"
+                                        onClick={() =>
+                                          deleteDocForVipCustomerType(docsUrlForVipCustomerType)
+                                        }
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                        />
+                                      </svg>
+                                    </div>
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                            <div className=" col-span-6 sm:col-span-3">
+                              {
+                                <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                  <svg
+                                    className=" h-6"
+                                    fill="currentColor"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                  </svg>
+                                  <span className="pl-2 pt-1 text-xs">Add Documents for VIP Customer</span>
+
+
+
+
+                                  <input
+                                    type="file"
+                                    className="hidden"
+                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
+                                  />
+                                </label>
+                              }
+                            </div>
+                            {loading ? (
+                              <div className="mb-8 ml-4">
+                                <Loader />
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    : null}
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  PERSONAL DETAILS
+                </h3>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="MaritalStatus"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Marital Status
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="MaritalStatus"
+                            name="MaritalStatus"
+                            autoComplete="MaritalStatus"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Not applicable">
+                              Not applicable
+                            </option>
+                            <option value="Married">Married</option>
+                            <option value="Unmarried">Unmarried</option>
+                            <option value="Spouse Expired">
+                              Spouse Expired
+                            </option>
+                            <option value="Divorced">Divorced</option>
+                          </select>
+                        )}
+                        name="MaritalStatus"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="occupation"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Occupation
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="occupation"
+                            name="occupation"
+                            autoComplete="occupation"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Clerical/Shop Owner">
+                              Clerical/Shop Owner
+                            </option>
+                            <option value="Semi Professional">
+                              Semi Professional
+                            </option>
+                            <option value="Skilled Worker">
+                              Skilled Worker
+                            </option>
+                            <option value="Semi-Skilled Worker">
+                              Semi-Skilled Worker
+                            </option>
+                            <option value="Professional (white collar)">
+                              Professional (white collar)
+                            </option>
+                            <option value="Unskilled Worker">
+                              Unskilled Worker
+                            </option>
+                            <option value="Unemployed">Unemployed</option>
+                          </select>
+                        )}
+                        name="occupation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="incomeGroup"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Income Group
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="incomeGroup"
+                            name="incomeGroup"
+                            autoComplete="incomeGroup"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MIDDLE">MIDDLE</option>
+                            <option value="LOW">LOW</option>
+                            <option value="BPL">BPL</option>
+                          </select>
+                        )}
+                        name="incomeGroup"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="education"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Education
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="education"
+                            name="education"
+                            autoComplete="education"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Graduate/Post Graduate">
+                              Graduate/Post Graduate
+                            </option>
+                            <option value="High School Certificate">
+                              High School Certificate
+                            </option>
+                            <option value="Intermediate or Post high School Diploma">
+                              Intermediate or Post high School Diploma
+                            </option>
+                            <option value="Middle School Certificate">
+                              Middle School Certificate
+                            </option>
+                            <option value="Professional Degree">
+                              Professional Degree
+                            </option>
+                            <option value="Primary School Certificate">
+                              Primary School Certificate
+                            </option>
+                          </select>
+                        )}
+                        name="education"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="bloodGroup"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Blood Group<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="bloodGroup"
+                            name="bloodGroup"
+                            autoComplete="bloodGroup"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Unknown">Unknown</option>
+                            <option value="A+">A+</option>
+                            <option value="A">A</option>
+                            <option value="B+">B+</option>
+                            <option value="B">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O">O-</option>
+                          </select>
+                        )}
+                        name="bloodGroup"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.bloodGroup &&
+                          errors.bloodGroup.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
+                              Blood Group is required
+                            </p>
+                          )}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="WorkSector"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Work Sector
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="WorkSector"
+                            name="WorkSector"
+                            autoComplete="WorkSector"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Not applicable">
+                              Not applicable
+                            </option>
+                            <option value="Government">Government</option>
+                            <option value="Health and medicine">Health and medicine</option>
+                            <option value="Architecture and engineering">Architecture and engineering</option>
+                            <option value="Arts, culture and entertainment">Arts, culture and entertainment</option>
+                            <option value=" Business, management and administration">
+                            Business, management and administration
+                            </option>
+                            <option value="Law and public policy">Law and public policy</option>
+                            <option value=" Farming, fishing and forestry"> Farming, fishing and forestry</option>
+                            <option value="Sales">Sales</option>
+                          </select>
+                        )}
+                        name="WorkSector"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  RELATIONAL DETAILS
+                </h3>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Next To Kin Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinName"
+                            type="text"
+                            name="nextToKinName"
+                            autoComplete="nextToKinName"
+                            pattern="^[a-zA-Z]+$"
+                            placeholder="Kin Name"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinRelation"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Next To Kin Relation
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinRelation"
+                            type="text"
+                            name="nextToKinRelation"
+                            pattern="^[a-zA-Z]+$"
+                            autoComplete="nextToKinRelation"
+                            placeholder="Kin Relation"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinRelation"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinPhoneNo"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Next To Kin Phone No
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinPhoneNo"
+                            type="text"
+                            name="nextToKinPhoneNo"
+                            pattern="^[0-9]+$"
+                            autoComplete="nextToKinPhoneNo"
+                            placeholder="Kin Phone No"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinPhoneNo"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="nextToKinAddress"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Next To Kin Address
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="nextToKinAddress"
+                            type="text"
+                            name="nextToKinAddress"
+                            autoComplete="nextToKinAddress"
+                            placeholder="Kin Address"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="nextToKinAddress"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="mothersName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Mother's Maiden Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="mothersName"
+                            type="text"
+                            name="mothersName"
+                            placeholder="Mother's Maiden Name"
+                            // pattern="^[a-zA-Z]+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="mothersName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+       
 
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
@@ -6184,14 +6311,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
-                      {clearSponsorDetails ?
-                        <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+                    
+                        {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
                           onClick={() => RemoveSponsorDetails()}
                         >
                           Clear Sponsor
-                        </p>
-                        : null
-                      }
+                        </p> */}
                     </div>
 
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -6396,6 +6521,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             type="checkbox"
                             id="consent"
                             name="consent"
+                            // checked={consentAcceptCheck}
                           />
                         )}
                         name="consent"
