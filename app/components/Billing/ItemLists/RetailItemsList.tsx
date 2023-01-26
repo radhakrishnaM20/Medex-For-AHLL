@@ -239,33 +239,31 @@ const RetailItemsList = ({
 
 
     tableItemData?.forEach((items: any) => {
-      if (items.itemId === contest.itemId) {
+      if (items?.itemId === contest?.itemId) {
         if (
-          items.discountInfo.discountType == DiscountType.PERCENTAGE
+          items?.discountInfo?.discountType == DiscountType?.PERCENTAGE
         ) {
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-          items.price = items.quantity * items.unitPrice;
+          items.price = items?.quantity * items?.unitPrice;
           items.priceAfterDiscount =
-            items.unitPrice * items.quantity -
-            (items.unitPrice *
-              items.quantity *
-              items.discountInfo.discount) /
-              100;
-          
+            items?.unitPrice * items?.quantity -
+            (items?.unitPrice *
+              items?.quantity *
+              (items?.discountInfo?.discount?(items?.discountInfo?.discount/100):0)) 
         } else if (
-          items.discountInfo.discountType == DiscountType.RUPEE
+          items?.discountInfo?.discountType == DiscountType.RUPEE
         ) {
           items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-          items.price = items.quantity * items.unitPrice;
+          items.price = items?.quantity * items?.unitPrice;
          
           items.priceAfterDiscount =
             (items?.unitPrice -
-              items.discountInfo.discount) *
+              (items?.discountInfo?.discount?items?.discountInfo?.discount:0)) *
             items?.quantity;
         }else{
         items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-          items.price = items.quantity * items.unitPrice;
-          items.netValue = items.quantity * items.unitPrice;}
+          items.price = items?.quantity * items?.unitPrice;
+          items.netValue = items?.quantity * items?.unitPrice;}
           return items?.maxCustomPrice;
      
       }
