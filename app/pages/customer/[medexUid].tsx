@@ -278,12 +278,7 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-
-      if (flowName === MedexOrderType.CUSTOM) {
-        Router.push(
-          "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-        );
-      }
+      
     }
   };
 
@@ -305,7 +300,7 @@ export default function MedexUid() {
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPreferenceButtons(getScopes?.preferenceInfo.buttons);
-    // console.log(ButtonsFromPreference, `getScopesFromPreference`)
+    console.log(ButtonsFromPreference, `getScopesFromPreference`)
   };
 
   const getPatientActionsFromPreference = async () => {
@@ -931,6 +926,7 @@ export default function MedexUid() {
                 ? null
                 : preferenceButtons
                 ? preferenceButtons.map((butons: any, idx: any) => (
+                  butons === MedexOrderType?.CORPORATE_AGREEMENT  && Otype === MedexOrderType?.CORPORATE_AGREEMENT?
                     <button
                       key={idx}
                       // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
@@ -941,8 +937,18 @@ export default function MedexUid() {
                       className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       {medexOrderTypeDisplayName(butons)}
+                    </button>: <button
+                      key={idx}
+                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                      value={butons}
+                      onClick={(e) => {
+                        Placeorder(e.target);
+                      }}
+                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      {medexOrderTypeDisplayName(butons)}
                     </button>
-                  ))
+                  )) 
                 : null}
             </div>
           </div>
