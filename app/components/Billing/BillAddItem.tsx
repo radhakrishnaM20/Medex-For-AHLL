@@ -600,21 +600,7 @@ const BillAddItem = ({
                   : ""}
               </select>
             ) : null
-            //  <select
-            //       id="serviceType"
-            //       onChange={(e: any) => serviceGroupHandler(e)}
-            //       className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            //     >
-            //       <option selected defaultValue="" hidden>
-            //         Select Group
-            //       </option>
-            //       {serviceGroups1
-            //         ? //@ts-ignore
-            //         serviceGroups1?.map((res: any, idx: any) => {
-            //           return <option key={idx}>{res?.skuGroupName}</option>;
-            //         })
-            //         : ""}
-            //     </select>
+    
           }
 
           {serviceGroup && serviceGroup !== "Select All" ? (
@@ -638,28 +624,7 @@ const BillAddItem = ({
                   : ""}
               </select>
             ) : null
-          ) : (
-            //   <select
-            //   onChange={(e: any) => serviceSubGroupHandler(e)}
-            //   className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // >
-            //   <option value="" hidden>
-            //     Select Sub-Group
-            //   </option>
-            //   {console.log(serviceSubGroups1, "option call")}
-            //   {serviceSubGroups1
-            //     ? serviceSubGroups1.map((res: any, idx: any) => {
-            //       return (
-            //         <option key={idx} value={res?.skuSubGroupId}>
-            //           {res?.skuSubGroupName}
-            //         </option>
-            //       );
-            //     })
-            //     : ""}
-            // </select>
-
-            " "
-          )}
+          ) : (" ")}
 
           <div className="px-2">
             <button

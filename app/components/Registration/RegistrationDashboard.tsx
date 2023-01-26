@@ -151,6 +151,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
   const [newDateSelected, setNewDateSelected] = useState(false);
+  const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -223,7 +224,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       pincode: "",
     };
 
-    console.log(isConsentGiven,'isConsentGivenisConsentGiven')
+    console.log(isConsentGiven, 'isConsentGivenisConsentGiven')
 
     schemaGeneralDetails = {
       title: "",
@@ -650,7 +651,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
-     postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
@@ -943,7 +944,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
     setSalutionsTitles(getScopes?.preferenceInfo.salutations)
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS,`getScopes?`)
+    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes?`)
 
   };
 
@@ -1023,7 +1024,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // patient.appUserInfo.ageYear = ageFromDOB?.years;
 
     // setAgeDay(ageFromDOB?.years);
-    
+
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -1081,7 +1082,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      console.log(schemaData?.appUserInfo?.dob,'schemaData?.appUserInfo?.dob')
+      console.log(schemaData?.appUserInfo?.dob, 'schemaData?.appUserInfo?.dob')
       // setAgeDay(schemaData?.appUserInfo?.ageDay);      
       // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       // setAgeYear(schemaData?.appUserInfo?.ageYear);
@@ -2276,6 +2277,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       setNewDateSelected(true)
       CalculateDOB()
+      setAuthenticatedDOB(false)
+    }else{
+      setAuthenticatedDOB(true)
     }
 
     //}
@@ -2796,492 +2800,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                    {/* {router?.query?.prismUHId ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      });
-                                    field.onChange(
-                                      moment(e.target.value).unix()
-                                    );
-                                  }}
-
-                                  value={dateValue}
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-                    ) */}
-                    {/* : 
-                     (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            {console.log(dateValue,'date value')}
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                     
-                                      });
-                                    // field.onChange(
-                                    //   moment(e.target.value).unix()
-                                    // );
-                                  }}
-                                  
-                                  
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: false}}
-                            />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-                    )} */}
-                    {babyField
-                      // ? (
-                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //     <div className="grid grid-cols-3 gap-6">
-                      //       {/* age */}
-                      //       <div className="flex -ml-3">
-                      //         <div className="col-span-6 sm:col-span-6 w-28">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Year<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 // value={
-                      //                 //   ageYear >= 3 ? ageYear + " years" : 0
-                      //                 // }
-                      //                 value={ageYear}
-                      //               />
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Year is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-30">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Month<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-
-                      //                   id="age"
-                      //                   className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   // value={
-                      //                   //   ageYear > 3
-                      //                   //     ? 0
-                      //                   //     : ageMonth >= 3 && ageYear < 3
-                      //                   //       ? ageMonth + " months"
-                      //                   //       : 0
-                      //                   // }
-                      //                   value={ageMonth}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Month is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-24">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Day<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled
-                      //                   id="age"
-                      //                   className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   // value={
-                      //                   //   ageYear > 3
-                      //                   //     ? 0
-                      //                   //     : ageMonth >= 3 && ageYear < 3
-                      //                   //       ? ageDay - ageMonth * 30 + " days"
-                      //                   //       : ageDay > 0 && ageYear < 3
-                      //                   //         ? ageDay + "days"
-                      //                   //         : 0
-                      //                   // }
-                      //                   value={ageDay}
-                      //                   {...console.log(ageDay, "asdfghjkl")}
-
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Day is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //       </div>
-                      //     </div>
-                      //   </div>
-                      // ) 
-                      //     : 
-                      //     isThreeYearsOlder ? 
-                      //     <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //     <div className="grid grid-cols-3 gap-6">
-                      //       {/* age */}
-                      //       <div className="flex -ml-3">
-                      //         <div className="col-span-6 sm:col-span-6 w-28">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Year<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 //onChange={(e)=>setAgeToCalender(e)}
-                      //                 className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={ageYear}
-                      //               />
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Year is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-30">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Month<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled={disabled}
-                      //                   id="age"
-                      //                   className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   value={ageMonth}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {console.log(ageMonth,'getting age month')}
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Month is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-24">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Day<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled={disabled}
-                      //                   id="age"
-                      //                   className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   value={ageDay}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Day is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //       </div>
-                      //     </div>
-                      //   </div>:
-                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //   <div className="grid grid-cols-3 gap-6">
-                      //     {/* age */}
-                      //     <div className="flex -ml-3">
-                      //       <div className="col-span-6 sm:col-span-6 w-28">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Year<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <input
-                      //               {...field}
-                      //               type="text"
-                      //               name="age"
-                      //               disabled={disabled}
-                      //               id="age"
-                      //               //onChange={(e)=>setAgeToCalender(e)}
-                      //               className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //               value={
-                      //                 ageYear >= 3 ? ageYear  : " "
-                      //               }
-                      //               //value={ageYear}
-                      //             />
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Year is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="col-span-6 sm:col-span-6 w-30">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Month<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={
-                      //                   ageYear > 3
-                      //                     ? ageMonth
-                      //                     : ageMonth >= 3 && ageYear < 3
-                      //                       ? ageMonth 
-                      //                       : " "
-                      //                 }
-                      //                // value={ageMonth}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //           {console.log(ageMonth,ageYear,'getting age month')}
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Month is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="col-span-6 sm:col-span-6 w-24">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Day<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={
-                      //                   ageYear > 3
-                      //                     ? ageDay
-                      //                     : ageMonth >= 3 && ageYear < 3
-                      //                       ? ageDay - ageMonth * 30
-                      //                       : ageDay > 0 && ageYear < 3
-                      //                         ? ageDay
-                      //                         : " "
-                      //                 }
-                      //                 //value={ageDay}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Day is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //     </div>
-                      //   </div>
-                      // </div>
-                      //   }
-                    }
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
@@ -3299,7 +2817,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled}
+                                  disabled={disabled?disabled:true}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -3317,8 +2835,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   }}
 
                                   value={dateValue}
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3360,8 +2878,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   value={dateValue}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled}
-
+                                  disabled={disabled?disabled:true}
+                                
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     // CalculateDOB(e.target.value),
@@ -3379,8 +2897,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // field.value = { dateValue }
                                   }}
                                   // 
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3438,8 +2956,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                                     //  field.value = { dateValue }
                                   }}
-                                  onBlur={(e)=>e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''}
+                                  onBlur={(e) => e.target.value?.length >= 10 ? !ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                    setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''}
                                   //  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -3479,7 +2997,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     {...field}
                                     type="text"
-                                   
+
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in Years"
@@ -3638,7 +3156,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled}
+                                    disabled={disabled?disabled:true}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3684,7 +3202,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled?disabled:true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3734,7 +3252,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled}
+                                      disabled={disabled?disabled:true}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -5798,7 +5316,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           />
                         )}{" "}
                       </div>
-                      {addressChecked ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {addressChecked ? <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -5958,7 +5476,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                      </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      </div> : <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
