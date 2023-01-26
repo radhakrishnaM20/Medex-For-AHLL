@@ -24,6 +24,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
+import SearchCommandPalette from "../../components/Home/SearchCommandPalette"
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
 class TabNames {
@@ -114,6 +115,9 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState([]);
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
+  const [familyTag, setFamilyTag] = useState(false);
+  const [searchField, setSearchField] = useState(true);
+  const [show, setShow] = useState(false)
 
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
@@ -552,6 +556,12 @@ export default function MedexUid() {
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
+  function SearchModalViewHandler() {
+    setSearchField(!searchField);
+    setShow(true);
+    setFamilyTag(true)
+  }
+
   return (
     <div className="h-screen">
       <div className="bg-background h-full w-full">
@@ -627,6 +637,8 @@ export default function MedexUid() {
                             src="/customerType/arrogant.png"
                             alt="AHLL"
                           />
+                        <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">ARROGANT</div>
+
                         </div>
                       </div>
                     ) : null
@@ -770,6 +782,14 @@ export default function MedexUid() {
                           }
                           className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
+
+                          <SearchCommandPalette
+                            show={show}
+                            setShow={setShow}
+                            setSearchField={setSearchField}
+                            familyTag={setFamilyTag}
+                          />
+
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
