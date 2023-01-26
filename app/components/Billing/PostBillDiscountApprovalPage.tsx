@@ -16,6 +16,7 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
+  ApprovalStatus,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -70,6 +71,7 @@ const RetailBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [approvalLogId, setApprovalLogId] = useState<any>()
   const [allItemsFromRateCard,setAllItemsFromRateCard]=useState([])
   const [hideBillActions]=useState(true)
 
@@ -621,11 +623,19 @@ const RetailBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
+    getApprovalInfo()
   }, [loggedInUser?.decodedTokenInfo?.facility]);
   useEffect(() => {
     setMappedItems(apiSchemaData?.lineItems);
     setTableItemData(apiSchemaData?.lineItems);
   }, [apiSchemaData]);
+
+  const getApprovalInfo = async () => {
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app discounts")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
+}
 
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
@@ -685,16 +695,17 @@ const RetailBill = () => {
     );
   };
 
-  const approveDiscount = () => {
-    if(apiSchemaData.status===MedexOrderStatus.CLOSED ){
-      apiSchemaData.postBillDiscount.discountStatus = DiscountStatus.approved;
-      setApiSchemaData(apiSchemaData);
 
-      updateHandler();
-      Router.push({
-        pathname: "../billing/pendingPostBillDiscount",
-      });
-    }
+
+  const approveDiscount = () => {
+
+
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) =>{
+      console.log("discounts approval res rejected", res )
+    })
+  Router.push({
+    pathname: "../billing/pendingPostBillDiscount",
+  });
     
   };
 
@@ -705,30 +716,10 @@ const RetailBill = () => {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
-    console.log(rejectReason, "reject reason in reject disocunt");
-    // apiSchemaData.discountInfo.discount = 0;
-    apiSchemaData.postBillDiscount.discountStatus = DiscountStatus.rejected;
-    apiSchemaData.postBillDiscount.discountRejectReason = rejectReason;
-    // apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
-    // apiSchemaData?.lineItems?.map((item: any) => {
-    //   (item.priceAfterDiscount = item?.price),
-    //     (item.totalAfterDiscount = item?.netValue),
-    //     (item.taxAfterDiscount = item?.taxAmount),
-    //     (item.discountInfo.discount = 0);
-    // });
-    // allItemsFromRateCard?.map((rateCardItems)=>{
-    //   apiSchemaData?.lineItems?.map((lineitems:any)=>{
-    //     if(rateCardItems?.skuId==lineitems?.itemId){
-    //       lineitems.discountInfo.discountPercent=rateCardItems?.discountPercent
-    //       lineitems.priceAfterDiscount=  (rateCardItems?.skuPrice * rateCardItems?.skuQuantity - (rateCardItems?.skuPrice * rateCardItems?.skuQuantity * rateCardItems?.discountPercent) / 100) 
-    //       lineitems.taxAfterDiscount = lineitems.taxAmount - (lineitems.taxAmount*rateCardItems?.discountPercent/100)
-    //       lineitems.totalAfterDiscount=lineitems.priceAfterDiscount+lineitems.taxAfterDiscount
-    //     }
-    //   })
-    // })
-    // console.log(apiSchemaData.lineItems,'passing line items to reject')
-    setApiSchemaData(apiSchemaData);
-    updateHandler();
+    
+    ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+      console.log("discounts approval res rejected", res )
+    })
     Router.push({
       pathname: "../billing/pendingDiscountOrders",
     });
