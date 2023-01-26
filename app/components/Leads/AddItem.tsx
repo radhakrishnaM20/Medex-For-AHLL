@@ -7,6 +7,12 @@ import { PREFERENCE_TYPES } from '../../constants';
 import iamService from "../../services/iam.service";
 import ratecardService from '../../services/ratecards.service';
 import Fuse from "fuse.js";
+import InfiniteScroll from "react-infinite-scroll-component";
+import { MedexOrderType } from "../../models/MedexOrder";
+import { debounceTime, filter, retry, Subject } from "rxjs";
+import Loader from "../Billing/Loader";
+import skuservice from "../../services/sku.service"
+
 // import dayjs, { Dayjs } from 'dayjs';
 // import TextField from '@mui/material/TextField';
 // import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -14,19 +20,42 @@ import Fuse from "fuse.js";
 // import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { dateHandlerfunction, dateNewr } from '../Billing/ReUsableFunctions';
 import moment from 'moment';
+import { it } from 'date-fns/locale';
+import leadsService from '../../services/lead.service';
+
+export class SearchItemFrom {
+    static SKU = "sku";
+    static RATE_CARD = "ratecard";
+}
+
 
 function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
 
-const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTime }: any) => {
+
+const AddItem = ({ patientDetails,searchItemFrom,
+    setPreferedTime,  
+    onItemSelected }: any) => {
     // const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
     const [filterFacilities, setFilterFacilities] = useState([])
     const [facility, setFacility] = useState("")
-    const [skuData, setSkuData] = useState([])
-    const [filterData, setFilterData] = useState([])
+    const [skuData, setSkuData] = useState<any>([])
+    const [lastId, setLastId] = useState({ lastIndex: 0 });
+    const [tempId, setTempId] = useState({ tempIndex: 0 });
+    const [limit, setLimit] = useState(8);
+    const [filterData, setFilterData] = useState<any>([])
+    const [getRateCardIds, setRateCardIds] = useState([]);
+    const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
+    const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
+    const [viewAllItems, setViewAllItems] = useState<any[]>([]);
+    const [searchKey, setSearchKey] = useState("");
+    const [loading, setLoading] = useState(false);
+    // const [ onItemSelected, setOnItemSelected] = useState("")
+
+
     const facilitiesList = async () => {
         const list = await iamService.getFacilities()
         setAvailableFacilities(list?.data?.facilities)
@@ -34,15 +63,63 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
 
     }
 
+    // useEffect(() => {
+    //     setFilterData([]);
+    //   }, [searchKey]);
+    //   console.log(filterData, "sub filter data");
+
     const searchItems = async (e: any) => {
-        const usingFuse = new Fuse(filterData, {
+        setFilterData([]);
+          if (searchKey.length) {
+            
+            // const tempItems = filterData.map((item: any) => {
+            //   if (item?.skus == sku) {
+            //     return item;
+            //   }
+            // });
+        //     const usingFuse = new Fuse(filterData, {
+        //       keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+        //       includeScore: false,
+        //     });
+        //     const result: any = usingFuse.search(e).map((search) => search.item);
+    
+        //     setFilterData(result);
+        //     return;
+        //   }
+    
+        
+    
+          const usingFuse = new Fuse(filterData, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
-        });
-        const result: any = usingFuse.search(e).map((search) => search.item);
+          });
+          const result: any = await usingFuse
+            .search(e)
+            .map((search) => search.item);
+    
+          setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
+          console.log(result, "result from fuse");
+        } else {
+          setFilterData(filterData);
+        }
+           
+      };
+    // const searchItems = async (e: any) => {
+    //     const usingFuse = new Fuse(filterData, {
+    //         keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+    //         includeScore: false,
+    //     });
+    //     console.log("usingFuse", usingFuse)
+    //     const result: any = usingFuse.search(e).map((search) => search.item);
+    //     console.log("result", result)
+    //     setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
+    //     return;
+    // };
 
-        setSkuData(result);
-    };
+
+ 
+
+
     const faciitySearch = (e: any) => {
         const usingFuse = new Fuse(filterFacilities, {
             keys: ["facilityName"],
@@ -55,8 +132,8 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
     }
 
     const facilityHandler = async (data: any) => {
-        if(!patientDetails?.leadId){
-            setTableItemData([])
+        if (!patientDetails?.leadId) {
+            // setTableItemData([])
 
         }
         setFacility(data)
@@ -68,10 +145,70 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
-        console.log(collectRateCardId, rateCards, `rateCards123`)
+        console.log("collectRateCardId", collectRateCardId);
+        console.log('rateCards', rateCards)
         const skuFromRateCards = await ratecardService.allRateCardSkus(
             collectRateCardId
         );
+        const newSkuSchema: any = [];
+        console.log("skuFromRateCards", skuFromRateCards?.data?.rateCards);
+
+        skuFromRateCards?.data?.rateCards?.map((item: any) => {
+            console.log("items", item)
+            // setFilterData(item.skus)
+            item?.skus?.map((sku: any, index: any) => {
+                const skuSchema = {
+                    rateCardId: item?.rateCardId,
+                    rateCardName: item?.rateCardName,
+                    sku: sku,
+                };
+                // console.log("item rate card id",item?.rateCardId)
+                // console.log("item rate card name", item?.rateCardName)
+                newSkuSchema.push(skuSchema);
+                // console.log("skuData",newSkuSchema)
+                // setFilterData(newSkuSchema);
+            });
+        });
+        console.log("filterdata", filterData)
+        const sortDataByAscendingOrder = newSkuSchema.sort(function (
+            a: any,
+            b: any
+        ) {
+            return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
+        });
+        console.log("sortDataByAscendingOrder", sortDataByAscendingOrder)
+        console.log("setSKuData", sortDataByAscendingOrder)
+
+        setFilterData(sortDataByAscendingOrder)
+        setSkuData(sortDataByAscendingOrder);
+
+    }
+    const dateHandler = (time: any) => {
+        // setValue(time)
+        setPreferedTime(moment(time?.$d).unix())
+        patientDetails.preferedTime = moment(time?.$d).unix()
+    }
+    useEffect(() => {
+        facilitiesList()
+    }, [])
+
+    useEffect(() => {
+       
+            gettingRateCardList();
+        
+    }, []);
+
+    const allSkusFromRateCards = async (getRateCardIds: any) => {
+        const collectRateCardId: any = [];
+        console.log("allSKUSFromRateCards",getRateCardIds)
+        getRateCardIds?.map((rateCardIds: any) => {
+            collectRateCardId.push(rateCardIds.rateCardId);
+        });
+        const skuFromRateCards = await ratecardService.allRateCardSkus(
+            collectRateCardId
+        );
+        setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
+        console.log(skuFromRateCards, "first call for rate card items");
         const newSkuSchema: any = [];
 
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
@@ -89,24 +226,97 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
                 newSkuSchema.push(skuSchema);
             });
         });
+
         const sortDataByAscendingOrder = newSkuSchema.sort(function (
             a: any,
             b: any
         ) {
             return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
         });
-        setFilterData(sortDataByAscendingOrder)
-        setSkuData(sortDataByAscendingOrder);
 
+        console.log(sortDataByAscendingOrder, "sorting items from a to z");
+        setFilterData(sortDataByAscendingOrder);
+        // setItemsFromRateCard(sortDataByAscendingOrder);
+        setViewAllItems(sortDataByAscendingOrder);
+    };
+
+    const gettingRateCardList = async () => {
+        const rateCards: any = await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.RATE_CARDS
+        );
+        setRateCardIds(rateCards?.preferenceInfo?.rateCards);
+        setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
+        allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
+        //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
+    };
+
+
+    const fetchMore = () => {
+        setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
+        setTimeout(() => {
+            setSkuData(
+                filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+            )
+        }, 300);
+
+        setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
+        console.log(lastId, tempId?.tempIndex, "arrow");
+    };
+
+  
+
+    const addItemToItemList = async (items: any) => {
+        console.log("infinitescroll",items)
+        onItemSelected(items);
     }
-    const dateHandler = (time: any) => {
-        // setValue(time)
-        setPreferedTime(moment(time?.$d).unix())
-        patientDetails.preferedTime = moment(time?.$d).unix()
+
+   // }
+
+    const skuList = async (e: any) => {
+        setFilterData([]);
+          const list = await skuservice.skuDataByTextOrCode(e);
+          console.log(list?.data?.skus, "data from text in console");
+        //   setFilterData(list?.data?.skus);
+          setSkuData([...filterData,...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
+          console.log("filterdataaaaaaaaaaaaaaaaaaa",skuData)
+        //   setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+        
+    
+      };
+
+    const searchTextSubject = new Subject<string>();
+    searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+        if (text.length > 0) {
+            if (searchItemFrom === SearchItemFrom.SKU) {
+                  skuList(text);
+                console.log("getting called skus");
+            } else {
+                searchItems(text);
+            }
+        }
+    });
+
+
+    const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
+        console.log("getting called ", e, skuName);
+        setLoading(true);
+        e.preventDefault();
+        setFilterData([]);
+        skuName?.length >= 3 ?
+          await searchTextSubject.next(skuName) : null;
+        setLoading(false);
     }
-    useEffect(() => {
-        facilitiesList()
-    }, [])
+   
+
+    const saerchingSkuFromSearchBar = (e: any) => {
+        if (e.target.value) {
+          callingRateCardsAndSkuList(e, searchKey)
+        }
+        console.log(e.target.value, e.target.value.length, "e.target.value")
+        setSearchKey(e.target.value)
+      }
 
     return (
         <>
@@ -179,116 +389,82 @@ const AddItem = ({ patientDetails, selectedItem, setTableItemData, setPreferedTi
                         <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
                             Search and Add an Item
                         </h3>
-                        <Combobox as="div"
-                            onChange={(items) =>
-                                selectedItem(items)
-                            }
-                        >
-                            {/*<Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label>*/}
-                            <div className="relative mt-1">
-                                <Combobox.Input
-                                    placeholder='search Item...'
-                                    className=" rounded-md border border-gray-300 bg-white py-2 pl-3 pr-20 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
-                                    onChange={(e) =>
-                                        searchItems(e.target.value)
-                                    }
-                                    name="randomComboBoxUnique"
-                                // displayValue={(item: any) => item?.sku?.skuName}
+                        <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
+                            <input
+                                type="text" placeholder="Search by items..."
+                                className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                                value={searchKey}
+                            />
+                        </form>
+                        {loading ? <Loader loading={loading} /> : null}
 
-                                />
-                                <Combobox.Button className="absolute inset-y-0 right-1 flex items-center rounded-r-md px-2 focus:outline-none ">
-                                    <SelectorIcon
-                                        className="h-5 w-5 text-gray-400"
-                                        aria-hidden="true"
-                                    />
-                                </Combobox.Button>
+                        {
+                            skuData?.length ?
+                                <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+                                    <InfiniteScroll
+                                        dataLength={skuData?.length}
+                                        next={fetchMore}
+                                        hasMore={true}
+                                        endMessage={skuData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
+                                            <b>Yay! You have seen it all</b>
+                                        </p> : null}
+                                        loader={
+                                            <h4 className="text-black bg-slate-50">
+                                                {skuData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
+                                                    <b>Yay! You have seen it all</b>
+                                                </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                                            </h4>
+                                        }
+                                        scrollableTarget="divScroller"
+                                    >
+                                        <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                                            <thead>
 
-                                {skuData.length > 0 && (
-                                    <Combobox.Options
-                                        className="w-60 absolute z-10 mt-1 max-h-60 
-                                            overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                        {skuData.map((item: any) => (
-                                            <Combobox.Option
-                                                key={item.id}
-                                                value={item}
+                                            </thead>
+                                            <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                                                {skuData?.map((user: any, index: any) => (
+                                                    <tr key={index} onClick={() => addItemToItemList(user)}
+                                                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                                                    >
 
-                                                className={({ active }) =>
-                                                    classNames(
-                                                        'relative cursor-default select-none py-2 pl-3 ',
-                                                        active ? 'bg-indigo-600 text-white' : 'text-gray-900'
-                                                    )
-                                                }
-                                            >
-                                                {({ active, selected }) => (
-                                                    <>
-                                                        <li>
-                                                            <div className="flex overflow-x-auto ">
-                                                                <span
-                                                                    className={classNames(
-                                                                        "truncate",
-                                                                        selected && "font-semibold"
-                                                                    )}
-                                                                >
-                                                                    <div className="text-sm">
-                                                                        {item?.skuName}
-                                                                        <p className="text-xs">{item?.skuCode}</p>
-                                                                    </div>
-                                                                </span>
-
-                                                                {item?.rateCardId ? (
-                                                                    <span
-                                                                        className={classNames(
-                                                                            "truncate",
-                                                                            selected && "font-semibold"
-                                                                        )}
-                                                                    >
-                                                                        <div>
-                                                                            {item?.sku?.skuName}
-                                                                            <p>
-                                                                                {item?.sku?.skuCode + " "} |
-                                                                                {" " + item?.sku?.skuPrice}
-                                                                            </p>{" "}
-                                                                            <p>{item?.rateCardName}</p>
-                                                                        </div>
-                                                                    </span>
-                                                                ) : null}
-
-
+                                                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                                                            <div>
+                                                                <p>
+                                                                    {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                                                                </p>
+                                                                <p>
+                                                                    {user?.rateCardName ? user?.rateCardName : null}
+                                                                </p>
                                                             </div>
-                                                        </li>
-                                                        {selected && (
-                                                            <span
-                                                                className={classNames(
-                                                                    'absolute inset-y-1 right-1 flex items-center pr-4',
-                                                                    active ? 'text-white' : 'text-indigo-600'
-                                                                )}
-                                                            >
-                                                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                                                            </span>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </Combobox.Option>
-                                        ))}
-                                    </Combobox.Options>
-                                )}
-                            </div>
-                        </Combobox>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </InfiniteScroll>
+                                </div>
+                                : null
+                        }
                     </div>
                     : ""}
+                    
                 {facility ?
                     <div className='p2 mt-4 ml-48'>
 
-                        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <DateTimePicker
-                                renderInput={(props) => <TextField {...props} />}
-                                label="DateTimePicker"
-                                value={value}
-                                onChange={(newValue) => {
-                                    dateHandler(newValue)
-                                }}
-                            />
-                        </LocalizationProvider> */}
+                        <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
+                            Preferred Time
+                        </h3>
+                        {/* <LocalizationProvider dateAdapter={AdapterDayjs}> */}
+                        <input type="datetime-local" id="appointment-datetime"
+                            className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                            name="appointment-datetime"
+                            placeholder='select date and time'
+                            onChange={(newValue) => {
+                                dateHandler(newValue)
+                            }}
+                        />
+                        {/* </LocalizationProvider>  */}
 
                     </div>
 
