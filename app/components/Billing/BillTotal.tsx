@@ -587,12 +587,12 @@ const BillTotal = ({
 
     if(apiSchemaData?.postBillDiscount?.discountInfo){
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount-apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+        locatTotalPaidAfterPostBillDiscount=apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount- (localTotalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
+        locatTotalPaidAfterPostBillDiscount= (localTotalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
@@ -827,7 +827,7 @@ const BillTotal = ({
             {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
             
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
+            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Refundable Amount' : 'Refunded Amount'} </dt>
             <div className="text-sm text-gray-400">
             Post billing discount
             </div>
