@@ -1620,6 +1620,53 @@ useEffect(()=>{
     }
   }, [orderId]);
 
+
+  const applyDiscountForDiscretionaryDiscount=async(discount)=>{
+    setIsSelectedDiscretionaryDisocunt(true)
+    let tempApiData={...apiSchemaData}
+    let tempTableItemData=[...tableItemData]
+    let updatedTableItemData=[]
+
+   for(let i = 0; i<tempTableItemData.length;i++ ){
+    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
+    console.log(getSkuData,i,'getSkuDatagetSkuData')
+    updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+   }
+
+   tempTableItemData?.map((presentItem:any)=>{
+    updatedTableItemData?.map((updatedItem:any)=>{
+      if(presentItem?.rateCardInfo?.rateCardId===updatedItem?.rateCardId && presentItem?.itemId===updatedItem?.sku?.skuId){
+        if(updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent>=0){
+            presentItem.discountInfo.discountType=DiscountType.PERCENTAGE
+            presentItem.discountInfo.discount=updatedItem?.sku?.discountPercent
+
+        }
+      }
+    })
+   })
+
+   setTableItemData(tempTableItemData)
+
+   console.log(updatedTableItemData,'updatedTableItemData')
+
+
+    let tempTotalAfterDiscount=apiSchemaData?.totalAfterDiscount-(apiSchemaData?.totalAfterDiscount*discount?.discountInfo?.discountValue/100)
+    console.log(tempTotalAfterDiscount,'tempTotalAfterDiscount')
+    tempApiData.totalAfterDiscount=tempTotalAfterDiscount
+    tempApiData.discountInfo=discount
+
+    if (discount?.isApprovalRequired === true) {
+      discount.discountStatus = DiscountStatus.pending;
+      tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+    } else {
+      discount.discountStatus = DiscountStatus.canProceed;
+      tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+    }
+    setDiscountInfo(discount)
+    console.log(apiSchemaData,'api schema data for discretionary')
+    setApiSchemaData(tempApiData)
+  }
+
   const applyDiscount = (item: any) => {
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty=false
@@ -1637,7 +1684,14 @@ useEffect(()=>{
       return;
     }
 
-
+    
+    
+    console.log(item,'selected disocunt')
+    
+    if(item?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      applyDiscountForDiscretionaryDiscount(item)
+      return
+    }
 
     tableItemData?.map((items) => {
       console.log(items, "items in apply discount");
@@ -1646,58 +1700,7 @@ useEffect(()=>{
         isAvailableDiscountItems = true;
       }
     });
-
-    if(item.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
-      let tempTotalAfterDiscount=apiSchemaData?.totalAfterDiscount
-      let tempApiSchemaData={...apiSchemaData}
-      tempApiSchemaData.discountInfo = {
-        planId: item?.planId,
-        planCategory: item?.planCategory,
-        planName: item?.planName,
-        discountInfo: {
-          discountType: item?.discountInfo?.discountType,
-          discountValue: item?.discountInfo?.discountValue,
-        },
-        isApprovalRequired: item?.isApprovalRequired,
-        isDocumentsRequired: item?.isDocumentsRequired,
-      };
-      setIsSelectedDiscretionaryDisocunt(true)
-      
-      if(item.discountInfo.discountType===DiscountType.PERCENTAGE){
-        tempTotalAfterDiscount=apiSchemaData.totalAfterDiscount- (apiSchemaData.totalAfterDiscount*item.discountInfo.discountValue/100)
-      }
-      if(item.discountInfo.discountType===DiscountType.RUPEE){
-        tempTotalAfterDiscount=apiSchemaData.totalAfterDiscount-item.discountInfo.discountValue
-      }
-
-      if (item?.isApprovalRequired === true) {
-        item.discountStatus = DiscountStatus.pending;
-        tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
-      } else {
-        item.discountStatus = DiscountStatus.canProceed;
-        tempApiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
-      }
-     
-
-      let tempTableItemData=[...tableItemData]
-
-      tempTableItemData?.map((items:any)=>{
-        if(items?.discountInfo?.discount){
-          items.discountInfo.discount=0
-          items.priceAfterDiscount=items.unitPrice * items.quantity
-          items.totalAfterDiscount=(items.unitPrice * items.quantity)+items.taxAmount
-
-        }
-      })
-
-      tempApiSchemaData.totalAfterDiscount=Math.round(tempTotalAfterDiscount)
-      tempApiSchemaData.customerToPay=Math.round(tempTotalAfterDiscount)
-      tempApiSchemaData.lineItems=tempTableItemData
-      setDiscountInfo(item);
-      setTableItemData(tempTableItemData)
-      setApiSchemaData({...tempApiSchemaData})
-      console.log(tempApiSchemaData,'temp api schema data')
-    }else{
+    
       if (isAvailableDiscountItems === false) {
         setAlertMessageForDisocunt(
           "None of the items is applicable for discounts"
@@ -1708,7 +1711,7 @@ useEffect(()=>{
       }
   
       setDiscountInfo(item);
-      console.log("selected discount", item);
+      console.log("selected discount in apply discount", item);
       let tempTableItemData = [...tableItemData];
   
       // tempTableItemData?.map((res) => {
@@ -1815,7 +1818,6 @@ useEffect(()=>{
       }
   
       setApiSchemaData(apiSchemaData);
-    }  
   };
 
 

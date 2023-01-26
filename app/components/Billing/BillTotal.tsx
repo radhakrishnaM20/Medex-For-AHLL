@@ -3,6 +3,7 @@ import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import {
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   LineItemStatus,
@@ -46,6 +47,7 @@ const BillTotal = ({
   const [totalPaidAfterPostBillDiscount,setTotalPaidAfterPostBillDiscount]=useState(0)
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+  const [totalAfterDiscountAfterDiscretionary,setTotalAfterDiscountAfterDiscretionary]=useState(0)
   const router = useRouter();
   const [showPostDiscountModel,setShowPostDiscountModel]=useState(false)
 
@@ -626,6 +628,21 @@ const BillTotal = ({
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
+    
+    let localTotalAfterDiscountAfterDiscretionary=0
+    console.log(apiSchemaData,'apiSchemaDataapiSchemaData')
+    if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+      if(apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.PERCENTAGE){
+        localTotalAfterDiscountAfterDiscretionary=localTotalDueAmount-(localTotalDueAmount*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+        localTotalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
+        setTotalAfterDiscount(localTotalAfterDiscountAfterDiscretionary)
+        setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscountAfterDiscretionary)
+
+        apiSchemaData.totalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
+        setApiSchemaData(apiSchemaData)
+
+      }
+    }
 
     if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
     setTotalAfterDiscountForEmail(localTotalAfterDiscount)
@@ -721,10 +738,8 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {console.log(totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount ?Math.round(totalAfterDiscount):
-                  apiSchemaData?.totalAfterDiscount,apiSchemaData?.totalAfterDiscount,apiSchemaData
-                  ,'totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount')}
-                  {totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount
+                  
+                  {totalAfterDiscount>=0 
                     ? Math.round(totalAfterDiscount)
                     :apiSchemaData?.totalAfterDiscount?
                     apiSchemaData?.totalAfterDiscount
