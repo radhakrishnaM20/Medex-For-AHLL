@@ -300,7 +300,7 @@ export default function Deposits() {
     console.log(convertToOrder, "data while converting to order");
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
-      let orderId:any = res?.data?.depositToOrder
+      let orderId:any = res?.data?.data
       console.log(res, `ressssssssss`);
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);

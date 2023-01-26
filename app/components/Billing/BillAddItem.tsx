@@ -419,7 +419,7 @@ const BillAddItem = ({
         isActive: getSkuData?.data?.ratecardSku?.isActive,
         rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
         rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
-        sku: getSkuData?.data?.ratecardSku?.sku,
+        sku: getSkuData?.data?.ratecardSku?.sku
       };
       // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
       console.log(skuSchema, getSkuData, "sku data from new service")

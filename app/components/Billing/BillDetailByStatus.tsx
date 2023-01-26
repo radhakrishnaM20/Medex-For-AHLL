@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
 import Router from "next/router";
@@ -22,6 +23,8 @@ import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
+import TrackApprovalsSlider from "./TrackApprovalsSlider";
+
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
@@ -54,6 +57,8 @@ function OpenBill() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -316,6 +321,15 @@ function OpenBill() {
       setDateFilters({});
     }
     setOpenCalendar(false);
+  };
+
+  const showTrackApprovalsSlider = async (event: any) => {
+    const getApprovalsList = await ordersService
+      .getApprovalLog(event?.orderId)
+      .then((res) => {
+        setApprovalListOrders(res?.data?.approvalList?.changeLog);
+      });
+    setShowApprovalsSlider(true);
   };
 
   return (
@@ -600,32 +614,84 @@ function OpenBill() {
                               {medexOrderStatusDisplayName(contest?.status)}
                             </span>
                           </td>
-                          <td
-                            className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                            onClick={() => {
-                              routeHandler(contest);
-                            }}
-                          >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 hover:fill-slate-300 "
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                            <div className="flex">
+                              {/* <div
+                                onClick={() => {
+                                  routeHandler(contest);
+                                }}
+                               >
+                                <a
+                                  href="#"
+                                  className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out" title="Open Bill"
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 hover:fill-slate-300 "
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                </a>
+                              </div> */}
+                              <div
+                                className="space-x-3 space-y-3"
+                                onClick={() => {
+                                  routeHandler(contest);
+                                }}
                               >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </a>
+                                <div
+                                  className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                  data-tip="open bill"
+                                >
+                                  <a
+                                    href="#"
+                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                    title="Open Bill"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6 hover:fill-slate-300 "
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                  </a>
+                                </div>
+                              </div>
+                              <div>
+                                <div className="space-x-3 space-y-3">
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Track Approval"
+                                  >
+                                    <button
+                                      className="-mt-[5px] ml-2"
+                                      onClick={(e) =>
+                                        showTrackApprovalsSlider(contest)
+                                      }
+                                    >
+                                      <img
+                                        className="h-7 w-auto mt-1"
+                                        src="/images/viewApprovals.png"
+                                        alt="AHLL"
+                                      />
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
                           </td>
                         </tr>
                       ))
                     : currentPost
                     ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
+                          {console.log("open bill order list1", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
@@ -694,37 +760,50 @@ function OpenBill() {
                             </td>
                           )}
                           {billStatus == MedexOrderStatus.CLOSED ? (
-                            <td
-                              className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
-                              onClick={() => {
-                                Router.push({
-                                  pathname: "/billing/billReciept",
-                                  query: { orderId: contest?.orderId },
-                                });
-                              }}
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900"
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div
+                                onClick={() => {
+                                  Router.push({
+                                    pathname: "/billing/billReciept",
+                                    query: { orderId: contest?.orderId },
+                                  });
+                                }}
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
+                                <a
+                                  href="#"
+                                  className="text-primary-600 hover:text-primary-900"
                                 >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                                  />
-                                </svg>
-                              </a>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                    />
+                                  </svg>
+                                </a>
+                              </div>
+
+                              <button
+                                className="text-left"
+                                onClick={(e) =>
+                                  showTrackApprovalsSlider(contest)
+                                }
+                              >
+                                <img
+                                  className="h-6 w-auto mt-1"
+                                  src="/customerType/arrogant.png"
+                                  alt="AHLL"
+                                />
+                              </button>
                             </td>
                           ) : null}
-                          <td></td>
                         </tr>
                       ))
                     : null}
@@ -733,6 +812,14 @@ function OpenBill() {
             </div>
           </div>
         </div>
+
+        <TrackApprovalsSlider
+          show={showApprovalsSlider}
+          setShow={setShowApprovalsSlider}
+          // approvalsList={approvalsList}
+          // setApprovalsList={setApprovalsList}
+          approvalListOrders={approvalListOrders}
+        />
       </div>
     </>
   );

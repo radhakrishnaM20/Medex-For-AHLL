@@ -9,7 +9,7 @@
   }
 
   const params = new URLSearchParams(document.location.search);
-//   const orderId = params.get("orderId");
+  //   const orderId = params.get("orderId");
   const emailid = params.get("emailId");
   const approvalHierarchyId = params.get("approvalHierarchyId")
   const status = params.get("status")
@@ -19,7 +19,6 @@
   function myFunction() {
     $.ajax({
       url: `https://orders.play.medeintegra.dev/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
-
       type: "PATCH",
       success: function (data) {
         if (data?.message === "Success") {

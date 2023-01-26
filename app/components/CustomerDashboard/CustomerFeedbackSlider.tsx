@@ -9,8 +9,8 @@ import DailogBox from "../Registration/DailogBox";
 export default function CustomerFeedbackSlider({
   show,
   setShow,
-  fdeFeedback,
-  setFdeFeedback,
+  // setCustomerType,
+  // customerType,
   medexUser,
   setMedexUser,
 }: any) {
@@ -45,20 +45,20 @@ export default function CustomerFeedbackSlider({
 
   const checkboxHandler = (e, options) => {
     // alert(JSON.stringify(options));
-    console.log("feedback fde3", options, feedback);
+    // console.log("feedback fde3", options, feedback);
     if (e.target.checked) {
       if (
         selectedFeedback?.filter((chkItems: any) => chkItems?.id === options.id)
           ?.length > 0
       ) {
-        console.log(selectedFeedback, options, "feedback fde2");
+        // console.log(selectedFeedback, options, "feedback fde2");
         selectedFeedback?.map((items: any) => {
           if (items?.id === options?.id) {
             items.isChecked = true;
           }
         });
       } else {
-        console.log(selectedFeedback, options, "feedback fde");
+        // console.log(selectedFeedback, options, "feedback fde");
         options.isChecked = true;
         // setSelectedFeedback({ selectedFeedback:  options })
         if (selectedFeedback === null || selectedFeedback === undefined) {
@@ -66,13 +66,13 @@ export default function CustomerFeedbackSlider({
             selectedFeedback,
             options,
           ]);
-          console.log(selectedFeedback, "feedback...");
+          // console.log(selectedFeedback, "feedback...");
         } else {
           selectedFeedback.push(options);
         }
         setSelectedFeedback({ ...selectedFeedback });
       }
-      console.log(selectedFeedback, "feedback");
+      // console.log(selectedFeedback, "feedback");
       setSelectedFeedback([...selectedFeedback]);
     } else {
       selectedFeedback?.map((items: any) => {
@@ -87,10 +87,10 @@ export default function CustomerFeedbackSlider({
         medexFeedback.isChecked = e.target.checked;
       }
     });
-    console.log(feedback, selectedFeedback, "check result");
+    // console.log(feedback, selectedFeedback, "check result");
 
     setFeedback([...feedback]);
-    console.log(e.target.value, options, "checked value");
+    // console.log(e.target.value, options, "checked value");
 
     medexUser.appUserInfo.fdeFeedback = selectedFeedback?.filter(
       (selItems: any) => selItems?.isChecked === true
@@ -99,11 +99,17 @@ export default function CustomerFeedbackSlider({
   };
 
   const submitHandler = async (e) => {
-    console.log(medexUser, "selected feedback");
+    // console.log(medexUser, "selected feedback");
     await usersService.addUser(medexUser);
+    // feedback.map((fedback: any) => {
+    //   if (fedback?.isActive === true) {
+    //     customerType.push(fedback);
+    //   }
+    // });
+    // setCustomerType([...customerType]);
     close();
-    // setOpenDialogbox(true)
-    // setTitleDataValue("Updated Successfully")
+    setOpenDialogbox(true);
+    setTitleDataValue("Updated Feedback Successfully");
   };
 
   useEffect(() => {
@@ -112,17 +118,21 @@ export default function CustomerFeedbackSlider({
         (medexFeedback: any) => medexFeedback?.id === feedback?.id
       );
       feedback.isChecked = tempFeedback?.length > 0 ? true : false;
-      console.log(
-        "checked val temp",
-        medexUser?.appUserInfo?.fdeFeedback,
-        tempFeedback,
-        feedback
-      );
+      // console.log(
+      //   "checked val temp",
+      //   medexUser?.appUserInfo?.fdeFeedback,
+      //   tempFeedback,
+      //   feedback
+      // );
     });
     setFeedback(feedBackOptions);
-    if (medexUser?.appUserInfo?.fdeFeedback != undefined && medexUser?.appUserInfo?.fdeFeedback != null) {
+    if (
+      medexUser?.appUserInfo?.fdeFeedback != undefined &&
+      medexUser?.appUserInfo?.fdeFeedback != null
+    ) {
       setSelectedFeedback(medexUser?.appUserInfo?.fdeFeedback);
-    }  }, [medexUser]);
+    }
+  }, [medexUser]);
 
   return (
     <div>
@@ -155,8 +165,8 @@ export default function CustomerFeedbackSlider({
                   leaveTo="translate-x-full"
                 >
                   <Dialog.Panel className="pointer-events-auto w-screen max-w-xl ">
-                    <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                      <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
+                    <div className="flex h-full flex-col w-full overflow-y-scroll bg-white  shadow-xl">
+                      <div className="bg-surface  py-6 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
                           <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                             <h3 className="text-lg leading-6 font-medium text-gray-900">
@@ -164,13 +174,33 @@ export default function CustomerFeedbackSlider({
                             </h3>
                           </Dialog.Title>
                           <div className="ml-3 flex h-7 items-center">
-                            <button
+                            {/* <button
                               type="button"
                               className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               onClick={() => close()}
                             >
                               <span className="sr-only">Close panel</span>
                               <XIcon className="h-6 w-6" aria-hidden="true" />
+                            </button> */}
+                            <button
+                              type="button"
+                              className="btn-close box-content w-6 h-6 p-1 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                              onClick={() => close()}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-7 w-6"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth="3"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M6 18L18 6M6 6l12 12"
+                                />
+                              </svg>
                             </button>
                           </div>
                         </div>
@@ -182,7 +212,7 @@ export default function CustomerFeedbackSlider({
                           <div className="relative flex items-start grid grid-rows-2">
                             {feedback?.map((options: any) => (
                               <div className="relative flex items-start px-2 py-2">
-                                {console.log(options, "jhfrghjkre")}
+                                {/* {console.log(options, "feed back options")} */}
                                 <div className="flex h-5 items-center">
                                   <input
                                     value={options?.title}
@@ -196,13 +226,12 @@ export default function CustomerFeedbackSlider({
                                   />
                                 </div>
                                 <img
-                                    className="h-6 w-auto px-1 ml-2"
-                                    src={options.src}
-                                    alt="AHLL"
-                                  />
+                                  className="h-6 w-auto px-1 ml-2"
+                                  src={options.src}
+                                  alt="AHLL"
+                                />
 
                                 <div className="ml-1 text-l">
-                                  
                                   <label
                                     htmlFor="greedy"
                                     className="font-medium text-gray-700"
@@ -219,7 +248,7 @@ export default function CustomerFeedbackSlider({
                           onClick={(e) => {
                             submitHandler(e);
                           }}
-                          className="mt-5 ml-6 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                          className="mt-5 ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-3 py-1 text-md font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
                           Submit
                         </button>
@@ -232,12 +261,11 @@ export default function CustomerFeedbackSlider({
           </div>
         </Dialog>
       </Transition.Root>
-      {/* <DailogBox
-    open={openDialogbox}
-    setOpen={setOpenDialogbox}
-    titleDataValue={titleDataValue}
-    
-    /> */}
+      <DailogBox
+        open={openDialogbox}
+        setOpen={setOpenDialogbox}
+        titleDataValue={titleDataValue}
+      />
     </div>
   );
 }
