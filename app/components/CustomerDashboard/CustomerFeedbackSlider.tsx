@@ -165,8 +165,8 @@ export default function CustomerFeedbackSlider({
                   leaveTo="translate-x-full"
                 >
                   <Dialog.Panel className="pointer-events-auto w-screen max-w-xl ">
-                    <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
-                      <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
+                    <div className="flex h-full flex-col w-full overflow-y-scroll bg-white  shadow-xl">
+                      <div className="bg-surface  py-6 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
                           <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
                             <h3 className="text-lg leading-6 font-medium text-gray-900">

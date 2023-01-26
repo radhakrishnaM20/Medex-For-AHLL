@@ -75,7 +75,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         
         console.log(tempApiSchemaData,'temp discount info in special')
         updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderid ,tempApiSchemaData )
+        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
         
@@ -452,12 +452,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
-                <div className="bg-gray-100 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center">
+                <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center bg-surface">
                   <div className="sm:flex sm:items-start">
                     <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
                       <Dialog.Title
                         as="h3"
-                        className="text-lg leading-6 font-bold    text-gray-900"
+                        className="text-lg leading-6 font-bold text-gray-900"
                       >
                         Post Bill Discount
                       </Dialog.Title>
