@@ -349,7 +349,6 @@ const CustomItemsList = ({
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
-
           return items?.maxCustomPrice;
         }
       }
@@ -404,7 +403,7 @@ const CustomItemsList = ({
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       
-                      SL. NO
+                      S.NO
                     </th>
 
                     {ApiData?.orderType ===

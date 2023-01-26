@@ -518,7 +518,7 @@ const ItemsList = ({
                           scope="col"
                           className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                         >
-                          SL. NO
+                          S.NO
                         </th>
 
                         <th

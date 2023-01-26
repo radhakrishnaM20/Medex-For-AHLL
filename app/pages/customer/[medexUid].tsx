@@ -4,7 +4,13 @@ import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import "react-tabs/style/react-tabs.css";
 
-import { MedexOrderType, medexOrderTypeDisplayName, MedexUserAccess, patientActionButtonTitles, patientActionButtonTypes } from "../../models/MedexOrder";
+import {
+  MedexOrderType,
+  medexOrderTypeDisplayName,
+  MedexUserAccess,
+  patientActionButtonTitles,
+  patientActionButtonTypes,
+} from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
@@ -18,6 +24,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
+import SearchCommandPalette from "../../components/Home/SearchCommandPalette"
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
 class TabNames {
@@ -79,7 +86,12 @@ export default function MedexUid() {
 
   // Tabs
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.CUSTOMER_DETAILS, href: "#", current: true, isActive: false },
+    {
+      name: TabNames.CUSTOMER_DETAILS,
+      href: "#",
+      current: true,
+      isActive: false,
+    },
     { name: TabNames.ORDERS, href: "#", current: false, isActive: false },
     { name: TabNames.DEPOSITS, href: "#", current: false, isActive: false },
     // { name: TabNames.Wallet, href: '#', current: false },
@@ -100,11 +112,14 @@ export default function MedexUid() {
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [patientData, setPatientData] = useState([]);
-  const [preferenceButtons, setPreferenceButtons] = useState([])
+  const [preferenceButtons, setPreferenceButtons] = useState([]);
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
+  const [familyTag, setFamilyTag] = useState(false);
+  const [searchField, setSearchField] = useState(true);
+  const [show, setShow] = useState(false)
 
-  const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>()
+  const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -138,7 +153,7 @@ export default function MedexUid() {
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
     SetMedexUID(medexUserData?.medexUID);
     SetPTitle(medexUserData?.appUserInfo?.title);
-    setName(medexUserData?.appUserInfo?.babyOf)
+    setName(medexUserData?.appUserInfo?.babyOf);
     SetFname(medexUserData?.appUserInfo?.firstName);
     SetMname(medexUserData?.appUserInfo?.middleName);
     SetLname(medexUserData?.appUserInfo?.lastName);
@@ -166,7 +181,8 @@ export default function MedexUid() {
     );
     // setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
     SetDpPhoto(
-      medexUserData?.appUserInfo?.dp || medexUserData?.appUserInfo?.capturePicture
+      medexUserData?.appUserInfo?.dp ||
+        medexUserData?.appUserInfo?.capturePicture
     );
     console.log(medexUserData, "validating date");
     const patage = medexUserData?.appUserInfo?.age?.toString().split(",");
@@ -178,7 +194,8 @@ export default function MedexUid() {
       registrationFeeRequired:
         medexUserData?.registrationInfo?.registrationFeeRequired,
       registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
-      registrationFeeStatus: medexUserData?.registrationInfo?.registrationFeeStatus,
+      registrationFeeStatus:
+        medexUserData?.registrationInfo?.registrationFeeStatus,
     });
   };
 
@@ -205,8 +222,8 @@ export default function MedexUid() {
     }
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
-      medexUser?.employerInfo?.employerId !== undefined ||
-      medexUser?.employerInfo?.employerId !== ""
+    medexUser?.employerInfo?.employerId !== undefined ||
+    medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
     let billingObject = {
@@ -223,8 +240,7 @@ export default function MedexUid() {
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
           //prisamuhid: Prisamuhid,
-          appUserInfo: medexUser?.appUserInfo
-
+          appUserInfo: medexUser?.appUserInfo,
         },
       ],
       orderType: flowName,
@@ -241,8 +257,7 @@ export default function MedexUid() {
         pathname: "/leads/createLead",
         query: { medexUID: medexUID },
       });
-    }
-    else {
+    } else {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       console.log(visitdetails, "VisitDetailssss");
       if (flowName === MedexOrderType.DEPOSIT) {
@@ -263,14 +278,8 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-
-      if (flowName === MedexOrderType.CUSTOM) {
-        Router.push(
-          "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-        );
-      }
+      
     }
-
   };
 
   function classNames(...classes: any) {
@@ -290,9 +299,8 @@ export default function MedexUid() {
       PREFERENCE_TYPES.BILLING_BUTTONS
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    setPreferenceButtons(getScopes?.preferenceInfo.buttons)
-    // console.log(ButtonsFromPreference, `getScopesFromPreference`)
-
+    setPreferenceButtons(getScopes?.preferenceInfo.buttons);
+    console.log(ButtonsFromPreference, `getScopesFromPreference`)
   };
 
   const getPatientActionsFromPreference = async () => {
@@ -300,8 +308,8 @@ export default function MedexUid() {
       PREFERENCE_TYPES.PATIENT_MODIFY_ACTIONS
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    setPatientActionButtons(getScopes?.preferenceInfo.buttons)
-     console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
+    setPatientActionButtons(getScopes?.preferenceInfo.buttons);
+    console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
   const getTabsFromPreference = async () => {
@@ -309,45 +317,45 @@ export default function MedexUid() {
       PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
     );
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
-     console.log(tabsFromPreference, `getTabsFromPreference`);
+    console.log(tabsFromPreference, `getTabsFromPreference`);
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
         switch (tabsFromPreference[i]) {
           case "customer_details": {
             if (chkTabs?.name === TabNames?.CUSTOMER_DETAILS) {
-              chkTabs.isActive = true
+              chkTabs.isActive = true;
               // console.log(chkTabs, true, "getTabsFromPreference2");
               break;
             }
           }
           case "orders": {
             if (chkTabs?.name === TabNames?.ORDERS) {
-              chkTabs.isActive = true
+              chkTabs.isActive = true;
               break;
             }
           }
           case "deposits": {
             if (chkTabs?.name === TabNames?.DEPOSITS) {
-              chkTabs.isActive = true
+              chkTabs.isActive = true;
               break;
             }
           }
           case "appointments": {
             if (chkTabs?.name === TabNames?.Appointments) {
-              chkTabs.isActive = true
+              chkTabs.isActive = true;
               break;
             }
           }
           case "reports": {
             if (chkTabs?.name === TabNames?.Reports) {
-              chkTabs.isActive = true
+              chkTabs.isActive = true;
               break;
             }
           }
         }
       }
-    })
+    });
     setTabs([...tabs]);
     // console.log(tabsFromPreference, tabs, "getTabsFromPreference1")
   };
@@ -362,9 +370,8 @@ export default function MedexUid() {
 
   // };
   const feedbackSliderHandler = (e: any) => {
-    setShowFeedbackSlider(true)
-
-  }
+    setShowFeedbackSlider(true);
+  };
 
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
@@ -380,7 +387,13 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {PTitle+" "+FName + " " + (MName ? MName : "") + " " + LName}
+                      {PTitle +
+                        " " +
+                        FName +
+                        " " +
+                        (MName ? MName : "") +
+                        " " +
+                        LName}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -402,7 +415,15 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} | {dobInEpochToAge(Dob) ? dobInEpochToAge(Dob) + " "+ "Yrs" : ((medexUser?.appUserInfo?.ageMonth > 0 ? (medexUser?.appUserInfo?.ageMonth + "Months") : "")  + " " + medexUser?.appUserInfo?.ageDay + "Days")}  
+                      {Gender} |{" "}
+                      {dobInEpochToAge(Dob)
+                        ? dobInEpochToAge(Dob) + " " + "Yrs"
+                        : (medexUser?.appUserInfo?.ageMonth > 0
+                            ? medexUser?.appUserInfo?.ageMonth + "Months"
+                            : "") +
+                          " " +
+                          medexUser?.appUserInfo?.ageDay +
+                          "Days"}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -451,37 +472,38 @@ export default function MedexUid() {
                       </dt>
                       {/* {medexUser?.employerInfo?.documents?.length > 0 ?  */}
                       <dd className="mt-1 text-sm text-gray-900">
-                        {medexUser?.employerInfo?.documents?.length && medexUser?.employerInfo?.documents?.map(
-                          (doc: any, idx: any) => (
-                            <ul
-                              key={idx}
-                              role="list"
-                              className="border border-gray-200 rounded-md divide-y divide-gray-200"
-                            >
-                              <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                                <div className="w-0 flex-1 flex items-center">
-                                  <PaperClipIcon
-                                    className="flex-shrink-0 h-5 w-5 text-gray-400"
-                                    aria-hidden="true"
-                                  />
-                                  <span className="ml-2 flex-1 w-0 truncate">
-                                    {doc.name}
-                                  </span>
-                                </div>
-                                <div className="ml-4 flex-shrink-0">
-                                  <a
-                                    href={doc.url}
-                                    target="_blank"
-                                    className="font-medium text-primary-600 hover:text-primary-500"
-                                    rel="noreferrer"
-                                  >
-                                    Open
-                                  </a>
-                                </div>
-                              </li>
-                            </ul>
-                          )
-                        )}
+                        {medexUser?.employerInfo?.documents?.length &&
+                          medexUser?.employerInfo?.documents?.map(
+                            (doc: any, idx: any) => (
+                              <ul
+                                key={idx}
+                                role="list"
+                                className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                              >
+                                <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                  <div className="w-0 flex-1 flex items-center">
+                                    <PaperClipIcon
+                                      className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="ml-2 flex-1 w-0 truncate">
+                                      {doc.name}
+                                    </span>
+                                  </div>
+                                  <div className="ml-4 flex-shrink-0">
+                                    <a
+                                      href={doc.url}
+                                      target="_blank"
+                                      className="font-medium text-primary-600 hover:text-primary-500"
+                                      rel="noreferrer"
+                                    >
+                                      Open
+                                    </a>
+                                  </div>
+                                </li>
+                              </ul>
+                            )
+                          )}
                       </dd>
                       {/* :
                                     <p className="mt-1 text-sm text-gray-900">No Documents avialable. </p>
@@ -500,7 +522,6 @@ export default function MedexUid() {
               </button>
             </div>
           </div>
-
         );
       case TabNames.ORDERS:
         return (
@@ -518,13 +539,9 @@ export default function MedexUid() {
           />
         );
       case TabNames.Appointments:
-        return (
-          <AppointmentPanel medexUser={medexUser} />
-        );
+        return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
-        return (
-          <Reports medexUser={medexUser} />
-        )
+        return <Reports medexUser={medexUser} />;
     }
   };
 
@@ -534,12 +551,28 @@ export default function MedexUid() {
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
+  function SearchModalViewHandler() {
+    setSearchField(!searchField);
+    setShow(true);
+    setFamilyTag(true)
+  }
+
   return (
     <div className="h-screen">
-      <div className="bg-background h-full w-full">{
-        // console.log(medexUser, 'medex user data i any')
-      }
-        <div className={medexUser?.registrationInfo?.registrationFeeStatus === "COLLECTED" || medexUser?.registrationInfo?.registrationFeeStatus === "NOT_REQUIRED" ? classNameForPaidPayment : classNameForPendingPayment}>
+      <div className="bg-background h-full w-full">
+        {
+          // console.log(medexUser, 'medex user data i any')
+        }
+        <div
+          className={
+            medexUser?.registrationInfo?.registrationFeeStatus ===
+              "COLLECTED" ||
+            medexUser?.registrationInfo?.registrationFeeStatus ===
+              "NOT_REQUIRED"
+              ? classNameForPaidPayment
+              : classNameForPendingPayment
+          }
+        >
           <div className="pt-4 pb-2 pr-8 grid grid-cols-9 gap-2">
             <div className="sm:col-span-1">
               <img
@@ -557,71 +590,115 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-2xl text-onSurface lg:text-[16px]">
                 {/* {(FName + " " + LName) || name} */}
-                {FName ? PTitle + " " + FName + " " + " " + (MName ? MName : "") + " " + LName : name}
+                {FName
+                  ? PTitle +
+                    " " +
+                    FName +
+                    " " +
+                    " " +
+                    (MName ? MName : "") +
+                    " " +
+                    LName
+                  : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
                 {/* {console.log("customer type handling", customerType, medexUser?.appUserInfo?.fdeFeedback)} */}
-                {
-                  medexUser?.appUserInfo?.fdeFeedback?.map((feedbackType: any, idx: any) => ( 
-                    feedbackType?.title === PatientTypeTags.GREEDY && feedbackType?.isChecked === true ?
-                      <img key={idx}
-                        className="h-6 w-8 px-1"
-                        src="/customerType/greedy.png"
-                        alt="AHLL"
-                      />
-                      :
-                      feedbackType?.title === PatientTypeTags.ARROGANT && feedbackType?.isChecked === true ?
-                        <div className="flex-shrink-0 flex items-center">
+                {medexUser?.appUserInfo?.fdeFeedback?.map(
+                  (feedbackType: any, idx: any) =>
+                    feedbackType?.title === PatientTypeTags.GREEDY &&
+                    feedbackType?.isChecked === true ? (
+                      <>
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="greedy"
+                        >
+                          <img
+                            key={idx}
+                            className="h-6 w-8 px-1"
+                            src="/customerType/greedy.png"
+                            alt="AHLL"
+                          />
+                        </div>
+                      </>
+                    ) : feedbackType?.title === PatientTypeTags.ARROGANT &&
+                      feedbackType?.isChecked === true ? (
+                      <div className="flex-shrink-0 flex items-center">
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="arrogant"
+                        >
                           <img
                             className="h-6 w-8 px-1"
                             src="/customerType/arrogant.png"
                             alt="AHLL"
                           />
+                        <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">ARROGANT</div>
+
                         </div>
-                        : null
-                  ))
-                }
+                      </div>
+                    ) : null
+                )}
                 <div>
-                  {
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerInternational ?
-                      <img
-                        className="h-6 w-8 px-1"
-                        src="/customerType/international.png"
-                        alt="AHLL"
-                      />
-                      :
-                      medexUser?.appUserInfo?.identificationDetails?.isCustomerDomestic ?
+                  {medexUser?.appUserInfo?.identificationDetails
+                    ?.isCustomerInternational ? (
+                    <>
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="international"
+                      >
+                        <img
+                          className="h-6 w-8 px-1"
+                          src="/customerType/international.png"
+                          alt="AHLL"
+                        />
+                      </div>
+                    </>
+                  ) : medexUser?.appUserInfo?.identificationDetails
+                      ?.isCustomerDomestic ? (
+                    <>
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="domestic"
+                      >
                         <img
                           className="h-6 w-8 px-1"
                           src="/customerType/domestic.png"
                           alt="AHLL"
                         />
-                        :
-                        null
-                  }
-                </div>
-                {
-                  medexUser?.appUserInfo?.identificationDetails?.isCustomerMlc ?
-                    <img
-                      className="h-6 w-8 px-1"
-                      src="/customerType/mlc.png"
-                      alt="AHLL"
-                    />
-                    :
-                    medexUser?.appUserInfo?.identificationDetails?.isCustomerVip ?
-                      <div className="flex-shrink-0 flex items-center">
-                        <img
-                          className="h-6 w-8 px-1 mr-8"
-                          src="/customerType/vip.png"
-                          alt="AHLL"
-                        />
                       </div>
-
-                      : null
-
-                }
+                    </>
+                  ) : null}
+                </div>
+                {medexUser?.appUserInfo?.identificationDetails
+                  ?.isCustomerMlc ? (
+                  <>
+                    <div
+                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                      data-tip="mlc"
+                    >
+                      <img
+                        className="h-6 w-8 px-1"
+                        src="/customerType/mlc.png"
+                        alt="AHLL"
+                      />
+                    </div>
+                  </>
+                ) : medexUser?.appUserInfo?.identificationDetails
+                    ?.isCustomerVip ? (
+                  <div className="flex-shrink-0 flex items-center">
+                    <div
+                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                      data-tip="vip"
+                    >
+                      <img
+                        className="h-6 w-8 px-1 mr-8"
+                        src="/customerType/vip.png"
+                        alt="AHLL"
+                      />
+                    </div>
+                  </div>
+                ) : null}
               </div>
-
             </div>
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-onSurface">UHID</dt>
@@ -636,16 +713,24 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} | {dobInEpochToAge(Dob) ? dobInEpochToAge(Dob) + " "+ "Yrs" : ((medexUser?.appUserInfo?.ageMonth > 0 ? (medexUser?.appUserInfo?.ageMonth + "Months") : "")  + " " + medexUser?.appUserInfo?.ageDay + "Days")}  
+                {Gender} |{" "}
+                {dobInEpochToAge(Dob)
+                  ? dobInEpochToAge(Dob) + " " + "Yrs"
+                  : (medexUser?.appUserInfo?.ageMonth > 0
+                      ? medexUser?.appUserInfo?.ageMonth + "Months"
+                      : "") +
+                    " " +
+                    medexUser?.appUserInfo?.ageDay +
+                    "Days"}
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-10 mt-2">
-              {
-                patientActionButtons ? patientActionButtons.map((butons: any, idx: any) => (
-                  <div key={idx}>
-                    {
-                      patientActionButtonTypes?.edit === butons ?
-                        <button key={idx}
+              {patientActionButtons
+                ? patientActionButtons.map((butons: any, idx: any) => (
+                    <div key={idx}>
+                      {patientActionButtonTypes?.edit === butons ? (
+                        <button
+                          key={idx}
                           type="button"
                           onClick={() =>
                             router.push({
@@ -657,7 +742,7 @@ export default function MedexUid() {
                             })
                           }
                           className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                         >
+                        >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
@@ -672,45 +757,56 @@ export default function MedexUid() {
                               d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                             />
                           </svg>
-                          <span className="px-3">{patientActionButtonTitles(butons)}</span>
+                          <span className="px-3">
+                            {patientActionButtonTitles(butons)}
+                          </span>
                         </button>
-                        : null
-                    }
-                    {
-                      medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                        patientActionButtonTypes?.deactivate === butons ?
-                          <button
-                            type="button"
-                            onClick={() =>
-                              router.push({
-                                pathname: `/Registrations/patientDeath`,
-                                query: {
-                                  medexUid: medexUID,
-                                },
-                              })
-                            }
-                            className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 ml-2"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
-                          </button> : ""
-                      )
-                    }
-                    {
-                      patientActionButtonTypes?.add_member === butons ?
+                      ) : null}
+                      {medexUser?.deactivatedInfo
+                        ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
+                        butons ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push({
+                              pathname: `/Registrations/patientDeath`,
+                              query: {
+                                medexUid: medexUID,
+                              },
+                            })
+                          }
+                          className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                        >
+
+                          <SearchCommandPalette
+                            show={show}
+                            setShow={setShow}
+                            setSearchField={setSearchField}
+                            familyTag={setFamilyTag}
+                          />
+
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 ml-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          <span className="ml-1 mr-1">
+                            {patientActionButtonTitles(butons)}
+                          </span>
+                        </button>
+                      ) : (
+                        ""
+                      )}
+                      {patientActionButtonTypes?.add_member === butons ? (
                         <button
                           type="button"
                           onClick={() =>
@@ -722,7 +818,7 @@ export default function MedexUid() {
                             })
                           }
                           className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                         >
+                        >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
@@ -737,11 +833,16 @@ export default function MedexUid() {
                               d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                             />
                           </svg>
-                          <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
-                        </button> : ""
-                    }
-                  </div>
-                )) : null}
+                          <span className="ml-1 mr-1">
+                            {patientActionButtonTitles(butons)}
+                          </span>
+                        </button>
+                      ) : (
+                        ""
+                      )}
+                    </div>
+                  ))
+                : null}
 
               {/* {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null : (
@@ -821,10 +922,23 @@ export default function MedexUid() {
               Customer Dashboard
             </h3>
             <div className="grid grid-cols-4 gap-2">
-              {
-                medexUser?.deactivatedInfo?.deactivatedAt ? null :
-                  preferenceButtons ? preferenceButtons.map((butons: any, idx: any) => (
-                    <button key={idx}
+              {medexUser?.deactivatedInfo?.deactivatedAt
+                ? null
+                : preferenceButtons
+                ? preferenceButtons.map((butons: any, idx: any) => (
+                  butons === MedexOrderType?.CORPORATE_AGREEMENT  && Otype === MedexOrderType?.CORPORATE_AGREEMENT?
+                    <button
+                      key={idx}
+                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
+                      value={butons}
+                      onClick={(e) => {
+                        Placeorder(e.target);
+                      }}
+                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      {medexOrderTypeDisplayName(butons)}
+                    </button>: <button
+                      key={idx}
                       // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
                       value={butons}
                       onClick={(e) => {
@@ -834,10 +948,10 @@ export default function MedexUid() {
                     >
                       {medexOrderTypeDisplayName(butons)}
                     </button>
-                  )) : null}
+                  )) 
+                : null}
             </div>
           </div>
-
 
           {/* <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-row gap-x-4">
             <button
@@ -903,9 +1017,7 @@ export default function MedexUid() {
                     defaultValue={tabs.find((tab: any) => tab.current).name}
                   >
                     {tabs.map((tab: any) => (
-                      <option key={tab.name}
-
-                      >{tab.name}</option>
+                      <option key={tab.name}>{tab.name}</option>
                     ))}
                   </select>
                 </div>
@@ -952,7 +1064,6 @@ export default function MedexUid() {
       </div>
 
       <CustomerFeedbackSlider
-
         show={showFeedbackSlider}
         setShow={setShowFeedbackSlider}
         // fdeFeedback={fdeFeedback}
@@ -961,7 +1072,6 @@ export default function MedexUid() {
         // customerType={customerType}
         medexUser={medexUser}
         setMedexUser={setMedexUser}
-
       />
     </div>
   );

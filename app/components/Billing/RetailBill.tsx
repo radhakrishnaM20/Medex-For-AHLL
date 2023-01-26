@@ -751,30 +751,17 @@ const RetailBill = () => {
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                text="Approve" style="background-color: #4caf50;
-       border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                text="Reject" style="background-color: #f44336;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Take Action</a>
         </div>
         <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
             needful.</p>
@@ -902,8 +889,7 @@ const RetailBill = () => {
                 </tbody>
             </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                    text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -913,19 +899,7 @@ const RetailBill = () => {
              font-size: 16px;
              border-radius: 10px;
              margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                    text="Reject" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
+             cursor: pointer;">Take Action</a>
             </div>
     </body>
     
@@ -1992,12 +1966,12 @@ const RetailBill = () => {
         items?.sku?.parameters?.map((params:any)=>{
           let objparamsSchema={
             parameterType:params,
-            parameterValue:{}
+            parameterValue:""
           }
           parameters.push(objparamsSchema); 
           objparamsSchema={
             parameterType:'',
-            parameterValue:{}
+            parameterValue:""
           }
         });
          setParameters(parameters);
@@ -2006,13 +1980,13 @@ const RetailBill = () => {
       if(items?.sku?.attachments?.length>0){
         items?.sku?.attachments?.map((params:any)=>{
           let objAttachsSchema={
-            parameterType:params,
-            parameterValue:[]
+            documentType:params,
+            documentUrl:""
           }
           attachmentInfo.push(objAttachsSchema); 
           objAttachsSchema={
-            parameterType:'',
-            parameterValue:[]
+            documentType:'',
+            documentUrl:""
           }
         });
          setAttachementInfo(attachmentInfo);

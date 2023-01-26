@@ -6,7 +6,6 @@ import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-
 export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -21,40 +20,46 @@ export const LabSamplesDashboard = () => {
   const [getSamples, setGetSamples] = useState<any>([]);
 
   const labSampleCollection = async () => {
-    let filter: any = {}
-    console.log(filter,`filter`)
-    filter['status'] = "pending"
-    setGetSamples([])
+    let filter: any = {};
+    console.log(filter, `filter`);
+    filter["status"] = "pending";
+    setGetSamples([]);
     setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
-    console.log(labSampleCollection, "labSampleCollectionAPI")
+    const labSampleCollection: any = await phleboservice.labSampleCollection(
+      filter
+    );
+    console.log(labSampleCollection, "labSampleCollectionAPI");
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-
-      if (getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId)?.length > 0) {
-        let testCount = getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId);
+      if (
+        getSamples?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        )?.length > 0
+      ) {
+        let testCount = getSamples?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
-      }
-      else {
+      } else {
         let orderSchema = {
           orderId: items?.orderInfo?.orderId,
-          orderDisplayId:items?.orderInfo?.orderDisplayId,          
+          orderDisplayId: items?.orderInfo?.orderDisplayId,
           customerName: items?.customerInfo?.fullName,
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt
-        }
+          createdAt: items?.orderInfo?.orderClosedAt,
+        };
         getSamples.push(orderSchema);
         setGetSamples([...getSamples]);
         orderSchema = {
-          orderId: '',
-          customerName: '',
-          orderDisplayId:'',
-          mobileNo: '',
+          orderId: "",
+          customerName: "",
+          orderDisplayId: "",
+          mobileNo: "",
           noOfTests: 0,
-          createdAt: ''
-        }
+          createdAt: "",
+        };
       }
-    })
+    });
 
     setLoading(false);
   };
@@ -71,7 +76,6 @@ export const LabSamplesDashboard = () => {
   useEffect(() => {
     labSampleCollection();
     currentPostInPage;
-  
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -84,18 +88,16 @@ export const LabSamplesDashboard = () => {
   console.log("hhhhhhhh", currentPostInPage?.[0]);
 
   return (
-
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
-
       <div className="">
-
         <PaginationAndFilter
           getOrders={getSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage} />
+          postPerPage={postPerPage}
+        />
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -162,7 +164,6 @@ export const LabSamplesDashboard = () => {
 
                 {currentPostInPage?.length ? (
                   currentPostInPage?.map((contest: any, idx: any) => (
-
                     <tr key={idx}>
                       {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -179,7 +180,7 @@ export const LabSamplesDashboard = () => {
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.noOfTests}
+                        {contest?.noOfTests}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {dateNew(contest?.createdAt)}
@@ -190,20 +191,25 @@ export const LabSamplesDashboard = () => {
                           routeHandler(contest);
                         }}
                       >
-                        <a
-                          href="#"
-                          className="text-indigo-600 hover:text-indigo-900"
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="labSampleCollection"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                        </a>{" "}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </a>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -214,8 +220,6 @@ export const LabSamplesDashboard = () => {
                     </h2>
                   </div>
                 )}
-
-
               </tbody>
             </table>
           </div>
