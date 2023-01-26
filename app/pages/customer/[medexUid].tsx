@@ -27,6 +27,7 @@ import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 import SearchCommandPalette from "../../components/Home/SearchCommandPalette"
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -415,15 +416,7 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} |{" "}
-                      {dobInEpochToAge(Dob)
-                        ? dobInEpochToAge(Dob) + " " + "Yrs"
-                        : (medexUser?.appUserInfo?.ageMonth > 0
-                            ? medexUser?.appUserInfo?.ageMonth + "Months"
-                            : "") +
-                          " " +
-                          medexUser?.appUserInfo?.ageDay +
-                          "Days"}
+                      {Gender} | {dobInEpochToAge(dateNew(Dob)) }  
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -713,15 +706,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
                 {" "}
-                {Gender} |{" "}
-                {dobInEpochToAge(Dob)
-                  ? dobInEpochToAge(Dob) + " " + "Yrs"
-                  : (medexUser?.appUserInfo?.ageMonth > 0
-                      ? medexUser?.appUserInfo?.ageMonth + "Months"
-                      : "") +
-                    " " +
-                    medexUser?.appUserInfo?.ageDay +
-                    "Days"}
+                {Gender} | {dobInEpochToAge(dateNew(Dob))}  
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-10 mt-2">

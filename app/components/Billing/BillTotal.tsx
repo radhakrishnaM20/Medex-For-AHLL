@@ -13,6 +13,8 @@ import {
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import PostBillingDiscountPdf from "../Print/PostBillingDiscountPdf";
+import PostBillingDiscountPopup from "../Utility/PostBillingDiscountPopup";
 
 const BillTotal = ({
   tableItemData,
@@ -52,6 +54,7 @@ const BillTotal = ({
   const [totalAfterDiscountAfterDiscretionary,setTotalAfterDiscountAfterDiscretionary]=useState(0)
   const router = useRouter();
   const [showPostDiscountModel,setShowPostDiscountModel]=useState(false)
+  const [showPostBillingDiscountModel,setShowPostBillingDiscountModel] = useState(false);
 
   const openModel = () => {
     setShowModel(true);
@@ -88,6 +91,7 @@ const BillTotal = ({
       localTotalDueAmount,
       "ApiData?.lineItems"
     );
+    console.log(apiSchemaData?.orderId, "thisisapischemaorderid")
     console.log(apiSchemaData?.lineItems,localTotalBillAmount,"alert1");
     if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
       localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
@@ -719,6 +723,10 @@ const BillTotal = ({
     setShowPostDiscountModel(true)
   }
 
+  const PostBillingRefundNoteFun = () => {
+    setShowPostBillingDiscountModel(true)
+  }
+
   return (
     <>
       <div className="border mb-4 border-b ">
@@ -812,6 +820,15 @@ const BillTotal = ({
                   />
                 </div>
               ) : null}
+              {console.log(apiSchemaData, "qwertyuiopdgg")}
+              {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL && apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ?(
+                <div
+                onClick={() => PostBillingRefundNoteFun()}
+                className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+              >
+                Post Billing Refund Note
+              </div>
+               ) : null}
               </div>
 
             </dd>
@@ -907,6 +924,13 @@ const BillTotal = ({
       >
         <TransactionHistory apiSchemaData={apiSchemaData} />
       </Modal>
+
+      <PostBillingDiscountPopup
+      orderId={apiSchemaData?.orderId}
+      open={showPostBillingDiscountModel}
+      setOpen={setShowPostBillingDiscountModel}
+      />
+
     </>
   );
 };
