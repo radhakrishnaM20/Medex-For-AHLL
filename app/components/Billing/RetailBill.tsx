@@ -1936,12 +1936,12 @@ const RetailBill = () => {
         items?.sku?.parameters?.map((params:any)=>{
           let objparamsSchema={
             parameterType:params,
-            parameterValue:{}
+            parameterValue:""
           }
           parameters.push(objparamsSchema); 
           objparamsSchema={
             parameterType:'',
-            parameterValue:{}
+            parameterValue:""
           }
         });
          setParameters(parameters);
@@ -1950,13 +1950,13 @@ const RetailBill = () => {
       if(items?.sku?.attachments?.length>0){
         items?.sku?.attachments?.map((params:any)=>{
           let objAttachsSchema={
-            parameterType:params,
-            parameterValue:[]
+            documentType:params,
+            documentUrl:""
           }
           attachmentInfo.push(objAttachsSchema); 
           objAttachsSchema={
-            parameterType:'',
-            parameterValue:[]
+            documentType:'',
+            documentUrl:""
           }
         });
          setAttachementInfo(attachmentInfo);
