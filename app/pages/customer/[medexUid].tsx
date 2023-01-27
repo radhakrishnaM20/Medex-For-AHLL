@@ -284,7 +284,9 @@ export default function MedexUid() {
 
     }
   };
-
+  const getAgeFromEpoch = (date: any) => {
+    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
+    };  
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -704,11 +706,11 @@ export default function MedexUid() {
             </div>
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-onSurface">
-                Gender | Age
+                Age | Gender
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
-                {" "}
-                {Gender} | {dobInEpochToAge(dateNew(Dob))}
+              
+                {getAgeFromEpoch(Dob) + " " +"Years"} | {Gender}
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-[5rem] mt-2">
