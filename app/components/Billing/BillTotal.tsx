@@ -919,6 +919,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
+            
           </div>
           <div className="flex justify-between">
             {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
@@ -939,7 +940,6 @@ const BillTotal = ({
             </dd>
           </div>:null
           }
-         
 
             {totalRefundedAmount > 0 ? (
               <div className="px-4 py-5 sm:p-6">
@@ -973,6 +973,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
+
           </div>
         </dl>
       
