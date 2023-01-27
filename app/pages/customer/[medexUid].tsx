@@ -709,7 +709,7 @@ export default function MedexUid() {
                 {Gender} | {dobInEpochToAge(dateNew(Dob))}  
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-10 mt-2">
+            <div className="sm:col-span-2 flex justify-items-end ml-[5rem] mt-2">
               {patientActionButtons
                 ? patientActionButtons.map((butons: any, idx: any) => (
                     <div key={idx}>
@@ -902,16 +902,15 @@ export default function MedexUid() {
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-          <div className="w-full grid grid-cols-2 gap-2">
-            <h3 className="text-lg font-medium leading-6 text-gray-900 ml-2 inline-block align-middle">
+            <div className="w-full grid grid-cols-3 gap-4">
+            <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 gap-2 ml-28">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
                 : preferenceButtons
                 ? preferenceButtons.map((butons: any, idx: any) => (
-                  butons === MedexOrderType?.CORPORATE_AGREEMENT  && Otype === MedexOrderType?.CORPORATE_AGREEMENT?
                     <button
                       key={idx}
                       // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
@@ -919,21 +918,11 @@ export default function MedexUid() {
                       onClick={(e) => {
                         Placeorder(e.target);
                       }}
-                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      {medexOrderTypeDisplayName(butons)}
-                    </button>: <button
-                      key={idx}
-                      // disabled={Otype === MedexOrderType.CORPORATE_AGREEMENT}
-                      value={butons}
-                      onClick={(e) => {
-                        Placeorder(e.target);
-                      }}
-                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      className="w-24 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       {medexOrderTypeDisplayName(butons)}
                     </button>
-                  )) 
+                  ))
                 : null}
             </div>
           </div>
