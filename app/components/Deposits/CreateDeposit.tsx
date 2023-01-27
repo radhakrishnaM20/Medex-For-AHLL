@@ -268,7 +268,10 @@ export default function CreateDeposit() {
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
       if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
-        if ( tableItemData?.[0]?.itemType === "package" && tableItemData?.[0]?.isFullAmountApplicable === true && (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == Number(partialAmount) ) {
+        if ( (tableItemData?.[0]?.itemType === "package" && 
+        tableItemData?.[0]?.isFullAmountApplicable === true && 
+        (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == 
+        Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" || tableItemData?.[0]?.itemType === "sku" ) {
         if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
@@ -346,6 +349,7 @@ export default function CreateDeposit() {
       }     
    }    
     else{
+      console.log("tableitem data deposit check", tableItemData)
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
