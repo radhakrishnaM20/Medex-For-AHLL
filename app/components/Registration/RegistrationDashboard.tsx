@@ -109,6 +109,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [selectedSponsor, setSelectedSponsor] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [isDateAuthentic, setIsDateAuthentic] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -153,6 +154,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
+  const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -225,7 +227,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       pincode: "",
     };
 
-    console.log(isConsentGiven,'isConsentGivenisConsentGiven')
+    console.log(isConsentGiven, 'isConsentGivenisConsentGiven')
 
     schemaGeneralDetails = {
       title: "",
@@ -242,10 +244,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       gender: "",
       dob: "",
       bloodGroup: "",
+      WorkSector:"",
       citizenship: "",
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      isDateAuthentic:isDateAuthentic,
       communication: {
         emailId: "",
       },
@@ -533,6 +537,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
+    // if(employerId == "none" && employerName == "none"){
+    //   schemaEmployerInfo = {
+    //     employerName: '',
+    //     employeeId: '',
+    //     employerId: '',
+    //     documents: '',
+    //     insurance: '',
+        
+    //   };
+    // }
+
     temporaryAddress = {
       address:
         selectedAddress?.localityName +
@@ -570,10 +585,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       email: e.emailId,
       dob: e.dob,
       bloodGroup: e.bloodGroup,
+      WorkSector:e.WorkSector,
       citizenship: "Indian",
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      isDateAuthentic:isDateAuthentic,
       communication: {
         emailId: e.emailId,
       },
@@ -605,6 +622,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       permanentAddress = temporaryAddress;
     }
 
+    
     let registrationInfo = {
       registrationFeeStatus: paymentPreference?.preferenceInfo
         ?.isRegistrationFeeRequired
@@ -624,6 +642,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
     }
+
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
@@ -652,7 +671,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
-     postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
@@ -688,6 +707,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     gender: "",
     dob: "",
     bloodGroup: "",
+    WorkSector:"",
     citizenship: "",
     incomeGroup: "",
     isCurrentAddressPermanent: true,
@@ -914,24 +934,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const deleteDocForInternationalCustomerType = (docsUrlForInternationalCustomerType: any) => {
     console.log('calling ', docsUrlForInternationalCustomerType)
-    // setDeleteDocStatusForInternationalCustomerType(true);
-    // let tempSchemaData = { ...schemaData };
-    // documentsForCustomerType.internationalCustomerDocument = [];
-    // console.log(documentsForCustomerType,'documentsForCustomerType')
-    // setDocumetsForCustomerType(documentsForCustomerType);
-    // tempSchemaData.identificationDetails = documentsForCustomerType;
-    // setSchemaData(tempSchemaData);
-
     setDocsUrlForInternationalCustomerType([]);
   };
 
   const deleteDocForMlcCustomerType = (e: any) => {
-    // setDeleteDocStatusForInternationalCustomerType(true);
-    // let tempSchemaData = { ...schemaData };
-    // documentsForCustomerType.internationalCustomerDocument = [];
-    // setDocumetsForCustomerType(documentsForCustomerType);
-    // tempSchemaData.identificationDetails = documentsForCustomerType;
-    // setSchemaData(tempSchemaData);
     setDocsUrlForMlcCustomerType([]);
   };
 
@@ -945,14 +951,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
     setSalutionsTitles(getScopes?.preferenceInfo.salutations)
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS,`getScopes?`)
+    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes?`)
 
   };
 
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
-      setSponsorsList(sponsors?.data?.employers);
+      
       setStoreSponsorList(sponsors?.data?.employers);
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
@@ -966,6 +972,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
+      let noneSchema=[
+          { employerId
+          :"none",employerName:"none"}
+      ]
+      sponsors?.data?.employers.push(...noneSchema);
+      setSponsorsList(sponsors?.data?.employers);
+      
+      console.log(sponsorsList,"qwertyuio")
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1006,6 +1020,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
+    else if(e.employerId == "none" && e.employerName == "none"){
+      schemaEmployerInfo = {
+        employerName: '',
+        employeeId: '',
+        employerId: '',
+        documents: '',
+        insurance: '',
+        
+      };
+    }
     else {
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
@@ -1025,7 +1049,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // patient.appUserInfo.ageYear = ageFromDOB?.years;
 
     // setAgeDay(ageFromDOB?.years);
-    
+
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -1041,6 +1065,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     ) {
       generalDetails.gender = "Female";
       setGender("Female");
+    }
+    if(patient?.appUserInfo?.title == "Mx"){
+      generalDetails.gender == "Other";
+      setGender("Other");
     }
 
     getRegisteredData(patient);
@@ -1083,7 +1111,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      console.log(schemaData?.appUserInfo?.dob,'schemaData?.appUserInfo?.dob')
+      console.log(schemaData?.appUserInfo?.dob, 'schemaData?.appUserInfo?.dob')
       // setAgeDay(schemaData?.appUserInfo?.ageDay);      
       // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       // setAgeYear(schemaData?.appUserInfo?.ageYear);
@@ -1096,6 +1124,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
+      setIsDateAuthentic(schemaData?.appUserInfo?.isDateAuthentic);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
@@ -1118,6 +1147,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         generalDetails.gender = "Female";
         setGender("Female");
       }
+      if(schemaData?.appUserInfo?.title == "Mx"){
+        setGender("Other")
+      }
       if (schemaData?.appUserInfo?.title == "Baby") {
         setGender(schemaData?.appUserInfo?.gender);
       }
@@ -1127,6 +1159,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Master") {
         setGender(schemaData?.appUserInfo?.gender);
       }
+      
 
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
@@ -1158,6 +1191,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         bloodGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
+          WorkSector:
+          editStatus === "true" ? schemaData?.appUserInfo?.WorkSector :null,
         dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : null,
         incomeGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.incomeGroup : null,
@@ -1551,13 +1586,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
     }
     if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
-      setDisableGenderRadioButtons(false);
+      setDisableGenderRadioButtons(true);
+    }
+    if(e?.target?.value == "Mx"){
+      generalDetails.gender = "Other";
+      schemaData.appUserInfo.gender = generalDetails.gender;
+      setGender("Other");
+      setDisableGenderRadioButtons(true);
     }
     if (
       e?.target?.value == "Dr" ||
@@ -1822,8 +1863,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
     // setStoreSponsorList(result.length ? result : sponsorsList);
-    setClearSponsorDetails(true);
   };
+
+  const SponsorClear = () => {
+    setClearSponsorDetails(true);
+  }
 
 
 
@@ -2283,6 +2327,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       setNewDateSelected(true)
       CalculateDOB()
+      setAuthenticatedDOB(false)
+    }else{
+      setAuthenticatedDOB(true)
     }
 
     //}
@@ -2291,12 +2338,24 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   console.log(ageMonth, 'month age from edit')
 
   const RemoveSponsorDetails = () => {
+    setClearSponsorDetails(true);
     setSelectedSponsor("")
+    let employerInfo={ employerName: "",
+    employeeId: "",
+    employerId: "",
+    documents: []}
+    setEmployerInfo(employerInfo)
+
   }
 
   const AgeValidationFun = (e : any) =>{
     e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <=364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
     setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
+  }
+
+  const DateAuthentic = () => {
+    setIsDateAuthentic(true);
+    setIsDateAuthentic(!isDateAuthentic);
   }
 
   return (
@@ -2809,492 +2868,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                    {/* {router?.query?.prismUHId ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      });
-                                    field.onChange(
-                                      moment(e.target.value).unix()
-                                    );
-                                  }}
-
-                                  value={dateValue}
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-                    ) */}
-                    {/* : 
-                     (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            {console.log(dateValue,'date value')}
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                     
-                                      });
-                                    // field.onChange(
-                                    //   moment(e.target.value).unix()
-                                    // );
-                                  }}
-                                  
-                                  
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: false}}
-                            />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-                    )} */}
-                    {babyField
-                      // ? (
-                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //     <div className="grid grid-cols-3 gap-6">
-                      //       {/* age */}
-                      //       <div className="flex -ml-3">
-                      //         <div className="col-span-6 sm:col-span-6 w-28">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Year<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block w-28 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 // value={
-                      //                 //   ageYear >= 3 ? ageYear + " years" : 0
-                      //                 // }
-                      //                 value={ageYear}
-                      //               />
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Year is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-30">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 ml-10 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Month<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-
-                      //                   id="age"
-                      //                   className="block w-28 ml-10 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   // value={
-                      //                   //   ageYear > 3
-                      //                   //     ? 0
-                      //                   //     : ageMonth >= 3 && ageYear < 3
-                      //                   //       ? ageMonth + " months"
-                      //                   //       : 0
-                      //                   // }
-                      //                   value={ageMonth}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Month is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-24">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 ml-4 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Day<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled
-                      //                   id="age"
-                      //                   className="block w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   // value={
-                      //                   //   ageYear > 3
-                      //                   //     ? 0
-                      //                   //     : ageMonth >= 3 && ageYear < 3
-                      //                   //       ? ageDay - ageMonth * 30 + " days"
-                      //                   //       : ageDay > 0 && ageYear < 3
-                      //                   //         ? ageDay + "days"
-                      //                   //         : 0
-                      //                   // }
-                      //                   value={ageDay}
-                      //                   {...console.log(ageDay, "asdfghjkl")}
-
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Day is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //       </div>
-                      //     </div>
-                      //   </div>
-                      // ) 
-                      //     : 
-                      //     isThreeYearsOlder ? 
-                      //     <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //     <div className="grid grid-cols-3 gap-6">
-                      //       {/* age */}
-                      //       <div className="flex -ml-3">
-                      //         <div className="col-span-6 sm:col-span-6 w-28">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Year<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 //onChange={(e)=>setAgeToCalender(e)}
-                      //                 className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={ageYear}
-                      //               />
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Year is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-30">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Month<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled={disabled}
-                      //                   id="age"
-                      //                   className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   value={ageMonth}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {console.log(ageMonth,'getting age month')}
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Month is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //         <div className="col-span-6 sm:col-span-6 w-24">
-                      //           <label
-                      //             htmlFor="age"
-                      //             className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //           >
-                      //             Day<span className="text-red-700">*</span>
-                      //           </label>
-                      //           <Controller
-                      //             render={({ field }) => (
-                      //               <div className="flex">
-                      //                 <input
-                      //                   {...field}
-                      //                   type="text"
-                      //                   name="age"
-                      //                   disabled={disabled}
-                      //                   id="age"
-                      //                   className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                   value={ageDay}
-                      //                 />
-                      //               </div>
-                      //             )}
-                      //             name="age"
-                      //             control={control}
-                      //             rules={{ required: false }}
-                      //           />
-                      //           {errors.age && errors.age.type === "required" && (
-                      //             <p
-                      //               role="alert"
-                      //               className="text-red-500 text-sm pt-3"
-                      //             >
-                      //               Day is required
-                      //             </p>
-                      //           )}
-                      //         </div>
-                      //       </div>
-                      //     </div>
-                      //   </div>:
-                      //   <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //   <div className="grid grid-cols-3 gap-6">
-                      //     {/* age */}
-                      //     <div className="flex -ml-3">
-                      //       <div className="col-span-6 sm:col-span-6 w-28">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Year<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <input
-                      //               {...field}
-                      //               type="text"
-                      //               name="age"
-                      //               disabled={disabled}
-                      //               id="age"
-                      //               //onChange={(e)=>setAgeToCalender(e)}
-                      //               className="block lg:w-28 md:w-32 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //               value={
-                      //                 ageYear >= 3 ? ageYear  : " "
-                      //               }
-                      //               //value={ageYear}
-                      //             />
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Year is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="col-span-6 sm:col-span-6 w-30">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 lg:ml-6 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Month<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block lg:w-24 lg:ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={
-                      //                   ageYear > 3
-                      //                     ? ageMonth
-                      //                     : ageMonth >= 3 && ageYear < 3
-                      //                       ? ageMonth 
-                      //                       : " "
-                      //                 }
-                      //                // value={ageMonth}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //           {console.log(ageMonth,ageYear,'getting age month')}
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Month is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="col-span-6 sm:col-span-6 w-24">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-2 lg:ml-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Day<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 name="age"
-                      //                 disabled={disabled}
-                      //                 id="age"
-                      //                 className="block lg:w-24 md:w-28 md:ml-10 lg:ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //                 value={
-                      //                   ageYear > 3
-                      //                     ? ageDay
-                      //                     : ageMonth >= 3 && ageYear < 3
-                      //                       ? ageDay - ageMonth * 30
-                      //                       : ageDay > 0 && ageYear < 3
-                      //                         ? ageDay
-                      //                         : " "
-                      //                 }
-                      //                 //value={ageDay}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-sm pt-3"
-                      //           >
-                      //             Day is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //     </div>
-                      //   </div>
-                      // </div>
-                      //   }
-                    }
+                    
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
@@ -3312,7 +2886,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled}
+                                  disabled={disabled ? disabled : true}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -3372,7 +2946,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   value={dateValue}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled}
+                                  disabled={disabled ? disabled : true}
 
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -3489,13 +3063,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     {...field}
                                     type="text"
-                                   
+
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in Years"
                                     disabled={disabled}
                                     id="age"
-                                    className="block w-24 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-20 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     onChange={(e: any) => {
                                       (e.target.value <= 125) ? (
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
@@ -3546,7 +3120,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-24 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-20 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3597,7 +3171,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-24 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block placeholder:text-xs w-20 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3625,6 +3199,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -3648,7 +3226,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled}
+                                    disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3656,7 +3234,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                           setOpen(true))
                                     }}
 
-                                    className="block w-28 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-20	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
@@ -3694,7 +3272,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3706,7 +3284,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? ageMonth
@@ -3744,7 +3322,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled}
+                                      disabled={disabled ? disabled : true}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -3758,7 +3336,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3785,6 +3363,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div> :
@@ -3807,14 +3389,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled}
+                                    disabled={disabled }
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
-                                    className="block mb-6 w-24 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block mb-6 w-20	 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
@@ -3853,7 +3435,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled }
                                       maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3867,7 +3449,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block  w-24 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-20	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3919,7 +3501,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block w-24 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-20	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -3946,10 +3528,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
+                            <div className="pt-2 pl-4">
+                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
+                            </div>
                           </div>
                         </div>
                       </div>
+                      
                     }
+                 
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -4126,6 +3714,1367 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </div>
                     )}
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-1 lg:-mt-6">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  PRESENT ADDRESS DETAILS
+                </h3>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="location"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Location
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            value={field?.value}
+                            {...setSearchLocation(field?.value)}
+                            id="location"
+                            type="text"
+                            name="location"
+                            autoComplete="location"
+                            placeholder="Location"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="location"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {/* {errors.location &&
+                        errors.location.type === "required" && (
+                          <p role="alert" className="pt-2 text-red-500">
+                            Location is required
+                          </p>
+                        )} */}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="pincode"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Pin code<span className="text-red-700">*</span>
+                      </label>
+
+
+                      <Combobox
+                        onChange={(item: any) => {
+                          onSelectedPincode(item);
+                        }}
+                        value={selectedAddress?.pincode?.toString()}
+                      >
+
+                        <Combobox.Input
+                          id="pincode"
+                          name="pincode"
+                          required
+                          type="text"
+                          maxLength={6}
+                          placeholder="pincode"
+                          onChange={(e: any) => getAddressByPincode(e)}
+                          pattern="^(\s*[0-9]+\s*)+$"
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                        <Combobox.Options className="overflow-y-auto h-80">
+                          {locationData?.map((item: any, idx: any) => (
+                            <Combobox.Option
+                              key={idx}
+                              value={item}
+                              className={({ active }) =>
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                )
+                              }
+                            >
+                              {({ active, selected }) => (
+                                <>
+                                  <li>
+                                    <div className="flex overflow-x-auto">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          localityName:{" "}
+                                          <span className="text-sm">
+                                            {item?.localityName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          officeName:{" "}
+                                          <span className="text-sm">
+                                            {item?.officeName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          subDistrict:{" "}
+                                          <span className="text-sm">
+                                            {item?.subDistrict}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          district:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.district}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          state:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.state}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          pincode:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.pincode}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  {selected && (
+                                    <span
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
+                                  )}
+                                </>
+                              )}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
+                      </Combobox>
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="area"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Area<span className="text-red-700">*</span>
+                      </label>
+
+
+                      <Combobox
+                        onChange={(item: any) => {
+                          onSelectedArea(item);
+                        }}
+                        value={selectedAddress?.localityName?.toString()}
+                      >
+                        <Combobox.Input
+                          id="area"
+                          name="area"
+                          type="text"
+                          maxLength={50}
+                          placeholder="area"
+                          onChange={(e: any) => getAddressByArea(e)}
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                        <Combobox.Options className="overflow-y-auto h-80">
+                          {locationData?.map((item: any, idx: any) => (
+                            <Combobox.Option
+                              key={idx}
+                              value={item}
+                              className={({ active }) =>
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                )
+                              }
+                            >
+                              {({ active, selected }) => (
+                                <>
+                                  <li>
+                                    <div className="flex overflow-x-auto">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          localityName:{" "}
+                                          <span className="text-sm">
+                                            {item?.localityName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          officeName:{" "}
+                                          <span className="text-sm">
+                                            {item?.officeName}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          subDistrict:{" "}
+                                          <span className="text-sm">
+                                            {item?.subDistrict}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          district:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.district}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          state:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.state}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="flex overflow-x-auto ">
+                                      <span
+                                        className={classNames(
+                                          "truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                      >
+                                        <div className="text-sm pl-2 pt-2">
+                                          pincode:{" "}
+                                          <span className="text-sm p-2">
+                                            {item?.pincode}
+                                          </span>
+                                        </div>
+                                      </span>
+                                    </div>
+                                  </li>
+                                  {selected && (
+                                    <span
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
+                                  )}
+                                </>
+                              )}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
+                      </Combobox>
+
+                      {/* <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            onChange={(e: any) => {
+                              onSelectedArea(e)
+                              getAddressByArea(e);
+                            }}
+                            value={selectedArea?.localityName || field?.value}
+                            // {...setSearchArea(
+                            //   selectedAddress?.localityName || field?.value
+                            // )}
+                            id="area"
+                            type="text"
+                            name="area"
+                            autoComplete="area"
+                            placeholder="area"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="area"
+                        control={control}
+                        rules={{ required: false }}
+                      /> */}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="city"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        City/Village<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            onChange={(e: any) => getCity(e)}
+                            value={selectedAddress?.district || field?.value}
+                            {...setSearchCity(
+                              selectedAddress?.district || field?.value
+                            )}
+                            id="city"
+                            type="text"
+                            name="city"
+                            autoComplete="city"
+                            placeholder="city"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="city"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.city && errors.city.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          City/Village is required
+                        </p>
+                      )}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="State"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        State/Province<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="state"
+                            type="text"
+                            name="state"
+                            value={selectedAddress?.state || field?.value}
+                            {...setSearchState(
+                              selectedAddress?.state || field?.value
+                            )}
+                            autoComplete="state"
+                            placeholder="state"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="state"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.state && errors.state.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          State/Province is required
+                        </p>
+                      )}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="country"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Country
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            id="country"
+                            type="text"
+                            name="country"
+                            value={selectedAddress?.country || field?.value}
+                            {...setSearchCountry(
+                              selectedAddress?.country || field?.value
+                            )}
+                            autoComplete="country"
+                            placeholder="Country"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="country"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6">
+              <div className="md:col-span-3 lg:-mt-8">
+                <div className="flex justify-between">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                    PERMANENT ADDRESS DETAILS
+                  </h3>
+                  <div className="p-1 shadow-md">
+                    <input
+                      onClick={(e) => addressHide(e)}
+                      checked={addressChecked}
+                      type="checkbox"
+                    />
+                    <span className="text-xs ml-2 text-gray-500">
+                      - SAME AS PRESENT ADDRESS{" "}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-5 md:col-span-1 md:mt-0">
+                  {hideParmanentAddress ? null : (
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="location"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Location
+                        </label>
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="location"
+                                {...setSearchPermanentLocation(field?.value)}
+                                type="text"
+                                name="location"
+                                autoComplete="location"
+                                placeholder="Location"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                value={field?.value}
+                              />
+                            )}
+                            name="permanentlocation"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                value={field?.value}
+                                {...setSearchPermanentLocation(field?.value)}
+                                id="location"
+                                type="text"
+
+                                name="location"
+                                autoComplete="location"
+                                placeholder="Location"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              //value={field?.value}
+                              />
+                            )}
+                            name="permanentlocation"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )}{" "}
+                      </div>
+                      {addressChecked ? <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div> : <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            required
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div>}
+                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div> */}
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="area"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Area
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedAreaPermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.localityName?.toString()}
+                        >
+                          <Combobox.Input
+                            id="area"
+                            name="area"
+                            type="text"
+                            maxLength={50}
+                            placeholder="area"
+                            onChange={(e: any) =>
+                              getAddressByAreaPermanentAddress(e)
+                            }
+                            // pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="city"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          City/Village
+                        </label>
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentCity(
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                )}
+                                id="city"
+                                name="city"
+                                type="text"
+                                autoComplete="city"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="city"
+                                value={
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentCity(
+                                  selectedPermanentAddress?.district ||
+                                  field?.value
+                                )}
+                                name="city"
+                                type="text"
+                                autoComplete="city"
+                                placeholder="City"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmanentcity"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )}
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="state"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          State/Province
+                        </label>
+                        {hideParmanentAddress ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                type="text"
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentState(
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                )}
+                                name="state"
+                                autoComplete="state"
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                id="state"
+                                value={
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                }
+                                {...setSearchPermanentState(
+                                  selectedPermanentAddress?.state ||
+                                  field?.value
+                                )}
+                                type="text"
+                                name="state"
+                                autoComplete="state"
+                                placeholder="State"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
+                            name="parmenentstate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )}
+                      </div>
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="country"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Country
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              id="country"
+                              type="text"
+                              value={
+                                selectedPermanentAddress?.country ||
+                                field?.value
+                              }
+                              {...setSearchPermanentCountry(
+                                selectedPermanentAddress?.country ||
+                                field?.value
+                              )}
+                              name="country"
+                              autoComplete="country"
+                              placeholder="Country"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            />
+                          )}
+                          name="permanentCountry"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -4373,7 +5322,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         International/NRI
                       </label>
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex pl-32 items-center">
                       <Controller
                         render={({ field }) => (
                           <input
@@ -4386,7 +5335,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             checked={isCustomerMlc}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="MLC"
-                            className="h-3 ml-10 w-3"
+                            className="cursor-pointer h-3 w-3"
                           />
                         )}
                         name="mlc"
@@ -4395,7 +5344,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       <label
                         htmlFor="mlc"
-                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                        className="ml-2 left-2 inline-block bg-white text-sm font-medium text-gray-900"
                       >
                         MLC
                       </label>
@@ -4413,7 +5362,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             checked={isCustomerVip}
                             //pattern="^[a-zA-Z]+$"
                             placeholder="vip"
-                            className="h-3 w-3"
+                            className="h-3 ml-24 w-3"
                           />
                         )}
                         name="vip"
@@ -4422,7 +5371,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       <label
                         htmlFor="vip"
-                        className="ml-2 left-2 inline-block bg-white px-1 text-sm font-medium text-gray-900"
+                        className="ml-2 left-2 inline-block bg-white text-sm font-medium text-gray-900"
                       >
                         VIP
                       </label>
@@ -5076,7 +6025,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         htmlFor="bloodGroup"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        Blood Group
+                        Blood Group<span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -5100,6 +6049,52 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </select>
                         )}
                         name="bloodGroup"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.bloodGroup &&
+                          errors.bloodGroup.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm pt-3"
+                            >
+                              Blood Group is required
+                            </p>
+                          )}
+                    </div>
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="WorkSector"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Work Sector
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="WorkSector"
+                            name="WorkSector"
+                            autoComplete="WorkSector"
+                            className="block w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          >
+                            <option hidden >SELECT</option>
+                            <option value="Not applicable">
+                              Not applicable
+                            </option>
+                            <option value="Government">Government</option>
+                            <option value="Health and medicine">Health and medicine</option>
+                            <option value="Architecture and engineering">Architecture and engineering</option>
+                            <option value="Arts, culture and entertainment">Arts, culture and entertainment</option>
+                            <option value=" Business, management and administration">
+                            Business, management and administration
+                            </option>
+                            <option value="Law and public policy">Law and public policy</option>
+                            <option value=" Farming, fishing and forestry"> Farming, fishing and forestry</option>
+                            <option value="Sales">Sales</option>
+                          </select>
+                        )}
+                        name="WorkSector"
                         control={control}
                         rules={{ required: false }}
                       />
@@ -5247,1367 +6242,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  PRESENT ADDRESS DETAILS
-                </h3>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="location"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Location
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            value={field?.value}
-                            {...setSearchLocation(field?.value)}
-                            id="location"
-                            type="text"
-                            name="location"
-                            autoComplete="location"
-                            placeholder="Location"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="location"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {/* {errors.location &&
-                        errors.location.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
-                            Location is required
-                          </p>
-                        )} */}
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="pincode"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Pin code<span className="text-red-700">*</span>
-                      </label>
-
-
-                      <Combobox
-                        onChange={(item: any) => {
-                          onSelectedPincode(item);
-                        }}
-                        value={selectedAddress?.pincode?.toString()}
-                      >
-
-                        <Combobox.Input
-                          id="pincode"
-                          name="pincode"
-                          required
-                          type="text"
-                          maxLength={6}
-                          placeholder="pincode"
-                          onChange={(e: any) => getAddressByPincode(e)}
-                          pattern="^(\s*[0-9]+\s*)+$"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <Combobox.Options className="overflow-y-auto h-80">
-                          {locationData?.map((item: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={item}
-                              className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                  <li>
-                                    <div className="flex overflow-x-auto">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          localityName:{" "}
-                                          <span className="text-sm">
-                                            {item?.localityName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          officeName:{" "}
-                                          <span className="text-sm">
-                                            {item?.officeName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          subDistrict:{" "}
-                                          <span className="text-sm">
-                                            {item?.subDistrict}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          district:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.district}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          state:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.state}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          pincode:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.pincode}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                  )}
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))}
-                        </Combobox.Options>
-                      </Combobox>
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="area"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Area<span className="text-red-700">*</span>
-                      </label>
-
-
-                      <Combobox
-                        onChange={(item: any) => {
-                          onSelectedArea(item);
-                        }}
-                        value={selectedAddress?.localityName?.toString()}
-                      >
-                        <Combobox.Input
-                          id="area"
-                          name="area"
-                          type="text"
-                          maxLength={50}
-                          placeholder="area"
-                          onChange={(e: any) => getAddressByArea(e)}
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                        <Combobox.Options className="overflow-y-auto h-80">
-                          {locationData?.map((item: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={item}
-                              className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                  <li>
-                                    <div className="flex overflow-x-auto">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          localityName:{" "}
-                                          <span className="text-sm">
-                                            {item?.localityName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          officeName:{" "}
-                                          <span className="text-sm">
-                                            {item?.officeName}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          subDistrict:{" "}
-                                          <span className="text-sm">
-                                            {item?.subDistrict}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          district:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.district}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          state:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.state}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="flex overflow-x-auto ">
-                                      <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        <div className="text-sm pl-2 pt-2">
-                                          pincode:{" "}
-                                          <span className="text-sm p-2">
-                                            {item?.pincode}
-                                          </span>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </li>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                  )}
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))}
-                        </Combobox.Options>
-                      </Combobox>
-
-                      {/* <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            onChange={(e: any) => {
-                              onSelectedArea(e)
-                              getAddressByArea(e);
-                            }}
-                            value={selectedArea?.localityName || field?.value}
-                            // {...setSearchArea(
-                            //   selectedAddress?.localityName || field?.value
-                            // )}
-                            id="area"
-                            type="text"
-                            name="area"
-                            autoComplete="area"
-                            placeholder="area"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="area"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="city"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        City/Village<span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            onChange={(e: any) => getCity(e)}
-                            value={selectedAddress?.district || field?.value}
-                            {...setSearchCity(
-                              selectedAddress?.district || field?.value
-                            )}
-                            id="city"
-                            type="text"
-                            name="city"
-                            autoComplete="city"
-                            placeholder="city"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="city"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {errors.city && errors.city.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          City/Village is required
-                        </p>
-                      )}
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="State"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        State/Province<span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="state"
-                            type="text"
-                            name="state"
-                            value={selectedAddress?.state || field?.value}
-                            {...setSearchState(
-                              selectedAddress?.state || field?.value
-                            )}
-                            autoComplete="state"
-                            placeholder="state"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="state"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {errors.state && errors.state.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          State/Province is required
-                        </p>
-                      )}
-                    </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="country"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Country
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            id="country"
-                            type="text"
-                            name="country"
-                            value={selectedAddress?.country || field?.value}
-                            {...setSearchCountry(
-                              selectedAddress?.country || field?.value
-                            )}
-                            autoComplete="country"
-                            placeholder="Country"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="country"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
-              <div className="md:col-span-3 lg:-mt-8">
-                <div className="flex justify-between">
-                  <h3 className="text-lg font-medium leading-6 text-gray-900">
-                    PERMANENT ADDRESS DETAILS
-                  </h3>
-                  <div className="p-1 shadow-md">
-                    <input
-                      onClick={(e) => addressHide(e)}
-                      checked={addressChecked}
-                      type="checkbox"
-                    />
-                    <span className="text-xs ml-2 text-gray-500">
-                      - SAME AS PRESENT ADDRESS{" "}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  {hideParmanentAddress ? null : (
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="location"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Location
-                        </label>
-                        {hideParmanentAddress ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="location"
-                                {...setSearchPermanentLocation(field?.value)}
-                                type="text"
-                                name="location"
-                                autoComplete="location"
-                                placeholder="Location"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                value={field?.value}
-                              />
-                            )}
-                            name="permanentlocation"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                value={field?.value}
-                                {...setSearchPermanentLocation(field?.value)}
-                                id="location"
-                                type="text"
-
-                                name="location"
-                                autoComplete="location"
-                                placeholder="Location"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              //value={field?.value}
-                              />
-                            )}
-                            name="permanentlocation"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )}{" "}
-                      </div>
-                      {addressChecked ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            required
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div>}
-                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div> */}
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="area"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Area
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedAreaPermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.localityName?.toString()}
-                        >
-                          <Combobox.Input
-                            id="area"
-                            name="area"
-                            type="text"
-                            maxLength={50}
-                            placeholder="area"
-                            onChange={(e: any) =>
-                              getAddressByAreaPermanentAddress(e)
-                            }
-                            // pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="city"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          City/Village
-                        </label>
-                        {hideParmanentAddress ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                value={
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                }
-                                {...setSearchPermanentCity(
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                )}
-                                id="city"
-                                name="city"
-                                type="text"
-                                autoComplete="city"
-                                placeholder="City"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmanentcity"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="city"
-                                value={
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                }
-                                {...setSearchPermanentCity(
-                                  selectedPermanentAddress?.district ||
-                                  field?.value
-                                )}
-                                name="city"
-                                type="text"
-                                autoComplete="city"
-                                placeholder="City"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmanentcity"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )}
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="state"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          State/Province
-                        </label>
-                        {hideParmanentAddress ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="state"
-                                type="text"
-                                value={
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                }
-                                {...setSearchPermanentState(
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                )}
-                                name="state"
-                                autoComplete="state"
-                                placeholder="State"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmenentstate"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                id="state"
-                                value={
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                }
-                                {...setSearchPermanentState(
-                                  selectedPermanentAddress?.state ||
-                                  field?.value
-                                )}
-                                type="text"
-                                name="state"
-                                autoComplete="state"
-                                placeholder="State"
-                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="parmenentstate"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )}
-                      </div>
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="country"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Country
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              id="country"
-                              type="text"
-                              value={
-                                selectedPermanentAddress?.country ||
-                                field?.value
-                              }
-                              {...setSearchPermanentCountry(
-                                selectedPermanentAddress?.country ||
-                                field?.value
-                              )}
-                              name="country"
-                              autoComplete="country"
-                              placeholder="Country"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          )}
-                          name="permanentCountry"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+       
 
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
@@ -6676,14 +6311,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
-                      {clearSponsorDetails ?
-                        <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+                    
+                        {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
                           onClick={() => RemoveSponsorDetails()}
                         >
                           Clear Sponsor
-                        </p>
-                        : null
-                      }
+                        </p> */}
                     </div>
 
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">

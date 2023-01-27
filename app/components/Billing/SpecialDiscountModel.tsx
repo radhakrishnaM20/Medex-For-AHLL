@@ -158,30 +158,18 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                text="Approve" style="background-color: #4caf50;
-       border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                text="Reject" style="background-color: #f44336;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            border-radius: 10px;
+            margin: 4px 2px;
+            cursor: pointer;">Take Action
+          </a>
         </div>
         <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
             needful.</p>
@@ -309,31 +297,42 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     
                 </tbody>
             </table>
+            <h5 style="font-size:16px">Approval Information:</h5>
+                        <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                                      {{#each approvalLog}}
+              
+                            <tr>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                               </tr>
+                                        {{/each}}
+                            
+                        </tbody>
+                    </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                    text="Approve" style="background-color: #4caf50;
-            border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                    text="Reject" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                border: none;
+                color: white;
+                padding: 10px 25px;
+                text-align: center;
+                text-decoration: none;
+                display: inline-block;
+                font-size: 16px;
+                border-radius: 10px;
+                margin: 4px 2px;
+                cursor: pointer;">Take Action</a>
             </div>
     </body>
     
@@ -452,12 +451,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
-                <div className="bg-gray-100 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center">
+                <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center bg-surface">
                   <div className="sm:flex sm:items-start">
                     <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
                       <Dialog.Title
                         as="h3"
-                        className="text-lg leading-6 font-bold    text-gray-900"
+                        className="text-lg leading-6 font-bold text-gray-900"
                       >
                         Post Bill Discount
                       </Dialog.Title>
