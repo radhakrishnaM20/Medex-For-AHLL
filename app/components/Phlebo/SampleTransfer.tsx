@@ -148,8 +148,28 @@ export const SampleTransfer = () => {
     setSingleSample([]);
   };
 
+  const deleteItems = (e: any) => {
+    console.log(e, " deleteitems console");
+
+
+   
+    let newSampleData = singleSample?.filter( (value: any) => value.sampleId !== e);
+    console.log(newSampleData, `newBlobUrl`);
+    setSingleSample(newSampleData)
+
+    // let samplesAfterDeleting = singleSample?.filter((item: any) => {
+    //   if (item.fulfillmentDisplayId === e) {
+    //     alert("yes");
+    //     return;
+    //   } else {
+    //     alert("no");
+    //   }
+    // });
+  };
+
   useEffect(() => {
     labSampleCollection();
+    datePicker();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -171,7 +191,7 @@ export const SampleTransfer = () => {
               <input
                 placeholder="Sample Id"
                 value={sampleIdData}
-                className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="w-48 ml-3 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => setSampleIdData(e.target.value)}
                 // onKeyPress={labSampleId}
                 type="text"
@@ -316,6 +336,9 @@ export const SampleTransfer = () => {
                   <th className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider">
                     Collected At
                   </th>
+                  <th className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               {loading ? (
@@ -333,6 +356,10 @@ export const SampleTransfer = () => {
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
+                        {console.log(
+                          singleSample,
+                          "table data in sample transfer page"
+                        )}
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.sampleId}
                         </td>
@@ -351,6 +378,37 @@ export const SampleTransfer = () => {
                         </td>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {dateNew(contest?.collectedAt)}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <button
+                            onClick={(e) =>
+                              deleteItems(contest?.sampleId)
+                            }
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <div className="space-x-3 space-y-3">
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="similar samples will be removed  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;"
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 fill-error"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </div>
+                            </div>
+                          </button>
                         </td>
                       </tr>
                     ))
