@@ -2711,13 +2711,13 @@ const BillActionCenter = ({
                                     onClick={() =>
                                       handleChange(selectedCheckout)
                                     }
-                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
                                   >
                                     <CheckIcon
                                       className="h-5 w-5"
                                       aria-hidden="true"
                                     />
-                                    <p className="ml-2.5 text-sm font-medium">
+                                    <p className="ml-2 text-sm font-medium">
                                       {selectedCheckout.title}
                                     </p>
                                   </div>
@@ -2726,7 +2726,7 @@ const BillActionCenter = ({
                                       Change Checkout
                                     </span>
                                     <ChevronDownIcon
-                                      className="h-5 w-5 text-white"
+                                      className="h-5 w-5 mr-2 text-white"
                                       aria-hidden="true"
                                     />
                                   </Listbox.Button>
