@@ -158,7 +158,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -322,7 +322,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         </tbody>
                     </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
                 border: none;
                 color: white;
                 padding: 10px 25px;
@@ -349,6 +349,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       customerEmail: tempApiSchemaData?.customerInfo?.email,
       customerAdress: tempApiSchemaData?.customerInfo?.address,
       email: approverEmailId,
+      baseUrlRoute: "",
 
       approvalHierarchyId: approvalHierarchyId,
       approvalLog : approvalLogList?.hierarchyList,
@@ -376,6 +377,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
         },
       }
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+              data.baseUrlRoute = "approvalEmail.html"
+            } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+              data.baseUrlRoute = "approvalEmailDemo.html"
+            }
 
       console.log(data, "SendingData")
 
