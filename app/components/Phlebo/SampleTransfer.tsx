@@ -1,17 +1,12 @@
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import Router from "next/router";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
-import { Fragment } from "react";
-import { Menu, Transition } from "@headlessui/react";
-import { single } from "rxjs";
 import Barcode from "react-barcode";
 import AlertModal from "./AlertModal";
-import AlertMesseages from "../Billing/AlertMesseages";
-// import { ChevronDownIcon } from '@heroicons/react/20/solid'
+
 
 export const SampleTransfer = () => {
   const loggedInUser: any = useAppSelector(
@@ -20,66 +15,32 @@ export const SampleTransfer = () => {
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
-  console.log("logged in user info", loggedInUser);
-  const [getOrders, setGetOrders] = useState([]);
+
   const [currentPage, setCurrentPage] = useState(1);
-  const postPerPage = 8;
+  const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [getSamples, setGetSamples] = useState([]);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
-  const [alertMessage, setAlertMessage] = useState("Add samples to transfer!");
-  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-
-  const [open, setOpen] = useState(false);
 
   const labSampleCollection = async () => {
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection();
-    console.log(labSampleCollection, "labSampleCollectionAPI");
-    setGetSamples(labSampleCollection?.data?.sampleCollectionItems);
     setSamplesDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
-    console.log(
-      labSampleCollection?.data?.sampleCollectionItems,
-      "getting lab samples data"
-    );
     setLoading(false);
   };
 
   const labSampleId = async () => {
-    
-      if (sampleIdData.length > 8 || sampleIdData.length < 11) {
-        const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
-        console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
-        // if (
-        //   labSampleId?.data?.sampleCollectionItems?.[0]?.status !==
-        //   "sample transferred"
-        // ) {
-          singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
-          console.log(singleSample?.[0]?.status, "labSampleId1");
-
-          setSingleSample([...singleSample]);
-        // } 
-        // else {
-        //   // alert("Sample has been transferred already");
-        //   setOpen(true);
-        // }
-      }
-
+    if (sampleIdData.length > 8 || sampleIdData.length < 11) {
+      const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+      labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
+        if (samples?.status === "sample collected")
+          singleSample.push(samples)
+      })
+      setSingleSample([...singleSample]);
+    }
     setSampleIdData("");
   };
-
-  console.log("get orders", getOrders);
-
-  // const routeHandler = (contest: any) => {
-  //   Router.push({
-  //     pathname: "./labSampleCollection",
-  //     // query: {  },
-  //   });
-  // };
-
-  console.log(singleSample, "transfer samples array");
 
   const transferSamples = async () => {
     let sampleCollectionItemIds: any = [];
@@ -87,23 +48,21 @@ export const SampleTransfer = () => {
       sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
     });
 
-    console.log("body", sampleCollectionItemIds);
-if(singleSample.length>0){
-  await phleboservice
-  .transferSample({ sampleCollectionItemIds })
-  .then((response: any) => {
-    console.log("next response", response);
-  })
-  .catch((err) => {
-    const message = `Error Updating fulfillment status`;
-    console.log(message, err);
-    // toast.error(message);
-  });
-setSingleSample([]);
-}else{
-setAlertMessageStatus(true);
-}
-    
+
+    if (singleSample.length > 0) {
+      await phleboservice
+        .transferSample({ sampleCollectionItemIds })
+        .then((response: any) => {
+          console.log("next response", response);
+        })
+        .catch((err) => {
+          const message = `Error Updating fulfillment status`;
+          console.log(message, err);
+          // toast.error(message);
+        });
+      setSingleSample([]);
+    }
+
 
   };
 
@@ -148,74 +107,7 @@ setAlertMessageStatus(true);
             </div>
           </div>
 
-          {/* <div className="p-1">
-            <Menu as="div" className="relative inline-block text-left">
-              <div>
-                <Menu.Button className="inline-flex justify-center w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500">
-                  Options
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-5 h-5 ml-2 -mr-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </Menu.Button>
-              </div>
 
-              <Transition
-                as={Fragment}
-                enter="transition ease-out duration-100"
-                enterFrom="transform opacity-0 scale-95"
-                enterTo="transform opacity-100 scale-100"
-                leave="transition ease-in duration-75"
-                leaveFrom="transform opacity-100 scale-100"
-                leaveTo="transform opacity-0 scale-95"
-              >
-                <Menu.Items className="absolute right-0 w-56 mt-2 origin-top-right bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                  <div className="py-1">
-                    <Menu.Item>
-                      {({ active }) => (
-                        <a
-                          href="#"
-                          className={classNames(
-                            active
-                              ? "bg-gray-100 text-gray-900"
-                              : "text-gray-700",
-                            "block px-4 py-2 text-sm"
-                          )}
-                        >
-                          Manual Transfer
-                        </a>
-                      )}
-                    </Menu.Item>
-                    <Menu.Item>
-                      {({ active }) => (
-                        <a
-                          href="#"
-                          className={classNames(
-                            active
-                              ? "bg-gray-100 text-gray-900"
-                              : "text-gray-700",
-                            "block px-4 py-2 text-sm"
-                          )}
-                        >
-                          Automatic Transfer
-                        </a>
-                      )}
-                    </Menu.Item>
-                  </div>
-                </Menu.Items>
-              </Transition>
-            </Menu>
-          </div> */}
           <div>
             <button
               type="button"
@@ -290,16 +182,15 @@ setAlertMessageStatus(true);
                   </th>
                 </tr>
               </thead>
-
-              <tbody className="bg-white divide-y divide-gray-200">
-                {loading && (
+              {loading ? (
                   <tr>
-                    <h1 className="m-4"> Loading...</h1>
                     <td>
                       <Loader />
                     </td>
                   </tr>
-                )}
+                ) :
+                <tbody className="bg-white divide-y divide-gray-200">
+                
 
                 {singleSample.length ? (
                   singleSample.map((contest: any, idx: any) => (
@@ -345,18 +236,14 @@ setAlertMessageStatus(true);
                   </div>
                 )}
               </tbody>
+                }
+              
             </table>
           </div>
         </div>
       </div>
-      {console.log(open, "KonVI8M933")}
-      {open ? <AlertModal setOpen={setOpen} open={open} /> : null}
 
-      <AlertMesseages
-        open={alertMessageStatus}
-        setOpen={setAlertMessageStatus}
-        message={alertMessage}
-      />
+
     </div>
   );
 };
