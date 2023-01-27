@@ -105,6 +105,9 @@ const BillActionCenter = ({
   refundableAmountForEmail,
   amountPaidForEmail,
   totalAmountForEmail,
+  billInstructionsForValidation
+
+
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -1594,8 +1597,40 @@ const BillActionCenter = ({
 
   const createCorporateOrder = () => {
     console.log(ApiData, "api data corporate bill");
-    if (documentsRequired === true && ApiData.supportedDocuments.length > 0) {
-      let openDate = moment(new Date()).unix();
+
+    const billInstructionsRequired = billInstructionsForValidation?.filter(
+      (instruction: any) => instruction.isDocumentRequired === true
+    );
+
+     if (
+      billInstructionsRequired?.length > 0 &&
+      apiSchemaData?.supportedDocuments?.length === 0
+    ) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please upload the supported documents....!");
+      return;
+    } else if (
+      billInstructionsRequired?.length > 0 &&
+      apiSchemaData?.supportedDocuments?.length > 0
+    ) {
+      const validate = billInstructionsRequired.filter((instructions:any) =>
+        apiSchemaData?.supportedDocuments?.some(
+          (docs: any) => docs?.documentFor === instructions?.title
+        )
+      );
+      if (validate.length === 0) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        return;
+      }
+      if (billInstructionsRequired?.length !== validate.length) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        return;
+      }
+    }
+
+    let openDate = moment(new Date()).unix();
       (ApiData.openInfo.openedAt = openDate),
         (ApiData.status = MedexOrderStatus.CLOSED),
         (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
@@ -1616,32 +1651,6 @@ const BillActionCenter = ({
           router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
       });
-    } else if (documentsRequired === false || undefined) {
-      let openDate = moment(new Date()).unix();
-      (ApiData.openInfo.openedAt = openDate),
-        (ApiData.status = MedexOrderStatus.CLOSED),
-        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
-      (ApiData.closedInfo.closedAt = moment(new Date()).unix()),
-        (ApiData.closedInfo.closedBy = loggedInUser?.resourceId);
-      ApiData.lineItems = tableItemData;
-      ApiData.customerToPay =
-        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
-      //setApiSchemaData(ApiData);
-      console.log(ApiData);
-      ordersService.createOrdersData(ApiData).then((res) => {
-        if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          ApiData.orderId = res?.data?.orderId;
-          setApiSchemaData(ApiData);
-          // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
-          router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-        }
-      });
-    } else {
-      setAlertMessage("Documents Required");
-      setAlertMessageStatus(true);
-    }
   };
 
   const popupModel = () => {
@@ -2702,13 +2711,13 @@ const BillActionCenter = ({
                                     onClick={() =>
                                       handleChange(selectedCheckout)
                                     }
-                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
                                   >
                                     <CheckIcon
                                       className="h-5 w-5"
                                       aria-hidden="true"
                                     />
-                                    <p className="ml-2.5 text-sm font-medium">
+                                    <p className="ml-2 text-sm font-medium">
                                       {selectedCheckout.title}
                                     </p>
                                   </div>
@@ -2717,7 +2726,7 @@ const BillActionCenter = ({
                                       Change Checkout
                                     </span>
                                     <ChevronDownIcon
-                                      className="h-5 w-5 text-white"
+                                      className="h-5 w-5 mr-2 text-white"
                                       aria-hidden="true"
                                     />
                                   </Listbox.Button>
