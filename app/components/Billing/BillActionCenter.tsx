@@ -1090,6 +1090,7 @@ const BillActionCenter = ({
       email: currentApprover?.email,
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: [],
+      baseUrlRoute: "",
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1098,12 +1099,9 @@ const BillActionCenter = ({
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
         billNo: invoiceApiData?.invoiceDisplayId,
-
+    
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-
-        baseUrlRoute: "",
-        baseUrl: process.env.NEXT_PUBLIC_AUTH0_ORIGIN,
 
         cancelledLineItems: [],
 
@@ -1334,7 +1332,7 @@ const BillActionCenter = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1485,6 +1483,7 @@ const BillActionCenter = ({
             email: approverEmailId,
             approvalHierarchyId: approvalHierarchyId,
             approvalLog: [],
+            baseUrlRoute: "",
 
             orderInfo: {
               orderID: res?.data?.orderId,
@@ -1509,28 +1508,28 @@ const BillActionCenter = ({
               },
             },
           };
-          console.log(data, "SchemaDaaaaaa");
+          if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+              data.baseUrlRoute = "approvalEmail.html"
+            } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+              data.baseUrlRoute = "approvalEmailDemo.html"
+            }
           if (ApiData?.lineItems.length > 0) {
             ApiData?.lineItems?.map((lineItemsData: any) => {
               data?.orderInfo?.lineItems.push(lineItemsData);
               if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
                 data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-                // console.log(
-                //   data?.orderInfo?.cancelledLineItems,
-                //   "CANCEL_REQUESTED"
-                // );
               }
             });
           }
 
           if (approvalLogList.length > 0) {
-            // console.log("logggg1", approvalLogList,ApiData?.lineItems)
             approvalLogList.map((item: any) => {
               data.approvalLog.push(item);
             });
           }
+          console.log(data, "SchemaDaaaaaa");
 
-          // console.log(data, "checkkkk56765")
+
 
           var template: any = Handlebars.compile(source);
           let finalTemplateData: any = template(data);
