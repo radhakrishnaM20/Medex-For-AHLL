@@ -268,6 +268,7 @@ export default function CreateDeposit() {
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
       if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
+        if ( tableItemData?.[0]?.itemType === "package" && tableItemData?.[0]?.isFullAmountApplicable === true && (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == Number(partialAmount) ) {
         if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
@@ -325,7 +326,21 @@ export default function CreateDeposit() {
               })
           }
         }
-      } else {
+        }
+        else {
+        console.log("tableitem data in deposits", tableItemData,
+        tableItemData?.[0]?.itemType === "package",
+        tableItemData?.[0]?.isFullAmountApplicable === true, 
+        Number(tableItemData?.[0]?.netValue * tableItemData?.[0]?.quantity) === partialAmount,
+        tableItemData?.[0]?.netValue * tableItemData?.[0]?.quantity,
+        partialAmount
+        )
+        setAlertMessage("You cannot deposit less than " + apiSchemaData?.totalAmount);
+        setOpen(true);
+        }
+
+      } 
+      else {
         setAlertMessage("You cannot deposit more than " + apiSchemaData?.totalAmount);
         setOpen(true);
       }     

@@ -74,7 +74,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 <>
                   <div
                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="greedy"
+                    data-tip="Greedy"
                   >
                     <img
                       className="h-6 w-auto mt-1"
@@ -87,7 +87,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 <div className="flex-shrink-0 flex items-center">
                   <div
                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="arrogant"
+                    data-tip="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Arrogant"
                   >
                     <img
                       className="h-6 w-auto mt-1"
@@ -104,10 +104,10 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 <>
                   <div
                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="international"
+                    data-tip="International"
                   >
                     <img
-                      className="h-8 w-auto px-1"
+                      className="h-6 w-auto px-1 mt-1"
                       src="/customerType/international.png"
                       alt="AHLL"
                     />
@@ -135,7 +135,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               <>
                 <div
                   className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                  data-tip="Improved Workflow"
+                  data-tip="MLC"
                 >
                   <img
                     className="h-8 w-auto px-1"
@@ -149,11 +149,16 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             )}
             {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
               ?.isCustomerVip ? (
+                <div
+                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                data-tip="VIP"
+              >
               <img
                 className="h-8 w-auto px-1"
                 src="/customerType/vip.png"
                 alt="AHLL"
               />
+              </div>
             ) : null}
           </div>
         </div>

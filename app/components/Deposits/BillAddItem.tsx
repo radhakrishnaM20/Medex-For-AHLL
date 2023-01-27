@@ -168,6 +168,7 @@ const BillAddItem = ({
           itemType: items?.sku?.skuType
             ? items?.sku?.skuType
             : items?.itemInfo?.itemType,
+          isFullAmountApplicable: items?.sku?.isFullAmountApplicable,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
           unitPrice:
             // items?.skuPrice === 0 || items?.skuPrice
