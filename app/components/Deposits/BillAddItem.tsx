@@ -59,7 +59,6 @@ const BillAddItem = ({
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
   const preferenceList = async (e: any) => {
-    // setSearchKey(e.target.value);
     const prefList = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS);
     prefList?.preferenceInfo?.rateCards?.map(
       (rateCardres: any) => {
@@ -73,24 +72,24 @@ const BillAddItem = ({
       "",
       e
     );
+    console.log(rateCardListDataHandler?.data?.skus, "skuCode");
+    // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
+    //   keys: ["sku.skuCode", "sku.skuName"],
+    //   includeScore: false,
+    // });
+    // const result: any = await usingFuse
+    //   .search(e)
+    //   .map((search) => search.item);
 
-    const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
-      keys: ["sku.skuCode", "sku.skuName"],
-      includeScore: false,
-    });
-    const result: any = await usingFuse
-      .search(e)
-      .map((search) => search.item);
-
-    setSkuFilterList(result);
-    setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
+    setSkuFilterList(rateCardListDataHandler?.data?.skus);
+    setSubFilterData([...subFilterData, ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20)]);
     // setSkuFilterList(rateCardListDataHandler?.data?.skus);
   };
   console.log(skuFilterList, "skuFilterList");
 
   const addFilteredItems = async (items: any) => {
     console.log(items, `items123`);
-  
+
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
