@@ -726,7 +726,7 @@ export default function MedexUid() {
                               },
                             })
                           }
-                          className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                          className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -760,7 +760,7 @@ export default function MedexUid() {
                               },
                             })
                           }
-                          className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                          className="ml-2 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
 
                           <SearchCommandPalette
@@ -802,7 +802,7 @@ export default function MedexUid() {
                               },
                             })
                           }
-                          className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                          className="w-28 ml-2 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -902,11 +902,11 @@ export default function MedexUid() {
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-            <div className="w-full grid grid-cols-3 gap-4">
+            <div className="w-full grid grid-cols-3 gap-">
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
-            <div className="grid grid-cols-3 gap-2 ml-28">
+            <div className="grid grid-cols-3 gap-4 lg:ml-12">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
                 : preferenceButtons
@@ -918,7 +918,7 @@ export default function MedexUid() {
                       onClick={(e) => {
                         Placeorder(e.target);
                       }}
-                      className="w-24 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      className="w-28 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       {medexOrderTypeDisplayName(butons)}
                     </button>

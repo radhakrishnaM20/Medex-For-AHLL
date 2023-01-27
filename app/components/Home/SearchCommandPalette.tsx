@@ -438,7 +438,7 @@ export const SearchCommandPalette = ({
                                 {
                                   !familyTag ? <button
                                     type="button"
-                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    className="mt-[7.5rem] w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                     onClick={(e) => {
                                       setPatientJSONData(activeOption?.uhid);
                                       setShow(false);

@@ -388,6 +388,7 @@ export default function CreateDeposit() {
 
         //ReviewButtonHandler={ReviewButtonHandler}
       />
+      <hr/>
       <BillCustomerInfo customerDetails={apiSchemaData} />
 
       {apiSchemaData?.employerInfo?.employerId === null ||

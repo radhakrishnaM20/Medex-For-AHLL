@@ -202,11 +202,12 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       <div className="p-4">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">
+        <div className="py-3 px-4 grid grid-cols-4 content-center">
+          <h3 className="col-span-1 text-lg leading-6 pt-2 font-medium text-secondary-900 items-center">
           Search and Add an Item
         </h3>
-        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
-          <Combobox
+          <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+            <Combobox
             as="div"
             disabled={
               apiData?.depositStatus === DepositStatus.DEPOSITED ||
@@ -221,7 +222,7 @@ const BillAddItem = ({
               addFilteredItems(item);
               setSelectedItem(item);
             }}
-          >
+           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
             <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               {isEditable ? null : (
@@ -323,6 +324,7 @@ const BillAddItem = ({
               </button>
             </div>
           ) : null}
+          </div>
         </div>
         <div>
           {alertMessageStatus ? (

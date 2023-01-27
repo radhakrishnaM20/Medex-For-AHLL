@@ -40,13 +40,12 @@ function EachCreditNote({ creditNote }: any) {
 
   return (
     <div>
-      <div className="billTotal-main mt-3 ">
-        <h4 className="mr-4 text-gray-600 font-bold">Refund Note</h4>
-        <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
-          {console.log(creditNote, "credit note data")}
+      <div className="billTotal-main -mt-11 -mx-10">
+        <h4 className="mr-4 text-gray-600 font-bold bg-surface p-4">Refund Note</h4>
+        <div className="shadow overflow-hidden border-b border-gray-200 ml-1">
           {creditNote ? (
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-100">
                 <tr>
                   <th
                     scope="col"
