@@ -307,7 +307,7 @@ export const SearchCommandPalette = ({
 
                                            
                                             {console.log("relations", relationship)}
-
+                                            <option >Related as</option>
                                             {
                                               relationship?.sort()?.map((relation: any, index: any) => (
 
@@ -362,7 +362,7 @@ export const SearchCommandPalette = ({
                                   height="40px"
                                   alt=""
                                   className="mx-auto h-16 w-16 rounded-full"
-                                />
+                                />cd <applet></applet>
                                 <h2 className="mt-3 font-semibold text-gray-900">
                                   {activeOption?.fullName ||
                                     activeOption?.firstName +
