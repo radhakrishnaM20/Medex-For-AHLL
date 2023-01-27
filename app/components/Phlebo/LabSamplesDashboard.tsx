@@ -217,8 +217,6 @@ export const LabSamplesDashboard = () => {
                       </h2>
                     </div>
                   )}
-
-
                 </tbody>
 
               }
