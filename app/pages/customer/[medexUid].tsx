@@ -783,12 +783,12 @@ export default function MedexUid() {
                           className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
 
-                          <SearchCommandPalette
+                          {/* <SearchCommandPalette
                             show={show}
                             setShow={setShow}
                             setSearchField={setSearchField}
                             familyTag={setFamilyTag}
-                          />
+                          /> */}
 
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -817,6 +817,13 @@ export default function MedexUid() {
                           onClick={SearchModalViewHandler}
                           className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
+                          
+                         <SearchCommandPalette
+                            show={show}
+                            setShow={setShow}
+                            setSearchField={setSearchField}
+                            familyTag={setFamilyTag}
+                          /> 
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-4 w-4 ml-2"
