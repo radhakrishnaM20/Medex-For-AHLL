@@ -220,11 +220,12 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan=async(item:any)=>{
+    
     setIsSelectedDiscretionaryDiscount(false)
       const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
       console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
       applyDiscount(getPlan?.data?.discountPlan)
-      if(getPlan?.data?.discountPlan.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+      if(getPlan?.data?.discountPlan?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
         setIsSelectedDiscretionaryDiscount(true)
         const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
         console.log(getApproverList?.data?.list?.hierarchyList,'approval list')

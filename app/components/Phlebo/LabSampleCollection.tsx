@@ -117,7 +117,6 @@ function LabSampleCollection() {
         if (fulfillment.fulfillmentId == sample.fulfillmentId) {
           let index = tempSelectedTests.indexOf(fulfillment);
           tempSelectedTests.splice(index, 1);
-
           setSelectedTests(tempSelectedTests);
           console.log(selectedTests, "else condition Selected tests");
         }

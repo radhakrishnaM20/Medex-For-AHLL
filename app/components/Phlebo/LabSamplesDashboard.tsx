@@ -6,7 +6,6 @@ import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-
 export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -26,23 +25,29 @@ export const LabSamplesDashboard = () => {
     filter['status'] = "pending"
     setGetSamples([])
     setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection(filter);
-    console.log(labSampleCollection, "labSampleCollectionAPI")
+    const labSampleCollection: any = await phleboservice.labSampleCollection(
+      filter
+    );
+    console.log(labSampleCollection, "labSampleCollectionAPI");
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-
-      if (getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId)?.length > 0) {
-        let testCount = getSamples?.filter((objsample: any) => objsample?.orderId === items?.orderInfo?.orderId);
+      if (
+        getSamples?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        )?.length > 0
+      ) {
+        let testCount = getSamples?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
-      }
-      else {
+      } else {
         let orderSchema = {
           orderId: items?.orderInfo?.orderId,
           orderDisplayId: items?.orderInfo?.orderDisplayId,
           customerName: items?.customerInfo?.fullName,
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt
-        }
+          createdAt: items?.orderInfo?.orderClosedAt,
+        };
         getSamples.push(orderSchema);
         setGetSamples([...getSamples]);
         orderSchema = {
@@ -51,10 +56,10 @@ export const LabSamplesDashboard = () => {
           orderDisplayId: '',
           mobileNo: '',
           noOfTests: 0,
-          createdAt: ''
-        }
+          createdAt: "",
+        };
       }
-    })
+    });
 
     setLoading(false);
   };
@@ -71,7 +76,6 @@ export const LabSamplesDashboard = () => {
   useEffect(() => {
     labSampleCollection();
     currentPostInPage;
-
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -84,18 +88,16 @@ export const LabSamplesDashboard = () => {
   console.log("hhhhhhhh", currentPostInPage?.[0]);
 
   return (
-
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
-
       <div className="">
-
         <PaginationAndFilter
           getOrders={getSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage} />
+          postPerPage={postPerPage}
+        />
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

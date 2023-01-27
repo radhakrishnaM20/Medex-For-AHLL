@@ -519,53 +519,63 @@ function LeadsDashboard(medexUid: any) {
                           </td>
                           {!sourceView ? (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <button
-                                disabled={
-                                  res?.leadStatus === LeadStatus.CONVERTED
-                                }
-                                onClick={() => {
-                                  Router.push({
-                                    pathname: "../billing/retailBill",
-                                    query: { leadId: res?.leadId },
-                                  });
-                                }}
-                                className="text-primary-600 hover:text-primary-900"
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Retail Bill"
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 hover:fill-slate-300 "
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
+                                <button
+                                  disabled={
+                                    res?.leadStatus === LeadStatus.CONVERTED
+                                  }
+                                  onClick={() => {
+                                    Router.push({
+                                      pathname: "../billing/retailBill",
+                                      query: { leadId: res?.leadId },
+                                    });
+                                  }}
+                                  className="text-primary-600 hover:text-primary-900"
                                 >
-                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              </button>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 hover:fill-slate-300 "
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                </button>
+                              </div>
                             </td>
                           ) : (
                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <button
-                                disabled={
-                                  res?.leadStatus === LeadStatus.CONVERTED
-                                }
-                                onClick={() => {
-                                  Router.push({
-                                    pathname: "./createLead",
-                                    query: { leadId: res?.leadId },
-                                  });
-                                }}
-                                className="text-primary-600 hover:text-primary-900"
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Create Lead"
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 hover:fill-slate-300 "
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
+                                <button
+                                  disabled={
+                                    res?.leadStatus === LeadStatus.CONVERTED
+                                  }
+                                  onClick={() => {
+                                    Router.push({
+                                      pathname: "./createLead",
+                                      query: { leadId: res?.leadId },
+                                    });
+                                  }}
+                                  className="text-primary-600 hover:text-primary-900"
                                 >
-                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              </button>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 hover:fill-slate-300 "
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                </button>
+                              </div>
                             </td>
                           )}
                         </tr>
@@ -585,12 +595,14 @@ function LeadsDashboard(medexUid: any) {
           show={showModal}
         >
           <div>
-             <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">Leads</div>
+            <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
+              Leads
+            </div>
             <PatientInfo patientDetails={viewLead} />
             <div>
               <div
-                // className="w-full h-14"
-                // style={{ backgroundColor: "#f3f4f6" }}
+              // className="w-full h-14"
+              // style={{ backgroundColor: "#f3f4f6" }}
               >
                 {/* <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-2  gap-x-4 gap-y-4 sm:grid-cols-6">
@@ -625,7 +637,9 @@ function LeadsDashboard(medexUid: any) {
                   <div className="text-sm text-gray-900">
                     {viewLead?.facilityInfo?.facilityName}
                   </div>
-                  <div className="text-start text-sm font-medium text-gray-500">Time:</div>
+                  <div className="text-start text-sm font-medium text-gray-500">
+                    Time:
+                  </div>
                   <div className="text-sm text-gray-900">
                     {viewLead?.preferedTime
                       ? moment(viewLead?.preferedTime * 1000).format(
