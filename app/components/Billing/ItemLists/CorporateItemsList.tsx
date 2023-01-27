@@ -1145,7 +1145,8 @@ const CorporateItemsList = ({
                             )
                           ) : (
                             <div className="bg-gray-100"></div>
-                          )}
+                          )
+                          }
 
                           {(ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData.status ===
