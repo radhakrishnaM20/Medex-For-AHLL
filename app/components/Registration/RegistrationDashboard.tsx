@@ -77,6 +77,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
+  const [ bobyFieldDOB, setBabyFieldDOB] = useState(false)
   const [sponsorField, setSponsorField] = useState<any>();
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -1370,6 +1371,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
         setBabyField(true);
+        setBabyFieldDOB(true)
       }
     }
   };
@@ -1558,6 +1560,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(dateAge);
         setAgeMonth(monthAge);
         setAgeYear(yearAge);
+        setIsDateAuthentic(true)
       } else {
         setIsThreeYearsOlder(false);
         getMonthsForBelowThreeYears(dob);
@@ -1569,6 +1572,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
         setAgeMonth(monthAge);
         setAgeYear(0);
+        setIsDateAuthentic(true)
         return;
       }
 
@@ -1612,9 +1616,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
+      setBabyFieldDOB(true)
       return;
     } else {
       setBabyField(false);
+      setBabyFieldDOB(false)
     }
   };
   let isValid;
@@ -2316,6 +2322,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
     dateValue = moment(date).format('DD-MM-YYYY');
+
     // setNewDateSelected(false)
 
 
@@ -2354,8 +2361,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   }
 
   const DateAuthentic = () => {
-    setIsDateAuthentic(true);
-    setIsDateAuthentic(!isDateAuthentic);
+     setIsDateAuthentic(true);
+     setIsDateAuthentic(!isDateAuthentic);
   }
 
   return (
@@ -3047,14 +3054,78 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     )
                     )}
                     {babyField ? (
+                  
+                       !babyField ? 
+                       (
+
+                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6">
+                          <div className="col-span-6 sm:col-span-6"  >
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  value={dateValue}
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
+                                  disabled={disabled ? disabled : true}
+
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    // CalculateDOB(e.target.value),
+                                    getAge(e.target.value),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+
+                                      }),
+                                      setNewDateSelected(false)
+
+                                    // field.value = { dateValue }
+                                  }}
+                                  // 
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6"  >
+                        <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28">
+                            <div className="col-span-6 sm:col-span-6 w-28"  >
                               <label
                                 htmlFor="age"
-                                className="absolute -top-1 pt-1 ml-2 inline-block bg-white  text-xs font-medium text-gray-900"
+                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
@@ -3063,30 +3134,31 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     {...field}
                                     type="text"
-
                                     name="age"
                                     maxLength={3}
-                                    placeholder="Age in Years"
+                                    placeholder="Age is years"
                                     disabled={disabled}
                                     id="age"
-                                    className="block w-20 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     onChange={(e: any) => {
-                                      (e.target.value <= 125) ? (
+                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
+
+                                    className="block w-20	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear : 0
+                                    // }
                                     value={!ageYear ? '' : ageYear}
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
+                                  // value={!ageYear ? '' : ageYear}
                                   />
-
                                 )}
-
                                 name="age"
                                 control={control}
                                 rules={{ required: false }}
                               />
-                              <div className="fade age-stats">
-
-                              </div>
                               {errors.age && errors.age.type === "required" && (
                                 <p
                                   role="alert"
@@ -3099,7 +3171,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-30">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
@@ -3109,26 +3181,29 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      name="age"
-                                      maxLength={2}
                                       placeholder="Age in Months"
+                                      name="age"
                                       disabled={disabled}
-                                      // onChange={(e) => calculateDOBByMonth(e)}
+                                      maxLength={2}
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 36 ? (
+                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
                                           calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-20 ml-4 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
-                                      //     ? 0
+                                      //     ? ageMonth
                                       //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageMonth + " months"
+                                      //       ? ageMonth 
                                       //       : 0
                                       // }
-                                      value={ageMonth}
+                                      value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -3148,7 +3223,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <div className="col-span-6 sm:col-span-6 w-24">
                               <label
                                 htmlFor="age"
-                                className="absolute -top-1 ml-6 pt-1  inline-block bg-white  text-xs font-medium text-gray-900"
+                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Days<span className="text-red-700">*</span>
                               </label>
@@ -3158,31 +3233,31 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
+                                      disabled={disabled}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
-                                      disabled={disabled}
-                                      // onChange={(e) => calculateDOBByDay(e)}
-                                      // disabled
-                                      // onChange={(e) => calculateDOBByDay(e)}
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 90 ? (
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
+                                        calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
                                             setOpen(true))
                                       }}
                                       id="age"
-                                      className="block placeholder:text-xs w-20 ml-4 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-16	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
                                       //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageDay - ageMonth * 30 + " days"
+                                      //       ? ageDay - ageMonth * 30 
                                       //       : ageDay > 0 && ageYear < 3
-                                      //         ? ageDay + "days"
+                                      //         ? ageDay 
                                       //         : 0
                                       // }
-                                      value={ageDay}
-
+                                      value={!ageDay ? '' : ageDay}
                                     />
                                   </div>
                                 )}
@@ -3206,7 +3281,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                       </div>
-                    ) : isThreeYearsOlder ?
+                    )
+                        ): isThreeYearsOlder ?
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
@@ -3331,8 +3407,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
+                                        calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
                                             setOpen(true))
                                       }}
                                       id="age"
@@ -3496,8 +3572,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
                                             setOpen(true))
                                       }}
                                       id="age"
