@@ -6,7 +6,12 @@ import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import AlertModal from "./AlertModal";
+import { DatePicker, Button } from "antd";
+import "antd/dist/antd.css";
+import { filter } from "rxjs";
 
+const { RangePicker } = DatePicker;
+const moment = require("moment");
 
 export const SampleTransfer = () => {
   const loggedInUser: any = useAppSelector(
@@ -16,12 +21,24 @@ export const SampleTransfer = () => {
     return classes.filter(Boolean).join(" ");
   }
 
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(0, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
+
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
+
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [selectedDateRanges, setSelectedDateRanges] =useState<any>(DEFAULT_DATE_RANGE);
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -66,8 +83,74 @@ export const SampleTransfer = () => {
 
   };
 
+
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+
+    // dates -> [Moment, Moment],  dateStrings: [string, string]
+    const addDateFilter = () => {
+      const dates = selectedDateRanges;
+      if (dates && dates.length === 2) {
+        // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+        const dateFilters = {
+          from: dates[0].startOf("day").unix(),
+          to: dates[1].endOf("day").unix(),
+        };
+        setDateFilters(dateFilters);
+      } else {
+        console.log("Daterange filter removed");
+        setDateFilters({});
+      }
+      setOpenCalendar(false);
+      datePicker();
+    };
+
+
+    const onDaterangeCancel = () => {
+      console.log("Api last used date ranges:", dateFilters);
+      setOpenCalendar(false);
+      // setting api last used date ranges in calendar UI accordingly
+      if (!dateFilters.from || !dateFilters.to) {
+        setSelectedDateRanges(null);
+      } else {
+        setSelectedDateRanges([
+          moment(dateFilters.from * 1000),
+          moment(dateFilters.to * 1000),
+        ]);
+      }
+    };
+
+    const datePicker = async () => {
+     let filter: any = {};
+     filter["from"] = dateFilters.from
+     filter["to"] = dateFilters.to
+     filter["status"] = "sample collected"
+
+
+     console.log(filter,`filterfilter`)
+      const labSampleCollectionDate: any = await phleboservice.labSampleCollection(filter);
+      console.log(
+        labSampleCollectionDate?.data?.sampleCollectionItems,
+        `labSampleCollection`
+      );
+    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+
+    };
+
+
   useEffect(() => {
     labSampleCollection();
+  
+
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -120,15 +203,71 @@ export const SampleTransfer = () => {
         </div>
       </div>
 
-      <div className="">
-        <PaginationAndFilter
-          getOrders={singleSample}
-          orderDataByFilter={samplesDataByFilter}
-          setOrderDataByFilter={setSamplesDataByFilter}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage}
-        />
+
+      <div className="flex flex-row bg-surface">
+
+            <div className="p-4 sm:mt-0 sm:col-span-1 sm:pr-5">
+
+              <label className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
+                Filter By Date
+              </label>
+              <RangePicker
+                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                ranges={{
+                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  "Last Week": [
+                    moment().subtract(6, "d").startOf("day"),
+                    moment().endOf("day"),
+                  ],
+                  "This Month": [
+                    moment().startOf("month"),
+                    moment().endOf("month"),
+                  ],
+                }}
+                open={openCalendar}
+                onChange={onDateChange}
+                onOpenChange={(value: boolean) => {
+                  console.log({ value });
+                  value && setOpenCalendar(true);
+                }}
+                value={selectedDateRanges}
+                renderExtraFooter={() => {
+                  return (
+                    <>
+                      <Button
+                        type="primary"
+                        size={"small"}
+                        className="float-right mt-2"
+                        onClick={addDateFilter}
+                      >
+                        Ok
+                      </Button>
+                      <Button
+                        type="default"
+                        size={"small"}
+                        className="float-right mt-2 mr-2"
+                        onClick={onDaterangeCancel}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  );
+                }}
+              />
+            </div>
+            <div>
+            <PaginationAndFilter
+                getOrders={singleSample}
+                orderDataByFilter={samplesDataByFilter}
+                setOrderDataByFilter={setSamplesDataByFilter}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                postPerPage={postPerPage}
+                />
+
+            </div>
+        
+
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -139,46 +278,43 @@ export const SampleTransfer = () => {
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     S.No
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Sample Id
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Customer Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Mobile Number
                   </th>
 
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Test Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Department
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider">
                     Collected At
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
-                    Barcode
                   </th>
                 </tr>
               </thead>
@@ -196,35 +332,27 @@ export const SampleTransfer = () => {
                   singleSample.map((contest: any, idx: any) => (
                     <tr key={idx}>
                       {console.log("aaaa", singleSample)}
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {contest?.sampleId}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {contest?.customerInfo?.fullName}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {contest?.customerInfo?.phone}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {contest?.testName}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {contest?.department}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                         {dateNew(contest?.collectedAt)}
-                      </td>
-                      <td className=" px-6  whitespace-nowrap text-sm absolute h-8  w-16  scale-50 text-gray-500">
-                        <div className="  h-16  scale-50 hover:scale-100 ">
-                          <Barcode
-                            options={"height:50px , width:10 "}
-                            value={contest?.sampleId}
-                          />
-                        </div>
                       </td>
                     </tr>
                   ))
