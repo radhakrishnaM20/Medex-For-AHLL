@@ -122,7 +122,7 @@ export default function MedexUid() {
 
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
-
+  const [primaryUser, setPrimaryUser] = useState<any>({ MedexUID: null, uhId: null, fullName: null });
   const getCorporateInfo = async () => {
     const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -547,6 +547,12 @@ export default function MedexUid() {
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
   function SearchModalViewHandler() {
+    let primaryFamilty = {
+      medexUID: medexUser?.MedexUID,
+      uhId: medexUser?.appUserDisplayId,
+      fullName: PTitle + " " + FName + " " + MName + " " + LName
+    }
+    setPrimaryUser(primaryFamilty);
     setSearchField(!searchField);
     setShow(true);
     setFamilyTag(true)
@@ -729,106 +735,107 @@ export default function MedexUid() {
                           })
                         }
                         className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      > 
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4 ml-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                          <span className="px-3">
-                            {patientActionButtonTitles(butons)}
-                          </span>
-                        </button>
-                      ) : null}
-                      {medexUser?.deactivatedInfo
-                        ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
-                        butons ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            router.push({
-                              pathname: `/Registrations/patientDeath`,
-                              query: {
-                                medexUid: medexUID,
-                              },
-                            })
-                          }
-                          className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4 ml-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
                         >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span className="px-3">
+                          {patientActionButtonTitles(butons)}
+                        </span>
+                      </button>
+                    ) : null}
+                    {medexUser?.deactivatedInfo
+                      ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
+                        butons ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push({
+                            pathname: `/Registrations/patientDeath`,
+                            query: {
+                              medexUid: medexUID,
+                            },
+                          })
+                        }
+                        className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                      >
 
-                          {/* <SearchCommandPalette
+                        {/* <SearchCommandPalette
                             show={show}
                             setShow={setShow}
                             setSearchField={setSearchField}
                             familyTag={setFamilyTag}
                           /> */}
 
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4 ml-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                          <span className="ml-1 mr-1">
-                            {patientActionButtonTitles(butons)}
-                          </span>
-                        </button>
-                      ) : (
-                        ""
-                      )}
-                      {patientActionButtonTypes?.add_member === butons ? (
-                        <button
-                          type="button"
-                          onClick={SearchModalViewHandler}
-                          className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4 ml-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
                         >
-                          
-                         <SearchCommandPalette
-                            show={show}
-                            setShow={setShow}
-                            setSearchField={setSearchField}
-                            familyTag={setFamilyTag}
-                          /> 
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4 ml-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                          <span className="ml-1 mr-1">
-                            {patientActionButtonTitles(butons)}
-                          </span>
-                        </button>
-                      ) : (
-                        ""
-                      )}
-                    </div>
-                  ))
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span className="ml-1 mr-1">
+                          {patientActionButtonTitles(butons)}
+                        </span>
+                      </button>
+                    ) : (
+                      ""
+                    )}
+                    {patientActionButtonTypes?.add_member === butons ? (
+                      <button
+                        type="button"
+                        onClick={SearchModalViewHandler}
+                        className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                      >
+
+                        <SearchCommandPalette
+                          show={show}
+                          setShow={setShow}
+                          setSearchField={setSearchField}
+                          familyTag={setFamilyTag}
+                          primaryUser={primaryUser}
+                        />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4 ml-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span className="ml-1 mr-1">
+                          {patientActionButtonTitles(butons)}
+                        </span>
+                      </button>
+                    ) : (
+                      ""
+                    )}
+                  </div>
+                ))
                 : null}
 
               {/* {
@@ -904,7 +911,7 @@ export default function MedexUid() {
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-            <div className="w-full grid grid-cols-3 gap-4">
+          <div className="w-full grid grid-cols-3 gap-4">
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>

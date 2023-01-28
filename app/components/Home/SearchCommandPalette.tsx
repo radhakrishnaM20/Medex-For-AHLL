@@ -21,7 +21,8 @@ export const SearchCommandPalette = ({
   setShow,
   setSearchField,
   familyTag,
-  setFamilyTag
+  setFamilyTag,
+  primaryUser
 }: any) => {
   const [query, setQuery] = useState("");
 
@@ -35,7 +36,8 @@ export const SearchCommandPalette = ({
   const [selectedUhid, setSelectedUhid] = useState("");
   const [phnNumber, setPhnNumber] = useState();
   const [relationship, setRelationship] = useState([]);
-
+  const [familyMemberData, setFamilyMemberdata] = useState();
+  const [relation, setRelation] = useState("");
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -94,12 +96,17 @@ export const SearchCommandPalette = ({
     console.log(uhid, `uhid`);
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log({ medexUser });
-    if (medexUser) {
-      Router.push(`/customer/${medexUser.medexUID}`);
+    if (!familyTag) {
+      if (medexUser) {
+        Router.push(`/customer/${medexUser.medexUID}`);
+      } else {
+        setSelectedUhid(uhid);
+        setNoUserDialog(true);
+      }
     } else {
-      setSelectedUhid(uhid);
-      setNoUserDialog(true);
+      setFamilyMemberdata(medexUser);
     }
+
   };
 
   const close = () => {
@@ -130,8 +137,30 @@ export const SearchCommandPalette = ({
     });
   };
 
-  const goBackToDashboard = () => {
+  const goBackToDashboard = async () => {
     setShow(false)
+
+    let familySchema = {
+      medexUID: primaryUser?.medexUID,
+      appUserDisplayId: primaryUser?.uhId,
+      fullName: primaryUser?.fullName,
+      family: [
+        {
+          medexUID: familyMemberData?.medexUID,
+          appUserDisplayId: familyMemberData?.appUserDisplayId,
+          fullName: familyMemberData?.fullName,
+          relation: relation
+        }
+      ]
+    }
+
+    // await iamService.postFamilyTags(familySchema).then((res) => {
+    //   if (res?.data?.status === 200) {
+    //     console.log(res?.data, "family tagging")
+    //   }
+    // })
+    
+    console.log(familySchema, "family tagging")
     // Router.push({
     //   pathname: "../customer/medexxUid",
     //   query: { userPhoneNumber: phnNumber },
@@ -304,8 +333,6 @@ export const SearchCommandPalette = ({
                                           <select
                                             className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
-
-                                           
                                             {console.log("relations", relationship)}
                                             <option >Related as</option>
                                             {
@@ -419,17 +446,18 @@ export const SearchCommandPalette = ({
                                         </dt>
                                         <dd>
                                           <select
-                                          required
+                                            required
                                             id="incomeGroup"
                                             name="incomeGroup"
                                             autoComplete="incomeGroup"
+                                            onChange={(e) => setRelation(e.target.value)}
                                             className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
                                             <option >Related as</option>
                                             {
                                               relationship?.sort()?.map((relation: any, index: any) => (
 
-                                                <option key={index} value={relation[index]}>{relation}</option>
+                                                <option key={index} value={relation}>{relation}</option>
                                               ))
                                             }
                                           </select>
@@ -451,8 +479,9 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={goBackToDashboard}
-                                    
+                                    onClick={(e) => setPatientJSONData(activeOption?.uhid),
+                                      goBackToDashboard}
+
                                   >
                                     Tag Family
                                   </button> : null
