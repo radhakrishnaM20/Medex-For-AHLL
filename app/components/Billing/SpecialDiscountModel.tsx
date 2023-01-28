@@ -141,7 +141,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
       refundableAmount=tempApiSchemaData.totalAfterDiscount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-      refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      // refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
     }
 
     const source = `<!DOCTYPE html>
