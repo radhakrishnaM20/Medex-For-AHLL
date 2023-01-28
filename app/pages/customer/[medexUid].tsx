@@ -284,7 +284,9 @@ export default function MedexUid() {
 
     }
   };
-
+  const getAgeFromEpoch = (date: any) => {
+    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
+    };  
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -710,11 +712,11 @@ export default function MedexUid() {
             </div>
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-onSurface">
-                Gender | Age
+                Age | Gender
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
-                {" "}
-                {Gender} | {dobInEpochToAge(dateNew(Dob))}
+              
+                {getAgeFromEpoch(Dob) + " " +"Years"} | {Gender}
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-[5rem] mt-2">
@@ -927,7 +929,7 @@ export default function MedexUid() {
                         onClick={(e) => {
                           Placeorder(e.target);
                         }}
-                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 P-2 px-1 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       >
                         {medexOrderTypeDisplayName(butons)}
                         {console.log(butons, Otype, "orderType1234")}
