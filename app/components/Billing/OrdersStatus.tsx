@@ -1321,7 +1321,7 @@ const OrderStatus = () => {
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
                     <span className="text-center pt-2 mb-2">
-                      ORDERS BY STATUS
+                      ORDERS BY PROGRESS
                     </span>
                   </div>
                 </div>
@@ -1336,7 +1336,7 @@ const OrderStatus = () => {
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
                     <span className="text-center pt-2 mb-2">
-                      ORDERS BY STATUS
+                      ORDERS BY PAYMENT MODE
                     </span>
                   </div>
                 </div>
