@@ -785,7 +785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
 
 
-  const uploadMlcForMlcCustomerType = async (event: any) => {
+  const uploadDocumentsForMlcCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -824,7 +824,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
-  const uploadMlcForVipCustomerType = async (event: any) => {
+  const uploadDocumentsForVipCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -853,7 +853,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPassUrlForMedex(passUrlToMedex);
     const tempDocsDataForVipCustomerType: any = [passUrlToMedex];
     documentsForCustomerType.VipCustomerDocument = tempDocsDataForVipCustomerType;
-    setDocsUrlForMlcCustomerType(tempDocsDataForVipCustomerType);
+    setDocsUrlForVipCustomerType(tempDocsDataForVipCustomerType);
 
     let tempSchemaData = { ...schemaData };
     tempSchemaData.identificationDetails = documentsForCustomerType;
@@ -5755,7 +5755,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       <input
                                         type="file"
                                         className="hidden"
-                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
+                                        onChange={(e) => uploadDocumentsForMlcCustomerType(e)}
                                       />
                                     </label>
                                   }
@@ -5844,7 +5844,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     type="file"
                                     className="hidden"
-                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
+                                    onChange={(e) => uploadDocumentsForVipCustomerType(e)}
                                   />
                                 </label>
                               }
