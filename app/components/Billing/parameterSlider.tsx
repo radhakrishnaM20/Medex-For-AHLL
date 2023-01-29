@@ -7,6 +7,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Printer } from "heroicons-react";
 import router, { useRouter } from "next/router";
 import blobService from "../../services/blob.service";
+import Loader from "./Loader";
 function ParameterSlider({
     show,
     setShow,
@@ -23,9 +24,8 @@ function ParameterSlider({
         parameterType: "",
         parameterValue: ""
     })
-    const [parameters, setParameters] = useState<any>([])
-    const [getparameters, setGetparameters] = useState<any>([])
-    const [attachments, setAttachments] = useState<any>([])
+    const [parameters, setParameters] = useState<any>(inclusions)
+    const [loading, setLoading] = useState(false)
 
     console.log(inclusions, "parameters and attachments in slider");
     if (parameters?.length > 0) {
@@ -36,18 +36,15 @@ function ParameterSlider({
     }
 
     const getParametersFromInput = (value: any, keys: any) => {
-        inclusions?.parameters?.map((objParams: any) => {
+        parameters?.parameters?.map((objParams: any) => {
             if (objParams?.parameterType === keys) {
                 objParams.parameterValue = value;
             }
         })
-        
-        console.log(inclusions, "inclusions with params value");
+        setParameters({ ...parameters });
+        console.log(parameters, `inclusions1231`)
     }
-
-
-
-
+    let attachmentsIn: any = []
     const submitHandler = () => {
         tableItemData.map((item: any) => {
             if (item?.itemId === inclusions?.itemId) {
@@ -55,17 +52,15 @@ function ParameterSlider({
                 item.parameters = inclusions?.parameters;//getparameters
             }
         })
+        console.log(attachmentsIn, `attachmentsIn`)
         setTableItemData(tableItemData)
         setShow(false);
-
     }
-
-
 
     const fileHandler = async (event: any, info: any) => {
         console.log(info, "info data passing blob");
         const file = event.target.files;
-        // setLoading(true);
+        setLoading(true);
         let reader = new FileReader();
         reader.readAsDataURL(file[0]);
         reader.onload = (e) => {
@@ -84,50 +79,46 @@ function ParameterSlider({
 
         const uploadResult = await blobService.uploadBlob(data);
         const result = JSON.parse(JSON.stringify(uploadResult));
+
         let attachmentInfo = {
             documentUrl: result?.data?.data?.blobUrl,
             documentType: info,
         }
-        inclusions?.attachments?.map((objParams: any) => {
-            if (objParams?.parameterType === info) {
-                objParams.parameterValue.push(attachmentInfo);
+        attachmentsIn.push(attachmentInfo)
+        parameters?.attachments?.map((objParams: any) => {
+            if (objParams?.documentType === info) {
+                objParams.documentUrl = result?.data?.data?.blobUrl;
             }
         })
         // attachments.push(attachmentInfo);
 
         // setAttachments([...attachments]);
         // inclusions.attachments = attachments;
-
+        setParameters({ ...parameters });
         console.log(inclusions, `blobyrll`);
-
+        setLoading(false)
     };
     console.log(inclusions, `attachments`)
 
     const deleteDocs = async (uploadedFile: any) => {
-        inclusions?.attachments?.map((attachs:any)=>{
-            if(attachs?.key===uploadedFile?.key){
-                let newAttchements = attachs?.value?.forEach((attaches: any, idx: any) => {
-                    if (attaches?.parameterValue?.documentUrl === uploadedFile?.parameterValue?.documentUrl) {
-                        inclusions?.attachments?.parameterValue.splice(idx, 1);
-                    }
-                });
-            }
-        })
-       
-        tableItemData.map((item: any) => {
-            if (item?.itemId === inclusions?.itemId) {
-                item.attachments = inclusions?.attachments;
-                item.parameters = parameters;//getparameters
-            }
-        })
-        setTableItemData(tableItemData)
+        parameters?.attachments?.filter(
+            (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
+        );
+        console.log(parameters?.attachments?.filter(
+            (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
+        ), `attachments`)
+
+        // setTableItemData(newBlobUr
 
         // (
         //     (attaches: any) => attaches?.value?.documentUrl !== uploadedFile?.value?.documentUrl
         // );
-        // console.log(newAttchements, `newBlobUrl`);
+        // console.log(newBlobUrl, `newBlobUrl`);
         // setAttachments(newAttchements);
     };
+    useEffect(() => {
+        setParameters(inclusions);
+    }, [inclusions])
 
     return (
         <Transition.Root
@@ -191,7 +182,7 @@ function ParameterSlider({
                                             </div>
                                         </div>
                                         <div className="relative mt-6 flex-1 px-4 sm:px-6">
-                                            {inclusions?.parameters?.length > 0 ?
+                                            {parameters?.parameters?.length > 0 ?
                                                 <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                     <div>
                                                         <div>
@@ -212,15 +203,11 @@ function ParameterSlider({
                                                                                 parameters fields
                                                                             </th>
 
-
-
-
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody className="bg-white divide-y  divide-gray-200">
-
                                                                         {
-                                                                            inclusions?.parameters?.map((params: any, idx: any) => (
+                                                                            parameters?.parameters?.map((params: any, idx: any) => (
                                                                                 <tr key={idx}>
                                                                                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{params?.parameterType}
                                                                                     </td>
@@ -229,22 +216,13 @@ function ParameterSlider({
                                                                                             id="priceApproval-Remarks"
                                                                                             name="text"
                                                                                             type="text"
-
+                                                                                            value={params?.parameterValue}
                                                                                             className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                                                                             placeholder={params?.parameterType}
                                                                                             onChange={(e) =>
                                                                                                 getParametersFromInput(e.target.value, params?.parameterType)}
-                                                                                        // parameterFieilds(e, keys)
-                                                                                        // setParametersInfo({ ...parameterInfo, parameterType: keys, parameterValue: e.target.value })
-
-                                                                                        // }
-                                                                                        // onBlur={(e) => getParametersFromInput(e.target.value, keys)}
-
                                                                                         /></td>
-
                                                                                     <td>
-
-
                                                                                     </td>
                                                                                 </tr>
                                                                             ))
@@ -259,7 +237,7 @@ function ParameterSlider({
                                                 </div>
 
                                                 : null}
-                                            {inclusions?.attachments?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                                            {parameters?.attachments?.length > 0 ? <div className="relative mt-6 flex-1 px-4 sm:px-6">
                                                 <div>
                                                     <div>
                                                         <div className="w-full">
@@ -278,35 +256,33 @@ function ParameterSlider({
                                                                         >
                                                                             attachment Documents
                                                                         </th>
-
-
-
-
+                                                                        {loading ? (
+                                                                            <div className="mb-8 ml-4">
+                                                                                <Loader />
+                                                                            </div>
+                                                                        ) : null}
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody className="bg-white divide-y  divide-gray-200">
 
                                                                     {
-                                                                        inclusions?.attachments?.map((keys: any, idx: any) => (
+                                                                        parameters?.attachments?.map((keys: any, idx: any) => (
 
                                                                             <tr key={idx}>
 
-                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.parameterType}
+                                                                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.documentType}
                                                                                 </td>
                                                                                 <td>
-                                                                                    {
-                                                                                        // attachments?.map((attchs: any) => {
-                                                                                        // if (attchs?.documentType === keys?.key) {
-
+                                                                                    {keys?.documentUrl.length ?
                                                                                         <div className="flex">
                                                                                             {console.log(keys, "attchs")}
-                                                                                            {keys?.parameterType}
+
                                                                                             <PaperClipIcon
                                                                                                 className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
                                                                                                 aria-hidden="true"
                                                                                             />
-                                                                                            <a target="_blank" href={keys?.parameterValue?.documentUrl}>
-                                                                                                <p className="text-ellipsis overflow-hidden">{keys?.parameterValue?.documentType}</p>
+                                                                                            <a target="_blank" href={keys?.documentUrl}>
+                                                                                                <p className="text-ellipsis overflow-hidden">{keys?.documentType}</p>
                                                                                             </a>
                                                                                             <button
                                                                                                 onClick={(e) =>
@@ -331,10 +307,7 @@ function ParameterSlider({
                                                                                                 </a>
                                                                                             </button>
                                                                                         </div>
-                                                                                        // }
-                                                                                        // })
-                                                                                    }
-
+                                                                                        : null}
                                                                                 </td>
 
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -356,7 +329,7 @@ function ParameterSlider({
                                                                                             className="hidden"
 
                                                                                             onChange={(e) =>
-                                                                                                fileHandler(e, keys?.parameterType)
+                                                                                                fileHandler(e, keys?.documentType)
                                                                                             }
                                                                                         />
                                                                                     </label>

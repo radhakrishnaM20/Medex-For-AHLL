@@ -14,10 +14,7 @@ import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import { Sku_Type } from "../../models/MedexSku";
 import ordersService from "../../services/orders.service";
 
-
- 
 let corpTaxAmountSum = 0;
-
 
 const CancelledItemsList = ({
   tableItemData,
@@ -53,13 +50,12 @@ const CancelledItemsList = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(cancelledItems,`cancelledItems123`)
+  console.log(cancelledItems, `cancelledItems123`);
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
       if (tableItemData?.length > 0) {
-        const taxGroups = (await iamService.getTaxGroups())?.data
-          ?.taxGroups;
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
           console.log(data, "data from table");
@@ -125,7 +121,7 @@ console.log(cancelledItems,`cancelledItems123`)
               (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
               (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount>=0
+              (data?.priceAfterDiscount >= 0
                 ? data?.priceAfterDiscount
                 : data?.price
                 ? data?.price
@@ -173,7 +169,7 @@ console.log(cancelledItems,`cancelledItems123`)
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount>=0
+        (contest?.priceAfterDiscount >= 0
           ? contest?.priceAfterDiscount
           : contest?.price) *
         (totalTaxPer / 100),
@@ -426,24 +422,28 @@ console.log(cancelledItems,`cancelledItems123`)
     setSliderInclusions(contest);
   };
   const showTrackApprovalsSlider = async (e: any) => {
-    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
-    {console.log(res.data.approvalList, "approval list orders in cacellation")
-    setApprovalListOrders(res.data.approvalList.changeLog)
-    }
-    )
+    const getApprovalsList = await ordersService
+      .getApprovalLog(ApiData?.orderId)
+      .then((res) => {
+        console.log(
+          res.data.approvalList,
+          "approval list orders in cacellation"
+        );
+        setApprovalListOrders(res.data.approvalList.changeLog);
+      });
     setShowApprovalsSlider(true);
   };
   return (
     <>
       <div className="flex flex-col border">
-      <div className="px-1 pb-2 flex justify-end">
-            <button
-              onClick={(e) => showTrackApprovalsSlider(e)}
-              className="underline text-blue-800 mr-2 cursor-pointer pt-2"
-            >
-              Track Approval
-            </button>
-          </div>
+        <div className="px-1 pb-2 flex justify-end">
+          <button
+            onClick={(e) => showTrackApprovalsSlider(e)}
+            className="underline text-blue-800 mr-2 cursor-pointer pt-2"
+          >
+            Track Approval
+          </button>
+        </div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -454,7 +454,7 @@ console.log(cancelledItems,`cancelledItems123`)
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      SL. NO
+                      S.NO
                     </th>
 
                     {ApiData?.orderType ===
@@ -476,7 +476,7 @@ console.log(cancelledItems,`cancelledItems123`)
                       </th>
                     )}
 
-                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -639,7 +639,7 @@ console.log(cancelledItems,`cancelledItems123`)
                               </div>
                             </td>
                           )}
-                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.rateCardInfo?.rateCardName}
                             </td>
@@ -666,8 +666,6 @@ console.log(cancelledItems,`cancelledItems123`)
                           ) : (
                             "--"
                           )} */}
-
-                         
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -771,7 +769,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount>=0
+                                    contest?.priceAfterDiscount >= 0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -788,24 +786,30 @@ console.log(cancelledItems,`cancelledItems123`)
                                 : contest.taxAmount
                                 ? Math.round(contest.taxAmount)
                                 : "--"}
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-3.5 w-3.5 ml-1"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                onClick={() => {
-                                  openTaxModal();
-                                  setSelectedTaxGroup(contest?.taxGroup);
-                                }}
+
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Open Tax"
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                              </svg>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-3.5 w-3.5 ml-1"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  onClick={() => {
+                                    openTaxModal();
+                                    setSelectedTaxGroup(contest?.taxGroup);
+                                  }}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                  />
+                                </svg>
+                              </div>
                             </td>
                           )}
 
@@ -857,40 +861,43 @@ console.log(cancelledItems,`cancelledItems123`)
                                 MedexOrderStatus.OPEN ? null : ApiData?.status ===
                                   MedexOrderStatus.OPEN ||
                                 ApiData?.status === MedexOrderStatus.NEW ? (
-                                <button
-                                  onClick={(e) =>
-                                    deleteItems(
-                                      contest?.item?.itemId
-                                        ? contest?.item?.itemId
-                                        : contest?.itemId,
-                                      e
-                                    )
-                                  }
-                                  style={{
-                                    pointerEvents: "initial",
-                                  }}
+                                <div
+                                  className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                  data-tip="Delete"
                                 >
-                                  <a href="#">
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6 fill-error"
-                                      viewBox="0 0 20 20"
-                                    >
-                                      <path
-                                        fillRule="evenodd"
-                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                        clipRule="evenodd"
-                                      />
-                                    </svg>
-                                  </a>
-                                </button>
+                                  <button
+                                    onClick={(e) =>
+                                      deleteItems(
+                                        contest?.item?.itemId
+                                          ? contest?.item?.itemId
+                                          : contest?.itemId,
+                                        e
+                                      )
+                                    }
+                                    style={{
+                                      pointerEvents: "initial",
+                                    }}
+                                  >
+                                    <a href="#">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-6 w-6 fill-error"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path
+                                          fillRule="evenodd"
+                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                          clipRule="evenodd"
+                                        />
+                                      </svg>
+                                    </a>
+                                  </button>
+                                </div>
                               ) : (
                                 ""
                               )}
                             </td>
                           )}
-
-                          
 
                           {/* {
                             <td>
@@ -928,9 +935,9 @@ console.log(cancelledItems,`cancelledItems123`)
                     </tr>
                   )}
                 </tbody>
-                    <div className="m-2 h-8 w-36">
-                    <h3 className="overflow-hidden"> Order Line Items: </h3>
-                    </div>
+                <div className="m-2 h-8 w-36">
+                  <h3 className="overflow-hidden"> Order Line Items: </h3>
+                </div>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData?.length ? (
                     tableItemData?.map((contest: any, idx: any) => {
@@ -1023,8 +1030,6 @@ console.log(cancelledItems,`cancelledItems123`)
                             "--"
                           )} */}
 
-                          
-
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
@@ -1078,7 +1083,7 @@ console.log(cancelledItems,`cancelledItems123`)
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { Number(contest?.unitPrice) *
+                            {Number(contest?.unitPrice) *
                               Number(tableItemData?.[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
@@ -1093,7 +1098,7 @@ console.log(cancelledItems,`cancelledItems123`)
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                    contest?.priceAfterDiscount>=0
+                                    contest?.priceAfterDiscount >= 0
                                       ? Math.round(contest?.priceAfterDiscount)
                                       : contest?.price
                                       ? Math.round(contest?.price)
@@ -1144,10 +1149,15 @@ console.log(cancelledItems,`cancelledItems123`)
                             </td>
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.totalAfterDiscount >=0 ? 
-                            contest?.totalAfterDiscount > 0 ? Math.round(contest?.totalAfterDiscount):
-                            Math.round((contest?.priceAfterDiscount)*contest?.quantity + contest?.taxAfterDiscount): Math.round(contest?.netVAlue)  
-                          }
+                            {contest?.totalAfterDiscount >= 0
+                              ? contest?.totalAfterDiscount > 0
+                                ? Math.round(contest?.totalAfterDiscount)
+                                : Math.round(
+                                    contest?.priceAfterDiscount *
+                                      contest?.quantity +
+                                      contest?.taxAfterDiscount
+                                  )
+                              : Math.round(contest?.netVAlue)}
                             {/* {contest?.totalAfterDiscount>=0
                               ? Math.round(contest.totalAfterDiscount)
                               : contest?.netValue
@@ -1157,7 +1167,7 @@ console.log(cancelledItems,`cancelledItems123`)
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT &&
-                            ApiData?.status ===
+                          ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Math.round(
@@ -1171,19 +1181,19 @@ console.log(cancelledItems,`cancelledItems123`)
                                     : 0
                                 )}
                             </td>
-                          ) : null}  
+                          ) : null}
 
-                            {   contest?.itemType===Sku_Type.REGISTRATION && contest?.isWaivedOff ?
+                          {contest?.itemType === Sku_Type.REGISTRATION &&
+                          contest?.isWaivedOff ? (
                             <td>
-                            <input className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer" 
-                            type="checkbox"
-                            disabled={!isEditable}
-                            defaultChecked={contest.isWaivedOff}
-                            >
-                            </input>
-                              </td>
-                            :null
-                              }
+                              <input
+                                className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
+                                type="checkbox"
+                                disabled={!isEditable}
+                                defaultChecked={contest.isWaivedOff}
+                              ></input>
+                            </td>
+                          ) : null}
 
                           <td> </td>
                         </tr>
@@ -1220,7 +1230,7 @@ console.log(cancelledItems,`cancelledItems123`)
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
-        approvalListOrders = {approvalListOrders}
+        approvalListOrders={approvalListOrders}
       />
     </>
   );

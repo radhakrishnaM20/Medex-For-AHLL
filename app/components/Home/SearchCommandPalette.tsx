@@ -1,12 +1,13 @@
 //@ts-nocheck
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import usersService from "../../services/users.service";
-
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 // const router = useRouter();
 
 function classNames(...classes: any) {
@@ -19,6 +20,8 @@ export const SearchCommandPalette = ({
   show,
   setShow,
   setSearchField,
+  familyTag,
+  setFamilyTag
 }: any) => {
   const [query, setQuery] = useState("");
 
@@ -31,9 +34,10 @@ export const SearchCommandPalette = ({
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
   const [phnNumber, setPhnNumber] = useState();
+  const [relationship, setRelationship] = useState([]);
 
   const searchingHandler = async (event) => {
-    
+
     setQuery(event.target.value);
     setSearchMno(event.target.value);
     setPhnNumber(event.target.value);
@@ -58,28 +62,28 @@ export const SearchCommandPalette = ({
         "../images/df.png"
       );
     }
-    else 
-    if(event.target.value.length >10  ){
-      const users = await usersService.searchUserByUhid(
-        event.target.value
-      );
-      console.log("users data", users);
-      // const prismUhid = await iamService.GetPrismID(event.target.value);
-      setUsersData(users);
-      if (users.length >= 1) {
-        setDataFound(true);
-      }
-      if (users.length === 0) {
-        setDataFound(false);
+    else
+      if (event.target.value.length > 10) {
+        const users = await usersService.searchUserByUhid(
+          event.target.value
+        );
+        console.log("users data", users);
+        // const prismUhid = await iamService.GetPrismID(event.target.value);
+        setUsersData(users);
+        if (users.length >= 1) {
+          setDataFound(true);
+        }
+        if (users.length === 0) {
+          setDataFound(false);
+        }
+
+        SetDpPhoto(
+          users?.data?.user?.appUserInfo?.dp ||
+          users?.data?.user?.appUserInfo?.capturePicture ||
+          "../images/df.png"
+        );
       }
 
-      SetDpPhoto(
-        users?.data?.user?.appUserInfo?.dp ||
-        users?.data?.user?.appUserInfo?.capturePicture ||
-        "../images/df.png"
-      );
-    }
-    
     if (event.target.value.length < 10) {
       setUsersData([]);
     }
@@ -101,6 +105,21 @@ export const SearchCommandPalette = ({
   const close = () => {
     setShow(false);
   };
+
+  useEffect(() => {
+    relationMapping();
+  }, [])
+
+  const relationMapping = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.RELATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setRelationship(getScopes?.preferenceInfo?.relations)
+
+  };
+
+
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
@@ -110,6 +129,14 @@ export const SearchCommandPalette = ({
       query: { userPhoneNumber: phnNumber },
     });
   };
+
+  const goToCustomerDashboard = () => {
+    setShow(false)
+    // Router.push({
+    //   pathname: "../customer/medexxUid",
+    //   query: { userPhoneNumber: phnNumber },
+    // });
+  }
   console.log(usersData, "configService.getUsersRegisterAppUrl()");
 
   const keyPressHandler = (e) => {
@@ -176,7 +203,7 @@ export const SearchCommandPalette = ({
                           hold
                           className="flex divide-x divide-gray-100 justify-center"
                         >
-                          <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                          <div className="">
                             <div
                               className={classNames(
                                 "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
@@ -231,7 +258,7 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length ? (
-                              <div className="min-w-10 px-14">
+                              <div className="min-w-10 px-14 mb-5">
                                 {/* <div>
                                 <div
                                   className="flex items-center justify-center "
@@ -270,8 +297,32 @@ export const SearchCommandPalette = ({
                               <div>
                                 <div className="bg-white px-2 rounded-lg mb-5 ">
                                   <div className="text-center">
-                                    No Details Found With Given Search Data
+                                    No Details Found With Given Search Criteria
                                     <div className="mt-6">
+                                      {
+                                        familyTag ?
+                                          <select
+                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          >
+
+                                           
+                                            {console.log("relations", relationship)}
+
+                                            {
+                                              relationship?.sort()?.map((relation: any, index: any) => (
+
+                                                <option key={index} value={relation[index]}>{relation}</option>
+                                              ))
+                                            }
+                                            {/* <option value="Father">Father</option>
+                                        <option value="Mother">Mother</option>
+                                        <option value="Brother">Brother</option>
+                                        <option value="Son">Son</option>
+                                        <option value="Daughter">Daughter</option>
+                                        <option value="Sister">Sister</option>
+                                        <option value="Spouse">Spouse</option> */}
+                                          </select> : null
+                                      }
                                       <button
                                         type="button"
                                         onClick={addnewpatient}
@@ -334,9 +385,9 @@ export const SearchCommandPalette = ({
                                         moment(activeOption?.dob).format("X")
                                       )
                                       .format("ll")} */}
-                                      {activeOption?.dob.split(" ")[5]+"-"+activeOption?.dob.split(" ")[1]+"-"+activeOption?.dob.split(" ")[2]}
-                                      {console.log(activeOption, "activeOption?.dob")}
-                                    {console.log((activeOption?.dob) ,
+                                    {activeOption?.dob.split(" ")[5] + "-" + activeOption?.dob.split(" ")[1] + "-" + activeOption?.dob.split(" ")[2]}
+                                    {console.log(activeOption, "activeOption?.dob")}
+                                    {console.log((activeOption?.dob),
                                       "momoent.dob"
                                     )}
                                   </dd>
@@ -360,18 +411,53 @@ export const SearchCommandPalette = ({
                                     UHID
                                   </dt>
                                   <dd>{activeOption?.uhid}</dd>
-                                </dl>
-                                <button
-                                  type="button"
-                                  className="mt-2 ml-10 w-64 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                  onClick={(e) => {
-                                    setPatientJSONData(activeOption?.uhid);
-                                    setShow(false);
-                                    setUsersData([]);
-                                  }}
-                                >
-                                  View Profile
-                                </button>
+                                  {
+                                    familyTag ?
+                                      <>
+                                        <dt className="col-end-1 font-semibold text-gray-900">
+                                          Relation
+                                        </dt>
+                                        <dd>
+                                          <select
+                                          required
+                                            id="incomeGroup"
+                                            name="incomeGroup"
+                                            autoComplete="incomeGroup"
+                                            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          >
+                                            <option >Related as</option>
+                                            {
+                                              relationship?.sort()?.map((relation: any, index: any) => (
+
+                                                <option key={index} value={relation[index]}>{relation}</option>
+                                              ))
+                                            }
+                                          </select>
+                                        </dd>
+                                      </> : null}                                </dl>
+                                {
+                                  !familyTag ? <button
+                                    type="button"
+                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    onClick={(e) => {
+                                      setPatientJSONData(activeOption?.uhid);
+                                      setShow(false);
+                                      setUsersData([]);
+                                    }}
+                                  >
+                                    View Profile
+                                  </button> : null}
+                                {familyTag ?
+                                  <button
+                                    type="button"
+                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    onClick={addnewpatient}
+                                    
+                                  >
+                                    Tag Family
+                                  </button> : null
+                                }
+
                               </div>
                             </div>
                           )}
@@ -460,3 +546,4 @@ export const SearchCommandPalette = ({
     </div>
   );
 };
+export default SearchCommandPalette

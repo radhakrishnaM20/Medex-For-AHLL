@@ -33,7 +33,7 @@ const WelcomePanel = () => {
           </h2>
           <div className="bg-surface">
             <div className="sm:flex sm:items-center sm:justify-between">
-              <div className="p-2">
+              <div className="p-4">
                 <div className="flex items-center">
                   <img
                     className="h-16 w-16 rounded-full sm:hidden"
@@ -48,19 +48,19 @@ const WelcomePanel = () => {
                   <dt className="sr-only">Company</dt>
                   <dd className="flex items-center text-[14px] text-gray-500 font-medium capitalize sm:mr-6">
                     <OfficeBuildingIcon
-                      className="flex-shrink-0 mr-1.5 h-6 w-6 text-gray-400"
+                      className="flex-shrink-0 mr-1.5 h-6 w-6 text-gray-600"
                       aria-hidden="true"
                     />
-                    {user.facilityName}
+                    <span className="text-gray-600">{user.facilityName}</span>
                   </dd>
                   <dt className="sr-only">Account status</dt>
                   <dd className="mt-3 flex items-center text-[14px] text-gray-500 font-medium sm:mr-6 sm:mt-0 capitalize">
                     <ShieldCheckIcon
-                      className=" mr-1.5 h-6 w-6 text-gray-400"
+                      className="mr-1.5 h-6 w-6 text-gray-600"
                       aria-hidden="true"
                       fill="none"
                     />
-                    {user.role}
+                    <span className="text-gray-600">{user.role}</span>
                   </dd>
                 </dl>
               </div>

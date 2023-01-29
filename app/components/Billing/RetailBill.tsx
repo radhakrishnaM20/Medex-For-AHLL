@@ -98,6 +98,7 @@ const RetailBill = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
+  const [totalRefundForPostBillDiscount,setTotalRefundForPostBillDiscount]=useState(0)
   const [printEstimate, setPrintEstimate] = useState(false);
   const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
   const [paymentPrintPopup, setPaymentPrintPopup] = useState(false);
@@ -750,30 +751,17 @@ const RetailBill = () => {
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                text="Approve" style="background-color: #4caf50;
-       border: none;
-        color: white;
-        padding: 10px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        border-radius: 10px;
-        margin: 4px 2px;
-        cursor: pointer;">Approve</a>
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                text="Reject" style="background-color: #f44336;
-        border: none;
-         color: white;
-         padding: 10px 25px;
-         text-align: center;
-         text-decoration: none;
-         display: inline-block;
-         font-size: 16px;
-         border-radius: 10px;
-         margin: 4px 2px;
-         cursor: pointer;">Reject</a>
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            border: none;
+             color: white;
+             padding: 10px 25px;
+             text-align: center;
+             text-decoration: none;
+             display: inline-block;
+             font-size: 16px;
+             border-radius: 10px;
+             margin: 4px 2px;
+             cursor: pointer;">Take Action</a>
         </div>
         <p style="font-size: 20px;">Dear Authorizer, Discount approval is required for the following order. Kindly do the
             needful.</p>
@@ -901,8 +889,7 @@ const RetailBill = () => {
                 </tbody>
             </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Approved"
-                    text="Approve" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -912,19 +899,7 @@ const RetailBill = () => {
              font-size: 16px;
              border-radius: 10px;
              margin: 4px 2px;
-             cursor: pointer;">Approve</a>
-                <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/rejectEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&status=Rejected"
-                    text="Reject" style="background-color: #f44336;
-             border: none;
-              color: white;
-              padding: 10px 25px;
-              text-align: center;
-              text-decoration: none;
-              display: inline-block;
-              font-size: 16px;
-              border-radius: 10px;
-              margin: 4px 2px;
-              cursor: pointer;">Reject</a>
+             cursor: pointer;">Take Action</a>
             </div>
     </body>
     
@@ -1621,6 +1596,53 @@ const RetailBill = () => {
     }
   }, [orderId]);
 
+
+  const applyDiscountForDiscretionaryDiscount=async(discount)=>{
+    setIsSelectedDiscretionaryDisocunt(true)
+    let tempApiData={...apiSchemaData}
+    let tempTableItemData=[...tableItemData]
+    let updatedTableItemData=[]
+
+   for(let i = 0; i<tempTableItemData.length;i++ ){
+    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
+    console.log(getSkuData,i,'getSkuDatagetSkuData')
+    updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+   }
+
+   tempTableItemData?.map((presentItem:any)=>{
+    updatedTableItemData?.map((updatedItem:any)=>{
+      if(presentItem?.rateCardInfo?.rateCardId===updatedItem?.rateCardId && presentItem?.itemId===updatedItem?.sku?.skuId){
+        if(updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent>=0){
+            presentItem.discountInfo.discountType=DiscountType.PERCENTAGE
+            presentItem.discountInfo.discount=updatedItem?.sku?.discountPercent
+
+        }
+      }
+    })
+   })
+
+   setTableItemData(tempTableItemData)
+
+   console.log(updatedTableItemData,'updatedTableItemData')
+
+
+    let tempTotalAfterDiscount=apiSchemaData?.totalAfterDiscount-(apiSchemaData?.totalAfterDiscount*discount?.discountInfo?.discountValue/100)
+    console.log(tempTotalAfterDiscount,'tempTotalAfterDiscount')
+    tempApiData.totalAfterDiscount=tempTotalAfterDiscount
+    tempApiData.discountInfo=discount
+
+    if (discount?.isApprovalRequired === true) {
+      discount.discountStatus = DiscountStatus.pending;
+      tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
+    } else {
+      discount.discountStatus = DiscountStatus.canProceed;
+      tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
+    }
+    setDiscountInfo(discount)
+    console.log(apiSchemaData,'api schema data for discretionary')
+    setApiSchemaData(tempApiData)
+  }
+
   const applyDiscount = (item: any) => {
     let isAvailableDiscountItems = false;
     let isTableItemDataEmpty = false
@@ -1638,7 +1660,14 @@ const RetailBill = () => {
       return;
     }
 
-
+    
+    
+    console.log(item,'selected disocunt')
+    
+    if(item?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      applyDiscountForDiscretionaryDiscount(item)
+      return
+    }
 
     tableItemData?.map((items) => {
       console.log(items, "items in apply discount");
@@ -1647,6 +1676,7 @@ const RetailBill = () => {
         isAvailableDiscountItems = true;
       }
     });
+    
 
     if (item.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
       let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount
@@ -1709,7 +1739,7 @@ const RetailBill = () => {
       }
 
       setDiscountInfo(item);
-      console.log("selected discount", item);
+      console.log("selected discount in apply discount", item);
       let tempTableItemData = [...tableItemData];
 
       // tempTableItemData?.map((res) => {
@@ -1936,12 +1966,12 @@ const RetailBill = () => {
         items?.sku?.parameters?.map((params:any)=>{
           let objparamsSchema={
             parameterType:params,
-            parameterValue:{}
+            parameterValue:""
           }
           parameters.push(objparamsSchema); 
           objparamsSchema={
             parameterType:'',
-            parameterValue:{}
+            parameterValue:""
           }
         });
          setParameters(parameters);
@@ -1950,13 +1980,13 @@ const RetailBill = () => {
       if(items?.sku?.attachments?.length>0){
         items?.sku?.attachments?.map((params:any)=>{
           let objAttachsSchema={
-            parameterType:params,
-            parameterValue:[]
+            documentType:params,
+            documentUrl:""
           }
           attachmentInfo.push(objAttachsSchema); 
           objAttachsSchema={
-            parameterType:'',
-            parameterValue:[]
+            documentType:'',
+            documentUrl:""
           }
         });
          setAttachementInfo(attachmentInfo);
@@ -2053,6 +2083,8 @@ const RetailBill = () => {
         filmsRequired: items?.sku?.filmsRequired,
         filmsUsed: items?.sku?.filmsUsed,
         isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
+        isConsentRequired:items?.sku?.isConsentRequired,
+        isCombinedTest:items?.sku?.isCombinedTest,
         careProviderInfo: careProviderInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,
@@ -2638,6 +2670,8 @@ const RetailBill = () => {
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             totalRefundedAmount={totalRefundedAmount}
+            totalRefundForPostBillDiscount={totalRefundForPostBillDiscount}
+            setTotalRefundForPostBillDiscount={setTotalRefundForPostBillDiscount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
             updateHandler={updateHandler}
