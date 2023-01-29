@@ -11,6 +11,7 @@ import router, { useRouter } from "next/router";
 import skuservice from "../../services/sku.service";
 import PrintPackage from "../Print/PrintPackage";
 import { Printer } from "heroicons-react";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 export default function Slider({
   show,
@@ -18,6 +19,7 @@ export default function Slider({
   title,
   searchItemFrom,
   inclusions,
+  apiData,
   retailRateCard,
   mappedItems,
 }: any) {
@@ -138,10 +140,11 @@ export default function Slider({
                             {title ? title : inclusions?.itemName}
                             {inclusions ? (
                               <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
+                                {apiData?.status === MedexOrderStatus.NEW ? null :
                                 <Printer
                                   onClick={() => packagePrintFun()}
                                   type="submit"
-                                ></Printer>
+                                ></Printer>}
                               </div>
                             ) : null}
                             {inclusions ? (
