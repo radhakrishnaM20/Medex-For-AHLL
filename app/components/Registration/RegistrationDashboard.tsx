@@ -1090,8 +1090,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const schemaData = patient;
     console.log(schemaData, 'schemaData in edit')
     if (router?.query?.prismUHId) {
-      let dob = dateNewr(schemaData?.appUserInfo?.dobInEpoch)
-      getAge(dob)
+      let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch)
+      getAge(dob);
+
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -1112,9 +1113,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setAgeDay(schemaData?.appUserInfo?.ageDay);      
       // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       // setAgeYear(schemaData?.appUserInfo?.ageYear);
-      setAgeDay(schemaData?.appUserInfo?.ageDay);
-      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      setAgeYear(schemaData?.appUserInfo?.ageYear);
+      // setAgeDay(schemaData?.appUserInfo?.ageDay);
+      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);

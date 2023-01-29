@@ -12,6 +12,8 @@ import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
 import {createContext, useContext } from "react";
 import moment from "moment";
+import ordersService from "../../services/orders.service";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 
 const CreditNotePdf = ({
@@ -31,6 +33,7 @@ const CreditNotePdf = ({
   const [epochAge, setEpochAge] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [amtAfterDiscount, setAmtAfterDiscount] = useState();
+  const [ordersData, setOrdersData] = useState();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -53,6 +56,22 @@ const CreditNotePdf = ({
       .catch((err) => {
         console.log(err);
       });
+
+
+        const res =  ordersService.getOrderByOrderId(
+          orderId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          authToken
+        )
+        .then((response) => {
+          console.log(response, "thosresponse")
+          setOrdersData(response?.data?.order);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+
+
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
@@ -78,6 +97,7 @@ const CreditNotePdf = ({
 
   console.log(creditNote,"gvgfvgss")
   console.log(creditNoteID, "isThisCreditNoteComing");
+  console.log(ordersData, "thisbcgtree")
 
 
   const sendWindowUrl = async () => {
