@@ -95,7 +95,7 @@ export const SearchCommandPalette = ({
     setOpen(false);
     console.log(uhid, `uhid`);
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log({ medexUser });
+    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm",medexUser );
     if (!familyTag) {
       if (medexUser) {
         Router.push(`/customer/${medexUser.medexUID}`);
@@ -104,7 +104,9 @@ export const SearchCommandPalette = ({
         setNoUserDialog(true);
       }
     } else {
+      console.log("medexUID1111111111111111111111111111",medexUser)
       setFamilyMemberdata(medexUser);
+      goBackToDashboard()
     }
 
   };
@@ -128,7 +130,7 @@ export const SearchCommandPalette = ({
 
 
   const addnewpatient = async (e: any) => {
-    setShow(false);
+    // setShow(false);
     setUsersData([]);
     //Router.push(configService.getUsersRegisterAppUrl());
     Router.push({
@@ -138,8 +140,8 @@ export const SearchCommandPalette = ({
   };
 
   const goBackToDashboard = async () => {
-    setShow(false)
-
+    // setShow(false)
+console.log("primaryUser",primaryUser)
     let familySchema = {
       medexUID: primaryUser?.medexUID,
       appUserDisplayId: primaryUser?.uhId,
@@ -148,7 +150,7 @@ export const SearchCommandPalette = ({
         {
           medexUID: familyMemberData?.medexUID,
           appUserDisplayId: familyMemberData?.appUserDisplayId,
-          fullName: familyMemberData?.fullName,
+          fullName: familyMemberData?.appUserInfo?.title+" "+familyMemberData?.appUserInfo?.firstName+" "+familyMemberData?.appUserInfo?.middleName+" "+familyMemberData?.appUserInfo?.lastName,
           relation: relation
         }
       ]
@@ -331,6 +333,7 @@ export const SearchCommandPalette = ({
                                       {
                                         familyTag ?
                                           <select
+                                          onChange={(e) => setRelation(e.target.value)}
                                             className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
                                             {console.log("relations", relationship)}
@@ -479,8 +482,7 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={(e) => setPatientJSONData(activeOption?.uhid),
-                                      goBackToDashboard}
+                                    onClick={(e) => setPatientJSONData(activeOption?.uhid)}
 
                                   >
                                     Tag Family

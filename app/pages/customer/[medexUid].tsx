@@ -122,7 +122,7 @@ export default function MedexUid() {
 
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
-  const [primaryUser, setPrimaryUser] = useState<any>({ MedexUID: null, uhId: null, fullName: null });
+  const [primaryUser, setPrimaryUser] = useState<any>({ medexUID: null, uhId: null, fullName: null });
   const getCorporateInfo = async () => {
     const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -550,7 +550,7 @@ export default function MedexUid() {
 
   function SearchModalViewHandler() {
     let primaryFamilty = {
-      medexUID: medexUser?.MedexUID,
+      medexUID: medexUser?.medexUID,
       uhId: medexUser?.appUserDisplayId,
       fullName: PTitle + " " + FName + " " + MName + " " + LName
     }
@@ -810,7 +810,7 @@ export default function MedexUid() {
 
                         <SearchCommandPalette
                           show={show}
-                          setShow={setShow}
+                          // setShow={setShow}
                           setSearchField={setSearchField}
                           familyTag={setFamilyTag}
                           primaryUser={primaryUser}
@@ -1060,12 +1060,12 @@ export default function MedexUid() {
           </div>
         </div>
       </div>
-      <SearchCommandPalette
+      {/* <SearchCommandPalette
         show={show}
         setShow={setShow}
         setSearchField={setSearchField}
         familyTag={setFamilyTag}
-      />
+      /> */}
       <CustomerFeedbackSlider
         show={showFeedbackSlider}
         setShow={setShowFeedbackSlider}

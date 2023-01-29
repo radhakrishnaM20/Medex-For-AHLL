@@ -302,6 +302,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
+    console.log("medexUID in post",medexUID)
+
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
       phone: schemaPassing?.appUserInfo?.mobileNumber,
