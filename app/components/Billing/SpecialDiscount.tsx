@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import SpecialDiscountModel from './SpecialDiscountModel'
-function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,getApprovalAuthorityForDiscount}:any) {
+function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,getApprovalAuthorityForDiscount,tableItemData}:any) {
     const [open,setOpen]=useState(false)
   return (
     <div className="">
@@ -15,6 +15,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
           setApiSchemaData={setDiscountForOrder}
           updateHandler={updateHandler}
           getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+          tableItemData={tableItemData}
         />
       </div>
     </div>
