@@ -35,19 +35,19 @@ const DailogBox = ({ open, setOpen, taxGroup }: any) => {
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
+              <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
                 <div>
-                  <div className="mt-3 text-center sm:mt-5">
+                  <div className="text-center bg-surface -mx-8 -mt-6">
                     <Dialog.Title
                       as="h3"
-                      className="text-lg leading-6 font-medium text-gray-900"
+                      className="text-lg leading-6 font-medium text-gray-900 pt-3 pb-3"
                     >
                       <div>Tax Details</div>
                     </Dialog.Title>
                   </div>
                   <div>
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
+                    <table className="divide-y divide-gray-200 sm:w-96 -ml-6">
+                      <thead className="bg-gray-100">
                         <tr>
                           <th
                             scope="col"
@@ -65,8 +65,8 @@ const DailogBox = ({ open, setOpen, taxGroup }: any) => {
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {taxGroup &&
-                          taxGroup.taxes.map((tax: any) => (
-                            <tr>
+                          taxGroup.taxes.map((tax: any, idx:any) => (
+                            <tr key={idx}>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {tax.taxType}
                               </td>

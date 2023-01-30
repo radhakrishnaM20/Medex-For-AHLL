@@ -404,8 +404,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.referralInfo?.referrerType == "Doctor"
-                    ? invoiceData?.referralInfo?.referrerName
+                  {invoiceData?.referralInfo?.referralType == "Doctor"
+                    ? invoiceData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">

@@ -327,8 +327,8 @@ console.log(estimateData,`estimateData`)
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {estimateData?.referralInfo?.referrerType == "Doctor"
-                    ? estimateData?.referralInfo?.referrerName
+                  {estimateData?.referralInfo?.referralType == "Doctor"
+                    ? estimateData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">

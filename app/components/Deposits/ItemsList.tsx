@@ -3,11 +3,10 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import DepositPackageSlider from "./DepositPackageSlider";
 import { DepositStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
-import TaxModel from "../Billing/TaxModal"
+import TaxModel from "../Billing/TaxModal";
 import ConsultationForm from "../Billing/ConsultationForm";
 import ordersService from "../../services/orders.service";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-
 
 const ItemsList = ({
   tableItemData,
@@ -26,8 +25,6 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
-
-
 
   const openTaxModal = () => {
     setopen(true);
@@ -100,64 +97,60 @@ const ItemsList = ({
       });
     }
   };
-const getTaxData=async()=>{
-  if(tableItemData.length>0){
-    console.log("calling in condition")
-    let tempTableItemData=[...tableItemData]
-    const taxGroups=(await iamService.getTaxGroups())?.data?.taxGroups
+  const getTaxData = async () => {
+    if (tableItemData.length > 0) {
+      console.log("calling in condition");
+      let tempTableItemData = [...tableItemData];
+      const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-    console.log(taxGroups,"tax groups form iam")
-  
-            tempTableItemData?.map((data:any)=>{
-              if (data?.itemType == "package") {
-                let totalPackageTaxAmount = 0,
-                  totalPackageNetAmount = 0;
-    
-                data.inclusions.map((inc: any) => {
-                  console.log(inc, "inc data for inclusion");
-                  const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-                  console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-                  totalPackageTaxAmount += taxAmount;
-                  totalPackageNetAmount += taxAmount + inc.skuPrice;
-    
-                  data.taxGroup = taxGroup;
-                 console.log(totalPackageNetAmount,totalPackageTaxAmount,"getting total amount dor rax")
-                  
-                });
-    
-                data.taxAmount = totalPackageTaxAmount;
-                data.netValue=totalPackageNetAmount
+      console.log(taxGroups, "tax groups form iam");
 
+      tempTableItemData?.map((data: any) => {
+        if (data?.itemType == "package") {
+          let totalPackageTaxAmount = 0,
+            totalPackageNetAmount = 0;
 
-              }  
-              else{
-                const { taxAmount, taxGroup } = getTaxAmount(
-                  data,
-                  taxGroups
-                );
-                  data.taxAmount=taxAmount
-                  data.netValue=data.price+taxAmount
-                  data.taxGroup=taxGroup
-                  console.log(taxAmount,"tax amount calculatin")
-              }
-              setTableItemData(tempTableItemData)
-            })
-            // data.inclusions?.map((inc:any)=>{
-            //   const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-            //   totalPackageTaxAmount += taxAmount;
-            //   totalPackageNetAmount += taxAmount + inc.price;
-            //   tempTableItemData[0].taxGroup=taxGroup
-            //   tempTableItemData[0].taxAmount = totalPackageTaxAmount;
-            //   console.log(totalPackageNetAmount,totalPackageTaxAmount,taxAmount,"tax in inclusion")
-            // })
-            
-  }
-}
+          data.inclusions.map((inc: any) => {
+            console.log(inc, "inc data for inclusion");
+            const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+            console.log({ taxAmount, taxGroup }, `getTaxAmount`);
+            totalPackageTaxAmount += taxAmount;
+            totalPackageNetAmount += taxAmount + inc.skuPrice;
+
+            data.taxGroup = taxGroup;
+            console.log(
+              totalPackageNetAmount,
+              totalPackageTaxAmount,
+              "getting total amount dor rax"
+            );
+          });
+
+          data.taxAmount = totalPackageTaxAmount;
+          data.netValue = totalPackageNetAmount;
+        } else {
+          const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+          data.taxAmount = taxAmount;
+          data.netValue = data.price + taxAmount;
+          data.taxGroup = taxGroup;
+          console.log(taxAmount, "tax amount calculatin");
+        }
+        setTableItemData(tempTableItemData);
+      });
+      // data.inclusions?.map((inc:any)=>{
+      //   const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+      //   totalPackageTaxAmount += taxAmount;
+      //   totalPackageNetAmount += taxAmount + inc.price;
+      //   tempTableItemData[0].taxGroup=taxGroup
+      //   tempTableItemData[0].taxAmount = totalPackageTaxAmount;
+      //   console.log(totalPackageNetAmount,totalPackageTaxAmount,taxAmount,"tax in inclusion")
+      // })
+    }
+  };
 
   useEffect(() => {
-    getTaxData()
-    console.log("calling in useEffect")
-    console.log("api data in useEffect ",tableItemData)
+    getTaxData();
+    console.log("calling in useEffect");
+    console.log("api data in useEffect ", tableItemData);
     if (ApiData?.skus) {
       ApiData.skus = tableItemData;
 
@@ -167,21 +160,28 @@ const getTaxData=async()=>{
   }, [tableItemData.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest,"contest comming in getTaxs")
+    console.log(contest, "contest comming in getTaxs");
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroup?.taxGroupId
     );
 
-    console.log(taxGroup,"tax group info")
+    console.log(taxGroup, "tax group info");
 
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log(totalTaxPer,"total tax percentage")
-    console.log((contest?.price?contest?.price:contest?.skuPrice) * (totalTaxPer / 100),taxGroup,"total tax percentage")
+    console.log(totalTaxPer, "total tax percentage");
+    console.log(
+      (contest?.price ? contest?.price : contest?.skuPrice) *
+        (totalTaxPer / 100),
+      taxGroup,
+      "total tax percentage"
+    );
     return {
-      taxAmount: (contest?.price?contest?.price:contest?.skuPrice )* (totalTaxPer / 100),
+      taxAmount:
+        (contest?.price ? contest?.price : contest?.skuPrice) *
+        (totalTaxPer / 100),
       taxGroup,
     };
   };
@@ -209,11 +209,12 @@ const getTaxData=async()=>{
     setSliderInclusions(contest?.inclusions);
   };
   const showTrackApprovalsSlider = async (e: any) => {
-    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.depositId).then((res) => 
-    {console.log(res.data.approvalList, "approval list orders")
-    setApprovalListOrders(res.data.approvalList.changeLog)
-    }
-    )
+    const getApprovalsList = await ordersService
+      .getApprovalLog(ApiData?.depositId)
+      .then((res) => {
+        console.log(res.data.approvalList, "approval list orders");
+        setApprovalListOrders(res.data.approvalList.changeLog);
+      });
     setShowApprovalsSlider(true);
   };
 
@@ -223,18 +224,17 @@ const getTaxData=async()=>{
         <div>
           <h1></h1>
         </div>
-        {ApiData.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ?
-      <div className="px-4 pb-2 flex justify-end">
-      <button
-        onClick={(e) => showTrackApprovalsSlider(e)}
-        className="underline text-blue-800 mr-2 cursor-pointer"
-      >
-        Track Approval
-      </button>
-      </div> 
-      : null   
-      }
-        
+        {ApiData.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ? (
+          <div className="px-4 pb-2 flex justify-end">
+            <button
+              onClick={(e) => showTrackApprovalsSlider(e)}
+              className="underline text-blue-800 mr-2 cursor-pointer"
+            >
+              Track Approval
+            </button>
+          </div>
+        ) : null}
+
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -441,7 +441,7 @@ const getTaxData=async()=>{
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td> */}
-                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.unitPrice}
                           </td>
 
@@ -512,27 +512,36 @@ const getTaxData=async()=>{
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                           <div className=" flex">
-                            {Math.round(Number(contest?.taxAmount?contest.taxAmount:0))}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-3.5 w-3.5 ml-1"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              onClick={() => {
-                                openTaxModal();
-                                setSelectedTaxGroup(contest?.taxGroup);
-                              }}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                           </div>
+                            <div className=" flex">
+                              {Math.round(
+                                Number(
+                                  contest?.taxAmount ? contest.taxAmount : 0
+                                )
+                              )}
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Open Tax"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-3.5 w-3.5 ml-1"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  onClick={() => {
+                                    openTaxModal();
+                                    setSelectedTaxGroup(contest?.taxGroup);
+                                  }}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {Math.round(Number(contest.netValue))}
@@ -629,7 +638,7 @@ const getTaxData=async()=>{
         // depositId={depositId}
       ></DepositPackageSlider>
 
-      <TaxModel open={open} setOpen={setopen} taxGroup={selectedTaxGroup}  />
+      <TaxModel open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
 
       {/* <Slider
         show={show}
@@ -638,8 +647,8 @@ const getTaxData=async()=>{
       ></Slider> */}
       <TrackApprovalsSlider
         show={showApprovalsSlider}
-        setShow={setShowApprovalsSlider} 
-        approvalListOrders={approvalListOrders}     
+        setShow={setShowApprovalsSlider}
+        approvalListOrders={approvalListOrders}
       />
     </>
   );
