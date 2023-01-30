@@ -154,6 +154,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
+  const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -225,6 +226,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       country: "",
       pincode: "",
     };
+
+    console.log(isConsentGiven, 'isConsentGivenisConsentGiven')
 
     schemaGeneralDetails = {
       title: "",
@@ -668,7 +671,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
     setSchemaData(schemaPassing);
     //post api call
-     postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
@@ -782,7 +785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
 
 
-  const uploadMlcForMlcCustomerType = async (event: any) => {
+  const uploadDocumentsForMlcCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -821,7 +824,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
-  const uploadMlcForVipCustomerType = async (event: any) => {
+  const uploadDocumentsForVipCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -850,7 +853,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPassUrlForMedex(passUrlToMedex);
     const tempDocsDataForVipCustomerType: any = [passUrlToMedex];
     documentsForCustomerType.VipCustomerDocument = tempDocsDataForVipCustomerType;
-    setDocsUrlForMlcCustomerType(tempDocsDataForVipCustomerType);
+    setDocsUrlForVipCustomerType(tempDocsDataForVipCustomerType);
 
     let tempSchemaData = { ...schemaData };
     tempSchemaData.identificationDetails = documentsForCustomerType;
@@ -948,7 +951,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
     setSalutionsTitles(getScopes?.preferenceInfo.salutations)
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS,`getScopes?`)
+    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes?`)
 
   };
 
@@ -1046,7 +1049,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // patient.appUserInfo.ageYear = ageFromDOB?.years;
 
     // setAgeDay(ageFromDOB?.years);
-    
+
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (
@@ -1090,8 +1093,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const schemaData = patient;
     console.log(schemaData, 'schemaData in edit')
     if (router?.query?.prismUHId) {
-      let dob = dateNewr(schemaData?.appUserInfo?.dobInEpoch)
-      getAge(dob)
+      let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch)
+      getAge(dob);
+
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -1108,13 +1112,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      console.log(schemaData?.appUserInfo?.dob,'schemaData?.appUserInfo?.dob')
+      console.log(schemaData?.appUserInfo?.dob, 'schemaData?.appUserInfo?.dob')
       // setAgeDay(schemaData?.appUserInfo?.ageDay);      
       // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       // setAgeYear(schemaData?.appUserInfo?.ageYear);
-      setAgeDay(schemaData?.appUserInfo?.ageDay);
-      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      setAgeYear(schemaData?.appUserInfo?.ageYear);
+      // setAgeDay(schemaData?.appUserInfo?.ageDay);
+      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
@@ -2324,6 +2328,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       setNewDateSelected(true)
       CalculateDOB()
+      setAuthenticatedDOB(false)
+    }else{
+      setAuthenticatedDOB(true)
     }
 
     //}
@@ -3057,7 +3064,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     {...field}
                                     type="text"
-                                   
+
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in Years"
@@ -4273,7 +4280,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           />
                         )}{" "}
                       </div>
-                      {addressChecked ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {addressChecked ? <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4433,7 +4440,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                      </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      </div> : <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -5748,7 +5755,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       <input
                                         type="file"
                                         className="hidden"
-                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
+                                        onChange={(e) => uploadDocumentsForMlcCustomerType(e)}
                                       />
                                     </label>
                                   }
@@ -5837,7 +5844,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     type="file"
                                     className="hidden"
-                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
+                                    onChange={(e) => uploadDocumentsForVipCustomerType(e)}
                                   />
                                 </label>
                               }

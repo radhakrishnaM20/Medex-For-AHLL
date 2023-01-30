@@ -113,11 +113,12 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
       careProviderName: items?.doctorName,
       careProviderId: items?.doctorId,
       specialityInfo: {
-        specialityName: items?.speciality,
-        specialityId: "",
+        specialityName: items?.specialityInfo?.specialityName,
+        specialityId: items?.specialityInfo?.specialityId,
       },
       visitType: items?.typeOfVisit,
     };
+    console.log(careProviderInfo,items,`careProviderInfo`)
     let CareProviderInfo = { careProviderInfo };
     ordersService
       .updateConsultionInfo(

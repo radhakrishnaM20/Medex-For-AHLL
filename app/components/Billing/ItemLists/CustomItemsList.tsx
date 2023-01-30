@@ -349,7 +349,6 @@ const CustomItemsList = ({
         } else {
           setAlertMessageStatus(true);
           setAlertMessage("You can't enter more than maximum Unit Price");
-
           return items?.maxCustomPrice;
         }
       }

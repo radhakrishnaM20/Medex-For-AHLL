@@ -3,6 +3,7 @@ import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import {
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   LineItemStatus,
@@ -12,6 +13,8 @@ import {
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import PostBillingDiscountPdf from "../Print/PostBillingDiscountPdf";
+import PostBillingDiscountPopup from "../Utility/PostBillingDiscountPopup";
 
 const BillTotal = ({
   tableItemData,
@@ -28,6 +31,8 @@ const BillTotal = ({
   setTotalRefundableAmount,
   totalRefundedAmount,
   setTotalRefundedAmount,
+  totalRefundForPostBillDiscount,
+  setTotalRefundForPostBillDiscount,
   cancelledItems,
   updateHandler,
   isSelectedDiscretionaryDiscount,
@@ -44,10 +49,13 @@ const BillTotal = ({
   const [totalPaidAmount, setTotalPaidAmount] = useState(0);
   const [totalDueAmount, setTotalDueAmount] = useState(0);
   const [totalPaidAfterPostBillDiscount,setTotalPaidAfterPostBillDiscount]=useState(0)
+  const [refundAfterPostBill,setRefundAfterPostBill]=useState(0)
   // const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+  const [totalAfterDiscountAfterDiscretionary,setTotalAfterDiscountAfterDiscretionary]=useState(0)
   const router = useRouter();
   const [showPostDiscountModel,setShowPostDiscountModel]=useState(false)
+  const [showPostBillingDiscountModel,setShowPostBillingDiscountModel] = useState(false);
 
   const openModel = () => {
     setShowModel(true);
@@ -60,6 +68,7 @@ const BillTotal = ({
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
   let localTotalRefundedAmount = 0;
+  let localTotalRefundForPostBillDiscount=0;
   let localTotalAfterDiscount = 0;
   let locatTotalPaidAfterPostBillDiscount=0
 
@@ -83,6 +92,7 @@ const BillTotal = ({
       localTotalDueAmount,
       "ApiData?.lineItems"
     );
+    console.log(apiSchemaData?.orderId, "thisisapischemaorderid")
     console.log(apiSchemaData?.lineItems,localTotalBillAmount,"alert1");
     if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
       localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
@@ -438,6 +448,9 @@ const BillTotal = ({
         "localTotalRefundableAmount12"
       );
     }
+
+
+
  
 
     // console.log(totalRefundableAmount, "totalRefundableAmount");
@@ -472,6 +485,9 @@ const BillTotal = ({
             }, 0)
           )
           : 0;
+
+
+          
 
       console.log(
         tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -585,16 +601,46 @@ const BillTotal = ({
 
     if(apiSchemaData?.postBillDiscount?.discountInfo){
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount-apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount- apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+
+        let tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+        
+        setRefundAfterPostBill(tempRefundAfterPostBill)
+
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-        locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount- (localTotalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
+
+
+        let tempPassLocalPaidAmount=localTotalPaidAmount
+        let isAnyItemCancelled=false
+
+        tableItemData?.map((item:any)=>{
+          if(item.status=='cancelled'){
+          isAnyItemCancelled=true
+          tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
+        }})
+   
+        locatTotalPaidAfterPostBillDiscount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
+        let tempRefundAfterPostBill=(tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
+        setRefundAfterPostBill(tempRefundAfterPostBill)
+
+        console.log(tempPassLocalPaidAmount,'tempLocalPaidAfterCancel')
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
 }
+
+        if (
+          apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved &&
+          Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
+        ) {
+          localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
+          setTotalRefundForPostBillDiscount(locatTotalPaidAfterPostBillDiscount);
+        }
+
+        console.log(totalRefundForPostBillDiscount,'totalRefundForPostBillDiscount')
 
     console.log(
  
@@ -626,6 +672,21 @@ const BillTotal = ({
     setTotalRefundableAmount(localTotalRefundableAmount);
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
+    
+    let localTotalAfterDiscountAfterDiscretionary=0
+    console.log(apiSchemaData,'apiSchemaDataapiSchemaData')
+    if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+      if(apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.PERCENTAGE){
+        localTotalAfterDiscountAfterDiscretionary=localTotalDueAmount-(localTotalDueAmount*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+        localTotalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
+        setTotalAfterDiscount(localTotalAfterDiscountAfterDiscretionary)
+        setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscountAfterDiscretionary)
+
+        apiSchemaData.totalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
+        setApiSchemaData(apiSchemaData)
+
+      }
+    }
 
     if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'||router.pathname=='/billing/viewCustomPage'){
     setTotalAfterDiscountForEmail(localTotalAfterDiscount)
@@ -685,6 +746,10 @@ const BillTotal = ({
     setShowPostDiscountModel(true)
   }
 
+  const PostBillingRefundNoteFun = () => {
+    setShowPostBillingDiscountModel(true)
+  }
+
   return (
     <>
       <div className="border mb-4 border-b ">
@@ -721,10 +786,8 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {console.log(totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount ?Math.round(totalAfterDiscount):
-                  apiSchemaData?.totalAfterDiscount,apiSchemaData?.totalAfterDiscount,apiSchemaData
-                  ,'totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount')}
-                  {totalAfterDiscount>=0 && !isSelectedDiscretionaryDiscount
+                  
+                  {totalAfterDiscount>=0 
                     ? Math.round(totalAfterDiscount)
                     :apiSchemaData?.totalAfterDiscount?
                     apiSchemaData?.totalAfterDiscount
@@ -777,9 +840,19 @@ const BillTotal = ({
                   setDiscountForOrder={setApiSchemaData}
                   updateHandler={updateHandler}
                   getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+                  tableItemData={tableItemData}
                   />
                 </div>
               ) : null}
+              {console.log(apiSchemaData, "qwertyuiopdgg")}
+              {totalRefundForPostBillDiscount>0?(
+                <div
+                onClick={() => PostBillingRefundNoteFun()}
+                className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+              >
+                Post Billing Refund Note
+              </div>
+               ) : null}
               </div>
 
             </dd>
@@ -812,7 +885,7 @@ const BillTotal = ({
             {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
             
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
+            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Refundable Amount' : 'Refunded Amount'} </dt>
             <div className="text-sm text-gray-400">
             Post billing discount
             </div>
@@ -822,7 +895,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? totalPaidAmount : totalPaidAfterPostBillDiscount}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : refundAfterPostBill}
               </div>
             </dd>
           </div>:null
@@ -846,7 +919,7 @@ const BillTotal = ({
               </div>
             ) : null}
             {totalRefundableAmount > 0 ? (
-              <div className="px-4 py-5 sm:p-6">
+              <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount
                 </dt>
@@ -862,6 +935,60 @@ const BillTotal = ({
               </div>
             ) : null}
           </div>
+          <div className="flex justify-between">
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
+            
+          <div className="ml-24 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
+            <div className="text-sm text-gray-400">
+            Post billing discount
+            </div>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">
+                  INR
+                </span>
+                {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? totalPaidAmount : totalPaidAfterPostBillDiscount}
+              </div>
+            </dd>
+          </div>:null
+          }
+         
+{/* 
+            {totalRefundedAmount > 0 ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                  Refunded Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+
+                    {Math.round(totalRefundedAmount)}
+                  </div>
+                </dd>
+              </div>
+            ) : null} */}
+            {/* {totalRefundableAmount > 0 ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                  Refundable Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+
+                    {Math.round(totalRefundableAmount)}
+                  </div>
+                </dd>
+              </div>
+            ) : null} */}
+          </div>
         </dl>
       
       </div>
@@ -875,6 +1002,13 @@ const BillTotal = ({
       >
         <TransactionHistory apiSchemaData={apiSchemaData} />
       </Modal>
+
+      <PostBillingDiscountPopup
+      orderId={apiSchemaData?.orderId}
+      open={showPostBillingDiscountModel}
+      setOpen={setShowPostBillingDiscountModel}
+      />
+
     </>
   );
 };

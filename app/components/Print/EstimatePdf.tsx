@@ -564,22 +564,22 @@ console.log(estimateData,`estimateData`)
           ) : (
             <div className="flex justify-end mt-3">
               <div className="">
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Sponsored Amount
                 </div>
                       ): null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
                       )}
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
               </div>

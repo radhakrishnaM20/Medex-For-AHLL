@@ -408,44 +408,44 @@ const CorporateItemsList = ({
     // }
   };
 
-  const settingTotalAmount = (e: any, contest: any, idx: any) => {
-    setPriceOfItemForCustom(e.target.value);
-    if (e.target.value < 0) {
-      e.target.value = 0;
-    }
+  // const settingTotalAmount = (e: any, contest: any, idx: any) => {
+  //   setPriceOfItemForCustom(e.target.value);
+  //   if (e.target.value < 0) {
+  //     e.target.value = 0;
+  //   }
 
-    // tableItemData?.forEach((items: any) => {
-    //   if( items?.unitPrice >= items?.maxCustomPrice){
-    // items.unitPrice =  Number(e.target.value) ? ((items?.unitPrice <= items?.maxCustomPrice) ? Number(e.target.value): items?.maxCustomPrice ) : 10;
-    // items.price = items.quantity * items.unitPrice;
-    // items.netValue = items.quantity * items.unitPrice
-    // console.log(items, "item of changed price");
-    //   return items?.unitPrice;
-    //    }
+  //   // tableItemData?.forEach((items: any) => {
+  //   //   if( items?.unitPrice >= items?.maxCustomPrice){
+  //   // items.unitPrice =  Number(e.target.value) ? ((items?.unitPrice <= items?.maxCustomPrice) ? Number(e.target.value): items?.maxCustomPrice ) : 10;
+  //   // items.price = items.quantity * items.unitPrice;
+  //   // items.netValue = items.quantity * items.unitPrice
+  //   // console.log(items, "item of changed price");
+  //   //   return items?.unitPrice;
+  //   //    }
 
-    // });
+  //   // });
 
-    tableItemData?.forEach((items: any) => {
-      if (items.itemId === contest.itemId) {
-        if (items?.maxCustomPrice >= Number(e.target.value)) {
-          setAlertMessage("enter amount less than Maximum ");
-          // setopen(true);
-          items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-          items.price = items.quantity * items.unitPrice;
-          items.netValue = items.quantity * items.unitPrice;
-          console.log(e.target.value, "targeted unit price value");
-        } else {
-          setAlertMessageStatus(true);
-          setAlertMessage("You can't enter more than maximum Unit Price");
+  //   tableItemData?.forEach((items: any) => {
+  //     if (items.itemId === contest.itemId) {
+  //       if (items?.maxCustomPrice >= Number(e.target.value)) {
+  //         setAlertMessage("enter amount less than Maximum ");
+  //         // setopen(true);
+  //         items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
+  //         items.price = items.quantity * items.unitPrice;
+  //         items.netValue = items.quantity * items.unitPrice;
+  //         console.log(e.target.value, "targeted unit price value");
+  //       } else {
+  //         setAlertMessageStatus(true);
+  //         setAlertMessage("You can't enter more than maximum Unit Price");
 
-          return items?.maxCustomPrice;
-        }
-      }
-    });
+  //         return items?.maxCustomPrice;
+  //       }
+  //     }
+  //   });
 
-    setTableItemData([...tableItemData]);
-  };
-  console.log(ApiData, "api data in setting total amount");
+  //   setTableItemData([...tableItemData]);
+  // };
+  // console.log(ApiData, "api data in setting total amount");
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -799,24 +799,7 @@ const CorporateItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {MedexOrderType.CUSTOM === ApiData?.orderType ? (
-                              <input
-                                type="text"
-                                defaultValue={0}
-                                value={contest?.unitPrice}
-                                disabled={
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CUSTOM &&
-                                  ApiData?.status == MedexOrderStatus.OPEN
-                                    ? true
-                                    : !isEditable
-                                }
-                                className="w-24 py-1 px-2 rounded-lg"
-                                onChange={(e) => {
-                                  settingTotalAmount(e, contest, idx);
-                                }}
-                              />
-                            ) : contest?.item?.itemPrice ? (
+                            { contest?.item?.itemPrice ? (
                               contest?.item?.itemPrice
                             ) : (
                               contest?.unitPrice
@@ -1145,7 +1128,8 @@ const CorporateItemsList = ({
                             )
                           ) : (
                             <div className="bg-gray-100"></div>
-                          )}
+                          )
+                          }
 
                           {(ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData.status ===
@@ -1489,25 +1473,7 @@ const CorporateItemsList = ({
                               ) : null}
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {MedexOrderType.CUSTOM ===
-                                ApiData?.orderType ? (
-                                  <input
-                                    type="text"
-                                    defaultValue={0}
-                                    value={contest?.unitPrice}
-                                    disabled={
-                                      ApiData?.orderType ===
-                                        MedexOrderType?.CUSTOM &&
-                                      ApiData?.status == MedexOrderStatus.OPEN
-                                        ? true
-                                        : !isEditable
-                                    }
-                                    className="w-24 py-1 px-2 rounded-lg"
-                                    onChange={(e) => {
-                                      settingTotalAmount(e, contest, idx);
-                                    }}
-                                  />
-                                ) : contest?.item?.itemPrice ? (
+                                { contest?.item?.itemPrice ? (
                                   contest?.item?.itemPrice
                                 ) : (
                                   contest?.unitPrice
@@ -1650,7 +1616,7 @@ const CorporateItemsList = ({
                                   </svg>
                                 </div>
                               </td>
-                              {ApiData?.orderType ===
+                              {/* {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td
                                   scope="col"
@@ -1662,9 +1628,9 @@ const CorporateItemsList = ({
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>
                                 </td>
-                              ) : null}
+                              ) : null} */}
 
-                              {ApiData?.orderType ===
+                              {/* {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
@@ -1679,9 +1645,9 @@ const CorporateItemsList = ({
                                     ? Math.round(contest?.netValue)
                                     : "---"}
                                 </td>
-                              )}
+                              )} */}
 
-                              {(ApiData?.orderType ===
+                              {/* {(ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT &&
                                 ApiData?.status === MedexOrderStatus.OPEN) ||
                               (ApiData?.orderType ===
@@ -1699,7 +1665,7 @@ const CorporateItemsList = ({
                                         : 0
                                     )}
                                 </td>
-                              ) : null}
+                              ) : null} */}
 
                               {isEditable && (
                                 <td
