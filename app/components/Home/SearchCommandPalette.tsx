@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
@@ -64,6 +64,7 @@ export const SearchCommandPalette = ({
     }
     else
       if (event.target.value.length > 10) {
+        relationMapping()
         const users = await usersService.searchUserByUhid(
           event.target.value
         );
@@ -105,10 +106,6 @@ export const SearchCommandPalette = ({
   const close = () => {
     setShow(false);
   };
-
-  useEffect(() => {
-    relationMapping();
-  }, [])
 
   const relationMapping = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
