@@ -13,7 +13,7 @@ import Handlebars from "handlebars";
 
 
 
-export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler }: any) {
+export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler ,tableItemData}: any) {
   const cancelButtonRef = useRef(null);
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
   const [alertMessage,setAlertMessage]=useState('')
@@ -139,9 +139,24 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let refundableAmount=0
 
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-      refundableAmount=tempApiSchemaData.totalAfterDiscount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+
+      let tempPassLocalPaidAmount=tempApiSchemaData?.totalAfterDiscount
+      let isAnyItemCancelled=false
+
+      tableItemData?.map((item:any)=>{
+        if(item.status=='cancelled'){
+        isAnyItemCancelled=true
+        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
+      }})
+
+      console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount in email')
+
+      refundableAmount=tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+      console.log(refundableAmount,'refundableAmount in email');
+      
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-      refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      // refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
     }
 
     const source = `<!DOCTYPE html>

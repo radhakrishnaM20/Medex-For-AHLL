@@ -14,7 +14,11 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
   //   return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
   // };
 
-  const getAgeFromEpoch = (dob: any) => {
+  // const getAgeFromEpoch = (date: any) => {
+  // return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
+  // };  
+
+   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == '') {
       return false;
@@ -53,8 +57,9 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
-      return age;
+    let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
+    return age;
+
     }
   }
 

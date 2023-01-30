@@ -2088,6 +2088,8 @@ const RetailBill = () => {
         filmsRequired: items?.sku?.filmsRequired,
         filmsUsed: items?.sku?.filmsUsed,
         isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
+        isConsentRequired:items?.sku?.isConsentRequired,
+        isCombinedTest:items?.sku?.isCombinedTest,
         careProviderInfo: careProviderInfo,
         status: LineItemStatus.CREATED,
         cancelRequestRaised: false,

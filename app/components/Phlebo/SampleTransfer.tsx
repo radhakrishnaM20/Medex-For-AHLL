@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import Router from "next/router";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
-import { Fragment } from "react";
-import { Menu, Transition } from "@headlessui/react";
-import { single } from "rxjs";
 import Barcode from "react-barcode";
 import AlertModal from "./AlertModal";
-import AlertMesseages from "../Billing/AlertMesseages";
-// import { ChevronDownIcon } from '@heroicons/react/20/solid'
+import { DatePicker, Button } from "antd";
+import "antd/dist/antd.css";
+import { filter } from "rxjs";
+
+const { RangePicker } = DatePicker;
+const moment = require("moment");
 
 export const SampleTransfer = () => {
   const loggedInUser: any = useAppSelector(
@@ -20,66 +20,48 @@ export const SampleTransfer = () => {
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
-  console.log("logged in user info", loggedInUser);
-  const [getOrders, setGetOrders] = useState([]);
+
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(0, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
+
   const [currentPage, setCurrentPage] = useState(1);
-  const postPerPage = 8;
+  const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [getSamples, setGetSamples] = useState([]);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
-  const [alertMessage, setAlertMessage] = useState("Add samples to transfer!");
-  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
-  const [open, setOpen] = useState(false);
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
 
   const labSampleCollection = async () => {
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection();
-    console.log(labSampleCollection, "labSampleCollectionAPI");
-    setGetSamples(labSampleCollection?.data?.sampleCollectionItems);
     setSamplesDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
-    console.log(
-      labSampleCollection?.data?.sampleCollectionItems,
-      "getting lab samples data"
-    );
     setLoading(false);
   };
 
   const labSampleId = async () => {
-    
+    if (sampleIdData.length != 0) {
       if (sampleIdData.length > 8 || sampleIdData.length < 11) {
         const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
-        console.log(labSampleId?.data?.sampleCollectionItems, "labSampleId");
-        // if (
-        //   labSampleId?.data?.sampleCollectionItems?.[0]?.status !==
-        //   "sample transferred"
-        // ) {
-          singleSample.push(labSampleId?.data?.sampleCollectionItems[0]);
-          console.log(singleSample?.[0]?.status, "labSampleId1");
-
-          setSingleSample([...singleSample]);
-        // } 
-        // else {
-        //   // alert("Sample has been transferred already");
-        //   setOpen(true);
-        // }
+        labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
+          if (samples?.status === "sample collected")
+            singleSample.push(samples);
+        });
+        setSingleSample([...singleSample]);
       }
+    }
 
     setSampleIdData("");
   };
-
-  console.log("get orders", getOrders);
-
-  // const routeHandler = (contest: any) => {
-  //   Router.push({
-  //     pathname: "./labSampleCollection",
-  //     // query: {  },
-  //   });
-  // };
-
-  console.log(singleSample, "transfer samples array");
 
   const transferSamples = async () => {
     let sampleCollectionItemIds: any = [];
@@ -87,28 +69,107 @@ export const SampleTransfer = () => {
       sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
     });
 
-    console.log("body", sampleCollectionItemIds);
-if(singleSample.length>0){
-  await phleboservice
-  .transferSample({ sampleCollectionItemIds })
-  .then((response: any) => {
-    console.log("next response", response);
-  })
-  .catch((err) => {
-    const message = `Error Updating fulfillment status`;
-    console.log(message, err);
-    // toast.error(message);
-  });
-setSingleSample([]);
-}else{
-setAlertMessageStatus(true);
-}
-    
+    if (singleSample.length > 0) {
+      await phleboservice
+        .transferSample({ sampleCollectionItemIds })
+        .then((response: any) => {
+          console.log("next response", response);
+        })
+        .catch((err) => {
+          const message = `Error Updating fulfillment status`;
+          console.log(message, err);
+          // toast.error(message);
+        });
+      setSingleSample([]);
+    }
+  };
 
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+
+  // dates -> [Moment, Moment],  dateStrings: [string, string]
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+    datePicker();
+  };
+
+  const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  const datePicker = async () => {
+    let filter: any = {};
+    filter["from"] = dateFilters.from;
+    filter["to"] = dateFilters.to;
+    filter["status"] = "sample collected";
+
+    console.log(filter, `filterfilter`);
+    const labSampleCollectionDate: any =
+      await phleboservice.labSampleCollection(filter);
+    console.log(
+      labSampleCollectionDate?.data?.sampleCollectionItems,
+      `labSampleCollection`
+    );
+    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+  };
+
+  const clearFilter = () => {
+    setSingleSample([]);
+  };
+
+  const deleteItems = (e: any) => {
+    console.log(e, " deleteitems console");
+
+
+   
+    let newSampleData = singleSample?.filter( (value: any) => value.sampleId !== e);
+    console.log(newSampleData, `newBlobUrl`);
+    setSingleSample(newSampleData)
+
+    // let samplesAfterDeleting = singleSample?.filter((item: any) => {
+    //   if (item.fulfillmentDisplayId === e) {
+    //     alert("yes");
+    //     return;
+    //   } else {
+    //     alert("no");
+    //   }
+    // });
   };
 
   useEffect(() => {
     labSampleCollection();
+    datePicker();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -130,7 +191,7 @@ setAlertMessageStatus(true);
               <input
                 placeholder="Sample Id"
                 value={sampleIdData}
-                className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="w-48 ml-3 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => setSampleIdData(e.target.value)}
                 // onKeyPress={labSampleId}
                 type="text"
@@ -140,82 +201,13 @@ setAlertMessageStatus(true);
               <button
                 onClick={labSampleId}
                 onKeyDown={labSampleId}
-
-                className="bg-transparent hover:bg-blue-500 text-blue-700 font-normal hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1 ml-3"
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-normal hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1 ml-3"
               >
                 Add
               </button>
             </div>
           </div>
 
-          {/* <div className="p-1">
-            <Menu as="div" className="relative inline-block text-left">
-              <div>
-                <Menu.Button className="inline-flex justify-center w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500">
-                  Options
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-5 h-5 ml-2 -mr-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </Menu.Button>
-              </div>
-
-              <Transition
-                as={Fragment}
-                enter="transition ease-out duration-100"
-                enterFrom="transform opacity-0 scale-95"
-                enterTo="transform opacity-100 scale-100"
-                leave="transition ease-in duration-75"
-                leaveFrom="transform opacity-100 scale-100"
-                leaveTo="transform opacity-0 scale-95"
-              >
-                <Menu.Items className="absolute right-0 w-56 mt-2 origin-top-right bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                  <div className="py-1">
-                    <Menu.Item>
-                      {({ active }) => (
-                        <a
-                          href="#"
-                          className={classNames(
-                            active
-                              ? "bg-gray-100 text-gray-900"
-                              : "text-gray-700",
-                            "block px-4 py-2 text-sm"
-                          )}
-                        >
-                          Manual Transfer
-                        </a>
-                      )}
-                    </Menu.Item>
-                    <Menu.Item>
-                      {({ active }) => (
-                        <a
-                          href="#"
-                          className={classNames(
-                            active
-                              ? "bg-gray-100 text-gray-900"
-                              : "text-gray-700",
-                            "block px-4 py-2 text-sm"
-                          )}
-                        >
-                          Automatic Transfer
-                        </a>
-                      )}
-                    </Menu.Item>
-                  </div>
-                </Menu.Items>
-              </Transition>
-            </Menu>
-          </div> */}
           <div>
             <button
               type="button"
@@ -228,15 +220,74 @@ setAlertMessageStatus(true);
         </div>
       </div>
 
-      <div className="">
-        <PaginationAndFilter
-          getOrders={singleSample}
-          orderDataByFilter={samplesDataByFilter}
-          setOrderDataByFilter={setSamplesDataByFilter}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage}
-        />
+      <div className="flex flex-row bg-surface">
+        <div className="p-4 sm:mt-0 sm:col-span-1 sm:pr-5">
+          <label className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
+            Filter By Date
+          </label>
+          <RangePicker
+            className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+            ranges={{
+              Today: [moment().startOf("day"), moment().endOf("day")],
+              "Last Week": [
+                moment().subtract(6, "d").startOf("day"),
+                moment().endOf("day"),
+              ],
+              "This Month": [
+                moment().startOf("month"),
+                moment().endOf("month"),
+              ],
+            }}
+            open={openCalendar}
+            onChange={onDateChange}
+            onOpenChange={(value: boolean) => {
+              console.log({ value });
+              value && setOpenCalendar(true);
+            }}
+            value={selectedDateRanges}
+            renderExtraFooter={() => {
+              return (
+                <>
+                  <Button
+                    type="primary"
+                    size={"small"}
+                    className="float-right mt-2"
+                    onClick={addDateFilter}
+                  >
+                    Ok
+                  </Button>
+                  <Button
+                    type="default"
+                    size={"small"}
+                    className="float-right mt-2 mr-2"
+                    onClick={onDaterangeCancel}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              );
+            }}
+          />
+        </div>
+        <div>
+          <button
+            onClick={clearFilter}
+            className="mt-5 bg-transparent hover:bg-primary-500 text-primary-700 font-normal hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded "
+          >
+            Clear
+          </button>
+        </div>
+        {/* <div>
+            <PaginationAndFilter
+                getOrders={singleSample}
+                orderDataByFilter={samplesDataByFilter}
+                setOrderDataByFilter={setSamplesDataByFilter}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                postPerPage={postPerPage}
+                />
+
+            </div> */}
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -247,116 +298,133 @@ setAlertMessageStatus(true);
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     S.No
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Sample Id
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Customer Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Mobile Number
                   </th>
 
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Test Name
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Department
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider">
                     Collected At
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider">
-                    Barcode
+                  <th className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider">
+                    Actions
                   </th>
                 </tr>
               </thead>
+              {loading ? (
+                <tr>
+                  <td>
+                    <Loader />
+                  </td>
+                </tr>
+              ) : (
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {singleSample.length ? (
+                    singleSample.map((contest: any, idx: any) => (
+                      <tr key={idx}>
+                        {console.log("aaaa", singleSample)}
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        {console.log(
+                          singleSample,
+                          "table data in sample transfer page"
+                        )}
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.sampleId}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.customerInfo?.fullName}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.customerInfo?.phone}
+                        </td>
 
-              <tbody className="bg-white divide-y divide-gray-200">
-                {loading && (
-                  <tr>
-                    <h1 className="m-4"> Loading...</h1>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                )}
-
-                {singleSample.length ? (
-                  singleSample.map((contest: any, idx: any) => (
-                    <tr key={idx}>
-                      {console.log("aaaa", singleSample)}
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.sampleId}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.customerInfo?.fullName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.customerInfo?.phone}
-                      </td>
-
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.testName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.department}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {dateNew(contest?.collectedAt)}
-                      </td>
-                      <td className=" px-6  whitespace-nowrap text-sm absolute h-8  w-16  scale-50 text-gray-500">
-                        <div className="  h-16  scale-50 hover:scale-100 ">
-                          <Barcode
-                            options={"height:50px , width:10 "}
-                            value={contest?.sampleId}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <div className="items-center justify-between">
-                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                      No Samples to transfer
-                    </h2>
-                  </div>
-                )}
-              </tbody>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.testName}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.department}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {dateNew(contest?.collectedAt)}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          <button
+                            onClick={(e) =>
+                              deleteItems(contest?.sampleId)
+                            }
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <div className="space-x-3 space-y-3">
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="similar samples will be removed  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;"
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 fill-error"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </div>
+                            </div>
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <div className="items-center justify-between">
+                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                        No Samples to transfer
+                      </h2>
+                    </div>
+                  )}
+                </tbody>
+              )}
             </table>
           </div>
         </div>
       </div>
-      {console.log(open, "KonVI8M933")}
-      {open ? <AlertModal setOpen={setOpen} open={open} /> : null}
-
-      <AlertMesseages
-        open={alertMessageStatus}
-        setOpen={setAlertMessageStatus}
-        message={alertMessage}
-      />
     </div>
   );
 };
