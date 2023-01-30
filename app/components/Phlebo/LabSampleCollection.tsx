@@ -296,7 +296,8 @@ function LabSampleCollection() {
                   </button>
                 </div>
               ) : null}
-              {selectedTests.length > 0 ? (
+
+                {selectedTests.length > 0 ?(
                 <div className="sm:col-span-1">
                   <button
                     type="button"
@@ -307,7 +308,8 @@ function LabSampleCollection() {
                     Print Barcodes
                   </button>
                 </div>
-              ) : null}
+                  ) : null}
+  
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -333,7 +335,7 @@ function LabSampleCollection() {
                       <tr>
                         <th
                           scope="col"
-                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           <input
                             id=""
@@ -345,38 +347,38 @@ function LabSampleCollection() {
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Test Name
                         </th>
 
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider "
                         >
                           Sample Type
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Department
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Barcode Id
                         </th>
@@ -388,23 +390,25 @@ function LabSampleCollection() {
                         </th> */}
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        
                         >
                           Print
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Consent Form
                         </th>
+                        
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}>
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.sampleId ? (
                                 <input
                                   id="default-checkbox"
@@ -431,38 +435,38 @@ function LabSampleCollection() {
                                 />
                               )}
                             </td>
-                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                            <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
 
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.testName}
                             </td>
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.sampleType}
                             </td>
                             {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.department}
                             </td>
                             <td
                               className={
                                 contest?.status === "sample collected"
-                                  ? " text-green-900 text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  ? " text-green-900 text-center text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                                   : contest?.status === "pending"
-                                    ? " text-yellow-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    ? " text-yellow-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                     : contest?.status === "sampled transferred"
-                                      ? " text-blue-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
+                                      ? " text-blue-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
                                       : contest?.status === "cancelled"
-                                        ? " text-red-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                        : " text-purple-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                        ? " text-red-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : " text-purple-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
                               {contest?.status}
                             </td>
-                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.sampleId}
                             </td>
                             {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
@@ -478,16 +482,18 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                             {contest?.sampleId !== null ? (
-                              <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                                <button type="button"  > Print</button>
+                              <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                                <button type="button"
+                                  // onClick={Print} 
+                                   > Print</button>
                               </td>
                             ) : (
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 --
                               </td>
                             )}
 
-                            <td
+{contest?.isConsentRequired ? <td
                               className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"
                               onClick={() => consentForm(contest)}
                             >
@@ -504,7 +510,15 @@ function LabSampleCollection() {
                                   <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
                                 </svg>
                               </a>
-                            </td>
+                            </td> : 
+                        
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                NA
+                              </td>
+                            }
+                            
+
+
                           </tr>
                         ))
                         : ""}
