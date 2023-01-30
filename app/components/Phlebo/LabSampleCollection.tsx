@@ -13,6 +13,7 @@ import { nanoid, customAlphabet } from "nanoid";
 import slices from "../../redux/slices";
 import ConsentFormModel from "./ConsentFormModel";
 import Barcode from "react-barcode";
+// import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -30,6 +31,20 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
+  const printAll = () => {
+    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+  };
+  const printOne = (sampleId) => {
+    const printContents = document.getElementById(sampleId).innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+  };
   const AllDeposits = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
@@ -294,14 +309,22 @@ function LabSampleCollection() {
 
               {selectedTests.sampleId !== "null" ? (
                 <div className="sm:col-span-1">
+                  {/* <ReactToPrint
+                  trigger = {()=> */}
+
                   <button
                     type="button"
                     // onClick={createOrder}
-                    // onClick={Print}
+                    onClick={printAll}
                     className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Print Barcodes
                   </button>
+                  {/* }
+                  content = {()=>componentRef}
+                  documentTitle='new doc'
+                  pageStyle = "print"
+                  /> */}
                 </div>
               ) : null}
             </div>
@@ -461,6 +484,7 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
+
                               {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
@@ -477,7 +501,7 @@ function LabSampleCollection() {
                                 <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
-                                    // onClick={Print}
+                                    onClick={() => printOne(contest?.sampleId)}
                                   >
                                     {" "}
                                     Print
@@ -524,6 +548,21 @@ function LabSampleCollection() {
           </div>
         </div>
       </div>
+
+<div id="printAllBarcodes" className="hidden">
+
+    {currentPostInPage.map((contest: any) => (
+            <div  className=" p-2 m-2">
+              <div   id={contest?.sampleId} className="  h-16  scale-50  ">
+                <Barcode
+                  options={"height:50px , width:10 "}
+                  value={contest?.sampleId}
+                />                
+              </div>
+            </div>
+          ))}
+</div>
+     
     </>
   );
 }
