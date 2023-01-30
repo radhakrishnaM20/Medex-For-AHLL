@@ -55,15 +55,19 @@ const ItemsList = ({
           if (data?.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
-
+            console.log(data,'data for package')
+            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+            totalPackageTaxAmount += taxAmount;
+            totalPackageNetAmount += taxAmount + data.price;
+            data.taxGroup = taxGroup;
             data.inclusions.map((inc: any) => {
               console.log(inc, "inc data for inclusion");
-              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
               console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-              totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += taxAmount + inc.price;
-
-              data.taxGroup = taxGroup;
+              // totalPackageTaxAmount += taxAmount;
+              // totalPackageNetAmount += taxAmount + data.price;
+              console.log(taxAmount + data.price,'taxAmount + data.price;')
+              // data.taxGroup = taxGroup;
               console.log(
                 "called length",
                 tableItemData,
@@ -81,6 +85,8 @@ const ItemsList = ({
               //setCorporateTaxAmount(localSponshipAmount)
               console.log(localSponshipAmount, `localSponshipAmount`);
             });
+
+            console.log(totalPackageNetAmount,'totalPackageNetAmount')
 
             data.taxAmount = totalPackageTaxAmount;
             if (ApiData?.orderType === MedexOrderType.RETAIL) {
