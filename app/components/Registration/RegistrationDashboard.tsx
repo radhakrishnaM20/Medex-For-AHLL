@@ -335,7 +335,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setRoute(`/customer/${medexUID}`);
     } else {
       setTitleDatavalue("Created Successfully");
-      setOpen(true);
+      setOpen(true); 
       setRoute(`/customer/${medexUID}`);
     }
   };
@@ -669,7 +669,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     console.log(schemaPassing, "schema passing")
     console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
+
+    if(schemaData?.medexUID) {
+      schemaPassing["medexUID"] = schemaData?.medexUID
+    }
+
     setSchemaData(schemaPassing);
+
+    console.log({schemaData})
+    // if(schemaData)
     //post api call
     postApiCallForRegistration(schemaPassing);
   }
@@ -987,6 +995,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
+        setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
