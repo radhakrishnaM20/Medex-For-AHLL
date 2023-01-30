@@ -157,13 +157,13 @@ const navigation = [
     value: "sample_transfer",
   }
   ,
-  // {
-  //   name: "Reports",
-  //   href: "/ahllservicetypeReports/ahllservicetypereports",
-  //   icon: PlusIcon,
-  //   current: false,
-  //   valye: "reports"
-  // },
+  {
+    name: "Reports",
+    href: "/ahllservicetypeReports/ahllservicetypereports",
+    icon: PlusIcon,
+    current: false,
+    value: "reports"
+  },
   {
     name: "Deposits",
     href: "/Deposits/depositDashboard",
@@ -195,7 +195,7 @@ function MedeXAppShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
   const [searchField, setSearchField] = useState(false);
-  const [familyTag, setFamilyTag] =useState(false);
+  const [familyTag, setFamilyTag] = useState(false);
   const [show, setShow] = useState(false);
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
