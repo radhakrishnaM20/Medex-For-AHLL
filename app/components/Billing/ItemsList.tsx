@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import {MedexOrderType} from "../../models/MedexOrder";
+import { MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
@@ -39,7 +39,7 @@ const ItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [customAttributes, setCustomAttributes] = useState("");
 
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -49,110 +49,44 @@ const ItemsList = ({
       if (tableItemData?.length > 0) {
         const taxGroups = (await iamService.getTaxGroups())?.data
           ?.taxGroups;
-        console.log("taxGroups: ", taxGroups);
         tableItemData?.map((data: any) => {
-          console.log(data, "data from table");
-          if (data?.itemType == "package") {
-            let totalPackageTaxAmount = 0,
-              totalPackageNetAmount = 0;
-            console.log(data,'data for package')
-            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-            totalPackageTaxAmount += taxAmount;
-            totalPackageNetAmount += taxAmount + data.price;
-            data.taxGroup = taxGroup;
-            data.inclusions.map((inc: any) => {
-              console.log(inc, "inc data for inclusion");
-              const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-              console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-              // totalPackageTaxAmount += taxAmount;
-              // totalPackageNetAmount += taxAmount + data.price;
-              console.log(taxAmount + data.price,'taxAmount + data.price;')
-              // data.taxGroup = taxGroup;
-              console.log(
-                "called length",
-                tableItemData,
-                totalPackageNetAmount
-              );
-              localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-                ? (Number(data?.sponsorshipInfo?.sponsorship) *
-                    totalPackageNetAmount) /
-                  100
-                : data?.employerToPay
-                ? data?.employerToPay
-                : 0;
-
-              data.sponsorshipAmount = Math.round(localSponshipAmount);
-              //setCorporateTaxAmount(localSponshipAmount)
-              console.log(localSponshipAmount, `localSponshipAmount`);
-            });
-
-            console.log(totalPackageNetAmount,'totalPackageNetAmount')
-
-            data.taxAmount = totalPackageTaxAmount;
-            if (ApiData?.orderType === MedexOrderType.RETAIL) {
-              data.netValue = totalPackageNetAmount
-                ? totalPackageNetAmount
-                : data?.price;
-                data.totalAfterDiscount=
-                (data?.priceAfterDiscount>=0
-                  ? data?.priceAfterDiscount
-                  : data?.price
-                  ? data?.price
-                  : 0);
-                console.log(data,'data for package dataaaaaa')
-            }
-            if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-              data.netValue = data?.price ? data?.price : 0;
-            }
-            if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-              data.netValue = totalPackageNetAmount
-                ? totalPackageNetAmount
-                : data?.price;
-              data.totalAfterDiscount =
-                data?.netValue - data?.sponsorshipAmount;
-              console.log(
-                "corporate totals ",
-                totalPackageNetAmount,
-                data?.price,
-                data?.sponsorshipAmount,
-                data.netValue
-              );
-              console.log("checkcheckcheck", data);
-            }
-          } else if (ApiData?.orderType === MedexOrderType.RETAIL) {
-            const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
-              data,
-              taxGroups
-            );
-            console.log(data?.price, `taxamount`);
-
-            const netValue =
-              (taxAfterDiscount ? taxAfterDiscount : taxAmount?taxAmount:0) + (data?.price ? data.price : 0);
-            const netValueAfterDiscount =
-              (taxAfterDiscount ? taxAfterDiscount : 0) +
-              (data?.priceAfterDiscount>=0
-                ? data?.priceAfterDiscount
-                : data?.price
+          const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+            data,
+            taxGroups
+          );
+          const netValue =
+            (taxAfterDiscount ? taxAfterDiscount : taxAmount ? taxAmount : 0) + (data?.price ? data.price : 0);
+          const netValueAfterDiscount =
+            (taxAfterDiscount ? taxAfterDiscount : 0) +
+            (data?.priceAfterDiscount >= 0
+              ? data?.priceAfterDiscount
+              : data?.price
                 ? data?.price
                 : 0);
-            console.log({ taxAmount, netValue }, `taxamount`);
-            console.log(netValueAfterDiscount,"net value a");
+          localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+            ? (Number(data?.sponsorshipInfo?.sponsorship) *
+              data?.price) /
+            100
+            : data?.employerToPay
+              ? data?.employerToPay
+              : 0;
+
+          data.sponsorshipAmount = Math.round(localSponshipAmount);
+          if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+            data.netValue = data?.price;
+            data.totalAfterDiscount =
+              data?.netValue - data?.sponsorshipAmount;
             
-            data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
-            data.netValue = netValue;
-            data.taxGroup = taxGroup;
-            data.totalAfterDiscount = netValueAfterDiscount;
-          } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-            data.taxAmount = 0; 
-            data.taxAfterDiscount = 0;
-            data.netValue = data?.price ? data?.price : 0;
-            data.totalAfterDiscount = data?.netValue
-              ? data?.netValue
-              : data?.price;
           }
+        
+          data.taxAmount = taxAmount;
+          data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
+          data.netValue = netValue;
+          data.taxGroup = taxGroup;
+          data.totalAfterDiscount = netValueAfterDiscount;
+
         });
-         updateMappedItems();
+        updateMappedItems();
       }
     })();
   }, [tableItemData]);
@@ -162,7 +96,7 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    console.log(contest,"contest in tax retial")
+    console.log(contest, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
@@ -180,7 +114,7 @@ const ItemsList = ({
     );
     return {
       taxAfterDiscount:
-        (contest?.priceAfterDiscount>=0
+        (contest?.priceAfterDiscount >= 0
           ? contest?.priceAfterDiscount
           : contest?.price) *
         (totalTaxPer / 100),
@@ -208,7 +142,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-        
+
         />
       ) : (
         ""
@@ -249,7 +183,7 @@ const ItemsList = ({
           updateHandler={updateHandler}
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
-          
+
         />
       ) : (
         ""
