@@ -792,32 +792,7 @@ const CorporateBill = () => {
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
-    /*
-    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
-      return;
-    }
-  
-    if (tableItemData !== null && tableItemData.length === 0) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
-    }
-  
-    if (apiSchemaData.status === "open") {
-      if (router?.query?.visitId) {
-        CreateOrdersData();
-      } else {
-        updateOpenOrder();
-      }
-    }
-    */
+    
     window.close();
     updateHandler();
   };
