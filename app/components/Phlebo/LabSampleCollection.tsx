@@ -549,19 +549,40 @@ function LabSampleCollection() {
         </div>
       </div>
 
-<div id="printAllBarcodes" className="hidden">
-    {currentPostInPage.map((contest: any) => contest?.sampleId !== null ? (
-            <div  className=" p-2 m-2">
-              <div   id={contest?.sampleId} className="  h-16  scale-50  ">
+      <div id="printAllBarcodes" className="hidden">
+        {currentPostInPage.map((contest: any) =>
+          contest?.sampleId !== null ? (
+            <div className="p-16 m-16">
+              {console.log(contest,"contesttt")}
+              <div id={contest?.sampleId} className="  h-12  scale-75  ">
                 <Barcode
                   options={"height:50px , width:10 "}
                   value={contest?.sampleId}
-                />                
+                />
+                <div class=" basis-1/2 justify-center">
+                  <div class="basis-1/2">
+                    <div class="p-1 text-xs">{contest?.customerInfo?.appUserDisplayId}</div>                 
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="p-1 text-xs">
+                      {contest?.sampleType}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{contest?.department}
+                    </div>
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="p-1 text-xs">{contest?.customerInfo?.fullName}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{contest?.customerInfo?.gender}</div>                 
+                  </div>
+                </div>
+                <br></br>
+                <br></br>
+                <br></br>
+                <br></br>
               </div>
             </div>
-          ):<div></div>)}
-</div>
-     
+          ) : (
+            <div></div>
+          )
+        )}
+      </div>
     </>
   );
 }
