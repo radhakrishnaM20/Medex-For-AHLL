@@ -159,7 +159,7 @@ const navigation = [
   ,
   {
     name: "Reports",
-    href: "/ahllservicetypeReports/ahllservicetypereports",
+    href: "/reports/ahllservicetypereports",
     icon: PlusIcon,
     current: false,
     value: "reports"
