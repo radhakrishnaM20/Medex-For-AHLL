@@ -33,7 +33,7 @@ import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 
-const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
+const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,relation }: any) => {
   const router = useRouter();
   const {
     handleSubmit,
@@ -158,7 +158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
-
+ let parentMedexID = null ;
   let personalInfo;
   let identificationDetails: any;
   let schemaEmployerInfo;
@@ -302,7 +302,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
+
+    const patient = await usersService.getMedexUser(router?.query?.medexUID);
+    parentMedexID = patient?.medexUID;
+    console.log("parent medexID",parentMedexID)
+    console.log("patiemt Details",patient)
+    // let familySchema = {
+    //   medexUID: patient?.medexUID,
+    //   appUserDisplayId: patient?.appUserDisplayId,
+    //   fullName: patient?.fullName,
+    //   family: [
+    //     {
+    //       medexUID: medexUID,
+    //       appUserDisplayId: medexUID?.appUserDisplayId,
+    //       fullName: medexUID?.appUserInfo?.title+" "+medexUID?.appUserInfo?.firstName+" "+medexUID?.appUserInfo?.middleName+" "+medexUID?.appUserInfo?.lastName,
+    //       relation: relation
+    //     }
+    //   ]
+    // }
+
+    let familySchema = {
+      medexUID: patient?.medexUID,
+      appUserDisplayId: patient?.appUserDisplayId,
+      fullName: patient?.appUserInfo?.title+" "+patient?.appUserInfo?.firstName+" "+patient?.appUserInfo?.middleName+" "+patient?.appUserInfo?.lastName,
+      family: [
+        {
+          medexUID: medexUID,
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          fullName: schemaPassing?.appUserInfo?.title+" "+schemaPassing?.appUserInfo?.firstName+" "+schemaPassing?.appUserInfo?.middleName+" "+schemaPassing?.appUserInfo?.lastName,
+          relation: router?.query?.relation
+        }
+      ]
+    }
+
+    console.log("Familty Schema",familySchema)
+    
+
+
     console.log("medexUID in post",medexUID)
+
 
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
@@ -336,9 +374,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setOpen(true);
       setRoute(`/customer/${medexUID}`);
     } else {
-      setTitleDatavalue("Created Successfully");
-      setOpen(true);
-      setRoute(`/customer/${medexUID}`);
+      if(parentMedexID)
+      {
+        setTitleDatavalue("Created Successfully");
+        setOpen(true);
+        setRoute(`/customer/${parentMedexID}`);
+
+      }else{
+        setTitleDatavalue("Created Successfully");
+        setOpen(true);
+        setRoute(`/customer/${medexUID}`);
+      }
+     
     }
   };
 

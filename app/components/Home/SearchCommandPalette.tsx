@@ -8,6 +8,7 @@ import { ChevronRightIcon } from "@heroicons/react/solid";
 import usersService from "../../services/users.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import MedexUid from "../../pages/customer/[medexUid]";
 // const router = useRouter();
 
 function classNames(...classes: any) {
@@ -355,7 +356,14 @@ console.log("primaryUser",primaryUser)
                                       }
                                       <button
                                         type="button"
-                                        onClick={addnewpatient}
+                                        onClick={(e) => {
+                                          addnewpatient,
+                                          Router.push({
+                                            pathname: "/Registrations/registrationDashboard",
+                                            query: { userPhoneNumber: phnNumber , relation : relation, medexUID:primaryUser.medexUID },
+                                          });
+                                        }}
+                                        
                                         className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                       >
                                         <svg
