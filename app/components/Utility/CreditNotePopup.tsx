@@ -67,7 +67,7 @@ export default function CreditNotePopup({ open, setOpen, creditNoteID, selectedC
                       sendWindowUrl();
                     }}
                   >
-                    Download Credit Note
+                    Download Refund Note
                   </button>
                   <button
                     type="button"

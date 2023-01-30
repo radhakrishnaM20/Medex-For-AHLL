@@ -44,6 +44,8 @@ export const lineItemsSchema ={
   inclusions: [],
   unitPrice: 0,
   price: 0,
+  isCombinedTest:"",
+  isConsentRequired:"",
   quantity: 0,
   maxCustomPrice:0,
   group: {

@@ -176,7 +176,7 @@ const BillAddDoctors = ({
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <Combobox
-              className=" w-96 "
+              className=" w-80 "
               as="div"
               value={
                 selectedDoctorDetails
