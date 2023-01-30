@@ -401,13 +401,13 @@ const CheckoutPrint = ({}: any) => {
 
             <div className="flex mt-4">
               <div className="ml-4">
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Amount Paid
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Amount Due
                 </div>
               </div>
