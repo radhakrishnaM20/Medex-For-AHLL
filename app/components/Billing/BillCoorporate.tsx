@@ -108,7 +108,7 @@ const BillInfo = ({
     const file = event.target.files;
     setLoading(true);
     let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
+    reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
