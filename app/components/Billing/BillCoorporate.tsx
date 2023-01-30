@@ -77,7 +77,7 @@ const BillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    
+
     setBillInstructions(
       agreement?.billingInstructions
         ? agreement?.billingInstructions
@@ -91,7 +91,7 @@ const BillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     };
-    
+
     setAgreementPackages(getPackages?.data?.agreement);
   };
   console.log(billInstructions, `documentsRequired`);
@@ -108,7 +108,7 @@ const BillInfo = ({
     const file = event.target.files;
     setLoading(true);
     let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
+    reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
@@ -140,7 +140,7 @@ const BillInfo = ({
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, tableItemData,"skuInclusion");
+    console.log(skuInclusion, tableItemData, "skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -162,20 +162,20 @@ const BillInfo = ({
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      console.log(objInclusionsSchema,"items1223")
+      console.log(objInclusionsSchema, "items1223")
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
         skuInclusion?.package?.inclusions?.[j]?.skuName;
       objInclusionsSchema.itemCode =
         skuInclusion?.package?.inclusions?.[j]?.skuCode;
-        objInclusionsSchema.departmentInfo=skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
-        objInclusionsSchema.sampleTypeInfo=skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
+      objInclusionsSchema.departmentInfo = skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
+        objInclusionsSchema.sampleTypeInfo = skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
       objInclusionsSchema.itemDescription =
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
-        objInclusionsSchema.serviceType =skuInclusion?.package?.inclusions?.[j]?.serviceType;
+      objInclusionsSchema.serviceType = skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.cancelRequestRaised = false,
         objInclusionsSchema.statusLog = [];
@@ -199,10 +199,10 @@ const BillInfo = ({
           skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
 
-      objInclusionsSchema.contrast=skuInclusion?.package?.inclusions?.[j]?.contrast,
-      objInclusionsSchema.filmsRequired=skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
-      objInclusionsSchema.filmsUsed=skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
-      objInclusionsSchema.taxGroupInfo =
+      objInclusionsSchema.contrast = skuInclusion?.package?.inclusions?.[j]?.contrast,
+        objInclusionsSchema.filmsRequired = skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
+        objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
+        objInclusionsSchema.taxGroupInfo =
         skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
       inclusions.push(objInclusionsSchema);
     }
@@ -215,18 +215,18 @@ const BillInfo = ({
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
-      serviceType:skuInclusion?.package?.serviceType,
+      serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },
-      departmentInfo:skuInclusion?.package?.departmentInfo,
+      departmentInfo: skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
-      statusLog: [],  
+      statusLog: [],
       unitPrice: skuInclusion?.package?.skuPrice,
-      quantity: skuInclusion?.quantity
-        ? skuInclusion?.quantity
+      quantity: skuInclusion?.package?.quantity
+        ? skuInclusion?.package?.quantity
         : 1,
       price: skuInclusion?.package?.skuPrice * 1,
       group: {
@@ -237,9 +237,12 @@ const BillInfo = ({
         subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
+      netValue: skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+        ? skuInclusion?.package?.quantity
+        : 1),
       targetFacilityInfo: targetFacilityInfo,
-    } 
-  console.log(lineItemsSchema, skuInclusion,`tableItemDat12`);
+    }
+    console.log(lineItemsSchema, skuInclusion, `tableItemDat12`);
 
 
     // lineItemsSchema.agreementInfo = agreementInfo;
@@ -338,7 +341,7 @@ const BillInfo = ({
     // };
     // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
     // objlineItemsSchema.agreementInfo = agreementInfo;
-
+    // console.log("lineItemsSchema",lineItemsSchema)
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
@@ -527,7 +530,7 @@ const BillInfo = ({
               ) : null}
             </div>
           ) : null}
-          
+
           {/* {apiData.supportedDocuments?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
@@ -544,7 +547,7 @@ const BillInfo = ({
           )} */}
         </div>
         <div className="flex-col col-start-2 col-span-3">
-        {apiData?.status === MedexOrderStatus.NEW ||
+          {apiData?.status === MedexOrderStatus.NEW ||
             apiData?.status === MedexOrderStatus.OPEN ? null : (
             <div className="ml-24 col-start-2 col-span-3">
               <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
