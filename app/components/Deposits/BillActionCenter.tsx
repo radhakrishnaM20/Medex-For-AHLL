@@ -545,6 +545,8 @@ const BillActionCenter = ({
   // });
 
   const callingCheckout = async () => {
+
+    alert('Hello.....!');
     if (
       await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.MEDEX_CHECKOUT
