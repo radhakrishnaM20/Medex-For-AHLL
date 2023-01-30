@@ -76,18 +76,9 @@ const ItemsList = ({
             data.netValue = data?.price;
             data.totalAfterDiscount =
               data?.netValue - data?.sponsorshipAmount;
-            console.log(
-              "corporate totals ",
-              taxAfterDiscount,
-              data?.price,
-              data?.sponsorshipAmount,
-              data.netValue
-            );
-            console.log("checkcheckcheck", data);
+            
           }
-          console.log({ taxAmount, netValue }, `taxamount`);
-          console.log(netValueAfterDiscount, "net value a");
-
+        
           data.taxAmount = taxAmount;
           data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
           data.netValue = netValue;
