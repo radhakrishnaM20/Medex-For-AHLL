@@ -219,7 +219,7 @@ const OrderStatus = () => {
               toDate: toDateFilter//toDateFilter?.endOf("day").unix(),
             });
           setOrdersFilter(orderStatus);
-          console.log(orderStatus?.data?.orders?.length, "klasdjlajksd")
+
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
