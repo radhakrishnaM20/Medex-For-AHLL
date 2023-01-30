@@ -680,7 +680,9 @@ export default function MedexUid() {
                       />
                     </div>
                   </>
-                ) : medexUser?.appUserInfo?.identificationDetails
+                ) : null}
+                {
+                  medexUser?.appUserInfo?.identificationDetails
                   ?.isCustomerVip ? (
                   <div className="flex-shrink-0 flex items-center">
                     <div
@@ -694,7 +696,8 @@ export default function MedexUid() {
                       />
                     </div>
                   </div>
-                ) : null}
+                ) : null
+                }
               </div>
             </div>
             <div className="sm:col-span-2">
