@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<script>
+
+  const params = new URLSearchParams(document.location.search);
+  //   const orderId = params.get("orderId");
+  const emailid = params.get("emailId");
+  const approvalHierarchyId = params.get("approvalHierarchyId");
+
+
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script>
+  function myFunction(status) {
+
+    document.getElementById('buttonsInfo').style.display = 'none'
+
+    $.ajax({
+      url: `https://ahll.demo.hng.one/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      type: "PATCH",
+      success: function (data) {
+        if (data?.message === "ok") {
+          document.querySelector(".success").innerHTML = `Order Updated Successfully. ${data.approvalLog}`;
+          console.log(JSON.stringify(data), "Success");
+        }
+        else {
+          document.querySelector(".success").innerHTML = data?.approvalLog;
+          console.log(JSON.stringify(data), "Success");
+        }
+      },
+      error: function (error) {
+        alert(JSON.stringify(error));
+        console.log(JSON.stringify(error), "Error");
+      },
+    });
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+  .center {
+    text-align: center;
+    margin: 20px;
+    padding: 10px;
+  }
+
+  .button2:hover {
+  box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24),0 17px 50px 0 rgba(0,0,0,0.19);
+  }
+  </style>
+
+<!-- <body onload="myFunction()"> -->
+
+<body>
+  <div id="buttonsInfo" class="center">
+   
+    <h4> <span id="name"></span> needs your approval.</h4>
+    <script>  
+    document.getElementById("name").innerHTML = params.get("customerName");
+    </script>
+
+    <button style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;"
+         class = "button2"
+         onclick="myFunction('Approved')">
+      Approve
+    </button>
+    <button style="background-color: #f44336;
+              border: none;
+              color: white;
+              padding: 10px 25px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 16px;
+              border-radius: 10px;
+              margin: 4px 2px;
+              cursor: pointer;" 
+              class = "button2"
+              onclick="myFunction('Rejected')"> Reject </button>
+  </div>
+  <h4 class="center success"></h4>
+
+</body>
+
+</html>

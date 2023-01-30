@@ -304,7 +304,7 @@ const BillActionCenter = ({
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <body>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -416,7 +416,7 @@ const BillActionCenter = ({
               </tbody>
           </table>
               <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -447,6 +447,7 @@ const BillActionCenter = ({
       email: approverEmailId,
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: [],
+      baseUrlRoute: "",
 
       orderInfo: {
         orderId: ApiData.depositId,
@@ -467,6 +468,12 @@ const BillActionCenter = ({
         depositedAmount: ApiData?.amount,
       },
     };
+
+    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+        data.baseUrlRoute = "approvalEmail.html"
+      } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+        data.baseUrlRoute = "approvalEmailDemo.html"
+      }
 
     if (ApiData?.skus.length > 0) {
       ApiData?.skus?.map((lineItemsData: any) => {
