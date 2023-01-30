@@ -30,7 +30,6 @@ const CustomItemsList = ({
   cancelledItems,
   setCancelledItems,
   cancelApproval,
-  
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -363,11 +362,12 @@ const CustomItemsList = ({
     setSliderInclusions(contest);
   };
   const showTrackApprovalsSlider = async (e: any) => {
-    const getApprovalsList = await ordersService.getApprovalLog(ApiData?.orderId).then((res) => 
-    {console.log(res.data.approvalList, "approval list orders")
-    setApprovalListOrders(res.data.approvalList.changeLog)
-    }
-    )
+    const getApprovalsList = await ordersService
+      .getApprovalLog(ApiData?.orderId)
+      .then((res) => {
+        console.log(res.data.approvalList, "approval list orders");
+        setApprovalListOrders(res.data.approvalList.changeLog);
+      });
     setShowApprovalsSlider(true);
   };
 
@@ -386,7 +386,6 @@ const CustomItemsList = ({
               onClick={(e) => showTrackApprovalsSlider(e)}
               className="underline text-blue-800 mr-2 cursor-pointer"
             >
-              
               Track Approval
             </button>
           </div>
@@ -402,7 +401,6 @@ const CustomItemsList = ({
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
-                      
                       S.NO
                     </th>
 
@@ -592,10 +590,12 @@ const CustomItemsList = ({
                                 {contest.inclusions &&
                                 contest?.customAttributes ? (
                                   <a
-                                    onClick={(e) => {showCustomSlider(contest),
-                                      localStorage.setItem("customPackageItemId",
-                                      contest?.itemId
-                                      )
+                                    onClick={(e) => {
+                                      showCustomSlider(contest),
+                                        localStorage.setItem(
+                                          "customPackageItemId",
+                                          contest?.itemId
+                                        );
                                     }}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
@@ -791,24 +791,29 @@ const CustomItemsList = ({
                                 : contest.taxAmount
                                 ? Math.round(contest.taxAmount)
                                 : "--"}
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-3.5 w-3.5 ml-1"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                onClick={() => {
-                                  openTaxModal();
-                                  setSelectedTaxGroup(contest?.taxGroup);
-                                }}
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Open Tax"
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                              </svg>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-3.5 w-3.5 ml-1"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  onClick={() => {
+                                    openTaxModal();
+                                    setSelectedTaxGroup(contest?.taxGroup);
+                                  }}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                  />
+                                </svg>
+                              </div>
                             </td>
                           )}
 
@@ -1053,7 +1058,7 @@ const CustomItemsList = ({
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
-        approvalListOrders={approvalListOrders}     
+        approvalListOrders={approvalListOrders}
       />
     </>
   );
