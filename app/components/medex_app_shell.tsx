@@ -140,28 +140,29 @@ const navigation = [
     href: "/leads/dashboard",
     icon: UserGroupIcon,
     current: false,
-    value:"create_leads",
+    value: "create_leads",
   },
   {
     name: "Phlebo",
     href: "/phlebo/phleboDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value:"phlebo",
+    value: "phlebo",
   },
   {
     name: "Sample Transfer",
     href: "/phlebo/sampleTransfer",
     icon: ShoppingCartIcon,
     current: false,
-    value:"sample_transfer",
+    value: "sample_transfer",
   }
   ,
   // {
-  //   name: "Registration",
-  //   href: "/Registrations/registrationDashboard",
+  //   name: "Reports",
+  //   href: "/ahllservicetypeReports/ahllservicetypereports",
   //   icon: PlusIcon,
   //   current: false,
+  //   valye: "reports"
   // },
   {
     name: "Deposits",
@@ -210,7 +211,7 @@ function MedeXAppShell({
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
     console.log(
-      scopesFromPreference,navigation,
+      scopesFromPreference, navigation,
       "app scopes from preference"
     );
     const scopesToDisplay: any = [];
