@@ -550,8 +550,7 @@ function LabSampleCollection() {
       </div>
 
 <div id="printAllBarcodes" className="hidden">
-
-    {currentPostInPage.map((contest: any) => (
+    {currentPostInPage.map((contest: any) => contest?.sampleId !== null ? (
             <div  className=" p-2 m-2">
               <div   id={contest?.sampleId} className="  h-16  scale-50  ">
                 <Barcode
@@ -560,7 +559,7 @@ function LabSampleCollection() {
                 />                
               </div>
             </div>
-          ))}
+          ):<div></div>)}
 </div>
      
     </>
