@@ -254,14 +254,14 @@ const BillAddItem = ({
           <form onSubmit={(e) => preferenceList(searchKey)}>
             <input
               type="text" placeholder="Search by items..."
-              className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               onChange={(e: any) => saerchingSkuFromSearchBar(e)}
               value={searchKey}
             />
           </form>
           {loading ? <Loader loading={loading} /> : null}
           {subFilterData?.length ?
-            <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+            <div id="divScroller" style={{ height: 150 }} className="lg:mt-[11rem] absolute z-50 inset-30 m-auto overflow-y-scroll">
               <InfiniteScroll
                 dataLength={subFilterData?.length}
                 next={fetchMore}
@@ -305,9 +305,7 @@ const BillAddItem = ({
               </InfiniteScroll>
             </div>
             : null
-
           }
-
           <Combobox
             as="div"
             disabled={
@@ -323,7 +321,7 @@ const BillAddItem = ({
               addFilteredItems(item);
               setSelectedItem(item);
             }}
-          >
+           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
             <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               {isEditable ? null : (
@@ -331,7 +329,7 @@ const BillAddItem = ({
                   // disabled={apiData?.depositStatus ===
                   //                     DepositStatus.CONVERTED}
                   placeholder="Search Item......"
-                  className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  className="w-80 rounded-md border border-gray-300 bg-white py-2 pl-3 -ml-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
                     // SkuList(e);
                     preferenceList(e);

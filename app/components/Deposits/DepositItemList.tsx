@@ -290,8 +290,7 @@ const ItemsList = ({
           }
         });
 
-        const taxGroups = (await iamService.getTaxGroups())?.data
-          ?.taxGroups;
+        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (
@@ -504,164 +503,164 @@ const ItemsList = ({
 
   return (
     <>
-    <div>
       <div>
         <div>
-          <div className="flex flex-col border p-4">
-            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                <div className="shadow overflow-hidden border-b border-gray-200 ">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-200">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          S.NO
-                        </th>
+          <div>
+            <div className="flex flex-col border p-4">
+              <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div className="align-middle inline-block min-w-full sm:px-4">
+                  <div className="shadow overflow-hidden border-b border-gray-200 ">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            S.NO
+                          </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          ITEM Details
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          UNIT PRICE
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          QUANTITY
-                        </th>
-                        {/* {isDiscountEnabled ? (
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            ITEM Details
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            UNIT PRICE
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            QUANTITY
+                          </th>
+                          {/* {isDiscountEnabled ? (
                           <th
                             scope="col"
                             className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                           >
                             DISCOUNT
                           </th>
-                        ) : null} */}
+                         ) : null} */}
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Gross VALUE
-                        </th>
-                        {/* {isDiscountEnabled ? (
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            GROSS VALUE
+                          </th>
+                          {/* {isDiscountEnabled ? (
                           <th
                             scope="col"
                             className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                           >
                             Discounted Gross Value
                           </th>
-                        ) : null} */}
+                         ) : null} */}
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          TAX AMOUNT
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          NET VALUE
-                        </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            TAX AMOUNT
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            NET VALUE
+                          </th>
 
-                       <th></th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {mappedItems ? (
-                        mappedItems?.map((contest: any, idx: any) => {
-                          console.log("in mapping", contest);
-                          const message = "No items Added";
-                          console.log(
-                            ApiData?.lineItems?.filter(
-                              (items: any) =>
-                                items.itemId === contest?.itemId &&
-                                items.isCancelled === true
-                            )
-                              ? true
-                              : false,
-                            ApiData?.orderType ===
-                              MedexOrderType?.CORPORATE_AGREEMENT,
-                            "bgcolor"
-                          );
-                          return (
-                            <tr
-                              key={idx}
-                              className={
-                                (ApiData?.status === MedexOrderStatus.OPEN ||
-                                  ApiData?.status === MedexOrderStatus.NEW) &&
-                                ApiData?.orderType !==
-                                  MedexOrderType?.CORPORATE_AGREEMENT
-                                  ? ""
-                                  : (
-                                      ApiData?.orderType ===
-                                        MedexOrderType?.CORPORATE_AGREEMENT ||
-                                      ApiData?.lineItems?.filter(
-                                        (items: any) =>
-                                          items.itemId === contest?.itemId &&
-                                          items.isCancelled === true
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {mappedItems ? (
+                          mappedItems?.map((contest: any, idx: any) => {
+                            console.log("in mapping", contest);
+                            const message = "No items Added";
+                            console.log(
+                              ApiData?.lineItems?.filter(
+                                (items: any) =>
+                                  items.itemId === contest?.itemId &&
+                                  items.isCancelled === true
+                              )
+                                ? true
+                                : false,
+                              ApiData?.orderType ===
+                                MedexOrderType?.CORPORATE_AGREEMENT,
+                              "bgcolor"
+                            );
+                            return (
+                              <tr
+                                key={idx}
+                                className={
+                                  (ApiData?.status === MedexOrderStatus.OPEN ||
+                                    ApiData?.status === MedexOrderStatus.NEW) &&
+                                  ApiData?.orderType !==
+                                    MedexOrderType?.CORPORATE_AGREEMENT
+                                    ? ""
+                                    : (
+                                        ApiData?.orderType ===
+                                          MedexOrderType?.CORPORATE_AGREEMENT ||
+                                        ApiData?.lineItems?.filter(
+                                          (items: any) =>
+                                            items.itemId === contest?.itemId &&
+                                            items.isCancelled === true
+                                        )
+                                          ? true
+                                          : false
                                       )
-                                        ? true
-                                        : false
+                                    ? "bg-gray-50"
+                                    : ""
+                                }
+                               >
+                                <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {idx + 1}
+                                </td>
+
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  <div>
+                                    {contest?.item?.itemName
+                                      ? contest?.item?.itemName
+                                      : contest?.itemName}
+                                  </div>
+                                  <div>{contest?.group?.groupName}(Group )</div>
+
+                                  <div>
+                                    {contest?.subGroup?.subGroupName}(Sub-Group
                                     )
-                                  ? "bg-gray-100"
-                                  : ""
-                              }
-                            >
-                              <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {idx + 1}
-                              </td>
+                                  </div>
+                                </td>
 
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <div>
-                                  {contest?.item?.itemName
-                                    ? contest?.item?.itemName
-                                    : contest?.itemName}
-                                </div>
-                                <div>{contest?.group?.groupName}(Group )</div>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {MedexOrderType.CUSTOM ===
+                                  ApiData?.orderType ? (
+                                    <input
+                                      type="text"
+                                      defaultValue={0}
+                                      value={contest?.unitPrice}
+                                      disabled={!isEditable}
+                                      className="w-24 py-1 px-2 rounded-lg"
+                                      onChange={(e) => {
+                                        settingTotalAmount(e, contest, idx);
+                                      }}
+                                    />
+                                  ) : contest?.item?.itemPrice ? (
+                                    contest?.item?.itemPrice
+                                  ) : (
+                                    contest?.unitPrice
+                                  )}
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.quantity}
+                                </td>
 
-                                <div>
-                                  {contest?.subGroup?.subGroupName}(Sub-Group )
-                                </div>
-                              </td>
-
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {MedexOrderType.CUSTOM ===
-                                ApiData?.orderType ? (
-                                  <input
-                                    type="text"
-                                    defaultValue={0}
-                                    value={contest?.unitPrice}
-                                    disabled={!isEditable}
-                                    className="w-24 py-1 px-2 rounded-lg"
-                                    onChange={(e) => {
-                                      settingTotalAmount(e, contest, idx);
-                                    }}
-                                  />
-                                ) : contest?.item?.itemPrice ? (
-                                  contest?.item?.itemPrice
-                                ) : (
-                                  contest?.unitPrice
-                                )}
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {contest?.quantity}
-                              </td>
-
-                              {/* {isDiscountEnabled ? (
+                                {/* {isDiscountEnabled ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.discountInfo
                                     ?.isDiscountApplicable ? (
@@ -708,47 +707,52 @@ const ItemsList = ({
                                 </td>
                               ) : null} */}
 
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {Number(contest?.unitPrice) *
-                                  Number(tableItemData[idx]?.quantity)}
-                                {/* {Number(contest?.price)} */}
-                              </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {Number(contest?.unitPrice) *
+                                    Number(tableItemData[idx]?.quantity)}
+                                  {/* {Number(contest?.price)} */}
+                                </td>
 
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
-                                {contest.taxAfterDiscount
-                                  ? Math.round(contest.taxAfterDiscount)
-                                  : contest.taxAmount
-                                  ? Math.round(contest.taxAmount)
-                                  : "--"}
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-3.5 w-3.5 ml-1"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  stroke-width="2"
-                                  onClick={() => {
-                                    openTaxModal();
-                                    setSelectedTaxGroup(contest?.taxGroup);
-                                  }}
-                                >
-                                  <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                  />
-                                </svg>
-                              </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
+                                  {contest.taxAfterDiscount
+                                    ? Math.round(contest.taxAfterDiscount)
+                                    : contest.taxAmount
+                                    ? Math.round(contest.taxAmount)
+                                    : "--"}
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Open Tax"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-3.5 w-3.5 ml-1"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      onClick={() => {
+                                        openTaxModal();
+                                        setSelectedTaxGroup(contest?.taxGroup);
+                                      }}
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                      />
+                                    </svg>
+                                  </div>
+                                </td>
 
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {contest?.totalAfterDiscount
-                                  ? contest.totalAfterDiscount
-                                  : contest?.netValue
-                                  ? Math.round(contest?.netValue)
-                                  : "---"}
-                              </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.totalAfterDiscount
+                                    ? contest.totalAfterDiscount
+                                    : contest?.netValue
+                                    ? Math.round(contest?.netValue)
+                                    : "---"}
+                                </td>
 
-                              {/* {ApiData?.status === MedexOrderStatus.PENDING ||
+                                {/* {ApiData?.status === MedexOrderStatus.PENDING ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -766,7 +770,7 @@ const ItemsList = ({
                                         checkBoxHandler(e, contest)
                                       }
                                     /> */}
-                                  {/* </td>
+                                {/* </td>
                                 ) : (
                                   <td>
                                     <input
@@ -782,176 +786,16 @@ const ItemsList = ({
                                 )
                               ) : (
                                 ""
-                              )} */} 
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                            No Items Added
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="sm:flex sm:items-center">
-              <div className="sm:flex-auto mt-4">
-                <h1 className="text-xl font-semibold text-gray-900">
-                  Services Available
-                </h1>
-              </div>
-            </div>
-
-            <div className="mt-8 flex flex-col">
-              <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                    <table className="min-w-full divide-y divide-gray-300">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                          >
-                            S.No
-                          </th>
-                          <th
-                            scope="col"
-                            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                          >
-                            Item Name
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                          >
-                            Item Code
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                          >
-                            Quantity
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                          >
-                            Price
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                          >
-                            Select Service
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 bg-white">
-                        {orderItems?.map(
-                          (contest: any, idx: any) => (
-                            console.log("hhhh", orderItems),
-                            (
-                              <tr key={idx}>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {idx + 1}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {contest?.itemName
-                                    ? contest?.itemName
-                                    : contest?.skuName}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {contest?.itemCode
-                                    ? contest?.itemCode
-                                    : contest?.skuCode}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  1
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                  {console.log(contest?.price, "contest?.skuPrice / contest?.skuQuantity")}
-                                  {
-                                    contest?.skuPrice / contest?.skuQuantity
-                                    ? (
-                                        Math.round(contest?.skuPrice / contest?.skuQuantity ? contest?.skuPrice / contest?.skuQuantity : 0 )
-                                      )
-                                    : Math.round(contest?.price ? contest?.price : 0)}
-                                </td>
-                                {contest?.skuPrice > 0 ? (
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {console.log(
-                                      contest,
-                                      "contest?.serviceStatus"
-                                    )}
-                                    {contest?.serviceStatus ===
-                                    "service Used" ? (
-                                      "Service Used"
-                                    ) : (
-                                      <>
-                                        <input
-                                          type="checkbox"
-                                          onClick={(e) => {
-                                            orderItemsChange(idx, contest, e);
-
-                                            // ordersList(selectedOrderItems)
-                                          }}
-                                          // style={{
-                                          //   display:
-                                          //     idx < orderLength
-                                          //       ? "none"
-                                          //       : "block",
-                                          // }}
-                                          // checked={(idx<orderLength)}
-
-                                          // disabled={idx < orderLength}
-                                          // id="selectItem"
-                                          // name="selectItem"
-                                        />
-                                      </>
-                                    )}
-                                  </td>
-                                ) : (
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {idx < orderLength ? (
-                                      "Service Used"
-                                    ) : (
-                                      <>
-                                        <input
-                                          type="checkbox"
-                                          onClick={(e) => {
-                                            orderItemsChange(idx, contest, e);
-
-                                            // ordersList(selectedOrderItems)
-                                          }}
-                                          style={{
-                                            display:
-                                              idx < orderLength
-                                                ? "none"
-                                                : "block",
-                                          }}
-                                          //checked={(idx<orderLength)}
-
-                                          disabled={idx < orderLength}
-                                          // id="selectItem"
-                                          // name="selectItem"
-                                        />
-                                      </>
-                                    )}
-                                  </td>
-                                )}
+                              )} */}
                               </tr>
-                            )
-                          )
+                            );
+                          })
+                        ) : (
+                          <tr>
+                            <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                              No Items Added
+                            </td>
+                          </tr>
                         )}
                       </tbody>
                     </table>
@@ -960,23 +804,190 @@ const ItemsList = ({
               </div>
             </div>
           </div>
+          <div>
+            <div className="px-4 sm:px-6 lg:px-8">
+              <div className="sm:flex sm:items-center">
+                <div className="sm:flex-auto mt-2">
+                  <h1 className="text-xl font-semibold text-gray-900 -ml-4">
+                    Services Available:
+                  </h1>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col">
+                <div className="-my-2 -mx- overflow-x-auto sm:-mx-6 lg:-mx-[4rem]">
+                  <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
+                      <table className="min-w-full divide-y divide-gray-300">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                            >
+                              S.No
+                            </th>
+                            <th
+                              scope="col"
+                              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                            >
+                              Item Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
+                              Item Code
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
+                              Quantity
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
+                              Price
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
+                              Select Service
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {orderItems?.map(
+                            (contest: any, idx: any) => (
+                              console.log("hhhh", orderItems),
+                              (
+                                <tr key={idx}>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {idx + 1}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {contest?.itemName
+                                      ? contest?.itemName
+                                      : contest?.skuName}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {contest?.itemCode
+                                      ? contest?.itemCode
+                                      : contest?.skuCode}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    1
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {console.log(
+                                      contest?.price,
+                                      "contest?.skuPrice / contest?.skuQuantity"
+                                    )}
+                                    {contest?.skuPrice / contest?.skuQuantity
+                                      ? Math.round(
+                                          contest?.skuPrice /
+                                            contest?.skuQuantity
+                                            ? contest?.skuPrice /
+                                                contest?.skuQuantity
+                                            : 0
+                                        )
+                                      : Math.round(
+                                          contest?.price ? contest?.price : 0
+                                        )}
+                                  </td>
+                                  {contest?.skuPrice > 0 ? (
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {console.log(
+                                        contest,
+                                        "contest?.serviceStatus"
+                                      )}
+                                      {contest?.serviceStatus ===
+                                      "service Used" ? (
+                                        "Service Used"
+                                      ) : (
+                                        <>
+                                          <input
+                                            type="checkbox"
+                                            onClick={(e) => {
+                                              orderItemsChange(idx, contest, e);
+
+                                              // ordersList(selectedOrderItems)
+                                            }}
+                                            // style={{
+                                            //   display:
+                                            //     idx < orderLength
+                                            //       ? "none"
+                                            //       : "block",
+                                            // }}
+                                            // checked={(idx<orderLength)}
+
+                                            // disabled={idx < orderLength}
+                                            // id="selectItem"
+                                            // name="selectItem"
+                                          />
+                                        </>
+                                      )}
+                                    </td>
+                                  ) : (
+                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                      {idx < orderLength ? (
+                                        "Service Used"
+                                      ) : (
+                                        <>
+                                          <input
+                                            type="checkbox"
+                                            onClick={(e) => {
+                                              orderItemsChange(idx, contest, e);
+
+                                              // ordersList(selectedOrderItems)
+                                            }}
+                                            style={{
+                                              display:
+                                                idx < orderLength
+                                                  ? "none"
+                                                  : "block",
+                                            }}
+                                            //checked={(idx<orderLength)}
+
+                                            disabled={idx < orderLength}
+                                            // id="selectItem"
+                                            // name="selectItem"
+                                          />
+                                        </>
+                                      )}
+                                    </td>
+                                  )}
+                                </tr>
+                              )
+                            )
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <Slider
-        show={show}
-        setShow={setShow}
-        inclusions={tableItemData[0]?.inclusions}
-        tableItemData={tableItemData}
-        apiData={ApiData}
-      ></Slider>
-      <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
-      {alertMessageStatus ? (
-        <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
-        />
-      ) : null}
+        <Slider
+          show={show}
+          setShow={setShow}
+          inclusions={tableItemData[0]?.inclusions}
+          tableItemData={tableItemData}
+          apiData={ApiData}
+        ></Slider>
+        <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
       </div>
     </>
   );
