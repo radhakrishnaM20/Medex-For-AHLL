@@ -681,7 +681,7 @@ const RetailBill = () => {
         setEmailConfiguration(
           await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-          )
+          ) 
         );
       }
       getCreditNoteByPatientId();
@@ -1067,7 +1067,7 @@ const RetailBill = () => {
       accumulator: any,
       item: any
     ) {
-      return Number(accumulator) + Number(item?.priceAfterDiscount);
+      return Number(accumulator) + (Number(item?.price) - Number(item?.priceAfterDiscount));
     },
       0),
     totalGstAmount: tableItemData?.reduce(function (
