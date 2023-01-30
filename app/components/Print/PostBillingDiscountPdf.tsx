@@ -2,7 +2,7 @@ import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import creditNoteService from "../../services/creditNote.service";
-import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import { dateNew, dateNewr, dateNewc, getOrdersByOrderId } from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -28,7 +28,6 @@ const PostBillingDiscountPdf = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [amtAfterDiscount, setAmtAfterDiscount] = useState();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -36,40 +35,58 @@ const PostBillingDiscountPdf = ({
     // console.log(selectedCreditNoteItemId,localStorage,'creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID');
    console.log(localStorage, "thislocalstorage")
 
+   console.log(orderID,'order id for post bill print')
 
-  useEffect(() => {
+
+   const getOrdersData=async()=>{
+    let tempLineItems:any=[]
+    const orderData=await getOrdersByOrderId(orderID?orderID:orderIDFromLocalStorage,loggedInUser?.decodedTokenInfo?.facility?.facilityId)
+    tempLineItems=orderData?.order?.lineItems
+
     const data = creditNoteService
-      .creditnoteByOrderId(
-        orderIDFromLocalStorage,
-         authToken
-      )
-      .then((response) => {
-        console.log(response, "response for credit not id asdf");
-        setCreditNoteData( response?.data?.CreditNote?.[0]);
-      })
+    .creditnoteByOrderId(
+      orderID?orderID:orderIDFromLocalStorage,
+       authToken
+    )
+    .then((response) => {
+      console.log(response, "response for credit not id asdf");
+      response?.data?.CreditNote?.map((creditNote:any)=>{
+        if( creditNote?.lineItems?.length==tempLineItems?.length){
+          setCreditNoteData(creditNote)
+        }
+       
+      } )
+    })
 
-      .catch((err) => {
-        console.log(err);
-      });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }, []);
+    .catch((err) => {
+      console.log(err);
+    });
+  iamService
+    .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+    .then((headerLogoPref: any) => {
+      console.log("headerlogores", headerLogoPref);
+      setHeadePref(headerLogoPref);
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+  iamService
+    .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+    .then((footerContentPref: any) => {
+      console.log("footerContentPref", footerContentPref);
+      setFooterContentPref(footerContentPref);
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+   }
+
+  useEffect( () => {
+
+
+    getOrdersData()
+  
+  }, [orderID?orderID:orderIDFromLocalStorage]);
 
   console.log(creditNoteData,"gvgfvgss")
   console.log(orderID, orderId,"thisorderid")
@@ -437,13 +454,13 @@ const PostBillingDiscountPdf = ({
             </div>
             <div className="flex mt-6">
               <div className="">
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Refundable Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                 Final Amount
                 </div>
               </div>
