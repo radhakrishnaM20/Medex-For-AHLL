@@ -785,7 +785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
 
 
-  const uploadMlcForMlcCustomerType = async (event: any) => {
+  const uploadDocumentsForMlcCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -824,7 +824,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
   };
 
-  const uploadMlcForVipCustomerType = async (event: any) => {
+  const uploadDocumentsForVipCustomerType = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -853,7 +853,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPassUrlForMedex(passUrlToMedex);
     const tempDocsDataForVipCustomerType: any = [passUrlToMedex];
     documentsForCustomerType.VipCustomerDocument = tempDocsDataForVipCustomerType;
-    setDocsUrlForMlcCustomerType(tempDocsDataForVipCustomerType);
+    setDocsUrlForVipCustomerType(tempDocsDataForVipCustomerType);
 
     let tempSchemaData = { ...schemaData };
     tempSchemaData.identificationDetails = documentsForCustomerType;
@@ -1093,8 +1093,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const schemaData = patient;
     console.log(schemaData, 'schemaData in edit')
     if (router?.query?.prismUHId) {
-      let dob = dateNewr(schemaData?.appUserInfo?.dobInEpoch)
-      getAge(dob)
+      let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch)
+      getAge(dob);
+
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -1115,9 +1116,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setAgeDay(schemaData?.appUserInfo?.ageDay);      
       // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
       // setAgeYear(schemaData?.appUserInfo?.ageYear);
-      setAgeDay(schemaData?.appUserInfo?.ageDay);
-      setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      setAgeYear(schemaData?.appUserInfo?.ageYear);
+      // setAgeDay(schemaData?.appUserInfo?.ageDay);
+      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
+      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
@@ -5754,7 +5755,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       <input
                                         type="file"
                                         className="hidden"
-                                        onChange={(e) => uploadMlcForMlcCustomerType(e)}
+                                        onChange={(e) => uploadDocumentsForMlcCustomerType(e)}
                                       />
                                     </label>
                                   }
@@ -5843,7 +5844,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   <input
                                     type="file"
                                     className="hidden"
-                                    onChange={(e) => uploadMlcForVipCustomerType(e)}
+                                    onChange={(e) => uploadDocumentsForVipCustomerType(e)}
                                   />
                                 </label>
                               }

@@ -710,7 +710,7 @@ export default function MedexUid() {
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
               
-                {getAgeFromEpoch(Dob) + " " +"Years"} | {Gender}
+                {dobInEpochToAge(dateNew(Dob))} | {Gender}
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-end ml-[5rem] mt-2">
