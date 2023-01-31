@@ -1270,7 +1270,7 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        Gross VALUE
+                        GROSS VALUE
                       </th>
                       {isDiscountEnabled ? (
                         <th
