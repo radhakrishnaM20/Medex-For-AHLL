@@ -1119,7 +1119,7 @@ const BillActionCenter = ({
       },
     };
 
-    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
       data.baseUrlRoute = "approvalEmail.html"
     } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
       data.baseUrlRoute = "approvalEmailDemo.html"
@@ -1509,10 +1509,12 @@ const BillActionCenter = ({
             },
           };
 
-          if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+          if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
               data.baseUrlRoute = "approvalEmail.html"
+              console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN,"ahll.play");
             } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
-              data.baseUrlRoute = "approvalEmailDemo.html"
+              data.baseUrlRoute = "approvalEmailDemo.html";
+              console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN,"ahll.demo");
             }
             
           if (ApiData?.lineItems.length > 0) {
@@ -1935,7 +1937,7 @@ const BillActionCenter = ({
         },
       };
 
-      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
         data.baseUrlRoute = "approvalEmail.html"
       } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
         data.baseUrlRoute = "approvalEmailDemo.html"
