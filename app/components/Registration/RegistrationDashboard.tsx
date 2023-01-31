@@ -33,7 +33,7 @@ import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 
-const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,relation }: any) => {
+const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, relation }: any) => {
   const router = useRouter();
   const {
     handleSubmit,
@@ -154,11 +154,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
   const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
-  const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
+  const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
- let parentMedexID = null ;
+  let parentMedexID = null;
   let personalInfo;
   let identificationDetails: any;
   let schemaEmployerInfo;
@@ -244,12 +244,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       gender: "",
       dob: "",
       bloodGroup: "",
-      WorkSector:"",
+      WorkSector: "",
       citizenship: "",
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
-      isDateAuthentic:isDateAuthentic,
+      isDateAuthentic: isDateAuthentic,
       communication: {
         emailId: "",
       },
@@ -305,42 +305,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
 
     const patient = await usersService.getMedexUser(router?.query?.medexUID);
     parentMedexID = patient?.medexUID;
-    console.log("parent medexID",parentMedexID)
-    console.log("patiemt Details",patient)
-    // let familySchema = {
-    //   medexUID: patient?.medexUID,
-    //   appUserDisplayId: patient?.appUserDisplayId,
-    //   fullName: patient?.fullName,
-    //   family: [
-    //     {
-    //       medexUID: medexUID,
-    //       appUserDisplayId: medexUID?.appUserDisplayId,
-    //       fullName: medexUID?.appUserInfo?.title+" "+medexUID?.appUserInfo?.firstName+" "+medexUID?.appUserInfo?.middleName+" "+medexUID?.appUserInfo?.lastName,
-    //       relation: relation
-    //     }
-    //   ]
-    // }
+    console.log("parent medexID", parentMedexID)
+    console.log("patiemt Details", patient)
+    const memberExist = iamService.getFamilyTags(medexUID);
+    console.log("Member Exist", memberExist);
 
-    let familySchema = {
-      medexUID: patient?.medexUID,
-      appUserDisplayId: patient?.appUserDisplayId,
-      fullName: patient?.appUserInfo?.title+" "+patient?.appUserInfo?.firstName+" "+patient?.appUserInfo?.middleName+" "+patient?.appUserInfo?.lastName,
-      family: [
-        {
+    if (patient?.medexUID != medexUID) {
+      const memberExist = await iamService.getFamilyTags(patient?.medexUID);
+      console.log("Member Exist", memberExist.data.familyTag);
+      if (memberExist.data.familyTag !== null) {
+        console.log(memberExist.data.familyTag.family, 'memberExist.family')
+        const familyTag = [...memberExist.data.familyTag.family]
+        const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
-          fullName: schemaPassing?.appUserInfo?.title+" "+schemaPassing?.appUserInfo?.firstName+" "+schemaPassing?.appUserInfo?.middleName+" "+schemaPassing?.appUserInfo?.lastName,
+          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
           relation: router?.query?.relation
         }
-      ]
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: patient?.medexUID,
+          appUserDisplayId: patient?.appUserDisplayId,
+          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      }
+
     }
+    else {
 
-    console.log("Familty Schema",familySchema)
-    
+      // setTitleDatavalue("You cannot map primary user to secondary user")
 
+      setAlertMessage("You cannot tag yourself")
+      setAlertMessageStatus(true);
 
-    console.log("medexUID in post",medexUID)
-
+    }
 
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
@@ -374,18 +375,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       setOpen(true);
       setRoute(`/customer/${medexUID}`);
     } else {
-      if(parentMedexID)
-      {
+      if (parentMedexID) {
         setTitleDatavalue("Created Successfully");
         setOpen(true);
         setRoute(`/customer/${parentMedexID}`);
 
-      }else{
+      } else {
         setTitleDatavalue("Created Successfully");
         setOpen(true);
         setRoute(`/customer/${medexUID}`);
       }
-     
+
     }
   };
 
@@ -593,7 +593,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
     //     employerId: '',
     //     documents: '',
     //     insurance: '',
-        
+
     //   };
     // }
 
@@ -634,12 +634,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       email: e.emailId,
       dob: e.dob,
       bloodGroup: e.bloodGroup,
-      WorkSector:e.WorkSector,
+      WorkSector: e.WorkSector,
       citizenship: "Indian",
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
-      isDateAuthentic:isDateAuthentic,
+      isDateAuthentic: isDateAuthentic,
       communication: {
         emailId: e.emailId,
       },
@@ -671,7 +671,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       permanentAddress = temporaryAddress;
     }
 
-    
+
     let registrationInfo = {
       registrationFeeStatus: paymentPreference?.preferenceInfo
         ?.isRegistrationFeeRequired
@@ -756,7 +756,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
     gender: "",
     dob: "",
     bloodGroup: "",
-    WorkSector:"",
+    WorkSector: "",
     citizenship: "",
     incomeGroup: "",
     isCurrentAddressPermanent: true,
@@ -1007,7 +1007,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
   useEffect(() => {
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
-      
+
       setStoreSponsorList(sponsors?.data?.employers);
 
       const prismPreference = await iamService.getPreferenceByPreferenceType(
@@ -1021,14 +1021,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
-      let noneSchema=[
-          { employerId
-          :"none",employerName:"none"}
+      let noneSchema = [
+        {
+          employerId
+            : "none", employerName: "none"
+        }
       ]
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
-      
-      console.log(sponsorsList,"qwertyuio")
+
+      console.log(sponsorsList, "qwertyuio")
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1069,14 +1071,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       employerNameId.name = "";
       employerNameId.id = "";
     }
-    else if(e.employerId == "none" && e.employerName == "none"){
+    else if (e.employerId == "none" && e.employerName == "none") {
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
         employerId: '',
         documents: '',
         insurance: '',
-        
+
       };
     }
     else {
@@ -1115,7 +1117,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       generalDetails.gender = "Female";
       setGender("Female");
     }
-    if(patient?.appUserInfo?.title == "Mx"){
+    if (patient?.appUserInfo?.title == "Mx") {
       generalDetails.gender == "Other";
       setGender("Other");
     }
@@ -1196,7 +1198,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
         generalDetails.gender = "Female";
         setGender("Female");
       }
-      if(schemaData?.appUserInfo?.title == "Mx"){
+      if (schemaData?.appUserInfo?.title == "Mx") {
         setGender("Other")
       }
       if (schemaData?.appUserInfo?.title == "Baby") {
@@ -1208,7 +1210,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       if (schemaData?.appUserInfo?.title == "Master") {
         setGender(schemaData?.appUserInfo?.gender);
       }
-      
+
 
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
@@ -1240,8 +1242,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
             : null,
         bloodGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
-          WorkSector:
-          editStatus === "true" ? schemaData?.appUserInfo?.WorkSector :null,
+        WorkSector:
+          editStatus === "true" ? schemaData?.appUserInfo?.WorkSector : null,
         dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : null,
         incomeGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.incomeGroup : null,
@@ -1643,7 +1645,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData,primaryUser,rel
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
-    if(e?.target?.value == "Mx"){
+    if (e?.target?.value == "Mx") {
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
@@ -2351,7 +2353,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     console.log("ageDay", ageday)
   }
 
-  const onClosed = (e:any) =>{
+  const onClosed = (e: any) => {
     SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
   }
@@ -2377,7 +2379,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       setNewDateSelected(true)
       CalculateDOB()
       setAuthenticatedDOB(false)
-    }else{
+    } else {
       setAuthenticatedDOB(true)
     }
 
@@ -2389,17 +2391,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   const RemoveSponsorDetails = () => {
     setClearSponsorDetails(true);
     setSelectedSponsor("")
-    let employerInfo={ employerName: "",
-    employeeId: "",
-    employerId: "",
-    documents: []}
+    let employerInfo = {
+      employerName: "",
+      employeeId: "",
+      employerId: "",
+      documents: []
+    }
     setEmployerInfo(employerInfo)
 
   }
 
-  const AgeValidationFun = (e : any) =>{
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <=364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-    setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
+  const AgeValidationFun = (e: any) => {
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
   }
 
   const DateAuthentic = () => {
@@ -2413,7 +2417,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
-        
+
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}
         setSubmitButtonHide={setSubmitButtonHide}
@@ -2917,7 +2921,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           )}
                       </div>
                     )}
-                    
+
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
@@ -2953,7 +2957,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   }}
 
                                   value={dateValue}
-                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3014,7 +3018,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     // field.value = { dateValue }
                                   }}
                                   // 
-                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3072,7 +3076,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                                     //  field.value = { dateValue }
                                   }}
-                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  onBlur={(e) => AgeValidationFun(e)}
                                   //  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -3249,7 +3253,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                             </div>
                             <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <input className="ml-4" checked={isDateAuthentic} onClick={() => DateAuthentic()} type="checkbox" />
                               <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
                             </div>
                           </div>
@@ -3413,7 +3417,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                             </div>
                             <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <input className="ml-4" checked={isDateAuthentic} onClick={() => DateAuthentic()} type="checkbox" />
                               <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
                             </div>
                           </div>
@@ -3438,7 +3442,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled }
+                                    disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3484,7 +3488,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled }
+                                      disabled={disabled}
                                       maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3578,15 +3582,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                             </div>
                             <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
+                              <input className="ml-4" checked={isDateAuthentic} onClick={() => DateAuthentic()} type="checkbox" />
                               <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
                             </div>
                           </div>
                         </div>
                       </div>
-                      
+
                     }
-                 
+
                     <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
                         <div className="col-span-6 sm:col-span-4">
@@ -6102,14 +6106,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: true }}
                       />
                       {errors.bloodGroup &&
-                          errors.bloodGroup.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-sm pt-3"
-                            >
-                              Blood Group is required
-                            </p>
-                          )}
+                        errors.bloodGroup.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-sm pt-3"
+                          >
+                            Blood Group is required
+                          </p>
+                        )}
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -6136,7 +6140,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <option value="Architecture and engineering">Architecture and engineering</option>
                             <option value="Arts, culture and entertainment">Arts, culture and entertainment</option>
                             <option value=" Business, management and administration">
-                            Business, management and administration
+                              Business, management and administration
                             </option>
                             <option value="Law and public policy">Law and public policy</option>
                             <option value=" Farming, fishing and forestry"> Farming, fishing and forestry</option>
@@ -6291,7 +6295,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
-       
+
 
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
@@ -6360,8 +6364,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           ))}
                         </Combobox.Options>
                       </Combobox>
-                    
-                        {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
+
+                      {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
                           onClick={() => RemoveSponsorDetails()}
                         >
                           Clear Sponsor
@@ -6570,7 +6574,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             type="checkbox"
                             id="consent"
                             name="consent"
-                            // checked={consentAcceptCheck}
+                          // checked={consentAcceptCheck}
                           />
                         )}
                         name="consent"

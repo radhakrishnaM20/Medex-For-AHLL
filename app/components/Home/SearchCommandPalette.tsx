@@ -8,6 +8,8 @@ import { ChevronRightIcon } from "@heroicons/react/solid";
 import usersService from "../../services/users.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import AlertMesseages from "../Billing/AlertMesseages";
+
 import MedexUid from "../../pages/customer/[medexUid]";
 // const router = useRouter();
 
@@ -37,7 +39,9 @@ export const SearchCommandPalette = ({
   const [selectedUhid, setSelectedUhid] = useState("");
   const [phnNumber, setPhnNumber] = useState();
   const [relationship, setRelationship] = useState([]);
-  const [familyMemberData, setFamilyMemberdata] = useState();
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [familyMemberData, setFamilyMemberdata] = useState('');
   const [relation, setRelation] = useState("");
   const searchingHandler = async (event) => {
 
@@ -94,9 +98,9 @@ export const SearchCommandPalette = ({
 
   const setPatientJSONData = async (uhid: any) => {
     setOpen(false);
-    console.log(uhid, `uhid`);
+    console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm",medexUser );
+    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
     if (!familyTag) {
       if (medexUser) {
         Router.push(`/customer/${medexUser.medexUID}`);
@@ -105,9 +109,10 @@ export const SearchCommandPalette = ({
         setNoUserDialog(true);
       }
     } else {
-      console.log("medexUID1111111111111111111111111111",medexUser)
+      console.log("medexUID1111111111111111111111111111", medexUser)
       setFamilyMemberdata(medexUser);
-      goBackToDashboard()
+      goBackToDashboard(medexUser)
+
     }
 
   };
@@ -140,36 +145,49 @@ export const SearchCommandPalette = ({
     });
   };
 
-  const goBackToDashboard = async () => {
+  const setRelationshipValue = (e: any) => {
+    setRelation(e.target.value);
+    console.log("rrrrrrrrrrrrr", e.target.value)
+  }
+
+
+  console.log("relation", relation)
+  const goBackToDashboard = async (familyMember: any) => {
     // setShow(false)
-console.log("primaryUser",primaryUser)
-    let familySchema = {
-      medexUID: primaryUser?.medexUID,
-      appUserDisplayId: primaryUser?.uhId,
-      fullName: primaryUser?.fullName,
-      family: [
-        {
-          medexUID: familyMemberData?.medexUID,
-          appUserDisplayId: familyMemberData?.appUserDisplayId,
-          fullName: familyMemberData?.appUserInfo?.title+" "+familyMemberData?.appUserInfo?.firstName+" "+familyMemberData?.appUserInfo?.middleName+" "+familyMemberData?.appUserInfo?.lastName,
+
+
+
+    if (primaryUser?.medexUID != familyMember?.medexUID) {
+      const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+      console.log("Member Exist", memberExist.data.familyTag);
+      if (memberExist.data.familyTag !== null) {
+        console.log(memberExist.data.familyTag.family, 'memberExist.family')
+        const familyTag = [...memberExist.data.familyTag.family]
+        const addFamilyMember = {
+          medexUID: familyMember?.medexUID,
+          appUserDisplayId: familyMember?.appUserDisplayId,
+          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " " + familyMember?.appUserInfo?.middleName + " " + familyMember?.appUserInfo?.lastName,
           relation: relation
         }
-      ]
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: primaryUser?.medexUID,
+          appUserDisplayId: primaryUser?.uhId,
+          fullName: primaryUser?.fullName,
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      }
+
+    } else {
+      setAlertMessage("You cannot tag yourself")
+      setAlertMessageStatus(true);
     }
 
-    // await iamService.postFamilyTags(familySchema).then((res) => {
-    //   if (res?.data?.status === 200) {
-    //     console.log(res?.data, "family tagging")
-    //   }
-    // })
-    
-    console.log(familySchema, "family tagging")
-    // Router.push({
-    //   pathname: "../customer/medexxUid",
-    //   query: { userPhoneNumber: phnNumber },
-    // });
   }
-  console.log(usersData, "configService.getUsersRegisterAppUrl()");
+
+
 
   const keyPressHandler = (e) => {
     e.preventDefault();
@@ -226,7 +244,7 @@ console.log("primaryUser",primaryUser)
                           onChange={(event) => searchingHandler(event)}
                         />
                       </div>
-                      {console.log(usersData, "usersData")}
+                      {console.log(activeOption, "activeOption")}
 
                       {(query !== "" || usersData.length > 0) && (
                         <Combobox.Options
@@ -334,7 +352,7 @@ console.log("primaryUser",primaryUser)
                                       {
                                         familyTag ?
                                           <select
-                                          onChange={(e) => setRelation(e.target.value)}
+                                            onChange={setRelationshipValue}
                                             className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
                                             {console.log("relations", relationship)}
@@ -342,7 +360,7 @@ console.log("primaryUser",primaryUser)
                                             {
                                               relationship?.sort()?.map((relation: any, index: any) => (
 
-                                                <option key={index} value={relation[index]}>{relation}</option>
+                                                <option key={index} value={relation}>{relation}</option>
                                               ))
                                             }
                                             {/* <option value="Father">Father</option>
@@ -358,12 +376,12 @@ console.log("primaryUser",primaryUser)
                                         type="button"
                                         onClick={(e) => {
                                           addnewpatient,
-                                          Router.push({
-                                            pathname: "/Registrations/registrationDashboard",
-                                            query: { userPhoneNumber: phnNumber , relation : relation, medexUID:primaryUser.medexUID },
-                                          });
+                                            Router.push({
+                                              pathname: "/Registrations/registrationDashboard",
+                                              query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
+                                            });
                                         }}
-                                        
+
                                         className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                       >
                                         <svg
@@ -461,7 +479,7 @@ console.log("primaryUser",primaryUser)
                                             id="incomeGroup"
                                             name="incomeGroup"
                                             autoComplete="incomeGroup"
-                                            onChange={(e) => setRelation(e.target.value)}
+                                            onClick={(e) => setRelation(e.target.value)}
                                             className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
                                             <option >Related as</option>
@@ -582,6 +600,11 @@ console.log("primaryUser",primaryUser)
           </div>
         </Dialog>
       </Transition.Root>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
     </div>
   );
 };
