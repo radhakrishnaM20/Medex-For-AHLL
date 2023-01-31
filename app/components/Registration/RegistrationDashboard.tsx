@@ -313,7 +313,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     if (patient?.medexUID != medexUID) {
       const memberExist = await iamService.getFamilyTags(patient?.medexUID);
       console.log("Member Exist", memberExist.data.familyTag);
-      if (memberExist.data.familyTag !== null) {
+      // if (memberExist.data.familyTag) {
         console.log(memberExist.data.familyTag.family, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
         const addFamilyMember = {
@@ -331,7 +331,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
-      }
+     // }
 
     }
     else {
