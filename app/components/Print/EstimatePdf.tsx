@@ -356,15 +356,6 @@ console.log(estimateData,`estimateData`)
                   <th className="pl-5 font-semibold text-s font-serif">
                     Description of Service
                   </th>
-                  {/* <th className="pl-10 font-semibold text-s font-serif">
-                    Rate Card
-                  </th> */}
-                  {/* <th className="pl-5 font-semibold text-s font-serif">
-                    Group
-                  </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    Sub Group
-                  </th> */}
                   <th className="pl-5 font-semibold text-s font-serif">
                     SAC Code
                   </th>
@@ -405,7 +396,7 @@ console.log(estimateData,`estimateData`)
               <tbody>
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif text-center">
+                    <td className=" text-s font-serif text-center">
                       {index + 1}
                     </td>
                     <td className=" text-s text-center font-serif">
@@ -413,25 +404,9 @@ console.log(estimateData,`estimateData`)
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className="break-all text-s text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
-                    {/* <td className="pl-8 pt-3 text-start text-s font-serif">
-                      {estimateData?.lineItems?.[0]?.rateCardInfo
-                        ?.rateCardName ? (
-                        estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      ) : (
-                        <span className="flex flex-start">{"--"}</span>
-                      )}
-                    </td> */}
-                    {/* <td className="text-center flex-start pt-3 text-s font-serif">
-                      {item?.group?.groupName ? item?.group?.groupName : "--"}
-                    </td>
-                    <td className=" text-center pt-3 text-s font-serif">
-                      {item?.subGroup?.subGroupName
-                        ? item?.subGroup?.subGroupName
-                        : "--"}
-                    </td> */}
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
@@ -459,12 +434,12 @@ console.log(estimateData,`estimateData`)
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-center pl-5 pt-3 text-s font-serif">
+                        <td className="text-center pl-4 pt-3 text-s font-serif">
                         {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
-                        <td className="pt-3 pl-5 text-center text-s font-serif">
+                        <td className="pt-3 pl-4 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}

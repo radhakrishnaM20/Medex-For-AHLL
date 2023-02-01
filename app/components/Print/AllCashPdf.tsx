@@ -239,7 +239,6 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
-            {/* {invoiceData?.lineItems?.map((item: any, index: number) => ( */}
             <>
               <div className="flex gap-8">
                 <div className="">
