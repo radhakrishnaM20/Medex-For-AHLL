@@ -134,7 +134,7 @@ export default function MedexUid() {
     setIsSelected1(true);
   };
   const router = useRouter();
-  console.log(router, "router");
+  // console.log(router, "router");
 
 
   
