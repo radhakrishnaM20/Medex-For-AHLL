@@ -534,7 +534,7 @@ function LabSampleCollection() {
                                 </td>
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  NA
+                                  N/A
                                 </td>
                               )}
                             </tr>
@@ -561,15 +561,15 @@ function LabSampleCollection() {
                 />
                 <div class=" basis-1/2 justify-center">
                   <div class="basis-1/2">
-                    <div class="p-1 text-xs">{contest?.customerInfo?.appUserDisplayId}</div>                 
+                    <div class="text-xs">{contest?.customerInfo?.appUserDisplayId}</div>                 
                   </div>
                   <div class="basis-1/2">
-                    <div class="p-1 text-xs">
+                    <div class="text-xs">
                       {contest?.sampleType}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{contest?.department}
                     </div>
                   </div>
                   <div class="basis-1/2">
-                    <div class="p-1 text-xs">{contest?.customerInfo?.fullName}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{contest?.customerInfo?.gender}</div>                 
+                    <div class="text-xs">{contest?.customerInfo?.fullName}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{contest?.customerInfo?.gender}</div>                 
                   </div>
                 </div>
                 <br></br>
