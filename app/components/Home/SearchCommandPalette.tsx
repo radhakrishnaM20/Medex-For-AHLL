@@ -170,7 +170,7 @@ export const SearchCommandPalette = ({
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title ) + " " + (familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName ) + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName )+ " " + (familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName ),
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
           relation: relation
         }
         familyTag.push(addFamilyMember)
@@ -189,7 +189,7 @@ export const SearchCommandPalette = ({
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName:  fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title ) + " " + (familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName ) + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName )+ " " + (familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName ),
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
           relation: relation
         }
         familyTag.push(addFamilyMember)
