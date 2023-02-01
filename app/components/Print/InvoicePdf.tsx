@@ -437,7 +437,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   <th className="pl-3 font-semibold text-s font-serif">
                     Department
                   </th>
-                  <th className="pl-3 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Description of Service
                   </th>
                   <th className="pl-3 font-semibold text-s font-serif">
@@ -501,7 +501,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s  text-center font-serif">
+                    <td className="break-all text-s  text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">
@@ -510,11 +510,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     <td className="text-center text-s font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                    <td className="text-center text-s font-serif">
+                    <td className="text-center pl-2 text-s font-serif">
                       {" "}
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="text-center text-s font-serif">
+                    <td className="text-center pl-2 text-s font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
@@ -630,16 +630,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <div className="flex">
               {ApiData?.payments || invoiceData?.payments ?
               <>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 pl-3 font-semibold text-s font-serif border-b-2 pr-4 border-gray-800">
                   Payments
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-28 sm:pr-20 border-gray-800">
+                <div className="border-t-2 pt-2 pl-8 font-semibold text-s font-serif border-b-2 ml-3 pr-10 border-gray-800">
                   Receipt No
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
-                  Mode
+                <div className="border-t-2 pt-2 pl-10 font-semibold text-s font-serif border-b-2 ml-3 pr-16 border-gray-800">
+                Pay Mode
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 pr-2 border-gray-800">
                   Amount Paid
                 </div>
                 </>
@@ -649,18 +649,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
-                  <div className=" w-28 text-s font-serif text-left">
+                  <div className="pl-3 w-28 text-s font-serif text-left">
                     {dateNew(data?.paymentDate)
                       ? dateNew(data?.paymentDate)
                       : "-"}
                   </div>
-                  <div className="w-44 ml-8 text-s font-serif text-left">
+                  <div className="w-44 text-s font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
-                  <div className=" ml-6 w-20 text-s font-serif text-left ">
+                  <div className="text-center w-20 text-s font-serif text-left ">
                     {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
-                  <div className="ml-14 text-s font-serif text-right">
+                  <div className="ml-28 text-s font-serif text-right">
                     {data?.paymentAmount / 100
                       ? data?.paymentAmount / 100
                       : "--"}

@@ -417,8 +417,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.referralInfo?.referrerType == "Doctor"
-                    ? invoiceData?.referralInfo?.referrerName
+                  {invoiceData?.referralInfo?.referralType == "Doctor"
+                    ? invoiceData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -650,7 +650,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                   Receipt No
                 </div>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
-                  Mode
+                  Pay Mode
                 </div>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
                   Amount Paid

@@ -385,8 +385,8 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                   </div> */}
                   <div className="text-s font-serif">
                     {" "}
-                    {cashPdfData?.referralInfo?.referrerType == "Doctor"
-                      ? cashPdfData?.referralInfo?.referrerName
+                    {cashPdfData?.referralInfo?.referralType == "Doctor"
+                      ? cashPdfData?.referralInfo?.referralName
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
