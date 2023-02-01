@@ -846,6 +846,8 @@ export default function MedexUid() {
                           setSearchField={setSearchField}
                           familyTag={setFamilyTag}
                           primaryUser={primaryUser}
+                          displayuserDetails={displayuserDetails}
+                        
                         />
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

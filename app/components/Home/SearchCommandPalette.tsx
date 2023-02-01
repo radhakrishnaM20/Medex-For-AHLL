@@ -11,7 +11,6 @@ import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
 
 import MedexUid from "../../pages/customer/[medexUid]";
-// const router = useRouter();
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -25,7 +24,8 @@ export const SearchCommandPalette = ({
   setSearchField,
   familyTag,
   setFamilyTag,
-  primaryUser
+  primaryUser,
+  displayuserDetails
 }: any) => {
   const [query, setQuery] = useState("");
 
@@ -43,6 +43,11 @@ export const SearchCommandPalette = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [familyMemberData, setFamilyMemberdata] = useState('');
   const [relation, setRelation] = useState("");
+
+  const router = useRouter();
+
+  console.log(router.query,'router')
+
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -111,6 +116,7 @@ export const SearchCommandPalette = ({
     } else {
       console.log("medexUID1111111111111111111111111111", medexUser)
       setFamilyMemberdata(medexUser);
+    
       goBackToDashboard(medexUser)
 
     }
@@ -179,10 +185,11 @@ export const SearchCommandPalette = ({
       }else{
         console.log(memberExist.data.familyTag.family, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
+      
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " " + familyMember?.appUserInfo?.middleName + " " + familyMember?.appUserInfo?.lastName,
+          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName ) + " " + familyMember?.appUserInfo?.lastName,
           relation: relation
         }
         familyTag.push(addFamilyMember)
@@ -192,13 +199,15 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then((res)=>      displayuserDetails() 
+        )
         console.log("family tagging", objfamily)
       }
       // setOpen(false);
-      setAlertMessage("You Successfully Added Family Member"),
+      setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
     }
+
     
     else {
         setAlertMessage("You cannot tag yourself")
@@ -208,6 +217,7 @@ export const SearchCommandPalette = ({
     }
 
 
+    // console.log(router,'router')
 
     const keyPressHandler = (e) => {
       e.preventDefault();
