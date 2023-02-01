@@ -284,7 +284,9 @@ const RetailItemsList = ({
     setRetailPackageInclusion(contest);
   };
   const showParameterSlider = (contest: any) => {
+    setSelectedParameters([]);
     setParameterSlider(true);
+    alert(JSON.stringify(contest));
     setSelectedParameters(contest);
   };
   const showCustomSlider = (contest: any) => {
