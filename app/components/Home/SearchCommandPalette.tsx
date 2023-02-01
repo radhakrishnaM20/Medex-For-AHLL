@@ -102,7 +102,7 @@ export const SearchCommandPalette = ({
   };
 
   const setPatientJSONData = async (uhid: any) => {
-    setOpen(false);
+    // setOpen(true);
     console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
@@ -112,6 +112,7 @@ export const SearchCommandPalette = ({
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
+        console.log("setNoUserDialog",setNoUserDialog)
       }
     } else {
       console.log("medexUID1111111111111111111111111111", medexUser)
@@ -124,7 +125,7 @@ export const SearchCommandPalette = ({
   };
 
   const close = () => {
- 
+ console.log("close------------",false)
     setShow(false);
   };
 
@@ -160,7 +161,7 @@ export const SearchCommandPalette = ({
 
   console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
-     setShow(false)
+    //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
         console.log("Member Exist", memberExist.data.familyTag);
@@ -202,7 +203,7 @@ export const SearchCommandPalette = ({
         const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
         console.log("family tagging", objfamily)
       }
-      // setOpen(false);
+  
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
     }
@@ -212,7 +213,7 @@ export const SearchCommandPalette = ({
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
       }
-
+      
     }
 
 
