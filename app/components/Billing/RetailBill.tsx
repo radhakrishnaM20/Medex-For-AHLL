@@ -2419,6 +2419,7 @@ const RetailBill = () => {
       await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCRETIONARY_DISCOUNT)
         .then((res) => {
           console.log(res, "get approver details for order cancellation2")
+          res.data.list.hierarchyList[0].status=ApprovalStatus.PENDING
           createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
         })
 
@@ -2447,6 +2448,9 @@ const RetailBill = () => {
       sourceId: orderId,
       currentApproverInfo: currentAuthorityApprover,
       changeLog: approvalsList?.hierarchyList
+    }
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      approvalLogBody.isDiscretionary=true
     }
     let approvalHierarchyId;
     console.log("comming in create approval", approvalLogBody)
@@ -2557,6 +2561,7 @@ const RetailBill = () => {
             refundableAmountForEmail={refundableAmountForEmail}
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
+            authorityApproverForDiscretionary={authorityApproverForDiscretionary}
           />
 
           {loading ? <Loader /> : null}

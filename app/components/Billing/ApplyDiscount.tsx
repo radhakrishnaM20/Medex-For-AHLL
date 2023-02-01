@@ -57,7 +57,7 @@ function ApplyDiscount({
   // ]
 
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
-    setAuthorityApproverForDiscretionary(item.email)
+    setAuthorityApproverForDiscretionary(item)
     console.log(item.email,'selected discretionary discount approver')
   }
 
@@ -234,7 +234,7 @@ function ApplyDiscount({
         console.log(tempApproverListWithCount[0],'tempApproverListWithCount')
 
        for(let i=0; i<tempApproverListWithCount.length; i++){
-        const getCount=  await ordersService.isApproverAllowedToApprove('orders_approval',tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
+        const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
         tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
         tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
         tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove

@@ -8,6 +8,8 @@ import {
   LineItemStatus,
   ApprovalType,
   ApprovalStatus,
+  DiscountType,
+  DiscountApplyingAs,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -105,7 +107,8 @@ const BillActionCenter = ({
   refundableAmountForEmail,
   amountPaidForEmail,
   totalAmountForEmail,
-  billInstructionsForValidation
+  billInstructionsForValidation,
+  authorityApproverForDiscretionary
 
 
 }: any) => {
@@ -1255,7 +1258,15 @@ const BillActionCenter = ({
 
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
 
+
+
   const goToApprove = async () => {
+    console.log(authorityApproverForDiscretionary,'authorityApproverForDiscretionary')
+    if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && !authorityApproverForDiscretionary.email ){
+      setAlertMessage('Please select the approver for discount')
+      setAlertMessageStatus(true)
+      return
+    }
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == null) ||
