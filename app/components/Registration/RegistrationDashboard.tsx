@@ -1579,6 +1579,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
         setAgeMonth(monthAge);
         setAgeYear(0);
+        setIsDateAuthentic(true)
         return;
       }
 
@@ -2933,9 +2934,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                           </div>
                         </div>
+                        <div className="pl-64">
+                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
+                            </div>
                       </div>
                     ) : (newDateSelected ? (
-
+                        <>
                       <div className="relative w-64 col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6"  >
@@ -2993,13 +2997,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                          <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
-                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
-                            </div>
                         </div>
+                        <div className="pl-64">
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                            </div>
                       </div>
+                      </>
                     ) : (
+                      <>
                       <div className="relative w-64 col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
                           <div className="col-span-6 sm:col-span-6"  >
@@ -3022,7 +3027,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   required
                                   id="dateEnd"
                                   disabled={disabled}
-
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
@@ -3056,12 +3060,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                          <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
-                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
-                            </div>
                         </div>
+                        <div className="pl-64">
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                            </div>
                       </div>
+                      
+                      </>
                     )
                     )}
                     {babyField ? (
@@ -3378,10 +3383,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
-                            <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
-                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
-                            </div>
                           </div>
                         </div>
                       </div> :
@@ -3542,10 +3543,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   Day is required
                                 </p>
                               )}
-                            </div>
-                            <div className="pt-2 pl-4">
-                              <input className="ml-4" checked={isDateAuthentic} onClick={()=> DateAuthentic()}  type="checkbox"/>
-                              <p className="mr-8 text-xs truncate ">is DOB Authentic</p>
                             </div>
                           </div>
                         </div>
