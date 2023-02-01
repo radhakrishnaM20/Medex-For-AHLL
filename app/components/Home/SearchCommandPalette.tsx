@@ -180,7 +180,7 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails());
         console.log("family tagging", objfamily)
       }else{
         console.log(memberExist.data.familyTag.family, 'memberExist.family')
@@ -199,8 +199,7 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then((res)=>      displayuserDetails() 
-        )
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
         console.log("family tagging", objfamily)
       }
       // setOpen(false);
