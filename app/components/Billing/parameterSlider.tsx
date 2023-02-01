@@ -101,9 +101,15 @@ function ParameterSlider({
     console.log(inclusions, `attachments`)
 
     const deleteDocs = async (uploadedFile: any) => {
-        parameters?.attachments?.filter(
-            (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
-        );
+        parameters?.attachments?.map((documents: any) => {
+            if (documents?.documentUrl === uploadedFile?.documentUrl) {
+                documents.documentUrl = null;
+            }
+        })
+        setParameters({ ...parameters });
+        // parameters?.attachments?.filter(
+        //     (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
+        // );
         console.log(parameters?.attachments?.filter(
             (value: any) => value?.documentUrl !== uploadedFile?.documentUrl
         ), `attachments`)
@@ -273,7 +279,7 @@ function ParameterSlider({
                                                                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">{keys?.documentType}
                                                                                 </td>
                                                                                 <td>
-                                                                                    {keys?.documentUrl.length ?
+                                                                                    {keys?.documentUrl?.length ?
                                                                                         <div className="flex">
                                                                                             {console.log(keys, "attchs")}
 

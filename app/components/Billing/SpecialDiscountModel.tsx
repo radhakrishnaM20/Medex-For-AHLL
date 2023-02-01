@@ -13,7 +13,7 @@ import Handlebars from "handlebars";
 
 
 
-export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler }: any) {
+export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler ,tableItemData}: any) {
   const cancelButtonRef = useRef(null);
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
   const [alertMessage,setAlertMessage]=useState('')
@@ -139,9 +139,24 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let refundableAmount=0
 
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-      refundableAmount=tempApiSchemaData.totalAfterDiscount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+
+      let tempPassLocalPaidAmount=tempApiSchemaData?.totalAfterDiscount
+      let isAnyItemCancelled=false
+
+      tableItemData?.map((item:any)=>{
+        if(item.status=='cancelled'){
+        isAnyItemCancelled=true
+        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
+      }})
+
+      console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount in email')
+
+      refundableAmount=tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+      console.log(refundableAmount,'refundableAmount in email');
+      
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-      refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      // refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
     }
 
     const source = `<!DOCTYPE html>
@@ -158,7 +173,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -322,7 +337,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         </tbody>
                     </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
                 border: none;
                 color: white;
                 padding: 10px 25px;
@@ -349,6 +364,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       customerEmail: tempApiSchemaData?.customerInfo?.email,
       customerAdress: tempApiSchemaData?.customerInfo?.address,
       email: approverEmailId,
+      baseUrlRoute: "",
 
       approvalHierarchyId: approvalHierarchyId,
       approvalLog : approvalLogList?.hierarchyList,
@@ -376,6 +392,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
         },
       }
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
+              data.baseUrlRoute = "approvalEmail.html"
+            } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+              data.baseUrlRoute = "approvalEmailDemo.html"
+            }
 
       console.log(data, "SendingData")
 

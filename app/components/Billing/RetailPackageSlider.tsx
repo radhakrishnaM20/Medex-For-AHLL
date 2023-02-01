@@ -98,10 +98,12 @@ function RetailPackageSlider({
                             {inclusions?.itemName}
                             {inclusions ? (
                               <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
-                                <Printer
+                                { ApiData?.status === MedexOrderStatus.NEW ? null :
+                                <Printer 
                                   onClick={() => RetailpackagePrintFun()}
                                   type="submit"
                                 ></Printer>
+                                }
                               </div>
                             ) : null}
                           </Dialog.Title>

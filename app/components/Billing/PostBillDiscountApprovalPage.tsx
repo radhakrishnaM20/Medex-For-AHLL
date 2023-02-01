@@ -33,6 +33,8 @@ import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
 import BillSponsorInfo from "./BillSponsorInfo";
 import skuservice from "../../services/sku.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import ordersService from "../../services/orders.service";
+
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -704,7 +706,7 @@ const RetailBill = () => {
       console.log("discounts approval res rejected", res )
     })
   Router.push({
-    pathname: "../billing/pendingPostBillDiscount",
+    pathname: "/cancellation/cancellationDashboard",
   });
     
   };
@@ -721,7 +723,7 @@ const RetailBill = () => {
       console.log("discounts approval res rejected", res )
     })
     Router.push({
-      pathname: "../billing/pendingDiscountOrders",
+      pathname: "/cancellation/cancellationDashboard",
     });
   };
 

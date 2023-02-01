@@ -404,8 +404,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.referralInfo?.referrerType == "Doctor"
-                    ? invoiceData?.referralInfo?.referrerName
+                  {invoiceData?.referralInfo?.referralType == "Doctor"
+                    ? invoiceData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -522,7 +522,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center text-s font-serif">
-                        {item?.discountInfo?.discount? (item?.price - item?.priceAfterDiscount) : "--"}
+                        {item?.discountInfo?.discount? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {ordersData?.orderType ===
@@ -675,32 +675,32 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <div className="flex m-2">
                 <div className="flex">
                   <div className="ml-4">
-                    <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
+                        <div className="text-s  font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
                       ): null
                       }
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
                       Total Discount
                     </div>
                       )}
                        {ApiData?.payments || invoiceData?.payments  ? (
-                    <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s    font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
                       ): null}
                       {ApiData?.payments || invoiceData?.payments ?  (
-                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
                       ): null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}

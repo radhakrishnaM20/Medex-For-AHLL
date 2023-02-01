@@ -681,7 +681,7 @@ const RetailBill = () => {
         setEmailConfiguration(
           await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-          )
+          ) 
         );
       }
       getCreditNoteByPatientId();
@@ -751,7 +751,7 @@ const RetailBill = () => {
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -889,7 +889,7 @@ const RetailBill = () => {
                 </tbody>
             </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -919,7 +919,7 @@ const RetailBill = () => {
       email: approverEmailId,
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: approvalLogList?.hierarchyList,
-
+      baseUrlRoute: "",
 
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
@@ -928,7 +928,7 @@ const RetailBill = () => {
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: dueAmountForEmail,
+        amountDue: Math.round(dueAmountForEmail),
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
@@ -937,8 +937,8 @@ const RetailBill = () => {
           `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
 
         totalAmount: apiSchemaData?.totalAmount,
-        afterDiscountAmount: totalAfterDiscountForEmail,
-        amountPaid: apiSchemaData?.totalPaidAmount,
+        afterDiscountAmount: Math.round(totalAfterDiscountForEmail),
+        amountPaid: Math.round(apiSchemaData?.totalPaidAmount),
         discountInfo: {
           discountInfo: {
             discountType:
@@ -955,6 +955,11 @@ const RetailBill = () => {
         // amountDue: apiSchemaData?.customerToPay,
       },
     };
+    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
+              data.baseUrlRoute = "approvalEmail.html"
+            } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+              data.baseUrlRoute = "approvalEmailDemo.html"
+            }
     console.log(data, "SendingData");
 
     const template: any = Handlebars.compile(source);
@@ -1062,7 +1067,7 @@ const RetailBill = () => {
       accumulator: any,
       item: any
     ) {
-      return Number(accumulator) + Number(item?.priceAfterDiscount);
+      return Number(accumulator) + (Number(item?.price) - Number(item?.priceAfterDiscount));
     },
       0),
     totalGstAmount: tableItemData?.reduce(function (
