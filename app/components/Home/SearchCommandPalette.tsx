@@ -118,6 +118,7 @@ export const SearchCommandPalette = ({
   };
 
   const close = () => {
+ 
     setShow(false);
   };
 
@@ -153,13 +154,7 @@ export const SearchCommandPalette = ({
 
   console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
-    // setShow(false)
-
-
-
-  
-
-
+     setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
         console.log("Member Exist", memberExist.data.familyTag);
@@ -200,6 +195,9 @@ export const SearchCommandPalette = ({
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
       }
+      // setOpen(false);
+      setAlertMessage("You Successfully Added Family Member"),
+      setAlertMessageStatus(true)
     }
     
     else {
@@ -529,8 +527,8 @@ export const SearchCommandPalette = ({
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={(e) => setPatientJSONData(activeOption?.uhid)}
-
+                                      onClick={
+                                        (e) => setPatientJSONData(activeOption?.uhid)}
                                     >
                                       Tag Family
                                     </button> : null

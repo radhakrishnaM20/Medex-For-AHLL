@@ -842,7 +842,7 @@ export default function MedexUid() {
 
                         <SearchCommandPalette
                           show={show}
-                          // setShow={setShow}
+                          setShow={setShow}
                           setSearchField={setSearchField}
                           familyTag={setFamilyTag}
                           primaryUser={primaryUser}
