@@ -241,6 +241,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
     })
   }
+  
+  isApproverAllowedToApprove(approvalType:any, emailId:any, countAllowed:any ){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.isApproverAllowedToApprove}?approvalType=${approvalType}&emailId=${emailId}&countAllowed=${countAllowed}`
+    })
+  }
 
   cashRestrictByPatientId(patientId: any) {
     return axios({
