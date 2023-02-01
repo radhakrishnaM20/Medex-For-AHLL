@@ -170,7 +170,7 @@ export const SearchCommandPalette = ({
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " " + familyMember?.appUserInfo?.middleName + " " + familyMember?.appUserInfo?.lastName,
+          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName )+ " " + familyMember?.appUserInfo?.lastName,
           relation: relation
         }
         familyTag.push(addFamilyMember)
