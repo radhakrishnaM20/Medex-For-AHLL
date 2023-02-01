@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
@@ -71,7 +71,6 @@ export const SearchCommandPalette = ({
     }
     else
       if (event.target.value.length > 10) {
-        relationMapping()
         const users = await usersService.searchUserByUhid(
           event.target.value
         );
@@ -122,6 +121,10 @@ export const SearchCommandPalette = ({
     setShow(false);
   };
 
+  useEffect(() => {
+    relationMapping();
+  }, [])
+
   const relationMapping = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.RELATIONS
@@ -154,15 +157,31 @@ export const SearchCommandPalette = ({
 
 
 
-    if (primaryUser?.medexUID != familyMember?.medexUID) {
-      const memberExist = await iamService.getFamilyTags(familyMember?.medexUID);
-      console.log("Member Exist", memberExist.data.familyTag);
+  
 
 
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
         console.log("Member Exist", memberExist.data.familyTag);
-        // if (memberExist.data.familyTag) {
+         if (memberExist.data.familyTag === null) {
+        console.log(memberExist.data.familyTag, 'memberExist.family')
+        const familyTag = []
+        const addFamilyMember = {
+          medexUID: familyMember?.medexUID,
+          appUserDisplayId: familyMember?.appUserDisplayId,
+          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " " + familyMember?.appUserInfo?.middleName + " " + familyMember?.appUserInfo?.lastName,
+          relation: relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: primaryUser?.medexUID,
+          appUserDisplayId: primaryUser?.uhId,
+          fullName: primaryUser?.fullName,
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      }else{
         console.log(memberExist.data.familyTag.family, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
         const addFamilyMember = {
@@ -182,7 +201,7 @@ export const SearchCommandPalette = ({
         console.log("family tagging", objfamily)
       }
     }
-  
+    
     else {
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
@@ -359,7 +378,7 @@ export const SearchCommandPalette = ({
                                               className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                             >
                                               {console.log("relations", relationship)}
-                                              <option >Related as</option>
+                                              <option >Relation</option>
                                               {
                                                 relationship?.sort()?.map((relation: any, index: any) => (
 
@@ -378,7 +397,6 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                           onClick={(e) => {
-                                            addnewpatient,
                                               Router.push({
                                                 pathname: "/Registrations/registrationDashboard",
                                                 query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
@@ -485,7 +503,7 @@ export const SearchCommandPalette = ({
                                               onClick={(e) => setRelation(e.target.value)}
                                               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                             >
-                                              <option >Related as</option>
+                                              <option >Relation</option>
                                               {
                                                 relationship?.sort()?.map((relation: any, index: any) => (
 

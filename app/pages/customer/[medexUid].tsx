@@ -119,7 +119,7 @@ export default function MedexUid() {
   const [familyTag, setFamilyTag] = useState(false);
   const [searchField, setSearchField] = useState(true);
   const [show, setShow] = useState(false)
-
+  const [familyMember, setFamilyMember] = useState([])
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
   const [primaryUser, setPrimaryUser] = useState<any>({ medexUID: null, uhId: null, fullName: null });
@@ -136,12 +136,20 @@ export default function MedexUid() {
   const router = useRouter();
   console.log(router, "router");
 
+
+  
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     console.log(medexUserData, "mdexUserData");
     setMedexUser(medexUserData);
+
+    const memberExist = await iamService.getFamilyTags(medexUserData?.medexUID);
+    console.log("member exist", memberExist);
+    setFamilyMember(memberExist?.data?.familyTag?.family)
+    console.log("memberExist?.data?.family?.fullName",memberExist?.data?.familyTag?.family)
+
 
     if (medexUserData?.employerInfo?.employerId === null || medexUserData?.employerInfo?.employerId === undefined || medexUserData?.employerInfo?.employerId === '') {
       SetOtype(MedexOrderType.RETAIL);
@@ -286,7 +294,7 @@ export default function MedexUid() {
   };
   const getAgeFromEpoch = (date: any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-    };  
+  };
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -429,6 +437,27 @@ export default function MedexUid() {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                       {Address}
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Family Members
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {/* {familyMember} */}
+                      {console.log("familyMenmer",familyMember)}
+                      <select
+                        className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      >
+                        <option >Family Members</option>
+                        {
+                         
+                          familyMember?.map((fullName: any, index: any) => (
+                            
+                            <option key={index} value={fullName?.fullName}>{fullName?.fullName}</option>
+                          ))
+                        }
+                      </select>
                     </dd>
                   </div>
                 </dl>
@@ -689,20 +718,20 @@ export default function MedexUid() {
                 ) : null}
                 {
                   medexUser?.appUserInfo?.identificationDetails
-                  ?.isCustomerVip ? (
-                  <div className="flex-shrink-0 flex items-center">
-                    <div
-                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                      data-tip="VIP"
-                    >
-                      <img
-                        className="h-6 w-8 px-1 mr-8"
-                        src="/customerType/vip.png"
-                        alt="AHLL"
-                      />
+                    ?.isCustomerVip ? (
+                    <div className="flex-shrink-0 flex items-center">
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="VIP"
+                      >
+                        <img
+                          className="h-6 w-8 px-1 mr-8"
+                          src="/customerType/vip.png"
+                          alt="AHLL"
+                        />
+                      </div>
                     </div>
-                  </div>
-                ) : null
+                  ) : null
                 }
               </div>
             </div>
@@ -718,7 +747,7 @@ export default function MedexUid() {
                 Age | Gender
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
-              
+
                 {dobInEpochToAge(dateNew(Dob))} | {Gender}
               </dd>
             </div>

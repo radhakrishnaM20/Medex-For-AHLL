@@ -313,9 +313,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     if (patient?.medexUID != medexUID) {
       const memberExist = await iamService.getFamilyTags(patient?.medexUID);
       console.log("Member Exist", memberExist.data.familyTag);
-      // if (memberExist.data.familyTag) {
-        console.log(memberExist.data.familyTag.family, 'memberExist.family')
-        const familyTag = [...memberExist.data.familyTag.family]
+      if (memberExist?.data?.familyTag === null) {
+        console.log(memberExist?.data?.familyTag?.family, 'memberExist.family')
+        const familyTag = []
         const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
@@ -331,7 +331,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
-     // }
+      } else {
+        console.log(memberExist?.data?.familyTag, 'memberExist.family')
+        const familyTag = [...memberExist?.data?.familyTag?.family]
+        const addFamilyMember = {
+          medexUID: medexUID,
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
+          relation: router?.query?.relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: patient?.medexUID,
+          appUserDisplayId: patient?.appUserDisplayId,
+          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          family: familyTag
+        }
+        console.log("family tagging-1", familySchema)
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      }
 
     }
     else {
@@ -719,13 +738,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     console.log(schemaPassing, "schema passing")
     console.log(docsUrlForInternationalCustomerType, "docsUrlForInternationalCustomerType")
 
-    if(schemaData?.medexUID) {
+    if (schemaData?.medexUID) {
       schemaPassing["medexUID"] = schemaData?.medexUID
     }
 
     setSchemaData(schemaPassing);
 
-    console.log({schemaData})
+    console.log({ schemaData })
     // if(schemaData)
     //post api call
     postApiCallForRegistration(schemaPassing);
