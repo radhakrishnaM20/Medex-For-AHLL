@@ -133,6 +133,7 @@ function ApplyDiscount({
   console.log(passUrlForMedex, "pass url");
   console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
+    setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
@@ -259,9 +260,16 @@ function ApplyDiscount({
       let tempApproverListWithCount =
         getApproverList?.data?.list?.hierarchyList;
 
-      console.log(tempApproverListWithCount[0], "tempApproverListWithCount");
+           if(!tempApproverListWithCount?.length){
+          setAlertMessage('No approver for selected discount, please select another discount')
+          setOpen(true)
+          // clearDiscount()
+          return
+        }
 
-       for(let i=0; i<tempApproverListWithCount.length; i++){
+      console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
+
+       for(let i=0; i<tempApproverListWithCount?.length; i++){
         const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
         tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
         tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
@@ -296,7 +304,7 @@ function ApplyDiscount({
         ) : null}
 
         <div className="col-span-3 flex flex-col">
-          <div className="flex flex-row gap-x-8">
+          <div className="flex flex-row justify-between  gap-x-8">
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             apiSchemaData?.discountInfo?.discountStatus !==
@@ -310,17 +318,8 @@ function ApplyDiscount({
               />
             ) : null}
 
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            tableItemData?.length &&
-            apiSchemaData?.discountInfo?.planId &&
-            apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved ? (
-              <button onClick={clearDiscount} className=" inline-flex items-center mx-2 px-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                  Clear Discount
-              </button>
-            ) : null}
-            <div>
+            
+            <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
               isSelectedDiscretionaryDiscount &&
@@ -339,6 +338,23 @@ function ApplyDiscount({
                     placeholder="Select Approver"
                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                   />
+                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                            <svg
+                              className="ml-2 w-4 h-4"
+                              aria-hidden="true"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M19 9l-7 7-7-7"
+                              ></path>
+                            </svg>
+                          </Combobox.Button>
                   <Combobox.Options className="overflow-y-auto h-80">
                     {discretionaryDiscountApprovers?.map(
                       (item: any, idx: any) => (
@@ -391,8 +407,8 @@ function ApplyDiscount({
                                     )}
                                   >
                                     <div className="text-sm pl-2 pt-2">
-                                      count:{" "}
-                                      <span className="text-sm">
+                                      Request Allowed:{" "}
+                                      <span className="text-md  font-bold ">
                                         {item?.count}
                                       </span>
                                     </div>
@@ -408,8 +424,8 @@ function ApplyDiscount({
                                     )}
                                   >
                                     <div className="text-sm pl-2 pt-2">
-                                      countsRemaining:{" "}
-                                      <span className="text-sm">
+                                      Request Remaining:{" "}
+                                      <span className="text-md font-bold">
                                         {item?.countsRemaining}
                                       </span>
                                     </div>
@@ -434,7 +450,21 @@ function ApplyDiscount({
                 </div>
               ) : null}
             </div>
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+            tableItemData?.length &&
+            apiSchemaData?.discountInfo?.planId &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved ? (
+                <div className="w-42 mt-3 mr-2" >
+
+              <button onClick={clearDiscount} className=" inline-flex   items-center mx-2 px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Clear Discount
+              </button>
+                </div>
+            ) : null}
           </div>
+          
 
           {console.log(
             discretionaryDiscountApprovers,
