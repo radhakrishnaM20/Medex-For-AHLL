@@ -322,9 +322,9 @@ function ApplyDiscount({
             apiSchemaData?.discountInfo?.planId &&
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
-              <p onClick={clearDiscount} className="py-4 cursor-pointer">
-                Clear Discount
-              </p>
+              <button onClick={clearDiscount} className=" inline-flex items-center mx-2 px-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Clear Discount
+              </button>
             ) : null}
             <div>
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
@@ -333,7 +333,7 @@ function ApplyDiscount({
               apiSchemaData?.discountInfo?.discountStatus !==
                 DiscountStatus.approved &&
               !disable ? (
-                <div className="relative rounded-md h-10  border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                <div className="w-48 relative rounded-md h-10  border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                 <Combobox
                   onChange={(item: any) => {
                     getSelectedDiscretionaryDiscountApprover(item);
@@ -342,7 +342,7 @@ function ApplyDiscount({
                 >
                   <Combobox.Input
                     type="text"
-                    placeholder="Facility Manager"
+                    placeholder="Select Approver"
                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                   />
                   <Combobox.Options className="overflow-y-auto h-80">

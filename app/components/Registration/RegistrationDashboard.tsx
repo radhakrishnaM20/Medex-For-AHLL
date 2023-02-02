@@ -2935,7 +2935,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                         <div className="pl-64">
-                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
+                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
                             </div>
                       </div>
                     ) : (newDateSelected ? (
@@ -2999,7 +2999,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                         <div className="pl-64">
-                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                       </div>
                       </>
@@ -3062,7 +3062,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           </div>
                         </div>
                         <div className="pl-64">
-                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                       </div>
                       
