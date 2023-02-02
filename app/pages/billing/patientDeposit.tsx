@@ -1,4 +1,4 @@
-import PatientDeposit from "../../components/Billing/patientDeposit"
+import PatientDeposit from "../../components/Billing/PatientDeposit"
 
 const patientDeposit = () => {
   return (
