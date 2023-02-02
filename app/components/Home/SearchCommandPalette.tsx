@@ -102,7 +102,7 @@ export const SearchCommandPalette = ({
   };
 
   const setPatientJSONData = async (uhid: any) => {
-    setOpen(false);
+    // setOpen(true);
     console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
@@ -112,6 +112,7 @@ export const SearchCommandPalette = ({
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
+        console.log("setNoUserDialog",setNoUserDialog)
       }
     } else {
       console.log("medexUID1111111111111111111111111111", medexUser)
@@ -124,7 +125,7 @@ export const SearchCommandPalette = ({
   };
 
   const close = () => {
- 
+ console.log("close------------",false)
     setShow(false);
   };
 
@@ -143,7 +144,7 @@ export const SearchCommandPalette = ({
 
 
   const addnewpatient = async (e: any) => {
-    // setShow(false);
+     setShow(false);
     setUsersData([]);
     //Router.push(configService.getUsersRegisterAppUrl());
     Router.push({
@@ -160,7 +161,7 @@ export const SearchCommandPalette = ({
 
   console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
-     setShow(false)
+    //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
         console.log("Member Exist", memberExist.data.familyTag);
@@ -170,7 +171,7 @@ export const SearchCommandPalette = ({
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName )+ " " + familyMember?.appUserInfo?.lastName,
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+" "+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
           relation: relation
         }
         familyTag.push(addFamilyMember)
@@ -180,7 +181,7 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails());
         console.log("family tagging", objfamily)
       }else{
         console.log(memberExist.data.familyTag.family, 'memberExist.family')
@@ -189,7 +190,7 @@ export const SearchCommandPalette = ({
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: familyMember?.appUserInfo?.title + " " + familyMember?.appUserInfo?.firstName + " "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName ) + " " + familyMember?.appUserInfo?.lastName,
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+" "+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
           relation: relation
         }
         familyTag.push(addFamilyMember)
@@ -199,11 +200,10 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then((res)=>      displayuserDetails() 
-        )
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
         console.log("family tagging", objfamily)
       }
-      // setOpen(false);
+  
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
     }
@@ -213,7 +213,7 @@ export const SearchCommandPalette = ({
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
       }
-
+      
     }
 
 
@@ -404,12 +404,7 @@ export const SearchCommandPalette = ({
                                         }
                                         <button
                                           type="button"
-                                          onClick={(e) => {
-                                              Router.push({
-                                                pathname: "/Registrations/registrationDashboard",
-                                                query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
-                                              });
-                                          }}
+                                          onClick={addnewpatient}
 
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                         >
