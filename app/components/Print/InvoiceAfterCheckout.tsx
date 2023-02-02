@@ -417,8 +417,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {invoiceData?.referralInfo?.referrerType == "Doctor"
-                    ? invoiceData?.referralInfo?.referrerName
+                  {invoiceData?.referralInfo?.referralType == "Doctor"
+                    ? invoiceData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -514,7 +514,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className="break-all text-s text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">
@@ -646,11 +646,11 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
                   Payments
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-28 sm:pr-20 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 pr-20 border-gray-800">
                   Receipt No
                 </div>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
-                  Mode
+                  Pay Mode
                 </div>
                 <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
                   Amount Paid
@@ -673,7 +673,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                   <div className=" ml-6 w-20 text-s font-serif text-left ">
                     {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
-                  <div className="ml-14 text-s font-serif text-right">
+                  <div className="ml-20 pl-2 text-s font-serif text-right">
                     {data?.paymentAmount / 100
                       ? data?.paymentAmount / 100
                       : "--"}
@@ -703,7 +703,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     </div>
                       )}
                        {ApiData?.payments || invoiceData?.payments  ? (
-                    <div className="text-s    font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
                       ): null}

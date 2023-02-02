@@ -2,7 +2,12 @@ import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import creditNoteService from "../../services/creditNote.service";
-import { dateNew, dateNewr, dateNewc, getOrdersByOrderId } from "../Billing/ReUsableFunctions";
+import {
+  dateNew,
+  dateNewr,
+  dateNewc,
+  getOrdersByOrderId,
+} from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -10,87 +15,83 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
-import {createContext, useContext } from "react";
+import { createContext, useContext } from "react";
 import moment from "moment";
 
-
-const PostBillingDiscountPdf = ({
-    orderID
-}: any) => {
+const PostBillingDiscountPdf = ({ orderID }: any) => {
   const [creditNoteData, setCreditNoteData] = useState<any>();
   const [loading, setLoading] = useState(false);
   const { orderId, authToken }: any = useRouter().query;
   const router = useRouter();
-//   const [crNoteId, setCrNoteId] = useState(creditNoteID);
+  //   const [crNoteId, setCrNoteId] = useState(creditNoteID);
   //const creditNoteId  = router.query?.creditNoteId;
   const exchangeToken = localStorage.getItem("exchangeToken");
-  const orderIDFromLocalStorage = localStorage.getItem("orderIDFromLocalStorage");
+  const orderIDFromLocalStorage = localStorage.getItem(
+    "orderIDFromLocalStorage"
+  );
   const [headerPref, setHeadePref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-   //creditNoteID = router?.query?.orderId
-    // console.log(selectedCreditNoteItemId,localStorage,'creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID');
-   console.log(localStorage, "thislocalstorage")
+  //creditNoteID = router?.query?.orderId
+  // console.log(selectedCreditNoteItemId,localStorage,'creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID');
+  console.log(localStorage, "thislocalstorage");
 
-   console.log(orderID,'order id for post bill print')
+  console.log(orderID, "order id for post bill print");
 
-
-   const getOrdersData=async()=>{
-    let tempLineItems:any=[]
-    const orderData=await getOrdersByOrderId(orderID?orderID:orderIDFromLocalStorage,loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-    tempLineItems=orderData?.order?.lineItems
+  const getOrdersData = async () => {
+    let tempLineItems: any = [];
+    const orderData = await getOrdersByOrderId(
+      orderID ? orderID : orderIDFromLocalStorage,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    tempLineItems = orderData?.order?.lineItems;
 
     const data = creditNoteService
-    .creditnoteByOrderId(
-      orderID?orderID:orderIDFromLocalStorage,
-       authToken
-    )
-    .then((response) => {
-      console.log(response, "response for credit not id asdf");
-      response?.data?.CreditNote?.map((creditNote:any)=>{
-        if( creditNote?.lineItems?.length==tempLineItems?.length){
-          setCreditNoteData(creditNote)
-        }
-       
-      } )
-    })
+      .creditnoteByOrderId(
+        orderID ? orderID : orderIDFromLocalStorage,
+        authToken
+      )
+      .then((response) => {
+        console.log(response, "response for credit not id asdf");
+        response?.data?.CreditNote?.map((creditNote: any) => {
+          if (creditNote?.lineItems?.length == tempLineItems?.length) {
+            setCreditNoteData(creditNote);
+          }
+        });
+      })
 
-    .catch((err) => {
-      console.log(err);
-    });
-  iamService
-    .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-    .then((headerLogoPref: any) => {
-      console.log("headerlogores", headerLogoPref);
-      setHeadePref(headerLogoPref);
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  iamService
-    .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-    .then((footerContentPref: any) => {
-      console.log("footerContentPref", footerContentPref);
-      setFooterContentPref(footerContentPref);
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-   }
+      .catch((err) => {
+        console.log(err);
+      });
+    iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+      .then((headerLogoPref: any) => {
+        console.log("headerlogores", headerLogoPref);
+        setHeadePref(headerLogoPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+    iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+      .then((footerContentPref: any) => {
+        console.log("footerContentPref", footerContentPref);
+        setFooterContentPref(footerContentPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
-  useEffect( () => {
+  useEffect(() => {
+    getOrdersData();
+  }, [orderID ? orderID : orderIDFromLocalStorage]);
 
-
-    getOrdersData()
-  
-  }, [orderID?orderID:orderIDFromLocalStorage]);
-
-  console.log(creditNoteData,"gvgfvgss")
-  console.log(orderID, orderId,"thisorderid")
-
+  console.log(creditNoteData, "gvgfvgss");
+  console.log(orderID, orderId, "thisorderid");
 
   let date, month, year;
 
@@ -176,7 +177,9 @@ const PostBillingDiscountPdf = ({
     if (creditNoteData?.customerInfo?.dobInEpoch) {
       const birthYear =
         // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(creditNoteData?.customerInfo?.dobInEpoch)).getFullYear();
+        new Date(
+          dateNew(creditNoteData?.customerInfo?.dobInEpoch)
+        ).getFullYear();
 
       const birtyMonth = new Date(
         dateNew(creditNoteData?.customerInfo?.dobInEpoch)
@@ -201,11 +204,8 @@ const PostBillingDiscountPdf = ({
   const classNameForPrint = "text-center text-s text font-serif";
   const classNameForDownload = "text-left ml-2 text-s text font-serif";
 
-  
-
   return (
     <>
-
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
@@ -229,12 +229,12 @@ const PostBillingDiscountPdf = ({
           </div>
           <div className="text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-            Post Billing Refund Note
+              Post Billing Refund Note
             </div>
           </div>
         </div>
         <div className="pt-6">
-        <div className="flex justify-between">
+          <div className="flex justify-between">
             <div className="flex gap-8">
               <div className="">
                 <div className="font-semibold text-s font-serif">Name</div>
@@ -288,7 +288,7 @@ const PostBillingDiscountPdf = ({
               <div>
                 <div className="font-semibold text-s font-serif">Bill No.</div>
                 <div className="font-semibold text-s font-serif">
-                Created Date
+                  Created Date
                 </div>
                 <div className="font-semibold text-s font-serif">
                   Referred by
@@ -313,7 +313,9 @@ const PostBillingDiscountPdf = ({
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(creditNoteData?.createdAt)
-                    ? moment.unix(creditNoteData?.createdAt).format(' MMM Do, YYYY, h:mm A')
+                    ? moment
+                        .unix(creditNoteData?.createdAt)
+                        .format(" MMM Do, YYYY, h:mm A")
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
@@ -354,12 +356,12 @@ const PostBillingDiscountPdf = ({
                     Price
                   </th>
                   <th className="pl-5 font-semibold text-s font-serif">
-                  Amount After Discount
+                    Amount After Discount
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {creditNoteData?.lineItems?.map((item: any, index: number) => (                  
+                {creditNoteData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td
                       className={
@@ -413,10 +415,11 @@ const PostBillingDiscountPdf = ({
                           : classNameForDownload
                       }
                     >
-                      {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"}
+                      {item?.totalAfterDiscount
+                        ? Math.round(item?.totalAfterDiscount)
+                        : "--"}
                     </td>
                   </tr>
-                 
                 ))}
               </tbody>
             </table>
@@ -439,16 +442,22 @@ const PostBillingDiscountPdf = ({
               </div>
               <div className="flex mt-2">
                 <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
-                  {creditNoteData?.creditTo?.clientType ? creditNoteData?.creditTo?.clientType : "--"}
+                  {creditNoteData?.creditTo?.clientType
+                    ? creditNoteData?.creditTo?.clientType
+                    : "--"}
                 </div>
                 <div className="ml-2 w-32 font-serif text-s text-start">
-                  {creditNoteData?.creditTo?.name ? creditNoteData?.creditTo?.name : "--"}
+                  {creditNoteData?.creditTo?.name
+                    ? creditNoteData?.creditTo?.name
+                    : "--"}
                 </div>
                 {/* <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
                   {creditNoteData?.creditTo?.refundMode}
                 </div> */}
                 <div className=" text-s font-serif text-right">
-                  {creditNoteData?.totalAmount ? creditNoteData?.totalAmount : "--"}
+                  {creditNoteData?.totalAmount
+                    ? creditNoteData?.totalAmount
+                    : "--"}
                 </div>
               </div>
             </div>
@@ -457,11 +466,11 @@ const PostBillingDiscountPdf = ({
                 <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
-                  Refundable Amount
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Final Amount
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
-                Final Amount
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                  Refundable Amount
                 </div>
               </div>
               <div className="ml-2">
@@ -479,22 +488,25 @@ const PostBillingDiscountPdf = ({
                   item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
 
                   ? */}
-                  <div className="ml-2">
-                  <div className="text-s font-serif text-gray-600 ml-4">
-                    {creditNoteData?.totalAmount ? creditNoteData?.totalAmount : "--"}
-                  </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
-                    {creditNoteData?.creditAmount ? creditNoteData?.creditAmount : "--"}
-                  {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
-                  </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
-                    {creditNoteData?.totalAmount - creditNoteData?.creditAmount}
-                  </div>
+              <div className="ml-2">
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {creditNoteData?.totalAmount
+                    ? creditNoteData?.totalAmount
+                    : "--"}
                 </div>
-              
-            {/* :null
-           ))}    */}
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {creditNoteData?.creditAmount
+                    ? creditNoteData?.creditAmount
+                    : "--"}
+                  {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
+                </div>
+                <div className="text-s font-serif text-gray-600 ml-4">
+                  {creditNoteData?.totalAmount - creditNoteData?.creditAmount}
+                </div>
+              </div>
 
+              {/* :null
+           ))}    */}
             </div>
           </div>
           <div className="flex justify-between mt-10">
@@ -508,7 +520,7 @@ const PostBillingDiscountPdf = ({
             </div>
             <div className="text-s font-serif">
               <span className="font-semibold text-gray-black font-serif text-xs">
-                Authorized Signature 
+                Authorized Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
@@ -519,10 +531,10 @@ const PostBillingDiscountPdf = ({
               </span>
             </div>
             {loading ? (
-            <div className="mb-8 ml-4">
-              <Loader />
-            </div>
-          ) : null}
+              <div className="mb-8 ml-4">
+                <Loader />
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="mt-4 border-t-2 border-gray-800 mt-16">

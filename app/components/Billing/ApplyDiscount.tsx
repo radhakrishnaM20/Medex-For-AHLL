@@ -17,6 +17,7 @@ import MedexCombobox from "../../utilities/combobox";
 import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
 import iamService from "../../services/iam.service";
+import { Combobox } from "@headlessui/react";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 
@@ -32,7 +33,7 @@ function ApplyDiscount({
   setMappedItems,
   disable,
   itemsFromRateCard,
-  setAuthorityApproverForDiscretionary
+  setAuthorityApproverForDiscretionary,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -45,10 +46,11 @@ function ApplyDiscount({
   const [showDocuments, setShowDocuments] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
-  const [isSelectedDiscretionaryDiscount,setIsSelectedDiscretionaryDiscount]=useState(false)
-  const [discretionaryDiscountApprovers,setDiscretionaryDiscountApprovers]=useState([])
-  
-
+  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDiscount] =
+    useState(false);
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
+  const [discountApprover, setDiscountApprover] = useState();
 
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -58,6 +60,7 @@ function ApplyDiscount({
 
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
     setAuthorityApproverForDiscretionary(item)
+    setDiscountApprover(item);
     console.log(item.email,'selected discretionary discount approver')
   }
 
@@ -65,7 +68,12 @@ function ApplyDiscount({
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-    const discountPlans = (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_PLANS))?.preferenceInfo?.plans ?? [];
+    const discountPlans =
+      (
+        await iamService.getPreferenceByPreferenceType(
+          PREFERENCE_TYPES.DISCOUNT_PLANS
+        )
+      )?.preferenceInfo?.plans ?? [];
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
@@ -128,26 +136,39 @@ function ApplyDiscount({
     apiSchemaData.discountInfo = {};
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
-    
-    
-    itemsFromRateCard?.map((rateCardItem)=>{
-      tempTableItemData?.map((tableItems)=>{
-        console.log(tableItems,'all ids getting');
-        console.log(rateCardItem?.sku?.discountPercent  ?
-          (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity - 
-            (rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity * 
-              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice,'calculatin clrearsd');
 
-        if(rateCardItem?.sku?.skuId===tableItems?.itemId  && rateCardItem?.rateCardId===tableItems?.rateCardInfo?.rateCardId){
-          tableItems.discountInfo.discount= rateCardItem?.sku?.discountPercent?rateCardItem?.sku?.discountPercent:0
-          tableItems.discountInfo.discountType=DiscountType.PERCENTAGE
-          tableItems.priceAfterDiscount= rateCardItem?.sku?.discountPercent  ?
-          (rateCardItem?.sku?.skuPrice * tableItems?.quantity - 
-            (rateCardItem?.sku?.skuPrice * tableItems?.quantity * 
-              rateCardItem?.sku?.discountPercent) / 100) : rateCardItem?.sku?.skuPrice
+    itemsFromRateCard?.map((rateCardItem) => {
+      tempTableItemData?.map((tableItems) => {
+        console.log(tableItems, "all ids getting");
+        console.log(
+          rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
+                (rateCardItem?.sku?.skuPrice *
+                  rateCardItem?.sku?.skuQuantity *
+                  rateCardItem?.sku?.discountPercent) /
+                  100
+            : rateCardItem?.sku?.skuPrice,
+          "calculatin clrearsd"
+        );
+
+        if (
+          rateCardItem?.sku?.skuId === tableItems?.itemId &&
+          rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
+        ) {
+          tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.discountPercent
+            : 0;
+          tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
+          tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
+            ? rateCardItem?.sku?.skuPrice * tableItems?.quantity -
+              (rateCardItem?.sku?.skuPrice *
+                tableItems?.quantity *
+                rateCardItem?.sku?.discountPercent) /
+                100
+            : rateCardItem?.sku?.skuPrice;
         }
-      })
-    })
+      });
+    });
 
     itemsFromRateCard?.map((rateCardItem) => {
       tempTableItemData?.map((tableItems) => {
@@ -220,18 +241,25 @@ function ApplyDiscount({
     setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
   };
 
-  const getDiscountPlan=async(item:any)=>{
-    
-    setIsSelectedDiscretionaryDiscount(false)
-      const getPlan = await iamService.getDiscountPlanInfo(item?.planId)
-      console.log(getPlan?.data?.discountPlan      ,'discount info from preference');
-      applyDiscount(getPlan?.data?.discountPlan)
-      if(getPlan?.data?.discountPlan?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
-        setIsSelectedDiscretionaryDiscount(true)
-        const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
-        let tempApproverListWithCount=getApproverList?.data?.list?.hierarchyList
+  const getDiscountPlan = async (item: any) => {
+    setIsSelectedDiscretionaryDiscount(false);
+    const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
+    console.log(getPlan?.data?.discountPlan, "discount info from preference");
+    applyDiscount(getPlan?.data?.discountPlan);
+    if (
+      getPlan?.data?.discountPlan?.planCategory ==
+      DiscountApplyingAs.DiscretionaryDiscount
+    ) {
+      setIsSelectedDiscretionaryDiscount(true);
+      const getApproverList = await iamService.getApprovalAuthorityList(
+        apiSchemaData?.facilityInfo?.facilityId,
+        ApprovalType.DISCRETIONARY_DISCOUNT
+      );
+      console.log(getApproverList,'getApproverList')
+      let tempApproverListWithCount =
+        getApproverList?.data?.list?.hierarchyList;
 
-        console.log(tempApproverListWithCount[0],'tempApproverListWithCount')
+      console.log(tempApproverListWithCount[0], "tempApproverListWithCount");
 
        for(let i=0; i<tempApproverListWithCount.length; i++){
         const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
@@ -241,14 +269,14 @@ function ApplyDiscount({
         console.log(getCount,'count for approver')
        }
 
-        console.log(tempApproverListWithCount,'approval list')
-        // const getApprovarInfo=await ordersService.isApproverAllowedToApprove('orders_approval',getApproverList?.data?.list?.hierarchyList[0].email,getApproverList?.data?.list?.hierarchyList[0].count)
-        // console.log(getApprovarInfo,"getApprovarInfo")
-        setDiscretionaryDiscountApprovers(tempApproverListWithCount)
-      }
+    
 
-  }
-
+      console.log(tempApproverListWithCount, "approval list");
+      // const getApprovarInfo=await ordersService.isApproverAllowedToApprove('orders_approval',getApproverList?.data?.list?.hierarchyList[0].email,getApproverList?.data?.list?.hierarchyList[0].count)
+      // console.log(getApprovarInfo,"getApprovarInfo")
+      setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+    }
+  };
 
   console.log(discountInfo, "employe documents");
 
@@ -266,7 +294,6 @@ function ApplyDiscount({
             </h3>
           </div>
         ) : null}
-
 
         <div className="col-span-3 flex flex-col">
           <div className="flex flex-row gap-x-8">
@@ -289,30 +316,130 @@ function ApplyDiscount({
             apiSchemaData?.discountInfo?.planId &&
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
-              <p onClick={clearDiscount} className="py-4 cursor-pointer">
-                Clear Discount
-              </p>
+              <button onClick={clearDiscount} className=" inline-flex items-center mx-2 px-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Clear Discount
+              </button>
             ) : null}
             <div>
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+              {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW) &&
               isSelectedDiscretionaryDiscount &&
-            apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved && 
-            !disable ? (
-              <MedexCombobox
-                array={discretionaryDiscountApprovers}
-                // idKey="email"
-                nameKey="name"
-                onSelect={getSelectedDiscretionaryDiscountApprover}
-              />
-            ) : null}
+              apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved &&
+              !disable ? (
+                <div className="w-auto relative rounded-md h-10  border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                <Combobox
+                  onChange={(item: any) => {
+                    getSelectedDiscretionaryDiscountApprover(item);
+                  }}
+                  value={discountApprover?.name}
+                >
+                  <Combobox.Input
+                    type="text"
+                    placeholder="Select Approver"
+                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                  />
+                  <Combobox.Options className="overflow-y-auto h-80">
+                    {discretionaryDiscountApprovers?.map(
+                      (item: any, idx: any) => (
+                        <Combobox.Option
+                          key={idx}
+                          value={item}
+                          disabled={!item?.isCapableToApprove}
+                          className={
+                            (({ active }) =>
+                              classNames(
+                                "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                active
+                                  ? "bg-indigo-600 text-white"
+                                  : "text-gray-900"
+                              ),
+                            classNames(
+                              "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                              !item?.isCapableToApprove
+                                ? "bg-gray-200 text-gray-700"
+                                : "text-gray-900 hover:bg-indigo-600 hover:text-white"
+                            ))
+                          }
+                        >
+                          {({ active, selected }) => (
+                            <>
+                              <li>
+                                <div className="flex overflow-x-auto">
+                                  <span
+                                    className={classNames(
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    {console.log(item,'mappppp')}
+                                    <div className="text-sm pl-2 pt-2">
+                                      {item?.role}:{" "}
+                                      <span className="text-sm">
+                                        {item?.name}
+                                      </span>
+                                    </div>
+                                  </span>
+                                </div>
+                              </li>
+                              <li>
+                                <div className="flex overflow-x-auto ">
+                                  <span
+                                    className={classNames(
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    <div className="text-sm pl-2 pt-2">
+                                      count:{" "}
+                                      <span className="text-sm">
+                                        {item?.count}
+                                      </span>
+                                    </div>
+                                  </span>
+                                </div>
+                              </li>
+                              <li>
+                                <div className="flex overflow-x-auto ">
+                                  <span
+                                    className={classNames(
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    <div className="text-sm pl-2 pt-2">
+                                      countsRemaining:{" "}
+                                      <span className="text-sm">
+                                        {item?.countsRemaining}
+                                      </span>
+                                    </div>
+                                  </span>
+                                </div>
+                              </li>
+                              {selected && (
+                                <span
+                                  className={classNames(
+                                    "absolute inset-y-0 right-0 flex items-center pr-4",
+                                    active ? "text-white" : "text-indigo-600"
+                                  )}
+                                ></span>
+                              )}
+                            </>
+                          )}
+                        </Combobox.Option>
+                      )
+                    )}
+                  </Combobox.Options>
+                </Combobox>
+                </div>
+              ) : null}
             </div>
           </div>
 
-          {console.log(discretionaryDiscountApprovers,'discretionaryDiscountApprovers')}
-          
-
+          {console.log(
+            discretionaryDiscountApprovers,
+            "discretionaryDiscountApprovers"
+          )}
 
           {discountInfo?.planName ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">
