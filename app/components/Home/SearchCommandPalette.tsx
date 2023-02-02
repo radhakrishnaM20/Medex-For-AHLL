@@ -153,6 +153,16 @@ export const SearchCommandPalette = ({
     });
   };
 
+  const addnewmember = async (e: any) => {
+    setShow(false);
+   setUsersData([]);
+   //Router.push(configService.getUsersRegisterAppUrl());
+   Router.push({
+    pathname: "/Registrations/registrationDashboard",
+    query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
+  });
+ };
+
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
     console.log("rrrrrrrrrrrrr", e.target.value)
@@ -404,7 +414,7 @@ export const SearchCommandPalette = ({
                                         }
                                         <button
                                           type="button"
-                                          onClick={addnewpatient}
+                                          onClick={addnewmember,addnewpatient}
 
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                         >

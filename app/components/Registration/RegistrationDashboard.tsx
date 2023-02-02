@@ -303,15 +303,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
-    const patient = await usersService.getMedexUser(router?.query?.medexUID);
-    parentMedexID = patient?.medexUID;
-    console.log("parent medexID", parentMedexID)
-    console.log("patiemt Details", patient)
-    const memberExist = iamService.getFamilyTags(medexUID);
-    console.log("Member Exist", memberExist);
+   
 
-    if (patient?.medexUID != medexUID) {
-      const memberExist = await iamService.getFamilyTags(patient?.medexUID);
+    let smsSchema: any = {
+      userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
+      phone: schemaPassing?.appUserInfo?.mobileNumber,
+      templateId: "ahll_patient_registration",
+      templateData: {
+        patientName:
+          schemaPassing?.appUserInfo?.firstName +
+          " " +
+          schemaPassing?.appUserInfo?.lastName,
+        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      },
+    };
+
+    communicationService.sendSMS(smsSchema);
+    setMedexUID(medexUID);
+    settingRoutesAfterRegistration(medexUID);
+   
+    if (router?.query?.medexUID) {
+      const patient = await usersService.getMedexUser(router?.query?.medexUID);
+      const memberExist = await iamService.getFamilyTags(router?.query?.medexUID);
+      if(patient.medexUID != medexUID)
+      {
       console.log("Member Exist", memberExist.data.familyTag);
       if (memberExist?.data?.familyTag === null) {
         console.log(memberExist?.data?.familyTag?.family, 'memberExist.family')
@@ -351,33 +366,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
       }
-
-    }
-    else {
-
-      // setTitleDatavalue("You cannot map primary user to secondary user")
-
+    }else {
       setAlertMessage("You cannot tag yourself")
       setAlertMessageStatus(true);
-
     }
-
-    let smsSchema: any = {
-      userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
-      phone: schemaPassing?.appUserInfo?.mobileNumber,
-      templateId: "ahll_patient_registration",
-      templateData: {
-        patientName:
-          schemaPassing?.appUserInfo?.firstName +
-          " " +
-          schemaPassing?.appUserInfo?.lastName,
-        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      },
-    };
-
-    communicationService.sendSMS(smsSchema);
-    setMedexUID(medexUID);
-    settingRoutesAfterRegistration(medexUID);
+    }
+    
   };
 
   const cancelButtonFun = () => {

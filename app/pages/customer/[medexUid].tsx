@@ -843,7 +843,7 @@ export default function MedexUid() {
                       <button
                         type="button"
                         onClick={SearchModalViewHandler}
-                        onDoubleClick={close}
+                        // onDoubleClick={close}
                         className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                       >
 
