@@ -35,8 +35,8 @@ function classNames(...classes: (string | boolean)[]) {
 
 
 
-const AddItem = ({ patientDetails, searchItemFrom,
-    setPreferedTime,
+const AddItem = ({ patientDetails,searchItemFrom,
+    setPreferedTime,  
     onItemSelected }: any) => {
     // const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
@@ -54,7 +54,6 @@ const AddItem = ({ patientDetails, searchItemFrom,
     const [searchKey, setSearchKey] = useState("");
     const [loading, setLoading] = useState(false);
     // const [ onItemSelected, setOnItemSelected] = useState("")
-    const [alertMessage, setAlertMessage] = useState("");
 
 
     const facilitiesList = async () => {
@@ -64,86 +63,63 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
     }
 
-  
+    // useEffect(() => {
+    //     setFilterData([]);
+    //   }, [searchKey]);
+    //   console.log(filterData, "sub filter data");
 
     const searchItems = async (e: any) => {
         setFilterData([]);
-        if (e.length) {
-            const usingFuse = new Fuse(filterData, {
-                keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-                includeScore: false,
-            });
-            const result: any = await usingFuse
-                .search(e)
-                .map((search) => search.item);
-
-            setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
-            console.log(result, "result from fuse");
-        } else {
-            setFilterData(skuData);
-        }
-        setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
-
-    };
-   
-    useEffect(() => {
-        setFilterData([]);
-      }, [searchKey]);
-      console.log(filterData, "sub filter data");
-
-      
-    const addItemToItemList = async (items: any) => {
-        console.log("items", items)
-
-        onItemSelected(items)
-        setFilterData([])
-    }
-
-    const searchTextSubject = new Subject<string>();
-    searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
-        if (text.length > 0) {
-            if (searchItemFrom === SearchItemFrom.SKU) {
-                skuList(text);
-                console.log("getting called skus");
-            } else {
-                searchItems(text);
-            }
-        }
-    });
-
-    const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
-        console.log("getting called ", e, skuName);
-        setLoading(true);
-        e.preventDefault();
-        setFilterData([]);
-        skuName?.length >= 3 ?
-            await searchTextSubject.next(skuName) : null;
-        setLoading(false);
-    }
-
-    const fetchMore = () => {
-        setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
-
-        setTimeout(() => {
-            setSkuData(
-                filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
-            )
-        }, 100);
-
-        setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
-
-        console.log(lastId, tempId?.tempIndex, "arrow");
-    };
-
-    const saerchingSkuFromSearchBar = (e: any) => {
-        if (e.target.value) {
-            callingRateCardsAndSkuList(e, searchKey)
-        }
-        console.log(e.target.value, e.target.value.length, "e.target.value")
-        setSearchKey(e.target.value)
-    }
-
+          if (searchKey.length) {
+            
+            // const tempItems = filterData.map((item: any) => {
+            //   if (item?.skus == sku) {
+            //     return item;
+            //   }
+            // });
+        //     const usingFuse = new Fuse(filterData, {
+        //       keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+        //       includeScore: false,
+        //     });
+        //     const result: any = usingFuse.search(e).map((search) => search.item);
     
+        //     setFilterData(result);
+        //     return;
+        //   }
+    
+        
+    
+          const usingFuse = new Fuse(filterData, {
+            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            includeScore: false,
+          });
+          const result: any = await usingFuse
+            .search(e)
+            .map((search) => search.item);
+    
+          setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
+          console.log(result, "result from fuse");
+        } else {
+          setFilterData(filterData);
+        }
+           
+      };
+    // const searchItems = async (e: any) => {
+    //     const usingFuse = new Fuse(filterData, {
+    //         keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+    //         includeScore: false,
+    //     });
+    //     console.log("usingFuse", usingFuse)
+    //     const result: any = usingFuse.search(e).map((search) => search.item);
+    //     console.log("result", result)
+    //     setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
+    //     return;
+    // };
+
+
+ 
+
+
     const faciitySearch = (e: any) => {
         const usingFuse = new Fuse(filterFacilities, {
             keys: ["facilityName"],
@@ -217,14 +193,14 @@ const AddItem = ({ patientDetails, searchItemFrom,
     }, [])
 
     useEffect(() => {
-
-        gettingRateCardList();
-
+       
+            gettingRateCardList();
+        
     }, []);
 
     const allSkusFromRateCards = async (getRateCardIds: any) => {
         const collectRateCardId: any = [];
-        console.log("allSKUSFromRateCards", getRateCardIds)
+        console.log("allSKUSFromRateCards",getRateCardIds)
         getRateCardIds?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
@@ -275,30 +251,72 @@ const AddItem = ({ patientDetails, searchItemFrom,
     };
 
 
-   
+    const fetchMore = () => {
+        setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
+        setTimeout(() => {
+            setSkuData(
+                filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+            )
+        }, 300);
 
+        setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
 
-
-    const skuList = async (e: any) => {
-        setFilterData([]);
-        const list = await skuservice.skuDataByTextOrCode(e);
-        console.log(list?.data?.skus, "data from text in console");
-        //   setFilterData(list?.data?.skus);
-        setSkuData([...filterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
-        console.log("filterdataaaaaaaaaaaaaaaaaaa", skuData)
-        //   setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
-
-
+        console.log(lastId, tempId?.tempIndex, "arrow");
     };
 
   
 
+    const addItemToItemList = async (items: any) => {
+        console.log("infinitescroll",items)
+        onItemSelected(items);
+    }
 
+   // }
+
+    const skuList = async (e: any) => {
+        setFilterData([]);
+          const list = await skuservice.skuDataByTextOrCode(e);
+          console.log(list?.data?.skus, "data from text in console");
+        //   setFilterData(list?.data?.skus);
+          setSkuData([...filterData,...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
+          console.log("filterdataaaaaaaaaaaaaaaaaaa",skuData)
+        //   setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+        
+    
+      };
+
+    const searchTextSubject = new Subject<string>();
+    searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+        if (text.length > 0) {
+            if (searchItemFrom === SearchItemFrom.SKU) {
+                  skuList(text);
+                console.log("getting called skus");
+            } else {
+                searchItems(text);
+            }
+        }
+    });
+
+
+    const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
+        console.log("getting called ", e, skuName);
+        setLoading(true);
+        e.preventDefault();
+        setFilterData([]);
+        skuName?.length >= 3 ?
+          await searchTextSubject.next(skuName) : null;
+        setLoading(false);
+    }
    
 
-
-   
+    const saerchingSkuFromSearchBar = (e: any) => {
+        if (e.target.value) {
+          callingRateCardsAndSkuList(e, searchKey)
+        }
+        console.log(e.target.value, e.target.value.length, "e.target.value")
+        setSearchKey(e.target.value)
+      }
 
     return (
         <>
@@ -393,7 +411,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
                                         </p> : null}
                                         loader={
                                             <h4 className="text-black bg-slate-50">
-                                                {skuData?.length <= filterData?.length ? <p style={{ textAlign: "center" }}>
+                                                {skuData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
                                                     <b>Yay! You have seen it all</b>
                                                 </p> : <p className="color: #9b2c2c;">Loading... more</p>}
                                             </h4>
@@ -410,10 +428,13 @@ const AddItem = ({ patientDetails, searchItemFrom,
                                                         className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
                                                     >
 
-                                                        <td className="pb-2 ml-4 tracking-wide pl-4 " key={user?.sku?.skuId}>
-                                                            <div key={user?.sku?.skuId}>
+                                                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                                                            <div>
                                                                 <p>
                                                                     {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                                                                </p>
+                                                                <p>
+                                                                    {user?.rateCardName ? user?.rateCardName : null}
                                                                 </p>
                                                             </div>
                                                         </td>
@@ -427,7 +448,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
                         }
                     </div>
                     : ""}
-
+                    
                 {facility ?
                     <div className='p2 mt-4 ml-48'>
 

@@ -18,7 +18,6 @@ import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import ordersService from "../../services/orders.service";
 
 function ApplyDiscount({
   discountInfo,
@@ -229,22 +228,8 @@ function ApplyDiscount({
       if(getPlan?.data?.discountPlan?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
         setIsSelectedDiscretionaryDiscount(true)
         const getApproverList=await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId,ApprovalType.DISCRETIONARY_DISCOUNT)
-        let tempApproverListWithCount=getApproverList?.data?.list?.hierarchyList
-
-        console.log(tempApproverListWithCount[0],'tempApproverListWithCount')
-
-       for(let i=0; i<tempApproverListWithCount.length; i++){
-        const getCount=  await ordersService.isApproverAllowedToApprove('orders_approval',tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
-        tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
-        tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
-        tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove
-        console.log(getCount,'count for approver')
-       }
-
-        console.log(tempApproverListWithCount,'approval list')
-        // const getApprovarInfo=await ordersService.isApproverAllowedToApprove('orders_approval',getApproverList?.data?.list?.hierarchyList[0].email,getApproverList?.data?.list?.hierarchyList[0].count)
-        // console.log(getApprovarInfo,"getApprovarInfo")
-        setDiscretionaryDiscountApprovers(tempApproverListWithCount)
+        console.log(getApproverList?.data?.list?.hierarchyList,'approval list')
+        setDiscretionaryDiscountApprovers(getApproverList?.data?.list?.hierarchyList)
       }
 
   }
@@ -266,7 +251,6 @@ function ApplyDiscount({
             </h3>
           </div>
         ) : null}
-
 
         <div className="col-span-3 flex flex-col">
           <div className="flex flex-row gap-x-8">
@@ -309,10 +293,6 @@ function ApplyDiscount({
             ) : null}
             </div>
           </div>
-
-          {console.log(discretionaryDiscountApprovers,'discretionaryDiscountApprovers')}
-          
-
 
           {discountInfo?.planName ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">

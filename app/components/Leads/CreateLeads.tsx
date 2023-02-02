@@ -52,14 +52,33 @@ const CreateLeads = () => {
           ? tableItemData.map((res: any, idx: any) => {
             compareId = res?.itemId;
             if (
-              res?.itemId === items?.skuId 
+              res?.itemId === items?.skuId &&
+              res?.rateCardInfo?.rateCardId === items?.rateCardId 
             ) {
               itemStatus = true;
               setAlertMessageStatus(true);
                setAlertMessage("Are you sure want to Add Another Item");
-             
-            }  
-            
+              setQtyAlert(true);
+              setQuantity(res);
+            } else if (
+              res?.itemId === items?.skuId &&
+              apiSchemaData?.orderType !== MedexOrderType.LEADS
+            ) {
+              itemStatus = true;
+              setAlertMessageStatus(true);
+              setAlertMessage("Are you sure want to Add Another Item");
+              setQtyAlert(true);
+              setQuantity(res);
+            } else if (
+              res?.itemId === items?.skuId &&
+              apiSchemaData?.orderType === MedexOrderType.CUSTOM
+            ) {
+              itemStatus = true;
+              setAlertMessageStatus(true);
+              setAlertMessage("Are you sure want to Add Another Item");
+              setQtyAlert(true);
+              setQuantity(res);
+            }
           })
           : null;
     
@@ -230,9 +249,6 @@ const CreateLeads = () => {
             if(!patientDetails.preferedTime){
                 patientDetails.preferedTime = moment().unix()
             }
-            patientDetails.lineItems = tableItemData
-            
-            console.log(patientDetails,`patientDetails12`)
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -280,10 +296,8 @@ const CreateLeads = () => {
             skuType: items?.sku?.skuType,
         }
         tableItemData.push(lineItemsSchema)
-        // setTableItemData([...tableItemData]);
+        setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
-        setTableItemData(apiSchemaData.lineItems)
-        console.log("apischemadata",apiSchemaData)
     }
 
     useEffect(() => {
@@ -325,11 +339,8 @@ const CreateLeads = () => {
                 selectedItem={selectedItem}  
                 searchItemFrom={SearchItemFrom.SKU}
                 setPreferedTime={setPreferedTime} onItemSelected={onItemSelected}/>
-                <ItemsList
-                ApiData={apiSchemaData}
-                setApiSchemaData={setApiSchemaData}  
-                setTableItemData={setTableItemData}
-                tableItemData={tableItemData} />
+                <ItemsList  setTableItemData={setTableItemData}
+            tableItemData={tableItemData} />
                 {/* {tableItemData.length>0 ? 
                 <LeadTotal tableItemData={tableItemData}/>
                 :null} */}

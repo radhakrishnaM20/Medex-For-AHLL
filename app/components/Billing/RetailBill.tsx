@@ -2398,8 +2398,6 @@ const RetailBill = () => {
     setTableItemData([...tableItemData]);
     console.log(tableItemData, `tableItemDatatableItemData`);
     console.log( parameters, attachmentInfo, items,"items23456");
-    setParameters([]);
-    setAttachementInfo([]);
     return tableItemData;
   };
 
