@@ -28,6 +28,8 @@ import SearchCommandPalette from "../../components/Home/SearchCommandPalette"
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import Wallet from "../../components/wallet/wallet";
+
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -202,6 +204,7 @@ export default function MedexUid() {
     });
   };
 
+ 
   useEffect(() => {
     displayuserDetails();
     getScopesFromPreference();
@@ -554,6 +557,14 @@ export default function MedexUid() {
     setFamilyTag(true)
   }
 
+  const addDepositHandler = () => {
+    Router.push({
+      pathname: "/billing/patientDeposit",
+      query: { medexUID: medexUID },
+    });
+  }
+
+
   return (
     <div className="h-screen">
       <div className="bg-background h-full w-full">
@@ -899,7 +910,8 @@ export default function MedexUid() {
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
-            <div className="grid grid-cols-3 gap-2 lg:ml-24">
+
+            <div className="grid grid-cols-4 gap-2 lg:ml-4">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
                 : preferenceButtons
@@ -930,6 +942,11 @@ export default function MedexUid() {
                         </button> : null
                   ))
                   : null}
+
+              <button
+              className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 P-2 px-1 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              onClick = {() => addDepositHandler()}
+              > Add Deposit </button>
             </div>
           </div>
 
