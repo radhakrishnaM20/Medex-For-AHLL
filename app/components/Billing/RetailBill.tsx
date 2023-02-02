@@ -218,7 +218,6 @@ const RetailBill = () => {
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
         apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
 
-
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
@@ -700,6 +699,10 @@ const RetailBill = () => {
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status==MedexOrderStatus.NEW || apiSchemaData.status==MedexOrderStatus.OPEN )){
+      apiSchemaData.customerToPay=apiSchemaData.totalAfterDiscount
+    }
+
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     setApiSchemaData(apiSchemaData);
 
@@ -904,8 +907,7 @@ const RetailBill = () => {
     </body>
     
     </html>`;
-    let tempApiSchemaData = { ...apiSchemaData }
-    console.log(tempApiSchemaData?.totalAfterDiscount, tempApiSchemaData, 'api data in email passing')
+    console.log(apiSchemaData,'api schema data while sending mail')
     const data: any = {
       customerName: apiSchemaData?.customerInfo?.fullName,
       // customerAge: apiSchemaData?.customerInfo?.age
@@ -936,7 +938,7 @@ const RetailBill = () => {
         discount: apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}%` :
           `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
 
-        totalAmount: apiSchemaData?.totalAmount,
+        totalAmount: apiSchemaData?.totalAmount > 0 ? apiSchemaData?.totalAmount : totalAmountForEmail,
         afterDiscountAmount: Math.round(totalAfterDiscountForEmail),
         amountPaid: Math.round(apiSchemaData?.totalPaidAmount),
         discountInfo: {
@@ -1085,6 +1087,11 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     console.log(apiSchemaData, "api data in create order");
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status==MedexOrderStatus.NEW || apiSchemaData.status==MedexOrderStatus.OPEN )){
+      apiSchemaData.customerToPay=apiSchemaData.totalAfterDiscount
+    }
+    console.log(apiSchemaData,'api schema data in update order')
+    setApiSchemaData(apiSchemaData)
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
@@ -1733,7 +1740,8 @@ const RetailBill = () => {
       setTableItemData(tempTableItemData)
       setApiSchemaData({ ...tempApiSchemaData })
       console.log(tempApiSchemaData, 'temp api schema data')
-    } else {
+    } 
+    // else {
       if (isAvailableDiscountItems === false) {
         setAlertMessageForDisocunt(
           "None of the items is applicable for discounts"
@@ -1852,7 +1860,7 @@ const RetailBill = () => {
 
       setApiSchemaData(apiSchemaData);
     }
-  };
+  // };
 
 
 

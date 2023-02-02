@@ -1262,10 +1262,13 @@ const BillActionCenter = ({
 
   const goToApprove = async () => {
     console.log(authorityApproverForDiscretionary,'authorityApproverForDiscretionary')
-    if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && !authorityApproverForDiscretionary.email ){
-      setAlertMessage('Please select the approver for discount')
-      setAlertMessageStatus(true)
-      return
+    if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount  ){
+      ApiData.customerToPay=ApiData.totalAfterDiscount
+      if( !authorityApproverForDiscretionary.email){
+        setAlertMessage('Please select the approver for discount')
+        setAlertMessageStatus(true)
+        return
+      }
     }
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
