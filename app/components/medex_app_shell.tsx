@@ -265,6 +265,7 @@ function MedeXAppShell({
        
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
+        console.log("lead count",leadsReponse?.data?.leads?.length)
       })
       .catch((err) => {
         NProgress.done();
