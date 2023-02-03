@@ -2425,12 +2425,13 @@ const RetailBill = () => {
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
       console.log('coming in if of calling approval lsit')
+      const tempAuthorityApprover={email:authorityApproverForDiscretionary}
       console.log(authorityApproverForDiscretionary, 'authorityApproverForDiscretionary')
       await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCRETIONARY_DISCOUNT)
         .then((res) => {
           console.log(res, "get approver details for order cancellation2")
           res.data.list.hierarchyList[0].status=ApprovalStatus.PENDING
-          createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
+          createApprovalLog(orderId, res?.data?.list, tempAuthorityApprover)
         })
 
     } else {

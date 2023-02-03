@@ -117,7 +117,7 @@ const BillTotal = ({
       );
     }
 
-    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) ){
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
       if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
         // alert('percentage')
         localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
