@@ -97,7 +97,19 @@ class IAM {
         facilityId, approvalType
       }
     })
-
+  }
+  async postFamilyTags(data:any){
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.family}`,
+      data
+    })
+  }
+  async getFamilyTags(medexUID:string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getFamilyMember}/${medexUID}`
+    })
   }
 
 }

@@ -469,7 +469,7 @@ const BillActionCenter = ({
       },
     };
 
-    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
         data.baseUrlRoute = "approvalEmail.html"
       } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
         data.baseUrlRoute = "approvalEmailDemo.html"
