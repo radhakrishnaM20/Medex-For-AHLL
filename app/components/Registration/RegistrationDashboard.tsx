@@ -303,6 +303,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
+    if(router?.query?.medexUID)
+    {
+
+    
     const patient = await usersService.getMedexUser(router?.query?.medexUID);
     parentMedexID = patient?.medexUID;
     console.log("parent medexID", parentMedexID)
@@ -319,14 +323,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
-          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
           relation: router?.query?.relation
         }
         familyTag.push(addFamilyMember)
         let familySchema = {
           medexUID: patient?.medexUID,
           appUserDisplayId: patient?.appUserDisplayId,
-          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
@@ -337,23 +341,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
-          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
           relation: router?.query?.relation
         }
         familyTag.push(addFamilyMember)
         let familySchema = {
           medexUID: patient?.medexUID,
           appUserDisplayId: patient?.appUserDisplayId,
-          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
           family: familyTag
         }
         console.log("family tagging-1", familySchema)
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
       }
-
-    }
-    else {
+    }else {
 
       // setTitleDatavalue("You cannot map primary user to secondary user")
 
@@ -361,6 +363,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
       setAlertMessageStatus(true);
 
     }
+    }
+    
 
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
