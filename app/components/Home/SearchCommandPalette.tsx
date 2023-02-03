@@ -153,16 +153,6 @@ export const SearchCommandPalette = ({
     });
   };
 
-//   const addnewmember = async (e: any) => {
-//     setShow(false);
-//    setUsersData([]);
-//    //Router.push(configService.getUsersRegisterAppUrl());
-//    Router.push({
-//     pathname: "/Registrations/registrationDashboard",
-//     query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
-//   });
-//  };
-
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
     console.log("rrrrrrrrrrrrr", e.target.value)
