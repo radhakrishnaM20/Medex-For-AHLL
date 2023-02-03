@@ -57,7 +57,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           yearAge--;
         }
       }
-    let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
+    let age = `${yearAge} Yrs ${monthAge==-1 ? 11 : monthAge} Mths ${dateAge} Days`;
     return age;
 
     }

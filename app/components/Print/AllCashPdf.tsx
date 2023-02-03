@@ -239,7 +239,6 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
-            {/* {invoiceData?.lineItems?.map((item: any, index: number) => ( */}
             <>
               <div className="flex gap-8">
                 <div className="">
@@ -385,8 +384,8 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                   </div> */}
                   <div className="text-s font-serif">
                     {" "}
-                    {cashPdfData?.referralInfo?.referrerType == "Doctor"
-                      ? cashPdfData?.referralInfo?.referrerName
+                    {cashPdfData?.referralInfo?.referralType == "Doctor"
+                      ? cashPdfData?.referralInfo?.referralName
                       : "--"}
                   </div>
                   <div className="text-s font-serif">

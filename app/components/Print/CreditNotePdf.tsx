@@ -2,7 +2,12 @@ import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import creditNoteService from "../../services/creditNote.service";
-import { dateNew, dateNewr, dateNewc, getOrdersByOrderId } from "../Billing/ReUsableFunctions";
+import {
+  dateNew,
+  dateNewr,
+  dateNewc,
+  getOrdersByOrderId,
+} from "../Billing/ReUsableFunctions";
 import { saveAs } from "file-saver";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -238,7 +243,7 @@ const CreditNotePdf = ({
   };
 
   const classNameForPrint = "text-center text-s text font-serif";
-  const classNameForDownload = "text-left ml-2 text-s text font-serif";
+  const classNameForDownload = "text-center pr-10 text-s text font-serif";
 
   return (
     <>
@@ -263,15 +268,19 @@ const CreditNotePdf = ({
               />
             </div>
           </div>
-          {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  ? <div className="text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
-              Credit Note
+          {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+            <div className="text-center ml-8">
+              <div className="font-black text-2xl pt-8 font-serif">
+                Credit Note
+              </div>
             </div>
-          </div> : <div className="text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
-              Refund Note
+          ) : (
+            <div className="text-center ml-8">
+              <div className="font-black text-2xl pt-8 font-serif">
+                Refund Note
+              </div>
             </div>
-          </div>}
+          )}
         </div>
         <div className="pt-6">
           <div className="flex justify-between">
@@ -467,40 +476,42 @@ const CreditNotePdf = ({
             </table>
           </div>
           <div className="flex justify-between mt-6">
-            <div>
-              <div className="flex">
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+            <table>
+              <thead className="flex">
+                <tr>
+                <th className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-20 border-gray-800">
                   Client Type
-                </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                </th>
+                <th className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-28  border-gray-800">
                   Name
-                </div>
-                {/* <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
-                  Refund Mode
-                </div> */}
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                </th>
+                <th className=" border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-10 border-gray-800">
                   Amount
-                </div>
-              </div>
-              <div className="flex mt-2">
-                <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
+                </th>
+                </tr>
+              </thead>
+              <tbody className="flex mt-2">
+                <tr>
+                <td className="pl-2 lg:w-36 sm:w-24 font-serif text-s text-start">
                   {creditNote?.creditTo?.clientType
                     ? creditNote?.creditTo?.clientType
                     : "--"}
-                </div>
-                <div className="ml-2 w-32 font-serif text-s text-start">
+                </td>
+                </tr>
+                <tr>
+                <td className="mr-8 w-32 font-serif text-s text-start">
                   {creditNote?.creditTo?.name
                     ? creditNote?.creditTo?.name
                     : "--"}
-                </div>
-                {/* <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
-                  {creditNote?.creditTo?.refundMode}
-                </div> */}
-                <div className=" text-s font-serif text-right">
+                </td>
+                </tr>
+                <tr>
+                <td className="ml-8 text-s font-serif ">
                   {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
-                </div>
-              </div>
-            </div>
+                </td>
+                </tr>
+              </tbody>
+            </table>
             <div className="flex mt-6">
               <div className="">
                 <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
