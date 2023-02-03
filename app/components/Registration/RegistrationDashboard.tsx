@@ -3003,6 +3003,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     getAge(e.target.value),
+                                    setIsDateAuthentic(true)
                                       setGeneralDetails({
                                         ...generalDetails,
                                         dob: e.target.value,
