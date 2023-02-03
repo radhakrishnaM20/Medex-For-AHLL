@@ -403,18 +403,12 @@ export const SearchCommandPalette = ({
                                                   <option key={index} value={relation}>{relation}</option>
                                                 ))
                                               }
-                                              {/* <option value="Father">Father</option>
-                                        <option value="Mother">Mother</option>
-                                        <option value="Brother">Brother</option>
-                                        <option value="Son">Son</option>
-                                        <option value="Daughter">Daughter</option>
-                                        <option value="Sister">Sister</option>
-                                        <option value="Spouse">Spouse</option> */}
                                             </select> : null
                                         }
+                                        { familyTag ? 
                                         <button
                                           type="button"
-                                          onClick={(e) => {
+                                           onClick={(e) => {
                                             addnewpatient,
                                               Router.push({
                                                 pathname: "/Registrations/registrationDashboard",
@@ -439,7 +433,30 @@ export const SearchCommandPalette = ({
                                             ></path>
                                           </svg>
                                           Register New Customer
-                                        </button>
+                                        </button>:
+                                        <button
+                                        type="button"
+                                         onClick={addnewpatient}
+
+                                        className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                      >
+                                        <svg
+                                          className="-ml-1 mr-2 h-5 w-5"
+                                          x-description="Heroicon name: solid/plus"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          viewBox="0 0 20 20"
+                                          fill="currentColor"
+                                          aria-hidden="true"
+                                        >
+                                          <path
+                                            fillRule="evenodd"
+                                            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                            clipRule="evenodd"
+                                          ></path>
+                                        </svg>
+                                        Register New Customer
+                                      </button>
+                                        }
                                       </div>
                                     </div>
                                   </div>

@@ -334,14 +334,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
-          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
           relation: router?.query?.relation
         }
         familyTag.push(addFamilyMember)
         let familySchema = {
           medexUID: patient?.medexUID,
           appUserDisplayId: patient?.appUserDisplayId,
-          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
@@ -352,14 +352,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         const addFamilyMember = {
           medexUID: medexUID,
           appUserDisplayId: schemaPassing?.appUserDisplayId,
-          fullName: schemaPassing?.appUserInfo?.title + " " + schemaPassing?.appUserInfo?.firstName + " " + schemaPassing?.appUserInfo?.middleName + " " + schemaPassing?.appUserInfo?.lastName,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
           relation: router?.query?.relation
         }
         familyTag.push(addFamilyMember)
         let familySchema = {
           medexUID: patient?.medexUID,
           appUserDisplayId: patient?.appUserDisplayId,
-          fullName: patient?.appUserInfo?.title + " " + patient?.appUserInfo?.firstName + " " + patient?.appUserInfo?.middleName + " " + patient?.appUserInfo?.lastName,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
           family: familyTag
         }
         console.log("family tagging-1", familySchema)
@@ -367,11 +367,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
         console.log("family tagging", objfamily)
       }
     }else {
+
+      // setTitleDatavalue("You cannot map primary user to secondary user")
+
       setAlertMessage("You cannot tag yourself")
       setAlertMessageStatus(true);
     }
     }
     
+
+    let smsSchema: any = {
+      userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
+      phone: schemaPassing?.appUserInfo?.mobileNumber,
+      templateId: "ahll_patient_registration",
+      templateData: {
+        patientName:
+          schemaPassing?.appUserInfo?.firstName +
+          " " +
+          schemaPassing?.appUserInfo?.lastName,
+        centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      },
+    };
+
+    communicationService.sendSMS(smsSchema);
+    setMedexUID(medexUID);
+    settingRoutesAfterRegistration(medexUID);
   };
 
   const cancelButtonFun = () => {
