@@ -450,17 +450,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 pl-3 w-24 font-serif text-s text-start">
+                <div className=" ml-4 pl-1 w-24 font-serif text-s text-start">
                   {creditNoteData?.creditTo?.clientType
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="pl-8 w-32  font-serif text-s text-start">
+                <div className="pl-5 w-32  font-serif text-s text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                <div className="pl-6 text-s font-serif text-right">
+                <div className="pl-4 text-s font-serif text-right">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
