@@ -511,8 +511,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </tbody>
             </table>
           </div>
-          <div className="flex justify-left m-4">
-            <div className="ml-4">
+          <div className="flex  m-4">
+            <div className="flex-1 ml-4">
               <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                 Total Amount
               </div>
