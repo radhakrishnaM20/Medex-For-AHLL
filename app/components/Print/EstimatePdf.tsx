@@ -477,25 +477,25 @@ console.log(estimateData,`estimateData`)
             <div className="flex justify-between mt-10">
               <div>
                 <div className="flex">
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-2 border-gray-800">
                     S.NO
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-10 border-gray-800">
                     Bill Paid
                   </div>
                   <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Mode
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-4 border-gray-800">
                     Payment Status
                   </div>
                 </div>
                 {estimateData?.payments?.map((item: any, index: number) => (
                   <div key={index} className="flex mt-2">
-                    <div className=" font-serif ml-3 w-36 text-s">
+                    <div className=" font-serif ml-6 w-14 text-s">
                       {index + 1}
                     </div>
-                    <div className=" font-serif	w-52 text-s">
+                    <div className=" font-serif	w-36 text-s">
                       {item?.paymentAmount / 100
                         ? item?.paymentAmount / 100
                         : "--"}
@@ -503,7 +503,7 @@ console.log(estimateData,`estimateData`)
                     <div className=" font-serif w-36 text-s">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
-                    <div className="font-serif text-s">
+                    <div className="font-serif pl-8 text-s">
                       {item?.paymentStatus ? item?.paymentStatus : "--"}
                     </div>
                   </div>
@@ -533,15 +533,15 @@ console.log(estimateData,`estimateData`)
                   </div>
                 </div>
                 <div className="">
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount
                       ? estimateData?.totalAmount
                       : "--"}
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount - localTotalPaidAmount
                       ? estimateData?.totalAmount - localTotalPaidAmount
                       : "--"}
@@ -552,22 +552,22 @@ console.log(estimateData,`estimateData`)
           ) : (
             <div className="flex justify-end mt-3">
               <div className="">
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Sponsored Amount
                 </div>
                       ): null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
                       )}
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
               </div>
@@ -583,20 +583,20 @@ console.log(estimateData,`estimateData`)
                 </div>
               </div>
               <div className="">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount ? estimateData?.totalAmount : "--"}
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
+                        <div className="text-s text-right font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
                         ):null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount - estimateData?.customerToPay }
                 </div>
                       )}
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.customerToPay}
                 </div>
               </div>

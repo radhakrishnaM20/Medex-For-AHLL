@@ -739,33 +739,33 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <div className="flex m-2">
                 <div className="flex">
                   <div className="ml-4">
-                    <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                         Sponsored Amount
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                         Total Discount
                       </div>
                     )}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s    font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
                         Amount Paid
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s  text-right font-serif font-bold  text-gray-800 font-serif">
                         Patient Payment
                       </div>
                     ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}
@@ -789,35 +789,35 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     ) : null}
                   </div>
                   <div>
-                    <div className="text-s font-serif text-gray-600 ml-4">
+                    <div className="text-s text-right font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
                     {console.log(ApiData, invoiceData, "data for rederint")}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {invoiceData?.totalAmount - localTotalPaidAmount}
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {invoiceData?.totalAmount - localTotalPaidAmount}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                       </div>
                     ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount - localTotalPaidAmount}
                       </div>
                     ) : null}

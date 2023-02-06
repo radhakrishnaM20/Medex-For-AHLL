@@ -498,7 +498,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             </table>
           </div>
           <div className="flex justify-left m-4">
-            <div className="ml-4">
+            <div className="flex-1 ml-4">
               <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                 Total Amount
               </div>
@@ -521,17 +521,17 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               </div>
             </div>
             <div className="">
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {Math.round(
                   cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     : 0
                 )}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAfterDiscount
                   ? cashPdfData?.totalAfterDiscount
                   : "--"}

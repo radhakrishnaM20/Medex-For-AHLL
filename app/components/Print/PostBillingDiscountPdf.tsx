@@ -432,34 +432,31 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
                   Client Type
                 </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-20 border-gray-800">
                   Name
                 </div>
                 {/* <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
                 </div> */}
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
                   Amount
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
+                <div className=" ml-4 pl-3 w-24 font-serif text-s text-start">
                   {creditNoteData?.creditTo?.clientType
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="ml-2 w-32 font-serif text-s text-start">
+                <div className="pl-8 w-32  font-serif text-s text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                {/* <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
-                  {creditNoteData?.creditTo?.refundMode}
-                </div> */}
-                <div className=" text-s font-serif text-right">
+                <div className="pl-6 text-s font-serif text-right">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
@@ -467,11 +464,11 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
               </div>
             </div>
             <div className="flex mt-6">
-              <div className="">
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+              <div className="ml-2">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Final Amount
                 </div>
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
@@ -494,19 +491,19 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
                   ? */}
               <div className="ml-2">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {creditNoteData?.creditAmount
-                    ? creditNoteData?.creditAmount
+                    ? (Math.round(creditNoteData?.creditAmount))
                     : "--"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
-                  {creditNoteData?.totalAmount - creditNoteData?.creditAmount}
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                  {Math.round(creditNoteData?.totalAmount - creditNoteData?.creditAmount)}
                 </div>
               </div>
 

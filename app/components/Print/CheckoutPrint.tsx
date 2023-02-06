@@ -336,9 +336,6 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
-                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"} */}
                   </div>
                   <div className="text-s font-serif">
                     {paymentsData?.lineItems?.rateCardInfo?.rateCardName
@@ -404,18 +401,11 @@ const CheckoutPrint = ({}: any) => {
                       ? dateNew(paymentsData?.openInfo?.openedAt)
                       : "--"}
                   </div>
-                  {/* <div className="text-s font-serif">
-                    {dateNew(cashPdfData?.paymentDate)
-                      ? moment
-                          .unix(cashPdfData?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"}
-                  </div> */}
                   <div className="text-s font-serif">
                     {" "}
                     {paymentsData?.referralInfo?.referralType == "Doctor"
                       ? paymentsData?.referralInfo?.referralName
-                      : "--"}
+                      : "Self"}
                   </div>
                   <div className="text-s font-serif">
                     {paymentsData?.orderDisplayId
@@ -503,13 +493,13 @@ const CheckoutPrint = ({}: any) => {
 
             <div className="flex mt-4">
               <div className="ml-4">
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount Paid
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount Due
                 </div>
               </div>
@@ -525,13 +515,13 @@ const CheckoutPrint = ({}: any) => {
                 </div>
               </div>
               <div className="">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {paymentsData?.totalAmount ? paymentsData?.totalAmount : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {paymentsData?.totalAmount - localTotalPaidAmount
                     ? paymentsData?.totalAmount - localTotalPaidAmount
                     : "--"}
