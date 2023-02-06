@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unknown-property */
+//@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 
@@ -41,9 +42,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useAppSelector } from "../redux/hooks";
 import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
+import NProgress from "nprogress";
 import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
-import NProgress from "nprogress";
 import leadsService from "../services/lead.service";
 import moment from "moment";
 import {
@@ -60,6 +61,7 @@ import {
   NotificationBell,
   IMessage,
 } from '@novu/notification-center';
+
 
 const user = {
   name: "Chelsea Hagon",
@@ -136,15 +138,9 @@ const navigation = [
     href: "/leads/dashboard",
     icon: UserGroupIcon,
     current: false,
-    value: "leads",
+    value: "leads"
   },
-  {
-    name: "Leads",
-    href: "/leads/dashboard",
-    icon: UserGroupIcon,
-    current: false,
-    value: "create_leads",
-  },
+  
   {
     name: "Phlebo",
     href: "/phlebo/phleboDashboard",
@@ -210,7 +206,6 @@ function MedeXAppShell({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
-
   const [open, setOpen] = useState(true);
   function SearchModalViewHandler() {
     setSearchField(!searchField);
@@ -242,7 +237,7 @@ function MedeXAppShell({
       "scopes to display"
     );
   };
-
+ 
   const list = async () => {
     let filters: any = {};
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -254,18 +249,13 @@ function MedeXAppShell({
       (param) => delete statusCountFilters[param]
     );
      Object.assign(filters, dateFilters);
-   
-    
-  
-
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
-       
+        console.log("leadsReponse", leadsReponse?.data?.leads?.length);
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-        console.log("lead count",leadsReponse?.data?.leads?.length)
       })
       .catch((err) => {
         NProgress.done();
@@ -276,12 +266,14 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
+  
+
 
   useEffect(() => {
     if (exchangeToken) {
-      list();
+     
       getAhllAppScopes();
-      
+      list();
     }
   }, [exchangeToken,leads]);
 
@@ -534,7 +526,9 @@ function MedeXAppShell({
                         className="mr-4 flex-shrink-0 h-6 w-6"
                         aria-hidden="true"
                       />
-                      {item.name}
+                      {item.name} {" "}
+                      {item.name === "Leads" ?  leads > 0 ? leads : null  : null}
+                      
                     </a>
                   </Link>
                 ))}
