@@ -949,7 +949,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : refundAfterPostBill}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : Math.round(refundAfterPostBill)}
               </div>
             </dd>
           </div>:null
@@ -1004,7 +1004,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? totalPaidAmount : totalPaidAfterPostBillDiscount}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? Math.round(totalPaidAmount) : Math.round(totalPaidAfterPostBillDiscount)}
               </div>
             </dd>
           </div>:null
