@@ -30,7 +30,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     "orderIDFromLocalStorage"
   );
   const [headerPref, setHeadePref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
+  const [ordersData, setOrdersData] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -46,8 +46,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     const orderData = await getOrdersByOrderId(
       orderID ? orderID : orderIDFromLocalStorage,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    tempLineItems = orderData?.order?.lineItems;
+    )
+    console.log(orderData, "thisthehvrd")
+    setOrdersData(orderData?.order);
+      tempLineItems = orderData?.order?.lineItems;
 
     const data = creditNoteService
       .creditnoteByOrderId(
@@ -85,6 +87,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         console.log(err);
       });
   };
+
+  console.log(ordersData, "orderorderorder")
 
   useEffect(() => {
     getOrdersData();
@@ -207,7 +211,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   };
 
   const classNameForPrint = "text-center text-s text font-serif";
-  const classNameForDownload = "text-left ml-2 text-s text font-serif";
+  const classNameForDownload = "text-left pl-6 text-s text font-serif";
 
   return (
     <>
@@ -325,8 +329,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {creditNoteData?.referralInfo?.referrerType == "Doctor"
-                    ? creditNoteData?.referralInfo?.referrerName
+                  {creditNoteData?.referralInfo?.referralType == "Doctor"
+                    ? creditNoteData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -336,8 +340,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {creditNoteData?.employerInfo?.employeeId
-                    ? creditNoteData?.employerInfo?.employeeId
+                  {ordersData?.employerInfo?.employeeId
+                    ? ordersData?.employerInfo?.employeeId
                     : "--"}
                 </div>
               </div>
