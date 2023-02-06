@@ -292,9 +292,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge : ""} Yrs ${
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
         monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge : ""} Days`;
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
