@@ -29,7 +29,7 @@ import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerF
 import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
-
+import PatientDeposit from "../../components/Billing/PatientDeposit";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -75,6 +75,7 @@ export default function MedexUid() {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+  const [showPatientDeposit, setShowPatientDeposit] = useState(false);
   // const [customerType, setCustomerType] = useState<any>()
   const [Prisamuhid, SetPrisamuhid] = useState("");
   const [getFlowType, setGetFlowType] = useState("");
@@ -558,10 +559,11 @@ export default function MedexUid() {
   }
 
   const addDepositHandler = () => {
-    Router.push({
-      pathname: "/billing/patientDeposit",
-      query: { medexUID: medexUID },
-    });
+    setShowPatientDeposit(true)
+    // Router.push({
+    //   pathname: "/billing/patientDeposit",
+    //   query: { medexUID: medexUID },
+    // });
   }
 
 
@@ -998,6 +1000,17 @@ export default function MedexUid() {
           </div> */}
         </div>
 
+        {showPatientDeposit ? 
+            // <PatientDeposit/> 
+            <div className = "mb-3">
+              <PatientDeposit
+                medexUser = {medexUser}
+              // getPatientData={getPatientData}
+              /> 
+            </div>
+          : 
+          null
+        }
         <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8">
             <div className="text-left" style={{ minHeight: "350px" }}>
