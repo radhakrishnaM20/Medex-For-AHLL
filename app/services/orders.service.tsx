@@ -242,10 +242,10 @@ class OrdersService {
     })
   }
   
-  isApproverAllowedToApprove(approvalType:any, emailId:any, countAllowed:any ){
+  isApproverAllowedToApprove( emailId:any, countAllowed:any ){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.isApproverAllowedToApprove}?approvalType=${approvalType}&emailId=${emailId}&countAllowed=${countAllowed}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.isApproverAllowedToApprove}?&emailId=${emailId}&countAllowed=${countAllowed}`
     })
   }
 
