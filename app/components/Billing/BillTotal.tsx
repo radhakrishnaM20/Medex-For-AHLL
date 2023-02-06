@@ -172,6 +172,18 @@ const BillTotal = ({
         },
         0
       );
+
+      if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && apiSchemaData?.payments?.length && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
+        if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+          // alert('percentage')
+          localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
+          console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
+        }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
+          // alert('rupee')
+          localTotalAfterDiscount=apiSchemaData.totalAmount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+        }
+      }
+
     
       // localTotalAfterDiscount = mappedItems?.reduce(
       //   (accumulator: any, item: any) => {
@@ -285,6 +297,7 @@ const BillTotal = ({
         }, 0)
       );
     } else {
+      console.log(localTotalAfterDiscount,'localTotalAfterDiscount in transactions')
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
           ? localTotalAfterDiscount < 0
@@ -318,6 +331,7 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;
+
 
       console.log(localTotalDueAmount, "totalRefundableAmount109");
     }
@@ -826,7 +840,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {console.log(totalAfterDiscount,'totalAfterDiscount')}
+                  {console.log(totalAfterDiscount,apiSchemaData?.totalAmount,'totalAfterDiscount')}
                   {totalAfterDiscount>=0 
                     ? Math.round(totalAfterDiscount)
                     :apiSchemaData?.totalAfterDiscount?
