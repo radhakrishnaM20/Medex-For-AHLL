@@ -167,30 +167,44 @@ const CheckoutPrint = ({}: any) => {
     return str;
   }
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
-    if (paymentsData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(paymentsData?.customerInfo?.dobInEpoch)).getFullYear();
 
-      const birtyMonth = new Date(
-        dateNew(paymentsData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(paymentsData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge +"Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge +"Days" : ""} `;
+      return age;
     }
   };
 
@@ -299,7 +313,7 @@ const CheckoutPrint = ({}: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {epochAge ? epochAge : "--"} /{" "}
+                    {getAgeFromEpoch(dateNew(paymentsData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(paymentsData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
                     {paymentsData?.customerInfo?.gender
                       ? paymentsData?.customerInfo?.gender
                       : "--"}{" "}
@@ -322,9 +336,6 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
-                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"} */}
                   </div>
                   <div className="text-s font-serif">
                     {paymentsData?.lineItems?.rateCardInfo?.rateCardName
@@ -390,18 +401,11 @@ const CheckoutPrint = ({}: any) => {
                       ? dateNew(paymentsData?.openInfo?.openedAt)
                       : "--"}
                   </div>
-                  {/* <div className="text-s font-serif">
-                    {dateNew(cashPdfData?.paymentDate)
-                      ? moment
-                          .unix(cashPdfData?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"}
-                  </div> */}
                   <div className="text-s font-serif">
                     {" "}
                     {paymentsData?.referralInfo?.referralType == "Doctor"
                       ? paymentsData?.referralInfo?.referralName
-                      : "--"}
+                      : "Self"}
                   </div>
                   <div className="text-s font-serif">
                     {paymentsData?.orderDisplayId
@@ -489,13 +493,13 @@ const CheckoutPrint = ({}: any) => {
 
             <div className="flex mt-4">
               <div className="ml-4">
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount Paid
                 </div>
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount Due
                 </div>
               </div>
@@ -511,13 +515,13 @@ const CheckoutPrint = ({}: any) => {
                 </div>
               </div>
               <div className="">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {paymentsData?.totalAmount ? paymentsData?.totalAmount : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {paymentsData?.totalAmount - localTotalPaidAmount
                     ? paymentsData?.totalAmount - localTotalPaidAmount
                     : "--"}

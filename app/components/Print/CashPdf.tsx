@@ -43,7 +43,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
           console.log(response, "invoice data1");
-         
+
           //console.log(paymentlist, response, "response");
           setInvoiceData({ ...response?.data?.invoice });
         })
@@ -197,36 +197,43 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [invoiceData]);
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (invoiceData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
 
-      const birtyMonth = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
   };
 
@@ -284,9 +291,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Rate Plan
                   </div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="font-serif font-semibold text-s">Sponsor</div>
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="font-serif font-semibold text-s">
+                      Sponsor
+                    </div>
+                  ) : null}
                 </div>
                 <div>
                   <div>:</div>
@@ -297,9 +306,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div>:</div>
                   <div>:</div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div>:</div>
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div>:</div>
+                  ) : null}
                 </div>
                 <div>
                   <div className="text-s capitalize font-serif">
@@ -308,7 +317,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {epochAge ? epochAge : "--"} /{" "}
+                    {getAgeFromEpoch(
+                      dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                    )
+                      ? getAgeFromEpoch(
+                          dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                        )
+                      : "--"}{" "}
+                    /{" "}
                     {cashPdfData?.customerInfo?.gender
                       ? cashPdfData?.customerInfo?.gender
                       : "--"}{" "}
@@ -341,13 +357,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-s font-serif">
-                    {cashPdfData?.employerInfo?.employerName
-                      ? cashPdfData?.employerInfo?.employerName
-                      : "--"}
-                  </div>
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="text-s font-serif">
+                      {cashPdfData?.employerInfo?.employerName
+                        ? cashPdfData?.employerInfo?.employerName
+                        : "--"}
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <div className="mr-8 flex gap-8">
@@ -369,11 +385,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="font-semibold text-s font-serif">Center</div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="font-semibold text-s font-serif">
-                    Emp No/Auth Code
-                  </div>
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="font-semibold text-s font-serif">
+                      Emp No/Auth Code
+                    </div>
+                  ) : null}
                 </div>
                 <div>
                   <div>:</div>
@@ -383,9 +399,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div>:</div>
                   <div>:</div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div>:</div> 
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div>:</div>
+                  ) : null}
                 </div>
                 <div>
                   <div className="text-s font-serif">
@@ -395,7 +411,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
+                      ? moment
+                          .unix(payment?.paymentlist?.paymentDate)
+                          .format(" MMM Do, YYYY, h:mm A")
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
@@ -420,14 +438,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   {cashPdfData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-s font-serif">
-                    {" "}
-                    {cashPdfData?.employerInfo?.employeeId
-                      ? cashPdfData?.employerInfo?.employeeId
-                      : "--"}
-                  </div>
-                      ): null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="text-s font-serif">
+                      {" "}
+                      {cashPdfData?.employerInfo?.employeeId
+                        ? cashPdfData?.employerInfo?.employeeId
+                        : "--"}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </>
@@ -441,9 +459,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <th className="font-semibold text-s font-serif">
                     Payment Date
                   </th>
-                  <th className="font-semibold text-s font-serif">
-                    Bill No.
-                  </th>
+                  <th className="font-semibold text-s font-serif">Bill No.</th>
                   <th className="font-semibold text-s font-serif">
                     Payment Mode
                   </th>
@@ -471,7 +487,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     }
                   >
                     {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment.unix(payment?.paymentlist?.paymentDate).format(' MMM Do, YYYY, h:mm A')
+                      ? moment
+                          .unix(payment?.paymentlist?.paymentDate)
+                          .format(" MMM Do, YYYY, h:mm A")
                       : "--"}
                   </td>
                   <td
@@ -535,17 +553,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
             </div>
             <div className="">
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {Math.round(
                   cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     : 0
                 )}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAfterDiscount
                   ? cashPdfData?.totalAfterDiscount
                   : "--"}
