@@ -209,38 +209,78 @@ const CreditNotePdf = ({
     return str;
   }
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [creditNote]);
+  // useEffect(() => {
+  //   getAgeFromEpoch();
+  // }, [creditNote]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
+  // const getAgeFromEpoch = () => {
+  //   let ageInEpoch;
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (creditNote?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(creditNote?.customerInfo?.dobInEpoch)).getFullYear();
+  //   //invoiceData?.customerInfo?.dobInEpoch
+  //   if (creditNote?.customerInfo?.dobInEpoch) {
+  //     const birthYear =
+  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+  //       new Date(dateNew(creditNote?.customerInfo?.dobInEpoch)).getFullYear();
 
-      const birtyMonth = new Date(
-        dateNew(creditNote?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(creditNote?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+  //     const birtyMonth = new Date(
+  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
+  //     ).getMonth();
+  //     const birtydate = new Date(
+  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
+  //     ).getDate();
+  //     const today = new Date();
+  //     console.log(birthYear, today, "dates details", birthYear);
+  //     ageInEpoch = today.getFullYear() - birthYear;
+  //     const m = today.getMonth() - birtyMonth;
+  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+  //       ageInEpoch--;
+  //     }
+  //     ageInEpoch = Number(ageInEpoch);
+  //     setEpochAge(ageInEpoch);
+  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+  //     return ageInEpoch;
+  //   }
+  // };
+
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge : ""} Yrs ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge : ""} Days`;
+      return age;
     }
-  };
+  }
 
   const classNameForPrint = "text-center text-s text font-serif";
   const classNameForDownload = "text-center pr-10 text-s text font-serif";
@@ -310,7 +350,7 @@ const CreditNotePdf = ({
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "0"} /{" "}
+                  {getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNote?.customerInfo?.gender
                     ? creditNote?.customerInfo?.gender
                     : "--"}{" "}

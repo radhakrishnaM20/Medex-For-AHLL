@@ -204,7 +204,6 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
 
   useEffect(() => {
     console.log("2ND use effect......");
-    getAgeFromEpoch();
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
@@ -230,34 +229,47 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (invoiceData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-      const birtyMonth = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge : ""} Yrs ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge : ""} Days`;
+      return age;
     }
   };
+
   console.log(epochAge, "thisaGE");
   console.log("Invoice Data", invoiceData);
   //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
@@ -345,7 +357,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "0"} /{" "}
+                  {getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {invoiceData?.customerInfo?.gender
                     ? invoiceData?.customerInfo?.gender
                     : "--"}{" "}

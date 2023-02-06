@@ -179,36 +179,49 @@ console.log(estimateData,`estimateData`)
   }
   console.log(estimateData, "thisistheestimatedta");
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [estimateData]);
+  // useEffect(() => {
+  //   getAgeFromEpoch();
+  // }, [estimateData]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
-    if (estimateData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(estimateData?.customerInfo?.dobInEpoch)).getFullYear();
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-      const birtyMonth = new Date(
-        dateNew(estimateData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(estimateData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge : ""} Yrs ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge : ""} Days`;
+      return age;
     }
-  };
+  }
 
   if (estimateData?.payments) {
     localTotalPaidAmount = estimateData?.payments?.reduce(
@@ -281,7 +294,7 @@ console.log(estimateData,`estimateData`)
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "--"} /{" "}
+                  {getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
                   {estimateData?.customerInfo?.gender
                     ? estimateData?.customerInfo?.gender
                     : "--"}{" "}
