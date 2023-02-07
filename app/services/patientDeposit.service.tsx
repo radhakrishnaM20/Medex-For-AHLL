@@ -22,6 +22,13 @@ class AHLLBillingPatientDeposit {
         })
     }
 
+    getPatientDepositHistoryByAppUserId(appUserId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.getPatientDepositHistoryByAppUserId}/${appUserId}`
+        })
+    }
+
     // getWalletByOrderId(orderId: any) {
     //     return axios({
     //         method: HTTP_METHODS.GET,
@@ -44,12 +51,7 @@ class AHLLBillingPatientDeposit {
     // }
 
 
-    // getWalletHistoryByNumber(mobileNumber: any) {
-    //     return axios({
-    //         method: HTTP_METHODS.GET,
-    //         url: `${this.ordersConfig.url}/${this.ordersConfig.path.walletApi.getWalletHistoryByNumber}/${mobileNumber}`
-    //     })
-    // }
+   
 
     // getWalletByWalletId(walletId: any) {
     //     return axios({

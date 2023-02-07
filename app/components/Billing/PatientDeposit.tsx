@@ -6,6 +6,7 @@ import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import checkoutService from "../../services/checkout.service";
 import patientDepositService from "../../services/patientDeposit.service";
+import Router from "next/router";
 
 const PatientDeposit = ({ medexUser }: any) => {
 
@@ -15,7 +16,6 @@ const PatientDeposit = ({ medexUser }: any) => {
     const [flag, setFalg] = useState(false);
     const [flagForAmount, setFalgForAmount] = useState(false);
     const [patientDepositData, setPatientDepositData] = useState<any>();
-    const routerNew = useRouter();
     const [open, setOpen] = useState(false)
     const [successMessage, setSuccessMessage] = useState("");
     const [patientAppUserId, setPatientAppUserId] = useState<Number>();
@@ -144,6 +144,14 @@ const PatientDeposit = ({ medexUser }: any) => {
     const patientDepositRechargehandler = async () => {
         createPaymentOrder();
     }
+    
+    const routeHandler = () => {       
+        Router.push({
+            pathname: "../billing/patientDepositHistory/",
+            query: { customerNumber: medexUser?.appUserId },
+          });
+    }
+
     //===============patient deposit Add Money Handler Fucntion Ends ==================//
     useEffect(() => {
         patientDepositHandler();
@@ -185,8 +193,8 @@ const PatientDeposit = ({ medexUser }: any) => {
                             <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mx-3">
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: medexUser?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}>Amount Deposit</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routeHandler()}> View History </button>
                                     </div>
                                 </div>
                             </section> : ""

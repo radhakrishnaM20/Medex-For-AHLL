@@ -32,7 +32,7 @@ class CheckoutService {
         checkoutId: string,
         mobileNo: string,
         emailId: string,
-        medexUID: string
+        medexUID: string,
     ) {
         return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
                 "exchangeToken"

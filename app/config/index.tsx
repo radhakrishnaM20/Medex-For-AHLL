@@ -187,6 +187,7 @@ class CONFIG {
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
         },
+        
         patientDeposit: {
           createPatientDeposit: "patientDeposit/create",
           getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
@@ -198,7 +199,8 @@ class CONFIG {
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",
-          getPatientDepositHistoryByNumber: "patientDeposit/getPatientDepositHistoryByNumber",
+          
+          getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
 
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
           PatientDepositCreditWebhook: "webhook/patientDeposit-credit/create",
