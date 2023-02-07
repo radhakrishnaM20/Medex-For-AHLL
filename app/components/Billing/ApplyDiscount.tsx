@@ -53,7 +53,7 @@ function ApplyDiscount({
     useState([]);
   const [discountApprover, setDiscountApprover] = useState();
   const [totalDiscretionaryDiscountGivenThisMonth,setTotalDiscretionaryDiscountGivenThisMonth]=useState(0)
-  const [twoPercentOfRevenueForThisMonth,setTwoPercentOfRevenueForThisMonth]=useState(10000)
+  const [twoPercentOfRevenueForThisMonth,setTwoPercentOfRevenueForThisMonth]=useState(100000)
 
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -261,7 +261,7 @@ function ApplyDiscount({
       console.log(totalDiscount,twoPercentOfRevenueForThisMonth,'compare discount')
       setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
      
-      if(twoPercentOfRevenueForThisMonth<totalDiscount){
+      if(twoPercentOfRevenueForThisMonth<=totalDiscount){
         setAlertMessage('Limit exceeded for discretionary discount')
         setOpen(true)
         return
