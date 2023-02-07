@@ -13,6 +13,9 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+import InfiniteScroll from "react-infinite-scroll-component";
+import Loader from "../Billing/Loader";
+import Fuse from "fuse.js";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -32,6 +35,12 @@ const BillAddItem = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [lastId, setLastId] = useState({ lastIndex: 0 });
+  const [tempId, setTempId] = useState({ tempIndex: 0 });
+  const [subFilterData, setSubFilterData] = useState<any>([]);
+  const [limit, setLimit] = useState(8);
+  const [loading, setLoading] = useState(false);
+  const [searchKey, setSearchKey] = useState("");
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
@@ -50,27 +59,38 @@ const BillAddItem = ({
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
   const preferenceList = async (e: any) => {
-    const prefList = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS);
-    prefList?.preferenceInfo?.rateCards?.map(
-      (rateCardres: any) => {
+    if (e.length > 0) {
+      const prefList = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.RATE_CARDS
+      );
+      prefList?.preferenceInfo?.rateCards?.map((rateCardres: any) => {
         rateCardIdList.push(rateCardres?.rateCardId);
         setRateCardIdList(rateCardIdList);
-      }
-    );
-    const rateCardListDataHandler: any = await ratecardService.rateCardSkuByText(
-      rateCardIdList,
-      "",
-      "",
-      e.target.value
-    );
-    setSkuFilterList(rateCardListDataHandler?.data?.skus);
+      });
+      const rateCardListDataHandler: any =
+        await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
+      console.log(rateCardListDataHandler?.data?.skus, "skuCode");
+      // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
+      //   keys: ["sku.skuCode", "sku.skuName"],
+      //   includeScore: false,
+      // });
+      // const result: any = await usingFuse
+      //   .search(e)
+      //   .map((search) => search.item);
+
+      setSkuFilterList(rateCardListDataHandler?.data?.skus);
+      setSubFilterData([
+        ...subFilterData,
+        ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
+      ]);
+    }
+
+    // setSkuFilterList(rateCardListDataHandler?.data?.skus);
   };
   console.log(skuFilterList, "skuFilterList");
 
   const addFilteredItems = async (items: any) => {
     console.log(items, `items123`);
-    // console.log(tableItemData, `items123`);
-    //items.skuPrice = 0;
 
     let compareId: any;
     let indx = 0;
@@ -150,6 +170,7 @@ const BillAddItem = ({
           itemType: items?.sku?.skuType
             ? items?.sku?.skuType
             : items?.itemInfo?.itemType,
+          isFullAmountApplicable: items?.sku?.isFullAmountApplicable,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
           unitPrice:
             // items?.skuPrice === 0 || items?.skuPrice
@@ -171,8 +192,10 @@ const BillAddItem = ({
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,
-          taxGroup:{ taxGroupId:items?.sku?.taxGroup?.taxGroupId,
-            taxGroupName:items?.sku?.taxGroup?.taxGroupName},
+          taxGroup: {
+            taxGroupId: items?.sku?.taxGroup?.taxGroupId,
+            taxGroupName: items?.sku?.taxGroup?.taxGroupName,
+          },
         };
 
         setApiSchemaData(apiData);
@@ -183,6 +206,8 @@ const BillAddItem = ({
 
     setTableItemData([...tableItemData]);
     console.log(tableItemData, "tableItemData while adding");
+    setSubFilterData([]);
+    setSkuFilterList([]);
     return tableItemData;
   };
 
@@ -199,21 +224,120 @@ const BillAddItem = ({
     // }
   };
 
+  const fetchMore = () => {
+    setLastId({
+      ...lastId,
+      lastIndex: tempId?.tempIndex + (limit ? limit : 20),
+    });
+
+    setTimeout(() => {
+      setSubFilterData(
+        subFilterData.concat(
+          skuFilterList?.slice(
+            tempId?.tempIndex,
+            tempId?.tempIndex + (limit ? limit : 20)
+          )
+        )
+      );
+    }, 300);
+
+    setTempId({
+      ...tempId,
+      tempIndex: tempId?.tempIndex + (limit ? limit : 20),
+    });
+
+    console.log(lastId, tempId?.tempIndex, "arrow");
+  };
+  const saerchingSkuFromSearchBar = (e: any) => {
+    if (e.target.value) {
+      preferenceList(e.target.value);
+    }
+    console.log(e.target.value, e.target.value.length, "e.target.value");
+    setSearchKey(e.target.value);
+  };
   return (
     <div className="border-t bg-white">
       <div className="p-4">
         <h3 className="text-lg leading-6 font-medium text-gray-900">
           Search and Add an Item
         </h3>
-        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
-          <Combobox
+        <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+          
+            <input
+              type="text"
+              placeholder="Search by items..."
+              className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+              value={searchKey}
+            />
+          
+          {loading ? <Loader loading={loading} /> : null}
+          {subFilterData?.length ? (
+            <div
+              id="divScroller"
+              style={{ height: 150 }}
+              className="lg:mt-[11rem] absolute z-50 inset-30 m-auto overflow-y-scroll"
+            >
+              <InfiniteScroll
+                dataLength={subFilterData?.length}
+                next={fetchMore}
+                hasMore={true}
+                endMessage={
+                  subFilterData?.length === skuFilterList?.length ? (
+                    <p style={{ textAlign: "center" }}>
+                      <b>Yay! You have seen it all</b>
+                    </p>
+                  ) : null
+                }
+                loader={
+                  <h4 className="text-black bg-slate-50">
+                    {subFilterData?.length >= skuFilterList?.length ? (
+                      <p style={{ textAlign: "center" }}>
+                        <b>Yay! You have seen it all</b>
+                      </p>
+                    ) : (
+                      <p className="color: #9b2c2c;">Loading... more</p>
+                    )}
+                  </h4>
+                }
+                scrollableTarget="divScroller"
+              >
+                <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                  <thead></thead>
+                  <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                    {subFilterData?.map((item: any, index: any) => (
+                      <tr
+                        key={index}
+                        onClick={() => addFilteredItems(item)}
+                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                      >
+                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                          <div>
+                            <p>
+                              {item?.sku?.skuName
+                                ? item?.sku?.skuName
+                                : item?.skuName}
+                            </p>
+                            <p>
+                              {item?.rateCardName ? item?.rateCardName : null}
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </InfiniteScroll>
+            </div>
+          ) : null}
+          {/* <Combobox
             as="div"
             disabled={
               apiData?.depositStatus === DepositStatus.DEPOSITED ||
               apiData?.depositStatus === DepositStatus.CONVERTED ||
               apiData?.depositStatus === DepositStatus.CLOSED ||
               apiData?.depositStatus ===
-                DepositStatus.CANCELLATION_IN_PROGRESS ||
+              DepositStatus.CANCELLATION_IN_PROGRESS ||
               apiData?.depositStatus === DepositStatus.CANCELLED
             }
             value={selectedItem}
@@ -221,30 +345,22 @@ const BillAddItem = ({
               addFilteredItems(item);
               setSelectedItem(item);
             }}
-          >
-            {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
+           >
+          
             <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               {isEditable ? null : (
                 <Combobox.Input
-                  // disabled={apiData?.depositStatus ===
-                  //                     DepositStatus.CONVERTED}
+                
                   placeholder="Search Item......"
-                  className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3  shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  className="w-80 rounded-md border border-gray-300 bg-white py-2 pl-3 -ml-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
-                    // SkuList(e);
+                   
                     preferenceList(e);
                   }}
                 />
               )}
-               {/* <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none "
-               disabled={apiData?.depositStatus === DepositStatus.CONVERTED}
-               >
-                <SelectorIcon
-                  className="h-5 w-5 text-gray-400"
-                  aria-hidden="true"
-                />
-              </Combobox.Button> */}
-             
+            
+
               {console.log(skuFilterList, "asdhaksjdflkjafs")}
               <ul>
                 {skuFilterList.length > 0 && (
@@ -253,23 +369,20 @@ const BillAddItem = ({
                       <Combobox.Option
                         key={item?.sku?.skuId}
                         value={item}
-                        // disabled={apiData?.depositStatus ===
-                        //   DepositStatus.CONVERTED}
+                       
                         className={({ active }) =>
-                        classNames(
-                          "relative cursor-default select-none py-2 pl-3 pr-9",
-                          active
-                            ? "bg-indigo-600 text-white"
-                            : "text-gray-900"
-                        )
-                      }
+                          classNames(
+                            "relative cursor-default select-none py-2 pl-3 pr-9",
+                            active
+                              ? "bg-indigo-600 text-white"
+                              : "text-gray-900"
+                          )
+                        }
                       >
                         {({ active, selected }) => (
                           <>
                             <li
-                            // onClick={() => {
-                            //   addFilteredItems(item);
-                            // }}
+                           
                             >
                               <div className="flex overflow-x-auto ">
                                 <span
@@ -278,15 +391,9 @@ const BillAddItem = ({
                                     selected && "font-semibold"
                                   )}
                                 >
-                                  {item?.sku?.skuName + " " +item?.rateCardName}
+                                  {item?.sku?.skuName + " " + item?.rateCardName}
                                 </span>
-                                {/* <span
-                                  className={classNames(
-                                    "truncate",
-                                    selected && "font-semibold"
-                                  )}
-                                >
-                                </span> */}
+                              
                               </div>
                             </li>
 
@@ -311,7 +418,8 @@ const BillAddItem = ({
                 )}
               </ul>
             </div>
-          </Combobox>
+          </Combobox> */}
+
           {apiData?.depositId ? (
             <div className="px-4 ">
               <button

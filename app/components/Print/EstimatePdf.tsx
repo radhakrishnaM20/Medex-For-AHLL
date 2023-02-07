@@ -179,36 +179,49 @@ console.log(estimateData,`estimateData`)
   }
   console.log(estimateData, "thisistheestimatedta");
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [estimateData]);
+  // useEffect(() => {
+  //   getAgeFromEpoch();
+  // }, [estimateData]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
-    if (estimateData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(estimateData?.customerInfo?.dobInEpoch)).getFullYear();
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-      const birtyMonth = new Date(
-        dateNew(estimateData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(estimateData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
-  };
+  }
 
   if (estimateData?.payments) {
     localTotalPaidAmount = estimateData?.payments?.reduce(
@@ -281,7 +294,7 @@ console.log(estimateData,`estimateData`)
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "--"} /{" "}
+                  {getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
                   {estimateData?.customerInfo?.gender
                     ? estimateData?.customerInfo?.gender
                     : "--"}{" "}
@@ -327,8 +340,8 @@ console.log(estimateData,`estimateData`)
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {estimateData?.referralInfo?.referrerType == "Doctor"
-                    ? estimateData?.referralInfo?.referrerName
+                  {estimateData?.referralInfo?.referralType == "Doctor"
+                    ? estimateData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -356,15 +369,6 @@ console.log(estimateData,`estimateData`)
                   <th className="pl-5 font-semibold text-s font-serif">
                     Description of Service
                   </th>
-                  {/* <th className="pl-10 font-semibold text-s font-serif">
-                    Rate Card
-                  </th> */}
-                  {/* <th className="pl-5 font-semibold text-s font-serif">
-                    Group
-                  </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
-                    Sub Group
-                  </th> */}
                   <th className="pl-5 font-semibold text-s font-serif">
                     SAC Code
                   </th>
@@ -405,7 +409,7 @@ console.log(estimateData,`estimateData`)
               <tbody>
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="pt-3 text-s font-serif text-center">
+                    <td className=" text-s font-serif text-center">
                       {index + 1}
                     </td>
                     <td className=" text-s text-center font-serif">
@@ -413,25 +417,9 @@ console.log(estimateData,`estimateData`)
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className="break-all text-s text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
-                    {/* <td className="pl-8 pt-3 text-start text-s font-serif">
-                      {estimateData?.lineItems?.[0]?.rateCardInfo
-                        ?.rateCardName ? (
-                        estimateData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      ) : (
-                        <span className="flex flex-start">{"--"}</span>
-                      )}
-                    </td> */}
-                    {/* <td className="text-center flex-start pt-3 text-s font-serif">
-                      {item?.group?.groupName ? item?.group?.groupName : "--"}
-                    </td>
-                    <td className=" text-center pt-3 text-s font-serif">
-                      {item?.subGroup?.subGroupName
-                        ? item?.subGroup?.subGroupName
-                        : "--"}
-                    </td> */}
                     <td className="text-center flex-start pt-3 text-s font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
@@ -459,12 +447,12 @@ console.log(estimateData,`estimateData`)
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-center pl-5 pt-3 text-s font-serif">
+                        <td className="text-center pl-4 pt-3 text-s font-serif">
                         {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
-                        <td className="pt-3 pl-5 text-center text-s font-serif">
+                        <td className="pt-3 pl-4 text-center text-s font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
@@ -489,25 +477,25 @@ console.log(estimateData,`estimateData`)
             <div className="flex justify-between mt-10">
               <div>
                 <div className="flex">
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-2 border-gray-800">
                     S.NO
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-10 border-gray-800">
                     Bill Paid
                   </div>
                   <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Mode
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-4 border-gray-800">
                     Payment Status
                   </div>
                 </div>
                 {estimateData?.payments?.map((item: any, index: number) => (
                   <div key={index} className="flex mt-2">
-                    <div className=" font-serif ml-3 w-36 text-s">
+                    <div className=" font-serif ml-6 w-14 text-s">
                       {index + 1}
                     </div>
-                    <div className=" font-serif	w-52 text-s">
+                    <div className=" font-serif	w-36 text-s">
                       {item?.paymentAmount / 100
                         ? item?.paymentAmount / 100
                         : "--"}
@@ -515,7 +503,7 @@ console.log(estimateData,`estimateData`)
                     <div className=" font-serif w-36 text-s">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
-                    <div className="font-serif text-s">
+                    <div className="font-serif pl-8 text-s">
                       {item?.paymentStatus ? item?.paymentStatus : "--"}
                     </div>
                   </div>
@@ -545,15 +533,15 @@ console.log(estimateData,`estimateData`)
                   </div>
                 </div>
                 <div className="">
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount
                       ? estimateData?.totalAmount
                       : "--"}
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
-                  <div className="text-s font-serif text-gray-600 ml-4">
+                  <div className="text-s text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount - localTotalPaidAmount
                       ? estimateData?.totalAmount - localTotalPaidAmount
                       : "--"}
@@ -564,22 +552,22 @@ console.log(estimateData,`estimateData`)
           ) : (
             <div className="flex justify-end mt-3">
               <div className="">
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Sponsored Amount
                 </div>
                       ): null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
                       )}
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
               </div>
@@ -595,20 +583,20 @@ console.log(estimateData,`estimateData`)
                 </div>
               </div>
               <div className="">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount ? estimateData?.totalAmount : "--"}
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
+                        <div className="text-s text-right font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
                         ):null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount - estimateData?.customerToPay }
                 </div>
                       )}
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {estimateData?.customerToPay}
                 </div>
               </div>

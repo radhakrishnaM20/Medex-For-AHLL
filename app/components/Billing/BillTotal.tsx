@@ -117,6 +117,17 @@ const BillTotal = ({
       );
     }
 
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
+      if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+        // alert('percentage')
+        localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
+        console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
+      }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
+        // alert('rupee')
+        localTotalAfterDiscount=apiSchemaData.totalAmount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+      }
+    }
+
     //   localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
     //     (accumulator: any, item: any) => {
     //       if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable && apiSchemaData?.discountInfo?.discountStatus!=='Discount_Rejected') {
@@ -161,6 +172,18 @@ const BillTotal = ({
         },
         0
       );
+
+      if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && apiSchemaData?.payments?.length && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
+        if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+          // alert('percentage')
+          localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
+          console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
+        }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
+          // alert('rupee')
+          localTotalAfterDiscount=apiSchemaData.totalAmount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+        }
+      }
+
     
       // localTotalAfterDiscount = mappedItems?.reduce(
       //   (accumulator: any, item: any) => {
@@ -274,6 +297,7 @@ const BillTotal = ({
         }, 0)
       );
     } else {
+      console.log(localTotalAfterDiscount,'localTotalAfterDiscount in transactions')
       localTotalDueAmount =
         (apiSchemaData?.totalAmount
           ? localTotalAfterDiscount < 0
@@ -307,6 +331,7 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0)
           : 0;
+
 
       console.log(localTotalDueAmount, "totalRefundableAmount109");
     }
@@ -653,10 +678,12 @@ const BillTotal = ({
     if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
     } else {
+      console.log(localTotalAfterDiscount,'localTotalAfterDiscount localTotalAfterDiscount')
       apiSchemaData.totalAfterDiscount = localTotalAfterDiscount
         ? Math.round(localTotalAfterDiscount)
         : Math.round(localTotalDueAmount);
     }
+
 
     apiSchemaData.customerToPay = localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
@@ -673,16 +700,41 @@ const BillTotal = ({
     setTotalRefundedAmount(localTotalRefundedAmount);
     setTotalAfterDiscount(localTotalAfterDiscount);
     
-    let localTotalAfterDiscountAfterDiscretionary=0
+    let localTotalAfterDiscretionary=0
     console.log(apiSchemaData,'apiSchemaDataapiSchemaData')
-    if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount){
+    if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount
+      && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected
+       && (apiSchemaData.status==MedexOrderStatus.NEW || apiSchemaData.status==MedexOrderStatus.OPEN || apiSchemaData.status==MedexOrderStatus.DISCOUNT_PENDING) ){
+     
       if(apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.PERCENTAGE){
-        localTotalAfterDiscountAfterDiscretionary=localTotalDueAmount-(localTotalDueAmount*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
-        localTotalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
-        setTotalAfterDiscount(localTotalAfterDiscountAfterDiscretionary)
-        setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscountAfterDiscretionary)
+        // alert('coming in percentage')
+        localTotalAfterDiscretionary=localTotalAfterDiscount-
+        (localTotalAfterDiscount*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+        
+        localTotalAfterDiscount=Math.round(localTotalAfterDiscretionary)
+        localTotalDueAmount=Math.round(localTotalAfterDiscretionary)
+        setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
+        apiSchemaData.customerToPay=Math.round(localTotalAfterDiscretionary)
+        // setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscretionary)
 
-        apiSchemaData.totalAfterDiscount=localTotalAfterDiscountAfterDiscretionary
+        apiSchemaData.totalAfterDiscount=Math.round(localTotalAfterDiscretionary)
+        setApiSchemaData(apiSchemaData)
+
+      }
+      if(apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.RUPEE){
+        localTotalAfterDiscretionary=localTotalAfterDiscount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+        localTotalAfterDiscount=Math.round(localTotalAfterDiscretionary)
+        localTotalDueAmount=Math.round(localTotalAfterDiscretionary)
+        setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
+        setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
+
+        setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
+        // setTotalAfterDiscountAfterDiscretionary(Math.round(localTotalAfterDiscretionary))
+
+        apiSchemaData.totalAfterDiscount=Math.round(localTotalAfterDiscretionary)
+        apiSchemaData.customerToPay=Math.round(localTotalAfterDiscretionary)
         setApiSchemaData(apiSchemaData)
 
       }
@@ -693,6 +745,7 @@ const BillTotal = ({
     setRefundableAmountForEmail(localTotalRefundableAmount)
     setDueAmountForEmail(localTotalDueAmount)
     setAmountPaidForEmail(localTotalPaidAmount)
+    setTotalAmountForEmail(Math.round(localTotalBillAmount))
     setTotalAmountForEmail(Math.round(localTotalBillAmount))
 
     }
@@ -721,7 +774,8 @@ const BillTotal = ({
     totalRefundableAmount,
     cancelledItems, mappedItems,
     tableItemData,
-    router  
+    router,
+      
   ]);
 
   const totalBillData = useCallback(() => {
@@ -786,7 +840,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  
+                  {console.log(totalAfterDiscount,apiSchemaData?.totalAmount,'totalAfterDiscount')}
                   {totalAfterDiscount>=0 
                     ? Math.round(totalAfterDiscount)
                     :apiSchemaData?.totalAfterDiscount?
@@ -895,7 +949,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : refundAfterPostBill}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : Math.round(refundAfterPostBill)}
               </div>
             </dd>
           </div>:null
@@ -934,6 +988,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
+            
           </div>
           <div className="flex justify-between">
             {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
@@ -949,7 +1004,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? totalPaidAmount : totalPaidAfterPostBillDiscount}
+                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? Math.round(totalPaidAmount) : Math.round(totalPaidAfterPostBillDiscount)}
               </div>
             </dd>
           </div>:null

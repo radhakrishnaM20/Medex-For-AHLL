@@ -173,7 +173,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
             border: none;
             color: white;
             padding: 10px 25px;
@@ -312,32 +312,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     
                 </tbody>
             </table>
-            <h5 style="font-size:16px">Approval Information:</h5>
-                        <table style="width: 100%;">
-                        <thead>
-                            <tr>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                               
-                            </tr>
-                        </thead>
-                        <tbody>
-                                      {{#each approvalLog}}
-              
-                            <tr>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                               </tr>
-                                        {{/each}}
-                            
-                        </tbody>
-                    </table>
+           
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
                 border: none;
                 color: white;
                 padding: 10px 25px;
@@ -364,6 +341,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       customerEmail: tempApiSchemaData?.customerInfo?.email,
       customerAdress: tempApiSchemaData?.customerInfo?.address,
       email: approverEmailId,
+      baseUrlRoute: "",
 
       approvalHierarchyId: approvalHierarchyId,
       approvalLog : approvalLogList?.hierarchyList,
@@ -391,6 +369,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
         },
       }
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
+              data.baseUrlRoute = "approvalEmail.html"
+            } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+              data.baseUrlRoute = "approvalEmailDemo.html"
+            }
 
       console.log(data, "SendingData")
 

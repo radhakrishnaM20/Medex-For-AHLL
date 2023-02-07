@@ -5,8 +5,8 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
 }
-export class MedexUserAccess {
-  static DEATH_UPDATE = "death_update"
+export class MedexUserAccess{
+  static DEATH_UPDATE="death_update"
 }
 
 export class MedexOrderStatus {
@@ -23,9 +23,9 @@ export class MedexOrderStatus {
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
-  static DISCOUNT_PENDING = "Discount_In_Progress";
-  static DEPOSITED = "deposited"
-  static CONVERTED = "converted"
+  static DISCOUNT_PENDING="Discount_In_Progress";
+  static DEPOSITED="deposited"
+  static CONVERTED="converted"
 }
 
 export class ApprovalType {
@@ -34,9 +34,9 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval'
-  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval'
+  static DISCRETIONARY_DISCOUNT='dicretionary_10_approval'
   static VALUE_TRANSFER = 'value_transfer'
-  static POSTBILL_DISCOUNT = 'postBill_approval'
+  static POSTBILL_DISCOUNT='postBill_approval'
 }
 
 export class ApprovalStatus {
@@ -99,13 +99,13 @@ export class DiscountApplyingAs {
   static Referral = "REFERAL_DISCOUNT";
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
-  static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
+  static DiscretionaryDiscount='DISCRETIONARY_DISCOUNT'
 }
 
-export class ValueTransferItemStatus {
-  static VALUE_TRANSFER_REQUESTED = "VALUE_TRANSFER_REQUESTED";
-  static VALUE_TRANSFERRED = "VALUE_TRANSFERRED";
-  static VALUE_TRANSFER_REJECTED = 'VALUE_TRANSFER_REJECTED'
+export class ValueTransferItemStatus{
+  static VALUE_TRANSFER_REQUESTED="VALUE_TRANSFER_REQUESTED";
+  static VALUE_TRANSFERRED="VALUE_TRANSFERRED";
+  static VALUE_TRANSFER_REJECTED='VALUE_TRANSFER_REJECTED'
 }
 
 export class DiscountStatus {
@@ -119,7 +119,7 @@ export class ConsultationVisitType {
   static NewVisit = "newVisit";
   static ReviewVisit = "reviewVisit";
 }
-export class ahllServiceTypes {
+export class ahllServiceTypes{
   static AHLL_LAB_TEST_SAMPLE_COLLECTION = 'AHLL_LAB_TEST_SAMPLE_COLLECTION'; // Machine Done
   static AHLL_OP_GP_CONSULTATION = 'AHLL_OP_GP_CONSULTATION'; // Machine Done
   static AHLL_MER_CONSULTATION = 'AHLL_MER_CONSULTATION';
@@ -127,8 +127,6 @@ export class ahllServiceTypes {
   static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
   static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
   static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
-  static DEFAULT = "DEFAULT";
-
 }
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
@@ -170,13 +168,13 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Pending Approval";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
-    case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Pending Approval";
-    case MedexOrderStatus.DISCOUNT_PENDING:
+      case MedexOrderStatus.DISCOUNT_PENDING:
       return "Discount In Progress";
-    case MedexOrderStatus.DEPOSITED:
+      case MedexOrderStatus.DEPOSITED:
       return "Deposited";
-    case MedexOrderStatus.CONVERTED:
+      case MedexOrderStatus.CONVERTED:
       return "Converted";
   }
 }

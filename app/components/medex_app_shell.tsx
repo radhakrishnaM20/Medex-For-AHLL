@@ -43,6 +43,9 @@ import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
+import NProgress from "nprogress";
+import leadsService from "../services/lead.service";
+import moment from "moment";
 import {
   CollectionOutline,
   Exclamation,
@@ -189,6 +192,10 @@ function MedeXAppShell({
   clearLocalStorage,
   removeAppshellHtml,
 }: any) {
+  const DEFAULT_DATE_RANGE: any = [
+    moment().startOf("day"),
+    moment().endOf("day"),
+  ];
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const preference: any = useAppSelector((state) => state.preferences);
@@ -199,6 +206,11 @@ function MedeXAppShell({
   const [show, setShow] = useState(false);
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
+  const [leads, setLeads] = useState(0)
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
 
   const [open, setOpen] = useState(true);
   function SearchModalViewHandler() {
@@ -232,11 +244,47 @@ function MedeXAppShell({
     );
   };
 
+  const list = async () => {
+    let filters: any = {};
+    let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    filters["leadStatus"] = "CREATED";
+    filters["facilityId"] = sourceFacilityId;
+
+    const statusCountFilters: any = { ...filters };
+    ["status", "skip", "limit"].forEach(
+      (param) => delete statusCountFilters[param]
+    );
+    Object.assign(filters, dateFilters);
+
+
+
+
+    console.log(filters, `filters123`);
+    Promise.all([await leadsService.leadsList(filters)])
+      .then(([leadsReponse]: any) => {
+        NProgress.done();
+
+        // setLeadList(leadsReponse?.data?.leads);
+        setLeads(leadsReponse?.data?.leads.length);
+        console.log("lead count", leadsReponse?.data?.leads?.length)
+      })
+      .catch((err) => {
+        NProgress.done();
+        const message = `Error Fetching Fulfillmets`;
+        console.log(message, err);
+        // toast.error(message);
+      });
+    // setLeadList(res?.data?.leads)
+  };
+
+
   useEffect(() => {
     if (exchangeToken) {
+      list();
       getAhllAppScopes();
+
     }
-  }, [exchangeToken]);
+  }, [exchangeToken, leads]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -387,7 +435,9 @@ function MedeXAppShell({
                               className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
                               aria-hidden="true"
                             />
-                            {item.name}
+
+                            {item.name} {" "}
+                            {item.name === "Leads" ? leads > 0 ? leads : null : null}
                           </a>
                         </Link>
                       ))}
@@ -485,7 +535,8 @@ function MedeXAppShell({
                         className="mr-4 flex-shrink-0 h-6 w-6"
                         aria-hidden="true"
                       />
-                      {item.name}
+                      {item.name} {" "}
+                      {item.name === "Leads" ? leads > 0 ? leads : null : null}
                     </a>
                   </Link>
                 ))}

@@ -41,7 +41,9 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID: "orders/createUserByMedexUID"
+          createUserByMedexUID: "orders/createUserByMedexUID",
+          family:"users/family/tags/add",
+          getFamilyMember:"users/family/tags/"
         },
         employers: {
           getEmployers: "employers",
@@ -84,7 +86,11 @@ class CONFIG {
         },
         approvingAuthorities: {
           approvingAuthorityList: "approval/hierarchy/list"
-        }
+        },
+        // family: {
+        //   tagsAdd: "tags/add",
+        //   tags:"tags"
+        // }
 
       },
     };
@@ -93,7 +99,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      // url: "http://localhost:3002",
+      //  url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -141,7 +147,8 @@ class CONFIG {
           create: "approval-hierarchy/create",
           approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
-          updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId"
+          updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
+          isApproverAllowedToApprove:"approval-hierarchy/approverMailsCountForDiscretionaryDiscount"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -240,11 +247,7 @@ class CONFIG {
       },
     };
   }
-  graphQl() {
-    return {
-      url: 'https://emr.play.medeintegra.dev/graphql/'
-    }
-  }
+
 
 
 
