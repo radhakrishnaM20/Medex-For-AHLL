@@ -37,6 +37,7 @@ function LabSampleCollection() {
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
+    location.reload();
   };
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
@@ -44,6 +45,7 @@ function LabSampleCollection() {
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
+    location.reload();
   };
   const AllDeposits = async () => {
     let filter: any = {};
@@ -295,7 +297,7 @@ function LabSampleCollection() {
               </div>
 
               {selectedTests.length > 0 ? (
-                <div className="sm:col-span-1">
+                <div className="position:fixed; sm:col-span-1">
                   <button
                     onClick={() => settingBarcodeId()}
                     type="button"
@@ -308,7 +310,7 @@ function LabSampleCollection() {
               ) : null}
 
               {selectedTests.sampleId !== "null" ? (
-                <div className="sm:col-span-1">
+                <div className=" sm:col-span-1">
                   {/* <ReactToPrint
                   trigger = {()=> */}
 
@@ -515,7 +517,7 @@ function LabSampleCollection() {
 
                               {contest?.isConsentRequired ? (
                                 <td
-                                  className="whitespace-nowrap pl-32 items-center px-2 py-4 text-sm text-gray-500"
+                                className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
                                   onClick={() => consentForm(contest)}
                                 >
                                   <a
@@ -531,6 +533,7 @@ function LabSampleCollection() {
                                       <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
                                     </svg>
                                   </a>
+                                  
                                 </td>
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
