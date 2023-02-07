@@ -66,7 +66,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
                         </button>
                     </div>
                 </div>
-                {orderDataByFilter?.length >= 11 ? (
+                
                     <div className="">
                         <Pagination
                             postPerPage={postPerPage}
@@ -80,7 +80,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
                             setDisableNext={setDisableNext}
                         />
                     </div>
-                ) : null}
+               
             </div></div>
     )
 }
