@@ -70,36 +70,44 @@ const RetailPrintPackage = () => {
   console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
   console.log(ordersData, "thisistheordersData");
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [ordersData]);
 
-  console.log(localStorage, "localstorage");
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
-    if (ordersData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(ordersData?.customerInfo?.dobInEpoch)).getFullYear();
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
 
-      const birtyMonth = new Date(
-        dateNew(ordersData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(ordersData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
   };
 
@@ -162,7 +170,7 @@ const RetailPrintPackage = () => {
               </div>
               <div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "--"}
+                  {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "--"}
                 </div>
                 <div className="text-s font-serif">
                   {ordersData?.customerInfo?.gender

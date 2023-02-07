@@ -201,7 +201,7 @@ function MedeXAppShell({
   const [show, setShow] = useState(false);
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
-  const [leads,setLeads] = useState(0)
+  const [leads, setLeads] = useState(0)
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -243,19 +243,24 @@ function MedeXAppShell({
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
-  
+
     const statusCountFilters: any = { ...filters };
     ["status", "skip", "limit"].forEach(
       (param) => delete statusCountFilters[param]
     );
-     Object.assign(filters, dateFilters);
+    Object.assign(filters, dateFilters);
+
+
+
+
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
-        console.log("leadsReponse", leadsReponse?.data?.leads?.length);
+
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
+        console.log("lead count", leadsReponse?.data?.leads?.length)
       })
       .catch((err) => {
         NProgress.done();
@@ -275,7 +280,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken,leads]);
+  }, [exchangeToken, leads]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -527,8 +532,7 @@ function MedeXAppShell({
                         aria-hidden="true"
                       />
                       {item.name} {" "}
-                      {item.name === "Leads" ?  leads > 0 ? leads : null  : null}
-                      
+                      {item.name === "Leads" ? leads > 0 ? leads : null : null}
                     </a>
                   </Link>
                 ))}
