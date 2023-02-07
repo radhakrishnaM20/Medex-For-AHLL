@@ -2856,8 +2856,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     )}
 
                     {router?.query?.prismUHId ? (
-                      <div className="relative w-64 col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
+                        <div className="flex"> 
                           <div className="col-span-6 sm:col-span-6">
                             <label
                               htmlFor="date-of-birth"
@@ -2909,15 +2910,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                        </div>
-                        <div className="pl-64">
+                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
                               <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
                             </div>
+                            </div>
+                        </div>
                       </div>
                     ) : (newDateSelected ? (
                         <>
-                      <div className="relative w-64 col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6">
+                          <div className="flex">
                           <div className="col-span-6 sm:col-span-6"  >
                             <label
                               htmlFor="date-of-birth"
@@ -2969,17 +2972,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                        </div>
-                        <div className="pl-64">
+                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
                               <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
+                            </div>
+                        </div>
+                      
                       </div>
                       </>
                     ) : (
                       <>
-                      <div className="relative w-64 col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="grid grid-cols-6 gap-6 ">
-                        <div className="grid grid-cols-6 gap-6">
+                        <div className="flex">
                           <div className="col-span-6 sm:col-span-6"  >
                             <label
                               htmlFor="date-of-birth"
@@ -3034,11 +3039,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                        </div>
-                        </div>
-                        <div className="mb-8 pl-64 pb-8">
-                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
+                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
+                        </div>
+                        </div>
+                       
                       </div>
                       </>
                     )
@@ -3048,7 +3054,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       <div className="grid grid-cols-3 gap-6">
                         {/* age */}
                         <div className="flex -ml-3">
-                          <div className="col-span-6 sm:col-span-6 w-28"  >
+                          <div className="col-span-6 sm:col-span-6 w-40 ">
                             <label
                               htmlFor="age"
                               className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3094,7 +3100,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               </p>
                             )}
                           </div>
-                          <div className="col-span-6 sm:col-span-6 w-30">
+                          <div className="w-40 col-span-6 sm:col-span-6 w-30">
                             <label
                               htmlFor="age"
                               className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3146,7 +3152,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               </p>
                             )}
                           </div>
-                          <div className="col-span-6 sm:col-span-6 w-24">
+                          <div className="w-40 col-span-6 sm:col-span-6 w-24">
                             <label
                               htmlFor="age"
                               className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3208,7 +3214,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28"  >
+                            <div className="col-span-6 sm:col-span-6 w-40"  >
                               <label
                                 htmlFor="age"
                                 className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3254,7 +3260,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
-                            <div className="col-span-6 sm:col-span-6 w-30">
+                            <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
                                 className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3306,7 +3312,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
-                            <div className="col-span-6 sm:col-span-6 w-24">
+                            <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
                                 className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3367,7 +3373,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         <div className="grid grid-cols-3 gap-6" >
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-28"   >
+                            <div className="col-span-6 sm:col-span-6 w-40"   >
                               <label
                                 htmlFor="age"
                                 className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3414,7 +3420,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
-                            <div className="col-span-6 sm:col-span-6 w-30">
+                            <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
                                 className="absolute pt-1 -top-1 ml-4  inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3467,7 +3473,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                             </div>
-                            <div className="col-span-6 sm:col-span-6 w-24">
+                            <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
                                 className="absolute -top-1 ml-3 pt-1  inline-block bg-white px-1 text-xs font-medium text-gray-900"

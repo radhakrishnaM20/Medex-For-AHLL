@@ -482,7 +482,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </div>
           </div>
           <div>
-            <table className="w-ful table-fixed  ">
+            <table className="w-full">
               <thead className="p-3 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">
