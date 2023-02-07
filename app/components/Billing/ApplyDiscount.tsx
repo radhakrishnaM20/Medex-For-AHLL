@@ -20,6 +20,7 @@ import iamService from "../../services/iam.service";
 import { Combobox } from "@headlessui/react";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import discretionaryDiscountService from '../../services/discretionaryDiscount.service'
 
 function ApplyDiscount({
   discountInfo,
@@ -51,6 +52,8 @@ function ApplyDiscount({
   const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
     useState([]);
   const [discountApprover, setDiscountApprover] = useState();
+  const [totalDiscretionaryDiscountGivenThisMonth,setTotalDiscretionaryDiscountGivenThisMonth]=useState(0)
+  const [twoPercentOfRevenueForThisMonth,setTwoPercentOfRevenueForThisMonth]=useState(100000)
 
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -246,12 +249,26 @@ function ApplyDiscount({
     setIsSelectedDiscretionaryDiscount(false);
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
     console.log(getPlan?.data?.discountPlan, "discount info from preference");
-    applyDiscount(getPlan?.data?.discountPlan);
     if (
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
+     
+
+      //getting total discretionary discount applied in this month
+      const discountGivenThisMonth=await discretionaryDiscountService.getDiscountGivenForThisMonth()
+      const totalDiscount=discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
+      console.log(totalDiscount,twoPercentOfRevenueForThisMonth,'compare discount')
+      setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
+     
+      if(twoPercentOfRevenueForThisMonth<=totalDiscount){
+        setAlertMessage('Limit exceeded for discretionary discount')
+        setOpen(true)
+        return
+      }
+
       setIsSelectedDiscretionaryDiscount(true);
+
       const getApproverList = await iamService.getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,
         ApprovalType.DISCRETIONARY_DISCOUNT
@@ -277,13 +294,10 @@ function ApplyDiscount({
         console.log(getCount,'count for approver')
        }
 
-    
-
-      console.log(tempApproverListWithCount, "approval list");
-      // const getApprovarInfo=await ordersService.isApproverAllowedToApprove('orders_approval',getApproverList?.data?.list?.hierarchyList[0].email,getApproverList?.data?.list?.hierarchyList[0].count)
-      // console.log(getApprovarInfo,"getApprovarInfo")
       setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+
     }
+    applyDiscount(getPlan?.data?.discountPlan);
   };
 
   console.log(discountInfo, "employe documents");
