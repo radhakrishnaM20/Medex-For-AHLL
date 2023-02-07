@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-// import ahllWalletService from "../../services/walletService.service"
 import { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
@@ -31,19 +30,19 @@ const PatientDeposit = ({ medexUser }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
-    //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
-    const walletHandler = async () => {
+    //===============getting patient deposit data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
+    const patientDepositHandler = async () => {
         if (medexUser?.appUserId) {
             const patientDeposit: any = await patientDepositService.getPatientDepositByAppUserId(medexUser?.appUserId);
+            console.log("patientDepositpatientDeposit", patientDeposit)
             setPatientAppUserId(medexUser?.appUserId)
             setPatientDepositData(patientDeposit);
         }
     }
-    //===============getting Wallet data and patient Data  Handler Fucntion Ends ==================//
+    //===============getting patient deposit data and patient Data  Handler Fucntion Ends ==================//
 
-    //===============Creating new wallet  Handler Fucntion Starts ==================//
-    // console.log(getPatientData, "patientData ")
-    const createWalletHandler = async () => {
+    //===============Creating new patient deposit  Handler Fucntion Starts ==================//
+    const createPatientDepositHandler = async () => {
          const patientDepositFilter: any = await patientDepositService.getPatientDepositByAppUserId(medexUser?.appUserId).then((res: any) => {
         } );
 
@@ -81,7 +80,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
         }
     }
-    //===============Creating new wallet  Handler Fucntion Ends ==================//
+    //===============Creating new patient deposit Handler Fucntion Ends ==================//
     //===============RazoPay Payment integration  Hanlder   Starts ==================//
 
     const PatientDepositDetails = [{
@@ -101,10 +100,9 @@ const PatientDeposit = ({ medexUser }: any) => {
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         orderRefId: patientDepositData?.data?.singlePatientDepositData?.patientDepositId, 
         lineItems: PatientDepositDetails,
-        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        webhookUrl: "",
-        // webhookUrl: ahllWalletService.successCallBackWebHook(),
+        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+        webhookUrl: patientDepositService.successCallBackWebHook(),
         customerInfo: {
             customerId: medexUser?.appUserId,
             firstName: medexUser?.appUserInfo?.firstName,
@@ -142,13 +140,13 @@ const PatientDeposit = ({ medexUser }: any) => {
         setLoading(false)
     };
     //===============RazoPay Payment integration  Hanlder   Ends ==================//
-    //===============Wallet Add Money Handler Fucntion Starts ==================//
-    const walletRechargehandler = async () => {
+    //===============patient deposit Add Money Handler Fucntion Starts ==================//
+    const patientDepositRechargehandler = async () => {
         createPaymentOrder();
     }
-    //===============Wallet Add Money Handler Fucntion Ends ==================//
+    //===============patient deposit Add Money Handler Fucntion Ends ==================//
     useEffect(() => {
-        walletHandler();
+        patientDepositHandler();
     }, [medexUser, open]);
 
     return (
@@ -158,7 +156,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                 {patientDepositData?.data?.singlePatientDepositData !== null ?
                     <div className="flex">
 
-                        {/****************** Wallet  Amount Disply  JSX Starts  ***************/}
+                        {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
 
                         <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2" >
                             <div className="grid grid-cols-1 ">
@@ -179,7 +177,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                             </div>
                         </section>
 
-                        {/****************** Wallet  Amount Disply  JSX Ends  ***************/}
+                        {/****************** patient deposit Amount Disply  JSX Ends  ***************/}
 
 
                         {/****************** Choose Options Starts  ***************/}
@@ -215,7 +213,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                                     </div>
                                     <div className = "flex items-center">
                                         <button
-                                            onClick={walletRechargehandler}
+                                            onClick={patientDepositRechargehandler}
                                             type="button"
                                             className="items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                         >
@@ -227,7 +225,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
                             </div> : ""
                         }
-                        {/* {console.log()} */}
+                        
                         {/* <div>
 
                             <Loader />
@@ -238,9 +236,9 @@ const PatientDeposit = ({ medexUser }: any) => {
 
                     <div className=" mt-3 ">
 
-                        {/*<p className="my-2 text-gray-500">User Don't Have A Wallet. Want To Create One ?</p>*/}
+                        {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
                         <button
-                            onClick={createWalletHandler}
+                            onClick={createPatientDepositHandler}
                             type="button"
                             className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >

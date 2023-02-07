@@ -36,12 +36,12 @@ class AHLLBillingPatientDeposit {
     //     })
     // }
 
-    updateWallet(orderId: any) {
-        return axios({
-            method: HTTP_METHODS.PATCH,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.walletApi.updatewalletByOrderId}/orderId=${orderId}`
-        })
-    }
+    // updateWallet(orderId: any) {
+    //     return axios({
+    //         method: HTTP_METHODS.PATCH,
+    //         url: `${this.ordersConfig.url}/${this.ordersConfig.path.walletApi.updatewalletByOrderId}/orderId=${orderId}`
+    //     })
+    // }
 
 
     // getWalletHistoryByNumber(mobileNumber: any) {
@@ -88,9 +88,9 @@ class AHLLBillingPatientDeposit {
     //     })
     // }
 
-    // successCallBackWebHook() {
-    //     return `${this.ordersConfig.url}/${this.ordersConfig.path.walletApi.successCallBackWebHook}`
-    // }
+    successCallBackWebHook() {
+        return `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.successCallBackWebHook}`
+    }
 }
 const patientDepositService = new AHLLBillingPatientDeposit();
 export default patientDepositService;
