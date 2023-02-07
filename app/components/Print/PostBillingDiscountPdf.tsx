@@ -30,7 +30,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     "orderIDFromLocalStorage"
   );
   const [headerPref, setHeadePref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
+  const [ordersData, setOrdersData] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -46,8 +46,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     const orderData = await getOrdersByOrderId(
       orderID ? orderID : orderIDFromLocalStorage,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    tempLineItems = orderData?.order?.lineItems;
+    )
+    console.log(orderData, "thisthehvrd")
+    setOrdersData(orderData?.order);
+      tempLineItems = orderData?.order?.lineItems;
 
     const data = creditNoteService
       .creditnoteByOrderId(
@@ -85,6 +87,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         console.log(err);
       });
   };
+
+  console.log(ordersData, "orderorderorder")
 
   useEffect(() => {
     getOrdersData();
@@ -166,43 +170,48 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     return str;
   }
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [creditNoteData]);
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (creditNoteData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(
-          dateNew(creditNoteData?.customerInfo?.dobInEpoch)
-        ).getFullYear();
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
 
-      const birtyMonth = new Date(
-        dateNew(creditNoteData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(creditNoteData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
   };
 
   const classNameForPrint = "text-center text-s text font-serif";
-  const classNameForDownload = "text-left ml-2 text-s text font-serif";
+  const classNameForDownload = "text-left pl-6 text-s text font-serif";
 
   return (
     <>
@@ -261,7 +270,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "0"} /{" "}
+                  {getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNoteData?.customerInfo?.gender
                     ? creditNoteData?.customerInfo?.gender
                     : "--"}{" "}
@@ -320,8 +329,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {creditNoteData?.referralInfo?.referrerType == "Doctor"
-                    ? creditNoteData?.referralInfo?.referrerName
+                  {creditNoteData?.referralInfo?.referralType == "Doctor"
+                    ? creditNoteData?.referralInfo?.referralName
                     : "Self"}
                 </div>
                 <div className="text-s font-serif">
@@ -331,8 +340,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {" "}
-                  {creditNoteData?.employerInfo?.employeeId
-                    ? creditNoteData?.employerInfo?.employeeId
+                  {ordersData?.employerInfo?.employeeId
+                    ? ordersData?.employerInfo?.employeeId
                     : "--"}
                 </div>
               </div>
@@ -427,34 +436,31 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
                   Client Type
                 </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-20 border-gray-800">
                   Name
                 </div>
                 {/* <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
                 </div> */}
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
                   Amount
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 lg:w-36 sm:w-24 font-serif text-s text-start">
+                <div className=" ml-4 pl-1 w-24 font-serif text-s text-start">
                   {creditNoteData?.creditTo?.clientType
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="ml-2 w-32 font-serif text-s text-start">
+                <div className="pl-5 w-32  font-serif text-s text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                {/* <div className=" lg:w-36 sm:w-20 font-serif text-s text-left">
-                  {creditNoteData?.creditTo?.refundMode}
-                </div> */}
-                <div className=" text-s font-serif text-right">
+                <div className="pl-4 text-s font-serif text-right">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
@@ -462,11 +468,11 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
               </div>
             </div>
             <div className="flex mt-6">
-              <div className="">
-                <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+              <div className="ml-2">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                   Final Amount
                 </div>
                 <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
@@ -489,19 +495,19 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
                   ? */}
               <div className="ml-2">
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {creditNoteData?.creditAmount
-                    ? creditNoteData?.creditAmount
+                    ? (Math.round(creditNoteData?.creditAmount))
                     : "--"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
-                <div className="text-s font-serif text-gray-600 ml-4">
-                  {creditNoteData?.totalAmount - creditNoteData?.creditAmount}
+                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                  {Math.round(creditNoteData?.totalAmount - creditNoteData?.creditAmount)}
                 </div>
               </div>
 
