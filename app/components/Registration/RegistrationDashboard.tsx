@@ -387,6 +387,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
       router.push(`/customer/${schemaData.medexUID}`);
+      
     } else {
       router.push(`/home`);
     }

@@ -387,6 +387,12 @@ function LeadsDashboard(medexUid: any) {
                       >
                         Customer Name
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Patient UHID
+                      </th>
 
                       <th
                         scope="col"
@@ -449,12 +455,15 @@ function LeadsDashboard(medexUid: any) {
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.uhid}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.preferedTime
                               ? moment(res?.preferedTime * 1000).format(
-                                  "DD MMMM YYYY "
+                                  "HH:MM DD MM YYYY "
                                 )
                               : ""}
                           </td>
