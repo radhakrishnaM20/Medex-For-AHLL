@@ -30,6 +30,7 @@ import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 import PatientDeposit from "../../components/Billing/PatientDeposit";
+import PatientDepositHistory from "../../components/Billing/patientDepositHistory";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -37,6 +38,7 @@ class TabNames {
   static Wallet = "Wallet";
   static Appointments = "Appointments";
   static Reports = "Reports";
+  static PatientDeposit = "Patient Deposit"
 }
 
 export default function MedexUid() {
@@ -539,6 +541,13 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
+        case TabNames.PatientDeposit:
+          return (
+            <PatientDepositHistory
+              medexUser={medexUser}
+              patientNumber={AppUserId}
+            />
+          );
       case TabNames.Appointments:
         return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:

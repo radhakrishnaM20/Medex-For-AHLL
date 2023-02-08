@@ -10,6 +10,8 @@ import Router from "next/router";
 
 const PatientDeposit = ({ medexUser }: any) => {
 
+    
+
     //===============State Declaration Starts ==================//
 
     const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
@@ -148,7 +150,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     const routeHandler = () => {       
         Router.push({
             pathname: "../billing/patientDepositHistory/",
-            query: { customerNumber: medexUser?.appUserId },
+            query: { appUserId: medexUser?.appUserId },
           });
     }
 

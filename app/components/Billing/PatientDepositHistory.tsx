@@ -2,24 +2,28 @@
 import React, { useState, useEffect } from "react";
 import patientDepositService from "../../services/patientDeposit.service";
 import { SearchIcon } from '@heroicons/react/solid'
-import { useRouter } from "next/router";
+import { Router, useRouter } from "next/router";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 import PatientDeposit from "./PatientDeposit";
 
 
-const PatientDepositHistory = ({ medexUser, patientNumber }: any) => {
+const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
 
-    console.log("medex user for history", medexUser, patientNumber)
+
 
     const [patientDepositHistory, setPatientDepositHistory] = useState([]);
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
-    const customerNumber = patientNumber;
+    const customerId = appUserId;
     const router = useRouter();
+
+
+    console.log(router?.query?.appUserId, "hfdghj")
+
     const getHistory = async () => {
-        const patientDepositHistoryData = await patientDepositService.getPatientDepositHistoryByAppUserId(patientNumber?patientNumber:router?.query?.customerNumber);
+        const patientDepositHistoryData = await patientDepositService.getPatientDepositHistoryByAppUserId(customerId? customerId : router?.query?.appUserId);
         setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
         setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory)
         setFilterData(patientDepositHistoryData?.data?.getHistory);
@@ -29,7 +33,7 @@ const PatientDepositHistory = ({ medexUser, patientNumber }: any) => {
     const filterHandler = (e: any) => {
         const usingFuse = new Fuse(
             patientDepositHistory,
-            {
+            {   
                 keys: [
                     "customerInfo.fullName",
                     "customerInfo.phone",
@@ -61,9 +65,9 @@ const PatientDepositHistory = ({ medexUser, patientNumber }: any) => {
         <>
             <div className="px-4 sm:px-6 lg:px-8">
                 {/* =====================   Wallet Section Start ==================== */}
-                <div>
+                {/* <div>
                     <PatientDeposit medexUser={medexUser}/>
-                </div>
+                </div> */}
                 {/* =====================   Wallet Section Ends ==================== */}
 
                 <div className="mt-8 flex flex-col">
@@ -77,7 +81,7 @@ const PatientDepositHistory = ({ medexUser, patientNumber }: any) => {
                             </select>
                         </div>
                         <div>
-                            <div className="mt-1 relative rounded-md shadow-sm">
+                            <div className="ml-2 mt-1 relative rounded-md shadow-sm">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <SearchIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
                                 </div>
@@ -140,7 +144,7 @@ const PatientDepositHistory = ({ medexUser, patientNumber }: any) => {
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.phone}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.patientDepsoitBalanceBefore / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount / 100}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.walletBalanceBefore / 100 + history?.transactionAmount / 100 : history?.walletBalanceBefore / 100 - history?.transactionAmount / 100}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.patientDepsoitBalanceBefore / 100 + history?.transactionAmount / 100 : history?.patientDepsoitBalanceBefore / 100 - history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(history?.createdAt)}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? "bg-primary-100 py-2 text-center rounded-full text-sm text-onSurface w-40" : "bg-error py-2 text-center rounded-full text-sm text-onSurface w-40"}`}>{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
                                             </tr>
