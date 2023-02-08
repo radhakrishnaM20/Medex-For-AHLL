@@ -2031,7 +2031,36 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   <div class="row sig-text" id="sig-text">
     <div class="col-md-12">
     
-      <p>Patient Signature: <span >{{customerFirstName}}</span></p>
+      <p>Customer Signature: <span ></span></p>
+      <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
+  <div class="row">
+  <div class="col-md-12">
+            <canvas id="sig-canvas" width="250" height="100">
+        Get a better browser, bro.
+      </canvas>
+    </div>
+ </div>
+ <div class="row submit-buttons">
+   <div class="col-md-12">
+     <button class="btn btn-primary" id="sig-submitBtn">Submit Signature</button>
+     <button class="btn btn-default" id="sig-clearBtn">Clear Signature</button>
+   </div>
+ </div>
+ <br/>
+
+ <div class="row display">
+  <div class="col-md-12">
+     <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
+  </div>
+ </div>
+
+ <br/>
+ <div class="row">
+  <div class="col-md-12">
+     <img id="sig-image" src="" />
+   </div>
+ </div>
+ </div>
     </div>
   </div>
 
