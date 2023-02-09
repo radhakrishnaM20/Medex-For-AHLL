@@ -222,7 +222,11 @@ class CONFIG {
           labSampleId: "lab-sample-collection/sample",
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample"
+        },
+        discretionaryDiscount:{
+          getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
         }
+
 
       }
     };

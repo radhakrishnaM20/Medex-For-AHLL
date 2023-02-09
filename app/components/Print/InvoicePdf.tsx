@@ -28,8 +28,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
-  const [ordersData,setOrdersData] = useState<any>();
-  const [grossValue, setGrossValue] = useState()
+  const [ordersData, setOrdersData] = useState<any>();
+  const [grossValue, setGrossValue] = useState();
 
   let localTotalPaidAmount = 0;
 
@@ -44,7 +44,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         console.log(err);
       });
 
-      const orderdata = ordersService
+    const orderdata = ordersService
       .getOrderByOrderId(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -204,7 +204,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   useEffect(() => {
     console.log("2ND use effect......");
-    getAgeFromEpoch();
+    //getAgeFromEpoch();
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
@@ -230,38 +230,82 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
+  // const getAgeFromEpoch = () => {
+  //   let ageInEpoch;
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (invoiceData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+  //   //invoiceData?.customerInfo?.dobInEpoch
+  //   if (invoiceData?.customerInfo?.dobInEpoch) {
+  //     const birthYear =
+  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
+  //       new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
 
-      const birtyMonth = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+  //     const birtyMonth = new Date(
+  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
+  //     ).getMonth();
+  //     const birtydate = new Date(
+  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
+  //     ).getDate();
+  //     const today = new Date();
+  //     console.log(birthYear, today, "dates details", birthYear);
+  //     ageInEpoch = today.getFullYear() - birthYear;
+  //     const m = today.getMonth() - birtyMonth;
+  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
+  //       ageInEpoch--;
+  //     }
+  //     ageInEpoch = Number(ageInEpoch);
+  //     setEpochAge(ageInEpoch);
+  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
+  //     return ageInEpoch;
+  //   }
+  // };
+
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
   };
+
   console.log(epochAge, "thisaGE");
   console.log("Invoice Data", invoiceData);
   //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
-  console.log(Math.floor(new Date(invoiceData?.createdAt).getTime()/1000.0), "bshytfffsrooogsb" )
+  console.log(
+    Math.floor(new Date(invoiceData?.createdAt).getTime() / 1000.0),
+    "bshytfffsrooogsb"
+  );
 
   return (
     <>
@@ -310,10 +354,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 <div className="font-serif font-semibold text-s">Address</div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? 
-                      ( <div className="font-serif font-semibold text-s">
-                        Employer
-                      </div>) : null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif font-semibold text-s">
+                    Employer
+                  </div>
+                ) : null}
                 <div className="font-serif font-semibold text-s">UHID</div>
               </div>
               <div>
@@ -322,7 +367,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 <div>:</div>
                 <div>:</div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (<div>:</div>):null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div>:</div>
+                ) : null}
                 <div>:</div>
               </div>
               <div>
@@ -332,7 +379,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {epochAge ? epochAge : "0"} /{" "}
+                  {getAgeFromEpoch(
+                    dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                  )
+                    ? getAgeFromEpoch(
+                        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                      )
+                    : "0"}{" "}
+                  /{" "}
                   {invoiceData?.customerInfo?.gender
                     ? invoiceData?.customerInfo?.gender
                     : "--"}{" "}
@@ -349,13 +403,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     : "--"}
                 </div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s font-serif">
-                  {ordersData?.employerInfo?.employerName
-                    ? ordersData?.employerInfo?.employerName
-                    : "--"}
-                </div>
-                      ): null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="text-s font-serif">
+                    {ordersData?.employerInfo?.employerName
+                      ? ordersData?.employerInfo?.employerName
+                      : "--"}
+                  </div>
+                ) : null}
                 <div className="text-s font-serif">
                   {invoiceData?.customerInfo?.appUserDisplayId
                     ? invoiceData?.customerInfo?.appUserDisplayId
@@ -397,10 +451,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 <div className="text-s font-serif">
                   {dateNew(invoiceData?.createdAt)
-                    ? moment.unix(invoiceData?.createdAt).format(' MMM Do, YYYY, h:mm A')
-                    : "--"}
-                    {" "}
-                    {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
+                    ? moment
+                        .unix(invoiceData?.createdAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}{" "}
+                  {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
                 <div className="text-s font-serif">
                   {" "}
@@ -414,10 +469,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     : "--"}
                 </div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div>
-                        
-                      </div>):null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div></div>
+                ) : null}
                 <div className="text-s font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
@@ -428,7 +482,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </div>
           </div>
           <div>
-            <table className="w-ful table-fixed  ">
+            <table className="w-full">
               <thead className="p-3 border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold text-s pt-1 pb-1 text-s">
@@ -437,7 +491,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   <th className="pl-3 font-semibold text-s font-serif">
                     Department
                   </th>
-                  <th className="pl-3 font-semibold text-s font-serif">
+                  <th className="pl-4 font-semibold text-s font-serif">
                     Description of Service
                   </th>
                   <th className="pl-3 font-semibold text-s font-serif">
@@ -451,20 +505,20 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     Gross Value
                   </th>
                   {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                  <th className="pl-3 font-semibold text-s font-serif">
-                    Discount Amount
-                  </th>
+                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    <th className="pl-3 font-semibold text-s font-serif">
+                      Discount Amount
+                    </th>
                   )}
                   {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
-                        scope="col"
-                        className="pl-3 font-semibold text-s font-serif"
-                      >
-                        Sponsored Amount (Percent)
-                      </th>
-                    ) : null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <th
+                      scope="col"
+                      className="pl-3 font-semibold text-s font-serif"
+                    >
+                      Sponsored Amount (Percent)
+                    </th>
+                  ) : null}
                   <th className="pl-3 font-semibold text-s font-serif">
                     Tax Amount
                   </th>
@@ -501,7 +555,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className=" text-s  text-center font-serif">
+                    <td className="break-all text-s  text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-s text-center font-serif">
@@ -510,31 +564,38 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     <td className="text-center text-s font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                    <td className="text-center text-s font-serif">
+                    <td className="text-center pl-2 text-s font-serif">
                       {" "}
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="text-center text-s font-serif">
+                    <td className="text-center pl-2 text-s font-serif">
                       {item?.unitPrice * item?.quantity
-                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
+                        ? Math.round(item?.unitPrice * item?.quantity) -
+                          (item?.priceAfterDiscount
+                            ? item?.price - item?.priceAfterDiscount
+                            : item?.price)
                         : "--"}
                     </td>
                     {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-center text-s font-serif">
-                        {item?.discountInfo?.discount? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
-                    </td>
-                      )}
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      <td className="text-center text-s font-serif">
+                        {item?.discountInfo?.discount
+                          ? Math.round(item?.price - item?.priceAfterDiscount)
+                          : "--"}
+                      </td>
+                    )}
                     {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-center text-s font-serif">
-                        {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
-                        </td> 
-                      ): null
-                      }
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <td className="text-center text-s font-serif">
+                        {item?.sponsorshipAmount}
+                        <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                      </td>
+                    ) : null}
                     <td className="text-center text-s font-serif">
                       {" "}
-                      {item?.taxAfterDiscount ? Math.round(item?.taxAfterDiscount)  : item?.taxAmount }
+                      {item?.taxAfterDiscount
+                        ? Math.round(item?.taxAfterDiscount)
+                        : item?.taxAmount}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-center text-s font-serif">
@@ -558,17 +619,20 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
                     )}
-                    { item?.taxGroup?.taxes[
+                    {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="text-center text-s font-serif">
-                        {Math.round ((item?.taxGroup?.taxes[
-                          item?.taxGroup?.taxes.length -
-                            item?.taxGroup?.taxes.length
-                        ].taxPercentage /
-                          100) *
-                          ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount)))}
+                        {Math.round(
+                          (item?.taxGroup?.taxes[
+                            item?.taxGroup?.taxes.length -
+                              item?.taxGroup?.taxes.length
+                          ].taxPercentage /
+                            100) *
+                            (item?.unitPrice * item?.quantity -
+                              (item?.price - item?.priceAfterDiscount))
+                        )}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif">{"0"}</td>
@@ -606,18 +670,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               : item?.taxGroup?.taxes.length - 2
                           ].taxPercentage /
                             100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
+                            (item?.unitPrice * item?.quantity -
+                              (item?.price - item?.priceAfterDiscount))
                         )}
                       </td>
                     ) : (
                       <td className="text-center text-s font-serif"> {"0"}</td>
                     )}
                     <td className=" text-s font-serif text-center">
-                    {item?.totalAfterDiscount>=0
-                                ? Math.round(item.totalAfterDiscount)
-                                : item?.netValue
-                                  ? Math.round(item?.netValue)
-                                  : "--"}
+                      {item?.totalAfterDiscount >= 0
+                        ? Math.round(item.totalAfterDiscount)
+                        : item?.netValue
+                        ? Math.round(item?.netValue)
+                        : "--"}
                     </td>
                   </tr>
                 ))}
@@ -625,82 +690,82 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </table>
           </div>
           <div className="flex justify-between mt-10">
-             
             <div>
               <div className="flex">
-              {ApiData?.payments || invoiceData?.payments ?
-              <>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
-                  Payments
-                </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-28 sm:pr-20 border-gray-800">
-                  Receipt No
-                </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
-                  Mode
-                </div>
-                <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
-                  Amount Paid
-                </div>
-                </>
-                 : null}
+                {ApiData?.payments || invoiceData?.payments ? (
+                  <>
+                    <div className="border-t-2 pt-2 pl-3 font-semibold text-s font-serif border-b-2 pr-4 border-gray-800">
+                      Payments
+                    </div>
+                    <div className="border-t-2 pt-2 pl-8 font-semibold text-s font-serif border-b-2 ml-3 pr-10 border-gray-800">
+                      Receipt No
+                    </div>
+                    <div className="border-t-2 pt-2 pl-10 font-semibold text-s font-serif border-b-2 ml-3 pr-16 border-gray-800">
+                      Pay Mode
+                    </div>
+                    <div className="border-t-2 pt-2 font-semibold text-s font-serif border-b-2 ml-3 pr-2 border-gray-800">
+                      Amount Paid
+                    </div>
+                  </>
+                ) : null}
               </div>
-              {ApiData?.payments || invoiceData?.payments ?
-              <>
-              {invoiceData?.payments?.map((data: any, idx: any) => (
-                <div key={idx} className="flex mt-2">
-                  <div className=" w-28 text-s font-serif text-left">
-                    {dateNew(data?.paymentDate)
-                      ? dateNew(data?.paymentDate)
-                      : "-"}
-                  </div>
-                  <div className="w-44 ml-8 text-s font-serif text-left">
-                    {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
-                  </div>
-                  <div className=" ml-6 w-20 text-s font-serif text-left ">
-                    {data?.paymentMethod ? data?.paymentMethod : "--"}
-                  </div>
-                  <div className="ml-14 text-s font-serif text-right">
-                    {data?.paymentAmount / 100
-                      ? data?.paymentAmount / 100
-                      : "--"}
-                  </div>
-                </div>
-              ))}
-              </>
-                 : null}
+              {ApiData?.payments || invoiceData?.payments ? (
+                <>
+                  {invoiceData?.payments?.map((data: any, idx: any) => (
+                    <div key={idx} className="flex mt-2">
+                      <div className="pl-3 w-28 text-s font-serif text-left">
+                        {dateNew(data?.paymentDate)
+                          ? dateNew(data?.paymentDate)
+                          : "-"}
+                      </div>
+                      <div className="w-44 text-s font-serif text-left">
+                        {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
+                      </div>
+                      <div className="text-center w-20 text-s font-serif text-left ">
+                        {data?.paymentMethod ? data?.paymentMethod : "--"}
+                      </div>
+                      <div className="ml-28 text-s font-serif text-right">
+                        {data?.paymentAmount / 100
+                          ? data?.paymentAmount / 100
+                          : "--"}
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ) : null}
             </div>
-          
+
             <div className="">
               <div className="flex m-2">
                 <div className="flex">
                   <div className="ml-4">
-                    <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s  font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
-                      ): null
-                      }
-                      {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
-                      Total Discount
-                    </div>
-                      )}
-                       {ApiData?.payments || invoiceData?.payments  ? (
-                    <div className="text-s    font-serif font-bold  text-gray-800 font-serif">
-                      Amount Paid
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ?  (
-                    <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
-                      Patient Payment
-                    </div>
-                      ): null}
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                        Sponsored Amount
+                      </div>
+                    ) : null}
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                        Total Discount
+                      </div>
+                    )}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
+                        Amount Paid
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s  text-right font-serif font-bold  text-gray-800 font-serif">
+                        Patient Payment
+                      </div>
+                    ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s   font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}
@@ -713,46 +778,46 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       :
                     </div>
                     {ApiData?.payments || invoiceData?.payments ? (
-                    <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                      :
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ? (
-                    <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                      :
-                    </div>
-                      ): null}
+                      <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                        :
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                        :
+                      </div>
+                    ) : null}
                   </div>
                   <div>
-                    <div className="text-s font-serif text-gray-600 ml-4">
+                    <div className="text-s text-right font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
-                 {console.log(ApiData,invoiceData,'data for rederint')}
-                      {ApiData?.payments || invoiceData?.payments ?(
-                    <div className="text-s font-serif text-gray-600 ml-4">
-                      {invoiceData?.totalAmount - localTotalPaidAmount}
-                    </div>
-                      ): null}
-                         {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-s font-serif text-gray-600 ml-4">
-                      {invoiceData?.totalAmount - localTotalPaidAmount}
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ?
-                    <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
-                    </div>
-                       : null }
-                    {ApiData?.payments  || invoiceData?.payments?
-                    <div className="text-s font-serif text-gray-600 ml-4">
-                      {localTotalPaidAmount ? localTotalPaidAmount : "--"}
-                    </div>
-                     : null }
+                    {console.log(ApiData, invoiceData, "data for rederint")}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
+                        {invoiceData?.totalAmount - localTotalPaidAmount}
+                      </div>
+                    ) : null}
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
+                        {invoiceData?.totalAmount - localTotalPaidAmount}
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
+                      </div>
+                    ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s font-serif text-gray-600 ml-4">
+                      <div className="text-s text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount - localTotalPaidAmount}
                       </div>
                     ) : null}
@@ -766,20 +831,22 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <span className="font-semibold text-s font-serif text-gray-800 font-serif">
                 Amount in Rupees:
               </span>
-              {(invoiceData?.totalAmount === (invoiceData?.totalAmount - localTotalPaidAmount)) ?    
-              <span className="pl-3 text-s font-serif">
-                      {inWords(invoiceData?.totalAmount - localTotalPaidAmount)}
-              </span> : 
-              <span className="pl-3 text-s font-serif">
-                {inWords(localTotalPaidAmount)}
-              </span>}
-             
-              {console.log(ApiData,'api data in prits')}
-              
+              {invoiceData?.totalAmount ===
+              invoiceData?.totalAmount - localTotalPaidAmount ? (
+                <span className="pl-3 text-s font-serif">
+                  {inWords(invoiceData?.totalAmount - localTotalPaidAmount)}
+                </span>
+              ) : (
+                <span className="pl-3 text-s font-serif">
+                  {inWords(localTotalPaidAmount)}
+                </span>
+              )}
+
+              {console.log(ApiData, "api data in prits")}
             </div>
             <div className="text-s font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">
-                Authorized Signature 
+                Authorized Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (

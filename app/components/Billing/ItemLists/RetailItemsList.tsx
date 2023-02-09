@@ -291,6 +291,7 @@ const RetailItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+  
 
   const addHomeCollectionForIdDose = (e: any, contest: any) => {
     const tempTableItemData = [...tableItemData];

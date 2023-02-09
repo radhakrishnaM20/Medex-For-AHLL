@@ -1,8 +1,6 @@
 //@ts-noCheck
 import React, { useEffect, useState } from "react";
-import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
-import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
@@ -10,9 +8,9 @@ import PatientDetails from "./PatientsDetails";
 import OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
-import slices from "../../redux/slices";
 import ConsentFormModel from "./ConsentFormModel";
 import Barcode from "react-barcode";
+// import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -30,12 +28,27 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const AllDeposits = async () => {
+  const printAll = () => {
+    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+    location.reload();
+  };
+  const printOne = (sampleId) => {
+    const printContents = document.getElementById(sampleId).innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+    location.reload();
+  };
+  const AllTestSamples = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
     console.log(filter, `filter`);
     setLoading(true);
-    console.log(filter, `filter`);
 
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
@@ -66,14 +79,13 @@ function LabSampleCollection() {
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
       checked = true;
-      console.log(e.target.checked, "selectingAll");
+
       setSelectAll(true);
-      console.log(allSamples, "all samples after checking");
+
       let testSamples;
       testSamples = allSamples.filter((items: any) => items?.sampleId === null);
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
-      console.log(testSamples, "selectedTests");
     } else {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
@@ -82,7 +94,7 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
-      console.log(e.target.checked, "selectingAll");
+
       setSelectAll(false);
       // setSelectedTests([]);
     }
@@ -93,6 +105,9 @@ function LabSampleCollection() {
     if (e.target.checked == true) {
       checked = true;
       setSelectAll(true);
+      getOrders.map((items: any) => {
+        if (sample.fulfillmentId === items.fulfillmentId) items.checked = true;
+      });
       let tempSelectedTests = [...selectedTests];
       selectedTests.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
@@ -108,19 +123,22 @@ function LabSampleCollection() {
           items.checked = false;
         }
       });
-      console.log(e.target.checked, sample, "samples after checking");
+
       let tempSelectedTests = [...selectedTests];
+      getOrders.map((items: any) => {
+        if (sample.fulfillmentId === items.fulfillmentId) items.checked = false;
+      });
+
       tempSelectedTests.map((fulfillment: any) => {
         if (fulfillment.fulfillmentId == sample.fulfillmentId) {
           let index = tempSelectedTests.indexOf(fulfillment);
           tempSelectedTests.splice(index, 1);
           setSelectedTests(tempSelectedTests);
-          console.log(selectedTests, "else condition Selected tests");
         }
       });
     }
   };
-  console.log(selectedTests, "selected tests outside function");
+
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
@@ -132,7 +150,6 @@ function LabSampleCollection() {
           orderSample?.sampleId !== null
       );
       if (barcodeExist?.length > 0) {
-        console.log(barcodeExist[0]?.sampleId, "barcodeExist12");
         if (
           barcodeExist[0]?.sampleId === null ||
           barcodeExist[0]?.sampleId === undefined
@@ -151,7 +168,7 @@ function LabSampleCollection() {
         } else {
           selItems.sampleId = barcodeExist[0]?.sampleId;
         }
-        console.log(barcodeExist, "barcodeExist");
+
         // selItems.sampleId=barcodeExist[0]?.sampleId;
         // for(let j=0;j<barcodeExist?.length;j++){
 
@@ -172,25 +189,7 @@ function LabSampleCollection() {
       setSelectedTests([...selectedTests]);
     });
 
-    console.log(selectedTests, "selectedTests");
     setGetOrders([...selectedTests]);
-    // const tempTable: any = ([] = [...selectedTests]);
-    // tempTable.map((item: any) => {
-    //   console.log(item, "itemmmm");
-    //   if (item?.department === "Clinical Pathology") {
-    //     const nanoId = barcodeId(6);
-    //     item.sampleId = item?.facilityInfo?.facilityName
-    //       ?.slice(0, 3)
-    //       ?.concat(nanoId);
-    //   } else {
-    //     const nanoId = barcodeId(7);
-    //     item.sampleId = item?.facilityInfo?.facilityName
-    //       ?.slice(0, 3)
-    //       ?.concat(nanoId);
-    //   }
-    //   setGetOrders(tempTable);
-    //   console.log(item.sampleId, "barcodeid map");
-    // });
 
     collectSamples();
   };
@@ -204,28 +203,23 @@ function LabSampleCollection() {
       });
     });
 
-    console.log("body", body);
-
     await phleboservice
       .collectSample(body)
-      .then((response: any) => {
-        console.log("next response", response);
-      })
+      .then((response: any) => {})
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
-        console.log(message, err);
+
         // toast.error(message);
       });
     setSelectedTests([]);
-    AllDeposits();
+    AllTestSamples();
   };
 
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
-    console.log(sampleInConsent, "  sampleInConsent");
+
     setConsentSample(sampleInConsent);
   };
-  console.log(consentSample, "consentSample");
 
   // const Print = () =>{
   //   //console.log('print');
@@ -238,9 +232,9 @@ function LabSampleCollection() {
   // }
 
   useEffect(() => {
-    AllDeposits();
+    AllTestSamples();
   }, [orderDisplayId]);
-  console.log(currentPostInPage, `currentPostInPage121`);
+
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -264,7 +258,6 @@ function LabSampleCollection() {
         </div> */}
         </ConsentFormModel>
 
-        {console.log(getOrders, "getOrders")}
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -280,7 +273,7 @@ function LabSampleCollection() {
               </div>
 
               {selectedTests.length > 0 ? (
-                <div className="sm:col-span-1">
+                <div className="position:fixed; sm:col-span-1">
                   <button
                     onClick={() => settingBarcodeId()}
                     type="button"
@@ -293,15 +286,23 @@ function LabSampleCollection() {
               ) : null}
 
               {selectedTests.sampleId !== "null" ? (
-                <div className="sm:col-span-1">
+                <div className=" sm:col-span-1">
+                  {/* <ReactToPrint
+                  trigger = {()=> */}
+
                   <button
                     type="button"
                     // onClick={createOrder}
-                    // onClick={Print}
+                    onClick={printAll}
                     className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Print Barcodes
                   </button>
+                  {/* }
+                  content = {()=>componentRef}
+                  documentTitle='new doc'
+                  pageStyle = "print"
+                  /> */}
                 </div>
               ) : null}
             </div>
@@ -422,7 +423,7 @@ function LabSampleCollection() {
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}
-                                    // checked={selectAll}
+                                    checked={contest?.checked}
                                     defaultChecked={contest?.checked}
                                   />
                                 )}
@@ -461,6 +462,7 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
+
                               {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
@@ -477,7 +479,7 @@ function LabSampleCollection() {
                                 <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
-                                    // onClick={Print}
+                                    onClick={() => printOne(contest?.sampleId)}
                                   >
                                     {" "}
                                     Print
@@ -491,7 +493,7 @@ function LabSampleCollection() {
 
                               {contest?.isConsentRequired ? (
                                 <td
-                                  className="whitespace-nowrap pl-32 items-center px-2 py-4 text-sm text-gray-500"
+                                  className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
                                   onClick={() => consentForm(contest)}
                                 >
                                   <a
@@ -510,7 +512,7 @@ function LabSampleCollection() {
                                 </td>
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  NA
+                                  N/A
                                 </td>
                               )}
                             </tr>
@@ -523,6 +525,48 @@ function LabSampleCollection() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div id="printAllBarcodes" className="hidden">
+        {currentPostInPage.map((contest: any) =>
+          contest?.sampleId !== null ? (
+            <div className="p-16 m-16">
+              <div id={contest?.sampleId} className="  h-12  scale-75  ">
+                <Barcode
+                  options={"height:50px , width:10 "}
+                  value={contest?.sampleId}
+                />
+                <div class=" basis-1/2 justify-center">
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.customerInfo?.appUserDisplayId}
+                    </div>
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.sampleType}
+                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.department}
+                    </div>
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.customerInfo?.fullName}
+                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.customerInfo?.gender}
+                    </div>
+                  </div>
+                </div>
+                <br></br>
+                <br></br>
+                <br></br>
+                <br></br>
+              </div>
+            </div>
+          ) : (
+            <div></div>
+          )
+        )}
       </div>
     </>
   );

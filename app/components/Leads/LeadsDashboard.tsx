@@ -401,12 +401,12 @@ function LeadsDashboard(medexUid: any) {
                       >
                         Preffered Time
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Preffered Facility
-                      </th>
+                      </th> */}
 
                       <th
                         scope="col"
@@ -454,22 +454,23 @@ function LeadsDashboard(medexUid: any) {
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.preferedTime
                               ? moment(res?.preferedTime * 1000).format(
-                                  "h:mm A MMMM Do, YYYY "
+                                  "DD MMMM YYYY "
                                 )
                               : ""}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
-                          </td>
+                          </td> */}
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             <span
                               className={
                                 res?.leadStatus === LeadStatus.CREATED
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : res?.leadStatus ===
-                                    MedexOrderStatus.CONVERTED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                  : ''
+                                  // res?.leadStatus ===
+                                  //   MedexOrderStatus.CONVERTED
+                                  // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
                               {res?.leadStatus}{" "}
