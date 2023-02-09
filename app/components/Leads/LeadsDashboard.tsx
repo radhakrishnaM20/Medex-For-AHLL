@@ -390,16 +390,29 @@ function LeadsDashboard(medexUid: any) {
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
-                        Mobile Number
+                        Patient UHID
                       </th>
 
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Preffered Time
+                        Mobile Number
+                      </th>
+                      
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Prescribed Doctor with Department
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Prescribed date and Time
                       </th>
                       {/* <th
                         scope="col"
@@ -449,12 +462,18 @@ function LeadsDashboard(medexUid: any) {
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.uhid}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.careProviderInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.preferedTime
                               ? moment(res?.preferedTime * 1000).format(
-                                  "DD MMMM YYYY "
+                                  "HH:MM DD MMMM YYYY "
                                 )
                               : ""}
                           </td>
