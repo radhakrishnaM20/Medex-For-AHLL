@@ -9,7 +9,7 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 
 const PatientDeposit = ({ medexUser }: any) => {
-
+    
     
 
     //===============State Declaration Starts ==================//
@@ -20,7 +20,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     const [patientDepositData, setPatientDepositData] = useState<any>();
     const [open, setOpen] = useState(false)
     const [successMessage, setSuccessMessage] = useState("");
-    const [patientAppUserId, setPatientAppUserId] = useState<Number>();
+    const [patientAppUserId, setPatientAppUserId] = useState<any>();
     const [loading, setLoading] = useState(false);
 
     //===============State Declaration Ends ==================//
@@ -36,7 +36,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     const patientDepositHandler = async () => {
         if (medexUser?.appUserId) {
             const patientDeposit: any = await patientDepositService.getPatientDepositByAppUserId(medexUser?.appUserId);
-            console.log("patientDepositpatientDeposit", patientDeposit)
+            console.log("patientDepositpatientDeposit", patientDeposit, medexUser)
             setPatientAppUserId(medexUser?.appUserId)
             setPatientDepositData(patientDeposit);
         }
@@ -60,7 +60,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         "medexUID": medexUser?.medexUID,
                         "appUserId": medexUser?.appUserId,
                         "appUserDisplayId": medexUser?.appUserDisplayId,
-                        "fullName": medexUser?.appUserInfo?.fullName,
+                        "fullName": `${medexUser?.appUserInfo?.firstName} ${medexUser?.appUserInfo?.lastName}`,
                         "age": medexUser?.appUserInfo?.age,
                         "gender": medexUser?.appUserInfo?.gender,
                         "email": medexUser?.appUserInfo?.email,
@@ -126,14 +126,14 @@ const PatientDeposit = ({ medexUser }: any) => {
         //checkout will get created
         console.log(paymentOrderCreate, "paymentOrdercreateobject")
         checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-            console.log(res, "responseAAAAA")
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = checkoutService.connectRazorpaygateway(
                         res?.data?.checkoutId,
-                        String(patientAppUserId),
+                        medexUser?.appUserInfo?.mobileNumber,
                         medexUser?.appUserInfo?.email,
-                        medexUser?.appUserId
+                        medexUser?.appUserId,
+                        patientAppUserId
                     );
                     router.push(razorpayLink);
                 }

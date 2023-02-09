@@ -33,11 +33,23 @@ class CheckoutService {
         mobileNo: string,
         emailId: string,
         medexUID: string,
+        appUserId?:string
     ) {
-        return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+        if(appUserId===undefined || appUserId===null)
+        {
+            return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
                 "exchangeToken"
             )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+        }
+        else{
+            return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+                "exchangeToken"
+            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}&appUserId=${appUserId}`;
+        }
+       
     }
+
+   
 }
 
 const checkoutService = new CheckoutService();

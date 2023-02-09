@@ -295,7 +295,8 @@ export default function CreateDeposit() {
                             res?.data?.checkoutId,
                             apiSchemaData?.customerInfo?.phone,
                             apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId
+                            apiSchemaData?.customerInfo?.appUserId,
+                            apiSchemaData?.customerInfo?.appUserId,
                           );
                         router.push(razorpayLink);
                         
