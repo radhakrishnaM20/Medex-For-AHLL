@@ -3,11 +3,24 @@ import Equipment from "./Equipment";
 import ManPower from "./ManPower";
 import Material from "./Material";
 import ClientRequirement from "./ClientRequirement";
+import { useForm, Controller } from "react-hook-form";
+
 
 function CreateCamp() {
+    const {
+        handleSubmit,
+        control,
+        getValues,
+        reset,
+        formState: { errors },
+      } = useForm();
+      
+      const onSubmit=(e:any)=>{
+        console.log(e,'on submit')
+      }
   return (
     <div className="p-4 h-screen">
-      <form className="w-full overflow-y-auto overflow-x-hidden mb-4">
+      <form className="w-full space-y-6 pb-8 container mt-4 overflow-y-auto overflow-x-hidden mb-4" onSubmit={handleSubmit(onSubmit)}>
         <div className="bg-shadow-sm ">
             <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
@@ -256,7 +269,6 @@ function CreateCamp() {
             </div>
             </div>
         </div>
-       
 
         <ManPower />
 
@@ -268,7 +280,8 @@ function CreateCamp() {
 
         <div className="flex justify-end mb-4">
 
-        <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+        <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+        >
             Create Camp
         </button>
         </div>
