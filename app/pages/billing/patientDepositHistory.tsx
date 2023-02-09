@@ -1,4 +1,4 @@
-import PatientDepositHistory from "../../components/Billing/patientDepositHistory"
+import PatientDepositHistory from "../../components/Billing/PatientDepositHistory"
 const patientDepositHistory = () => {
   return (
     <PatientDepositHistory/>
