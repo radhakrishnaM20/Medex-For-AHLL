@@ -2,23 +2,22 @@
 import { useState, useEffect, useCallback } from "react";
 
 const ItemsList = ({
-    ApiData,
-    setApiSchemaData,
     tableItemData,
     setTableItemData
 }: any) => {
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
 
-
+  
 
     const deleteItems = async (itemId: any, e: any) => {
         e.preventDefault();
 
         if (tableItemData?.length > 1) {
-            console.log("tabledata", tableItemData)
+            console.log("tabledata",tableItemData)
             let newTableItemData = tableItemData?.filter((value: any) => {
-                if (value.itemId !== itemId) {
+                if (value.itemId !== itemId
+                ) {
                     return value;
                 }
             });
@@ -103,7 +102,7 @@ const ItemsList = ({
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {isNaN(item?.price) ? 0 : item?.price}
+                                                    {isNaN(item?.price)?0:item?.price}
                                                 </td>
                                                 <td>
                                                     <button
