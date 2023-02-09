@@ -1211,6 +1211,7 @@ const RetailBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -1239,6 +1240,7 @@ const RetailBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -1289,6 +1291,7 @@ const RetailBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -1317,6 +1320,7 @@ const RetailBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -1351,6 +1355,7 @@ const RetailBill = () => {
               apiSchemaData?.checkoutId,
               apiSchemaData?.customerInfo?.phone,
               apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId,
               apiSchemaData?.customerInfo?.appUserId
             );
             router.push(razorpayLink);
@@ -1389,6 +1394,7 @@ const RetailBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -1411,6 +1417,7 @@ const RetailBill = () => {
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
                   apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId,
                   apiSchemaData?.customerInfo?.appUserId
                 );
                 router.push(razorpayLink);

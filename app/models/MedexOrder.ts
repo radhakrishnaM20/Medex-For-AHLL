@@ -3,7 +3,8 @@ export class MedexOrderType {
   static CUSTOM = "custom"; // Items and Price defined by the user at the time of billing
   static RETAIL = "retail"; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = "corporate_agreement";
-  static LEADS = "create_lead" // Items and Price Based on Agreement with Coorporate
+  static LEADS = "create_lead"; // Items and Price Based on Agreement with Coorporate
+  static ADD_DEPOSIT = "add_deposit"
 }
 export class MedexUserAccess{
   static DEATH_UPDATE="death_update"
@@ -141,6 +142,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
       return "Sponsored";
     case MedexOrderType.LEADS:
       return "Create lead";
+    case MedexOrderType.ADD_DEPOSIT:
+      return "Add Deposit"
   }
 }
 

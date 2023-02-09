@@ -30,7 +30,7 @@ import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 import PatientDeposit from "../../components/Billing/PatientDeposit";
-import PatientDepositHistory from "../../components/Billing/patientDepositHistory";
+import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -287,6 +287,10 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
+      if (flowName === MedexOrderType.ADD_DEPOSIT){
+        setShowPatientDeposit(true)
+      }
+
 
     }
   };
@@ -954,10 +958,10 @@ export default function MedexUid() {
                   ))
                   : null}
 
-              <button
+              {/* <button
               className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 P-2 px-1 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
               onClick = {() => addDepositHandler()}
-              > Add Deposit </button>
+              > Add Deposit </button> */}
             </div>
           </div>
 
