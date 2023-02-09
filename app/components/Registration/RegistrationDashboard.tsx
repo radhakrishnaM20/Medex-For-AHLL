@@ -32,6 +32,7 @@ import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
+import * as fs from 'fs';
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, relation }: any) => {
   const router = useRouter();
@@ -2240,13 +2241,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
   const acceptConsent = async () => {
+    
     const data = {
       photoid: "123",
       thumbnailWidth: 65,
       thumbnailHeight: 65,
       file: finalConsentTemplate,
     };
-    const uploadResult = await blobService.uploadBlob(data);
+    const uploadResult = await blobService.uploadDocStringToBlob(finalConsentTemplate);
+    console.log('uploadResult',uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
@@ -2323,6 +2326,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   const onClosed = (e: any) => {
     SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
+    acceptConsent()
   }
 
 
