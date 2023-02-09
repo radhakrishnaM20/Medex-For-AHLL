@@ -1859,6 +1859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData, primaryUser, r
     setClearSponsorDetails(true);
   }
 
+let signatureURL=''
 
 
 
@@ -2058,7 +2059,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
  <br/>
  <div class="row">
   <div class="col-md-12">
-     <img id="sig-image" src="" />
+     <img id="sig-image"  />
+
+
    </div>
  </div>
  </div>
@@ -2201,6 +2204,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       var sigImage = document.getElementById("sig-image");
       var clearBtn = document.getElementById("sig-clearBtn");
       var submitBtn = document.getElementById("sig-submitBtn");
+
+      const finalSignUrl = document.getElementById("sig-image");
+      
+
       clearBtn.addEventListener("click", function(e) {
         clearCanvas();
         sigText.innerHTML = "Data URL for your signature will go here!";
@@ -2209,12 +2216,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       submitBtn.addEventListener("click", function(e) {
         var dataUrl = canvas.toDataURL();
         sigText.innerHTML = dataUrl;
+       
+        finalSignUrl.setAttribute("src",dataUrl);
         sigImage.setAttribute("src", dataUrl);
         document.getElementById("sig-canvas").style.display="none";
         submitBtn.style.display="none";
         clearBtn.style.display="none";
         bs64=dataUrl;
+       
         console.log(dataUrl, "url of sign")
+        // console.log(finalSignUrl,"finalSignUrl")
       }, false);
     
     })();
@@ -2223,8 +2234,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   </html>
   `;
+// let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  console.log(schemaData?.appUserInfo, "schema data ")
+  console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
 
   const data: any = {
     customerFirstName: schemaData?.appUserInfo?.firstName,
@@ -2234,21 +2246,38 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     customerSignature: schemaData?.appUserInfo?.firstName
 
   };
-  console.log(data, "dataaaaa")
-
+  
+  
+  
+  console.log(data, "data")
   const template: any = Handlebars.compile(consentTemplate);
 
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
+
   const acceptConsent = async () => {
+
+    console.log("signatureURL",signatureURL);
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    let frameContent = "<!DOCTYPE html>"+consentFormFrame.contentWindow.document.documentElement.innerHTML+"</html>";
+    console.log("frameContent",frameContent);
     
+    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
+    // const data = {
+    //   photoid: "123",
+    //   thumbnailWidth: 65,
+    //   thumbnailHeight: 65,
+    //   file: objreplace,
+    // };
+    // console.log(objreplace,"objreplace");
+
     const data = {
       photoid: "123",
       thumbnailWidth: 65,
       thumbnailHeight: 65,
-      file: finalConsentTemplate,
+      file: frameContent,
     };
-    const uploadResult = await blobService.uploadDocStringToBlob(finalConsentTemplate);
+    const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log('uploadResult',uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
@@ -2389,7 +2418,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         setSubmitButtonHide={setSubmitButtonHide}
       >
         <div className="bg-background shadow sm:rounded-lg">
-          <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+          <iframe id="consentFormFrame" frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
         </div>
 
       </PatientConsentFormModal>
