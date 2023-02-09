@@ -650,7 +650,7 @@ const CorporateItemsList = ({
                       <th
                         colSpan={2}
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                        className="py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         VALUE TRANSFER
                       </th>
@@ -1056,6 +1056,7 @@ const CorporateItemsList = ({
                                         LineItemStatus.CANCELLED
                                       // || contest?.status === LineItemStatus.CREATED
                                     }
+                                   
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
@@ -1068,7 +1069,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td className="ml-2">
+                                <td className="ml-2 pl-6 w-8">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1084,7 +1085,7 @@ const CorporateItemsList = ({
                                 </td>
                               )
                             ) : (
-                              <div className="bg-gray-100"></div>
+                              <div className=" bg-gray-100"></div>
                             )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -1117,7 +1118,7 @@ const CorporateItemsList = ({
                                   //     ? true
                                   //     : false
                                   //}
-                                  className="diabled: bg-gray-100 border-gray-100"
+                                  className="diabled: bg-gray-100 border-gray-100" 
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }
@@ -1137,13 +1138,13 @@ const CorporateItemsList = ({
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                           ApiData?.totalPaidAmount == "0" ? (
-                            <td className="pl-4 items-center">
+                            <td className=" item-center">
                               <input
                                 id="default-radio-1"
                                 type="radio"
                                 value=""
                                 name="default-radio"
-                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                className=" w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                 defaultChecked={
                                   contest.valueTransfer ===
                                   ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
