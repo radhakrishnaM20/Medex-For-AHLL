@@ -260,34 +260,40 @@ const PatientDeath = () => {
                                         </p>
                                     )}
                                 </div>
-                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2 shadow-sm ">
-                                    {/* <div>
-                                        <Controller
+                                <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
+                                    <div>
+                                    <label
+                                        htmlFor="deactivateType"
+                                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                    >
+                                        Deactivate Date<span className="text-red-700">*</span>
+                                    </label>
+                                         <Controller
                                             render={({ field }) => (
-                                                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                                    <DateTimePicker
-                                                        maxDate={new Date().toISOString().split("T")[0]}
-                                                        renderInput={(props) => <TextField {...props} />}
-                                                        label="Deactive Date *"
-                                                        openTo="year"
-                                                        value={value}
-                                                        onChange={(newValue) => {
-                                                            dateHandler(newValue)
-                                                        }}
-                                                    />
-                                                </LocalizationProvider>
+                                               
+                                                 <input type="datetime-local" id="Deactive Date"
+                                            className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                            name="Deactive Date"
+                                            required
+                                            placeholder='Deactive Date'
+                                            onChange={(newValue) => {
+                                                dateHandler(newValue)
+                                            }}
+                                        />
                                             )}
                                             name="deactivateAt"
                                             control={control}
                                             rules={{ required: true }}
-                                        />
+                                        /> 
+
+                                       
 
                                         {((errors.deathInEpoch) && errors.deathInEpoch?.type === "required") && (
                                             <p role="alert" className="text-red-500 text-sm pt-3">
                                                 deactive Date is required
                                             </p>
                                         )}
-                                    </div> */}
+                                    </div>
                                 </div>
                                 <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                                     <label
