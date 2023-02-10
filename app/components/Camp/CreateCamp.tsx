@@ -5,269 +5,424 @@ import Material from "./Material";
 import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
 
-
 function CreateCamp() {
-    const {
-        handleSubmit,
-        control,
-        getValues,
-        reset,
-        formState: { errors },
-      } = useForm();
-      
-      const onSubmit=(e:any)=>{
-        console.log(e,'on submit')
-      }
+  const {
+    handleSubmit,
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  const onSubmit = (e: any) => {
+    console.log("on submit");
+    console.log(e, "on submit");
+  };
   return (
     <div className="p-4 h-screen">
-      <form className="w-full space-y-6 pb-8 container mt-4 overflow-y-auto overflow-x-hidden mb-4" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="w-full space-y-6 pb-8 container mt-4 overflow-y-auto overflow-x-hidden mb-4"
+        onSubmit={handleSubmit(onSubmit)}
+      >
         <div className="bg-shadow-sm ">
-            <div className="flex flex-wrap -mx-3 mb-6">
+          <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                    Camp Name
-                </label>
-                <input
-                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-red-500 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                id="grid-first-name"
-                type="text"
-                placeholder="Jane"
-                />
-                <p className="text-red-500 text-xs italic">
-                Please fill out this field.
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp Name
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                    id="campName"
+                    type="text"
+                    placeholder="Jane"
+                  />
+                )}
+                name="campName"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campName && errors.campName.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Name is required
                 </p>
+              )}
             </div>
             <div className="w-full md:w-1/3 px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Camp From Date
-                </label>
-                <input
-                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                id="grid-last-name"
-                type="date"
-                />
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="fromDate"
+                    type="date"
+                  />
+                )}
+                name="fromDate"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.fromDate && errors.fromDate.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Start Date is required
+                </p>
+              )}
             </div>
             <div className="w-full md:w-1/3 px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Camp To Date
-                </label>
-                <input
-                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                id="grid-last-name"
-                type="text"
-                placeholder="Doe"
-                />
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="toDate"
+                    type="date"
+                    placeholder="Doe"
+                  />
+                )}
+                name="toDate"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.toDate && errors.toDate.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp End Date is required
+                </p>
+              )}
             </div>
-            </div>
+          </div>
 
-            <div className="flex flex-wrap -mx-3 mb-6">
+          <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                    Camp Size
-                </label>
-                <input
-                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-red-500 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                id="grid-first-name"
-                type="text"
-                placeholder="Jane"
-                />
-            
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp Size
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                    id="campSize"
+                    type="text"
+                    placeholder="Jane"
+                  />
+                )}
+                name="campSize"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campSize && errors.campSize.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Size is required
+                </p>
+              )}
             </div>
             <div className="w-full md:w-1/3 px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Camp Location
-                </label>
-                <input
-                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                id="grid-last-name"
-                type="text"
-                placeholder="Doe"
-                />
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="campLocation"
+                    type="text"
+                    placeholder="Doe"
+                  />
+                )}
+                name="campLocation"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campLocation &&
+                errors.campLocation.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
             </div>
             <div className="w-full md:w-1/3 px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Region
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
-            </div>
-            </div>
+              </label>
 
-            <div className="flex flex-wrap -mx-3 mb-6">
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="region"
+                    >
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="region"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.region && errors.region.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Location is required
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Performing Centers
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="performingCentre"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
-                <p className="text-gray-600 text-xs italic">
-                Make it as long and as crazy as you'd like
-                </p>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="performingCentre"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.performingCentre &&
+                errors.performingCentre.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
             </div>
-            </div>
+          </div>
 
-            <div className="flex flex-wrap -mx-3 mb-6">
+          <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full px-3">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate Name
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="corporateName"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
-                <p className="text-gray-600 text-xs italic">
-                Make it as long and as crazy as you'd like
-                </p>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="corporateName"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.corporateName &&
+                errors.corporateName.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
             </div>
-            </div>
+          </div>
 
-            <div className="flex flex-wrap -mx-3 mb-2 mt-4">
+          <div className="flex flex-wrap -mx-3 mb-2 mt-4">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Agreement Name
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="agreementName"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="agreementName"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.agreementName &&
+                errors.agreementName.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Package Name
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="packageName"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="packageName"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.packageName && errors.packageName.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Location is required
+                </p>
+              )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate SPOC
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="corporateSpoc"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="corporateSpoc"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.corporateSpoc &&
+                errors.corporateSpoc.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 AHLL SPOC
-                </label>
-                <div className="relative">
-                <select
-                    className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    id="grid-state"
-                >
-                    <option>New Mexico</option>
-                    <option>Missouri</option>
-                    <option>Texas</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <div className="relative">
+                    <select
+                      {...field}
+                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      id="ahllSpoc"
                     >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                </div>
-                </div>
+                      <option>New Mexico</option>
+                      <option>Missouri</option>
+                      <option>Texas</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+                name="ahllSpoc"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Location is required
+                </p>
+              )}
             </div>
-            </div>
+          </div>
         </div>
 
         <ManPower />
@@ -279,13 +434,10 @@ function CreateCamp() {
         <ClientRequirement />
 
         <div className="flex justify-end mb-4">
-
-        <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
-        >
+          <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
             Create Camp
-        </button>
+          </button>
         </div>
-
       </form>
     </div>
   );
