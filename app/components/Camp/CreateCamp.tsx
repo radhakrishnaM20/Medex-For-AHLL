@@ -12,12 +12,12 @@ function CreateCamp() {
   const [getEquipmentData, setGetEquipmentData] = useState([]);
   const [getMaterialData, setGetMaterialData] = useState([]);
   const [getClientRequirement, setGetClientRequirement] = useState([]);
-  const [getFacilityList, setGetFacilityList] = useState([]);
+  const [facilityList, setFacilityList] = useState([]);
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
   const [packageList, setPackageList] = useState([]);
-  const [corporateSpoc,setCorporateSpoc]=useState({})
-  const [ahllSpoc,setAhllSpoc]=useState({})
+  const [corporateSpoc, setCorporateSpoc] = useState({});
+  const [ahllSpoc, setAhllSpoc] = useState({});
 
   const {
     handleSubmit,
@@ -28,13 +28,13 @@ function CreateCamp() {
   } = useForm();
 
   useEffect(() => {
-    facilityList();
+    getFacilityList();
     getCorporateList();
   }, []);
 
-  const facilityList = async () => {
+  const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
-    setGetFacilityList(callingFacilityList?.data?.facilities);
+    setFacilityList(callingFacilityList?.data?.facilities);
   };
 
   const getCorporateList = async () => {
@@ -49,19 +49,17 @@ function CreateCamp() {
     setAgreementList(callingAgreementList?.data?.agreements);
   };
 
-
   const packagesByAgreementId = async (agreementId: any) => {
     const callingPackageList = await sponsorsService.getPackagesByAgreementId(
       agreementId
     );
-    console.log(callingPackageList?.data?.agreement,'callingPackageList')
+    console.log(callingPackageList?.data?.agreement, "callingPackageList");
     setPackageList(callingPackageList?.data?.agreement);
   };
 
   console.log(corporateList, "corporate list");
-  console.log(packageList,'package list')
+  console.log(packageList, "package list");
   console.log(agreementList, "agreement list");
-
 
   const onSubmit = (e: any) => {
     console.log("on submit");
@@ -252,9 +250,15 @@ function CreateCamp() {
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="performingCentre"
                     >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
+                      {facilityList?.length ? (
+                        facilityList?.map((facility: any) => (
+                          <option value={facility?.facilityId}>
+                            {facility?.facilityName}
+                          </option>
+                        ))
+                      ) : (
+                        <option>No centre available</option>
+                      )}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
@@ -339,7 +343,9 @@ function CreateCamp() {
                       {...field}
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="agreementName"
-                      onChangeCapture={(e:any)=>packagesByAgreementId(e.target.value)}
+                      onChangeCapture={(e: any) =>
+                        packagesByAgreementId(e.target.value)
+                      }
                     >
                       {agreementList.length ? (
                         agreementList?.map((agreement: any) => (
@@ -350,7 +356,6 @@ function CreateCamp() {
                       ) : (
                         <option>No Agreements</option>
                       )}
-
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
@@ -386,12 +391,15 @@ function CreateCamp() {
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="packageName"
                     >
-                        {
-                            packageList?.length ? 
-                            packageList?.map((packages:any)=><option value={packages?.packageId}>{packages?.package?.skuName}</option>)
-                            :<option>No Package</option>
-                        }
-
+                      {packageList?.length ? (
+                        packageList?.map((packages: any) => (
+                          <option value={packages?.packageId}>
+                            {packages?.package?.skuName}
+                          </option>
+                        ))
+                      ) : (
+                        <option>No Package</option>
+                      )}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
