@@ -24,7 +24,7 @@ function Equipment() {
   return (
     <div className=" border">
       <div>
-        <div className="bg-shadow-md bg-blue-400 text-white p-2  text-center font-bold">
+        <div className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold">
           Equipment
         </div>
         <div className="mt-4">
