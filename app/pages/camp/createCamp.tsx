@@ -1,5 +1,5 @@
 import React from 'react'
-import CreateCamp from '../../components/Camp/createCamp'
+import CreateCamp from '../../components/Camp/CreateCamp'
 
 function createCamp() {
   return (
