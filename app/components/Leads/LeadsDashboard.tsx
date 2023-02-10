@@ -189,7 +189,7 @@ function LeadsDashboard(medexUid: any) {
                 leadItemSchema.PatientUHID = `${ele?.customerInfo?.uhid}`,
                 leadItemSchema.MobileNumber = `${ele?.customerInfo?.phone}`,
                 leadItemSchema.PrescribedDoctor = `${ele?.careProviderInfo?.fullName}`,
-                leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName}`,
+                leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName ? ele?.lineItems[i]?.departmentInfo?.departmentName : "Not Available" }`,
                 leadItemSchema.PrescibedDateAndTime = `${moment(ele?.preferedTime * 1000).format("HH:MM DD MM YYYY")}`,
                 leadItemSchema.Status = `${ele.leadStatus}`
             }
