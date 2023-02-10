@@ -1,11 +1,24 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Equipment from "./Equipment";
 import ManPower from "./ManPower";
 import Material from "./Material";
 import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
+import iamService from "../../services/iam.service";
+import sponsorsService from "../../services/sponsors.service";
 
 function CreateCamp() {
+  const [getManPowerData, setGetManPowerData] = useState([]);
+  const [getEquipmentData, setGetEquipmentData] = useState([]);
+  const [getMaterialData, setGetMaterialData] = useState([]);
+  const [getClientRequirement, setGetClientRequirement] = useState([]);
+  const [getFacilityList, setGetFacilityList] = useState([]);
+  const [corporateList, setCorporateList] = useState([]);
+  const [agreementList, setAgreementList] = useState([]);
+  const [packageList, setPackageList] = useState([]);
+  const [corporateSpoc,setCorporateSpoc]=useState({})
+  const [ahllSpoc,setAhllSpoc]=useState({})
+
   const {
     handleSubmit,
     control,
@@ -14,10 +27,47 @@ function CreateCamp() {
     formState: { errors },
   } = useForm();
 
+  useEffect(() => {
+    facilityList();
+    getCorporateList();
+  }, []);
+
+  const facilityList = async () => {
+    const callingFacilityList = await iamService.getFacilities();
+    setGetFacilityList(callingFacilityList?.data?.facilities);
+  };
+
+  const getCorporateList = async () => {
+    const callingCorporateList = await sponsorsService.getEmployers();
+    setCorporateList(callingCorporateList?.data?.employers);
+  };
+
+  const agreementListBySponsorId = async (sponsorId: any) => {
+    const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
+      sponsorId
+    );
+    setAgreementList(callingAgreementList?.data?.agreements);
+  };
+
+
+  const packagesByAgreementId = async (agreementId: any) => {
+    const callingPackageList = await sponsorsService.getPackagesByAgreementId(
+      agreementId
+    );
+    console.log(callingPackageList?.data?.agreement,'callingPackageList')
+    setPackageList(callingPackageList?.data?.agreement);
+  };
+
+  console.log(corporateList, "corporate list");
+  console.log(packageList,'package list')
+  console.log(agreementList, "agreement list");
+
+
   const onSubmit = (e: any) => {
     console.log("on submit");
     console.log(e, "on submit");
   };
+
   return (
     <div className="p-4 h-screen">
       <form
@@ -242,10 +292,16 @@ function CreateCamp() {
                       {...field}
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="corporateName"
+                      onChangeCapture={(e: any) =>
+                        agreementListBySponsorId(e.target.value)
+                      }
                     >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
+                      <option hidden>Select</option>
+                      {corporateList?.map((employer: any) => (
+                        <option value={employer?.employerId}>
+                          {employer?.employerName}
+                        </option>
+                      ))}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
@@ -283,10 +339,18 @@ function CreateCamp() {
                       {...field}
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="agreementName"
+                      onChangeCapture={(e:any)=>packagesByAgreementId(e.target.value)}
                     >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
+                      {agreementList.length ? (
+                        agreementList?.map((agreement: any) => (
+                          <option value={agreement?.agreementId}>
+                            {agreement?.agreementName}
+                          </option>
+                        ))
+                      ) : (
+                        <option>No Agreements</option>
+                      )}
+
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
@@ -322,9 +386,12 @@ function CreateCamp() {
                       className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                       id="packageName"
                     >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
+                        {
+                            packageList?.length ? 
+                            packageList?.map((packages:any)=><option value={packages?.packageId}>{packages?.package?.skuName}</option>)
+                            :<option>No Package</option>
+                        }
+
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg
@@ -425,13 +492,30 @@ function CreateCamp() {
           </div>
         </div>
 
-        <ManPower />
-
-        <Equipment />
-
-        <Material />
-
-        <ClientRequirement />
+        <div>
+          <ManPower
+            getManPowerData={getManPowerData}
+            setGetManPowerData={setGetManPowerData}
+          />
+        </div>
+        <div>
+          <Equipment
+            getEquipmentData={getEquipmentData}
+            setGetEquipmentData={setGetEquipmentData}
+          />
+        </div>
+        <div>
+          <Material
+            getMaterialData={getMaterialData}
+            setGetMaterialData={setGetMaterialData}
+          />
+        </div>
+        <div>
+          <ClientRequirement
+            getClientRequirement={getClientRequirement}
+            setGetClientRequirement={setGetClientRequirement}
+          />
+        </div>
 
         <div className="flex justify-end mb-4">
           <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">

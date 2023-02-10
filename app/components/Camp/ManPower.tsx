@@ -1,27 +1,22 @@
 import React from "react";
 import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
-import { PaperClipIcon } from "@heroicons/react/outline";
 
-import ConsentFormModel from "../Phlebo/ConsentFormModel";
 
-function ManPower() {
-  const {
-    handleSubmit,
-    control,
-    getValues,
-    reset,
-    formState: { errors },
-  } = useForm();
-  const [tableData, setTableData] = useState<any>([]);
+function ManPower({setGetManPowerData,getManPowerData}:any) {
+
+
   const [manPowerData, setManPowerData] = useState<any>({
     manPower: "",
     quantity: 0,
     cost: 0,
   });
 
-  const addManPowerDataToTable = () => {
-    tableData.push({ ...manPowerData });
+
+
+  const addDataToTable = () => {
+
+    getManPowerData.push({...manPowerData })
+    setGetManPowerData(getManPowerData)
 
     let tempManPower = {
       manPower: "",
@@ -31,10 +26,8 @@ function ManPower() {
 
     setManPowerData(tempManPower);
 
-    console.log(tableData, "tablet data");
   };
 
-  console.log(manPowerData, tableData, "man power data");
 
   return (
     <div>
@@ -99,7 +92,7 @@ function ManPower() {
               <button
                 type="button"
                 className="text-blue-700 ml-16 mt-7 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
-                onClick={() => addManPowerDataToTable()}
+                onClick={() => addDataToTable()}
               >
                 Add
               </button>
@@ -107,7 +100,7 @@ function ManPower() {
           </div>
         </div>
       </div>
-      {tableData?.length ? (
+      {getManPowerData?.length ? (
         <div>
           <div className="flex flex-col">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -155,8 +148,7 @@ function ManPower() {
                       </tr>
                     </thead>
                     <tbody>
-                      {console.log(tableData, "table data in map")}
-                      {tableData?.map((item: any, idx: any) => (
+                      {getManPowerData?.map((item: any, idx: any) => (
                         <tr className="bg-white border-b">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {idx + 1}
