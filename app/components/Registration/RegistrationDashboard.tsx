@@ -2868,7 +2868,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled ? disabled : true}
+                                  disabled={disabled}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -2932,9 +2932,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   type="date"
                                   name="dobInEpoch"
                                   value={dateValue}
+                                  disabled={disabled}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled ? disabled : true}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     // CalculateDOB(e.target.value),
@@ -3223,6 +3223,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     type="text"
                                     name="age"
                                     maxLength={3}
+                                    disabled={disabled}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3270,6 +3271,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
+                                      disabled={disabled}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -3322,6 +3324,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
+                                      disabled={disabled}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
