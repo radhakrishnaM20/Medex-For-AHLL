@@ -6,8 +6,13 @@ import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
+import {campCreationSchema} from "../../schemaFiles/campSchema"
+import moment from "moment";
 
 function CreateCamp() {
+
+  const createSchemaFormat=campCreationSchema
+
   const [getManPowerData, setGetManPowerData] = useState([]);
   const [getEquipmentData, setGetEquipmentData] = useState([]);
   const [getMaterialData, setGetMaterialData] = useState([]);
@@ -16,6 +21,7 @@ function CreateCamp() {
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
   const [packageList, setPackageList] = useState([]);
+  const [createCampSchema,setCreateCampSchema]=useState(createSchemaFormat)
   const [corporateSpoc, setCorporateSpoc] = useState({});
   const [ahllSpoc, setAhllSpoc] = useState({});
 
@@ -31,6 +37,7 @@ function CreateCamp() {
     getFacilityList();
     getCorporateList();
   }, []);
+
 
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
@@ -57,14 +64,41 @@ function CreateCamp() {
     setPackageList(callingPackageList?.data?.agreement);
   };
 
-  console.log(corporateList, "corporate list");
+  console.log(getClientRequirement,getManPowerData,getMaterialData,getEquipmentData, "corporate list");
   console.log(packageList, "package list");
   console.log(agreementList, "agreement list");
 
   const onSubmit = (e: any) => {
-    console.log("on submit");
-    console.log(e, "on submit");
+
+    const fromDateInUnix=moment (e.fromDate).unix()
+    const toDateInUnix=moment (e.toDate).unix()
+
+    console.log(fromDateInUnix,toDateInUnix,'unix date formats')
+
+    const tempCreateCampSchema={
+      campName:e.campName,
+      fromDate:fromDateInUnix,
+      toDate:toDateInUnix,
+      campLocation:e.campLocation,
+      campSize:e.campSize,
+      performingCentre:e.performingCentre,
+      region:e.region,
+      corporateName:e.corporateName,
+      agreementName:e.agreementName,
+      packageName:e.packageName,
+      corporateSpoc:e.corporateSpoc,
+      ahllSpoc:e.ahllSpoc,
+      mapPower:getManPowerData,
+      equipment:getEquipmentData,
+      material:getMaterialData,
+      clientRequirement:getClientRequirement
+    }
+
+    console.log(tempCreateCampSchema,'tempCreateCampSchema')
+
   };
+
+
 
   return (
     <div className="p-4 h-screen">
@@ -499,6 +533,7 @@ function CreateCamp() {
             </div>
           </div>
         </div>
+        {console.log(getManPowerData,'get man power data')}
 
         <div>
           <ManPower
