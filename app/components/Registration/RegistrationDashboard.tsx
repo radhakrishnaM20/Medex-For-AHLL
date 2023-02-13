@@ -2906,7 +2906,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                           </div>
                           <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4"  type="checkbox"/>
+                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -2968,7 +2968,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                           </div>
                           <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4"  type="checkbox"/>
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                             </div>
                         </div>
