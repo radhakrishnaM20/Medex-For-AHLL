@@ -2403,6 +2403,13 @@ console.log("consentFormBloburl", consentFormBloburl)
     setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
   }
 
+  const dateAuthentic = () => {
+    setIsDateAuthentic(!isDateAuthentic);
+    setAgeYear(0),setAgeMonth(0),setAgeDay(0)
+  }
+  console.log(isDateAuthentic, "hbdtdthshtd")
+
+
   return (
     <>
 
@@ -2936,7 +2943,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled ? disabled : true}
+                                  disabled={disabled}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -2973,8 +2980,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -3000,9 +3007,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                   type="date"
                                   name="dobInEpoch"
                                   value={dateValue}
+                                  disabled={disabled}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled ? disabled : true}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     // CalculateDOB(e.target.value),
@@ -3035,8 +3042,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -3102,8 +3109,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 lg:ml-20 fixed pt-1 pl-48">
-                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
                             </div>
                         </div>
                         </div>
@@ -3291,8 +3298,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     type="text"
                                     name="age"
                                     maxLength={3}
+                                    disabled={disabled}
                                     placeholder="Age is years"
-                                    disabled={disabled ? disabled : true}
+                                    //disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3338,7 +3346,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled ? disabled : true}
+                                      disabled={disabled}
+                                      //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3388,8 +3397,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled ? disabled : true}
+                                      //disabled={disabled ? disabled : true}
                                       name="age"
+                                      disabled={disabled}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
