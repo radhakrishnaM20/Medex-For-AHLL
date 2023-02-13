@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useEffect, useState } from "react";
 import Equipment from "./Equipment";
 import ManPower from "./ManPower";
@@ -6,6 +7,9 @@ import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
+import { Combobox } from "@headlessui/react";
+import Multiselect from 'multiselect-react-dropdown';
+
 
 function CreateCamp() {
   const [getManPowerData, setGetManPowerData] = useState([]);
@@ -18,6 +22,8 @@ function CreateCamp() {
   const [packageList, setPackageList] = useState([]);
   const [corporateSpoc, setCorporateSpoc] = useState({});
   const [ahllSpoc, setAhllSpoc] = useState({});
+  const [selectedRegion, setSelectedRegion] = useState<any>();
+  const [selctedCorporateName, setSelectedCorporateName] = useState();
 
   const {
     handleSubmit,
@@ -32,6 +38,20 @@ function CreateCamp() {
     getCorporateList();
   }, []);
 
+  function classNames(...classes: (string | boolean)[]) {
+    return classes.filter(Boolean).join(" ");
+  }
+   
+    let regionArray=[
+      { regionName: " New Mexico", regionId: "123" },
+      { regionName: " Missouri", regionId: "124" },
+      { regionName: " Texas", regionId: "125" },
+    ]
+
+  let arr = [" New Mexico", "Missouri", "Texas"];
+
+  
+
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
     setFacilityList(callingFacilityList?.data?.facilities);
@@ -42,9 +62,9 @@ function CreateCamp() {
     setCorporateList(callingCorporateList?.data?.employers);
   };
 
-  const agreementListBySponsorId = async (sponsorId: any) => {
+  const agreementListBySponsorId = async (employerId: any) => {
     const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
-      sponsorId
+      employerId
     );
     setAgreementList(callingAgreementList?.data?.agreements);
   };
@@ -64,6 +84,24 @@ function CreateCamp() {
   const onSubmit = (e: any) => {
     console.log("on submit");
     console.log(e, "on submit");
+  };
+
+  const getSelectedRegion = (e: any) => {};
+
+  const onSelectedRegion = (item: any) => {
+    let region = { regionName: item };
+    console.log(item, "thsiihvysdhabdm");
+    setSelectedRegion(item);
+  };
+  console.log(selectedRegion, "alldthsistheselcteds");
+
+  const onInputRegion = (e: any) => {
+    console.log(e.target.value, "thisisTheregioncheckbox");
+  };
+
+  const onSelectedCorporateName = (item: any) => {
+    console.log(item, "thuhubsreccc");
+    setSelectedCorporateName(item.employerName);
   };
 
   return (
@@ -202,38 +240,70 @@ function CreateCamp() {
                 Region
               </label>
 
-              <Controller
-                render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="region"
+              <Combobox
+                onChange={(item: any) => {
+                  onSelectedRegion(item);
+                }}
+                multiple
+                //value={selectedRegion?.map((item : any)=> (item.regionName))}
+              >
+                <Combobox.Input
+                  id="region"
+                  name="region"
+                  required
+                  type="text"
+                  placeholder="Region"
+                  onChange={(e: any) => getSelectedRegion(e)}
+                  className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                />
+                <Combobox.Options className="overflow-y-auto h-80">
+                  {regionArray?.map((item: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={item}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                          active ? "bg-indigo-600 text-white" : "text-gray-900"
+                        )
+                      }
                     >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
-                name="region"
-                control={control}
-                rules={{ required: true }}
-              />
-              {errors.region && errors.region.type === "required" && (
-                <p role="alert" className="text-red-500 text-xs italic">
-                  Camp Location is required
-                </p>
-              )}
+                      {({ active, selected }) => (
+                        <>
+                          <li>
+                            <div className="flex overflow-x-auto ">
+                              <span
+                                className={classNames(
+                                  "truncate",
+                                  selected && "font-semibold"
+                                )}
+                              >
+                                <div className="text-sm pl-2 pt-2">
+                                  <input
+                                    type="checkbox"
+                                    onClick={(e) => onInputRegion(e)}
+                                    value={item}
+                                    className="bg-gray-200 w-4 h-4"
+                                  />
+                                  <label className="text-sm p-2">{item.regionName}</label>
+                                </div>
+                              </span>
+                            </div>
+                          </li>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            ></span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  ))}
+                </Combobox.Options>
+              </Combobox>
             </div>
           </div>
 
@@ -289,7 +359,7 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate Name
               </label>
-              <Controller
+              {/* <Controller
                 render={({ field }) => (
                   <div className="relative">
                     <select
@@ -327,7 +397,74 @@ function CreateCamp() {
                   <p role="alert" className="text-red-500 text-xs italic">
                     Camp Location is required
                   </p>
-                )}
+                )} */}
+
+              <Combobox
+                onChange={(item: any) => {
+                  onSelectedCorporateName(item);
+                }}
+                value={selctedCorporateName}
+              >
+                <Combobox.Input
+                  id="corporateName"
+                  name="corporateName"
+                  required
+                  type="text"
+                  placeholder="Corporate Name"
+                  //onChange={(e: any) => getSelectedCorporateName(e)}
+                  onChange={(e: any) => agreementListBySponsorId(e?.employerId)}
+                  className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                />
+                <Combobox.Options className="overflow-y-auto h-80">
+                  {corporateList?.map((item: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={item}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                          active ? "bg-indigo-600 text-white" : "text-gray-900"
+                        )
+                      }
+                    >
+                      {({ active, selected }) => (
+                        <>
+                          <li>
+                            <div className="flex overflow-x-auto ">
+                              <span
+                                className={classNames(
+                                  "truncate",
+                                  selected && "font-semibold"
+                                )}
+                              >
+                                <div className="text-sm pl-2 pt-2">
+                                  {/* <input
+                                    type="checkbox"
+                                    onClick={(e) => onInputRegion(e)}
+                                    value={item}
+                                    className="bg-gray-200 w-4 h-4"
+                                  /> */}
+                                  <label className="text-sm p-2">
+                                    {item?.employerName}
+                                  </label>
+                                </div>
+                              </span>
+                            </div>
+                          </li>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            ></span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  ))}
+                </Combobox.Options>
+              </Combobox>
             </div>
           </div>
 
@@ -536,4 +673,3 @@ function CreateCamp() {
 }
 
 export default CreateCamp;
-
