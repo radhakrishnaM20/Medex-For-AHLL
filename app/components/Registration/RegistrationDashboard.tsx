@@ -158,6 +158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -528,6 +529,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   function onSubmit(e: any) {
     let fdeFeedback = []
+    let consentFormUrl = []
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
@@ -656,6 +658,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
       isDateAuthentic:isDateAuthentic,
+      consentFormUrl: consentFormBloburl,
       communication: {
         emailId: e.emailId,
       },
@@ -711,6 +714,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
+    if(schemaData.appUserInfo.consentFormUrl){
+      consentFormUrl = schemaData.appUserInfo.consentFormUrl
+    }
 
     const schemaPassing: any = {
       uhid: prismUHID,
@@ -721,7 +727,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         identificationDetails: identificationDetails,
         temporaryAddress: temporaryAddress,
         permanentAddress: permanentAddress,
-        fdeFeedback: fdeFeedback
+        fdeFeedback: fdeFeedback,
+        consentFormUrl: consentFormBloburl
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -1196,6 +1203,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
+      setConsentFormBloburl(schemaData?.appUserInfo?.consentFormUrl);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
@@ -1435,6 +1443,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         documents:
           editStatus === "true" ? schemaData?.employerInfo?.documents : null,
+          consentFormUrl:
+          editStatus === "true" ? schemaData?.appUserInfo?.consentFormUrl : null,
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
         setBabyField(true);
@@ -2027,7 +2037,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
   <div class="row">
   <div class="col-md-12">
-            <canvas id="sig-canvas" width="250" height="100">
+            <canvas id="sig-canvas" width="400" height="250">
         Get a better browser, bro.
       </canvas>
     </div>
@@ -2049,9 +2059,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
  <br/>
  <div class="row">
   <div class="col-md-12">
-     <img id="sig-image"  />
-
-
+     <img id="sig-image" />
    </div>
  </div>
  </div>
@@ -2272,8 +2280,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
   }
-
+console.log("consentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
@@ -6529,7 +6538,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     </p>
                   </div>
                   <div className="float-right">
-                    <div className="flex mt-4">
+                    {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6539,6 +6548,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rel="noreferrer"
                       >
                       </a>
+                      
                       <button
                         onClick={() => setPatientConsentModal(true)}
                         type="button"
@@ -6546,7 +6556,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Consent Form
                       </button>
-                    </div>
+                    </div> */}
+                    
+                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    
                   </div>
                 </div>
                 :
@@ -6585,27 +6598,30 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   </div>
 
                   <div className="float-right">
-                    <div className="flex mt-4">
-                      <DocumentTextIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        // href={
-                        //   schemaData?.employerInfo.documents?.[0]?.url
-                        // }
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                    {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
+                     <div className="flex mt-4">
+                     <DocumentTextIcon
+                       className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                       aria-hidden="true"
+                     />
+                     <a
+                       // href={
+                       //   schemaData?.employerInfo.documents?.[0]?.url
+                       // }
+                       target="_blank"
+                       rel="noreferrer"
+                     >
 
-                      </a>
-                      <button
-                        onClick={() => setPatientConsentModal(true)}
-                        type="button"
-                      >
-                        Consent Form
-                      </button>
-                    </div>
+                     </a>
+                     <button
+                       onClick={() => setPatientConsentModal(true)}
+                       type="button"
+                     >
+                       Consent Form
+                     </button>
+                   </div>
+                    }
+                   
                   </div>
                 </div>
               }
