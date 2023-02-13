@@ -17,7 +17,6 @@ class TabNames {
   static ORDERS_STATISTICS = "Orders Statistics";
   static CASH_ACKNOWLEDGE = "Cash Acknowledge";
 }
-
 const DEFAULT_DATE_RANGE: any = [
   moment().subtract(0, "d").startOf("day"),
   moment().endOf("day"),
@@ -128,6 +127,7 @@ const OrderStatus = () => {
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
+  let roleWisetotal = 0
   let razoPayAmount = 0;
   let retailOrdersAllAmountTotal = 0;
   let customOrdersAllAmountTotal = 0;
@@ -177,6 +177,7 @@ const OrderStatus = () => {
             fromDate: fromDateFilter,//?.startOf("day").unix(),
             toDate: toDateFilter,//?.endOf("day").unix(),
           };
+          console.log(getAcknowledgementsState, "fmOrdersFilter")
           orderStatusCountData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
           let filteredCashOrders = orderStatusCountData?.data?.orders
@@ -226,6 +227,13 @@ const OrderStatus = () => {
             fromDate: fromDateFilter,//fromDateFilter?.startOf("day").unix(),
             toDate: toDateFilter //toDateFilter?.endOf("day").unix(),
           };
+
+
+          const roleWisetoatlCash = getAcknowledgementsState?.map((res: any) => res?.totalCash);
+          const roleWise = roleWisetoatlCash.reduce((accumulator: any, item: any) => {
+            return Number(accumulator) + Number(item);
+          }, 0);
+          console.log(roleWise, "roleWiseroleWise")
           const responseData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
           let filteredCashOrders = responseData?.data?.orders
@@ -912,7 +920,7 @@ const OrderStatus = () => {
         }
       });
   };
-  console.log(dinm, "cashResponseFM")
+  console.log(getAcknowledgementsState, "cashResponseFM")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
