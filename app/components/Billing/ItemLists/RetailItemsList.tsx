@@ -284,7 +284,6 @@ const RetailItemsList = ({
     setRetailPackageInclusion(contest);
   };
   const showParameterSlider = (contest: any) => {
-    setSelectedParameters([]);
     setParameterSlider(true);
     setSelectedParameters(contest);
   };
@@ -292,6 +291,7 @@ const RetailItemsList = ({
     setCustomShow(true);
     setCustomAttributes(contest);
   };
+  
 
   const addHomeCollectionForIdDose = (e: any, contest: any) => {
     const tempTableItemData = [...tableItemData];

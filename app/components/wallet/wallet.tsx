@@ -138,7 +138,8 @@ const Wallet = ({ medexUser }: any) => {
                         res?.data?.checkoutId,
                         String(patientNumber),
                         medexUser?.appUserInfo?.email,
-                        medexUser?.appUserId
+                        medexUser?.appUserId,
+                        medexUser?.customerInfo?.appUserId
                     );
                     router.push(razorpayLink);
                 }

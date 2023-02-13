@@ -50,6 +50,16 @@ function LeadsDashboard(medexUid: any) {
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
+  var leadItemSchema = {
+    CutomerInfo: "",
+    PatientUHID: "",
+    MobileNumber: "",
+    PrescribedDoctor: "",
+    Departmnet: "",
+    PrescibedDateAndTime: "",
+    Status : "",
+  }
+
   const count = useRef(1);
   function getRequiredPageNumber(action: string) {
     if (action === Constants.FIRSTPAGE) {
@@ -63,7 +73,7 @@ function LeadsDashboard(medexUid: any) {
       const endPage = Math.floor(leads / Constants.ITEMS_PER_PAGE);
 
       count.current ==
-      (leads % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)
+        (leads % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)
         ? leads % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -155,13 +165,50 @@ function LeadsDashboard(medexUid: any) {
         setSourceView(false);
       }
     });
-
+    var resultArray: any = [];
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
         console.log("leadsReponse", leadsReponse);
-        setLeadList(leadsReponse?.data?.leads);
+        // setLeadList(leadsReponse?.data?.leads);
+        var leadItemList = [];
+
+
+
+        for (let ele of leadsReponse?.data?.leads) {
+          let len = ele?.lineItems.length;
+          console.log("length", len)
+          for (let i = 0; i < len; i++) {
+            let count: any = 0;
+            leadItemList.push(ele);
+            console.log("i", i)
+            if (ele?.lineItems[i]) 
+            {
+                leadItemSchema.CutomerInfo = `${ele?.customerInfo?.fullName}`,
+                leadItemSchema.PatientUHID = `${ele?.customerInfo?.uhid}`,
+                leadItemSchema.MobileNumber = `${ele?.customerInfo?.phone}`,
+                leadItemSchema.PrescribedDoctor = `${ele?.careProviderInfo?.fullName}`,
+                leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName ? ele?.lineItems[i]?.departmentInfo?.departmentName : "Not Available" }`,
+                leadItemSchema.PrescibedDateAndTime = `${moment(ele?.preferedTime * 1000).format("HH:MM DD MM YYYY")}`,
+                leadItemSchema.Status = `${ele.leadStatus}`
+            }
+            resultArray.push(leadItemSchema)
+            leadItemSchema = {
+              CutomerInfo: "",
+              PatientUHID: "",
+              MobileNumber: "",
+              PrescribedDoctor: "",
+              Departmnet: "",
+              PrescibedDateAndTime: "",
+              Status: ""
+            }
+
+          }
+
+        }
+        console.log("elements", resultArray)
+        setLeadList(resultArray)
         setLeads(leadsReponse?.data?.leads.length);
       })
       .catch((err) => {
@@ -271,22 +318,20 @@ function LeadsDashboard(medexUid: any) {
             <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
               <button
                 disabled={count.current == 1 ? true : false}
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  count.current == 1
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                  }`}
                 onClick={() => listOrders(Constants.FIRSTPAGE)}
               >
                 First Page
               </button>
               <button
                 disabled={count.current == 1 ? true : false}
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  count.current == 1
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                  }`}
                 onClick={() => listOrders(Constants.PREVIOUSPAGE)}
                 title="Previous"
               >
@@ -306,22 +351,21 @@ function LeadsDashboard(medexUid: any) {
               <button
                 disabled={
                   leads == 0 ||
-                  count.current ==
+                    count.current ==
                     (leads % Constants.ITEMS_PER_PAGE == 0
                       ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
                       : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
                     ? true
                     : false
                 }
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  leads == 0 ||
+                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${leads == 0 ||
                   count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
+                  (leads % Constants.ITEMS_PER_PAGE == 0
+                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                  }`}
                 onClick={() => listOrders(Constants.NEXTPAGE)}
                 title="Next"
               >
@@ -341,22 +385,21 @@ function LeadsDashboard(medexUid: any) {
               <button
                 disabled={
                   leads == 0 ||
-                  count.current ==
+                    count.current ==
                     (leads % Constants.ITEMS_PER_PAGE == 0
                       ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
                       : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
                     ? true
                     : false
                 }
-                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  leads == 0 ||
+                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${leads == 0 ||
                   count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
+                  (leads % Constants.ITEMS_PER_PAGE == 0
+                    ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
+                    : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                  }`}
                 onClick={() => listOrders(Constants.LASTPAGE)}
               >
                 Last Page
@@ -390,6 +433,13 @@ function LeadsDashboard(medexUid: any) {
 
                       <th
                         scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Patient UHID
+                      </th>
+
+                      <th
+                        scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
@@ -399,7 +449,19 @@ function LeadsDashboard(medexUid: any) {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Preffered Time
+                        Prescribed Doctor
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Department
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Prescribed date and Time
                       </th>
                       {/* <th
                         scope="col"
@@ -410,7 +472,7 @@ function LeadsDashboard(medexUid: any) {
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -446,17 +508,22 @@ function LeadsDashboard(medexUid: any) {
                             {idx + 1}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.fullName}
+                            {res?.CutomerInfo}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.phone}
+                            {res?.PatientUHID}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.preferedTime
-                              ? moment(res?.preferedTime * 1000).format(
-                                  "DD MMMM YYYY "
-                                )
-                              : ""}
+                            {res?.MobileNumber}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.PrescribedDoctor}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.Departmnet}
+                          </td>
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.PrescibedDateAndTime}
                           </td>
                           {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
@@ -464,16 +531,16 @@ function LeadsDashboard(medexUid: any) {
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             <span
                               className={
-                                res?.leadStatus === LeadStatus.CREATED
+                                res?.Status === LeadStatus.CREATED
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                                   : ''
-                                  // res?.leadStatus ===
-                                  //   MedexOrderStatus.CONVERTED
-                                  // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                // res?.leadStatus ===
+                                //   MedexOrderStatus.CONVERTED
+                                // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.leadStatus}{" "}
+                              {res?.Status}{ }
                             </span>
                           </td>
                           {/* <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
@@ -644,8 +711,8 @@ function LeadsDashboard(medexUid: any) {
                   <div className="text-sm text-gray-900">
                     {viewLead?.preferedTime
                       ? moment(viewLead?.preferedTime * 1000).format(
-                          "h:mm A MMMM Do, YYYY "
-                        )
+                        "h:mm A MMMM Do, YYYY "
+                      )
                       : ""}
                   </div>
                 </div>
