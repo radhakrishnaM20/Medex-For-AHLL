@@ -2728,7 +2728,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
+                              maxLength="12"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2756,7 +2757,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="^[a-zA-Z]+$"
+                                pattern="[a-zA-Z0-9\s]+"
+                                maxLength="12"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
@@ -2794,7 +2796,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2828,7 +2830,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2863,8 +2865,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
+                              maxLength="12"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2889,8 +2892,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
+                              maxLength="12"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3098,8 +3102,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 lg:ml-20 fixed pt-1 pl-48">
+                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
                             </div>
                         </div>
                         </div>
