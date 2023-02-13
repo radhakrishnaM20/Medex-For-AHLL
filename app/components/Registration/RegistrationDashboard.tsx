@@ -2344,6 +2344,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
   }
 
+  const DateAuthenticFun = () => {
+    setAgeYear(0), setAgeMonth(0), setAgeDay(0)
+    setIsDateAuthentic(!isDateAuthentic);
+  }
+
   return (
     <>
 
@@ -3021,7 +3026,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     //  field.value = { dateValue }
                                   }}
                                   onBlur={(e) => AgeValidationFun(e)}
-                                  //  
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -3040,7 +3044,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               )}
                           </div>
                           <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                              <input onClick={() => DateAuthenticFun()} disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                         </div>
                         </div>
