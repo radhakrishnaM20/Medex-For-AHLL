@@ -213,16 +213,21 @@ const OrderStatus = () => {
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
             setOrderCashPerDay(orderCashPerDay);
           }
-          const roleWisetotalCash = getAcknowledgementsState?.map((res: any) => res?.totalCash).reduce((accumulator: any, item: any) => Number(accumulator) + Number(item), 0)
-          setRoleCount(roleWisetotalCash)
-        } else {
+          const roleWisetotalCash = getAcknowledgementsState?.map((res: any) => res?.availableCash).reduce((accumulator: any, item: any) => Number(accumulator) + Number(item), 0)
+          setRoleCount(roleWisetotalCash);
 
+        } else {
+          const roleWisetotalCash = getAcknowledgementsState?.map((res: any) => res?.availableCash).reduce((accumulator: any, item: any) => Number(accumulator) + Number(item), 0)
+          setRoleCount(roleWisetotalCash);
+
+
+          console.log(roleWisetotalCash, "RoleCounte")
           orderStatus =
             await ahllCashAcknowledgmentService.getOrdersByResourceId({
               facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               resourceId: loggedInUser?.resourceId,
               fromDate: fromDateFilter,
-              toDate: toDateFilter//toDateFilter?.endOf("day").unix(),
+              toDate: toDateFilter//toDateFilter?.e ndOf("day").unix(),
             });
           setOrdersFilter(orderStatus);
 
@@ -998,65 +1003,126 @@ const OrderStatus = () => {
         }
       });
   };
-  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount");
   const [resetCash, setResetCash] = useState(false);
 
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
+    console.log(Number(availableCash), orderCashPerDay?.perDayOrdersAmountInCash - roleCount, "fmDenominationCountfmDenominationCount");
 
-    if (
-      Number(availableCash) ===
-      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-      Number(availableCash) !==
-      Number(orderCashPerDay?.perDayOrdersAmountInCash)
-    ) {
-      const acknowledgementSchema: any = {
-        acknowledge: {
-          clientId: loggedInUser?.clientId,
-          facilityInfo: {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            facilityName:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-            facilityType:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+    // if ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) || ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? (Number(availableCash)! > Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) && Number(availableCash)! < Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)))) {
+    //   alert(true)
+    // } else {
+    //   alert("Acknowledgeble Amount Is Not Same");
+    // }
+
+    if (Number(availableCash)) {
+      if ((orderCashPerDay?.perDayOrdersAmountInCash - roleCount === 0) ? ((Number(availableCash) !== orderCashPerDay?.perDayOrdersAmountInCash || Number(availableCash) > orderCashPerDay?.perDayOrdersAmountInCash || Number(availableCash) < orderCashPerDay?.perDayOrdersAmountInCash) && reamrks === "") :
+        ((Number(availableCash) !== (orderCashPerDay?.perDayOrdersAmountInCash - roleCount) || Number(availableCash) > (orderCashPerDay?.perDayOrdersAmountInCash - roleCount) || Number(availableCash) < (orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) && reamrks === "")
+      ) {
+        setOpen(true)
+        setMessage("pealse Enter Remarks");
+        return;
+
+      } else {
+
+        const acknowledgementSchema: any = {
+          acknowledge: {
+            clientId: loggedInUser?.clientId,
+            facilityInfo: {
+              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              facilityName:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+              facilityType:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+            },
+            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            availableCash: Number(availableCash),
+            totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+            acknowledgeStatus: "acknowledged",
+            remarks: reamrks,
+            totalCashReset: 0,
+            acknowledgedBy: {
+              resourceId: loggedInUser?.decodedTokenInfo?.sub,
+              name: `${loggedInUser?.user_metadata?.fullName}`,
+              email: `${loggedInUser?.decodedTokenInfo?.email}`,
+            },
+            denominations: denominations ? denominations : [],
+            denominationCount: denominationCount ? denominationCount : "",
           },
-          expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          availableCash: Number(availableCash),
-          totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-          acknowledgeStatus: "acknowledged",
-          remarks: reamrks,
-          totalCashReset: 0,
-          acknowledgedBy: {
-            resourceId: loggedInUser?.decodedTokenInfo?.sub,
-            name: `${loggedInUser?.user_metadata?.fullName}`,
-            email: `${loggedInUser?.user_metadata?.emailId}`,
-          },
-          denominations: denominations ? denominations : [],
-          denominationCount: denominationCount ? denominationCount : "",
-        },
-      };
-      console.log(
-        acknowledgementSchema,
-        "acknowledgementSchemaacknowledgementSchemaFDE"
-      );
-      await ahllCashAcknowledgmentService
-        .createCashAknowledgeDetails(acknowledgementSchema)
-        .then(async (res: any) => {
-          if (res?.data?.status === "Success") {
-            setFlag(false);
-            setMessage("Submited Success !");
-            setOpen(true);
-            gettingTodayAknowledgementHandler();
-            // setOrderCashPerDay({ ...orderCashPerDay, perDayOrdersAmountInCash: 0 })
-          }
-          console.log(setOrderCashPerDay, "AfterSubmit")
-        });
-    } else if (reamrks === "") {
-      setMessage("Amount is Not Same. please Enter Remarks.!");
-      setOpen(true);
+        };
+        console.log(acknowledgementSchema, "acknowledgementSchemaacknowledgementSchema");
+
+        await ahllCashAcknowledgmentService
+          .createCashAknowledgeDetails(acknowledgementSchema)
+          .then(async (res: any) => {
+            if (res?.data?.status === "Success") {
+              setFlag(false);
+              setMessage("Submited Success !");
+              setOpen(true);
+              gettingTodayAknowledgementHandler();
+
+            }
+          });
+      }
+    } else {
+      setOpen(true)
+      setMessage("Available Cash Filed cant't be Empty");
       return;
     }
+
+    // if (
+    //   Number(availableCash) ===
+    //   Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+    //   Number(availableCash) !==
+    //   Number(orderCashPerDay?.perDayOrdersAmountInCash)
+    // ) {
+    //   const acknowledgementSchema: any = {
+    //     acknowledge: {
+    //       clientId: loggedInUser?.clientId,
+    //       facilityInfo: {
+    //         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //         facilityName:
+    //           loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    //         facilityType:
+    //           loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+    //       },
+    //       expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+    //       availableCash: Number(availableCash),
+    //       totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+    //       cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+    //       acknowledgeStatus: "acknowledged",
+    //       remarks: reamrks,
+    //       totalCashReset: 0,
+    //       acknowledgedBy: {
+    //         resourceId: loggedInUser?.decodedTokenInfo?.sub,
+    //         name: `${ loggedInUser?.user_metadata?.fullName }`,
+    //         email: `${ loggedInUser?.user_metadata?.emailId } `,
+    //       },
+    //       denominations: denominations ? denominations : [],
+    //       denominationCount: denominationCount ? denominationCount : "",
+    //     },
+    //   };
+    //   console.log(
+    //     acknowledgementSchema,
+    //     "acknowledgementSchemaacknowledgementSchemaFDE"
+    //   );
+    //   // await ahllCashAcknowledgmentService
+    //   //   .createCashAknowledgeDetails(acknowledgementSchema)
+    //   //   .then(async (res: any) => {
+    //   //     if (res?.data?.status === "Success") {
+    //   //       setFlag(false);
+    //   //       setMessage("Submited Success !");
+    //   //       setOpen(true);
+    //   //       gettingTodayAknowledgementHandler();
+
+    //   //     }
+    //   //   });
+    // } else if (reamrks === "") {
+    //   setMessage("Amount is Not Same. please Enter Remarks.!");
+    //   setOpen(true);
+    //   return;
+    // }
   };
 
 
@@ -1444,7 +1510,7 @@ const OrderStatus = () => {
                           {" "}
                           {`${denomination.varient > 1 ? denomination.varient : ""
                             } ${denomination.varient === 1 ? "Coins" : "Notes"
-                            }`}{" "}
+                            } `}{" "}
                         </span>
                       </label>
                     </div>
@@ -1478,7 +1544,7 @@ const OrderStatus = () => {
                     orderCashPerDay?.perDayOrdersAmountInCash
                     ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                     : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
-                    }`}
+                    } `}
                   role="alert"
                 >
                   <h1 className="font-bold">
@@ -1504,8 +1570,8 @@ const OrderStatus = () => {
                   <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
                     Collected Cash
                   </h1>
-                  {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash}`}</p> */}
-                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash}`}</p>
+                  {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
+                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash} `}</p>
                 </div>
                 <div>
                   <button
@@ -1514,13 +1580,16 @@ const OrderStatus = () => {
                     className={`${flag
                       ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
                       : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      }`}
+                      } `}
                   >
                     Acknowledge
                   </button>
                   {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
                    Acknowledge
                   </button> */}
+                </div>
+                <div className="my-2">
+                  <p className="text-gray-600 text-base leading-tight font-medium mb-2">Acknowledgeble Amount : <span className="text-gray-700 font-bold">₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount} </span></p>
                 </div>
               </div>
               {flag && (
@@ -1580,7 +1649,7 @@ const OrderStatus = () => {
                           <span className="font-semibold">
                             {" "}
                             {`${res.varient > 1 ? res.varient : ""} ${res.varient === 1 ? "Coins" : "Notes"
-                              }`}{" "}
+                              } `}{" "}
                           </span>{" "}
                           :
                         </label>
@@ -1613,8 +1682,9 @@ const OrderStatus = () => {
                           >
                             <span className="font-semibold">
                               {" "}
-                              {`${res.varient > 1 ? res.varient : ""} ${res.varient === 1 ? "Coins" : "Notes"
-                                }`}{" "}
+                              {`${ res.varient > 1 ? res.varient : "" } ${
+          res.varient === 1 ? "Coins" : "Notes"
+        } `}{" "}
                             </span>{" "}
                             :
                           </label>
@@ -1696,7 +1766,7 @@ const OrderStatus = () => {
                     <div className=" overflow-x-auto sm:-mx-6 lg:-mx-11">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="m-2">
-                          <p className="text-xl font-bold text-gray-600">FDE Acknowledged table :</p>
+                          <p className="text-xl font-bold text-gray-600">FDE Acknowledgement table :</p>
                         </div>
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md">
                           <table className="min-w-full divide-y divide-gray-300">
@@ -1796,7 +1866,7 @@ const OrderStatus = () => {
                                               "Collected"
                                               ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
                                               : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                              }`}
+                                              } `}
                                           />
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -1805,7 +1875,7 @@ const OrderStatus = () => {
                                               "Collected"
                                               ? "pointer-events-none"
                                               : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                                              }`}
+                                              } `}
                                             onClick={() =>
                                               fdeAcknowledgeHandler(
                                                 content,
@@ -1816,7 +1886,7 @@ const OrderStatus = () => {
                                             "Collected"
                                             ? "Received"
                                             : "Collect"
-                                            }`}</button>
+                                            } `}</button>
                                         </td>
                                       </>
                                     ) : (
