@@ -308,6 +308,11 @@ function LabSampleCollection() {
 
             
           }
+         .finalSignImg{
+
+         
+          scale: 50%;
+         }
 
 
               </style> 
@@ -405,13 +410,21 @@ function LabSampleCollection() {
             <div class="row sig-text" id="sig-text">
               <div class="col-md-12">
               
-                <p>Customer Signature: <span ></span></p>
-                <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
+                <p>Customer Signature: <span >  <div class="finalSignImg">
+                <img id="sig-image" 
+             
+                 />
+              </div></span>
+                
+                <div class="col-md-12">
+                <canvas id="sig-canvas" width="400" height="200">
+            
+          </canvas></p>
+
+            
+                <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IF NEEDED)------------------------>
             <div class="row">
-            <div class="col-md-12">
-                      <canvas id="sig-canvas" width="400" height="250">
-                  Get a better browser, bro.
-                </canvas>
+            
               </div>
           </div>
           <div class="row submit-buttons">
@@ -429,11 +442,7 @@ function LabSampleCollection() {
           </div>
 
           <br/>
-          <div class="row">
-            <div class="col-md-12">
-              <img id="sig-image" />
-            </div>
-          </div>
+         
           </div>
               </div>
             </div>
