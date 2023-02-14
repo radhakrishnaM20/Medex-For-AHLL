@@ -6,7 +6,7 @@ import { useRouter } from "next/router";
 import Router from "next/router";
 
 function AllCamps() {
-    const router = useRouter();
+  const router = useRouter();
   const [allCamps, setAllCamps] = useState([]);
 
   useEffect(() => {
@@ -22,21 +22,29 @@ function AllCamps() {
     return moment.unix(timeStamp).format("MM/DD/YYYY");
   };
 
-  const deleteCamp=async(campId:any)=>{
-    console.log(campId,'camp in delete')
-    await campService.deleteCamp(campId)
-    getAllCamps()
-  }
+  const deleteCamp = async (campId: any) => {
+    console.log(campId, "camp in delete");
+    await campService.deleteCamp(campId);
+    getAllCamps();
+  };
 
-  const routeToPage=(campId:any)=>{
+  const routeToPage = (campId: any) => {
     Router.push({
-            pathname: "./createCamp",
-            query: { campId:campId },
-    })
-  }
+      pathname: "./createCamp",
+      query: { campId: campId },
+    });
+  };
 
   return (
     <div>
+      <div className="flex justify-end mt-2 mr-2">
+        <button 
+        className="bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+        onClick={()=>router.push('./createCamp')}
+        >
+          New Camp
+        </button>
+      </div>
       <div className="rounded overflow-hidden shadow-lg mt-3 mb-3  grid grid-cols-6 gap-3 ">
         {allCamps?.map((camp: any) => (
           <div className=" border  s shadow-md hover:shadow-xl mb-2 cursor-pointer mx-2 rounded-lg col-span-2 ">
@@ -67,7 +75,7 @@ function AllCamps() {
                 <EyeIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
-                  onClick={()=>routeToPage(camp?.campId)}
+                  onClick={() => routeToPage(camp?.campId)}
                 />
                 <PencilAltIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
@@ -75,11 +83,11 @@ function AllCamps() {
                 />
               </div>
               <div>
-                {console.log(camp,'camp befor delete')}
+                {console.log(camp, "camp befor delete")}
                 <TrashIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-red-500"
                   aria-hidden="true"
-                  onClick={()=>deleteCamp(camp.campId)}
+                  onClick={() => deleteCamp(camp.campId)}
                 />
               </div>
             </div>
