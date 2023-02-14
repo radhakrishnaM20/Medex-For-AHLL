@@ -83,7 +83,7 @@ console.log(consentSample,"sample details in modal")
                   </div>
                 </div>
                 <div>
-                  <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+                  {/* <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
                     <div className="-ml-4 -mt-2 flex flex-wrap items-center justify-between sm:flex-nowrap">
                       <div className="ml-4 mt-2">
                         <div className="relative px-4 sm:px-6 lg:px-8">
@@ -177,7 +177,7 @@ console.log(consentSample,"sample details in modal")
                       </h2>
                       <div className="prose max-w-none text-sm">
                         <ul role="list">
-                          {/* <li></li> */}
+                         
                           <li>confirm the result</li>
                           <li>
                             help your physician decide the best treatment for
@@ -197,7 +197,7 @@ console.log(consentSample,"sample details in modal")
                       I have read this form and I agree to being tested for the
                       diagnosis of above mentioned infections.
                     </p>
-                  </div>
+                  </div> */}
                   {/* 
   <!-- <div className="p-2 m-2 flex justify-end">
     <div className="mb-3 xl:w-96">
@@ -214,7 +214,7 @@ console.log(consentSample,"sample details in modal")
       ></textarea>
     </div>
   </div> --> */}
-                  <div className="mx-8 p-4">
+                  {/* <div className="mx-8 p-4">
                     <div className="flex">
                       <div className="w-1/2 p-2">
                         <label
@@ -275,7 +275,7 @@ console.log(consentSample,"sample details in modal")
                         ></textarea>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
 
                 <div className="flex flex-row justify-end">
