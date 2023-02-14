@@ -3,8 +3,9 @@ import { useState } from "react"
 import * as XLSX from "xlsx";
 import Model from "../Billing/Modal";
 import { useForm, Controller } from "react-hook-form";
-import SpotRegistration from "./SpotRegistration";
 import SingleRegistration from './SingleRegistration'
+import SampleFile from '../../components/Camp/sampleData.xlsx';
+import * as FileSaver from "file-saver";
 
 
 function BulkRegistration() {
@@ -17,28 +18,9 @@ function BulkRegistration() {
   } = useForm();
   const [tableData, setTableData] = useState([]);
   const [selectedFile, setSelectedFile] = useState()
-   const [showModal, setShowModal] = useState(false);
-  const [agreementName, setAgreementName] = useState("");
-  const [packageName, setPackageName] = useState("");
-  const [centerName, setCenterName] = useState("");
-  const [salutation, setSalutation] = useState("")
-  const [fname, setFName] = useState("");
-  const [mName, setMName] = useState("");
-  const [lName, setLName] = useState("");
-  const [DateOfBirth, setDateOfBirth] = useState(new Date());
-  const [gender, setGender] = useState("");
-  const [phoneNo, setPhoneNo] = useState("");
-  const [address, setAddress] = useState("");
-  const [area, setArea] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("");
-  const [email, setEmail] = useState("")
-  const [empCode, setEmpCode] = useState("");
-  const [Dept, setDept] = useState("");
-  const [height, setHeight] = useState("");
-  const [weight, setWeight] = useState("");
-  const [bp, setBP] = useState("");
-  const [singleRegistrationData,setSingleRegistrationData]=useState({})
+  const [showTableData, setShowTableData] = useState(false)
+  const [showModal, setShowModal] = useState(false);
+  const [singleRegistrationData, setSingleRegistrationData] = useState({})
 
 
   const processData = (dataString: any) => {
@@ -98,14 +80,11 @@ function BulkRegistration() {
     reader.readAsBinaryString(files);
   };
 
-  // const convertToJson = async (headers: any, data: any) => {
+  // const convertToJson = async (data: any) => {
+  //   console.log("data",data)
   //   const rows: any = [];
-  //   data.forEach(async (row: any) => {
-  //     let rowData: any = {}
-  //     row.forEach(async (element: any, index: any) => {
-  //       rowData[headers[index]] = element;
-  //     })
-  //     console.log("rowDaya", rowData)
+  //   data.map(async (row: any) => {
+  //     console.log("rowDaya", row)
   //   });
   //   setTableData(rows)
   //   return rows
@@ -119,7 +98,46 @@ function BulkRegistration() {
   const modelClose = (e: any) => {
     setShowModal(false)
   }
- 
+
+  const showTable = (e: any) => {
+    setShowTableData(true);
+  }
+
+  // const downloadFile = (e: any) => {
+  //   const wb: any = XLSX.utils.book_new();
+  //   let table: any = ['Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure']
+  //   // var wb = XLSX.utils.book_new();
+  //   // Extract Data (create a workbook object from the table)
+  //   var workbook = XLSX.utils.table_to_book(table);
+
+  //   // Process Data (add a new row)
+  //   var ws = workbook.Sheets["Sheet1"];
+  //   XLSX.utils.sheet_add_aoa(ws, [["Created " + new Date().toISOString()]], { origin: -1 });
+
+  //   // Package and Release Data (`writeFile` tries to write and save an XLSB file)
+  //   XLSX.writeFile(workbook, "Report.xlsb");
+  //   // console.log("downloadFile", wbout)
+  // }
+//   const downloadFile = ({fileName, fileType }:any) => {
+//     // var ws_data = [['hello' , 'world']]; 
+//     var wb = XLSX.utils.book_new();
+//    var table = [['Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure']]
+//   const exportToCSV = (apiData, fileName) => {
+//     const ws = XLSX.utils.json_to_sheet(apiData);
+//     const wb = { Sheets: { data: ws }, SheetNames: ["data"] };
+//     const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+//     const data = new Blob([excelBuffer], { type: fileType });
+//     FileSaver.saveAs(data, fileName + fileExtension);
+//   };
+// }
+
+const exportToCSV = () => {
+  var table = [['Sr No','AgreementName', 'PackageName', 'CenterName', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'DateOfBirth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'BloodPressure']]
+const ws = XLSX.utils.aoa_to_sheet(table);
+  const wb = XLSX.utils.book_new();
+  const sheet1 = XLSX.utils.book_append_sheet(wb, ws, "Name of Sheet1");
+  XLSX.writeFile(wb, "sampleExcelSheet.xlsx");
+  };
   return (
     <div className="">
       <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Bulk Registration Page</h1>
@@ -145,8 +163,14 @@ function BulkRegistration() {
     m-0
     focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" type="file" id="formFile" />
         </div>
+        <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
+          View Uploaded Data
+        </button>
+        <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={()=>exportToCSV()}>
+          Dowload Sample Excel Sheet
+        </button>
       </div>
-      {tableData?.length ? (
+      {showTableData ? (
         <div >
           <div className="flex flex-col">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -159,25 +183,124 @@ function BulkRegistration() {
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                          Sr No.
+                          SrNo.
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                          Manpower
+                                                      {/* 'Sr No','Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure */}
+
+                         Agreement Name
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                          Quantity
+                          Package Name
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                          cost
+                          Center Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          FirstName
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          MiddleName
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          LastName
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          Date Of Birth
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          Gender
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          PhoneNo
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          {/* 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure  */}
+                          Address
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          Area
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          City
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          State
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          Email
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                          EmpCode
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                         Department
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                         Height
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                         Weight
+                        </th>
+                        <th
+                          scope="col"
+                          className="text-sm font-medium text-white px-6 py-4"
+                        >
+                         Blood Pressure 
                         </th>
                         <th
                           scope="col"
@@ -195,13 +318,65 @@ function BulkRegistration() {
                             {idx + 1}
                           </td>
                           <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                            {item.NAME}
+                            {item.AgreementName}
                           </td>
                           <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                            {item.AGE}
+                            {item.PackageName}
                           </td>
                           <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                            {item.GENDER}
+                            {item.CenterName}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Salutation}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.FirstName}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.MiddleName}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.LastName}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.DateOfBirth}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Gender}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.PhoneNo}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Address}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Area}
+                          </td>
+                          {/* 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure  */}
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.City}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.State}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Email}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.EmpCode}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Department}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Height}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.Weight}
+                          </td>
+                          <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                            {item.BloodPressure}
                           </td>
                           <td className="text-sm text-gray-900 text-center  font-light px-6 py-4 whitespace-nowrap">
                             <div
@@ -235,16 +410,16 @@ function BulkRegistration() {
           </div>
         </div>) : null}
 
-      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={()=>setShowModal(true)} >
+      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
         Spot Registration
-                        {console.log(singleRegistrationData,'setSingleRegistrationData')}
-     <SingleRegistration 
-      open={showModal}
-      setOpen={setShowModal}
-      setSingleRegistrationData={setSingleRegistrationData}
-     />
+        {console.log(singleRegistrationData, 'setSingleRegistrationData')}
+        <SingleRegistration
+          open={showModal}
+          setOpen={setShowModal}
+          setSingleRegistrationData={setSingleRegistrationData}
+        />
 
-     </button>
+      </button>
     </div >
 
   );
