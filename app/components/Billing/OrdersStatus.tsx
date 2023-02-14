@@ -80,6 +80,10 @@ const OrderStatus = () => {
       })
     );
   }
+  const people = [
+    { name: 'Lindsay Walton', title: 'Front-end Developer', email: 'lindsay.walton@example.com', role: 'Member' },
+    // More people...
+  ]
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.ORDERS_STATISTICS, href: "#", current: true },
     { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false },
@@ -118,7 +122,7 @@ const OrderStatus = () => {
   );
   const [fmFlag, setFmFlag] = useState(false);
   const [fmCollectedCash, setFmCollectedCash] = useState<any>();
-
+  const [roleCount, setRoleCount] = useState(Number);
   const [open, setOpen] = useState(false);
   let orderStatus: any;
   let orderStatusCountData: any;
@@ -127,7 +131,7 @@ const OrderStatus = () => {
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
-  let roleWisetotal = 0
+  let roleWise: any;
   let razoPayAmount = 0;
   let retailOrdersAllAmountTotal = 0;
   let customOrdersAllAmountTotal = 0;
@@ -171,6 +175,7 @@ const OrderStatus = () => {
             fromDateFilter,
             toDateFilter
           );
+          setFmFlag(true)
           setOrdersFilter(orderStatus);
           const params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -206,10 +211,10 @@ const OrderStatus = () => {
               0
             );
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
-            console.log(orderCashPerDay, "gajshdhkjahdskjas")
             setOrderCashPerDay(orderCashPerDay);
           }
-
+          const roleWisetotalCash = getAcknowledgementsState?.map((res: any) => res?.totalCash).reduce((accumulator: any, item: any) => Number(accumulator) + Number(item), 0)
+          setRoleCount(roleWisetotalCash)
         } else {
 
           orderStatus =
@@ -228,17 +233,10 @@ const OrderStatus = () => {
             toDate: toDateFilter //toDateFilter?.endOf("day").unix(),
           };
 
-
-          const roleWisetoatlCash = getAcknowledgementsState?.map((res: any) => res?.totalCash);
-          const roleWise = roleWisetoatlCash.reduce((accumulator: any, item: any) => {
-            return Number(accumulator) + Number(item);
-          }, 0);
-          console.log(roleWise, "roleWiseroleWise")
           const responseData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
           let filteredCashOrders = responseData?.data?.orders
             ?.map((order: any) => {
-              console.log(order, "allOrders")
               let pays = order?.payments?.filter(
                 (pay: any) => pay?.paymentGateway === "Cash"
               );
@@ -263,9 +261,12 @@ const OrderStatus = () => {
             );
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
             setOrderCashPerDay(orderCashPerDay);
+
           }
+          console.log(roleWise, loggedInUser, orderCashPerDay.perDayOrdersAmountInCash, "roleWiseroleWise")
+
         }
-        console.log(orderCashPerDay, "orderCashPerDayorderCashPerDayfghjkl")
+
         //=============Toatl Orders Paid Amount Starts=============//
         orderStatus?.data?.orders?.map((orders: any) => {
           orders?.payments?.map((payMode: any) => {
@@ -880,7 +881,10 @@ const OrderStatus = () => {
         };
         setFmFlag(true);
       }
+      console.log(params, "flagBool")
+
     });
+
     await ahllCashAcknowledgmentService
       .getCashAcknowledgeFilters(params)
       .then((res: any) => {
@@ -899,6 +903,7 @@ const OrderStatus = () => {
 
 
           fdeTableData.forEach((report: any) => {
+
             dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
@@ -908,19 +913,20 @@ const OrderStatus = () => {
                 : currentfmDenominationCount[idx].count;
             });
           });
-          console.log(dinm, "currentfmDenominationCount");
 
           setgetAcknowledgementsState(fdeTableData);
           setTableFlag(true);
           setOrderCashPerDay(orderCashPerDay);
           setFmDenominationCount(currentfmDenominationCount);
           setDinm([...dinm])
-
-
         }
+
       });
+    console.log(getAcknowledgementsState, "currentfmDenominationCount");
+
   };
-  console.log(getAcknowledgementsState, "cashResponseFM")
+
+  // console.log(fmDenominationCount, "cashResponseFM")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
@@ -1561,6 +1567,7 @@ const OrderStatus = () => {
 
             {tableFalg && fmFlag ? (
               <div className=" mx-2 shadow-md rounded p-6">
+                <div className="py-2"> Total FDE Acknowledged Amount : <span className="font-semibold">₹ {roleCount} </span></div>
                 <div className="mb-4">Cash Denominations Count By All Resources</div>
                 <div className="grid grid-cols-8 mb-2  ">
                   {fmDenominationCount?.map((res: any, idx: any) => (
@@ -1626,12 +1633,71 @@ const OrderStatus = () => {
             ) : (
               ""
             )} */}
+
+
+
+
+            {fmFlag && getAcknowledgementsState?.length > 0 ? (
+              <div className=" sm:px-1 mb-4">
+                <div className="mt-8 flex flex-col">
+                  <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                    <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                      <div className="m-2">
+                        <p className="text-xl font-bold font-bold text-gray-600">FDE Denominations Count table :</p>
+                      </div>
+                      <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                        <table className="min-w-full divide-y divide-gray-300">
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                S.NO
+                              </th>
+                              <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                Name
+                              </th>
+                              {intialDenominations?.map((context: any, idx: number) => (
+                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                  {context?.varient}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200 bg-white">
+                            {getAcknowledgementsState.map((context: any, idx: number) => (
+                              <tr key={idx}>
+                                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                  {idx + 1}
+                                </td>
+                                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                  {context?.acknowledgedBy?.name}
+                                </td>
+                                {context?.denominations?.map((den: any) => (
+                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                    {den?.count}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div >
+            ) : ""}
+
+
+
             {tableFalg && getAcknowledgementsState?.length > 0 ? (
               <div className="col-span-2 min-h-full">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
                     <div className=" overflow-x-auto sm:-mx-6 lg:-mx-11">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                        <div className="m-2">
+                          <p className="text-xl font-bold text-gray-600">FDE Acknowledged table :</p>
+                        </div>
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md">
                           <table className="min-w-full divide-y divide-gray-300">
                             <thead className="bg-gray-50">
@@ -1771,7 +1837,7 @@ const OrderStatus = () => {
             ) : (
               ""
             )}
-          </div>
+          </div >
         );
     }
   };
