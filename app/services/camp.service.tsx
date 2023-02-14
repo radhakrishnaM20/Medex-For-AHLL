@@ -13,11 +13,26 @@ class CampService{
             data
         })
     }
+
+    getCampDetailsByCampId(campId:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.ordersConfig.url}/${this.ordersConfig.path.camp.campByCampId}/${campId}`,
+
+        })
+    }
     getCampCollection(){
         return axios({
             method:HTTP_METHODS.GET,
             url:`${this.ordersConfig.url}/${this.ordersConfig.path.camp.getCampCollection}`,
 
+        })
+    }
+    deleteCamp(campId:any){
+        console.log(campId,'camp id in delete camp service')
+        return axios({
+            method:HTTP_METHODS.DELETE,
+            url:`${this.ordersConfig.url}/${this.ordersConfig.path.camp.deleteCamp}/${campId}`,
         })
     }
 

@@ -8,11 +8,12 @@ import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
 import {campCreationSchema} from "../../schemaFiles/campSchema"
 import moment from "moment";
+import { useRouter } from "next/router";
 import ordersService from "../../services/orders.service";
 import campService from "../../services/camp.service";
 
 function CreateCamp() {
-
+  const router=useRouter()
   const createSchemaFormat=campCreationSchema
 
   const [getManPowerData, setGetManPowerData] = useState([]);
@@ -23,6 +24,7 @@ function CreateCamp() {
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
   const [packageList, setPackageList] = useState([]);
+  const [existingCampData,setExistingCampData]=useState({})
   const [createCampSchema,setCreateCampSchema]=useState(createSchemaFormat)
   const [corporateSpoc, setCorporateSpoc] = useState({});
   const [ahllSpoc, setAhllSpoc] = useState({});
@@ -90,7 +92,7 @@ function CreateCamp() {
       packageName:e.packageName,
       corporateSpoc:e.corporateSpoc,
       ahllSpoc:e.ahllSpoc,
-      mapPower:getManPowerData,
+      manPower:getManPowerData,
       equipment:getEquipmentData,
       material:getMaterialData,
       clientRequirement:getClientRequirement
@@ -104,6 +106,28 @@ function CreateCamp() {
 
   const createCamp=async(campBody:any)=>{
     await campService.createCAmp(campBody)
+  }
+
+console.log(router?.query?.campId,'router data')
+
+if(router?.query?.campId){
+  useEffect(()=>{
+    getCampDataByCampId(router?.query?.campId)
+  },[])
+}
+
+  const getCampDataByCampId=async(campId:any)=>{
+    const getCampData=await campService.getCampDetailsByCampId(campId)
+    console.log(getCampData?.data?.camp,'camp data by camp id')
+    setExistingCampData(getCampData?.data?.camp)
+    setDataByCampId(getCampData?.data?.camp)
+  }
+
+  const setDataByCampId=(data:any)=>{
+    setGetManPowerData(data.mapPower)
+    setGetMaterialData(data.material)
+    setGetEquipmentData(data.equipment)
+    setGetClientRequirement(data.clientRequirement)
   }
 
 

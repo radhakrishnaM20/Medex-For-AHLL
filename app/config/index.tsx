@@ -212,7 +212,13 @@ class CONFIG {
         },
         discretionaryDiscount:{
           getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
-        }
+        },
+        camp:{
+          createCamp:'camp/createCamp',
+          getCampCollection:'camp/getCampCollection',
+          deleteCamp:"camp/deleteCamp",
+          campByCampId:"camp/campDetailsByCampId"
+        },
 
 
       }

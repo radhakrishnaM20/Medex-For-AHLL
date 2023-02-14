@@ -2,8 +2,11 @@ import moment from "moment";
 import React, { useEffect, useState } from "react";
 import campService from "../../services/camp.service";
 import { TrashIcon, PencilAltIcon, EyeIcon } from "@heroicons/react/outline";
+import { useRouter } from "next/router";
+import Router from "next/router";
 
 function AllCamps() {
+    const router = useRouter();
   const [allCamps, setAllCamps] = useState([]);
 
   useEffect(() => {
@@ -12,13 +15,25 @@ function AllCamps() {
 
   const getAllCamps = async () => {
     const tempAllCamps = await campService.getCampCollection();
-    console.log(tempAllCamps?.data?.campCollection, "temp all camps");
     setAllCamps(tempAllCamps?.data?.campCollection);
   };
 
   const timeStampToDateFormat = (timeStamp: any) => {
     return moment.unix(timeStamp).format("MM/DD/YYYY");
   };
+
+  const deleteCamp=async(campId:any)=>{
+    console.log(campId,'camp in delete')
+    await campService.deleteCamp(campId)
+    getAllCamps()
+  }
+
+  const routeToPage=(campId:any)=>{
+    Router.push({
+            pathname: "./createCamp",
+            query: { campId:campId },
+    })
+  }
 
   return (
     <div>
@@ -52,6 +67,7 @@ function AllCamps() {
                 <EyeIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
+                  onClick={()=>routeToPage(camp?.campId)}
                 />
                 <PencilAltIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
@@ -59,9 +75,11 @@ function AllCamps() {
                 />
               </div>
               <div>
+                {console.log(camp,'camp befor delete')}
                 <TrashIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-red-500"
                   aria-hidden="true"
+                  onClick={()=>deleteCamp(camp.campId)}
                 />
               </div>
             </div>
