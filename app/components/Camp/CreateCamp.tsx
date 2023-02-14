@@ -8,8 +8,8 @@ import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
 import { Combobox } from "@headlessui/react";
-import Multiselect from 'multiselect-react-dropdown';
-
+import Select from "react-select";
+import { Item } from "rc-menu";
 
 function CreateCamp() {
   const [getManPowerData, setGetManPowerData] = useState([]);
@@ -23,7 +23,14 @@ function CreateCamp() {
   const [corporateSpoc, setCorporateSpoc] = useState({});
   const [ahllSpoc, setAhllSpoc] = useState({});
   const [selectedRegion, setSelectedRegion] = useState<any>();
-  const [selctedCorporateName, setSelectedCorporateName] = useState();
+  const [selectedCorporateName, setSelectedCorporateName] = useState();
+  const [regionValue, setRegionValue] = useState("");
+  const [region, SetRegion] = useState([]);
+  const [selectedAgreementName, setSelectedAgreementName] = useState();
+  const [selectFacilityList, setSelectFacilityList] = useState([]);
+  const [selectedPackageList, setSelectedPackageList] = useState([]);
+  const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
+  const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
 
   const {
     handleSubmit,
@@ -38,33 +45,33 @@ function CreateCamp() {
     getCorporateList();
   }, []);
 
-  function classNames(...classes: (string | boolean)[]) {
-    return classes.filter(Boolean).join(" ");
-  }
-   
-    let regionArray=[
-      { regionName: " New Mexico", regionId: "123" },
-      { regionName: " Missouri", regionId: "124" },
-      { regionName: " Texas", regionId: "125" },
-    ]
-
-  let arr = [" New Mexico", "Missouri", "Texas"];
-
-  
+  const regionArray = [
+    { value: "New Mexico", label: "New Mexico" },
+    { value: "Missouri", label: "Missouri" },
+    { value: "Texas", label: "Texas" },
+  ];
 
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
-    setFacilityList(callingFacilityList?.data?.facilities);
+    const tempFacilities = callingFacilityList?.data?.facilities;
+    setFacilityList(tempFacilities);
+    console.log(tempFacilities, "tempFacilities");
   };
 
   const getCorporateList = async () => {
     const callingCorporateList = await sponsorsService.getEmployers();
-    setCorporateList(callingCorporateList?.data?.employers);
+    const tempCorporateList = callingCorporateList?.data?.employers;
+    console.log(tempCorporateList, "tempCorporateList");
+    setCorporateList(tempCorporateList);
   };
 
   const agreementListBySponsorId = async (employerId: any) => {
     const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
       employerId
+    );
+    console.log(
+      callingAgreementList?.data?.agreements,
+      "callingAgreementList?.data?.agreements"
     );
     setAgreementList(callingAgreementList?.data?.agreements);
   };
@@ -86,22 +93,38 @@ function CreateCamp() {
     console.log(e, "on submit");
   };
 
-  const getSelectedRegion = (e: any) => {};
-
-  const onSelectedRegion = (item: any) => {
-    let region = { regionName: item };
-    console.log(item, "thsiihvysdhabdm");
-    setSelectedRegion(item);
-  };
-  console.log(selectedRegion, "alldthsistheselcteds");
-
-  const onInputRegion = (e: any) => {
-    console.log(e.target.value, "thisisTheregioncheckbox");
+  const handleChange = (region) => {
+    SetRegion(region || []);
   };
 
-  const onSelectedCorporateName = (item: any) => {
-    console.log(item, "thuhubsreccc");
-    setSelectedCorporateName(item.employerName);
+  const handleCorporateSpoc = (selectedCorporateSpoc) => {
+    setSelectedCorporateSpoc(selectedCorporateSpoc || []);
+  };
+
+  const handleAhllSpoc = (selectedAhllSpoc) => {
+    setSelectedAhllSpoc(selectedAhllSpoc || [])
+  }
+
+  const handleFacilityList = (selectFacilityList) => {
+    console.log(selectFacilityList, "region");
+    setSelectFacilityList(selectFacilityList || []);
+  };
+
+  const handleCorporateList = (selectedCorporateName) => {
+    setSelectedCorporateName(selectedCorporateName || []);
+    console.log(selectedCorporateName, "selectedCorporateName");
+    agreementListBySponsorId(selectedCorporateName?.employerId);
+  };
+
+  const handleAgreementName = (selectedAgreementName) => {
+    console.log(selectedAgreementName, "selectedAgreementName");
+    setSelectedAgreementName(selectedAgreementName || []);
+    packagesByAgreementId(selectedAgreementName?.[0]?.agreementId);
+  };
+
+  const handlePackageName = (selectedPackageList) => {
+    console.log(selectedPackageList, "selectedPackageList");
+    setSelectedPackageList(selectedPackageList || []);
   };
 
   return (
@@ -239,71 +262,21 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Region
               </label>
-
-              <Combobox
-                onChange={(item: any) => {
-                  onSelectedRegion(item);
+              <Select
+                options={regionArray}
+                onChange={handleChange}
+                value={region}
+                placeholder="Region"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
                 }}
-                multiple
-                //value={selectedRegion?.map((item : any)=> (item.regionName))}
-              >
-                <Combobox.Input
-                  id="region"
-                  name="region"
-                  required
-                  type="text"
-                  placeholder="Region"
-                  onChange={(e: any) => getSelectedRegion(e)}
-                  className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                />
-                <Combobox.Options className="overflow-y-auto h-80">
-                  {regionArray?.map((item: any, idx: any) => (
-                    <Combobox.Option
-                      key={idx}
-                      value={item}
-                      className={({ active }) =>
-                        classNames(
-                          "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                          active ? "bg-indigo-600 text-white" : "text-gray-900"
-                        )
-                      }
-                    >
-                      {({ active, selected }) => (
-                        <>
-                          <li>
-                            <div className="flex overflow-x-auto ">
-                              <span
-                                className={classNames(
-                                  "truncate",
-                                  selected && "font-semibold"
-                                )}
-                              >
-                                <div className="text-sm pl-2 pt-2">
-                                  <input
-                                    type="checkbox"
-                                    onClick={(e) => onInputRegion(e)}
-                                    value={item}
-                                    className="bg-gray-200 w-4 h-4"
-                                  />
-                                  <label className="text-sm p-2">{item.regionName}</label>
-                                </div>
-                              </span>
-                            </div>
-                          </li>
-                          {selected && (
-                            <span
-                              className={classNames(
-                                "absolute inset-y-0 right-0 flex items-center pr-4",
-                                active ? "text-white" : "text-indigo-600"
-                              )}
-                            ></span>
-                          )}
-                        </>
-                      )}
-                    </Combobox.Option>
-                  ))}
-                </Combobox.Options>
-              </Combobox>
+                className="w-full "
+              />
             </div>
           </div>
 
@@ -312,45 +285,25 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Performing Centers
               </label>
-              <Controller
-                render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="performingCentre"
-                    >
-                      {facilityList?.length ? (
-                        facilityList?.map((facility: any) => (
-                          <option value={facility?.facilityId}>
-                            {facility?.facilityName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No centre available</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
-                name="performingCentre"
-                control={control}
-                rules={{ required: true }}
+              {console.log(facilityList, "facilityList")}
+              <Select
+                options={facilityList}
+                onChange={handleFacilityList}
+                getOptionLabel={(option) => option.facilityName}
+                getOptionValue={(option) => option.facilityId}
+                value={selectFacilityList}
+                placeholder="Performing Centers"
+                isMulti
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
+                }}
+                className="w-full "
               />
-              {errors.performingCentre &&
-                errors.performingCentre.type === "required" && (
-                  <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
-                  </p>
-                )}
             </div>
           </div>
 
@@ -359,121 +312,31 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate Name
               </label>
-              {/* <Controller
-                render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="corporateName"
-                      onChangeCapture={(e: any) =>
-                        agreementListBySponsorId(e.target.value)
-                      }
-                    >
-                      <option hidden>Select</option>
-                      {corporateList?.map((employer: any) => (
-                        <option value={employer?.employerId}>
-                          {employer?.employerName}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
-                name="corporateName"
-                control={control}
-                rules={{ required: true }}
-              />
-              {errors.corporateName &&
-                errors.corporateName.type === "required" && (
-                  <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
-                  </p>
-                )} */}
-
-              <Combobox
-                onChange={(item: any) => {
-                  onSelectedCorporateName(item);
+              <Select
+                options={corporateList}
+                onChange={handleCorporateList}
+                getOptionLabel={(option) => option.employerName}
+                getOptionValue={(option) => option.employerId}
+                value={selectedCorporateName}
+                placeholder="Corporate Name"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
                 }}
-                value={selctedCorporateName}
-              >
-                <Combobox.Input
-                  id="corporateName"
-                  name="corporateName"
-                  required
-                  type="text"
-                  placeholder="Corporate Name"
-                  //onChange={(e: any) => getSelectedCorporateName(e)}
-                  onChange={(e: any) => agreementListBySponsorId(e?.employerId)}
-                  className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                />
-                <Combobox.Options className="overflow-y-auto h-80">
-                  {corporateList?.map((item: any, idx: any) => (
-                    <Combobox.Option
-                      key={idx}
-                      value={item}
-                      className={({ active }) =>
-                        classNames(
-                          "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                          active ? "bg-indigo-600 text-white" : "text-gray-900"
-                        )
-                      }
-                    >
-                      {({ active, selected }) => (
-                        <>
-                          <li>
-                            <div className="flex overflow-x-auto ">
-                              <span
-                                className={classNames(
-                                  "truncate",
-                                  selected && "font-semibold"
-                                )}
-                              >
-                                <div className="text-sm pl-2 pt-2">
-                                  {/* <input
-                                    type="checkbox"
-                                    onClick={(e) => onInputRegion(e)}
-                                    value={item}
-                                    className="bg-gray-200 w-4 h-4"
-                                  /> */}
-                                  <label className="text-sm p-2">
-                                    {item?.employerName}
-                                  </label>
-                                </div>
-                              </span>
-                            </div>
-                          </li>
-                          {selected && (
-                            <span
-                              className={classNames(
-                                "absolute inset-y-0 right-0 flex items-center pr-4",
-                                active ? "text-white" : "text-indigo-600"
-                              )}
-                            ></span>
-                          )}
-                        </>
-                      )}
-                    </Combobox.Option>
-                  ))}
-                </Combobox.Options>
-              </Combobox>
+                className="w-full "
+              />
             </div>
           </div>
-
           <div className="flex flex-wrap -mx-3 mb-2 mt-4">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Agreement Name
               </label>
-              <Controller
+              {/* <Controller
                 render={({ field }) => (
                   <div className="relative">
                     <select
@@ -514,13 +377,32 @@ function CreateCamp() {
                   <p role="alert" className="text-red-500 text-xs italic">
                     Camp Location is required
                   </p>
-                )}
+                )} */}
+
+              <Select
+                options={agreementList}
+                onChange={handleAgreementName}
+                value={selectedAgreementName}
+                getOptionLabel={(option) => option.agreementName}
+                getOptionValue={(option) => option.agreementId}
+                isMulti
+                placeholder="Agreement Name"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
+                }}
+                className="w-full "
+              />
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Package Name
               </label>
-              <Controller
+              {/* <Controller
                 render={({ field }) => (
                   <div className="relative">
                     <select
@@ -557,13 +439,32 @@ function CreateCamp() {
                 <p role="alert" className="text-red-500 text-xs italic">
                   Camp Location is required
                 </p>
-              )}
+              )} */}
+
+              <Select
+                options={packageList}
+                onChange={handlePackageName}
+                value={selectedPackageList}
+                getOptionLabel={(option) => option.package?.skuName}
+                getOptionValue={(option) => option.package?.skuId}
+                isMulti
+                placeholder="Package Name"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
+                }}
+                className="w-full "
+              />
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate SPOC
               </label>
-              <Controller
+              {/* <Controller
                 render={({ field }) => (
                   <div className="relative">
                     <select
@@ -595,13 +496,29 @@ function CreateCamp() {
                   <p role="alert" className="text-red-500 text-xs italic">
                     Camp Location is required
                   </p>
-                )}
+                )} */}
+
+              <Select
+                options={regionArray}
+                onChange={handleCorporateSpoc}
+                value={selectedCorporateSpoc}
+                placeholder="Corporate SPOC"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
+                }}
+                className="w-full "
+              />
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 AHLL SPOC
               </label>
-              <Controller
+              {/* <Controller
                 render={({ field }) => (
                   <div className="relative">
                     <select
@@ -632,7 +549,23 @@ function CreateCamp() {
                 <p role="alert" className="text-red-500 text-xs italic">
                   Camp Location is required
                 </p>
-              )}
+              )} */}
+
+              <Select
+                options={regionArray}
+                onChange={handleAhllSpoc}
+                value={selectedAhllSpoc}
+                placeholder="Ahll SPOC"
+                styles={{
+                  control: (baseStyles, state) => ({
+                    ...baseStyles,
+                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    height: state.isFocused ? "44px" : "44px",
+                    cursor: state.isFocused ? "pointer" : "pointer",
+                  }),
+                }}
+                className="w-full "
+              />
             </div>
           </div>
         </div>
@@ -663,7 +596,7 @@ function CreateCamp() {
         </div>
 
         <div className="flex justify-end mb-4">
-          <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+          <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
             Create Camp
           </button>
         </div>
