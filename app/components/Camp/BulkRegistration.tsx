@@ -4,6 +4,7 @@ import * as XLSX from "xlsx";
 import Model from "../Billing/Modal";
 import { useForm, Controller } from "react-hook-form";
 import SpotRegistration from "./SpotRegistration";
+import SingleRegistration from './SingleRegistration'
 
 
 function BulkRegistration() {
@@ -37,6 +38,7 @@ function BulkRegistration() {
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [bp, setBP] = useState("");
+  const [singleRegistrationData,setSingleRegistrationData]=useState({})
 
 
   const processData = (dataString: any) => {
@@ -235,15 +237,12 @@ function BulkRegistration() {
 
       <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={()=>setShowModal(true)} >
         Spot Registration
-     
-      <Model
-         title="Estimate"
-         onClose={() => setShowModal(false)}
-         show={showModal}
-      >
-                   <SpotRegistration showModal={showModal}/>
-
-     </Model>
+                        {console.log(singleRegistrationData,'setSingleRegistrationData')}
+     <SingleRegistration 
+      open={showModal}
+      setOpen={setShowModal}
+      setSingleRegistrationData={setSingleRegistrationData}
+     />
 
      </button>
     </div >
