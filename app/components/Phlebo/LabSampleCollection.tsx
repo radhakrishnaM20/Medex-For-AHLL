@@ -669,13 +669,18 @@ function LabSampleCollection() {
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
     setConsentFormBloburl(result.data.data.blobUrl);
   };
-
+console.log(consentFormBloburl, "ConsentFormBloburl")
   const onClosed = (e: any) => {
     // SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
     setConsentForms(false);
 
     acceptConsent();
+  };
+  const CloseModel = (e: any) => {
+    // SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+    setConsentForms(false);
   };
 
   useEffect(() => {
@@ -691,6 +696,7 @@ function LabSampleCollection() {
         <ConsentFormModel
           title="ConsentForms"
           onClose={onClosed}
+          CloseModel={CloseModel}
           // show={consentForms}
           show={patientConsentModal}
           // consentItem={consentForms}
