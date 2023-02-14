@@ -1,5 +1,5 @@
 import React from 'react'
-import ExcepImport from '../../components/Camp/ExcelImport'
+import ExcepImport from '../../components/Camp/BulkRegistration'
 
 function excelImport() {
   return (

@@ -1,26 +1,59 @@
 import React from "react";
 import { useState } from "react"
 import * as XLSX from "xlsx";
+import Model from "../Billing/Modal";
+import { useForm, Controller } from "react-hook-form";
+import SpotRegistration from "./SpotRegistration";
 
-function ExcelImport() {
+
+function BulkRegistration() {
+  const {
+    handleSubmit,
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
   const [tableData, setTableData] = useState([]);
   const [selectedFile, setSelectedFile] = useState()
-  
-  const processData = (dataString:any) => {
+   const [showModal, setShowModal] = useState(false);
+  const [agreementName, setAgreementName] = useState("");
+  const [packageName, setPackageName] = useState("");
+  const [centerName, setCenterName] = useState("");
+  const [salutation, setSalutation] = useState("")
+  const [fname, setFName] = useState("");
+  const [mName, setMName] = useState("");
+  const [lName, setLName] = useState("");
+  const [DateOfBirth, setDateOfBirth] = useState(new Date());
+  const [gender, setGender] = useState("");
+  const [phoneNo, setPhoneNo] = useState("");
+  const [address, setAddress] = useState("");
+  const [area, setArea] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [email, setEmail] = useState("")
+  const [empCode, setEmpCode] = useState("");
+  const [Dept, setDept] = useState("");
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  const [bp, setBP] = useState("");
+
+
+  const processData = (dataString: any) => {
     const dataStringLines = dataString.split(/\r\n|\n/);
     const headers = dataStringLines[0].split(
       /,(?![^"]*"(?:(?:[^"]*"){2})*[^"]*$)/
     );
 
-    const list:any = [];
+    const list: any = [];
     for (let i = 1; i < dataStringLines.length; i++) {
       const row = dataStringLines[i].split(
         /,(?![^"]*"(?:(?:[^"]*"){2})*[^"]*$)/
       );
       if (headers && row.length == headers.length) {
-        const obj:any = {};
+        const obj: any = {};
         for (let j = 0; j < headers.length; j++) {
-          let d:any = row[j];
+          let d: any = row[j];
           if (d.length > 0) {
             if (d[0] == '"') d = d.substring(1, d.length - 1);
             if (d[d.length - 1] == '"') d = d.substring(d.length - 2, 1);
@@ -36,7 +69,7 @@ function ExcelImport() {
 
       }
       setTableData(list)
-      console.log("list of data",list)
+      console.log("list of data", list)
     }
 
   };
@@ -46,7 +79,7 @@ function ExcelImport() {
 
     const files = e.target.files[0];
 
-    console.log("fileName",e.target.files[0])
+    console.log("fileName", e.target.files[0])
     const reader = new FileReader();
     reader.onload = (evt: any) => {
       /* Parse data */
@@ -56,9 +89,9 @@ function ExcelImport() {
       const wsname = wb.SheetNames[0];
       const ws = wb.Sheets[wsname];
       /* Convert array of arrays */
-      const data = XLSX.utils.sheet_to_csv(ws, { header: 1 });
-       processData(data);
-      console.log("DDDDDDDDDDDDDDDDDDDDDDDDD",data)
+      const data = XLSX.utils.sheet_to_csv(ws);
+      processData(data);
+      console.log("DDDDDDDDDDDDDDDDDDDDDDDDD", data)
     };
     reader.readAsBinaryString(files);
   };
@@ -76,16 +109,25 @@ function ExcelImport() {
   //   return rows
   // }
 
+
+  const modelOpen = (e: any) => {
+    setShowModal(true)
+  }
+
+  const modelClose = (e: any) => {
+    setShowModal(false)
+  }
+ 
   return (
-<div  className="m-">
-  <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Bulk Registration Page</h1>
-    <div className="flex justify-center">
-      <div className="mb-3 w-96">
-        <label className="form-label inline-block mb-2 text-gray-900">Please select Excel Sheet to Upload</label>
-        <input
-          onChange={handleFileUpload}
-          accept=".csv,.xlsx,.xls"
-          className="form-control
+    <div className="">
+      <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Bulk Registration Page</h1>
+      <div className="flex justify-center">
+        <div className="mb-3 w-96">
+          <label className="form-label inline-block mb-2 text-gray-900">Please select Excel Sheet to Upload</label>
+          <input
+            onChange={handleFileUpload}
+            accept=".csv,.xlsx,.xls"
+            className="form-control
     block
     w-full
     px-3
@@ -100,10 +142,10 @@ function ExcelImport() {
     ease-in-out
     m-0
     focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" type="file" id="formFile" />
-      </div>
+        </div>
       </div>
       {tableData?.length ? (
-      <div >
+        <div >
           <div className="flex flex-col">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="py-4 inline-block min-w-full sm:px-6 lg:px-8">
@@ -189,10 +231,24 @@ function ExcelImport() {
               </div>
             </div>
           </div>
-        </div>) : null }
-    </div>
-    
+        </div>) : null}
+
+      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={()=>setShowModal(true)} >
+        Spot Registration
+     
+      <Model
+         title="Estimate"
+         onClose={() => setShowModal(false)}
+         show={showModal}
+      >
+                   <SpotRegistration showModal={showModal}/>
+
+     </Model>
+
+     </button>
+    </div >
+
   );
 }
 
-export default ExcelImport
+export default BulkRegistration
