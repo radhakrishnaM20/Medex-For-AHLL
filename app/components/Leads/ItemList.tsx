@@ -140,8 +140,6 @@ const ItemsList = ({
                                         </tr>
                                     }
 
-
-
                                 </tbody>
                             </table>
                         </div>

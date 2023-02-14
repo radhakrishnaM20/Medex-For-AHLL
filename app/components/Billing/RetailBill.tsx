@@ -268,11 +268,13 @@ const RetailBill = () => {
         );
       }
       if (router?.query?.leadId) {
-        const getLead = await leadsService.getlead(leadId);
+        console.log(router?.query?.leadId, "lead id")
+        const getLead = await leadsService.getlead(router?.query?.leadId);
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
-        console.log(medexOrder, "user while billing")
+        console.log(getLead,medexOrder, "user while billing")
+        //getLead?.data?.lead?.lineItems
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -350,7 +352,6 @@ const RetailBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
-        console.log(medexOrder, `getLead`);
         apiSchemaFormat.orderDisplayId = "";
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -462,9 +463,10 @@ const RetailBill = () => {
         });
         newSkuSchema.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
+            console.log("line items from leads", res)
             if (
-              items?.rateCardId === res?.rateCardInfo?.rateCardId &&
-              items?.sku?.skuId === res?.skuId
+              // items?.rateCardId === res?.rateCardInfo?.rateCardId &&
+              items?.sku?.skuId === res?.skuId || items?.sku?.skuId === res?.itemId
             ) {
               console.log(items, `itemsitemsitems`);
               onItemSelected(items);

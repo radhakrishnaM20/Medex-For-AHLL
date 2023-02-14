@@ -295,6 +295,7 @@ const CreateLeads = () => {
             skuCode: items?.sku?.skuCode,
             skuType: items?.sku?.skuType,
         }
+        
         tableItemData.push(lineItemsSchema)
         setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
