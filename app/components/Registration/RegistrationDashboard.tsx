@@ -3055,13 +3055,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="text"
                                   name="age"
-                                  maxLength={3}
+                                  maxLength={2}
                                   placeholder="Age is years"
-                                  disabled={disabled}
+                                  disabled={ageMonth > 36 ? true : disabled }
                                   id="age"
                                   onChange={(e: any) => {
-                                    (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                      calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                    (e.target.value) <= 14 ? (setAgeYear(e.target.value),
+                                      calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 14"),
                                         setOpen(true))
                                   }}
 
@@ -3162,8 +3162,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     //     calculateDOBByDay(e);
                                     // }}
                                     onChange={(e: any) => {
-                                      e.target.value <= 30 ? (setAgeDay(e.target.value),
-                                      calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
+                                      e.target.value <= 31 ? (setAgeDay(e.target.value),
+                                      calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 31"),
                                           setOpen(true))
                                     }}
                                     id="age"
@@ -3215,13 +3215,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    maxLength={3}
+                                    maxLength={2}
                                     placeholder="Age is years"
                                     disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
-                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                      (e.target.value) <= 14 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 14"),
                                           setOpen(true))
                                     }}
 
@@ -3322,8 +3322,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                        e.target.value <= 31 ? (setAgeDay(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 31"),
                                             setOpen(true))
                                       }}
                                       id="age"
