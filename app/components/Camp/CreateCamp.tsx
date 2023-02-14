@@ -8,6 +8,8 @@ import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
 import {campCreationSchema} from "../../schemaFiles/campSchema"
 import moment from "moment";
+import ordersService from "../../services/orders.service";
+import campService from "../../services/camp.service";
 
 function CreateCamp() {
 
@@ -94,9 +96,21 @@ function CreateCamp() {
       clientRequirement:getClientRequirement
     }
 
+
+    createCamp(tempCreateCampSchema)
     console.log(tempCreateCampSchema,'tempCreateCampSchema')
 
   };
+
+  const createCamp=async(campBody:any)=>{
+    await campService.createCAmp(campBody)
+  }
+
+
+
+
+
+
 
 
 

@@ -1,0 +1,75 @@
+import moment from "moment";
+import React, { useEffect, useState } from "react";
+import campService from "../../services/camp.service";
+import { TrashIcon, PencilAltIcon, EyeIcon } from "@heroicons/react/outline";
+
+function AllCamps() {
+  const [allCamps, setAllCamps] = useState([]);
+
+  useEffect(() => {
+    getAllCamps();
+  }, []);
+
+  const getAllCamps = async () => {
+    const tempAllCamps = await campService.getCampCollection();
+    console.log(tempAllCamps?.data?.campCollection, "temp all camps");
+    setAllCamps(tempAllCamps?.data?.campCollection);
+  };
+
+  const timeStampToDateFormat = (timeStamp: any) => {
+    return moment.unix(timeStamp).format("MM/DD/YYYY");
+  };
+
+  return (
+    <div>
+      <div className="rounded overflow-hidden shadow-lg mt-3 mb-3  grid grid-cols-6 gap-3 ">
+        {allCamps?.map((camp: any) => (
+          <div className=" border  s shadow-md hover:shadow-xl mb-2 cursor-pointer mx-2 rounded-lg col-span-2 ">
+            <div className="px-6 py-4  ">
+              <div className="font-bold text-xl  ">{camp.campName}</div>
+              <div className="flex justify-between mb-2">
+                <p>{timeStampToDateFormat(camp.fromDate)}</p>
+                <p>{timeStampToDateFormat(camp.toDate)}</p>
+              </div>
+
+              <div>
+                <div className="flex">
+                  <p>Camp Location : </p>
+                  <p>{camp.campLocation}</p>
+                </div>
+                <div className="flex">
+                  <p>Performing Centre : </p>
+                  <p>{camp.performingCentre}</p>
+                </div>
+                <div className="flex">
+                  <p>Camp Size : </p>
+                  <p>{camp.campSize}</p>
+                </div>
+              </div>
+            </div>
+            <div className="px-6 pt-4 pb-2 flex justify-between ">
+              <div className="flex">
+                <EyeIcon
+                  className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
+                  aria-hidden="true"
+                />
+                <PencilAltIcon
+                  className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
+                  aria-hidden="true"
+                />
+              </div>
+              <div>
+                <TrashIcon
+                  className=" mr-1.5 h-8 w-6 mt-3  text-red-500"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default AllCamps;
