@@ -32,6 +32,7 @@ import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
+import * as fs from 'fs';
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -157,6 +158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -527,6 +529,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   function onSubmit(e: any) {
     let fdeFeedback = []
+    let consentFormUrl = []
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
@@ -655,6 +658,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
       isDateAuthentic:isDateAuthentic,
+      consentFormUrl: consentFormBloburl,
       communication: {
         emailId: e.emailId,
       },
@@ -710,6 +714,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
+    if(schemaData.appUserInfo.consentFormUrl){
+      consentFormUrl = schemaData.appUserInfo.consentFormUrl
+    }
 
     const schemaPassing: any = {
       uhid: prismUHID,
@@ -720,7 +727,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         identificationDetails: identificationDetails,
         temporaryAddress: temporaryAddress,
         permanentAddress: permanentAddress,
-        fdeFeedback: fdeFeedback
+        fdeFeedback: fdeFeedback,
+        consentFormUrl: consentFormBloburl
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -1195,6 +1203,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
+      setConsentFormBloburl(schemaData?.appUserInfo?.consentFormUrl);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
@@ -1434,6 +1443,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         documents:
           editStatus === "true" ? schemaData?.employerInfo?.documents : null,
+          consentFormUrl:
+          editStatus === "true" ? schemaData?.appUserInfo?.consentFormUrl : null,
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
         setBabyField(true);
@@ -1848,6 +1859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setClearSponsorDetails(true);
   }
 
+let signatureURL=''
 
 
 
@@ -2021,7 +2033,36 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   <div class="row sig-text" id="sig-text">
     <div class="col-md-12">
     
-      <p>Patient Signature: <span >{{customerFirstName}}</span></p>
+      <p>Customer Signature: <span ></span></p>
+      <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
+  <div class="row">
+  <div class="col-md-12">
+            <canvas id="sig-canvas" width="400" height="250">
+        Get a better browser, bro.
+      </canvas>
+    </div>
+ </div>
+ <div class="row submit-buttons">
+   <div class="col-md-12">
+     <button class="btn btn-primary" id="sig-submitBtn">Submit Signature</button>
+     <button class="btn btn-default" id="sig-clearBtn">Clear Signature</button>
+   </div>
+ </div>
+ <br/>
+
+ <div class="row display">
+  <div class="col-md-12">
+     <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
+  </div>
+ </div>
+
+ <br/>
+ <div class="row">
+  <div class="col-md-12">
+     <img id="sig-image" />
+   </div>
+ </div>
+ </div>
     </div>
   </div>
 
@@ -2161,6 +2202,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       var sigImage = document.getElementById("sig-image");
       var clearBtn = document.getElementById("sig-clearBtn");
       var submitBtn = document.getElementById("sig-submitBtn");
+
+      const finalSignUrl = document.getElementById("sig-image");
+      
+
       clearBtn.addEventListener("click", function(e) {
         clearCanvas();
         sigText.innerHTML = "Data URL for your signature will go here!";
@@ -2169,12 +2214,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       submitBtn.addEventListener("click", function(e) {
         var dataUrl = canvas.toDataURL();
         sigText.innerHTML = dataUrl;
+       
+        finalSignUrl.setAttribute("src",dataUrl);
         sigImage.setAttribute("src", dataUrl);
         document.getElementById("sig-canvas").style.display="none";
         submitBtn.style.display="none";
         clearBtn.style.display="none";
         bs64=dataUrl;
+       
         console.log(dataUrl, "url of sign")
+        // console.log(finalSignUrl,"finalSignUrl")
       }, false);
     
     })();
@@ -2183,8 +2232,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   </html>
   `;
+// let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
-  console.log(schemaData?.appUserInfo, "schema data ")
+  console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
 
   const data: any = {
     customerFirstName: schemaData?.appUserInfo?.firstName,
@@ -2194,25 +2244,45 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     customerSignature: schemaData?.appUserInfo?.firstName
 
   };
-  console.log(data, "dataaaaa")
-
+  
+  
+  
+  console.log(data, "data")
   const template: any = Handlebars.compile(consentTemplate);
 
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
+
   const acceptConsent = async () => {
+
+    console.log("signatureURL",signatureURL);
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    let frameContent = "<!DOCTYPE html>"+consentFormFrame.contentWindow.document.documentElement.innerHTML+"</html>";
+    console.log("frameContent",frameContent);
+    
+    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
+    // const data = {
+    //   photoid: "123",
+    //   thumbnailWidth: 65,
+    //   thumbnailHeight: 65,
+    //   file: objreplace,
+    // };
+    // console.log(objreplace,"objreplace");
+
     const data = {
       photoid: "123",
       thumbnailWidth: 65,
       thumbnailHeight: 65,
-      file: finalConsentTemplate,
+      file: frameContent,
     };
-    const uploadResult = await blobService.uploadBlob(data);
+    const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
+    console.log('uploadResult',uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
   }
-
+console.log("consentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
@@ -2284,6 +2354,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   const onClosed = (e:any) =>{
     SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
+    acceptConsent()
   }
 
 
@@ -2332,6 +2403,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
   }
 
+  const dateAuthentic = () => {
+    setIsDateAuthentic(!isDateAuthentic);
+    setAgeYear(0),setAgeMonth(0),setAgeDay(0)
+  }
+  console.log(isDateAuthentic, "hbdtdthshtd")
+
+
   return (
     <>
 
@@ -2344,7 +2422,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
         setSubmitButtonHide={setSubmitButtonHide}
       >
         <div className="bg-background shadow sm:rounded-lg">
-          <iframe frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
+          <iframe id="consentFormFrame" frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
         </div>
 
       </PatientConsentFormModal>
@@ -2657,7 +2735,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
+                              maxLength="12"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2685,7 +2764,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="^[a-zA-Z]+$"
+                                pattern="[a-zA-Z0-9\s]+"
+                                maxLength="12"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
@@ -2723,7 +2803,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2757,7 +2837,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2792,8 +2872,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <input
                               {...field}
                               type="text"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
+                              maxLength="12"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2818,8 +2899,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <input
                               {...field}
                               type="text"
-                              pattern="^[a-zA-Z]+$"
+                              pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
+                              maxLength="12"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2861,7 +2943,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled ? disabled : true}
+                                  disabled={disabled}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
@@ -2898,8 +2980,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic} type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -2925,9 +3007,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   type="date"
                                   name="dobInEpoch"
                                   value={dateValue}
+                                  disabled={disabled}
                                   //id="dobInEpoch"
                                   id="dateEnd"
-                                  disabled={disabled ? disabled : true}
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
                                     // CalculateDOB(e.target.value),
@@ -2960,8 +3042,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="ml-4" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -3027,8 +3109,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 ml-4 pt-1 pl-48">
-                              <input className="" disabled={!isDateAuthentic} checked={isDateAuthentic}  type="checkbox"/>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
                             </div>
                         </div>
                         </div>
@@ -3216,8 +3298,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     type="text"
                                     name="age"
                                     maxLength={3}
+                                    disabled={disabled}
                                     placeholder="Age is years"
-                                    disabled={disabled ? disabled : true}
+                                    //disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3263,7 +3346,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled ? disabled : true}
+                                      disabled={disabled}
+                                      //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3313,8 +3397,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled ? disabled : true}
+                                      //disabled={disabled ? disabled : true}
                                       name="age"
+                                      disabled={disabled}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -6467,7 +6552,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     </p>
                   </div>
                   <div className="float-right">
-                    <div className="flex mt-4">
+                    {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6477,6 +6562,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rel="noreferrer"
                       >
                       </a>
+                      
                       <button
                         onClick={() => setPatientConsentModal(true)}
                         type="button"
@@ -6484,7 +6570,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Consent Form
                       </button>
-                    </div>
+                    </div> */}
+                    
+                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    
                   </div>
                 </div>
                 :
@@ -6523,27 +6612,30 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                   </div>
 
                   <div className="float-right">
-                    <div className="flex mt-4">
-                      <DocumentTextIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        // href={
-                        //   schemaData?.employerInfo.documents?.[0]?.url
-                        // }
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                    {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
+                     <div className="flex mt-4">
+                     <DocumentTextIcon
+                       className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                       aria-hidden="true"
+                     />
+                     <a
+                       // href={
+                       //   schemaData?.employerInfo.documents?.[0]?.url
+                       // }
+                       target="_blank"
+                       rel="noreferrer"
+                     >
 
-                      </a>
-                      <button
-                        onClick={() => setPatientConsentModal(true)}
-                        type="button"
-                      >
-                        Consent Form
-                      </button>
-                    </div>
+                     </a>
+                     <button
+                       onClick={() => setPatientConsentModal(true)}
+                       type="button"
+                     >
+                       Consent Form
+                     </button>
+                   </div>
+                    }
+                   
                   </div>
                 </div>
               }
@@ -6601,6 +6693,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
               </div>
             </div>
           </div>
+
+
 
 
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
