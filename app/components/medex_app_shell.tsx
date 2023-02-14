@@ -156,12 +156,13 @@ const navigation = [
     value: "sample_transfer",
   }
   ,
-  // {
-  //   name: "Registration",
-  //   href: "/Registrations/registrationDashboard",
-  //   icon: PlusIcon,
-  //   current: false,
-  // },
+  {
+    name: "Reports",
+    href: "/reports/ahllservicetypereports",
+    icon: PlusIcon,
+    current: false,
+    value: "reports"
+  },
   {
     name: "Deposits",
     href: "/Deposits/depositDashboard",
