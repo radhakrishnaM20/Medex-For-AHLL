@@ -681,12 +681,12 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                       <div className="flex justify-between mb-4">
                         <button
                       type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-900 text-base font-medium text-white hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-900 sm:ml-3 sm:w-auto sm:text-sm"
                       onClick={() => setOpen(false)}
                     >
                       Close
                     </button>
-                        <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+                        <button className="bg-green-900 hover:bg-green-900 text-white font-bold py-2 px-4 border-b-4 border-green-900 hover:border-green-900 rounded">
                           Save and Generate UHID
                         </button>
                       </div>

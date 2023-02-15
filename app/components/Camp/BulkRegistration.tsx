@@ -113,12 +113,12 @@ function BulkRegistration() {
   return (
  
       <div className="m-10 w-auto h-auto">
-        <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Camp Activity</h1>
+        <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-20">Camp Activity</h1>
         <div className="md:flex md:items-center mb-6 ml-10">
-        <button className="md:w-1/3 ml-10 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
+        <button className="md:w-1/3 ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
           Download Format
         </button>
-        <button className=" md:w-1/3 ml-10 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()} >
+        <button className=" md:w-1/3  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()} >
         Agreement Format
         </button>
         </div>
@@ -183,10 +183,10 @@ function BulkRegistration() {
         {/* <div className="flex justify-center"> */}
 
         <div className="md:flex md:items-center mb-6">
-        <button className="md:w-2/3 ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
+        <button className="md:w-2/4 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
           View Uploaded Data
         </button>
-        <button className=" md:w-2/3 ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
+        <button className=" md:w-2/4 ml-10 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
           Spot Registration
           {console.log(singleRegistrationData, 'setSingleRegistrationData')}
           <SingleRegistration
