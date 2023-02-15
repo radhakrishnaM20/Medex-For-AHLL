@@ -51,20 +51,23 @@ export const SampleTransfer = () => {
   const labSampleId = async () => {
     if (sampleIdData.length != 0) {
       if (sampleIdData.length > 8 || sampleIdData.length < 11) {
+        let unique = true
         singleSample.map((sample:any)=>{
           if(sample.sampleId === sampleIdData){
             alert("sample already added")
+            unique = false
             return 
-          }else{
-            
           }
         })
-        const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
-        labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
-          if (samples?.status === "sample collected")
-            singleSample.push(samples);
-        });
-        setSingleSample([...singleSample]);
+        if(unique === true){
+          const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+          labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
+            if (samples?.status === "sample collected")
+              singleSample.push(samples);
+          });
+          setSingleSample([...singleSample]);
+        }
+      
       }
     }
 
