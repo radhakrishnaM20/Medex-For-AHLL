@@ -231,7 +231,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
+        monthAge == -1 ? 11 : monthAge
       }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
@@ -529,15 +529,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </tbody>
             </table>
           </div>
-          <div className="flex  m-4">
-            <div className="flex-1 ml-4">
-              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+          <div className="flex justify-end">
+            <div className="flex"></div>
+            <div className="flex m-4">
+            <div className=" ml-4">
+              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Total Amount
               </div>
-              <div className=" text-s text-right font-serif font-bold  text-gray-800 font-serif">
+              <div className=" text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Discount Amount
               </div>
-              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Total After Discount
               </div>
             </div>
@@ -570,6 +572,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
             </div>
           </div>
+          </div>
+         
           <div className="flex justify-end">
             <div className="ml-4">
               <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
