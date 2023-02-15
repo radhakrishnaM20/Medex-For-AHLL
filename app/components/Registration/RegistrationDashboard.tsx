@@ -3109,9 +3109,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                          <div className="flex justify-end lg:ml-44 pt-1">
                               <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
-                            </div>
+                          </div>
                         </div>
                         </div>
                        
@@ -6572,7 +6572,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                       </button>
                     </div> */}
                     
-                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    <a rel="noreferrer" className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
                     
                   </div>
                 </div>
