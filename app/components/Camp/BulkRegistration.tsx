@@ -4,8 +4,6 @@ import * as XLSX from "xlsx";
 import Model from "../Billing/Modal";
 import { useForm, Controller } from "react-hook-form";
 import SingleRegistration from './SingleRegistration'
-import SampleFile from '../../components/Camp/sampleData.xlsx';
-import * as FileSaver from "file-saver";
 
 
 function BulkRegistration() {
@@ -103,51 +101,59 @@ function BulkRegistration() {
     setShowTableData(true);
   }
 
-  // const downloadFile = (e: any) => {
-  //   const wb: any = XLSX.utils.book_new();
-  //   let table: any = ['Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure']
-  //   // var wb = XLSX.utils.book_new();
-  //   // Extract Data (create a workbook object from the table)
-  //   var workbook = XLSX.utils.table_to_book(table);
 
-  //   // Process Data (add a new row)
-  //   var ws = workbook.Sheets["Sheet1"];
-  //   XLSX.utils.sheet_add_aoa(ws, [["Created " + new Date().toISOString()]], { origin: -1 });
-
-  //   // Package and Release Data (`writeFile` tries to write and save an XLSB file)
-  //   XLSX.writeFile(workbook, "Report.xlsb");
-  //   // console.log("downloadFile", wbout)
-  // }
-//   const downloadFile = ({fileName, fileType }:any) => {
-//     // var ws_data = [['hello' , 'world']]; 
-//     var wb = XLSX.utils.book_new();
-//    var table = [['Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure']]
-//   const exportToCSV = (apiData, fileName) => {
-//     const ws = XLSX.utils.json_to_sheet(apiData);
-//     const wb = { Sheets: { data: ws }, SheetNames: ["data"] };
-//     const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-//     const data = new Blob([excelBuffer], { type: fileType });
-//     FileSaver.saveAs(data, fileName + fileExtension);
-//   };
-// }
-
-const exportToCSV = () => {
-  var table = [['Sr No','AgreementName', 'PackageName', 'CenterName', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'DateOfBirth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'BloodPressure']]
-const ws = XLSX.utils.aoa_to_sheet(table);
-  const wb = XLSX.utils.book_new();
-  const sheet1 = XLSX.utils.book_append_sheet(wb, ws, "Name of Sheet1");
-  XLSX.writeFile(wb, "sampleExcelSheet.xlsx");
+  const exportToCSV = () => {
+    var table = [['Sr No', 'AgreementName', 'PackageName', 'CenterName', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'DateOfBirth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'BloodPressure']]
+    const ws = XLSX.utils.aoa_to_sheet(table);
+    const wb = XLSX.utils.book_new();
+    const sheet1 = XLSX.utils.book_append_sheet(wb, ws, "Name of Sheet1");
+    XLSX.writeFile(wb, "sampleExcelSheet.xlsx");
   };
   return (
-    <div className="">
-      <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Bulk Registration Page</h1>
-      <div className="flex justify-center">
-        <div className="mb-3 w-96">
-          <label className="form-label inline-block mb-2 text-gray-900">Please select Excel Sheet to Upload</label>
-          <input
-            onChange={handleFileUpload}
-            accept=".csv,.xlsx,.xls"
-            className="form-control
+    <div className="m-5 w-auto h-auto">
+      <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5">Camp Activity</h1>
+      <button className="col-span-2 	 ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
+        Dowload Format
+      </button>
+      <div className="w-full md:w-1/3 px-3">
+        <p className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+          Camp Name
+        </p>
+        <Controller
+          render={({ field }) => (
+            <select
+              {...field}
+              id="agreementName"
+              className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+            >
+              <option hidden>Select</option>
+              <option>Hyderabad Camp</option>
+              <option>Kondapur Camp</option>
+              <option>Hi-Tech Camp</option>
+            </select>
+          )}
+          name="agreementName"
+          control={control}
+          rules={{ required: true }}
+        />
+        {errors.agreementName &&
+          errors.agreementName.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Camp is required
+            </p>
+          )}
+      </div>
+      {/* <div className="flex justify-center"> */}
+
+      <div className="mb-3 w-96">
+        <label className="form-label inline-block mb-2 text-gray-900">Upload Employee Details</label>
+        <input
+          onChange={handleFileUpload}
+          accept=".csv,.xlsx,.xls"
+          className="form-control
     block
     w-full
     px-3
@@ -162,14 +168,21 @@ const ws = XLSX.utils.aoa_to_sheet(table);
     ease-in-out
     m-0
     focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" type="file" id="formFile" />
-        </div>
-        <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
-          View Uploaded Data
-        </button>
-        <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={()=>exportToCSV()}>
-          Dowload Sample Excel Sheet
-        </button>
       </div>
+      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
+        View Uploaded Data
+      </button>
+      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
+        Spot Registration
+        {console.log(singleRegistrationData, 'setSingleRegistrationData')}
+        <SingleRegistration
+          open={showModal}
+          setOpen={setShowModal}
+          setSingleRegistrationData={setSingleRegistrationData}
+        />
+
+      </button>
+      {/* </div> */}
       {showTableData ? (
         <div >
           <div className="flex flex-col">
@@ -189,9 +202,9 @@ const ws = XLSX.utils.aoa_to_sheet(table);
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                                                      {/* 'Sr No','Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure */}
+                          {/* 'Sr No','Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure */}
 
-                         Agreement Name
+                          Agreement Name
                         </th>
                         <th
                           scope="col"
@@ -282,25 +295,25 @@ const ws = XLSX.utils.aoa_to_sheet(table);
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                         Department
+                          Department
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                         Height
+                          Height
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                         Weight
+                          Weight
                         </th>
                         <th
                           scope="col"
                           className="text-sm font-medium text-white px-6 py-4"
                         >
-                         Blood Pressure 
+                          Blood Pressure
                         </th>
                         <th
                           scope="col"
@@ -410,16 +423,7 @@ const ws = XLSX.utils.aoa_to_sheet(table);
           </div>
         </div>) : null}
 
-      <button className="ml-5 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
-        Spot Registration
-        {console.log(singleRegistrationData, 'setSingleRegistrationData')}
-        <SingleRegistration
-          open={showModal}
-          setOpen={setShowModal}
-          setSingleRegistrationData={setSingleRegistrationData}
-        />
 
-      </button>
     </div >
 
   );

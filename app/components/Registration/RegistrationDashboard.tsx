@@ -3110,9 +3110,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     //     calculateDOBByMonth(e);
                                     // }}
                                     onChange={(e: any) => {
-                                      e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                        calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                          setOpen(true))
+                                      e.target.value <= 36  ? (setAgeMonth(e.target.value),
+                                      calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                        setOpen(true))
                                     }}
                                     id="age"
                                     className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3215,13 +3215,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    maxLength={2}
+                                    maxLength={3}
                                     placeholder="Age is years"
                                     disabled={disabled ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
-                                      (e.target.value) <= 14 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 14"),
+                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
