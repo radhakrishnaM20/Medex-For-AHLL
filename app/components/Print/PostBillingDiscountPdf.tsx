@@ -204,8 +204,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 + "Mths" : monthAge + "Mths" || monthAge == 0 ? "": monthAge + "Mths"
-      }  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
