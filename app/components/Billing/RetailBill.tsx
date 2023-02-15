@@ -791,7 +791,7 @@ const RetailBill = () => {
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
                             {{customerEmail}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -807,7 +807,7 @@ const RetailBill = () => {
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             {{orderInfo.discountPlanCategory}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountName}}</td>
@@ -1923,7 +1923,6 @@ const RetailBill = () => {
       items?.skuType,
       `consultationData?.sku?.skuType`
     );
-    
 
     // localStorage.setItem("items", items);
     // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
@@ -1939,10 +1938,10 @@ const RetailBill = () => {
       `consultationData?.sku?.skuType`
     );
 
-    let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
+        console.log("res tableitem data onselected item", res)
         compareId = res?.itemId;
         if (
           res?.itemId === items?.sku?.skuId &&
@@ -2711,7 +2710,6 @@ const RetailBill = () => {
             setAmountPaidForEmail={setAmountPaidForEmail}
             setTotalAmountForEmail={setTotalAmountForEmail}
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
-
           />
 
 

@@ -1117,8 +1117,8 @@ const BillActionCenter = ({
           : totalAfterDiscountForEmail,
         amountSponsored: ApiData?.employerToPay,
         amountPaid: ApiData?.totalPaidAmount > 0 ? ApiData?.totalPaidAmount : amountPaidForEmail,
-        amountDue: dueAmountForEmail,
-        refundableAmount: refundableAmountForEmail,
+        amountDue: ApiData?.customerToPay > 0 ? ApiData?.customerToPay : dueAmountForEmail,
+        refundableAmount: ApiData?.refundableAmount > 0 ?  ApiData?.refundableAmount : refundableAmountForEmail,
       },
     };
 
@@ -1129,9 +1129,6 @@ const BillActionCenter = ({
     }
 
     if (tableItemData?.length > 0) {
-      data.orderInfo.totalAmount = ApiData?.totalAmount;
-      data.orderInfo.amountPaid = ApiData?.totalPaidAmount;
-      data.orderInfo.refundableAmount = ApiData?.refundableAmount;
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -1151,7 +1148,7 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(data, "data for order cancellation1111");
+    console.log(data,ApiData?.orderId, "data for order cancellation1111");
 
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
@@ -1164,7 +1161,6 @@ const BillActionCenter = ({
     // }
 
     let finalTemplateData: any = template(data);
-
 
     // let emailBody = {
     //   emails: [
