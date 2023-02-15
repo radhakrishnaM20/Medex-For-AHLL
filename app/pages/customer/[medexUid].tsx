@@ -749,7 +749,7 @@ onClick={clearData}>
                 {dobInEpochToAge(dateNew(Dob))} | {Gender}
               </dd>
             </div>
-            <div className="sm:col-span-2 flex justify-items-end ml-[3rem] mt-2">
+            <div className="sm:col-span-2 flex justify-items-center ml-[3rem] mt-2">
               {patientActionButtons
                 ? patientActionButtons.map((butons: any, idx: any) => (
                   <div key={idx}>
@@ -933,7 +933,7 @@ onClick={clearData}>
               Customer Dashboard
             </h3>
 
-            <div className="grid grid-cols-4 gap-2 lg:ml-4">
+            <div className="flex justify-items-end gap-x-1.5 ml-[2rem] mt-2 ">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
                 : preferenceButtons
@@ -945,7 +945,7 @@ onClick={clearData}>
                         onClick={(e) => {
                           Placeorder(e.target);
                         }}
-                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 P-2 px-1 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       >
                         {medexOrderTypeDisplayName(butons)}
                         {console.log(butons, Otype, "orderType1234")}
@@ -958,7 +958,7 @@ onClick={clearData}>
                           onClick={(e) => {
                             Placeorder(e.target);
                           }}
-                          className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                          className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
                           {medexOrderTypeDisplayName(butons)}
                         </button> : null
