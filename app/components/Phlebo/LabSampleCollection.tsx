@@ -575,8 +575,7 @@ function LabSampleCollection() {
                                       ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
                                       : contest?.status === "pending"
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                      : contest?.status ===
-                                        "sample transferred"
+                                      : contest?.status === "sample transferred"
                                       ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                                       : contest?.status === "cancelled"
                                       ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
@@ -619,31 +618,29 @@ function LabSampleCollection() {
                                 </td>
                               )}
 
-                              { contest?.isConsentRequired  ? 
-                              contest?.consentDocumentUrl ? 
-                              <button>
-view
-                              </button>
-                              :
-                              (
-                                <td
-                                  className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
-                                  onClick={() => consentForm(contest)}
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-center text-primary-600 hover:text-primary-900"
+                              {contest?.isConsentRequired ? (
+                                contest?.consentDocumentUrl ? (
+                                  <button>view</button>
+                                ) : (
+                                  <td
+                                    className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                    onClick={() => consentForm(contest)}
                                   >
-                                    <svg
-                                      className="h-6 w-6"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="currentColor"
-                                      viewBox="0 0 24 24"
+                                    <a
+                                      href="#"
+                                      className="text-center text-primary-600 hover:text-primary-900"
                                     >
-                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                    </svg>
-                                  </a>
-                                </td>
+                                      <svg
+                                        className="h-6 w-6"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                      </svg>
+                                    </a>
+                                  </td>
+                                )
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   N/A
