@@ -206,9 +206,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge+"Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 + "Mths" : monthAge + "Mths" || monthAge == 0 ? "": monthAge + "Mths"
+      }  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
