@@ -113,7 +113,7 @@ function BulkRegistration() {
   return (
  
       <div className="m-10 w-auto h-auto">
-        <h1 className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-20">Camp Activity</h1>
+        <h1 className="bg-shadow-md bg-green-900 text-white p-6  h-20 text-center text-2xl  font-bold mb-20">Camp Activity</h1>
         <div className="md:flex md:items-center mb-6 ml-10">
         <button className="md:w-1/3 ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
           Download Format
