@@ -497,8 +497,10 @@ function CreateCamp() {
                     Camp Location is required
                   </p>
                 )} */}
-
+              <Controller
+                render={({ field }) => (
               <Select
+              {...field}
                 options={regionArray}
                 onChange={handleCorporateSpoc}
                 value={selectedCorporateSpoc}
@@ -513,6 +515,16 @@ function CreateCamp() {
                 }}
                 className="w-full "
               />
+              )}
+              name="corporateSpoc"
+              control={control}
+              rules={{ required: true }}
+              />
+              {errors.selectedCorporateSpoc?.length && errors.selectedCorporateSpoc .type === "required" && (
+              <p role="alert" className="text-red-500 text-xs italic">
+                Corporate Spoc is required
+              </p>
+            )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
@@ -550,10 +562,13 @@ function CreateCamp() {
                   Camp Location is required
                 </p>
               )} */}
-
+              <Controller
+                render={({ field }) => (
               <Select
+                {...field}
                 options={regionArray}
                 onChange={handleAhllSpoc}
+                id="ahllSpoc"
                 value={selectedAhllSpoc}
                 placeholder="Ahll SPOC"
                 styles={{
@@ -566,6 +581,16 @@ function CreateCamp() {
                 }}
                 className="w-full "
               />
+                )}
+                name="ahllSpoc"
+                control={control}
+                rules={{ required: true }}
+                />
+                {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  AHLL Spoc is required
+                </p>
+              )}
             </div>
           </div>
         </div>
