@@ -716,6 +716,8 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
+
+
         if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired) {
           getApprovalAuthorityForDiscount(res?.data?.orderId)
         }
@@ -917,7 +919,7 @@ const RetailBill = () => {
       customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
       customerMobile: apiSchemaData?.customerInfo?.phone,
       customerEmail: apiSchemaData?.customerInfo?.email,
-      customerAdress: apiSchemaData?.customerInfo?.address,
+      customerAddress: apiSchemaData?.customerInfo?.address,
       email: approverEmailId,
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: approvalLogList?.hierarchyList,
