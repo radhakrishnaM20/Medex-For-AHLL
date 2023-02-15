@@ -108,6 +108,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
+  // const [empCodeValidation, setEmpCodeValidation] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
@@ -150,9 +151,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB]=useState(false)
@@ -1058,8 +1056,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
       
-      console.log(sponsorsList,"qwertyuio")
+      console.log(noneSchema,"qwertyuio")
 
+      // setEmpCodeValidation(false)
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
       // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
@@ -1096,18 +1095,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
+    console.log(selectedSponsor,"selectedSponsor")
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
     }
     else if(e.employerId == "none" && e.employerName == "none"){
+      //setEmpCodeValidation(false);
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
         employerId: '',
         documents: '',
         insurance: '',
-        
       };
     }
     else {
@@ -1612,9 +1612,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length}/12`);
     if (
-      e.target.value.length != 12 ||
+      
       e.target.value.startsWith("0") ||
       e.target.value.startsWith("1")
+      && e.target.value.length != 12 
     ) {
       //isValidAadhar=false;
     } else {
@@ -1851,6 +1852,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .search(e.target.value)
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
+    //setEmpCodeValidation(true);
+
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
@@ -5225,7 +5228,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 text-sm pt-3 text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -6415,30 +6418,32 @@ console.log("consentFormBloburl", consentFormBloburl)
                         rules={{ required: false }}
                       />
                     </div>
+
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="EmployeeId"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employee Id/Reference Id
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="EmployeeId"
-                            id="EmployeeId"
-                            placeholder="EmployeeId"
-                            autoComplete="EmployeeId"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="EmployeeId"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                    <label
+                      htmlFor="EmployeeId"
+                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                    >
+                      Employee Id/Reference Id
+                    </label>
+                    <Controller
+                      render={({ field }) => (
+                        <input
+                          {...field}
+                          type="text"
+                          name="EmployeeId"
+                          id="EmployeeId"
+                          placeholder="EmployeeId"
+                          autoComplete="EmployeeId"
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                      )}
+                      name="EmployeeId"
+                      control={control}
+                      rules={{ required: false }}
+                    />
                     </div>
+                  
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
