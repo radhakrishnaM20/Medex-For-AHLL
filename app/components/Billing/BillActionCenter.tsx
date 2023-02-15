@@ -506,7 +506,7 @@ const BillActionCenter = ({
           "approval log creation"
         );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
-      });
+      }); 
 
         var retailSource = ` <!DOCTYPE html>
         <html>

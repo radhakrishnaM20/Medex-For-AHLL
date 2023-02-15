@@ -286,7 +286,6 @@ const CreateLeads = () => {
         //     careProviderInfo: careProviderInfo,
         //     unitPrice: items?.sku?.skuPrice,
         //     targetFacilityInfo: targetFacilityInfo
-
         // };
 
         let lineItemsSchema = {
@@ -295,7 +294,7 @@ const CreateLeads = () => {
             skuCode: items?.sku?.skuCode,
             skuType: items?.sku?.skuType,
         }
-        
+
         tableItemData.push(lineItemsSchema)
         setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
